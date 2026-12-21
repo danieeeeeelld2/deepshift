@@ -476,7 +476,7 @@ const CURSES=[
 const KEY='deepshift-next';// v2's own key: the root game imports 'deepshift-v2' as its old save, so v2 never reads or writes that key
 // the head lamp takes the colour of the element worked into the weapon in hand: lens, glow, beam
 const ELC={venom:['#a4ec5e','#5cd02e','105,215,70'],shock:['#d4f2ff','#8fd6f4','160,220,250']};
-const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},greed:0,gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},lo:[null,null,null],gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0});
+const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},lo:[null,null,null],gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0});
 let M=freshMeta(),R=null,F=null,scene='town',mode=1,dpr=1,SW=390,SH=780,U=80,GY=500,VW=5,camX=0,OX=0,OY=0,T=80,WD=null;
 const P={x:13,face:1,fr:0,mv:false,target:null,goal:null,swing:0,swingT:0};
 const floats=[],parts=[],keys={};
@@ -495,11 +495,11 @@ const nextMs=L=>[10,25,50,100,200].find(m=>m>L);
 const vMul=v=>VT[v.t].m*(v.rich?4:1);
 // v2 hand mining: the auto-swing earns a third of what this floor's rigs earn (or the floor's base rate before it has rigs).
 // Strength no longer raises the auto-swing; it raises Power taps (and combat damage). The pick upgrades still raise hand mining.
-const floorRate=D=>{let s=0;for(const v of M.fl[D]||[])if(v[2])s+=rateFor(D,v[0],v[1],v[2]);return s};
+const floorRate=D=>{let s=0;(M.fl[D]||[]).forEach((v,i)=>{if(v[2])s+=rateFor(D,v[0],v[1],v[2])*oilMul(D,i)});return s*canaryMul(D)};
 const pickMult=()=>(1+.5*M.forge.pick)*1.5**M.ups.pick;
 const handYield=v=>{const vs=F.veins,am=vs.reduce((a,x)=>a+Math.sqrt(vMul(x)),0)/vs.length,early=E.hand0*4*ds(F.D)*vMul(v)*coinMult(),prop=floorRate(F.D)*swingT()/3*Math.sqrt(vMul(v))/am;return Math.max(early,prop)*pickMult()};
 const rateFor=(D,t,rich,L)=>L?E.rate0*ds(D)*VT[t].m*(rich?4:1)*L*2**ms(L)*drillMult():0;
-const rateAt=(v,L)=>rateFor(F.D,v.t,v.rich,L);
+const rateAt=(v,L)=>rateFor(F.D,v.t,v.rich,L)*canaryMul(F.D)*oilMul(F.D,F.veins.indexOf(v));
 const rate=v=>rateAt(v,v.lv);
 const costMul=v=>ds(F.D)*Math.sqrt(vMul(v));
 const buildCost=v=>E.cost0*costMul(v);
@@ -513,7 +513,7 @@ const swingT=()=>E.swing0/(1+.03*lvB('agi'));
 const totalRate=()=>allRate();
 let rDirty=true,rCache=0,rT=0;
 let ORC=[0,0,0,0];   // ore a second from all rigs, by type: each rig trickles its vein's ore to the Forge's stockpile
-function allRate(){if(rDirty||rT>.5){rDirty=false;rT=0;let s=0;ORC=[0,0,0,0];for(const D in M.fl){for(const v of M.fl[D])if(v[2]){s+=rateFor(+D,v[0],v[1],v[2]);ORC[v[0]]+=v[2]*2**ms(v[2])/600*(v[1]?2:1)}}rCache=s}return rCache}
+function allRate(){if(rDirty||rT>.5){rDirty=false;rT=0;let s=0;ORC=[0,0,0,0];for(const D in M.fl){const cm=canaryMul(+D);M.fl[D].forEach((v,i)=>{if(v[2]){s+=rateFor(+D,v[0],v[1],v[2])*cm*oilMul(+D,i);ORC[v[0]]+=v[2]*2**ms(v[2])/600*(v[1]?2:1)}})}rCache=s}return rCache}
 const paused=()=>!$('ov').classList.contains('hide')||!!mg||!!room||!!FT;
 
 /* ---------- painterly drawing helpers (local units, y down) ---------- */
@@ -1170,7 +1170,7 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   if(o.beardS!=='braid'&&(o.beardS||'tuck')==='tuck'){const bl_=SO([-.34,fy+.52,0,fy+.5,.36,fy+.54]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.1;g.stroke(bl_);g.strokeStyle='#4e3424';g.lineWidth=.075;g.stroke(bl_);cel(SP([.06,fy+.5,.18,fy+.5,.18,fy+.63,.06,fy+.63]),'#a88a52',{sd:.01,lw:.7});stk(SO([.1,fy+.565,.14,fy+.565]),.4,'#5a4428');
      // the charms he carries hang off this belt, either side of the buckle, in belt order
      if(o.charms&&o.charms.length){const XS=[-.28,-.19,-.1,.25,.33];let j=0;o.charms.forEach((c,i)=>{const n=c.g?2:1,x=n>1?(XS[j]+XS[j+1])/2:XS[j],R=n>1?.052:.042,sw=Math.sin(tm*2.2+i*1.7)*.08+(mw?Math.sin(ph*2+i)*.2:0);j+=n;
-       tf(x,fy+.55+(x>0?.01:0),1,()=>{g.rotate(sw);const p=new Path2D();p.moveTo(0,-.02);p.lineTo(0,.03);g.lineCap='round';g.lineWidth=.028;g.strokeStyle=OUT;g.stroke(p);tf(0,.03+R,R,()=>miniCharm(c.lb))})})}}
+       tf(x,fy+.55+(x>0?.01:0),1,()=>{g.rotate(sw);const p=new Path2D();p.moveTo(0,-.02);p.lineTo(0,.03);g.lineCap='round';g.lineWidth=.028;g.strokeStyle=OUT;g.stroke(p);tf(0,.03+R,R,()=>miniCharm(c.k,c.lb,i))})})}}
   dwarfBeard(o,hx,fy,bc);
   if(o.whistle){stk(SO([hx+.1,fy+.22,hx+.16,fy+.36,hx+.2,fy+.42]),.5,'#3a2a20');tf(hx+.21,fy+.45,1,()=>{cel(RPB([-.04,-.03,.07,-.035,.075,.03,-.04,.032],.015,.02,4),'#b8923e',{sd:.01,lw:.75});fl(EL(-.01,0,.014),'#5a4020')},.3)}
   const nx=hx+.34,ny=fy+.04;cel(SP([nx-.1,ny-.06,nx+.0,ny-.12,nx+.12,ny-.06,nx+.15,ny+.05,nx+.08,ny+.13,nx-.04,ny+.13,nx-.11,ny+.05]),SKIN,{sd:.04,dx:-.4,sc:SKSH,lw:1});fl(EL(nx+.05,ny+.04,.06,.04),'rgba(190,96,86,.38)');
@@ -1488,7 +1488,7 @@ function drawMole(px,py,s){const tm=performance.now()/1000,b=Math.sin(tm*2.6)*.0
     stk(SO([.16,-.3-b,.26,-.32-b]),.3,'#4a362a');stk(SO([.16,-.29-b,.26,-.27-b]),.3,'#4a362a');
     cel(EL(-.26,-.2,.07,.05,-.4),'#c79c80',{sd:.015,lw:.8});cel(EL(.3,-.22,.07,.05,.4),'#c79c80',{sd:.015,lw:.8});
   })}
-function playerLook(){const c=M.charV|0,pv=(c>=31&&c<=34)||(c>=21&&c<=24)||(c>=1&&c<=4)?c:2;return pv===2?{pv:2,lantern:1,eyeOpt:M.eyeOpt||2,lampC:ELC[M.inf[M.wpn]],charms:M.carry.length?carried().map(r=>({lb:r.lb,g:r.cu==='glutton'})):null}:{pv,eyeV:clamp(M.eyeV|0,1,3)||2}}
+function playerLook(){const c=M.charV|0,pv=(c>=31&&c<=34)||(c>=21&&c<=24)||(c>=1&&c<=4)?c:2;return pv===2?{pv:2,lantern:1,eyeOpt:M.eyeOpt||2,lampC:ELC[M.inf[M.wpn]],charms:M.carry.length?carried().map(r=>({k:r.k,lb:r.lb,g:r.cu==='glutton'})):null}:{pv,eyeV:clamp(M.eyeV|0,1,3)||2}}
 let _mwT=0;
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
   if(FT&&mine){g.globalAlpha=FT.smoke>0?.45:1;drawChar((P.x-camX)*U,GY+.1*U-(FT.hop?Math.sin(Math.PI*FT.hop.t)*.2*U:0),U*.98,Object.assign(playerLook(),fightPose(),{fr:P.fr,mv:false,mw:0,sm:1}));g.globalAlpha=1;return}
@@ -1913,7 +1913,7 @@ function rushUpd(){const now=Date.now();if(M.rush&&now>M.rush.end)M.rush=null;
 function rushHit(v){const r=M.rush;if(rushOn(v)&&!r.boost){r.boost=Date.now()+30000;r.end=Math.max(r.end,r.boost);float(v.x,2.4,'Gold rush! x10','#ffd36a',1);sfx('win')}}
 function powerTap(v){const d=Math.abs(PW.ph-PWG);PW.ph=0;const p=pwr();
   if(d<=PWW()){PW.streak++;PW.hits++;rushHit(v);addNoise(F.D,NZ.tap*(1+.1*Math.min(PW.streak,10)));rEv('streak',{n:PW.streak});
-    const y=(p.rig?floorRate(F.D)*p.rig:handYield(v)*p.x)*(1+.1*lvB('str'))*(1+Math.min(p.st*(PW.streak-1),p.cb))*rushMul(v);F.mined+=y;R.cash+=y;handPay(y);if(p.crack){F.crk={i:F.veins.indexOf(v),t:0};float(v.x+P.face*.35,2.2,'Crack!','#ffd36a')}minerXp(2*(1+v.t+Math.floor(F.D/10)));P.swing=1;P.swingT=0;
+    const y=(p.rig?floorRate(F.D)*p.rig:handYield(v)*p.x)*(1+.1*lvB('str'))*(1+Math.min(p.st*(PW.streak-1),p.cb))*rushMul(v)*toothMul();F.mined+=y;R.cash+=y;handPay(y);if(p.crack){F.crk={i:F.veins.indexOf(v),t:0};float(v.x+P.face*.35,2.2,'Crack!','#ffd36a')}minerXp(2*(1+v.t+Math.floor(F.D/10)));P.swing=1;P.swingT=0;
     float(v.x-P.face*.2,1.7,'+'+fmt(y),'#ffe08a',1);burst(v.x-P.face*.1,.6,'#ffd36a',20);burst(v.x-P.face*.1,.5,VT[v.t].c,12);if(PW.streak>1&&p.st)float(v.x+P.face*.3,2.5,'Power x'+PW.streak,'#c6f08a');sfx('perfect',PW.streak);return true}
   PW.streak=0;sfx('tick');return false}
 function drawPowerRing(t){if(!F||FT||cur===null||cur>=100||P.mv)return;const v=F.veins[cur];tf((v.x-camX)*U,GY-.62*U,U,()=>{const r=pwR(PW.ph),hit=Math.abs(PW.ph-PWG)<=PWW(),gr=pwR(PWG);
@@ -2886,12 +2886,14 @@ function liftGo(d){if(room.drop||room.rise)return;room.drop=.01;room.dropD=d;sfx
 function priceTag(x,y,n,ok){const st=String(n);g.font=`700 ${Math.round(T*.26)}px "DSBook",Georgia,serif`;const w=g.measureText(st).width/T+.56,h=.42;
   paint(()=>pRect(x-w/2,y-h/2,w,h,.2),ok?'#ffe7a6':'#d9c7a4',{off:.03});gemIcon(x-w/2+.22,y,.12);text(st,x+.13,y+.01,.26,ok?INK:'#8a7558',{w:700})}
 function bubble(px,py,str,maxW,o){g.font='700 15px "DSBook",Georgia,serif';const lines=[];
-  for(let pa of String(str).split('\n')){const red=pa[0]==='§';if(red)pa=pa.slice(1);let l='';for(const wd of pa.split(' ')){const t2=l?l+' '+wd:wd;if(g.measureText(t2).width>maxW&&l){lines.push({t:l,red});l=wd}else l=t2}lines.push({t:l,red})}
+  for(let pa of String(str).split('\n')){const red=pa[0]==='§';if(red)pa=pa.slice(1);let col=null;if(pa[0]==='¤'){const i=pa.indexOf('|');col=lbInk(pa.slice(1,i));pa=pa.slice(i+1)}let l='';for(const wd of pa.split(' ')){const t2=l?l+' '+wd:wd;if(g.measureText(t2).width>maxW&&l){lines.push({t:l,red,col});l=wd}else l=t2}lines.push({t:l,red,col})}
   const bw=Math.max(...lines.map(x=>g.measureText(x.t).width))+24,bh=lines.length*19+14,bx=clamp(px-bw*.25,8,(o&&o.xMax||SW-8)-bw),by=Math.min(py-bh-12,o&&o.bottom!==undefined?o.bottom-bh:1e9),pop=o&&o.pop!==undefined?o.pop:Math.min(1,room.sayT*6);
   g.save();g.translate(px,py);g.scale(.7+.3*pop,.7+.3*pop);g.translate(-px,-py);
   g.fillStyle='#fffaf0';g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();if(g.roundRect)g.roundRect(bx,by,bw,bh,12);else g.rect(bx,by,bw,bh);g.fill();g.stroke();
   const tx=clamp(px,bx+14,bx+bw-14);g.beginPath();g.moveTo(tx-8,by+bh-1.5);g.lineTo(px,py);g.lineTo(tx+8,by+bh-1.5);g.fill();g.beginPath();g.moveTo(tx-8,by+bh);g.lineTo(px,py);g.lineTo(tx+8,by+bh);g.stroke();
-  g.textAlign='left';g.textBaseline='top';lines.forEach((x,i)=>{g.fillStyle=x.red?'#8e2a20':INK;g.fillText(x.t,bx+12,by+8+i*19)});g.restore()}
+  g.textAlign='left';g.textBaseline='top';lines.forEach((x,i)=>{g.fillStyle=x.col||(x.red?'#8e2a20':INK);g.fillText(x.t,bx+12,by+8+i*19)});g.restore()}
+// a relic's label as ink on parchment: the label's own colour, deep enough to read
+function lbInk(k){return k==='x'?`hsl(${(performance.now()/25)%360},48%,36%)`:({c:'#68645c',r:'#2c5ea4',e:'#6a38a4',l:'#94660e',m:'#a3281f',cu:'#8e2a20',br:'#6e5a44'})[k]||INK}
 function grid(n,cw,ch,top,bottom){const cols=SW/(cw*1.12)>=n?n:2,rows=Math.ceil(n/cols),gx=cw*.12,gy=ch*.08,tw=cols*cw+(cols-1)*gx,th=rows*ch+(rows-1)*gy;
   const x0=(SW-tw)/2+cw/2,y0=top+Math.max(0,(bottom-top-th)/2)+ch/2;return Array.from({length:n},(_,i)=>[x0+(i%cols)*(cw+gx),y0+Math.floor(i/cols)*(ch+gy)])}
 function itemIcon(k,t){
@@ -3305,79 +3307,170 @@ function drawTrainRoom(t,u,fy){const L=hallLayout();if(!L)return;
 /* ---- the Museum: relics on cushions, sockets in the wall, the curator reads them out ---- */
 // a cord or chain with its outline: two strokes in unit space, the outline first
 function cord(p,w,c){g.save();g.lineCap=g.lineJoin='round';g.lineWidth=w+OLW*.84/K;g.strokeStyle=OUT;g.stroke(p);g.lineWidth=w;g.strokeStyle=c;g.stroke(p);g.restore()}
-// relic icons, about ±.45 across, drawn on the charm's face
-function relicIcon(k){
-  if(k==='fuse'){stk(SO([.02,-.2,-.08,-.36,.06,-.44,.14,-.34,.04,-.26]),1.6,'#c8b08a');tf(0,.06,1,()=>bombArt(.22,false));twinkle(.05,-.28,.08,'#ffe08a')}
-  else if(k==='coil'){cel(RPB([-.05,-.42,.05,-.42,.05,.38,-.05,.38],.02,.005,1),'#6e5434',{sd:.01,lw:.8});for(let i=0;i<5;i++)cel(EL(0,.26-i*.14,.24,.07),i%2?'#c27248':'#d68a5a',{sd:.02,lw:.8});twinkle(0,-.4,.1,'#dff4fb')}
-  else if(k==='clock'){const h=new Path2D();h.moveTo(0,.36);h.bezierCurveTo(-.5,.02,-.34,-.42,0,-.2);h.bezierCurveTo(.34,-.42,.5,.02,0,.36);h.closePath();h._bb=[-.4,-.36,.4,.36];cel(h,'#c6a25a',{sd:.06,dx:-.6,sc:'#a8843e',lw:1});
-    const gp=new Path2D();for(let i=0;i<16;i++){const a=i/16*TAU,r=i%2?.12:.16;gp[i?'lineTo':'moveTo'](Math.cos(a)*r,-.02+Math.sin(a)*r)}gp.closePath();gp._bb=[-.16,-.18,.16,.14];cel(gp,'#8a7a5a',{sd:.02,lw:.75});fl(CIR(0,-.02,.045),'#3a2a20')}
-  else if(k==='cuts'){tf(-.02,.02,1,()=>dagger(.42),-1.1);[[.14,-.06],[.2,.06],[.26,.18]].forEach(([x,y])=>stk(SO([x,y,x+.12,y-.06]),.9,'#c0503a'))}
-  else if(k==='rot'){// a sickly bloom on a bent stem, shedding spores
-    stk(SO([.02,.1,.06,.26,.0,.42]),1,'#6e8040');cel(SP([.04,.3,.2,.22,.26,.3,.14,.36]),'#8aa050',{sd:.02,lw:.8});
-    for(let i=0;i<5;i++){const a=-Math.PI/2+i*TAU/5,p=new Path2D(),cx=Math.cos(a)*.17,cy=-.06+Math.sin(a)*.17;p.ellipse(cx,cy,.15,.095,a,0,TAU);p._bb=[cx-.15,cy-.15,cx+.15,cy+.15];cel(p,i%2?'#a87a96':'#b98aa6',{sd:.03,dx:-.5,lw:.85})}
-    cel(CIR(0,-.06,.1),'#6a5a3a',{sd:.03,lw:.85});[[-.03,-.09],[.04,-.04],[-.02,-.01]].forEach(([x,y])=>fl(CIR(x,y,.022),ELEM.venom.c));
-    [[-.26,-.36,.035],[.22,-.4,.03],[.02,-.46,.026]].forEach(([x,y,r])=>cel(CIR(x,y,r),ELEM.venom.c,{sd:0,lw:.6}))}
-  else if(k==='gland'){// a swollen venom sac, veined, dripping from the duct below
-    cel(SP([.0,-.4,.22,-.32,.32,-.1,.24,.1,.08,.2,-.08,.2,-.24,.1,-.32,-.1,-.22,-.32]),'#a8c45e',{sd:.08,dx:-.6,sc:'#7e9a42',hl:EL(-.12,-.2,.1,.07),ha:.8,lw:1});
-    [[0,.16,-.08,0,-.17,-.2],[0,.16,.07,-.04,.14,-.24],[-.08,0,-.01,-.14,-.02,-.3]].forEach(a=>stk(SO(a),.5,'#6e8a3a'));
-    cel(SP([-.06,.18,.06,.18,.05,.3,0,.34,-.05,.3]),'#8aa850',{sd:.02,lw:.85});
-    const dr=new Path2D();dr.moveTo(0,.35);dr.bezierCurveTo(.02,.39,.06,.42,.06,.45);dr.arc(0,.45,.06,0,Math.PI);dr.bezierCurveTo(-.06,.42,-.02,.39,0,.35);dr.closePath();dr._bb=[-.06,.35,.06,.51];cel(dr,ELEM.venom.c,{sd:.01,lw:.7})}
-  else if(k==='fork'){// a steel tuning fork, humming
-    const p=new Path2D();p.moveTo(-.19,-.42);p.lineTo(-.19,-.04);p.quadraticCurveTo(-.19,.14,0,.14);p.quadraticCurveTo(.19,.14,.19,-.04);p.lineTo(.19,-.42);p.lineTo(.11,-.42);p.lineTo(.11,-.04);p.quadraticCurveTo(.11,.06,0,.06);p.quadraticCurveTo(-.11,.06,-.11,-.04);p.lineTo(-.11,-.42);p.closePath();p._bb=[-.19,-.42,.19,.14];
-    cel(RPB([-.035,.1,.035,.1,.035,.36,-.035,.36],.01,.003,5),'#9aa2ac',{sd:.01,lw:.85});cel(CIR(0,.38,.06),'#9aa2ac',{sd:.02,lw:.85});cel(p,'#b9c1cc',{sd:.05,dx:-.6,sc:'#8e96a0',lw:1});
-    [-1,1].forEach(d=>[.29,.37].forEach(r=>stk(SO([d*r,-.36,d*(r+.03),-.24,d*r,-.12]),.6,'#8e96a0')))}
-  else if(k==='bell'){const b=new Path2D();b.moveTo(-.28,.22);b.quadraticCurveTo(-.22,.08,-.2,-.1);b.quadraticCurveTo(-.18,-.34,0,-.34);b.quadraticCurveTo(.18,-.34,.2,-.1);b.quadraticCurveTo(.22,.08,.28,.22);b.closePath();b._bb=[-.28,-.34,.28,.22];cel(b,'#c08a46',{sd:.06,dx:-.6,sc:'#9a6a30',lw:1});
-    cel(CIR(0,.27,.06),'#8a6a40',{sd:.01,lw:.7});cel(RPB([-.05,-.42,.05,-.42,.05,-.33,-.05,-.33],.02,.005,2),'#8a6a40',{sd:.01,lw:.7});[.38,.46].forEach(r=>stk(SO([r*.9,-.18,r,0,r*.9,.18]),.7,'#c08a46'))}
-  else if(k==='knuckle'){// brass knuckles: four finger rings over a palm grip
-    cel(SP([-.42,-.1,-.36,-.25,-.18,-.26,0,-.27,.18,-.26,.36,-.25,.42,-.1,.36,.04,.2,.1,.12,.3,-.12,.3,-.2,.1,-.36,.04]),'#c9a24a',{sd:.06,dx:-.6,sc:'#a8843e',lw:1});
-    [-.27,-.09,.09,.27].forEach(x=>cel(CIR(x,-.11,.068),'#5a4026',{sd:0,lw:.75}));const h=new Path2D();h.ellipse(0,.16,.11,.05,0,0,TAU);h._bb=[-.11,.11,.11,.21];cel(h,'#5a4026',{sd:0,lw:.75});
-    stk(SO([-.32,-.2,-.2,-.22]),.5,'#ecd08a')}
-  else if(k==='greed'){cel(SP([-.3,.12,-.2,-.16,.0,-.28,.22,-.2,.32,.1,.12,.28,-.16,.26]),'#a87a4a',{sd:.06,dx:-.6,sc:'#86603a',lw:1});stk(SO([-.18,-.14,0,-.08,.18,-.14]),.7,'#5e4028');
-    [[-.12,-.3,.1],[.06,-.34,.11],[.2,-.27,.08]].forEach(([x,y,r])=>cel(PL([x-r,y,x-r*.4,y-r*.8,x+r*.5,y-r*.7,x+r,y+r*.1,x+r*.2,y+r*.7,x-r*.6,y+r*.5]),'#e8b83a',{sd:.02,sc:'#c08a1e',lw:.8}))}
-  else if(k==='lens'){// two round lenses on a brass bridge
-    cord((()=>{const p=new Path2D();p.moveTo(-.06,-.06);p.quadraticCurveTo(0,-.16,.06,-.06);return p})(),.035,'#b08a46');
-    [-1,1].forEach(d=>{cel(CIR(d*.21,0,.18),'#b08a46',{sd:.03,lw:.95});cel(CIR(d*.21,0,.13),'#cfe4ee',{sd:.05,dx:-.6,sc:'#9fc0d0',lw:.7});
-      g.save();g.lineCap='round';g.lineWidth=OLW*.7/K;g.strokeStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(d*.21,0,.085,Math.PI*1.1,Math.PI*1.45);g.stroke();g.restore()})}
-  else if(k==='martyr'){// three iron links, the last one weeping red
-    const L=(x,y,rx,ry,a)=>{const p=new Path2D();p.ellipse(x,y,rx,ry,a,0,TAU);return p};
-    cord(L(-.2,-.2,.15,.09,-.7),.05,'#8a8f96');cord(L(0,0,.05,.13,-.7),.05,'#9aa0a6');cord(L(.2,.2,.15,.09,-.7),.05,'#8a8f96');
-    cel(SP([.3,.27,.34,.36,.3,.42,.26,.36]),'#b03a30',{sd:.01,lw:.7})}
-  else if(k==='lode'){// a lump of rock shot through with gold
-    cel(SP([-.36,.08,-.26,-.18,.0,-.3,.28,-.2,.38,.06,.2,.28,-.14,.3]),'#9a8c7c',{sd:.07,dx:-.6,sc:'#7a6e60',lw:1});
-    stk(SO([-.24,.14,-.08,.04,.06,.1,.22,-.04]),.6,'#c99a2e');
-    [[-.12,-.12,.09],[.14,-.06,.1],[-.02,.16,.07]].forEach(([x,y,r])=>cel(PL([x-r,y,x-r*.4,y-r*.8,x+r*.5,y-r*.7,x+r,y+r*.1,x+r*.2,y+r*.7,x-r*.6,y+r*.5]),'#e8b83a',{sd:.02,sc:'#c08a1e',lw:.75}));
-    twinkle(.24,-.24,.1,'#fff6c0')}
-  else if(k==='whistle'){// a foreman's brass pea whistle on a red cord
-    cord(SO([-.3,-.14,-.36,-.3,-.28,-.42]),.035,'#a8402e');
-    cel(RPB([.0,-.15,.42,-.13,.42,.03,.0,.05],.03,.01,7),'#c9a24a',{sd:.03,lw:.95});cel(CIR(-.08,.06,.22),'#c9a24a',{sd:.07,dx:-.6,sc:'#a8843e',lw:1});
-    cel(RPB([-.04,-.17,.12,-.17,.12,-.12,-.04,-.12],.01,.003,8),'#5a4026',{sd:0,lw:.6});stk(CIR(-.3,-.12,.055),1,OUT);
-    [.16,.24].forEach(r=>stk(SO([.02,-.2-r*.5,.04+r*.4,-.2-r*.9]),.6,'#a8843e'))}
+// the relics: each one a specific odd object, drawn frameless in about ±.5, hanging from its own loop (top at (0,-.54), where a hook takes it)
+const TWINE='#c2a874',BRASS='#cfa44c',BRASS_S='#a27c34',IRON='#868a90',IRON_S='#5e6268',WOOD='#8a5a34',WOOD_S='#664026';
+function rLoop(y0,c,w){const y1=-.54,r=(y0-y1)/2,p=new Path2D();p.ellipse(0,y1+r,Math.max(.04,r*.68),r,0,0,TAU);cord(p,w||.024,c||TWINE)}
+const ELL=(x,y,rx,ry,a)=>{const p=new Path2D();p.ellipse(x,y,rx,ry,a||0,0,TAU);p._bb=[x-rx,y-ry,x+rx,y+ry];return p};
+function relicArt(k){
+  if(k==='toad'){// a fat green toad squats in a corked jar; a crack runs down the glass
+    const jar=RPB([-.15,-.32,.15,-.32,.16,-.24,.3,-.13,.31,.36,.25,.44,-.25,.44,-.31,.36,-.3,-.13,-.16,-.24],.05,.008,4);
+    cel(jar,'#c6dad2',{sd:.05,dx:-.6,sc:'#a6bfb6',lw:1});
+    g.save();g.clip(jar);
+    cel(SP([-.25,.44,-.28,.28,-.2,.12,-.04,.05,.1,.03,.2,.09,.25,.22,.23,.36,.15,.44]),'#8aa64c',{sd:.06,dx:-.6,sc:'#64823a',lw:1});
+    [[-.17,.2],[-.08,.13],[-.21,.33],[.0,.11],[-.12,.27]].forEach(([x,y])=>fl(CIR(x,y,.022),'#5e7a34'));
+    cel(SP([.02,.44,.05,.35,.15,.33,.21,.39,.19,.45]),'#7e9a44',{sd:.02,lw:.8});
+    cel(CIR(.12,.07,.058),'#8aa64c',{sd:.02,lw:.85});fl(CIR(.128,.068,.036),'#e8c85a');fl(ELL(.132,.068,.022,.011),'#2a2018');
+    stk(SO([.07,.19,.16,.215,.25,.17]),.7,'#3e5226');
+    g.restore();
+    fl(jar,'rgba(214,238,230,.14)');fl(RPB([-.26,-.08,-.21,-.1,-.21,.22,-.26,.24],.02,0,2),'rgba(255,255,255,.5)');
+    stk(SO([.29,-.1,.24,-.06,.265,-.01,.22,.03]),.75,OUT);stk(SO([.295,-.075,.255,-.045,.275,-.005]),.55,'rgba(255,255,255,.9)');
+    cel(RPB([-.12,-.45,.12,-.45,.11,-.31,-.11,-.31],.025,.01,3),'#b07e4c',{sd:.04,dx:-.6,sc:'#8a5e36',lw:.95});
+    [[-.05,-.4],[.04,-.36],[.07,-.42],[-.08,-.35]].forEach(([x,y])=>fl(CIR(x,y,.012),'#7a5232'));
+    cord(SO([-.166,-.275,0,-.255,.166,-.275]),.026,TWINE);
+    cord(SO([-.11,-.27,-.07,-.44,0,-.47]),.022,TWINE);cord(SO([.11,-.27,.07,-.44,0,-.47]),.022,TWINE);rLoop(-.47)}
+  else if(k==='tally'){// a carved tally stick: rows of notches, struck through; a leather thong through the top, the foot split
+    rLoop(-.3,'#6e4a2c',.026);
+    const st=RPB([-.075,-.37,.07,-.38,.08,.36,.045,.47,.015,.39,-.02,.48,-.05,.4,-.08,.35],.03,.01,5);
+    cel(st,'#cfae72',{sd:.06,dx:-.6,sc:'#a8864e',lw:1});
+    stk(SO([.035,-.24,.04,.1,.03,.3]),.5,'#b0905a');
+    const N=(y)=>stk(SO([-.078,y,-.005,y+.008]),.85,'#5a3a20');
+    [-.23,.03].forEach(y0=>{for(let i=0;i<4;i++)N(y0+i*.045);stk(SO([-.078,y0+.16,-.005,y0-.025]),.85,'#5a3a20')});[.27,.315].forEach(N);
+    fl(CIR(0,-.3,.03),'#3a2618');cord(SO([-.03,-.31,0,-.29,.03,-.31]),.026,'#6e4a2c')}
+  else if(k==='puff'){// an old puffball, its skin cracked into plates, puffing spores out of the top; slung in twine
+    const b=SP([-.36,.2,-.37,.02,-.26,-.14,-.08,-.22,.1,-.22,.28,-.14,.38,.02,.36,.2,.24,.34,0,.38,-.24,.34]);
+    cel(b,'#ddd0a8',{sd:.09,dx:-.6,sc:'#b3a078',lw:1});
+    [[-.28,-.02,-.16,-.07,-.06,.0],[-.16,-.07,-.13,-.17],[-.06,0,.05,-.07,.15,-.03],[.05,-.07,.04,-.17],[.15,-.03,.24,.06],[-.06,0,-.1,.1],[.24,.06,.33,.02]].forEach(a=>stk(SO(a),.6,'#8a7650'));
+    fl(CIR(.2,-.15,.034),'#5a4a30');
+    [[.27,-.27,.055],[.36,-.36,.07],[.27,-.43,.048],[.44,-.45,.04]].forEach(([x,y,r])=>fl(CIR(x,y,r),'rgba(206,198,150,.72)'));
+    cord(SO([-.31,.25,-.34,.0,-.2,-.24,0,-.44]),.022,TWINE);cord(SO([.31,.25,.34,.0,.12,-.28,0,-.44]),.022,TWINE);rLoop(-.44)}
+  else if(k==='fork'){// a brass tuning fork, still ringing, a green patina spot by the stem; hung by the knob
+    rLoop(-.43);
+    cel(RPB([-.035,-.4,.035,-.4,.035,-.08,-.035,-.08],.01,.003,5),BRASS,{sd:.01,lw:.9});
+    const p=new Path2D();p.moveTo(-.19,.46);p.lineTo(-.19,.06);p.quadraticCurveTo(-.19,-.12,0,-.12);p.quadraticCurveTo(.19,-.12,.19,.06);p.lineTo(.19,.46);p.lineTo(.11,.46);p.lineTo(.11,.06);p.quadraticCurveTo(.11,-.04,0,-.04);p.quadraticCurveTo(-.11,-.04,-.11,.06);p.lineTo(-.11,.46);p.closePath();p._bb=[-.19,-.12,.19,.46];
+    cel(p,BRASS,{sd:.06,dx:-.6,sc:BRASS_S,lw:1});
+    cel(CIR(0,-.42,.06),BRASS,{sd:.02,lw:.9});fl(CIR(0,-.42,.024),'#4a3418');cord(SO([-.02,-.445,0,-.43,.02,-.445]),.022,TWINE);
+    stk(SO([-.165,.42,-.165,.08]),.55,'#f4dc90');fl(ELL(.06,-.1,.04,.022,-.3),'#7ea48a');
+    [-1,1].forEach(d=>[.27,.35].forEach(r=>stk(SO([d*r,.16,d*(r+.03),.28,d*r,.4]),.6,BRASS_S)))}
+  else if(k==='bell'){// the foreman's handbell: brass with a dent in the shoulder, its long wooden handle worn pale where he gripped it
+    rLoop(-.47,'#6e4a2c');
+    cel(CIR(0,.4,.065),IRON,{sd:.02,lw:.85});
+    const b=new Path2D();b.moveTo(-.35,.34);b.quadraticCurveTo(-.24,.22,-.22,.02);b.quadraticCurveTo(-.2,-.16,0,-.16);b.quadraticCurveTo(.2,-.16,.22,.02);b.quadraticCurveTo(.24,.22,.35,.34);b.quadraticCurveTo(0,.43,-.35,.34);b.closePath();b._bb=[-.35,-.16,.35,.4];
+    cel(b,'#c99440',{sd:.07,dx:-.6,sc:'#9a6a2c',lw:1});
+    stk(SO([-.3,.31,0,.355,.3,.31]),.6,'#9a6a2c');stk(SO([-.16,.18,-.17,-.03,-.12,-.1]),.65,'#f2d088');
+    stk(SO([.12,.0,.17,.07,.21,.03]),.65,'#7a5222');stk(SO([.13,-.02,.18,.04]),.5,'#f2d088');
+    cel(RPB([-.09,-.21,.09,-.21,.08,-.14,-.08,-.14],.02,.005,2),'#9a6a2c',{sd:.02,lw:.85});
+    cel(SP([-.05,-.21,-.066,-.3,-.05,-.39,-.062,-.45,0,-.49,.062,-.45,.05,-.39,.066,-.3,.05,-.21]),WOOD,{sd:.04,dx:-.6,sc:WOOD_S,lw:1});
+    fl(ELL(-.008,-.31,.03,.055),'rgba(236,204,150,.45)')}
+  else if(k==='trumpet'){// a brass ear trumpet, dented in the horn: the wide horn, a curled tube, the earpiece
+    rLoop(-.38,BRASS_S,.022);
+    const tb=new Path2D();tb.moveTo(-.09,-.03);tb.bezierCurveTo(-.12,-.3,.06,-.44,.18,-.3);tb.quadraticCurveTo(.24,-.22,.22,-.1);cord(tb,.075,BRASS);
+    cel(CIR(.22,-.075,.048),BRASS_S,{sd:.02,lw:.85});fl(CIR(.225,-.06,.018),'#4a3418');
+    const h=new Path2D();h.moveTo(-.125,-.05);h.lineTo(-.05,-.005);h.quadraticCurveTo(-.08,.24,-.16,.45);h.quadraticCurveTo(-.4,.47,-.49,.21);h.quadraticCurveTo(-.24,.06,-.125,-.05);h.closePath();h._bb=[-.49,-.05,-.05,.46];
+    cel(h,BRASS,{sd:.07,dx:-.6,sc:BRASS_S,lw:1});
+    cel(ELL(-.325,.33,.19,.06,.63),'#6a4a20',{sd:0,lw:.85});
+    stk(SO([-.37,.1,-.3,.16,-.33,.25]),.65,'#86622a');stk(SO([-.355,.085,-.285,.15]),.5,'#f4dc90');stk(SO([-.1,.06,-.14,.26]),.55,'#f4dc90')}
+  else if(k==='shackle'){// a rusted iron cuff, its chain snapped two links up; the broken link hooks over
+    const op=new Path2D();op.ellipse(0,-.45,.05,.085,0,-1.05,4.0);cord(op,.034,IRON);
+    cord(ELL(0,-.27,.052,.088),.034,IRON);
+    cel(RPB([-.022,-.21,.022,-.21,.022,-.06,-.022,-.06],.02,.003,3),IRON,{sd:.01,lw:.85});
+    cel(RPB([-.06,-.1,.06,-.1,.05,-.03,-.05,-.03],.02,.005,2),IRON_S,{sd:.01,lw:.85});
+    const ring=new Path2D();ring.arc(0,.2,.27,0,TAU);ring.moveTo(.17,.2);ring.arc(0,.2,.17,0,TAU,true);ring._bb=[-.27,-.07,.27,.47];
+    cel(ring,IRON,{sd:.06,dx:-.6,sc:IRON_S,lw:1});
+    g.save();g.clip(ring);[[-.18,.38,.08,.045,.6],[.1,.44,.06,.03,0],[-.24,.06,.04,.06,0],[.2,-.0,.05,.03,.5]].forEach(([x,y,a,b,r])=>fl(ELL(x,y,a,b,r),'rgba(166,86,44,.7)'));g.restore();
+    cel(RPB([-.32,.13,-.23,.13,-.23,.27,-.32,.27],.02,.005,4),'#6e7278',{sd:.02,lw:.85});fl(CIR(-.275,.2,.02),'#3a3c40');
+    cel(RPB([.21,.09,.34,.09,.34,.31,.21,.31],.02,.005,6),'#6e7278',{sd:.02,lw:.85});fl(CIR(.275,.17,.022),'#2a2a2e');fl(RPB([.267,.18,.283,.18,.287,.25,.263,.25],.005,0,1),'#2a2a2e');
+    stk(SO([-.13,-.02,-.2,.02]),.55,'#c0c4c8')}
+  else if(k==='mirror'){// a small round shaving mirror on a folding stand; its glass is cracked
+    rLoop(-.37,BRASS_S,.022);
+    cel(ELL(0,.43,.24,.055),WOOD,{sd:.02,lw:.9});
+    cel(RPB([-.03,.2,.03,.2,.035,.42,-.035,.42],.01,.003,4),WOOD,{sd:.01,lw:.85});
+    const y=new Path2D();y.moveTo(-.33,-.08);y.quadraticCurveTo(-.34,.24,0,.23);y.quadraticCurveTo(.34,.24,.33,-.08);cord(y,.045,WOOD);
+    cel(CIR(0,-.1,.28),'#9a6a3e',{sd:.05,dx:-.6,sc:'#74482a',lw:1});
+    cel(CIR(0,-.1,.21),'#cfdfe4',{sd:.08,dx:.6,dy:.8,sc:'#a6bac2',lw:.85});
+    stk(SO([-.13,-.19,-.05,-.26]),.7,'rgba(255,255,255,.95)');stk(SO([-.16,-.1,-.145,-.14]),.6,'rgba(255,255,255,.85)');
+    [[.08,-.02,.13,-.1,.19,-.17],[.08,-.02,.17,.03],[.08,-.02,.03,.08],[.08,-.02,.05,-.13,.02,-.2]].forEach(a=>stk(SO(a),.55,'#52626a'));
+    [-1,1].forEach(d=>cel(CIR(d*.315,-.08,.042),BRASS,{sd:.01,lw:.85}))}
+  else if(k==='hglass'){// an hourglass running black coal dust; a chip is gone from its top plate
+    rLoop(-.43,BRASS_S,.022);
+    [-1,1].forEach(d=>cel(RPB([d*.28,-.36,d*.23,-.36,d*.23,.36,d*.28,.36],.01,.003,3+d),WOOD,{sd:.01,lw:.85}));
+    const gl=new Path2D();gl.moveTo(-.2,-.34);gl.bezierCurveTo(-.22,-.12,-.05,-.06,-.03,0);gl.bezierCurveTo(-.05,.06,-.22,.12,-.2,.34);gl.lineTo(.2,.34);gl.bezierCurveTo(.22,.12,.05,.06,.03,0);gl.bezierCurveTo(.05,-.06,.22,-.12,.2,-.34);gl.closePath();gl._bb=[-.22,-.34,.22,.34];
+    cel(gl,'#d2e0dc',{sd:.05,dx:-.6,sc:'#b2c4c0',lw:1});
+    g.save();g.clip(gl);const D='#3a3634',d1=new Path2D();d1.moveTo(-.3,-.13);d1.quadraticCurveTo(0,-.05,.3,-.13);d1.lineTo(.3,.02);d1.lineTo(-.3,.02);d1.closePath();fl(d1,D);
+    const d2=new Path2D();d2.moveTo(-.3,.36);d2.lineTo(-.3,.29);d2.quadraticCurveTo(0,.12,.3,.29);d2.lineTo(.3,.36);d2.closePath();fl(d2,D);fl(RPB([-.008,0,.008,0,.008,.22,-.008,.22],0,0,1),D);g.restore();
+    stk(SO([-.13,-.29,-.15,-.19]),.6,'rgba(255,255,255,.9)');stk(SO([-.13,.17,-.15,.26]),.6,'rgba(255,255,255,.75)');
+    cel(RPB([-.35,-.45,.24,-.45,.29,-.41,.35,-.4,.35,-.34,-.35,-.34],.02,.004,3),WOOD,{sd:.03,dx:-.6,sc:WOOD_S,lw:1});
+    cel(RPB([-.35,.34,.35,.34,.35,.45,-.35,.45],.02,.004,5),WOOD,{sd:.03,dx:-.6,sc:WOOD_S,lw:1});
+    stk(SO([-.29,-.395,.18,-.395]),.5,WOOD_S);stk(SO([-.29,.395,.29,.395]),.5,WOOD_S)}
+  else if(k==='tooth'){// a gold molar, drilled through the crown and hung on a twine; one cusp is chipped
+    const th=SP([-.28,-.2,-.24,-.33,-.13,-.37,-.04,-.31,.05,-.31,.13,-.37,.24,-.33,.29,-.2,.31,-.04,.26,.08,.22,.22,.2,.36,.14,.45,.08,.38,.06,.22,0,.15,-.06,.22,-.08,.38,-.14,.45,-.2,.36,-.22,.22,-.26,.08,-.31,-.04]);
+    cel(th,'#e6b43a',{sd:.08,dx:-.6,sc:'#b8861c',lw:1});
+    stk(SO([-.24,-.18,-.26,.0,-.22,.1]),.7,'#fff0b0');stk(SO([-.16,.24,-.17,.36]),.55,'#fff0b0');stk(SO([-.2,.06,0,.1,.2,.06]),.55,'#b8861c');
+    fl(PL([.2,-.35,.26,-.31,.21,-.27]),'#b8861c');stk(SO([.2,-.35,.21,-.27,.26,-.31]),.55,'#7a5810');
+    fl(CIR(0,-.22,.032),'#5a3e10');rLoop(-.24)}
+  else if(k==='canary'){// a yellow canary on its perch in a little brass cage; one bar is bent
+    rLoop(-.42,BRASS_S,.024);
+    const dm=new Path2D();dm.moveTo(-.34,.38);dm.lineTo(-.34,-.06);dm.bezierCurveTo(-.34,-.3,-.18,-.4,0,-.4);dm.bezierCurveTo(.18,-.4,.34,-.3,.34,-.06);dm.lineTo(.34,.38);
+    g.save();g.clip(dm);fl(new Path2D('M-1 -1H1V1H-1Z'),'rgba(70,50,30,.16)');g.restore();
+    cel(PL([-.12,.1,-.29,.2,-.26,.26,-.08,.17]),'#d8a830',{sd:.02,lw:.85});
+    cel(SP([-.15,.12,-.13,.0,-.03,-.07,.08,-.05,.12,.05,.06,.15,-.06,.17]),'#f6d044',{sd:.05,dx:-.6,sc:'#d4a82a',lw:.95});
+    cel(SP([-.11,.04,0,.01,.06,.08,-.04,.12]),'#e6ba32',{sd:.02,lw:.75});
+    cel(CIR(.06,-.1,.078),'#f6d044',{sd:.03,lw:.95});cel(PL([.125,-.115,.185,-.095,.125,-.07]),'#e08a3a',{sd:0,lw:.75});fl(CIR(.08,-.12,.018),'#2a2018');
+    [-.05,.02].forEach(x=>stk(SO([x,.16,x,.2]),.6,'#a86e38'));
+    cel(RPB([-.27,.19,.27,.19,.27,.225,-.27,.225],.01,.003,7),WOOD,{sd:.01,lw:.8});
+    cord(dm,.03,BRASS);
+    cord(SO([-.17,.38,-.17,-.33]),.02,BRASS);cord(SO([.17,.38,.17,.14,.23,.05,.175,-.06,.17,-.33]),.02,BRASS);
+    cel(RPB([-.4,.37,.4,.37,.38,.46,-.38,.46],.02,.005,5),BRASS,{sd:.03,dx:-.6,sc:BRASS_S,lw:1})}
+  else if(k==='oilcan'){// a rusty oil can, tied on by its neck: a long spout, bent near the tip, still weeping a drop of oil
+    rLoop(-.3);
+    const hd=new Path2D();hd.moveTo(-.17,-.02);hd.bezierCurveTo(-.46,-.06,-.48,.3,-.25,.3);cord(hd,.04,'#7a8286');
+    const sp=new Path2D();sp.moveTo(.02,-.18);sp.lineTo(.08,-.2);sp.lineTo(.36,-.41);sp.lineTo(.46,-.4);sp.lineTo(.465,-.37);sp.lineTo(.37,-.375);sp.lineTo(.05,-.13);sp.closePath();sp._bb=[.02,-.41,.47,-.13];
+    cel(sp,'#9aa2a6',{sd:.02,lw:.9});
+    const dr=new Path2D();dr.moveTo(.462,-.36);dr.quadraticCurveTo(.474,-.33,.474,-.315);dr.arc(.462,-.315,.012,0,Math.PI);dr.quadraticCurveTo(.45,-.33,.462,-.36);dr.closePath();fl(dr,'#3a3020');
+    const b=new Path2D();b.moveTo(-.32,.43);b.lineTo(-.18,-.04);b.quadraticCurveTo(-.15,-.12,-.07,-.14);b.lineTo(.07,-.14);b.quadraticCurveTo(.15,-.12,.18,-.04);b.lineTo(.32,.43);b.quadraticCurveTo(0,.47,-.32,.43);b.closePath();b._bb=[-.32,-.14,.32,.46];
+    cel(b,'#8f989c',{sd:.08,dx:-.6,sc:'#687074',lw:1});
+    g.save();g.clip(b);[[-.17,.3,.1,.055,.2],[.15,.37,.08,.04,0],[.08,.08,.045,.03,-.3],[-.05,.43,.06,.03,0]].forEach(([x,y,a,c,r])=>fl(ELL(x,y,a,c,r),'rgba(160,82,40,.78)'));[[-.2,.28],[.17,.36]].forEach(([x,y])=>fl(CIR(x,y,.018),'#6a3418'));g.restore();
+    stk(SO([-.3,.41,0,.445,.3,.41]),.6,'#5e6468');stk(SO([-.13,-.02,-.22,.28]),.6,'rgba(255,255,255,.55)');
+    cel(RPB([-.06,-.21,.06,-.21,.065,-.13,-.065,-.13],.02,.005,3),'#7a8286',{sd:.02,lw:.85});cord(SO([-.066,-.17,0,-.16,.066,-.17]),.024,TWINE)}
 }
-/* a relic as a charm: a round medallion whose rim is its label. o.big adds the glow at full size; o.frag: Broken, n of 3 pieces */
-function miniCharm(lb){const rim=charmRim(lb),hot=lb==='l'||lb==='m'||lb==='x';if(hot){g.save();g.globalCompositeOperation='lighter';rglow(0,0,2.4,LB[LBI[lb]].c,.4);g.restore()}cel(CIR(0,0,1),rim,{sd:0,lw:.6});fl(CIR(0,0,.48),lb==='cu'?'#6a5466':'#efe0bd')}
-function charmRim(lb){return lb==='x'?lbCol('x'):lb==='cu'?'#4e3a4c':lb?LB[LBI[lb]].c:'#a08a64'}
-function relicCharm(k,lb,o){o=o||{};const t=performance.now()/1000,rim=charmRim(lb),hot=lb==='l'||lb==='m'||lb==='x';
-  if(o.bail!==false){cel(CIR(0,-1.08,.17),'#8a7a5a',{sd:.02,lw:.8});fl(CIR(0,-1.08,.08),o.hole||'#5a4632')}
-  if(hot&&o.glow!==false){g.save();g.globalCompositeOperation='lighter';rglow(0,0,1.9,lb==='x'?rim:LB[LBI[lb]].c,.32+.1*Math.sin(t*2.6));g.restore()}
-  if(lb==='cu'&&o.glow!==false){rglow(0,0,1.7,'#3a1a38',.45)}
-  const face=lb==='cu'?'#6a5466':'#efe0bd';
-  const draw=()=>{cel(CIR(0,0,1),rim,{sd:.14,dx:-.6,lw:1.05});
-    if(lb==='x'){g.save();g.globalAlpha=.55;const cg=g.createConicGradient?g.createConicGradient(t*.8,0,0):null;if(cg){['#f0a0a0','#f0d890','#a8e0a0','#98c8f0','#c8a0f0','#f0a0a0'].forEach((c,i)=>cg.addColorStop(i/5,c));g.fillStyle=cg;g.fill(CIR(0,0,1));}g.restore();stk(CIR(0,0,1),1,OUT)}
-    cel(CIR(0,0,.78),face,{sd:.08,dx:.6,dy:.8,lw:.85});
-    if(lb==='cu'){g.save();g.clip(CIR(0,0,.78));g.globalAlpha=.75;tf(0,0,1.45,()=>relicIcon(k));g.restore()}else tf(0,0,1.45,()=>relicIcon(k));
-    if(lb==='cu'){// cracks through the rim and into the face
-      [[-.3,-.96,-.22,-.66,-.34,-.48],[.7,.7,.5,.52,.56,.36],[.96,-.24,.72,-.18]].forEach(a=>stk(SO(a),1,'#1e1018'))}
-    if(lb==='x')for(let i=0;i<3;i++){const a=t*.9+i*TAU/3;twinkle(Math.cos(a)*.9,Math.sin(a)*.9,.16+.05*Math.sin(t*4+i),'#fffbe8')}
-    else if(hot&&Math.sin(t*2.2+(o.seed||0))>.6)twinkle(.56,-.56,.18,'#fffbe0')};
-  if(!o.frag){draw();return}
-  // Broken: the pieces you have sit in place, the rest is a pencilled outline
-  const n=o.frag,cr=[-90,30,150].map((d,i)=>{const a=d*Math.PI/180,c=Math.cos(a),q=Math.sin(a),w=[.07,-.06,.05][i];return [.03,.02,c*.36-q*w,q*.36+c*w,c*.66+q*w,q*.66-c*w,c*1.2,q*1.2]});
-  g.save();g.setLineDash([.09,.07]);g.lineWidth=OLW*.6/K;g.strokeStyle='rgba(60,40,24,.55)';g.stroke(CIR(0,0,1));g.restore();
-  const poly=(a,p)=>{for(let j=0;j<a.length;j+=2)p.lineTo(a[j],a[j+1]);return p},sector=i=>{const a=cr[i],b=cr[(i+1)%3],p=new Path2D();p.moveTo(a[0],a[1]);poly(a.slice(2),p);
-    const a0=Math.atan2(a[7],a[6]),a1=Math.atan2(b[7],b[6]);p.arc(0,0,1.2,a0,a1+(a1<a0?TAU:0));poly(b.slice(0,-2).reverse().reduce((o,v,j,A)=>j%2?o:o.concat([A[j+1],v]),[]),p);p.closePath();return p};
-  const crack=a=>{const p=new Path2D();p.moveTo(a[0],a[1]);poly(a.slice(2,6),p);const e=Math.hypot(a[6],a[7]);p.lineTo(a[6]/e*1.02,a[7]/e*1.02);g.save();g.lineCap=g.lineJoin='round';g.lineWidth=OLW*.95/K;g.strokeStyle=OUT;g.stroke(p);g.restore()};
-  for(let i=0;i<Math.min(3,n);i++){g.save();g.clip(sector(i));draw();g.restore()}
-  if(n<3)for(let i=0;i<Math.min(3,n);i++){crack(cr[i]);crack(cr[(i+1)%3])}else cr.forEach(crack)}
+// a relic's object, drawn once into a canvas at S css px per charm unit (the object fills about ±1). Cursed ones are darkened; Broken ones are a jagged part of it
+const RSPR=new Map();
+function rArtLayer(k,S,E){const px=Math.ceil(2*E*S*dpr),c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d'),sg=g,sk=K,sp=PAINT;g=x;K=S;PAINT=true;x.setTransform(S*dpr,0,0,S*dpr,E*S*dpr,E*S*dpr);
+  try{tf(0,0,2,()=>relicArt(k))}finally{g=sg;K=sk;PAINT=sp}return c}
+// Broken: three jagged thirds, cut from the middle out
+const FRAGC=[-90,30,150].map((d,i)=>{const a=d*Math.PI/180,c=Math.cos(a),q=Math.sin(a),w=[.07,-.06,.05][i];return [.03,.02,c*.36-q*w,q*.36+c*w,c*.66+q*w,q*.66-c*w,c*1.4,q*1.4]});
+function fragSector(i){const cr=FRAGC,poly=(a,p)=>{for(let j=0;j<a.length;j+=2)p.lineTo(a[j],a[j+1]);return p},a=cr[i],b=cr[(i+1)%3],p=new Path2D();p.moveTo(a[0],a[1]);poly(a.slice(2),p);
+  const a0=Math.atan2(a[7],a[6]),a1=Math.atan2(b[7],b[6]);p.arc(0,0,1.4,a0,a1+(a1<a0?TAU:0));poly(b.slice(0,-2).reverse().reduce((o,v,j,A)=>j%2?o:o.concat([A[j+1],v]),[]),p);p.closePath();return p}
+function relicSpr(k,lb,S,fr){S=Math.max(S,11);const q=Math.round(Math.log(S)/Math.log(1.12)),Sq=1.12**q,E=1.3,key=k+'|'+(lb||'')+'|'+q+'|'+dpr+'|'+(fr||0);let s=RSPR.get(key);if(s)return s;if(RSPR.size>400)RSPR.clear();
+  const a=rArtLayer(k,Sq,E),W=a.width;let c=a;
+  if(lb==='cu'){const x=a.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(44,16,42,.34)';x.fillRect(0,0,W,W);x.restore()}
+  if(fr){c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d'),sg=g,sk=K;g=x;K=Sq;x.setTransform(Sq*dpr,0,0,Sq*dpr,E*Sq*dpr,E*Sq*dpr);
+    try{for(let i=0;i<Math.min(3,fr);i++){g.save();g.clip(fragSector(i));g.drawImage(a,-E,-E,2*E,2*E);g.restore()}
+      // the cracks: only where there is something to crack
+      g.save();g.globalCompositeOperation='source-atop';g.lineCap=g.lineJoin='round';g.lineWidth=OLW*1.1/K;g.strokeStyle=OUT;
+      const cut=i=>{const p=new Path2D(),a=FRAGC[i];p.moveTo(a[0],a[1]);for(let j=2;j<a.length;j+=2)p.lineTo(a[j],a[j+1]);g.stroke(p)};
+      if(fr<3){for(let i=0;i<fr;i++){cut(i);cut((i+1)%3)}}else[0,1,2].forEach(cut);g.restore();
+      // what is still missing shows as a faint outline of the whole
+      if(fr<3){const gh=document.createElement('canvas');gh.width=gh.height=W;const y=gh.getContext('2d');y.drawImage(a,0,0);y.globalCompositeOperation='source-in';y.fillStyle='rgba(70,48,30,.2)';y.fillRect(0,0,W,W);
+        g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-over';g.drawImage(gh,0,0);g.restore()}}
+    finally{g=sg;K=sk}}
+  s={c,E};RSPR.set(key,s);return s}
+// Celestial: a slow rainbow runs across the object
+const CELB=document.createElement('canvas');
+function celestDraw(s,t){const w=s.c.width;if(CELB.width!==w){CELB.width=CELB.height=w}const x=CELB.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,w,w);x.drawImage(s.c,0,0);
+  x.globalCompositeOperation='source-atop';const p=((t*.14)%1)*2.4-.7,gr=x.createLinearGradient(w*(p-.42),0,w*(p+.42),w*.5);
+  ['rgba(255,120,120,0)','rgba(255,130,120,.62)','rgba(255,214,90,.66)','rgba(120,222,130,.66)','rgba(100,176,255,.66)','rgba(190,120,255,.62)','rgba(190,120,255,0)'].forEach((c,i)=>gr.addColorStop(i/6,c));
+  x.fillStyle=gr;x.fillRect(0,0,w,w);g.drawImage(CELB,-s.E,-s.E,2*s.E,2*s.E)}
+// Cursed: dark smoke curls off it
+function curseSmoke(t,sd){for(let i=0;i<6;i++){const ph=(t*.26+i/6+sd*.137)%1,x=Math.sin(ph*4.4+i*2.1+sd)*.3*ph+((i%3)-1)*.2,y=.1-ph*1.55,r=.2+ph*.34;rglow(x,y,r,'#26122a',.5*Math.sin(Math.PI*ph)**1.4)}}
+/* a relic, drawn where its loop meets (0,-1.08). Its label shows as light (Legendary and up), a rainbow (Celestial), smoke (Cursed) or a broken part (o.frag: n of 3) */
+function relicCharm(k,lb,o){o=o||{};const t=performance.now()/1000,hot=lb==='l'||lb==='m'||lb==='x',m=g.getTransform(),S=Math.hypot(m.a,m.b)/dpr,sd=o.seed||0;
+  if(hot&&!o.frag&&o.glow!==false){g.save();g.globalCompositeOperation='lighter';rglow(0,.05,1.6,lb==='x'?lbCol('x'):LB[LBI[lb]].c,.28+.08*Math.sin(t*2.6+sd));g.restore()}
+  const s=relicSpr(k,o.frag?null:lb,S,o.frag||0);
+  if(lb==='x'&&!o.frag)celestDraw(s,t);else g.drawImage(s.c,-s.E,-s.E,2*s.E,2*s.E);
+  if(lb==='cu'&&!o.frag&&o.glow!==false)curseSmoke(t,sd);
+  if(hot&&!o.frag&&o.glow!==false&&Math.sin(t*2.2+sd)>.6)twinkle(.52,-.48,.16,'#fffbe0')}
+// on the miner's belt: the same object, tiny
+function miniCharm(k,lb,sd){relicCharm(k,lb,{seed:sd})}
 /* ---- the Vault: every relic you own hangs on the rails, your belt hangs below them. Tap a charm and the warden reads it out; tap it again to move it ---- */
 const VORD=['x','m','l','cu','e','r','c'];
 const vShelf=()=>M.inv.filter(r=>!M.carry.includes(r.id)).sort((a,b)=>VORD.indexOf(a.lb)-VORD.indexOf(b.lb)||RELIC[a.k].n.localeCompare(RELIC[b.k].n)||a.id-b.id);
@@ -3436,8 +3529,8 @@ function padlock(s){tf(0,0,s,()=>{const sh=new Path2D();sh.moveTo(-.5,0);sh.line
 function vaultIdle(){const n=M.inv.length,c=carried().length;if(!n)return M.lostN?'Empty again. Elites carry relics: look for the ones that glow.':'Nothing here yet. Elites carry relics: look for the ones that glow.';
   if(!c)return 'Your belt is empty. Tap a charm to read it, tap it again to carry it.';return slotsUsed()>=5?'A full belt. Lose a fight down there and every charm on it is gone.':'What you carry works. What stays here is safe.'}
 function relSay(r,extra){const L=relLines(r),cu=r.cu?`\n§Cursed: ${CURSE[r.cu].n}. ${CURSE[r.cu].d}`:'';let lens='';
-  if(r.k==='lens'&&M.carry.includes(r.id)){const cp=relAct().filter(e=>e.copy&&String(e.id).startsWith(r.id+'c'));lens=cp.length?`\nRight now it copies your ${cp.map(e=>RELIC[e.k].n).join(' and ')}.`:'\nRight now there is nothing for it to copy.'}
-  return `${relName(r)}.\n${L.join('\n')}${cu}${lens}${extra?'\n'+extra:''}`}
+  if(r.k==='mirror'&&M.carry.includes(r.id)){const cp=relAct().filter(e=>e.copy&&String(e.id).startsWith(r.id+'c'));lens=cp.length?`\nRight now it copies your ${cp.map(e=>RELIC[e.k].n).join(' and ')}.`:'\nRight now there is nothing for it to copy.'}
+  return `¤${r.lb}|${LB[LBI[r.lb]].n}\n${r.lb==='cu'?'§':''}${RELIC[r.k].n}.\n${L.join('\n')}${cu}${lens}${extra?'\n'+extra:''}`}
 function vaultTap(id,where,slot){const V=room.v,r=id&&invOf(id),now=performance.now()/1000,used=slotsUsed();
   const hint=x=>(M.vMoves||0)<3?x:'';const moved=x=>{V.sw[x]=now;M.vMoves=(M.vMoves||0)+1;RA=null;rDirty=true;save()};
   if(where==='ring'){const s=V.sel&&invOf(V.sel);if(!s){say(vaultIdle());return}
@@ -3445,8 +3538,8 @@ function vaultTap(id,where,slot){const V=room.v,r=id&&invOf(id),now=performance.
     if(used+rSize(s)>5){say(rSize(s)>1?'That one needs two free rings.':'Your belt is full. Tap a charm on it to swap.');room.shake=5;return}
     M.carry.push(s.id);V.sel=null;moved(s.id);sfx('buy');say(`${RELIC[s.k].n}, on your belt.`);return}
   if(where==='belt'){const s=V.sel&&V.sel!==id&&invOf(V.sel);
-    if(s&&M.carry.includes(s.id)){// swap two charms on the belt: order matters for a Twin Lens
-      const a=M.carry.indexOf(s.id),b=M.carry.indexOf(id);M.carry[a]=id;M.carry[b]=s.id;moved(id);moved(s.id);V.sel=null;sfx('tick');say(`Swapped. ${M.carry.some(x=>invOf(x).k==='lens')?'A Twin Lens copies whatever hangs to its right.':''}`.trim());return}
+    if(s&&M.carry.includes(s.id)){// swap two charms on the belt: order matters for a Shaving Mirror
+      const a=M.carry.indexOf(s.id),b=M.carry.indexOf(id);M.carry[a]=id;M.carry[b]=s.id;moved(id);moved(s.id);V.sel=null;sfx('tick');say(`Swapped. ${M.carry.some(x=>invOf(x).k==='mirror')?'The Shaving Mirror copies whatever hangs to its right.':''}`.trim());return}
     if(s){// a shelf charm onto this place on the belt; the one here goes back to the rails
       if(boundLock(r)){say(`The ${RELIC[r.k].n} won't come off. ${10-(r.bw||0)} more wins in a row.`);room.shake=5;return}
       if(used-rSize(r)+rSize(s)>5){say('That one needs two free rings.');room.shake=5;return}
@@ -4029,7 +4122,7 @@ const WEAP={
 const wpn=()=>WEAP[FT?FT.wpn:M.wpn]||WEAP.pick;
 const pMaxHp=()=>Math.round(100*(1+.1*lvB('end'))*rMul('hp'));
 const pDmg=()=>wpn().dmg*(1+.08*lvB('str'))*dmgMul();
-const pCyc=()=>Math.max(.18,wpn().cyc/(1+.03*lvB('agi'))/(FT&&FT.haste>0?1.3:1)/rMul('spd'));
+const pCyc=()=>Math.max(.18,wpn().cyc/(1+.03*lvB('agi'))/(FT&&FT.haste>0?1.3:1)/rMul('spd'))/slowK();
 const pParry=()=>Math.min(.55,(.17+.005*lvB('agi'))*rMul('parryW'));
 const pCrit=()=>Math.min(.6,.02*lvB('app')+rAdd('crit'));
 const lootMul=()=>1+.04*lvB('app');
@@ -4108,13 +4201,13 @@ const target=()=>{if(FT.tgt&&!FT.tgt.dead&&!FT.tgt.und)return FT.tgt;let b=null;
 /* ---- player actions ---- */
 // a tap is judged at touch-down (the ring's timing) and swung at touch-up, so a quick tap is never late
 function ready(at){return at-FT.sw>=pCyc()*.62}
-function strikeJudge(at){const c=pCyc(),s=at-FT.sw;return Math.abs(s-c)<=.085+.002*lvB('agi')?'perfect':'hit'}
+function strikeJudge(at){const c=pCyc(),s=at-FT.sw;return Math.abs(s-c)<=(.085+.002*lvB('agi'))/slowK()?'perfect':'hit'}
 function fStrike(kind,perfect,f0){const f=f0&&!f0.dead&&!f0.und?f0:target();if(!f||FT.end)return;FT.sw=FT.t;FT.swk=kind;FT.hitAt=FT.t+.07;FT.hitF={f,kind,perfect};FT.taps++;
   if(kind==='heavy'){FT.shake=Math.max(FT.shake,3)}}
 function landHit(){const h=FT.hitF;FT.hitF=null;const f=h.f;if(f.dead)return;const W=wpn();
   if(W.bomb){if(h.kind==='counter')explode({x:f.x,crit:true,pb:1},0);else plantBomb(h.perfect,h.kind==='heavy');return}
-  let d=pDmg()*rand(.92,1.08),crit=h.perfect||h.kind==='counter'||Math.random()<pCrit()||relAct().some(e=>e.k==='clock'&&e.ln>=3&&lowHp(e));
-  if(h.kind==='heavy')d*=W.heavy;if(h.kind==='counter')d*=1.5;if(f.stun>0)d*=1.25;if(crit)d*=CRIT;
+  let d=pDmg()*rand(.92,1.08),crit=h.perfect||h.kind==='counter'||Math.random()<pCrit()||(FT.slowT>0&&FT.slowE&&FT.slowE.ln>=3);
+  if(h.kind==='heavy')d*=W.heavy;if(h.kind==='counter')d*=1.5;if(f.stun>0)d*=1.25;if(crit)d*=CRIT*toothMul();
   strikeFoe(f,d,crit,h.kind);
   if(h.kind==='heavy'&&W.stag){const o=nearOthers(f,1)[0];if(o&&Math.abs(o.x-f.x)<1.4){strikeFoe(o,d*.8,crit,'heavy');o.hurt=1}}
   if(h.kind==='heavy'){f.hurt=1;f.x+=FT.side*.22;if(f.st==='wind'&&(EN[f.k].sp<1||W.stag)&&!f.boss)interrupt(f)}
@@ -4123,7 +4216,7 @@ function landHit(){const h=FT.hitF;FT.hitF=null;const f=h.f;if(f.dead)return;con
 // one blow on one creature: damage, then what the weapon adds (Stagger now; element stacks and relics hook in here)
 function strikeFoe(f,d,crit,kind){if(f.dead||f.und)return;
   if(f.sh>0&&kind!=='venom'){const ab=Math.min(f.sh,Math.round(d));f.sh-=ab;d-=ab;fnum(f.x,barY(f)+.4,String(ab),'#b8cce0',.32);f.flash=.1;if(f.sh<=0){pop(f,'Shield broken!','#cfe0f0',.36);burst(f.x,EN[f.k].sp*.6,'#cfe0f0',12);sfx('hit')}if(d<1)return}
-  if(FT.tut&&FT.tut.step===0&&kind!=='venom'&&++FT.tut.hits>=3){FT.tut.step=1;f.gap=.2;f.t=0}const ar=EN[f.k].armor&&!(f.stun>0)&&kind!=='venom';if(ar){d*=1-EN[f.k].armor;if(!f.arT||FT.t-f.arT>2.5){f.arT=FT.t;pop(f,'Armoured: parry or stagger it','#d8d0c4',.24)}}
+  if(FT.tut&&FT.tut.step===0&&kind!=='venom'&&++FT.tut.hits>=3){FT.tut.step=1;f.gap=.2;f.t=0}const ar=EN[f.k].armor&&!(f.stun>0)&&kind!=='venom'&&!(crit&&toothBite());if(ar){d*=1-EN[f.k].armor;if(!f.arT||FT.t-f.arT>2.5){f.arT=FT.t;pop(f,'Armoured: parry or stagger it','#d8d0c4',.24)}}
   d=Math.max(1,Math.round(d));dmgFoe(f,d,crit&&!ar,ar?'armor':kind);if(f.dead)return;
   if(wpn().stag&&kind!=='bomb'&&kind!=='chain'&&kind!=='venom'&&kind!=='skill')addStag(f,(kind==='heavy'?.45:kind==='counter'?.4:.16)*(crit?1.3:1)*(f.boss?.5:f.el?.75:1));
   onHit(f,d,crit,kind)}
@@ -4139,7 +4232,7 @@ const fuseMul=()=>1,bombR=()=>1,bombDmg=()=>1,dmgTaken=()=>1;
 function explode(b,chain){if(b.done)return;b.done=1;const R_=WEAP.bomb.R*bombR();FT.booms.push({x:b.x,t:0,r:R_});FT.shake=Math.max(FT.shake,b.pb?4:6);lifeSfx('thud');sfx('hit');
   burst(b.x,.25,'#e8b060',12);burst(b.x,.2,'#7a6656',10);
   liveFoes().forEach(f=>{if(Math.abs(f.x-b.x)>R_+.22*(EN[f.k].sc||1))return;let d=WEAP.bomb.dmg*(1+.08*lvB('str'))*dmgMul()*rand(.92,1.08)*(1+.25*(chain||0))*bombDmg()*(b.pb?.8:1)*(b.det?1.3:1);
-    if(f.stun>0)d*=1.25;if(b.crit)d*=CRIT;strikeFoe(f,d,b.crit,'bomb');if(f.dead)return;f.hurt=1;f.x+=Math.sign(f.x-b.x||FT.side)*.16;if(f.st==='wind'&&EN[f.k].sp<1&&!f.boss)interrupt(f)});
+    if(f.stun>0)d*=1.25;if(b.crit)d*=CRIT*toothMul();strikeFoe(f,d,b.crit,'bomb');if(f.dead)return;f.hurt=1;f.x+=Math.sign(f.x-b.x||FT.side)*.16;if(f.st==='wind'&&EN[f.k].sp<1&&!f.boss)interrupt(f)});
   if(hasR('fuse'))FT.bombs.forEach(o=>{if(!o.done&&o.t>=o.fly&&Math.abs(o.x-b.x)<=R_*1.6){o.det=b.det;setTimeout(()=>{if(FT)explode(o,(chain||0)+1)},90)}})}
 const dmgMul=()=>(1+.12*(M.wlv[FT?FT.wpn:M.wpn]||0))*rMul('dmg');
 // top of a creature's little health bar, in units above the ground: numbers and calls start above it
@@ -4170,7 +4263,7 @@ function foeAI(f,dt){const e=EN[f.k];f.t+=dt;f.hurt=Math.max(0,f.hurt-dt*3);f.fl
   const d=f.tx+(f.st==='idle'&&f.so?f.so:0)-f.x;if(Math.abs(d)>.02){f.x+=Math.sign(d)*Math.min(Math.abs(d),dt*(f.st==='enter'?2.4:1.6)*(f.af==='swift'?1.5:1));f.walk=(f.walk||0)+dt*9}else if(f.st==='enter'){f.st='idle';f.t=0}
   if(f.st==='idle'){if(!f.so||f.t>(f.sot||0)){f.sot=f.t+rand(1.2,2.6);f.so=rand(-.14,.14)}
     if(f.t>=f.gap&&!FT.ring&&FT.t>=(FT.nextAtk||.9)&&Math.abs(f.x-P.x)<=e.range+1.25&&(!FT.tut||FT.tut.step>=1)){let r=Math.random(),a=e.atk[0];for(const x of e.atk){if(r<x.p){a=x;break}r-=x.p}
-      const tu=FT.tut&&FT.tut.step<3;if(tu)a=e.atk[0];f.atk=a;f.n=tu?1:a.n||1;f.st='wind';f.t=0;f.windT=tu?(FT.tut.step===1?1.7:1.35):a.wind*(f.el?.85:1)*(f.af==='swift'?.65:1)*(f.ven&&relAct().some(e=>e.k==='gland'&&e.ln>=2)?1+Math.min(.3,.01*f.ven):1);if(f.digs)f.windT*=.85;FT.ring={f,t:0,T:f.windT};
+      const tu=FT.tut&&FT.tut.step<3;if(tu)a=e.atk[0];f.atk=a;f.n=tu?1:a.n||1;f.st='wind';f.t=0;f.windT=tu?(FT.tut.step===1?1.7:1.35):a.wind*(f.el?.85:1)*(f.af==='swift'?.65:1)*(f.ven&&relAct().some(e=>e.k==='toad'&&e.ln>=2)?1+Math.min(.3,.01*f.ven):1);if(f.digs)f.windT*=.85;FT.ring={f,t:0,T:f.windT};
       if(tu){FT.saidH=null;FT.hint=FT.tut.step===1?"It's winding up! Hold the guard pad.":'Now press guard just as the red ring closes!'}}}
   else if(f.st==='wind'){FT.ring.t=f.t;if(f.t>=f.windT){foeHit(f);if(f.st==='stun'||f.dead){f.n=0;if(FT.ring&&FT.ring.f===f)FT.ring=null}else{f.n--;if(f.n>0){f.st='wind';f.t=0;f.windT=f.atk.gn;FT.ring={f,t:0,T:f.windT,fast:1}}else{f.st='rec';f.t=0;FT.ring=null}}}}
   else if(f.st==='rec'){if(f.t>=f.atk.rec){f.st='idle';f.t=0;f.gap=rand(e.gap[0],e.gap[1])*(f.el?.75:1)*(f.af==='swift'?.6:1)}}}
@@ -4207,7 +4300,7 @@ function foeHit(f){const a=f.atk;f.lunge=1;let d=f.dmg*a.hit*rand(.9,1.1)*dmgTak
   if(FT.gd!==null){d*=(a.heavy?.5:.3)*rMul('block');rEv('block',{f});fnum(P.x,1.6,d<1?'Blocked!':'Blocked '+Math.round(d),'#e6d2b0',.3);sfx('hit')}
   else{if(cursed('glass'))d=Math.max(d,FT.max*.4);rEv('hitTaken',{d});FT.flinch=1;FT.ch=0;FT.heavyT=0;FT.shake=Math.max(FT.shake,a.heavy?7:4);lifeSfx('thud');fnum(P.x,1.6,'-'+Math.round(d),'#ff9a7a',a.heavy?.52:.42)}
   if(FT.shield>0&&d>0){const ab=Math.min(FT.shield,d);FT.shield-=ab;d-=ab;burst(P.x+FT.side*.7,.8,'#a8a090',6);const rf=Math.round(ab*.5);if(rf>0&&!f.dead){strikeFoe(f,rf,false,'chain')}}
-  FT.hp=Math.max(0,FT.hp-Math.round(d));if(FT.hp<=0&&!FT.end){FT.end='lost';FT.endT=0;FT.ring=null;sfx('fail')}}
+  FT.hp=Math.max(0,FT.hp-Math.round(d));if(FT.hp<=0&&!FT.end){FT.end='lost';FT.endT=0;FT.ring=null;sfx('fail')}else if(FT.hp<FT.max*.3)rEv('low')}
 
 /* ---- the build: elements, skills, relics ---- */
 const ELEM={shock:{n:'Shock',c:'#9fd8ee',ore:'qz'},venom:{n:'Venom',c:'#a6c95e',ore:'glow'}};
@@ -4221,55 +4314,55 @@ const SKILL={
 /* ---- relics. Each one is a single table row and stands alone; there are no sets and no combo list. Relics read and write the same
    events and resources, so the right three feed each other. A row:
      n name · d its one line ({v} is its value at the relic's label) · vals its value at Common, Rare, Epic, Legendary, Mythic, Celestial, Cursed
-     sc 'mul' or 'div': how a Twin Lens copy at s% strength scales the value · x1 / x2 the Legendary and Mythic extra lines · cel the Celestial twist
+     sc 'mul' or 'div': how a Shaving Mirror copy at s% strength scales the value · x1 / x2 the Legendary and Mythic extra lines · cel the Celestial twist
      on event hooks: hit, parry, block, hitTaken, kill, skill, start, end, streak · mod modifiers: dmg, parryW, cdRate, spd, crit, hp, block, rig, nz, assist, away
    Adding a relic means adding a row. e (passed to every hook) holds its value v, its extra-line level ln (1 Legendary, 2 Mythic, 3 Celestial) and id ---- */
 const LB=[{k:'c',n:'Common',c:'#a9a59d'},{k:'r',n:'Rare',c:'#5b8fd6'},{k:'e',n:'Epic',c:'#9b68d4'},{k:'l',n:'Legendary',c:'#e2ac34'},{k:'m',n:'Mythic',c:'#d0453a'},{k:'x',n:'Celestial',c:'#e8dcf4'},{k:'cu',n:'Cursed',c:'#4e3a4c'}];
 const LBI=Object.fromEntries(LB.map((l,i)=>[l.k,i]));
 const lbCol=lb=>lb==='x'?hsl2hex(Math.round(performance.now()/25/7.5)*7.5,.62,.7):LB[LBI[lb]].c;
-const lowHp=e=>FT&&FT.hp<FT.max*(e.ln>=2&&e.k==='clock'?.5:.3);
 const RELIC={
-  gland:{n:'Venom Gland',d:'Every hit adds {v} Venom stack{s}.',vals:[1,1.5,2,2.5,3,3.5,3],sc:'mul',ic:'gland',
-    x1:'Crits add twice as many.',x2:'Each Venom stack slows its wind-ups by 1%, up to 30%.',cel:'Venom heals you for a tenth of the damage it deals.',
-    on:{hit(e,c){if(c.kind==='chain'||c.kind==='venom')return;addStacks(c.f,'venom',e.v*(c.crit&&e.ln>=1?2:1))}}},
-  cuts:{n:'Thousand Cuts',d:'Every {v}th hit repeats all the stacks on the target.',vals:[10,9,8,7,6,5,4],sc:'div',ic:'cuts',
-    x1:'The repeat also deals 5 damage per stack.',x2:'It repeats them twice.',cel:'It also copies them onto every other creature.',
-    on:{hit(e,c){if(c.kind==='chain'||c.kind==='venom')return;const n=FT.rc[e.id]=(FT.rc[e.id]||0)+1;if(n%e.v)return;const f=c.f,v=f.ven||0,s=f.shk||0;if(!v&&!s)return;
-      for(let r=0;r<(e.ln>=2?2:1);r++){if(v)addStacks(f,'venom',v);if(s)addStacks(f,'shock',s)}if(e.ln>=3)liveFoes().forEach(o=>{if(o!==f){if(v)addStacks(o,'venom',v);if(s)addStacks(o,'shock',s)}});
-      if(e.ln>=1)strikeFoe(f,5*(v+s),false,'chain');pop(f,'Thousand Cuts!','#c8e08a',.36);FT.shake=Math.max(FT.shake,3)}}},
-  rot:{n:'Rot Bloom',d:'When a poisoned creature dies, {v}% of its Venom jumps to the next one.',vals:[100,130,160,200,240,300,300],sc:'mul',ic:'rot',
-    x1:'The jump also deals 5 damage per stack.',x2:'It jumps to every creature.',cel:'It bursts for 2% of its max HP per stack on every creature.',
+  toad:{n:'Toad in a Jar',d:'Every strike adds {v} Venom stack{s}.',vals:[1,1.5,2,2.5,3,3.5,3],sc:'mul',
+    x1:'Crits add twice as many.',x2:'Toad venom numbs: each stack slows a creature\'s wind-ups by 1%, up to 30%.',cel:'The venom feeds the toad, and the toad feeds you: Venom heals you for a tenth of its damage.',
+    on:{hit(e,c){if(c.kind==='chain'||c.kind==='venom'||c.kind==='rig'||c.kind==='rubble')return;addStacks(c.f,'venom',e.v*(c.crit&&e.ln>=1?2:1))}}},
+  tally:{n:'Tally Stick',d:'Every {v}th strike doubles all the stacks on the target.',vals:[10,9,8,7,6,5,4],sc:'div',
+    x1:'Each notch bites: the doubling also deals 5 damage per stack.',x2:'It doubles them twice.',cel:'It also copies the stacks onto every other creature.',
+    on:{hit(e,c){if(c.kind==='chain'||c.kind==='venom'||c.kind==='rig'||c.kind==='rubble')return;const n=FT.rc[e.id]=(FT.rc[e.id]||0)+1;if(n%e.v)return;const f=c.f,v=f.ven||0,s=f.shk||0;if(!v&&!s)return;
+      for(let r=0;r<(e.ln>=2?2:1);r++){if(v)addStacks(f,'venom',f.ven||v);if(s)addStacks(f,'shock',f.shk||s)}if(e.ln>=3)liveFoes().forEach(o=>{if(o!==f){if(v)addStacks(o,'venom',v);if(s)addStacks(o,'shock',s)}});
+      if(e.ln>=1)strikeFoe(f,5*(v+s),false,'chain');pop(f,'Tally!','#c8e08a',.36);FT.shake=Math.max(FT.shake,3)}}},
+  puff:{n:'Old Puffball',d:'When a poisoned creature dies it bursts: {v}% of its Venom jumps to the nearest creature.',vals:[100,130,160,200,240,300,300],sc:'mul',
+    x1:'The spores sting: the jump also deals 5 damage per stack.',x2:'The spores reach every creature.',cel:'It bursts for 2% of its max HP per stack on every creature.',
     on:{kill(e,c){const f=c.f,v=f.ven||0;if(!v)return;const ts=liveFoes().filter(o=>o!==f).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x)),to=e.ln>=2?ts:ts.slice(0,1);
-      to.forEach(o=>{addStacks(o,'venom',v*e.v/100);burst(o.x,EN[o.k].sp*.6,ELEM.venom.c,8);if(e.ln>=1)strikeFoe(o,5*v,false,'chain');if(e.ln>=3)strikeFoe(o,f.max*.02*v,false,'chain')});if(to.length)pop(f,'Rot Bloom!','#b8dc78',.32)}}},
-  fork:{n:'Tuning Fork',d:'The parry window is {v}% wider.',vals:[50,65,80,100,120,150,150],sc:'mul',ic:'fork',
-    x1:'A perfect parry takes 1 s off your skill cooldowns.',x2:'Blocks take no damage at all.',cel:'A perfect parry also strikes every creature.',
+      to.forEach(o=>{addStacks(o,'venom',v*e.v/100);burst(o.x,EN[o.k].sp*.6,ELEM.venom.c,8);if(e.ln>=1)strikeFoe(o,5*v,false,'chain');if(e.ln>=3)strikeFoe(o,f.max*.02*v,false,'chain')});burst(f.x,.5,'#c8c4a0',12);if(to.length)pop(f,'Puff!','#b8dc78',.32)}}},
+  fork:{n:'Tuning Fork',d:'The perfect-parry window is {v}% wider.',vals:[50,65,80,100,120,150,150],sc:'mul',
+    x1:'It keeps humming: a perfect parry takes 1 s off your skill cooldowns.',x2:'Blocks take no damage at all.',cel:'A perfect parry rings out and strikes every creature.',
     mod:{parryW:e=>1+e.v/100,block:e=>e.ln>=2?0:1},
     on:{parry(e){if(e.ln>=1)FT.cd=FT.cd.map(c=>Math.max(0,c-1));if(e.ln>=3)liveFoes().forEach(o=>strikeFoe(o,pDmg()*2,true,'chain'))}}},
-  bell:{n:'Echoing Bell',d:'A perfect parry casts your last skill for free, at {v}% strength.',vals:[60,75,90,110,130,160,180],sc:'mul',ic:'bell',
-    x1:'A perfect parry also heals 3% of your HP.',x2:'It rings both your skills.',cel:'Every block rings it too.',
+  bell:{n:"Foreman's Handbell",d:'A perfect parry rings it: your last skill casts again, free, at {v}% strength.',vals:[60,75,90,110,130,160,180],sc:'mul',
+    x1:'The ring steadies you: a perfect parry heals 3% of your HP.',x2:'It rings both your skills.',cel:'Every block rings it too.',
     on:{parry(e){bellRing(e)},block(e){if(e.ln>=3)bellRing(e)}}},
-  knuckle:{n:'Brass Knuckle',d:'Free skill casts are crits and deal {v}% more.',vals:[10,20,35,50,75,100,150],sc:'mul',ic:'knuckle',
-    x1:'Every crit you land heals 1 HP.',x2:'A free cast also resets your other skill.',cel:'Every skill you cast counts as free.',
+  trumpet:{n:'Brass Ear Trumpet',d:'Free skill casts count as crits and deal {v}% more.',vals:[10,20,35,50,75,100,150],sc:'mul',
+    x1:'You hear them coming: every crit you land heals 1 HP.',x2:'A free cast also resets your other skill.',cel:'Every skill you cast counts as free.',
     mod:{freeSk:e=>1+e.v/100},on:{hit(e,c){if(e.ln>=1&&c.crit&&FT.hp<FT.max)FT.hp=Math.min(FT.max,FT.hp+1)}}},
-  clock:{n:'Clockwork Heart',d:'Below 30% HP, cooldowns run {v}× as fast.',vals:[2,2.5,3,3.5,4,5,6],sc:'mul',ic:'clock',
-    x1:'Below 30% HP you also strike 25% faster.',x2:'It starts below 50% HP.',cel:'Below 30% HP, every strike crits.',
-    mod:{cdRate:e=>lowHp(e)?e.v:1,spd:e=>e.ln>=1&&lowHp(e)?1.25:1}},
-  greed:{n:"Miner's Greed",d:'Each perfect Power tap banks +{v}% damage for your next fight (up to +150%).',vals:[1,1.4,1.8,2.2,2.7,3.5,3],sc:'mul',ic:'greed',
-    x1:'Auto-swings bank a fifth as much.',x2:'The bank holds up to +300%.',cel:'The bank is never spent.',
-    on:{streak(e){greedAdd(e,e.v)},swing(e){if(e.ln>=1)greedAdd(e,e.v/5)},end(e){if(e.ln<3)M.greed=0}},mod:{dmg:()=>1+(M.greed||0)/100}},
-  lens:{n:'Twin Lens',d:'Copies the relic to its right on your belt, at {v}% strength.',vals:[60,70,80,100,115,135,200],sc:'mul',ic:'lens',
-    x1:'With nothing to its right, it copies the one to its left.',x2:"The copy keeps that relic's extra lines.",cel:'It copies both its neighbours.'},
-  martyr:{n:"Martyr's Chain",d:'+{v}% damage for each Cursed relic you carry.',vals:[30,40,50,65,80,100,90],sc:'mul',ic:'martyr',
+  shackle:{n:"Penitent's Shackle",d:'+{v}% damage for each Cursed relic you carry.',vals:[30,40,50,65,80,100,90],sc:'mul',
     x1:'Each curse also adds 5% crit chance.',x2:'Each curse adds 10% max HP.',cel:'Each curse counts twice.',
     mod:{dmg:e=>1+e.v/100*nCurse()*(e.ln>=3?2:1),crit:e=>e.ln>=1?.05*nCurse():0,hp:e=>e.ln>=2?1+.1*nCurse():1}},
-  lode:{n:'Lucky Lode',d:'Your rigs earn {v}% more on every floor.',vals:[15,22,30,40,50,75,90],sc:'mul',ic:'lode',eco:1,
-    x1:'Rig assists hit 50% harder.',x2:'Time away pays 75% instead of 50%.',cel:'Each perfect Power tap also pays a second of all your rigs.',
-    mod:{rig:e=>1+e.v/100,assist:e=>e.ln>=1?1.5:1,away:e=>e.ln>=2?1.5:1},on:{streak(e){if(e.ln>=3){const c=allRate();M.coins+=c;if(F)float(P.x,2.2,'+'+fmt(c),'#ffe08a')}}}},
-  whistle:{n:"Foreman's Whistle",d:'Rig assists in a fight hit {v}% harder.',vals:[50,70,90,120,150,200,250],sc:'mul',ic:'whistle',eco:1,
-    x1:'Rigs below Lv 10 assist too.',x2:'Each rig assists twice.',cel:'Every assist stuns for a second.',
-    mod:{assist:e=>1+e.v/100}}};
+  mirror:{n:'Shaving Mirror',d:'Copies the relic to its right on your belt, curse included, at {v}% strength.',vals:[60,70,80,100,115,135,200],sc:'mul',
+    x1:'With nothing to its right, it copies the one to its left.',x2:"The copy keeps that relic's extra lines.",cel:'It folds open: it copies both its neighbours.'},
+  hglass:{n:'Coal-Dust Hourglass',d:'Once a fight, when you drop below 30% HP, every ring slows to half speed for {v} s.',vals:[5,6,7,8,10,12,15],sc:'mul',
+    x1:'It turns over twice a fight.',x2:'While the dust runs, you heal 2% of your HP a second.',cel:'While the dust runs, every hit is a crit.',
+    on:{low(e){hgTurn(e)},start(){FT.hgN=0}}},
+  tooth:{n:'Gold Tooth',d:'Crits, in fights and in the mine, are {v}% stronger for each Epic-or-better (or Cursed) relic you carry.',vals:[20,25,30,40,50,65,60],sc:'mul',
+    x1:'Crits bite through armour.',x2:'Each perfect Power tap also pays 2 seconds of all your rigs.',cel:'Rare relics count as Epic for it.',
+    on:{streak(e){if(e.ln>=2){const c=allRate()*2;M.coins+=c;if(F)float(P.x,2.2,'+'+fmt(c),'#ffe08a')}}}},
+  canary:{n:'Canary in a Cage',d:'While no encounter waits on a floor, its rigs earn +{v}%.',vals:[50,65,80,100,125,160,150],sc:'mul',eco:1,
+    x1:'It sings softly: mining noise builds 25% slower on every floor.',x2:'Time away pays 75% instead of 50%.',cel:'It keeps singing: the bonus holds even while an encounter waits.',
+    mod:{nz:e=>e.ln>=1?.75:1,away:e=>e.ln>=2?1.5:1}},
+  oilcan:{n:'Rusty Oil Can',d:'Rigs that assist in a fight earn double for {v} minutes.',vals:[2,2.5,3,4,5,7,6],sc:'mul',eco:1,
+    x1:'Oiled up, rigs below Lv 10 assist too.',x2:'Each rig assists twice.',cel:'Oiled rigs earn triple.'}};
+// saves from before the relic identity used placeholder names: the same relics under their old keys
+const RELOLD={gland:'toad',cuts:'tally',rot:'puff',knuckle:'trumpet',martyr:'shackle',lens:'mirror',clock:'hglass',greed:'tooth',lode:'canary',whistle:'oilcan'};
 const POOL=Object.keys(RELIC);
-// curses: any relic can drop Cursed: about 3× its value, with one of these. They belong to the relic itself (a Twin Lens copy does not copy a curse)
+// curses: any relic can drop Cursed: about 3× its value, with one of these. A Shaving Mirror copy carries its curse too
 const CURSE={
   glass:{n:'Glass Bones',d:'Every hit that lands takes 40% of your max HP.'},
   sever:{n:'Severed Guard',d:"You can't guard or parry. The guard pad is chained shut."},
@@ -4284,21 +4377,31 @@ const invOf=id=>M.inv.find(r=>r.id===id);
 const carried=()=>M.carry.map(invOf).filter(Boolean);
 const slotsUsed=()=>carried().reduce((s,r)=>s+(r.cu==='glutton'?2:1),0);
 const cursed=k=>carried().some(r=>r.cu===k);
-const nCurse=()=>carried().filter(r=>r.lb==='cu').length;
+// Cursed relics carried, counting a mirror copy of one
+const nCurse=()=>carried().filter(r=>r.lb==='cu').length+relAct().filter(e=>e.copy&&e.lb==='cu').length;
 const lnOf=lb=>lb==='l'?1:lb==='m'?2:lb==='x'?3:0;
 function relV(k,lb,s){const R=RELIC[k],v=R.vals[LBI[lb]];return s===1?v:R.sc==='div'?Math.max(2,Math.round(v/s)):Math.round(v*s*10)/10}
-// the active effects: each carried relic, plus Twin Lens copies of their neighbours. Rebuilt only when the belt changes
+// the active effects: each carried relic, plus Shaving Mirror copies of their neighbours. Rebuilt only when the belt changes
 let RA=null,RAk='';
 function relAct(){const key=M.carry.join()+'|'+M.inv.length;if(RA&&RAk===key)return RA;RAk=key;const c=carried(),out=[];
-  c.forEach((r,i)=>{if(r.k!=='lens'){out.push({k:r.k,lb:r.lb,v:relV(r.k,r.lb,1),ln:lnOf(r.lb),id:r.id});return}
-    const s=relV('lens',r.lb,1)/100,ln=lnOf(r.lb),nb=[c[i+1]];if(!c[i+1]&&ln>=1)nb[0]=c[i-1];if(ln>=3)nb.push(c[i-1]);
-    nb.forEach((t,j)=>{if(t&&t.k!=='lens')out.push({k:t.k,lb:t.lb,v:relV(t.k,t.lb,s),ln:ln>=2?lnOf(t.lb):0,id:r.id+'c'+j,copy:1})})});
+  c.forEach((r,i)=>{if(r.k!=='mirror'){out.push({k:r.k,lb:r.lb,v:relV(r.k,r.lb,1),ln:lnOf(r.lb),id:r.id});return}
+    const s=relV('mirror',r.lb,1)/100,ln=lnOf(r.lb),nb=[c[i+1]];if(!c[i+1]&&ln>=1)nb[0]=c[i-1];if(ln>=3)nb.push(c[i-1]);
+    nb.forEach((t,j)=>{if(t&&t.k!=='mirror')out.push({k:t.k,lb:t.lb,v:relV(t.k,t.lb,s),ln:ln>=2?lnOf(t.lb):0,id:r.id+'c'+j,copy:1,cu:t.cu})})});
   return RA=out}
 function rEv(ev,c){relAct().forEach(e=>{const h=RELIC[e.k].on;if(h&&h[ev])h[ev](e,c||{})})}
-function rMul(m){let p=1;relAct().forEach(e=>{const h=RELIC[e.k].mod;if(h&&h[m])p*=h[m](e)});carried().forEach(r=>{const h=r.cu&&CURSE[r.cu].mod;if(h&&h[m])p*=h[m]()});return p}
+function rMul(m){let p=1;relAct().forEach(e=>{const h=RELIC[e.k].mod;if(h&&h[m])p*=h[m](e);const q=e.copy&&e.cu&&CURSE[e.cu].mod;if(q&&q[m])p*=q[m]()});carried().forEach(r=>{const h=r.cu&&CURSE[r.cu].mod;if(h&&h[m])p*=h[m]()});return p}
 function rAdd(m){let p=0;relAct().forEach(e=>{const h=RELIC[e.k].mod;if(h&&h[m])p+=h[m](e)});return p}
 const hasR=k=>relAct().some(e=>e.k===k);
-function greedAdd(e,a){M.greed=Math.min(e.ln>=2?300:150,(M.greed||0)+a)}
+// Coal-Dust Hourglass: turned over when you drop low. While its dust runs, creatures and your gold ring run at half speed
+function hgTurn(e){const ft=FT;if(!ft||ft.end||ft.slowT>0||(ft.hgN||0)>=(e.ln>=1?2:1))return;ft.hgN=(ft.hgN||0)+1;ft.slowT=e.v;ft.slowE=e;fnum(P.x,2,'The dust runs slow...','#d8d0c0',.34);sfx('tick')}
+const slowK=()=>FT&&FT.slowT>0?.5:1;
+// Gold Tooth: crits stronger for each Epic-or-better relic you carry. A Cursed relic runs about 3× its value, so it counts too (Celestial: Rare counts as well)
+function toothMul(){let m=1;relAct().forEach(e=>{if(e.k!=='tooth')return;const ok=e.ln>=3?['r','e','l','m','x','cu']:['e','l','m','x','cu'];m+=e.v/100*carried().filter(r=>ok.includes(r.lb)).length});return m}
+const toothBite=()=>relAct().some(e=>e.k==='tooth'&&e.ln>=1);
+// Canary in a Cage: a floor's rigs earn more while nothing waits there. Rusty Oil Can: rigs that assisted earn double for a while
+function canaryMul(D){let m=1;relAct().forEach(e=>{if(e.k!=='canary')return;const w=M.wd&&M.wd[D];if(e.ln>=3||!(w&&w.w))m+=e.v/100});return m}
+function oilMul(D,i){let m=1;const t=M.asst&&M.asst[D]&&M.asst[D][i];if(!t)return 1;relAct().forEach(e=>{if(e.k==='oilcan'&&Date.now()-t<e.v*60000)m*=e.ln>=3?3:2});return m}
+const oilE=()=>relAct().filter(e=>e.k==='oilcan').sort((a,b)=>b.ln-a.ln)[0]||null;
 function bellRing(e){const k=FT.lastSk||M.skE.find(x=>x);if(!k)return;const pw=e.v/100;setTimeout(()=>{if(FT&&!FT.end)castSkill(0,k,pw)},260);
   if(e.ln>=2){const o=M.skE.find(x=>x&&x!==k);if(o)setTimeout(()=>{if(FT&&!FT.end)castSkill(0,o,pw)},560)}if(e.ln>=1){const h=Math.round(FT.max*.03);FT.hp=Math.min(FT.max,FT.hp+h)}}
 // the lines a relic reads: its own line at its value, its extra lines, and its curse
@@ -4330,20 +4433,20 @@ function onHit(f,d,crit,kind){const ft=FT,W=wpn(),el=elOf();
     if(el==='shock'&&(kind!=='bomb'||hasR('fuse')))nearOthers(f,1).forEach(o=>{zap(f,o);strikeFoe(o,d*.35,false,'chain')})}
   if(kind!=='chain'&&kind!=='venom')rEv('hit',{f,d,crit,kind})}
 // Venom ticks twice a second: 0.6% of max HP per stack per second
-function venomTick(f){const v=f.ven||0;if(!v||f.dead||f.und)return;let d=f.max*.003*v*(f.boss?.5:1),crit=false;if(relAct().some(e=>e.k==='gland'&&e.ln>=3))FT.hp=Math.min(FT.max,FT.hp+d*.1);
+function venomTick(f){const v=f.ven||0;if(!v||f.dead||f.und)return;let d=f.max*.003*v*(f.boss?.5:1),crit=false;if(relAct().some(e=>e.k==='toad'&&e.ln>=3))FT.hp=Math.min(FT.max,FT.hp+d*.1);
   d=Math.max(1,Math.round(d));f.hp-=d;const n=FT.pops.filter(p=>p.t<.3&&p.ven&&Math.abs(p.x-f.x)<.5).length;if(!n)FT.pops.push({x:f.x+rand(-.1,.1),y:EN[f.k].sp*.75+.2,s:String(d),c:crit?'#e8f070':'#b8dc78',sz:crit?.34:.26,crit,ven:1,t:0});
   if(f.hp<=0)killFoe(f)}
 /* ---- skills: two sockets in the bottom corners ---- */
 function castSkill(i,free,pw){const ft=FT;if(!ft||ft.end)return;const k=free?free:M.skE[i];if(!k||(!free&&ft.cd[i]>0))return;const lf=liveFoes().filter(f=>!f.und);
-  if(!free){ft.cd[i]=SKILL[k].cd;ft.lastSk=k}const kn=relAct().find(e=>e.k==='knuckle'),fr=!!free||!!(kn&&kn.ln>=3),fc=fr&&kn,s=ft.side;pw=(pw||1)*(fc?rMul('freeSk'):1);const base=pDmg()*pw;
+  if(!free){ft.cd[i]=SKILL[k].cd;ft.lastSk=k}const kn=relAct().find(e=>e.k==='trumpet'),fr=!!free||!!(kn&&kn.ln>=3),fc=fr&&kn,s=ft.side;pw=(pw||1)*(fc?rMul('freeSk'):1);const base=pDmg()*pw;
   if(free&&kn&&kn.ln>=2)ft.cd=[0,0];rEv('skill',{k,free:fr});
-  if(k==='slam'){lf.forEach(f=>{let d=base*2.5*rand(.92,1.08),c=fc||Math.random()<pCrit();if(f.stun>0)d*=1.25;if(c)d*=CRIT;strikeFoe(f,d,c,'skill');if(!f.dead){addStag(f,f.boss?.35:.7);f.hurt=1;if(f.st==='wind'&&!f.boss)interrupt(f)}});
+  if(k==='slam'){lf.forEach(f=>{let d=base*2.5*rand(.92,1.08),c=fc||Math.random()<pCrit();if(f.stun>0)d*=1.25;if(c)d*=CRIT*toothMul();strikeFoe(f,d,c,'skill');if(!f.dead){addStag(f,f.boss?.35:.7);f.hurt=1;if(f.st==='wind'&&!f.boss)interrupt(f)}});
     FT.shake=Math.max(FT.shake,7);lifeSfx('thud');burst(P.x+s*.6,.1,'#b89a78',14);ft.fx.push({k:'slam',x:P.x+s*.5,t:0})}
   else if(k==='smoke'){ft.smoke=1.2;ft.dodged=0;const nx=P.x-s*.6;if(Math.abs(nx-ft.x0)<=2.3&&nx>F.lift.x+1.1&&nx<F.len-1.1)ft.hop={a:P.x,b:nx,t:0};burst(P.x,.6,'#a8a098',16);lifeSfx('creak')}
   else if(k==='shield'){ft.shield=ft.shMax=Math.round(ft.max*.35*pw);ft.shT=6;lifeSfx('tock');burst(P.x+s*.3,.8,'#a8a090',10)}
   else if(k==='det'){const live=ft.bombs.filter(b=>!b.done);if(live.length)live.forEach(b=>{b.det=1;explode(b,0)});else{const f=target();if(f)explode({x:f.x,crit:Math.random()<pCrit(),pb:1,det:1},0)}}
   else if(k==='spark'){let prev={x:P.x,k:'_p'};const el=elOf()||'shock';lf.slice().sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x)).slice(0,4).forEach(f=>{FT.zaps.push({a:[prev.x,prev.k==='_p'?1.1:EN[prev.k].sp*.55],b:[f.x,EN[f.k].sp*.55],t:0,s:Math.random()*9});
-      let d=base*1.8*rand(.92,1.08),c=fc||Math.random()<pCrit();if(c)d*=CRIT;strikeFoe(f,d,c,'skill');addStacks(f,el,3);prev=f});sfx('perfect',6)}
+      let d=base*1.8*rand(.92,1.08),c=fc||Math.random()<pCrit();if(c)d*=CRIT*toothMul();strikeFoe(f,d,c,'skill');addStacks(f,el,3);prev=f});sfx('perfect',6)}
   else if(k==='wind'){const h=Math.round(ft.max*.35*pw);ft.hp=Math.min(ft.max,ft.hp+h);ft.haste=5;fnum(P.x,1.7,'+'+h,'#b8e08a',.42);burst(P.x,.9,'#c8e0a0',12);sfx('win')}
   if(free)pop(target()||{x:P.x,k:'rat'},'Echo: '+SKILL[k].s+'!','#ffe08a',.34)}
 // skill and potion icons for the corner buttons, painted with the art kit into each button's own canvas
@@ -4360,8 +4463,9 @@ function skBtn(i){const b=$('sk'+i),k=M.skE[i];b.style.display=k?'':'none';if(!k
 /* ---- the mine fights with you: rigs near the fight throw an ore chunk each, a loose rock hangs over the creatures (tap it to drop it),
    the miner's lamp flashes in their eyes (tap him), and a beaten creature leaves an ore chunk to mine on the spot ---- */
 function fightMine(w){const ft=FT,D=ft.D,fl=M.fl[D]||[];ft.rigs=[];ft.ore=[];ft.fall=[];ft.lampCd=0;ft.lampF=0;
-  if(F)F.veins.forEach((v,i)=>{const lv=v.lv||0;if(lv>=10&&Math.abs(v.x-w.x)<=5)ft.rigs.push({i,x:v.x,k:v.t||0,at:0,done:0})});
-  ft.rigs.sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x));ft.rigs.forEach((r,j)=>r.at=3+j*2.6+rand(0,1));
+  const oe=oilE(),low=oe&&oe.ln>=1,two=oe&&oe.ln>=2;
+  if(F)F.veins.forEach((v,i)=>{const lv=v.lv||0;if((lv>=10||low&&lv>=1)&&Math.abs(v.x-w.x)<=5)ft.rigs.push({i,x:v.x,k:v.t||0,at:0,done:0})});
+  ft.rigs.sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x));if(two)ft.rigs=ft.rigs.concat(ft.rigs.map(r=>({...r})));ft.rigs.forEach((r,j)=>r.at=3+j*2.6+rand(0,1));
   // the loose rock: a cracked overhang in the wall right above where the creatures stand
   // (it keeps clear of the timber posts, which stand in front of the wall at each beam's ends)
   const posts=F?F.beams.flatMap(b=>[b.x-.75,b.x+.75]):[],clear=x=>posts.every(p=>Math.abs(p-x)>.62);const fx=FT.foes.length?FT.foes.reduce((a,f)=>a+(f.tx??f.x),0)/FT.foes.length:w.x;let rx=fx;for(const o of [0,.3,.6,-.25,.9,1.2]){if(clear(fx+ft.side*o)){rx=fx+ft.side*o;break}}
@@ -4370,7 +4474,7 @@ function fightMineUpd(dt){const ft=FT;if(!ft.rigs)return;ft.lampCd=Math.max(0,ft
   // the miner mentions each trick once, when it would help
   if(!ft.tut&&!ft.end&&M.tutG){if(!M.lampH&&ft.ring&&ft.t>3){M.lampH=1;ft.hint='Tap me to flash my lamp in its eyes!'}else if(!M.rockH&&ft.rock&&!ft.rock.used&&ft.t>9&&!ft.ring){M.rockH=1;ft.hint='That rock above them looks loose...'}}
   if(!ft.end)ft.rigs.forEach(r=>{if(r.done||ft.t<r.at)return;const f=target();if(!f||f.und)return;r.done=1;ft.ore.push({x0:r.x,f,t:0,T:.75,k:r.k});burst(r.x,1.3,'#ece6da',8);sfx('tick');
-    (M.asst=M.asst||{})[ft.D]=Object.assign(M.asst[ft.D]||{},{[r.i]:Date.now()});rEv('assist',{i:r.i})});
+    (M.asst=M.asst||{})[ft.D]=Object.assign(M.asst[ft.D]||{},{[r.i]:Date.now()});rDirty=true;rEv('assist',{i:r.i})});
   ft.ore.forEach(o=>{o.t+=dt;if(o.t>=o.T&&!o.hit){o.hit=1;const f=o.f.dead||o.f.und?target():o.f;if(f){strikeFoe(f,pDmg()*2.2,false,'rig');addStag(f,.25);burst(f.x,EN[f.k].sp*.6,VT[o.k].c,8);lifeSfx('thud');if(!ft.rigSaid){ft.rigSaid=1;pop(f,'Your rig joins in!','#f0d896',.36)}}}});ft.ore=ft.ore.filter(o=>o.t<o.T+.05);
   const rk=ft.rock;if(rk&&rk.used&&rk.t<1.2){rk.t+=dt;if(rk.t>=.32&&!rk.hit){rk.hit=1;ft.shake=Math.max(ft.shake,6);lifeSfx('thud');burst(rk.x,.2,'#8a7262',16);
     liveFoes().filter(f=>!f.und&&Math.abs(f.x-rk.x)<.95).forEach(f=>{strikeFoe(f,pDmg()*2.5,false,'rubble');if(!f.dead){f.stun=Math.max(f.stun||0,f.boss?.6:1.1);f.st='stun';if(ft.ring&&ft.ring.f===f)ft.ring=null}})}}}
@@ -4436,7 +4540,8 @@ function fightUpd(dt){const ft=FT;ft.t+=dt;ft.zk=ft.end&&ft.endT>.7?Math.max(0,f
   if(ft.gd!==null){ft.gd+=dt;if(ft.gd>.55+pParry()){ft.gd=null;ft.gcd=.22}}
   if(ft.ptr&&!ft.ptr.used&&ft.gd===null){const held=performance.now()/1000-ft.ptr.t0;if(held>.26){ft.heavyT=held-.26;ft.ch=Math.min(1,ft.heavyT/wpn().charge)}}
   if(ft.qd&&ready(ft.t)){ft.qd=0;fStrike('tap',false)}
-  ft.foes.forEach(f=>foeAI(f,dt));
+  if(ft.slowT>0){ft.slowT-=dt;if(ft.slowE&&ft.slowE.ln>=2)ft.hp=Math.min(ft.max,ft.hp+ft.max*.02*dt)}
+  ft.foes.forEach(f=>foeAI(f,dt*slowK()));
   fightMineUpd(dt);
   if(ft.rd){const d=ft.rd;d.t+=dt;if(d.f===undefined&&ft.end==='won'&&d.t>dropT(d)-.55&&ft.endT>(d.big?1.7:.5))d.f=0;if(d.f!==undefined)d.f+=dt}
   if(ft.end){ft.endT+=dt;if(ft.end==='won'&&ft.endT>1.25&&(!ft.rd||ft.rd.f>.55)&&!ft.pops.some(p=>p.word&&p.t<.8))endFight();else if(ft.end==='lost'&&ft.endT>1.6)endFight();return}
@@ -4780,6 +4885,10 @@ function start(d){
     M.ups=Object.assign({pick:0,drill:0,pros:0},s.M.ups);M.mgBest=Object.assign({},s.M.mgBest);M.mx=Object.assign({lv:0,xp:0},s.M.mx);if(!M.fl||typeof M.fl!=='object')M.fl={};
     for(const k in f.st)M.st[k]=Object.assign({lv:0,xp:0},(s.M.st||{})[k]);
     if(!Array.isArray(M.ore))M.ore=[0,0,0,0];M.ing=Object.assign({glow:0},M.ing);if(!Array.isArray(M.lo))M.lo=[null,null,null];
+    // relics found under their placeholder names keep their place under the real ones; anything unknown is dropped
+    const rk=k=>RELOLD[k]||k;M.inv=(M.inv||[]).map(r=>({...r,k:rk(r.k)})).filter(r=>RELIC[r.k]);M.carry=(M.carry||[]).filter(id=>M.inv.some(r=>r.id===id));
+    for(const o of ['seen','frag']){const a=M[o]||{},b={};for(const k in a){const n=rk(k);if(RELIC[n])b[n]=o==='frag'?Math.min(3,(b[n]||0)+a[k]):(b[n]||a[k])}M[o]=b}
+    delete M.greed;
     if(migr){M.coins=100;M.deep=1;M.at=1;M.fl={};M.lastT=0}
     M.deep=Math.max(1,M.deep|0);if(!M.cv31){M.charV=31;M.cv31=1}if(!M.cv2){M.charV=2;M.cv2=1}if(!M.ev2){M.eyeV=2;M.ev2=1}if(!M.fv4){M.fontV=4;M.fv4=1}
     M.wd=Object.assign({},s.M.wd);for(const D in M.wd){const w=M.wd[D]&&M.wd[D].w;if(w)w.em=0}

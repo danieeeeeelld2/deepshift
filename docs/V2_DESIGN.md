@@ -606,7 +606,7 @@ Starting list (add more, from basic up to extreme luck):
 | Combat core: pads, rings, groups with the attack token, rig assists | built: strike and guard pads in a combat bar (bottom third), skills and potion above them, left-hand mirror in settings, tap a creature to target it, one wind-up at a time with a gap that shrinks as the group grows, idle shuffling. Rig assists built (A5): Lv 10+ rigs near the fight throw an ore chunk each; the loose rock, the lamp flash and the ore chunk loot are built too |
 | Pickaxe, Warhammer, Daggers, Venom | built: combat side, each weapon's own Power ring in the mine (A5), forged at the Armory rack, Venom from Glowcap at the Forge |
 | Ground Slam, Smoke Step, Rock Shield, Detonate | built; Detonate now comes from the Burrow King (A4); the other three move to training medals in A6 |
-| 12 relic types, every label (incl. Cursed and Broken), 5 carried slots | built (A3): 12 standalone relics as table rows on a shared event bus, 7 labels plus Broken pieces, 8 curses, 5 belt slots |
+| 12 relic types, every label (incl. Cursed and Broken), 5 carried slots | built (A3), renamed and redrawn (A5r): the 12 relics of the relic-identity message, each a frameless object, labels shown as light, rainbow, smoke or broken pieces, 8 curses, 5 belt slots |
 | Mining noise and elites with affixes | built: noise from hand swings, Power taps and rigs (also while away); a crack grows on the wall, dust sifts, stones tremble, then eyes glint; one encounter per floor; elites 1 in 15 with Shielded, Swift or Splitting; the scripted first fight on floor 2 |
 | Tunnel Rat, Mole Brute, Burrow King | built (A4): the Burrow King sleeps across the sealed shaft on floor 5, two phases, burrows and calls rats |
 | Museum, Armory rack, Vault with carried-relic risk | Vault and Museum built (A3); losing destroys the belt. Armory rack built (A5). The walk-through Museum hall comes next (A5m) |
@@ -714,6 +714,27 @@ Starting list (add more, from basic up to extreme luck):
   - Tap the miner to flash his lamp: the creature winding up (or your target) is dazzled for 0.9 s. The lamp needs 14 s to warm up again.
   - A beaten creature leaves an ore chunk where it fell. Three swings break it: about 12 seconds of the floor's rig income in coins and 3 + 2 per floor of the world's ore (x3 from an elite, x5 from a guardian).
   - The miner names the lamp and the rock once each, in a fight where they'd help.
+
+### A5r: relic identity (21 Dec 2026)
+- **The 12 Slice A relics now are the 12 of the relic-identity message**, with their names and abilities: Toad in a Jar, Tally Stick, Old Puffball, Tuning Fork, Foreman's Handbell, Brass Ear Trumpet, Penitent's Shackle, Shaving Mirror, Coal-Dust Hourglass, Gold Tooth, Canary in a Cage and Rusty Oil Can. Each is still one table row; the Legendary, Mythic and Celestial lines follow from the object (the toad's venom numbs, the tally stick's notches bite, the canary keeps singing).
+- **Saves keep their relics.** A save from before this change loads its relics, its Museum record and its Broken pieces under the new names (Venom Gland becomes Toad in a Jar, Twin Lens becomes Shaving Mirror, and so on). Relics of a type that no longer exists are dropped.
+- **New mechanics:**
+  - Coal-Dust Hourglass: the first time you drop below 30% HP in a fight, the creatures and your gold ring run at half speed for 5 s (Common), and the perfect window doubles with them.
+  - Gold Tooth: every crit is stronger for each Epic-or-better relic you carry: strikes, skills, bombs, and the perfect Power tap in the mine. **Decision: a Cursed relic counts as Epic-or-better**, because a curse makes a relic about 3× its value. Without that, the Last Stand trio could not work.
+  - Canary in a Cage: a floor's rigs earn +50% while no encounter waits on it.
+  - Rusty Oil Can: rigs that threw ore in a fight earn double for 2 minutes. Each active Oil Can doubles them again, so a Shaving Mirror copy makes it ×4 (Busy Mine).
+  - Shaving Mirror: its copy now carries the curse of the relic it copies, and counts for Penitent's Shackle.
+- **How they look.** Each relic is the object alone, hand-drawn with the house kit and uniform outlines, hanging from its own loop (a twine loop, a ring, the tally stick's leather thong, the oil can's tied neck). On the Vault rails the hooks take the loops; on the belt the belt rings link through them. The miner's belt carries tiny copies of the same drawings. Each object is drawn once into a cached sprite.
+  - Labels: Legendary and Mythic get a soft light behind in the label's colour, plus a glint. Celestial gets a slow rainbow band that runs across the object. Cursed relics are darkened, and soft dark smoke curls off them. Broken pieces are jagged thirds of the drawing with crack lines; what's missing shows as a faint outline of the whole.
+  - The relic card opens with the label in its colour, as dark ink; a Cursed relic's name and curse are red.
+  - Silhouette test at 28 px (filled black): all 12 are distinct.
+- **Trios, checked with a bot** (3 rats on floor 4 and a lone Mole Brute on floor 5; the plain Pickaxe takes 27 s for the Brute):
+  - Plague (Twin Daggers with Venom, Rare relics): the Brute in 6 s; the Tally doubles the stacks and the Puffball passes them on.
+  - Bell Wall (Warhammer, Rare): the Brute in 14 s; parries ring the Handbell for free crit skills.
+  - Martyr (Mirror left of the Shackle, two Cursed relics): the Brute in 9 s.
+  - Greedy Pick (Mirror copying the Gold Tooth, three Epic-or-better relics): the Brute in 4 s. Broken on purpose, as planned.
+  - Last Stand (Rare): the hourglass turns when you drop low; a sloppy guard still loses to the Brute, since each hit takes 40%.
+  - Busy Mine: floor 2's rigs go from 87/s to 144/s with the Canary, and to 431/s while two oiled rigs run under the Oil Can and its Mirror copy.
 
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
