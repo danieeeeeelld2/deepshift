@@ -104,3 +104,9 @@ Build in this order, and commit after each step:
 ### Decisions made while building
 - **Save key.** The original game still reads `deepshift-v2` as its own legacy save key when it has no `deepshift-v3` save. So v2 stores its save under `deepshift-v2` as `{v2:1,d:{...}}`, with no top-level `M`. The original game never picks it up, and v2 ignores any old-format save under that key. Checked both ways in a browser.
 - **Home-screen name.** v2 has its own `v2/manifest.webmanifest` (start_url `.` opens v2, not the original), the title "Deepshift v2" and the same icons, so the two can sit side by side on the phone.
+
+### Daniel's answers (21 Dec 2026)
+- **Alchemist:** on the Vault's plot, at the left end next to the Forge. Before World 2 it stands boarded up.
+- **Pacing:** a fresh save should reach and beat the Prism Golem (floor 10) in about 4 hours, with idle rig income playing a part.
+- **First skill:** the 3rd wanderer you meet is always an elite, and it drops your first skill. After that, elites are about 1 in 15.
+- **Distance in fights:** automatic. You stand still and enemies walk in. Planting a charge makes you hop back a step by itself, and Smoke Step also moves you. The controls stay tap, hold and swipe down.
