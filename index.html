@@ -3273,7 +3273,7 @@ function openMini(k){$('mg').classList.remove('hide');$('mgres').classList.add('
 const MGU={str:'hits',agi:'m',app:'sorted',end:'braced'};
 const SHORTHOW={str:'Tap when the marker hits the gold',agi:'Tap a side to switch rails',app:'Tap or swipe toward the matching crate',end:'Tap when the ring hits the gold'};
 function mgFail(){const m=mg,k=m.k,sc=Math.floor(m.run||0),bs=M.mgBest[k]||0,nb=sc>bs&&sc>0;if(nb)M.mgBest[k]=sc;
-  mgPop(nb?`New best! ${sc} ${MGU[k]}`:`Run over · ${sc} ${MGU[k]}`,MW/2,MH*.3,nb?'#c6f08a':'#ffb08a',nb?32:28);if(nb){mgBurst(MW/2,MH*.3,'#c6f08a',24);sfx('win');medalCheck(k,bs,sc)}
+  mgPop(nb?`New best! ${sc} ${MGU[k]}`:`Run over · ${sc} ${MGU[k]}`,MW/2,popY(.3,205),nb?'#c6f08a':'#ffb08a',nb?32:28);if(nb){mgBurst(MW/2,popY(.3,205),'#c6f08a',24);sfx('win');medalCheck(k,bs,sc)}
   m.game=MINI[k]();m.t=0;m.tc=0;m.combo=0;m.run=0;m.hold=.7;m.runs=(m.runs||0)+1;save()}
 function strCrack(){const a=rand(-.24,.24),b=rand(-.22,.18),r=rand(0,7),p=[[a,b]];let x=a,y=b,d=r;for(let k=0;k<3;k++){d+=rand(-.7,.7);const l=rand(.05,.09);x+=Math.cos(d)*l;y+=Math.sin(d)*l;p.push([x,y])}
   const q=[p[1]];let bx=p[1][0],by=p[1][1],bd=r+rand(1.2,2);for(let k=0;k<2;k++){bd+=rand(-.5,.5);bx+=Math.cos(bd)*.05;by+=Math.sin(bd)*.05;q.push([bx,by])}return {p,q}}
@@ -3302,9 +3302,10 @@ function drawStrRock(o){
   o.cracks.forEach(c=>{[[c.p,.01,INK],[c.q,.007,INK]].forEach(([pts,wd,col])=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(OX+x*T,OY+y*T):g.moveTo(OX+x*T,OY+y*T));g.strokeStyle=col;g.lineWidth=OLW*wd/.012;g.stroke()});
     g.beginPath();c.p.forEach(([x,y],i)=>i?g.lineTo(OX+(x+.006)*T,OY+(y+.008)*T):g.moveTo(OX+(x+.006)*T,OY+(y+.008)*T));g.strokeStyle='rgba(255,236,210,.28)';g.lineWidth=OLW*.66;g.stroke()});
 }
-function mgXp(n){const m=mg;m.xp+=n;const st=M.st[m.k];st.xp+=n;let up=0;while(st.xp>=xpNeed(st.lv)){st.xp-=xpNeed(st.lv);st.lv++;up++}if(up){mgPop(m.st.n+' Lv '+st.lv+'!',MW/2,MH*.34,'#c6f08a',34);mgBurst(MW/2,MH*.34,'#c6f08a',20);sfx('win');rDirty=true;save()}}
+function mgXp(n){const m=mg;m.xp+=n;const st=M.st[m.k];st.xp+=n;let up=0;while(st.xp>=xpNeed(st.lv)){st.xp-=xpNeed(st.lv);st.lv++;up++}if(up){mgPop(m.st.n+' Lv '+st.lv+'!',MW/2,popY(.34,270),'#c6f08a',34);mgBurst(MW/2,popY(.34,270),'#c6f08a',20);sfx('win');rDirty=true;save()}}
 function exitMini(){if(!mg)return;const x=mg.xp,n=mg.st.n;mg=null;$('mg').classList.add('hide');$('mgx').style.display='none';enterRoom('train');save();if(x)say(`${n} +${x} XP. Again?`)}
 function mgKick(a){mg.ka=a;mg.kt=0}
+const popY=(f,min)=>Math.max(MH*f,min);// keep pop-ups clear of the header plaque (it ends at 124 px)
 function mgPop(s,x,y,c,size){mg.pops.push({s,x,y,c:c||'#fff6dc',size:size||26,t:0})}
 function mgBurst(x,y,c,n,sp){for(let i=0;i<n;i++){const a=rand(0,Math.PI*2),v=rand(80,280)*(sp||1);mg.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,t:0,c,r:rand(3,7)})}}
 function mgHit(kind,x,y,amt){
@@ -3432,11 +3433,11 @@ const MINI={
     mult(m){return 1+m.combo*.1},
     hud(m){return m.combo?`Streak ${m.combo} · XP x${this.mult(m).toFixed(1)}`:''},
     update(dt,m){this.smash=Math.max(0,(this.smash||0)-dt);this.pos+=this.dir*this.spd*dt;if(this.pos>1){this.pos=1;this.dir=-1}if(this.pos<0){this.pos=0;this.dir=1}this.cd-=dt;this.swing=Math.max(0,this.swing-dt*5)},
-    tap(m){if(this.cd>0)return;this.cd=.045;this.swing=1;const d=Math.abs(this.pos-.5),z=this.zone(),x=MW*.58,y=MH*.3;
+    tap(m){if(this.cd>0)return;this.cd=.045;this.swing=1;const d=Math.abs(this.pos-.5),z=this.zone(),x=MW*.58,y=popY(.3,200);
       if(d<=z){const perfect=d<=z*.35,amt=Math.max(1,Math.round((perfect?2:1)*this.mult(m)));mgHit(perfect?'perfect':'good',x,y,amt);this.spd=Math.min(2.2,this.spd+.03);
         this.crack+=perfect?1:.5;this.cracks.push(strCrack())}
       else{mgHit('miss',x,y)}
-      if(this.crack>=6){this.crack=0;this.cracks=[];this.smash=.45;const bonus=Math.round(5*this.mult(m));mgXp(bonus);mgPop(`Rock smashed! +${bonus}`,MW/2,MH*.22,'#c6f08a',30);mgBurst(MW*.58,MH*.47,'#9a8270',30,1.4);sfx('win')}},
+      if(this.crack>=6){this.crack=0;this.cracks=[];this.smash=.45;const bonus=Math.round(5*this.mult(m));mgXp(bonus);mgPop(`Rock smashed! +${bonus}`,MW/2,MH*.251>200?MH*.251:235,'#c6f08a',30);mgBurst(MW*.58,MH*.47,'#9a8270',30,1.4);sfx('win')}},
     key(k,m){if(k===' '||k==='Enter'||k==='ArrowUp'||k==='w')this.tap(m)},
     draw(c,w,h,m){mgBg(c,w,h,'str',strBg);const gy=h*.6;
       const R_=Math.min(w,h)*.19;
@@ -3494,11 +3495,11 @@ const MINI={
         c.save();c.translate(x,y);c.rotate(o.r*.2);withG(c,()=>{const sk=K;tf(0,0,s,()=>nugget(0,0,.42,o.t?'ag':'cu',(o.t*13+((o.r*10)|0))%40+1));K=sk});c.restore()});
       mtext(c,'Tap or swipe toward the matching crate',w/2,h*.75+0,15,'#fff6dc')}}),
   end:()=>({cells:Array(9).fill(null),braced:Array(9).fill(0),spawn:.6,
-    geo(){const cs=Math.min(MW*.29,MH*.2),gx=MW/2-cs*1.5,gy=MH*.5-cs*1.5;return{cs,gx,gy}},
+    geo(){const cs=Math.min(MW*.29,MH*.2,(MH*.94-146)/3),gx=MW/2-cs*1.5,gy=Math.max(MH*.5-cs*1.5,132);return{cs,gx,gy}},
     update(dt,m){const cap=m.tc<7?1:m.tc<15?2:3,act=this.cells.filter(Boolean).length;this.braced=this.braced.map(b=>Math.max(0,b-dt));
       this.spawn-=dt;if(this.spawn<=0&&act<cap){const free=this.cells.map((c,i)=>c?-1:i).filter(i=>i>=0);const i=pick(free);
         this.cells[i]={r:1.2,spd:1/Math.max(.85,1.55-m.tc*.03),lines:Array.from({length:4},()=>[rand(-.3,.3),rand(-.3,.3),rand(0,7)])};this.spawn=rand(.25,.65)}
-      this.cells.forEach((c,i)=>{if(!c)return;c.r-=c.spd*dt;if(c.r<=0){this.cells[i]=null;const{cs,gx,gy}=this.geo();mgHit('miss',gx+(i%3+.5)*cs,gy+((i/3|0)+.5)*cs);mgPop('Crack spread!',MW/2,MH*.15,'#ff8a6a',22)}})},
+      this.cells.forEach((c,i)=>{if(!c)return;c.r-=c.spd*dt;if(c.r<=0){this.cells[i]=null;const{cs,gx,gy}=this.geo();mgHit('miss',gx+(i%3+.5)*cs,gy+((i/3|0)+.5)*cs);mgPop('Crack spread!',MW/2,popY(.15,170),'#ff8a6a',22)}})},
     hitCell(i,m){const c=this.cells[i],{cs,gx,gy}=this.geo(),x=gx+(i%3+.5)*cs,y=gy+((i/3|0)+.5)*cs;if(!c)return;
       const d=Math.abs(c.r-.4);this.cells[i]=null;this.braced[i]=.45;if(d<.08)mgHit('perfect',x,y,3+Math.floor(m.combo/4));else if(d<.2)mgHit('good',x,y,1);else mgHit('miss',x,y)},
     tap(m,x,y){const{cs,gx,gy}=this.geo(),cx=Math.floor((x-gx)/cs),cy=Math.floor((y-gy)/cs);if(cx<0||cy<0||cx>2||cy>2)return;this.hitCell(cy*3+cx,m)},
