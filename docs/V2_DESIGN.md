@@ -601,11 +601,11 @@ Starting list (add more, from basic up to extreme luck):
 |---|---|
 | Save key `deepshift-next`, no import from any older key | done (checked in a browser: v2 starts fresh and leaves `deepshift-v2` and `deepshift-v3` untouched) |
 | Flow rules (§2) and the §9 fixes | not started |
-| Training (§7) | not started |
+| Training (§7) | built (A6): results card on a miss, medals that land mid-run, medal gates at Lv 10, 20 and 30, XP evened out across the four games (bot-measured), Gold teaches a move in person, the trainer's line on Done, Ore Sort sorts the ores you've found |
 | Town asks (§8) | not started |
 | Combat core: pads, rings, groups with the attack token, rig assists | built: strike and guard pads in a combat bar (bottom third), skills and potion above them, left-hand mirror in settings, tap a creature to target it, one wind-up at a time with a gap that shrinks as the group grows, idle shuffling. Rig assists built (A5): Lv 10+ rigs near the fight throw an ore chunk each; the loose rock, the lamp flash and the ore chunk loot are built too |
 | Pickaxe, Warhammer, Daggers, Venom | built: combat side, each weapon's own Power ring in the mine (A5), forged at the Armory rack, Venom from Glowcap at the Forge |
-| Ground Slam, Smoke Step, Rock Shield, Detonate | built; Detonate now comes from the Burrow King (A4); the other three move to training medals in A6 |
+| Ground Slam, Smoke Step, Rock Shield, Detonate | built; Detonate comes from the Burrow King (A4); Ground Slam, Smoke Step and Rock Shield from Gold in Pickaxe Strike, Cart Run and Beam Brace (A6) |
 | 12 relic types, every label (incl. Cursed and Broken), 5 carried slots | built (A3), renamed and redrawn (A5r): the 12 relics of the relic-identity message, each a frameless object, labels shown as light, rainbow, smoke or broken pieces, 8 curses, 5 belt slots |
 | Mining noise and elites with affixes | built: noise from hand swings, Power taps and rigs (also while away); a crack grows on the wall, dust sifts, stones tremble, then eyes glint; one encounter per floor; elites 1 in 15 with Shielded, Swift or Splitting; the scripted first fight on floor 2 |
 | Tunnel Rat, Mole Brute, Burrow King | built (A4): the Burrow King sleeps across the sealed shaft on floor 5, two phases, burrows and calls rats |
@@ -755,6 +755,38 @@ Starting list (add more, from basic up to extreme luck):
 - **Size.** Portrait fits 3 rows of frames, so the hall is about 14 units long: about 3 portrait screens, a bit more than the "about 2" in the brief, because 25 frames need the wall. Landscape fits 1 row and is about 29 units: about 2 landscape screens.
 - **Speed.** The hall is one cached strip plus one sprite per pedestal, relic and frame; a frame takes under 1 ms to draw once the sprites exist. The town costs the same as before.
 - **Test hooks:** `__t.hallFill()` fills the Museum: every relic at a spread of labels with two of them lost, Broken pieces of two relics, a journal page and about half the achievements. `__t.hallEmpty()` empties it. The test menu (A8) will get buttons for both.
+
+### A6: training (21 Dec 2026)
+- **A run ends on a miss with a results card.** The game dims behind it. The card shows:
+  - the title: the medal you just won, "New best!" or "Run over";
+  - the medal itself, drawn, if this run reached one;
+  - the next medal to chase ("Silver is 35 hits");
+  - this run, your best, the XP from this run, and the stat's level with its bar;
+  - **Done** and **Again**. Again starts a fresh run after a short breath. Done goes back to the hall, where the trainer speaks. The header's Done hides while the card is up, so there is only one.
+- **Medals land the moment a run passes the mark** (a pop and a burst), not when the run ends, so the rest of that run's XP counts.
+- **Medal gates.** A stat can't pass Lv 10 without Bronze in its game, Lv 20 without Silver, or Lv 30 without Gold. At the gate the bar stays full, a pop says what opens it, and the card says so too. The first time, the trainer explains the whole rule; after that he just names the next medal. Winning the medal lets the held level through at once.
+- **One XP rule for all four games.** A catch is worth the game's base, ×1.5 when perfect, times the streak (+10% a catch, at most ×3). Before this, the streak bonus had no cap, so long runs paid quadratically.
+- **XP evened out, measured with a bot.** The bot plays each game for 5 minutes at a decent human's timing (45–50 ms spread, a 2.5% chance of a lapse on each action), and a good human's (35 ms, 1%). The bases are set so a decent player earns about 300 XP a minute in every game:
+
+  | | Pickaxe Strike | Cart Run | Ore Sort | Beam Brace |
+  |---|---|---|---|---|
+  | Before: XP a minute (all bases equal) | 430 | 330 | 530 | 865 |
+  | After: XP a minute | 310 | 315 | 325 | 270–295 |
+  | Decent runs: median / 90th pct / best | 31 / 44 / 61 hits | 440 / 694 / 829 m | 28 / 60 / 131 | 59 / 109 / 121 |
+  | Medals: Bronze / Silver / Gold | 15 / 35 / 60 hits | 200 / 500 / 800 m | 15 / 50 / 120 | 25 / 70 / 150 |
+
+  - XP per level tripled (36 × 1.17^level), so the numbers on screen are bigger. Lv 10 takes about 4 minutes of one game, Lv 20 about 16, Lv 30 about 80.
+  - Bronze is about a beginner's run. Silver is a decent player's good run. Gold needs a practised hand: a decent player gets it once in 15 minutes at best.
+- **Beam Brace keeps getting faster after 25 s, and a fourth crack opens after 50 s.** Before this, a steady player could brace forever.
+- **Gold teaches a move, in person.** Back in the hall, the trainer shows it:
+  - Pickaxe Strike's Gold: Ground Slam. He hops and thumps, and a dust ring spreads around his feet.
+  - Cart Run's Gold: Smoke Step. A puff of smoke, and he hops back.
+  - Beam Brace's Gold: Rock Shield. Stones rise in front of him.
+  - Then the move is in your first free skill slot. Ore Sort's Gold raises loot luck (+15%) instead, and he says so.
+- **The trainer's line on Done** names what changed and where to feel it ("Your hits land harder now. Go try them on a Mole Brute."). With nothing new, he names the next medal.
+- **Ore Sort sorts what you've found:** Copper on the left, and on the right the richest other ore you've found (plain stone before you find any).
+- **Stat lines** now name their fight effects: Strength, fight hits and Power taps; Agility, faster swings and a wider parry window; Appraisal, ore value, crits and loot; Endurance, HP and rigs.
+- **Fixed:** the Training Hall room was broken by A5m, because the Museum's background function had the same name as the Training Hall's. The Museum's is renamed, and no function name is declared twice now.
 
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.

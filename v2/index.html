@@ -309,6 +309,9 @@ button:focus-visible{outline:3px solid #c9a35a;outline-offset:2px}
 #banner span{font:700 15px var(--bf);background:var(--parch);border:2px solid var(--ink);border-radius:12px 9px 12px 9px;box-shadow:0 3px 0 rgba(43,29,22,.5);color:var(--ink)}
 #ov{background:rgba(40,24,14,.55)}
 #sheet h2,#mgres h2{font:700 28px/1.1 var(--tf);color:#6e3220}
+#mgres canvas.medal{display:block;margin:2px auto 0}#mgres p.sm{margin:4px 0}
+@media (orientation:landscape) and (max-height:520px){#mgres{padding:10px 18px;width:min(460px,calc(100% - 28px));top:57%}#mgres h2{font-size:24px;margin-bottom:0}#mgres canvas.medal{width:42px!important;height:42px!important}
+  #mgres .kv{grid-template-columns:repeat(2,minmax(0,1fr) auto);column-gap:18px;margin:4px 0}#mgres .btns{margin-top:6px}}
 .say,.rec{border:2px solid var(--ink);border-radius:12px 9px 12px 10px;background:#efe3c6}
 .rec{background:linear-gradient(#e2c78e,#cfae6e)}
 .kv b{font-family:var(--tf)}
@@ -461,11 +464,11 @@ const FORGE=[
   {k:'fund',n:'Coin purse',d:'All coins +25% per level',c:l=>Math.round(12*2**l),max:20},
   {k:'luck',n:'Lucky lamp',d:'More rich veins (x4 ore) on every floor',c:l=>Math.round(25*2.1**l),max:10}];
 const STATS=[
-  {k:'str',n:'Strength',game:'Pickaxe Strike',d:'Power taps and fight hits land harder',how:'Tap inside the zone. Every hit speeds it up and raises your XP multiplier. One miss resets both.',unlock:0},
-  {k:'agi',n:'Agility',game:'Cart Run',d:'Walk +5% and swing +3% faster per level',how:'Tap left or right to switch rails. Grab gold, dodge rocks.',unlock:8},
-  {k:'app',n:'Appraisal',game:'Ore Sort',d:'All ore worth +6% per level',how:'Copper to the left crate, silver to the right. Tap that side or swipe toward it.',unlock:25},
-  {k:'end',n:'Endurance',game:'Beam Brace',d:'Rigs mine +5% per level',how:'Tap a crack when its ring meets the gold circle.',unlock:60}];
-const xpNeed=l=>Math.round(12*1.17**l);
+  {k:'str',n:'Strength',game:'Pickaxe Strike',d:'Fight hits and Power taps land harder',how:'Tap inside the zone. Every hit speeds it up and raises your XP multiplier. One miss resets both.',unlock:0},
+  {k:'agi',n:'Agility',game:'Cart Run',d:'Faster swings and walking, a wider parry window',how:'Tap left or right to switch rails. Grab gold, dodge rocks.',unlock:8},
+  {k:'app',n:'Appraisal',game:'Ore Sort',d:'Ore worth more, more crits and loot',how:'Each ore to its own crate. Tap that side or swipe toward it.',unlock:25},
+  {k:'end',n:'Endurance',game:'Beam Brace',d:'More HP in fights, rigs mine faster',how:'Tap a crack when its ring meets the gold circle.',unlock:60}];
+const xpNeed=l=>Math.round(36*1.17**l);// a decent player earns about 300 XP a minute in any of the four games
 const CURSES=[
   {k:'flood',n:'Flooded',d:'rigs mine at half speed'},
   {k:'cave',n:'Cave-in',d:'no rigs, hand mining x3'},
@@ -486,10 +489,16 @@ let cur=null,pk=null,last=0,uiT=0,jx=0,ptr=null,holdT=null,ac=null,toastT=0,tick
 const lv=k=>M.st[k].lv;
 const coinMult=()=>(1+.25*M.forge.fund)*(1+.06*lvB('app'));
 const drillMult=()=>(1+.4*M.forge.drill)*1.5**M.ups.drill*(1+.05*lvB('end'))*coinMult()*rMul('rig');
-const MEDAL={str:[10,25,50],agi:[150,400,900],app:[10,25,50],end:[10,25,50]};
+const MEDAL={str:[15,35,60],agi:[200,500,800],app:[15,50,120],end:[25,70,150]};// Bronze about a beginner's run, Silver a decent player's good run, Gold a practised player's (bot-measured)
+// v2 training. One XP rule for all four games: a catch is worth XB[k], x1.5 when perfect, times the streak (+10% a catch, at most x3).
+// A stat can't pass Lv 10 without Bronze in its game, Lv 20 without Silver, or Lv 30 without Gold; its bar stays full until then.
+// Gold teaches a move: Pickaxe Strike gives Ground Slam, Cart Run Smoke Step, Beam Brace Rock Shield; Ore Sort's Gold raises loot luck.
+const XB={str:1.4,agi:1.8,app:1.13,end:.69},MGATE=[10,20,30],GOLDSK={str:'slam',agi:'smoke',end:'shield'},MEDN=['Bronze','Silver','Gold'];
+const capLv=k=>MGATE[medals(k)]??Infinity;
+const xpAmt=(k,perfect,combo)=>XB[k]*(perfect?1.5:1)*Math.min(3,1+combo*.1);// fractional; the pop-ups show it rounded
 const medals=k=>MEDAL[k].filter(t=>((M.mgBest||{})[k]||0)>=t).length;
 const lvB=k=>lv(k)*(1+.02*medals(k));
-function medalCheck(k,b0,b1){const a=MEDAL[k].filter(t=>b0>=t).length,b=MEDAL[k].filter(t=>b1>=t).length;if(b>a&&typeof mgPop==='function'&&mg){mgPop(`${['Bronze','Silver','Gold'][b-1]} medal! ${STATS.find(x=>x.k===k).n} +2%`,MW/2,MH*.38,'#ffd36a',24);rDirty=true}}
+function medalCheck(k,b0,b1){const a=MEDAL[k].filter(t=>b0>=t).length,b=MEDAL[k].filter(t=>b1>=t).length;if(b>a){const st=M.st[k];while(st.xp>=xpNeed(st.lv)&&st.lv<capLv(k)){st.xp-=xpNeed(st.lv);st.lv++}if(b>=3&&a<3)(M.teach=M.teach||[]).includes(k)||M.teach.push(k)}if(b>a&&typeof mgPop==='function'&&mg){mgPop(`${MEDN[b-1]} medal!`,MW/2,MH*.38,'#ffd36a',24);rDirty=true}}
 const ms=L=>[10,25,50,100,200].filter(m=>L>=m).length;
 const nextMs=L=>[10,25,50,100,200].find(m=>m>L);
 const vMul=v=>VT[v.t].m*(v.rich?4:1);
@@ -2877,7 +2886,7 @@ function roomLine(k){if(k==='stop'||k==='result')return '';if(k==='vault')return
 function say(x){room.say=x;room.sayT=0}
 function addHot(x,y,w,h,fn){HOT.push({x,y,w,h,fn})}
 function roomTap(x,y){for(let i=HOT.length-1;i>=0;i--){const r=HOT[i];if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){r.fn();return}}}
-function roomUpdate(dt){room.sayT+=dt;room.bump=room.bump.map(b=>Math.max(0,b-dt*3));room.shake=Math.max(0,room.shake-dt*30);room.spark=Math.max(0,room.spark-dt*1.1);
+function roomUpdate(dt){room.sayT+=dt;if(room.teach){const T_=room.teach,t0=T_.t;T_.t+=dt;if(T_.k==='str'&&t0<.45&&T_.t>=.45){room.shake=8;lifeSfx('thud')}if(t0===0)lifeSfx(T_.k==='agi'?'creak':T_.k==='end'?'tock':'tick')}room.bump=room.bump.map(b=>Math.max(0,b-dt*3));room.shake=Math.max(0,room.shake-dt*30);room.spark=Math.max(0,room.spark-dt*1.1);
   // the smith's blows: a steady .8 per second; a purchase (spark jumps up) hurries the next blow so it lands within .3 s, with the Clang
   if(room.smh===undefined){room.smh=.3;room.sk=0}if(room.spark>room.sk+.05){const d=((.78-room.smh)%1+1)%1;room.smr=Math.max(.8,d/.3);room.smt=room.smh+d;room.smb=Math.floor(room.smt-.78+1e-6)}room.sk=room.spark;
   if(room.smr){room.smh=Math.min(room.smt,room.smh+room.smr*dt);if(room.smh>=room.smt)room.smr=0}else room.smh+=dt*.8;
@@ -3306,7 +3315,14 @@ function hallBg(L){const w=SW,h=SH,S=L.S,R=mulb(23),wb=L.wallB;
   const vg=g.createLinearGradient(0,h*.7,0,h);vg.addColorStop(0,'rgba(40,22,12,0)');vg.addColorStop(1,'rgba(40,22,12,.45)');g.fillStyle=vg;g.fillRect(0,h*.7,w,h*.3)}
 function drawTrainRoom(t,u,fy){const L=hallLayout();if(!L)return;
   roomBg('hall|'+L.sig,fy,()=>hallBg(L));
-  drawChar(L.cx,L.cy,L.cs,{...NPCS.coach,face:1,seed:2});
+  const tk=room.teach&&room.teach.t<1.9?room.teach:null,cs=L.cs;let ox=0,oy=0;
+  if(tk&&tk.k==='str'&&tk.t<.45)oy=-Math.sin(Math.PI*tk.t/.45)*.34*cs;
+  if(tk&&tk.k==='agi'){const a=tk.t;ox=-(a<.25?a/.25:a<1.3?1:Math.max(0,1-(a-1.3)/.4))*.32*cs}
+  if(tk&&tk.k==='end'){const a=Math.min(1,tk.t/.3),f=tk.t>1.5?Math.max(0,1-(tk.t-1.5)/.4):1;for(let i=0;i<5;i++){const an=-1+i*.5;tf(L.cx+Math.cos(an)*.62*cs,L.cy-.7*cs+Math.sin(an)*.6*cs+(1-a)*.45*cs,cs,()=>{g.globalAlpha=f;cel(RPB([-.13,-.02,-.07,-.11,.06,-.12,.14,-.03,.1,.1,-.08,.11],.04,.012,7+i),i%2?'#9a9284':'#a8a092',{sd:.03,sc:'#7a7266',lw:1});g.globalAlpha=1},(i-2)*.25)}}
+  // the slam's dust ring: its far half behind him, its near half in front
+  const ring=(a0,a1)=>{if(!(tk&&tk.k==='str'&&tk.t>=.45&&tk.t<1.05))return;const k=(tk.t-.45)/.6;g.save();g.globalAlpha=1-k;g.lineCap='round';g.lineWidth=OLW*2.2;g.strokeStyle=INK;g.beginPath();g.ellipse(L.cx,L.cy,(.3+1.3*k)*cs,(.08+.16*k)*cs,0,a0,a1);g.stroke();g.lineWidth=OLW*1.1;g.strokeStyle='#d8c4a0';g.stroke();g.restore()};
+  ring(Math.PI,TAU);drawChar(L.cx+ox,L.cy+oy,cs,{...NPCS.coach,face:1,seed:2});ring(0,Math.PI);
+  if(tk&&tk.k==='agi'&&tk.t<1.4){const k=1-tk.t/1.4;for(let i=0;i<6;i++){const a=i*1.7+t*.8;tf(L.cx+Math.cos(a)*.4*cs,L.cy-(.5+.38*Math.sin(a*1.3))*cs,cs,()=>{g.globalAlpha=.8*k;cel(CIR(0,0,.2+.06*Math.sin(t*3+i)),'#d0cabe',{sd:.04,lw:.8});g.globalAlpha=1})}}
   L.it.forEach(o=>{const i=STATS.findIndex(s=>s.k===o.k);addHot(o.r.x,o.r.y,o.r.w,o.r.h,()=>trainTap(i))});
   bubble(L.bpx,L.bpy,room.say,L.bmax,{bottom:L.bbot,xMax:L.bxMax});
 }
@@ -3599,6 +3615,7 @@ const gdWins=()=>Object.values(M.gd||{}).reduce((s,n)=>s+(n|0),0);
 function achPoll(){if(!M.ach)return;const fl=Object.values(M.fl||{}),gold=k=>(M.mgBest[k]||0)>=MEDAL[k][2];
   if(M.deep>=2)achGet('floor');if(M.deep>=3)achGet('deep');
   if(fl.some(f=>f.some(v=>v[2]>=10)))achGet('rig');if(fl.some(f=>f.length&&f.every(v=>v[2]>=10)))achGet('allrig');
+  for(let i=1;i<4;i++)if((M.ore[i]||0)>0)(M.oreF=M.oreF||{})[i]=1;
   if((M.wins||0)>=1)achGet('fight');if(STC.some(gold))achGet('gold1');if(STC.every(gold))achGet('gold4');
   if((M.gd||{})[5])achGet('king');if((M.gd||{})[10])achGet('golem');if(gdWins())achGet('tally');
   if(Object.values(M.seen).filter(s=>s&&s!=='br').length>=10)achGet('ten');
@@ -4093,12 +4110,33 @@ function update(dt){
 const mgc=$('mgc');let mx=mgc.getContext('2d');let MW=0,MH=0;
 function sizeMg(){MW=innerWidth;MH=innerHeight;mgc.width=MW*dpr;mgc.height=MH*dpr}
 function openMini(k){$('mg').classList.remove('hide');$('mgres').classList.add('hide');sizeMg();
-  mg={k,st:STATS.find(s=>s.k===k),game:MINI[k](),t:0,tc:0,dur:1e9,run:0,runs:0,xp:0,combo:0,best:0,phase:'count',cd:1.6,pops:[],parts:[],shake:0,flash:0,lastCd:2};$('mgx').style.display='';}
+  mg={k,st:STATS.find(s=>s.k===k),game:MINI[k](),t:0,tc:0,dur:1e9,run:0,runs:0,xp:0,rxp:0,lv0:M.st[k].lv,med0:medals(k),b0:M.mgBest[k]||0,m0:medals(k),combo:0,best:0,phase:'count',cd:1.6,pops:[],parts:[],shake:0,flash:0,lastCd:2};$('mgx').style.display='';}
 const MGU={str:'hits',agi:'m',app:'sorted',end:'braced'};
+// Ore Sort sorts what you have found: Copper on the left, the richest other ore you've found on the right (plain stone before you find one)
+const ONK=['cu','ag','au','gem'];
+function sortPair(){const f=[1,2,3].filter(i=>(M.oreF||{})[i]||(M.ore[i]||0)>0).sort((a,b)=>VT[b].m-VT[a].m);return [{kd:'cu',n:'Copper'},f.length?{kd:ONK[f[0]],n:VT[f[0]].n}:{kd:'rock',n:'Stone'}]}
 const SHORTHOW={str:'Tap when the marker hits the gold',agi:'Tap a side to switch rails',app:'Tap or swipe toward the matching crate',end:'Tap when the ring hits the gold'};
-function mgFail(){const m=mg,k=m.k,sc=Math.floor(m.run||0),bs=M.mgBest[k]||0,nb=sc>bs&&sc>0;if(nb)M.mgBest[k]=sc;
-  mgPop(nb?`New best! ${sc} ${MGU[k]}`:`Run over · ${sc} ${MGU[k]}`,MW/2,popY(.3,205),nb?'#c6f08a':'#ffb08a',nb?32:28);if(nb){mgBurst(MW/2,popY(.3,205),'#c6f08a',24);sfx('win');medalCheck(k,bs,sc)}
-  m.game=MINI[k]();m.t=0;m.tc=0;m.combo=0;m.run=0;m.hold=.7;m.runs=(m.runs||0)+1;save()}
+function mgFail(){const m=mg,k=m.k,sc=Math.floor(m.run||0),bs=M.mgBest[k]||0,nb=sc>m.b0&&sc>0;if(sc>bs){M.mgBest[k]=sc;medalCheck(k,bs,sc)}
+  mgPop(nb?`New best! ${sc} ${MGU[k]}`:`Run over · ${sc} ${MGU[k]}`,MW/2,popY(.3,205),nb?'#c6f08a':'#ffb08a',nb?32:28);if(nb){mgBurst(MW/2,popY(.3,205),'#c6f08a',24);sfx('win')}
+  m.res={sc,nb,best:M.mgBest[k]||0,won:MEDAL[k].filter(t=>sc>=t).length,nm:medals(k)>m.m0?medals(k):0,xp:m.rxp,capped:M.st[k].lv>=capLv(k)&&M.st[k].xp>=xpNeed(M.st[k].lv)};
+  m.phase='over';m.ot=0;m.runs=(m.runs||0)+1;save()}
+// Again: a fresh run of the same game, with a short breath before it starts
+function mgAgain(){const m=mg;if(!m)return;$('mgres').classList.add('hide');m.game=MINI[m.k]();m.t=0;m.tc=0;m.combo=0;m.run=0;m.rxp=0;m.capT=0;m.hold=.7;m.phase='play';m.res=null;m.shown=0;m.b0=M.mgBest[m.k]||0;m.m0=medals(m.k);$('mgx').style.display=''}
+// a medal lands the moment the run passes its mark: the bar opens at once, so the rest of the run still counts
+function mgLiveMedal(){const m=mg,k=m.k,sc=Math.floor(m.run||0),b=M.mgBest[k]||0;if(sc<=b)return;const a=MEDAL[k].filter(t=>b>=t).length,c=MEDAL[k].filter(t=>sc>=t).length;if(c>a){M.mgBest[k]=sc;medalCheck(k,b,sc);sfx('win');mgBurst(MW/2,MH*.38,['#d08a4a','#dfe4ea','#ffd36a'][c-1],26);save()}}
+// a medal drawn with the house kit, for the results card
+function medalArt(n){const c=['#b07a44','#c8ccd0','#e0b84a'][n-1],d=['#7a4e26','#868c94','#a8801c'][n-1];
+  [[-1,'#a8342a'],[1,'#2e6aa0']].forEach(([sd,rc])=>cel(RPB([sd*.05,-.62,sd*.3,-.62,sd*.17,-.12,sd*.0,-.16],.01,.004,3+sd),rc,{sd:.05,lw:1}));
+  cel(CIR(0,.12,.36),c,{sd:.08,sc:d,lw:1.1});stk(CIR(0,.12,.27),.8,d);icon('star',0,.12,.2)}
+function mgShowRes(){const m=mg,r=m.res,k=m.k,u=MGU[k],st=M.st[k],nx=MEDAL[k].find(t=>(r.best||0)<t),nn=MEDAL[k].findIndex(t=>(r.best||0)<t),el=$('mgres');el.classList.remove('hide');
+  const title=r.nm?`${MEDN[r.nm-1]} medal!`:r.nb?'New best!':'Run over',sub=nx!=null?`${MEDN[nn]} is ${nx} ${u}`:'All three medals won';$('mgx').style.display='none';
+  el.innerHTML=`<h2>${title}</h2>${r.won?'<canvas class="medal"></canvas>':''}${sub?`<p class="sm">${sub}</p>`:''}
+    <div class="kv"><span>This run</span><b>${r.sc} ${u}</b><span>Best</span><b>${r.best} ${u}</b><span>XP</span><b class="gold">+${Math.round(r.xp)}</b><span>${m.st.n}</span><b>Lv ${st.lv}</b></div>
+    <div class="xp"><i style="width:${Math.min(100,st.xp/xpNeed(st.lv)*100)}%"></i></div>
+    ${r.capped&&nn>=0?`<p class="sm">${m.st.n} waits at Lv ${st.lv} until you win ${MEDN[nn]}.</p>`:''}
+    <div class="btns"><button class="btn dark" data-a="back">Done</button><button class="btn gold" data-a="again">Again</button></div>`;
+  const cv=el.querySelector('canvas.medal');if(cv)paintIcon(cv,()=>medalArt(r.won),64);
+  el.querySelector('[data-a="again"]').focus({preventScroll:true})}
 function strCrack(){const a=rand(-.24,.24),b=rand(-.22,.18),r=rand(0,7),p=[[a,b]];let x=a,y=b,d=r;for(let k=0;k<3;k++){d+=rand(-.7,.7);const l=rand(.05,.09);x+=Math.cos(d)*l;y+=Math.sin(d)*l;p.push([x,y])}
   const q=[p[1]];let bx=p[1][0],by=p[1][1],bd=r+rand(1.2,2);for(let k=0;k<2;k++){bd+=rand(-.5,.5);bx+=Math.cos(bd)*.05;by+=Math.sin(bd)*.05;q.push([bx,by])}return {p,q}}
 function drawStrRock(o){
@@ -4126,39 +4164,41 @@ function drawStrRock(o){
   o.cracks.forEach(c=>{[[c.p,.01,INK],[c.q,.007,INK]].forEach(([pts,wd,col])=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(OX+x*T,OY+y*T):g.moveTo(OX+x*T,OY+y*T));g.strokeStyle=col;g.lineWidth=OLW*wd/.012;g.stroke()});
     g.beginPath();c.p.forEach(([x,y],i)=>i?g.lineTo(OX+(x+.006)*T,OY+(y+.008)*T):g.moveTo(OX+(x+.006)*T,OY+(y+.008)*T));g.strokeStyle='rgba(255,236,210,.28)';g.lineWidth=OLW*.66;g.stroke()});
 }
-function mgXp(n){const m=mg;m.xp+=n;const st=M.st[m.k];st.xp+=n;let up=0;while(st.xp>=xpNeed(st.lv)){st.xp-=xpNeed(st.lv);st.lv++;up++}if(up){mgPop(m.st.n+' Lv '+st.lv+'!',MW/2,popY(.34,270),'#c6f08a',34);mgBurst(MW/2,popY(.34,270),'#c6f08a',20);sfx('win');rDirty=true;save()}}
-function exitMini(){if(!mg)return;const x=mg.xp,n=mg.st.n;mg=null;$('mg').classList.add('hide');$('mgx').style.display='none';enterRoom('train');save();if(x)say(`${n} +${x} XP. Again?`)}
+function mgXp(n){const m=mg,st=M.st[m.k],cap=capLv(m.k);if(st.lv>=cap&&st.xp>=xpNeed(st.lv)){if(!m.capT){m.capT=1;mgPop(`Bar full: ${MEDN[medals(m.k)]} opens Lv ${cap}+`,MW/2,popY(.4,300),'#ffe08a',22)}return}
+  m.xp+=n;m.rxp+=n;st.xp+=n;let up=0;while(st.xp>=xpNeed(st.lv)){if(st.lv>=cap){st.xp=xpNeed(st.lv);break}st.xp-=xpNeed(st.lv);st.lv++;up++}if(up){mgPop(m.st.n+' Lv '+st.lv+'!',MW/2,popY(.34,270),'#c6f08a',34);mgBurst(MW/2,popY(.34,270),'#c6f08a',20);sfx('win');rDirty=true;save()}}
+function exitMini(){if(!mg)return;const k=mg.k,up=M.st[k].lv-mg.lv0,nm=medals(k)>mg.med0;mg=null;$('mg').classList.add('hide');$('mgres').classList.add('hide');$('mgx').style.display='none';enterRoom('train');save();
+  if(trainTeach())return;const l=trainLine(k,up,nm);if(l)say(l)}
+// what the trainer says after a session: what changed, and where to go and feel it
+const TRLN={str:'Your hits land harder now. Go try them on a Mole Brute.',agi:'Quicker swings, and more time to parry. Try it on a rat pack.',app:'Sharper eye: your ore sells higher, and you\'ll find the soft spots. Watch for crits.',end:'You can take more knocks now, and your rigs run harder. Go dig.'};
+function trainLine(k,up,nm){const s=STATS.find(x=>x.k===k),st=M.st[k],cap=capLv(k),n=medals(k),held=st.lv>=cap&&st.xp>=xpNeed(st.lv);
+  if(held){if(!M.gateTold){M.gateTold=1;save();return `${s.n} won't go past Lv ${cap} until you win ${MEDN[n]} at ${s.game}: ${MEDAL[k][n]} ${MGU[k]} in one run. Silver opens Lv 20, Gold opens Lv 30.`}
+    return `${MEDN[n]} first: ${MEDAL[k][n]} ${MGU[k]} in one run. Then ${s.n} climbs again.`}
+  if(up>0)return (nm?`${MEDN[n-1]}! `:'')+TRLN[k];if(nm)return `${MEDN[n-1]} in ${s.game}. Well earned.`;
+  return n<3?`${MEDN[n]} is ${MEDAL[k][n]} ${MGU[k]}. You're getting there.`:'Pick a station and train.'}
+// a Gold medal: the trainer shows you the move himself, then it's yours
+const TEACH={str:'Gold! Now watch me: feet wide, both hands, and slam the ground. That\'s Ground Slam. It\'s yours.',agi:'Gold! Now watch: a puff of smoke, a hop back, and they swing at nothing. That\'s Smoke Step. It\'s yours.',
+  end:'Gold! Watch: brace, and the rock comes up to meet them. That\'s Rock Shield. It\'s yours.',app:'Gold! You see ore like I do now. Elites will drop more for you, mark my words.'};
+function trainTeach(){if(!room||room.k!=='train'||!(M.teach||[]).length)return false;const k=M.teach.shift();if(GOLDSK[k])gainSkill(GOLDSK[k]);room.teach={k,t:0};say(TEACH[k]);sfx('win');save();if(typeof skBtn==='function'){skBtn(0);skBtn(1)}return true}
 function mgKick(a){mg.ka=a;mg.kt=0}
 const popY=(f,min)=>Math.max(MH*f,min);// keep pop-ups clear of the header plaque (it ends at 124 px)
 function mgPop(s,x,y,c,size){mg.pops.push({s,x,y,c:c||'#fff6dc',size:size||26,t:0})}
 function mgBurst(x,y,c,n,sp){for(let i=0;i<n;i++){const a=rand(0,Math.PI*2),v=rand(80,280)*(sp||1);mg.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,t:0,c,r:rand(3,7)})}}
 function mgHit(kind,x,y,amt){
   if(kind==='miss'){if(mg.hold>0)return;mg.combo=0;mg.ps=0;mg.flash=.25;sfx('miss');mgFail();return}
-  if(!mg.game.dist)mg.run++;mg.combo++;mg.best=Math.max(mg.best,mg.combo);mgXp(amt);
-  if(kind==='perfect'){mg.ps=(mg.ps||0)+1;mgPop('Perfect +'+amt,x,y,'#ffe08a',30);mgBurst(x,y,'#ffd36a',16);mgKick(5);sfx('perfect',mg.ps-1)}
-  else{mg.ps=0;mgPop('+'+amt,x,y,'#fff6dc',24);mgBurst(x,y,'#e6d2b0',7,.7);mgKick(3);sfx('good')}
+  if(!mg.game.dist){mg.run++;mgLiveMedal()}amt=xpAmt(mg.k,kind==='perfect',mg.combo);mg.combo++;mg.best=Math.max(mg.best,mg.combo);mgXp(amt);
+  const sh=mg.capT?'':' +'+Math.max(1,Math.round(amt));
+  if(kind==='perfect'){mg.ps=(mg.ps||0)+1;mgPop('Perfect'+sh,x,y,'#ffe08a',30);mgBurst(x,y,'#ffd36a',16);mgKick(5);sfx('perfect',mg.ps-1)}
+  else{mg.ps=0;mgPop(sh?sh.trim():'Good',x,y,'#fff6dc',24);mgBurst(x,y,'#e6d2b0',7,.7);mgKick(3);sfx('good')}
 }
 function mgUpdate(dt){
   const m=mg;m.pops.forEach(p=>p.t+=dt);m.pops=m.pops.filter(p=>p.t<.9);
   m.parts.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt});m.parts=m.parts.filter(p=>p.t<.8);
   m.shake=Math.max(0,m.shake-dt*40);m.flash=Math.max(0,m.flash-dt);
   if(m.phase==='count'){m.cd-=dt;const s=Math.ceil(m.cd);if(s<m.lastCd){m.lastCd=s;sfx(s>0?'tick':'win')}if(m.cd<=0)m.phase='play';return}
-  m.kt=(m.kt||0)+dt;if(m.phase==='play'){if(m.hold>0){m.hold-=dt;if(m.hold<=0)mgPop('Go!',MW/2,MH*.42,'#ffd36a',40);return}m.t+=dt;m.tc=Math.min(m.t,25);m.game.update(dt,m)}
-}
-function mgFinish(){
-  const m=mg;m.phase='done';const st=M.st[m.k];const before=st.lv;st.xp+=m.xp;while(st.xp>=xpNeed(st.lv)){st.xp-=xpNeed(st.lv);st.lv++}
-  const ups=st.lv-before;sfx('win');save();
-  const r=$('mgres');r.classList.remove('hide');
-  r.innerHTML=`<h2>${ups?`${m.st.n} up!`:'Nice training'}</h2>
-    <div class="kv"><span>XP earned</span><b class="gold">+${m.xp}</b><span>Best combo</span><b>${m.best}</b><span>${m.st.n}</span><b>Lv ${st.lv}${ups?` (+${ups})`:''}</b></div>
-    <div class="xp"><i style="width:${Math.min(100,st.xp/xpNeed(st.lv)*100)}%"></i></div>
-    <p class="sm">${m.st.d}. It lasts forever.</p>
-    <div class="btns"><button class="btn dark" data-a="back">Back to the hall</button><button class="btn gold" data-a="again">Again</button></div>`;
-  r.querySelector('[data-a="again"]').focus({preventScroll:true});
+  m.kt=(m.kt||0)+dt;if(m.phase==='over'){m.ot+=dt;if(m.ot>=.75&&!m.shown){m.shown=1;mgShowRes()}return}if(m.phase==='play'){if(m.hold>0){m.hold-=dt;if(m.hold<=0)mgPop('Go!',MW/2,MH*.42,'#ffd36a',40);return}m.t+=dt;m.tc=Math.min(m.t,25);m.game.update(dt,m);if(m.game.dist&&mg&&m.phase==='play')mgLiveMedal()}
 }
 $('mgx').addEventListener('click',e=>{e.stopPropagation();exitMini()});
-$('mgres').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=mg.k;
-  if(b.dataset.a==='again')openMini(k);else{mg=null;$('mg').classList.add('hide');enterRoom('train')}});
+$('mgres').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!mg)return;if(b.dataset.a==='again'){sfx('tick');mgAgain()}else exitMini()});
 mgc.addEventListener('pointerdown',e=>{e.preventDefault();if(mg&&mg.phase==='count'){mg.phase='play';return}if(!mg||mg.phase!=='play'||mg.hold>0)return;if(mg.game.sw){mg.swS={x:e.clientX,y:e.clientY,t:performance.now()};return}mg.game.tap(mg,e.clientX,e.clientY)});
 const swEnd=e=>{if(!mg||!mg.swS)return;const S=mg.swS;mg.swS=null;if(mg.phase!=='play'||mg.hold>0)return;const dx=e.clientX-S.x;mg.game.tap(mg,Math.abs(dx)>22?(dx<0?0:MW):S.x,S.y)};
 mgc.addEventListener('pointerup',swEnd);mgc.addEventListener('pointercancel',swEnd);
@@ -4181,8 +4221,9 @@ function mgDraw(){
   c.fillStyle='#4e3626';c.strokeStyle=INK;c.lineWidth=2.4;mrr(c,w*.15,top+38,w*.7,14,7);c.fill(c._p);c.stroke(c._p);
   const sst=M.st[m.k],xw=Math.max(0,(w*.7-4)*Math.min(1,sst.xp/xpNeed(sst.lv)));if(xw>3){c.fillStyle='#c9a35a';mrr(c,w*.15+2,top+40,xw,10,5);c.fill(c._p)}
   {const fit=(t,sz,mw)=>{c.font=`700 ${sz}px "DSBook",Georgia,serif`;const tw=c.measureText(t).width;return tw>mw?sz*mw/tw:sz},mw=w-2*Math.max(96,w*.08+90);
-   const l1=`${m.st.n} Lv ${sst.lv} · +${m.xp} XP`,l2=`${Math.floor(m.run)} ${MGU[m.k]} · best ${M.mgBest[m.k]||0}`;mtext(c,l1,w/2,top+64,fit(l1,15,w*.7),'#3a2414');mtext(c,l2,w/2,top+82,fit(l2,15,mw),'#4a2a14')}
+   const l1=`${m.st.n} Lv ${sst.lv} · +${Math.round(m.xp)} XP`,l2=`${Math.floor(m.run)} ${MGU[m.k]} · best ${M.mgBest[m.k]||0}`;mtext(c,l1,w/2,top+64,fit(l1,15,w*.7),'#3a2414');mtext(c,l2,w/2,top+82,fit(l2,15,mw),'#4a2a14')}
   const ht=m.game.hud?m.game.hud(m):(m.combo>1?`Combo x${m.combo}`:'');if(ht)mtext(c,ht,w/2,top+146,18+Math.min(6,m.combo*.25),'#ffe08a');
+  if(m.phase==='over'&&m.shown){c.fillStyle='rgba(30,16,8,.45)';c.fillRect(0,0,w,h)}
   if(m.phase==='count'){c.fillStyle='rgba(30,16,8,.45)';c.fillRect(0,0,w,h);const how=SHORTHOW[m.k];c.font='700 18px "DSBook",Georgia,serif';const sw=Math.min(w-24,c.measureText(how).width+44),sy=h*.9;withG(c,()=>{const sk=K;K=1;cel(RPB([w/2-sw/2,sy-18,w/2+sw/2,sy-19,w/2+sw/2-2,sy+18,w/2-sw/2+2,sy+19],8,.01,5),'#e4d4b0',{sd:4,lw:1});K=sk});mtext(c,how,w/2,sy,18,'#3a2414');mtext(c,m.cd>.6?'Ready':'Go!',w/2,h*.45,70,'#ffd36a')}
 }
 /* ---- mini-game backdrops: painted once per size into a cached canvas ---- */
@@ -4255,13 +4296,13 @@ const MINI={
   str:()=>({pos:0,dir:1,cd:0,crack:0,swing:0,spd:.55,shape:Array.from({length:13},(_,i)=>{const a=i/13*Math.PI*2-.2,r=rand(.44,.5)*(i%3===1?.93:1);let x=Math.cos(a)*r*1.1,y=Math.sin(a)*r*.84;if(y>.34)y=.34+(y-.34)*.25;return[x,y]}),cracks:[],nug:Array.from({length:4},(_,i)=>[-.26+i*.17+rand(-.03,.03),.1-i*.07+rand(-.03,.03),rand(.045,.065),rand(0,6)]),
     zone(){return .15},
     mult(m){return 1+m.combo*.1},
-    hud(m){return m.combo?`Streak ${m.combo} · XP x${this.mult(m).toFixed(1)}`:''},
+    hud(m){return m.combo?`Streak ${m.combo} · XP x${Math.min(3,this.mult(m)).toFixed(1)}`:''},
     update(dt,m){this.smash=Math.max(0,(this.smash||0)-dt);this.pos+=this.dir*this.spd*dt;if(this.pos>1){this.pos=1;this.dir=-1}if(this.pos<0){this.pos=0;this.dir=1}this.cd-=dt;this.swing=Math.max(0,this.swing-dt*5)},
     tap(m){if(this.cd>0)return;this.cd=.045;this.swing=1;const d=Math.abs(this.pos-.5),z=this.zone(),x=MW*.58,y=popY(.3,200);
       if(d<=z){const perfect=d<=z*.35,amt=Math.max(1,Math.round((perfect?2:1)*this.mult(m)));mgHit(perfect?'perfect':'good',x,y,amt);this.spd=Math.min(2.2,this.spd+.03);
         this.crack+=perfect?1:.5;this.cracks.push(strCrack())}
       else{mgHit('miss',x,y)}
-      if(this.crack>=6){this.crack=0;this.cracks=[];this.smash=.45;const bonus=Math.round(5*this.mult(m));mgXp(bonus);mgPop(`Rock smashed! +${bonus}`,MW/2,MH*.251>200?MH*.251:235,'#c6f08a',30);mgBurst(MW*.58,MH*.47,'#9a8270',30,1.4);sfx('win')}},
+      if(this.crack>=6){this.crack=0;this.cracks=[];this.smash=.45;const bonus=XB.str*3*Math.min(3,this.mult(m));mgXp(bonus);mgPop(m.capT?'Rock smashed!':`Rock smashed! +${Math.round(bonus)}`,MW/2,MH*.251>200?MH*.251:235,'#c6f08a',30);mgBurst(MW*.58,MH*.47,'#9a8270',30,1.4);sfx('win')}},
     key(k,m){if(k===' '||k==='Enter'||k==='ArrowUp'||k==='w')this.tap(m)},
     draw(c,w,h,m){mgBg(c,w,h,'str',strBg);const gy=h*.6;
       const R_=Math.min(w,h)*.19;
@@ -4304,7 +4345,7 @@ const MINI={
         [[-.39,-.41],[.39,-.41],[-.39,.41],[.39,.41]].forEach(([a,b2])=>{fl(EL(a,b2,.035),'#2a2420');fl(EL(a-.008,b2-.01,.012),'#8a8680')});stk(SO([-.2,-.49,0,-.62,.2,-.49]),1.4,'#a88e62')})});
       c.drawImage(cart,cx-cart.width/dpr/2,cy-cart.height/dpr/2,cart.width/dpr,cart.height/dpr);
       mtext(c,'Tap left / right',w/2,h*.97,16,'#e6d2b0')}}),
-  app:()=>({sw:1,ores:[],spawn:.3,
+  app:()=>({sw:1,ores:[],spawn:.3,kd:sortPair(),
     update(dt,m){const sp=.2+m.tc*.012;this.spawn-=dt;if(this.spawn<=0){this.spawn=Math.max(.42,1.25-m.tc*.034);this.ores.push({t:Math.random()<.5?0:1,y:-.05,x:.5,vx:0,fly:0,r:rand(0,6)})}
       this.ores.forEach(o=>{if(o.fly){o.x+=o.vx*dt*2.4;o.y+=dt*.5;o.r+=dt*12}else{o.y+=sp*dt;if(o.y>.8&&!o.dead){o.dead=1;mgHit('miss',MW/2,MH*.75)}}});
       this.ores=this.ores.filter(o=>!o.dead&&o.x>-0.2&&o.x<1.2)},
@@ -4313,16 +4354,16 @@ const MINI={
     key(k,m){if(k==='ArrowLeft'||k==='a')this.tap(m,0);if(k==='ArrowRight'||k==='d')this.tap(m,MW)},
     draw(c,w,h,m){mgBg(c,w,h,'app',appBg);
       c.fillStyle='rgba(120,80,40,.28)';c.fillRect(0,h*.6,w,h*.2);c.fillStyle='rgba(60,36,18,.5)';c.fillRect(0,h*.6,w,3);mtext(c,'Bonus zone',w/2,h*.625,14,'#ffe08a');
-      [[.22,'cu','Copper'],[.78,'ag','Silver']].forEach(([fx,kd,n],ci)=>{const cw=Math.min(w*.36,150);withG(c,()=>{const sk=K;tf(w*fx,h*.86,cw,()=>{[[-.22,-.22],[0,-.27],[.2,-.21],[-.1,-.18],[.1,-.17]].forEach(([a,b2],j)=>nugget(a,b2,.09,kd,ci*7+j+1));const cr=RPB([-.42,-.15,.42,-.15,.4,.3,-.4,.3],.04,.02,ci+3);cel(cr,'#8a603c',{sd:.05,lw:1});[-.02,.14].forEach(yy=>stk(SO([-.38,yy,.38,yy+.005]),.5,'rgba(50,30,15,.5)'))});K=sk});mtext(c,n,w*fx,h*.86+cw*.07,17,'#f4e6c8')});
+      [[.22,this.kd[0].kd,this.kd[0].n],[.78,this.kd[1].kd,this.kd[1].n]].forEach(([fx,kd,n],ci)=>{const cw=Math.min(w*.36,150);withG(c,()=>{const sk=K;tf(w*fx,h*.86,cw,()=>{[[-.22,-.22],[0,-.27],[.2,-.21],[-.1,-.18],[.1,-.17]].forEach(([a,b2],j)=>nugget(a,b2,.09,kd,ci*7+j+1));const cr=RPB([-.42,-.15,.42,-.15,.4,.3,-.4,.3],.04,.02,ci+3);cel(cr,'#8a603c',{sd:.05,lw:1});[-.02,.14].forEach(yy=>stk(SO([-.38,yy,.38,yy+.005]),.5,'rgba(50,30,15,.5)'))});K=sk});mtext(c,n,w*fx,h*.86+cw*.07,17,'#f4e6c8')});
       const live=this.ores.filter(o=>!o.fly),low=live.length?live.reduce((a,b)=>a.y>b.y?a:b):null;
       this.ores.forEach(o=>{const x=o.x*w,y=o.y*h,s=54;if(o===low){c.strokeStyle='#e8cf96';c.lineWidth=3.5;ringP(c,x,y,s*.72);c.stroke()}
-        c.save();c.translate(x,y);c.rotate(o.r*.2);withG(c,()=>{const sk=K;tf(0,0,s,()=>nugget(0,0,.42,o.t?'ag':'cu',(o.t*13+((o.r*10)|0))%40+1));K=sk});c.restore()});
+        c.save();c.translate(x,y);c.rotate(o.r*.2);withG(c,()=>{const sk=K;tf(0,0,s,()=>nugget(0,0,.42,this.kd[o.t].kd,(o.t*13+((o.r*10)|0))%40+1));K=sk});c.restore()});
       mtext(c,'Tap or swipe toward the matching crate',w/2,h*.75+0,15,'#fff6dc')}}),
   end:()=>({cells:Array(9).fill(null),braced:Array(9).fill(0),spawn:.6,
     geo(){const cs=Math.min(MW*.29,MH*.2,(MH*.94-146)/3),gx=MW/2-cs*1.5,gy=Math.max(MH*.5-cs*1.5,132);return{cs,gx,gy}},
-    update(dt,m){const cap=m.tc<7?1:m.tc<15?2:3,act=this.cells.filter(Boolean).length;this.braced=this.braced.map(b=>Math.max(0,b-dt));
+    update(dt,m){const cap=m.tc<7?1:m.tc<15?2:m.t<50?3:4,act=this.cells.filter(Boolean).length;this.braced=this.braced.map(b=>Math.max(0,b-dt));
       this.spawn-=dt;if(this.spawn<=0&&act<cap){const free=this.cells.map((c,i)=>c?-1:i).filter(i=>i>=0);const i=pick(free);
-        this.cells[i]={r:1.2,spd:1/Math.max(.85,1.55-m.tc*.03),lines:Array.from({length:4},()=>[rand(-.3,.3),rand(-.3,.3),rand(0,7)])};this.spawn=rand(.25,.65)}
+        this.cells[i]={r:1.2,spd:1/Math.max(.62,1.55-m.tc*.03-Math.max(0,m.t-25)*.004),lines:Array.from({length:4},()=>[rand(-.3,.3),rand(-.3,.3),rand(0,7)])};this.spawn=rand(.25,.65)}
       this.cells.forEach((c,i)=>{if(!c)return;c.r-=c.spd*dt;if(c.r<=0){this.cells[i]=null;const{cs,gx,gy}=this.geo();mgHit('miss',gx+(i%3+.5)*cs,gy+((i/3|0)+.5)*cs);mgPop('Crack spread!',MW/2,popY(.15,170),'#ff8a6a',22)}})},
     hitCell(i,m){const c=this.cells[i],{cs,gx,gy}=this.geo(),x=gx+(i%3+.5)*cs,y=gy+((i/3|0)+.5)*cs;if(!c)return;
       const d=Math.abs(c.r-.4);this.cells[i]=null;this.braced[i]=.45;if(d<.08)mgHit('perfect',x,y,3+Math.floor(m.combo/4));else if(d<.2)mgHit('good',x,y,1);else mgHit('miss',x,y)},
@@ -4374,7 +4415,7 @@ const pDmg=()=>wpn().dmg*(1+.08*lvB('str'))*dmgMul();
 const pCyc=()=>Math.max(.18,wpn().cyc/(1+.03*lvB('agi'))/(FT&&FT.haste>0?1.3:1)/rMul('spd'))/slowK();
 const pParry=()=>Math.min(.55,(.17+.005*lvB('agi'))*rMul('parryW'));
 const pCrit=()=>Math.min(.6,.02*lvB('app')+rAdd('crit'));
-const lootMul=()=>1+.04*lvB('app');
+const lootMul=()=>(1+.04*lvB('app'))*(medals('app')>=3?1.15:1);
 const CRIT=2.2;
 
 let FT=null;          // the fight in progress (null when none)
