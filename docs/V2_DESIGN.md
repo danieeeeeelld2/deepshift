@@ -93,7 +93,7 @@ Build in this order, and commit after each step:
 | Step | Status |
 |---|---|
 | Setup: v2/index.html, save key `deepshift-v2`, icon and manifest links | done |
-| 1. Combat core, Pickaxe, World 1 enemies | not started |
+| 1. Combat core, Pickaxe, World 1 enemies | done |
 | 2. Other weapons | not started |
 | 3. Elements, skills, relics | not started |
 | 4. Brews and the Alchemist | not started |
@@ -104,6 +104,12 @@ Build in this order, and commit after each step:
 ### Decisions made while building
 - **Save key.** The original game still reads `deepshift-v2` as its own legacy save key when it has no `deepshift-v3` save. So v2 stores its save under `deepshift-v2` as `{v2:1,d:{...}}`, with no top-level `M`. The original game never picks it up, and v2 ignores any old-format save under that key. Checked both ways in a browser.
 - **Home-screen name.** v2 has its own `v2/manifest.webmanifest` (start_url `.` opens v2, not the original), the title "Deepshift v2" and the same icons, so the two can sit side by side on the phone.
+- **Strike timing.** A tap is judged when the finger goes down (perfect = the closing ring meets the gold circle) and the swing lands when it lifts. Holding past 0.7 s turns it into a heavy attack (x3 damage).
+- **One wind-up at a time.** In a pack only one creature winds up at once, so every attack can be read and parried.
+- **Camera.** The fight zooms in (up to x1.3 in portrait, x1.4 in landscape) and fits the miner and the whole pack, centred on the arena.
+- **Wanderers.** One per owned floor at a time, placed away from veins. The first appears on floor 1 about 40 s into a new save, then every 2.5-4.5 minutes per floor. They rise out of a burrow in the wall. From floor 2, 42% are Mole Brutes; the rest are packs of 1-3 Tunnel Rats.
+- **Losing.** A knockout fades to the lift; gems already earned in the fight are kept, and the creature stays.
+- **Lighting.** During a fight the mine's darkness lifts a little and the miner's lamp beam dims, so the creatures read clearly.
 
 ### Daniel's answers (21 Dec 2026)
 - **Alchemist:** on the Vault's plot, at the left end next to the Forge. Before World 2 it stands boarded up.
