@@ -341,12 +341,12 @@ This is a long-term loop that keeps every floor and rig:
 | Flow rules (§2) and the §9 fixes | not started |
 | Training (§7) | not started |
 | Town asks (§8) | not started |
-| Combat core: pads, rings, groups with the attack token, rig assists | partly: rings, telegraphs, one wind-up at a time, groups of up to 3 are built; pads, target switching, queue gaps and rig assists are not |
+| Combat core: pads, rings, groups with the attack token, rig assists | built: strike and guard pads in a combat bar (bottom third), skills and potion above them, left-hand mirror in settings, tap a creature to target it, one wind-up at a time with a gap that shrinks as the group grows, idle shuffling. Rig assists come with the economy step |
 | Pickaxe, Warhammer, Daggers, Venom | partly: combat side built; mine Power-tap perks not yet |
 | Ground Slam, Smoke Step, Rock Shield, Detonate | built (sources still to move to medals and Burrow King) |
 | 12 relic types, 6 rarities, Cursed, Shard, 5 carried slots | partly: 10 relics from the first plan exist; needs the new list, rarities, Cursed, Shard, carry/Vault |
 | Mining noise and elites with affixes | not started (creatures currently wake on a timer) |
-| Tunnel Rat, Mole Brute, Burrow King | rat and brute built; brute armour and Burrow King not yet |
+| Tunnel Rat, Mole Brute, Burrow King | rat and brute built, brute armoured (a parry or stagger opens it); Burrow King not yet |
 | Museum, Armory rack, Vault with carried-relic risk | Museum built as a socket room; must become the record room, with carrying moved to the Vault |
 | The miner carrying his build | weapon in hand done; element lamp and belt charms not yet |
 | Gem changes and ore stockpile | not started |
@@ -378,7 +378,16 @@ This is a long-term loop that keeps every floor and rig:
 - **Museum.** Open now (the scaffold sign reads RELICS). Inside: socket niches at the top (2 to start; the 3rd costs 25 gems, the 4th 80, the 5th 200), the three set plaques, and the ten relics on cushions. Tap a relic to socket or unsocket it; the curator reads it out.
 - **Overpowered on purpose:** Thousand Cuts (Twin Daggers + Venom + the Plaguebearer set) kills an elite Mole Brute in about 4 s with a bot, and Storm Bomber wipes an elite rat pack in about 3 s.
 
+- **Pads.** The strike pad (right, gold) is judged on finger-down like before; hold it for the heavy. The guard pad (left of it) guards while held and parries on finger-down. Settings (the sound button) has Sound and a Left hand toggle that mirrors the bar.
+- **Groups.** After a wind-up resolves, the next creature waits 0.6 s alone, 0.53 s in a pair and 0.46 s in a three. Waiting creatures shuffle a little so a group never stands frozen.
+- **Mole Brute armour.** While armoured, hits do 35% damage, never crit, and show grey numbers; an iron-plate pip sits over its health bar and the creature says so once in a while. A parry stuns it for 1.5 s (others 0.75 s) and a full Stagger bar stuns it for 2 s; while stunned the armour is open.
+- **Warhammer heavy** also cleaves the nearest other creature within reach for 80%.
+- **Gems drop where creatures fall** and bounce there; when the fight is won they fly to the miner one by one. If you lose, the gems already dropped are still yours.
+- **Fight calls.** Words such as "Parry!" and "Staggered!" take turns in one spot over the target instead of piling up; numbers start above the health bars.
+- **Rock Shield** shows as a crescent of five stones between you and the creature; blows it soaks knock stones away.
+
 ### Daniel's answers (21 Dec 2026)
+These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
 - **Alchemist:** on the Vault's plot, at the left end next to the Forge. Before World 2 it stands boarded up.
 - **Pacing:** a fresh save should reach and beat the Prism Golem (floor 10) in about 4 hours, with idle rig income playing a part.
 - **First skill:** the 3rd wanderer you meet is always an elite, and it drops your first skill. After that, elites are about 1 in 15.
