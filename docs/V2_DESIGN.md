@@ -443,6 +443,106 @@ Design rules:
 
 ---
 
+## Relic identity (follow-up to the relic update, 21 Dec 2026)
+Saved as Daniel sent it. Where it disagrees with earlier messages, this one wins. The relic names in the earlier messages were placeholders.
+
+> You're in the middle of the earlier messages. Don't stop or restart that work. Apply this when you reach the relics, or right away if you're already on them. It covers how relics look, what they're called, and the 20 relics themselves.
+
+**The idea (Daniel's reference: Slay the Spire's relics).** In Slay the Spire, you remember every relic you've ever found: Burning Blood, Snecko Eye, Dead Branch, Ice Cream, Kunai, Shuriken. Three things make them work:
+- **Each relic is one specific, odd object, never an idea or a stat.** Think "Bag of Marbles", not "Greed". Finding one feels like digging up a strange little treasure with a story, not like getting a stat boost.
+- **Each icon is the object alone, with no frame around it.** It's so distinct that you can't confuse it with any other relic, even at a glance. A potion with an X on it is that relic and no other.
+- **The name, the drawing and the ability all say the same thing.** Ice Cream keeps your leftover energy, because ice cream keeps things cold. Once you know the object, you know what it does.
+
+That's why players talk about relics by name, and why a rare find becomes a story. Deepshift's relics should work the same way. Take the idea, not the look: draw ours in Deepshift's own hand-drawn style.
+
+### 1. How a relic looks
+- **The object itself, with no frame.** No plate, disc, border, badge or background shape behind it. On a Museum pedestal it just sits there. On the belt it hangs as a tiny version of the same drawing.
+- **Silhouette test:** each relic must be recognisable from its silhouette alone, filled solid black, at belt size (about 28 px on the phone). No two relics may share a silhouette.
+- **Name test:** someone who sees the icon could roughly guess the name, and someone who hears the name could picture the icon.
+- **A detail with a story:** a dent, rust, moss, a crack or a bite mark. That detail is what makes it a find and not a stock icon.
+- **House style:** uniform outline width, cel shading, the game's palette, one clear idea per icon. Nothing bolted on: draw each relic as one natural whole.
+
+**Labels without frames.** This replaces "frame and glow" from the relic update.
+- **Rarity:** shows as the coloured label text in the relic's card when you tap it. Legendary and up also get a soft light behind the object, never a shape.
+- **Celestial:** a slow rainbow shimmer runs across the object's own highlights.
+- **Cursed:** dark smoke curls off the object itself, and its name and curse show in red.
+- **Broken:** the relic's own drawing, cut to a jagged third with a crack line. The Museum outline fills in piece by piece.
+
+### 2. How a relic is named
+- A concrete object, 1–3 words, about 20 characters at most so it fits the card.
+- Specific and a little odd: who owned it, or what's wrong with it ("Rusty Oil Can", "Suspicious Lunchbox", "Penitent's Shackle").
+- Never an abstract word or a stat ("Greed", "Power", "Heart of X", "Bloom").
+- The world is underground, but everyday odd objects are welcome.
+- **The ability follows from the object.** A tuning fork sharpens timing, a tally stick counts hits, an oil can keeps machines running.
+- Every ability is a unique mechanic. No relic is just "+X% damage".
+- Every ability reads in one line.
+
+Every future relic, up to the planned 400, must pass these rules and the art rules in §1.
+
+### 3. The 20 relics
+The numbers below are Common values. Rarity scales the numbers. Extra Legendary and Mythic lines should also follow from the object.
+
+**Slice A (12):**
+
+| Relic | Icon | Ability | Role |
+|---|---|---|---|
+| Toad in a Jar | a fat green toad in a corked glass jar | Every strike adds 1 Venom stack. | producer |
+| Tally Stick | a carved stick with rows of notches | Every 10th strike doubles all stacks on the target. | payoff |
+| Old Puffball | a round, cracked puffball mushroom with a spore puff | When a poisoned creature dies, it bursts and its Venom stacks jump to the nearest creature. | converter |
+| Tuning Fork | a brass tuning fork, mid-ring | The perfect-parry window is 50% wider. | rule-bender |
+| Foreman's Handbell | a brass handbell with a worn wooden handle | A perfect parry rings it: your last skill casts again, for free. | producer |
+| Brass Ear Trumpet | a dented brass ear trumpet | Free skill casts count as crits. | converter |
+| Penitent's Shackle | an iron shackle with a snapped chain | +30% damage for each Cursed relic you carry. | payoff |
+| Shaving Mirror | a small round mirror on a folding stand | Copies the relic to its right on your belt, curse included. | copier |
+| Coal-Dust Hourglass | an hourglass running black dust | Once per fight, when you drop below 30% HP, every ring slows to half speed for 5 seconds. | rule-bender |
+| Gold Tooth | a single gold tooth | Crits, in fights and in the mine, are 20% stronger for each Epic-or-better relic you carry. | payoff |
+| Canary in a Cage | a yellow canary in a little brass cage | While no encounter waits on a floor, its rigs earn +50%. | economy |
+| Rusty Oil Can | an oil can with a long, bent spout | Rigs that assist in a fight earn double for 2 minutes. | economy |
+
+**Slice B (8), built around Shock and Bombs:**
+
+| Relic | Icon | Ability | Role |
+|---|---|---|---|
+| Lightning Rod | an iron spike with a glass insulator | Whenever a creature hits you, it gets 3 Shock stacks. | producer |
+| Frayed Copper Wire | a spool of copper wire, its end frayed and sparking | Shock chains jump one extra time, and every jump counts as a strike. | converter |
+| Key on a Kite String | a brass key tied to a string | When a Shock chain runs out of targets, it jumps back to the first one once more. | rule-bender |
+| Suspicious Lunchbox | a dented tin lunchbox with a fuse poking out | Every heavy attack also plants a free charge. | producer |
+| Burnt Matchstick | one burnt match, still smoking | A planted charge goes off the instant a spark touches it: a crit, a perfect parry or a Shock jump. Replaces Fuse Charm. | converter |
+| Dented Hard Hat | a miner's hard hat with a deep dent | Every explosion brings down ceiling rubble on the whole enemy line, and rubble never hits you. | payoff |
+| Cave Parrot | a grey parrot with one sooty wing | 2 seconds after each skill, it repeats that skill at half power, as a free cast. | retrigger |
+| Crooked Ledger | a fat ledger with a bent spine | Rigs earn +5% for each relic you carry, and +25% for each Cursed one. | economy |
+
+**Old name → new relic:**
+- Venom Gland → Toad in a Jar
+- Thousand Cuts → Tally Stick
+- Rot Bloom → Old Puffball
+- Echoing Bell → Foreman's Handbell
+- Brass Knuckle → Brass Ear Trumpet
+- Martyr's Chain → Penitent's Shackle
+- Twin Lens → Shaving Mirror
+- Clockwork Heart → Coal-Dust Hourglass
+- Miner's Greed → Gold Tooth
+- Fuse Charm → Burnt Matchstick
+- Tuning Fork stays.
+
+The build names in §5 (Thousand Cuts, Bell Wall, Greedy Pick, Storm Bomber) stay as build names.
+
+### 4. Emergent trios (no combo code; check them in the sim)
+**Slice A:**
+- **Plague:** Toad in a Jar + Tally Stick + Old Puffball melt whole groups.
+- **Bell Wall:** Tuning Fork + Foreman's Handbell + Brass Ear Trumpet make every parry a crit skill.
+- **Martyr:** Shaving Mirror placed left of Penitent's Shackle, plus two Cursed relics. Double the risk, huge damage.
+- **Greedy Pick (broken on purpose):** Gold Tooth + Shaving Mirror copying it + your rarest relics make huge crits in fights and in the mine. One loss wipes the lot.
+- **Last Stand:** Coal-Dust Hourglass + a Glass Bones Cursed relic + Gold Tooth. Two hits put you below 30%, the rings slow, and every tap is a big crit.
+- **Busy Mine:** Canary in a Cage + Rusty Oil Can + Shaving Mirror copying the Oil Can. Clear encounters fast and every floor pays big.
+
+**Slice B:**
+- **Storm Bomber:** Suspicious Lunchbox + Burnt Matchstick + Dented Hard Hat. Charges chain-detonate and bury the whole line.
+- **Endless Chain (broken on purpose):** Frayed Copper Wire + Key on a Kite String + Tally Stick. Every chain jump is a strike, so the Tally fills from Shock alone.
+- **Parrot Choir:** Foreman's Handbell + Cave Parrot + Brass Ear Trumpet. Every parry casts two crit skills.
+- **Lightning Martyr:** Lightning Rod + a Severed Guard Cursed relic + Frayed Copper Wire. You can't guard, so every hit you take fires Shock back.
+- **Cursed Ledger:** Crooked Ledger + Penitent's Shackle + Cursed relics. Rich and strong for as long as you dare to carry curses.
+
 ## Build log
 
 ### Slice A status
