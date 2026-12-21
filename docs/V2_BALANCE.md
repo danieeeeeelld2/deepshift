@@ -35,50 +35,81 @@ Every number here is read from `v2/index.html`, as of 21 Dec 2026. Where a numbe
 | HP | 100 × (1 + 0.1 × Endurance) |
 | Damage per hit | weapon damage × (1 + 0.08 × Strength) × (1 + 0.12 × hones) |
 | Time between hits | weapon cycle ÷ (1 + 0.03 × Agility), never under 0.18 s |
-| Perfect-parry window | 0.17 s + 0.005 s × Agility, at most 0.55 s. A guard lasts 0.55 s + the window; a hit inside the window is a perfect parry (no damage, a counter); later in the guard it's a block. |
-| Crit chance | 2% × Appraisal, at most 60%. A perfect tap on the ring and a parry counter are always crits. Crits deal ×2.2. |
+| Perfect-parry window | 0.17 s + 0.005 s × Agility, at most 0.55 s. A guard lasts 0.55 s + the window; a hit inside the window is a perfect parry (no damage, the breath back, the creature reels open, and your next strike is a counter); later in the guard it's a block (a third of the blow, half of a heavy one). |
+| Breath | 5 pips; see §4. |
+| Crit chance | 2% × Appraisal, at most 60%. A perfect tap on the ring and a counter are always crits. Crits deal ×2.2. |
 | Loot | Gems from creatures × (1 + 0.04 × Appraisal), and ×1.15 more with Ore Sort's Gold. |
 | Medals | Each medal in a stat's game adds 2% to that stat's level everywhere. |
-| Potion | One tonic a fight: heals 35%. |
+| Potion | One tonic a fight: heals 35%, for 1 breath. |
 
 ## 4. Weapons, skills and creatures
 
-**Weapons**
+Rebuilt in N1 (Daniel's playtest: "too easy, and it feels forced"). There are no locks: no creature is ever immune until you make the "right" move. A move is good when it pays off at that moment. See §9 for the simulator that tuned these numbers.
 
-| Weapon | Damage | Cycle | Heavy | Special | Forge price |
-|---|---|---|---|---|---|
-| Pickaxe | 10 | 0.6 s | ×3 (0.7 s hold) | Balanced; the longest Power streak in the mine | you start with it |
-| Warhammer | 24 | 1.0 s | ×3.2 (0.85 s hold) | Hits build Stagger (heavy +45%, counter +40%, tap +16%; half on guardians); a full bar stuns for 2 s | 140 Copper + 30 gems |
-| Twin Daggers | 4.6 | 0.3 s | ×2.6 (0.5 s hold) | Every hit adds element stacks | 100 Copper + 40 gems |
-| Bomb Satchel (Slice B) | 17 | 0.72 s | throw | A charge blows 2 s after it's planted | not in Slice A |
+**Breath** is the miner's one fighting resource: 5 brass pips on his card.
+- **What it costs:** a guard 1 pip, a heavy 2, a skill 1-3 (the dots under its icon), the potion 1.
+- **Refills:** 0.62 a second, after a 0.45 s pause from the last spend.
+- **Gives breath back:** a perfect parry (+1) and a perfect strike (+0.2 for the Pickaxe, +0.33 for the Warhammer, +0.1 for the Daggers).
+- **When you run out:** the action fails with "Out of breath!" and the pips shake red.
 
-- **Hones:** +12% damage each, at most 10. A hone costs 20 × 1.55^level Copper, and from the 5th hone 4 × (level − 3) Silver too.
-- **Venom infusion:** 40 Copper, 10 Glowcap and 15 gems, at the Forge's basket. Each Venom stack deals 0.3% of the creature's max HP every 0.5 s (half on guardians), at most 30 stacks; stacks fade 6 s after the last one lands.
+**Sequences**
+- **Chain:** every strike adds 1 to the chain (a perfect Pickaxe strike adds 2), up to 10. It shows on the strike pad. It fades 2.5 s after your last strike. A heavy spends it; a block or a hit taken breaks it.
+- **Finisher:** a heavy at chain 3 or more (the badge turns gold). The Pickaxe swings ×(1 + 0.1 × chain); other weapons ×1.5.
+- **Counter:** the first strike after a block (within 0.8 s) or a perfect parry (within the creature's stun) always crits and hits ×1.6.
+
+**Weapons.** All three are balanced against each other (§9). What sets them apart is the decision each one asks for, not ring speed.
+
+| Weapon | Damage | Cycle | Heavy (hold) | Its decision |
+|---|---|---|---|---|
+| Pickaxe | 10.5 | 0.6 s | ×2.6 (0.6 s) | Keep the chain alive (perfect strikes add 2), then spend it on a finisher at the right moment. Also mines faster. |
+| Warhammer | 16 | 1.0 s | ×2.8 (0.8 s) | Each hit adds Stagger: tap 14%, crit 22%, counter 30% (half on guardians, ¾ on elites; Ground Slam +40%). The bar never stuns on its own. A heavy **breaks** it: a stun of 0.3 + 1.5 × the bar's fill. At a full bar it **Shatters**: a 2 s stun, ×1.5 damage, and it bites the stone hide ×3. Guardians reel half as long. The heavy cleaves 35% into the creature behind. |
+| Twin Daggers | 5.4 | 0.3 s | ×2 (0.45 s) | Every hit adds a Cut (2 on a crit), up to 24. With Venom, it adds Venom stacks instead, up to 30. A heavy **bursts** them all (Rupture): 1.3 × damage per Cut, or 4 × power per Venom stack, ×1.5 as a finisher. 30% sprays onto every creature within reach. Cuts fade 6 s after the last one. Venom ticks until you burst it: burst now, or keep stacking? |
+| Bomb Satchel (Slice B) | 17 | 0.72 s | throw | a charge blows 2 s after it's planted |
+
+- **Power** (for Venom, reactions and Rupture's Venom part): (1 + 0.08 × Strength) × hones × relics, the same for every weapon. Venom deals 0.7 × power per stack per second, and never scales with the creature's size, so it doesn't melt guardians.
+- **Element reaction:** Venom + Shock (3+ of each) on one creature makes a **Blight Burst** whenever a heavy, Detonate or the next stack sets it off: (Venom + Shock) × 4 × power, and half of it to up to 3 creatures nearby. It clears both stacks.
+- **Hones:** +12% damage each, up to 10. A hone costs 20 × 1.55^level Copper, plus 4 × (level − 3) Silver from the 5th hone on.
 
 **Skills**
 
-| Skill | Cooldown | Effect | Where from |
-|---|---|---|---|
-| Ground Slam | 9 s | Hits every creature for 2.5× damage and fills their Stagger | Gold in Pickaxe Strike |
-| Smoke Step | 8 s | Vanish and hop back; a blow that lands in the smoke is a perfect dodge and resets every cooldown | Gold in Cart Run |
-| Rock Shield | 12 s | Soaks 35% of your HP for 6 s and throws half of each blow back | Gold in Beam Brace |
-| Detonate | 6 s | Blows every charge now, 30% harder; with no charges, a blast in front of you | the Burrow King, the first time |
-| Spark Chain (Slice B) | 10 s | Lightning through up to 4 creatures: 1.8× damage and 3 element stacks each | the Prism Golem |
-| Second Wind (Slice B) | 25 s | Heal 35% and strike 30% faster for 5 s | elites |
+| Skill | Breath | Cooldown | Effect | Where from |
+|---|---|---|---|---|
+| Ground Slam | 3 | 8 s | 2.5× damage to every creature, +40% Stagger. It breaks braces and cuts off calls and wind-ups (a guardian's wind-up can't be cut). | Gold in Pickaxe Strike |
+| Smoke Step | 1 | 6 s | Vanish and hop back. A blow that lands in the smoke is a perfect dodge and resets every cooldown. | Gold in Cart Run |
+| Rock Shield | 2 | 10 s | Soaks 35% of your HP for 6 s and throws half of each blow back. | Gold in Beam Brace |
+| Detonate | 2 | 5 s | Blows every charge now, 30% harder. With no charges, a blast in front of you. It sets off reactions. | the Burrow King, the first time |
+| Spark Chain (Slice B) | 2 | 9 s | Lightning through up to 4 creatures: 1.8× damage and 3 element stacks each. | the Prism Golem |
+| Second Wind (Slice B) | 2 | 22 s | Heal 35% and strike 30% faster for 5 s. | elites |
 
-**Creatures.** HP and damage grow with the floor: HP × 1.3 a floor, and from floor 3 another ×1.1 a floor; damage × 1.12 a floor, and from floor 3 another ×1.03. Floor 2 is tuned for a brand-new miner; the extra growth is for trained miners with builds (changed in A8, see §9).
+**Creatures.** A creature's next move shows over its head as soon as it picks it (its **intent**): an icon, plus how hard it will hit, in red for a heavy blow. In a pack, only the creature whose turn it is shows the number; the others show just the icon.
+
+HP grows ×1.3 a floor, and from floor 3 another ×1.1 a floor. Damage grows ×1.12 a floor, and from floor 3 another ×1.03. New moves arrive with depth (the "From" floors below).
 
 | | Floor 1 | Floor 2 | Floor 3 | Floor 4 | Floor 5 |
 |---|---|---|---|---|---|
-| Tunnel Rat HP / damage | 60 / 6 | 78 / 6.7 | 112 / 7.8 | 159 / 8.9 | 228 / 10.3 |
-| Mole Brute HP / damage (armour: plain hits deal 35%) | 250 / 14 | 325 / 15.7 | 465 / 18.1 | 665 / 20.9 | 950 / 24.1 |
+| Tunnel Rat: HP / damage | 260 / 13.5 | 338 / 15.1 | 483 / 17.4 | 691 / 20.1 | 988 / 23.2 |
+| Mole Brute: HP / damage | 520 / 13.5 | 676 / 15.1 | 967 / 17.4 | 1,382 / 20.1 | 1,977 / 23.2 |
 
-- **Tunnel Rat:** a bite (0.66 s wind-up) or a double bite. Comes in groups of 1 to 3 (more on deeper floors).
-- **Mole Brute:** a swipe (0.95 s) or a heavy pound (1.35 s). Armoured unless stunned: parry it or stagger it. 42% of encounters from floor 2 down are a lone Brute.
-- **Elites:** ×3.2 HP and ×1.45 damage, with one affix (Shielded: a shield of 40% of its HP; Swift: wind-ups 35% quicker; Splitting). About 1 in 15 encounters (more with Appraisal); the 3rd creature you ever meet is always an elite.
-- **Burrow King** (floor 5): **1,500 HP** and **18 damage** (fixed, not scaled), a swipe, a double swipe and a two-handed pound. At 55% and 25% he digs down, calls two rats, and erupts under a red ring (parry it for a 2.2 s stun). His second phase winds up 15% faster.
+- **Tunnel Rat**
+  - **Bite:** 0.58 s wind-up.
+  - **Double bite:** from floor 2.
+  - **Pounce:** from floor 3. A heavy leap, ×1.7, with a 0.95 s crouch. A block only halves it. Afterwards the rat is stuck **open** for 1 s.
+  - **Squeak:** from floor 3. A 2.2 s call for help. 35% of its HP in damage, any heavy, or Ground Slam hushes it. Otherwise another rat climbs out. At most 2 calls a fight.
+  - **Packs:** rats come alone or in packs of 2 or 3. In a pack, each rat has ×0.65 HP (pair) or ×0.55 HP (trio), and so does a rat its squeak brings. Pack rats take turns: the next attacks 0.7 s after the last blow (the attack token).
+- **Mole Brute**
+  - **Stone hide:** plates worth 40% of its HP. While the hide holds, blows deal 60%. The hide wears down with every blow, at a rate set by the kind of blow and by the weapon's bite (Pickaxe 1.3, Warhammer 1.6, Daggers 0.6). Venom, Rupture and reactions slip between the plates, and a stunned Brute can't brace its hide.
+  - **When the hide cracks** it rages: a 0.7 s stun, then wind-ups ×0.75, gaps ×0.6, and a three-hit flurry. *When* to crack it is the decision.
+  - **Moves:** a swipe; a pound (×1.9, open 1.2 s afterwards); from floor 3 a **brace** (2 s). Against a brace, a strike glances off (×0.3) and it swipes back fast, while a heavy breaks through (a 1.4 s stun). While braced, its hide regrows 7% a second.
+  - **How often:** 25% of encounters on floor 2, 42% from floor 3.
+- **Elites:** ×1.5 HP (Brutes ×1.2), ×1.15 damage (Brutes ×1.1), 10% quicker wind-ups and 15% shorter gaps, and one affix:
+  - **Shielded:** a barrier of 25% of its HP. Never on a Brute, which already has its hide.
+  - **Swift:** wind-ups ×0.8, gaps ×0.7, and it walks faster.
+  - **Splitting:** when it dies it splits into two halves, each with 15% of its HP.
+  - **The first elite** (the 3rd creature you meet) is always a lone Shielded rat.
+- **Burrow King** (floor 5): **6,500 HP** and **18 damage**, fixed. His moves are a swipe, a double swipe and a pound (×2, open 1.1 s). From his second phase he also braces (a heavy breaks it, and while braced he heals 1.2% a second). At 55% and 25% HP he digs down, two rats (×0.6 HP) climb out, and he erupts under you behind a red ring. Parry the eruption and he reels for 2.2 s.
+- **Perfect parry:** the creature reels open: 1.1 s for a rat, 1.5 s for a Brute, 1.2 s for the King, plus half of the move's own open time.
 - **Gems from a kill:** the creature's base (rat 1, Brute 3, King 20) × (1 + 0.35 × (floor − 1)), ×5 for an elite, × loot.
-- **Fights per floor:** one encounter at a time. Noise from hand swings, Power taps and rigs (also while you're away) wakes it.
+- **Fights per floor:** one encounter at a time, woken by noise from hand swings, Power taps and rigs (also while you're away).
 
 ## 5. Relics
 
@@ -139,35 +170,76 @@ One at a time, 90 seconds apart, never on a timer.
 | The trainer | a Silver medal in any game (after your first training) | the next locked station, free (or 20 gems) |
 | The smith | 12 Silver (after his first ask, with floor 4 owned) | a free drill blueprint level |
 
-## 9. Fight playtest (bot, A8)
+## 9. Fight simulator (N1)
 
-A bot played the fights in real time in the game, at phone size. It taps on the ring with 45% perfect taps. On each red ring it reacts 85% of the time; 40% of its reactions are perfect parries and the rest are early guards (blocks). Before tuning, the bare Pickaxe at Strength 5, Agility 3, Endurance 3 beat the King in 39-44 s with 23-48 HP left, which matches the A4 tuning. Fight times are in-fight seconds.
+`v2/tools/fightsim.js` runs fights in the game's own code, 60 steps a second of fight time, many at once. Run `node v2/tools/fightsim.js` (or add a filter such as `King`).
 
-**Before tuning,** the builds were too strong for the creatures: with one skill and one Rare relic at those same stats, a rat group on floor 3 died in 4-7 s, a floor-4 Brute in 7-11 s and the Burrow King in 14-27 s, with almost no damage taken. So the build hardly mattered.
+**The bot plays like a person would.** It strikes on the ring, guards telegraphed blows, and spends breath when a heavy pays off: the Pickaxe's chain, the Warhammer's full bar, the Daggers' stacks, a brace, a squeak, an open creature. It casts skills when they help. Four bot skill levels:
+- **Masher:** never guards.
+- **Casual:** guards 55% of blows, a quarter of them perfectly.
+- **Good:** guards 85%, half perfectly.
+- **Pro:** guards 95%, three quarters perfectly.
 
-**The change:** creatures grow faster from floor 3 down (above), and the Burrow King went from 1,100 HP and 16 damage to 1,500 and 18.
+**Miner stats** (Strength / Agility / Appraisal / Endurance): new 0/0/0/0, early 3/2/1/2, mid 6/4/2/5, late 10/6/4/8. Each row is 16 fights (10 for the King), so a row can swing about ±10% between runs.
 
-**After tuning:**
+**Targets**
+- **The first fights** are medium-easy, never trivial: a careless player ends a lone-rat fight with about 60% HP, and a masher barely wins.
+- **Floor 3:** packs and Brutes are real fights. A masher loses, a careless player wins most, and a careful one wins them all.
+- **Elites** are an optional risk: a careless player wins about a third to half, a careful one nearly always.
+- **The Burrow King** is a wall without relics: a careful player wins 20-50%. With a build, a careful player wins in 50-70 s, and a careless one only with the defensive Bell Wall.
+- **Weapons** are close, and no fight needs a particular one.
 
-| Miner | Loadout | Rats ×3 | Lone Mole Brute | Burrow King |
-|---|---|---|---|---|
-| Str 5, Agi 3, End 3 | bare Pickaxe | | | lost twice (45 s, 49 s) |
-| Str 5, Agi 3, End 3 | A: Pickaxe, 2 hones, Ground Slam, Rare Toad in a Jar | 4.9 s, full HP (floor 3) | 7.6 s, full HP (floor 4) | won in 26 s, 102/130 HP |
-| Str 5, Agi 3, End 3 | B: Warhammer, 1 hone, Rock Shield, Rare Tuning Fork | 3.9 s, full HP | 12.7 s, 123/130 | won in 28 s, 97/130 |
-| Str 5, Agi 3, End 3 | C: Twin Daggers with Venom, 1 hone, Smoke Step, Rare Toad | 9.4 s, 123/130 | 6.2 s, full HP | won in 27 s, 96/130 |
-| Str 10, Agi 6, App 3, End 8 | typical: Pickaxe, 2 hones, a Rare Canary (no fight effect), no skill | 13-17 s, 120-144/180 (floor 5) | 21-27 s, 51-125/180 (floor 5) | won in 31 s (112/180) and 40 s (**3/180**) |
-| Str 10, Agi 6, App 3, End 8 | bare Pickaxe, no hones | | lost (40 s, floor 5) | lost (45 s) |
-| Str 10, Agi 6, App 3, End 8 | A / B / C | | 8.5 s / 16.5 s / 6.6 s | 20 s / 19 s / 26 s |
+**Dummy test.** On a training dummy that never hurts (floor 2, mid stats, 2 hones, careful bot), the three weapons deal about the same damage: about 100 a second on a lone target and 80-90 in a pack.
+
+| Encounter | Miner | Loadout | Bot | Won | Time (won) | HP left (won) |
+|---|---|---|---|---|---|---|
+| F2 first fight (tutorial) | new | bare Pickaxe | casual | 100% | 9 s | 82% |
+| F2 rat | new | bare Pickaxe | masher | 88% | 13 s | 25% |
+| F2 rat | new | bare Pickaxe | casual | 100% | 9 s | 63% |
+| F2 2 rats | new | bare Pickaxe | casual | 94% | 13 s | 46% |
+| F2 Brute | new | bare Pickaxe | casual | 75% | 18 s | 42% |
+| F2 Brute | new | bare Pickaxe | good | 100% | 13 s | 69% |
+| F2 first elite (shielded rat) | new | bare Pickaxe | casual | 75% | 15 s | 45% |
+| F3 3 rats | early | Pickaxe+1 hone+Slam | masher | 13% | 18 s | 7% |
+| F3 3 rats | early | Pickaxe+1 hone+Slam | casual | 100% | 16 s | 36% |
+| F3 3 rats | early | Warhammer+1 hone+Slam | casual | 100% | 12 s | 51% |
+| F3 3 rats | early | Daggers (Cuts)+1 hone+Slam | casual | 56% | 19 s | 35% |
+| F3 3 rats | early | Pickaxe+1 hone+Slam | good | 100% | 12 s | 66% |
+| F3 Brute | early | Pickaxe+1 hone+Slam | casual | 75% | 19 s | 35% |
+| F3 Brute | early | Warhammer+1 hone+Slam | casual | 100% | 16 s | 51% |
+| F3 Brute | early | Daggers (Cuts)+1 hone+Slam | casual | 94% | 17 s | 56% |
+| F3 elite Swift rat + rat | early | Pickaxe+1 hone+Slam | casual | 31% | 20 s | 36% |
+| F3 elite Splitting Brute | early | Pickaxe+1 hone+Slam | casual | 25% | 32 s | 33% |
+| F3 elite Splitting Brute | early | Pickaxe+1 hone+Slam | good | 100% | 25 s | 53% |
+| F4 3 rats | mid | Daggers+Venom+2 hones+Slam | casual | 69% | 20 s | 36% |
+| F4 Brute | mid | Warhammer+2 hones+Slam | casual | 100% | 18 s | 45% |
+| F4 elite Splitting rat + rat | mid | Pickaxe+2 hones+Slam | casual | 56% | 25 s | 38% |
+| F4 elite Splitting rat + rat | mid | Pickaxe+2 hones+Slam | good | 100% | 21 s | 60% |
+| King | late | Pickaxe+3 hones+Slam, no relics | casual | 0% | - | - |
+| King | late | Pickaxe+3 hones+Slam, no relics | good | 40% | 67 s | 17% |
+| King | late | Warhammer+3 hones+Slam, no relics | good | 20% | 81 s | 30% |
+| King | late | Daggers (Cuts)+3 hones+Slam, no relics | good | 20% | 65 s | 20% |
+| King | late | Daggers+Venom+3 hones+Slam, no relics | good | 50% | 67 s | 18% |
+| King | late | A: Pickaxe 4 hones, Slam+Shield, Toad+Fork+Tooth | casual | 0% | - | - |
+| King | late | A: Pickaxe 4 hones, Slam+Shield, Toad+Fork+Tooth | good | 100% | 59 s | 42% |
+| King | late | Bell Wall: Warhammer 4 hones, Shield+Slam, Fork+Bell+Trumpet | casual | 40% | 98 s | 22% |
+| King | late | Bell Wall: Warhammer 4 hones, Shield+Slam, Fork+Bell+Trumpet | good | 100% | 68 s | 75% |
+| King | late | Plague: Daggers+Venom 4 hones, Smoke+Slam, Toad+Tally+Puffball | casual | 0% | - | - |
+| King | late | Plague: Daggers+Venom 4 hones, Smoke+Slam, Toad+Tally+Puffball | good | 100% | 49 s | 41% |
 
 What it shows:
-- **The Burrow King is a wall for an unprepared miner and a real fight for a typical one** (31-40 s, one win with 3 HP left). A build makes him a 19-28 s fight.
-- **The three early loadouts are close in strength and play differently:** A (Pickaxe) taps about 35 times and parries a few; B (Warhammer) taps only about 25 times and lives on staggers and the shield; C (Daggers) taps about 75 times and never parries, because Venom does the work.
-- **Venom ignores the Brute's armour,** so the Toad and the Venom Daggers beat Brutes far faster than plain hits. That's intended: it's the reason to choose them.
-- **Rat groups stay quick** once you're trained (4-17 s). They're the speed bumps between bigger fights.
-- **Not measured by the bot:** the full trios (Plague, Bell Wall, Greedy Pick, Martyr, Last Stand, Busy Mine). They're for Daniel to try from the test menu. Greedy Pick is the one meant to be broken.
+- **Tempo:** a lone rat takes about 9 s, a pack or a Brute 12-20 s, an elite 15-30 s, and the King 50-100 s.
+- **Feel:** a careless player loses a third to half of their HP in an ordinary fight. A careful player finishes the same fights twice as fast with most of their HP. That gap is the skill ceiling: guarding well and spending breath well.
+- **Weapons:**
+  - The **Warhammer** is the most forgiving: its Breaks stop creatures from attacking, and its heavy cleaves a pack.
+  - The **Daggers** are the least forgiving in packs, but in good hands they kill the King fastest (the Plague build, 49 s).
+  - The **Pickaxe** sits between them.
+- **Builds change the King fight more than the weapon does:** without relics a careful player wins 20-50%, with a build 100%. The defensive Bell Wall is the only build a careless player can win with.
+- **Not modelled:** the relic trios beyond these three builds, curses, and Second Wind. They're for Daniel to try from the test menu.
 
 ## 10. Things to watch in a real playtest
 
-- Whether a real thumb parries as often as the bot (40% of reactions). If not, the King may need to come down a little.
+- Whether a real thumb plays like the careful bot (85% of blows guarded, half of them perfectly) or the casual one (55%, a quarter). The fights are tuned so the careful bot wins almost everything and the casual one loses a fair share. If real play sits closer to the casual bot, creature damage (§4) is the first number to lower.
+- Whether breath feels tight in a good way: enough to guard most blows, never enough to guard everything and also spend heavies and skills.
 - Gold medals are where skills come from, and Gold needs a practised hand. A player without a skill relies on relics and hones (the "typical" row).
 - The economy sim has no walking, fights or Forge visits, so real times will be longer than its 14 minutes to floor 5.

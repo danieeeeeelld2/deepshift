@@ -65,7 +65,7 @@ with sync_playwright() as p:
         pg.screenshot(path=f'{OUT}/{view}_fight.png')
         # the first fight holds the rat at 30% until you've guarded and parried; mark that lesson done
         for i in range(4):
-            X("FT&&!FT.end&&(FT.tut&&(FT.tut.step=3),FT.foes.forEach(f=>{f.hp=1}),liveFoes().forEach(f=>strikeFoe(f,5,false,'tap')))"); wait(1200)
+            X("FT&&!FT.end&&(FT.foes.forEach(f=>{f.hp=1}),liveFoes().forEach(f=>strikeFoe(f,5,false,'tap')))"); wait(1200)
         wait(3500)
         r['fight'] = X("({ft:!!FT,tut:M.tutF,wins:M.wins})")
         check(r, 'first fight won', not r['fight']['ft'] and r['fight']['tut'] == 1 and r['fight']['wins'] >= 1)
@@ -84,7 +84,7 @@ with sync_playwright() as p:
         for i in range(10):
             if not X("!!FT"):
                 break
-            X("FT&&!FT.end&&(FT.tut&&(FT.tut.step=3),FT.foes.forEach(f=>{f.hp=1}),liveFoes().forEach(f=>strikeFoe(f,5,false,'tap')))"); wait(1500)
+            X("FT&&!FT.end&&(FT.foes.forEach(f=>{f.hp=1}),liveFoes().forEach(f=>strikeFoe(f,5,false,'tap')))"); wait(1500)
         wait(3000)
         r['king'] = X("({ft:!!FT,gd:M.gd,det:M.sk.includes('det')})")
         check(r, 'Burrow King beaten', not r['king']['ft'] and (r['king']['gd'] or {}).get('5', 0) >= 1)

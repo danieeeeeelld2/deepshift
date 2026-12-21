@@ -706,7 +706,7 @@ The Shift (the optional section above) is dropped. Don't build it.
 | Flow rules (§2) and the §9 fixes | built (A7): faster walking and a town jog, arrow taps step to the next stop, the miner works a vein from beside it, the lift returns you to your vein, the same brass floor keys at every cage with lamp pips and rattles, the gold-rush bell, the miner's voice instead of the hint bar, the next goal chalked on the lift board, a gentle Power ring intro, the supply cart's tool on top, upgrades that show (handover, rig collars, pick ferrules, the harder first swing) |
 | Training (§7) | built (A6): results card on a miss, medals that land mid-run, medal gates at Lv 10, 20 and 30, XP evened out across the four games (bot-measured), Gold teaches a move in person, the trainer's line on Done, Ore Sort sorts the ores you've found |
 | Town asks (§8) | built (A7): four asks from the smith, the lift man and the trainer, one at a time, each with an in-world reward |
-| Combat core: pads, rings, groups with the attack token, rig assists | built: strike and guard pads in a combat bar (bottom third), skills and potion above them, left-hand mirror in settings, tap a creature to target it, one wind-up at a time with a gap that shrinks as the group grows, idle shuffling. Rig assists built (A5): Lv 10+ rigs near the fight throw an ore chunk each; the loose rock, the lamp flash and the ore chunk loot are built too |
+| Combat core: pads, rings, groups with the attack token, rig assists | reworked in N1 (no locks, intents, Breath, chain, finisher, counter, the Brute's hide and rage, brace, squeak, open windows); first built as: strike and guard pads in a combat bar (bottom third), skills and potion above them, left-hand mirror in settings, tap a creature to target it, one wind-up at a time with a gap that shrinks as the group grows, idle shuffling. Rig assists built (A5): Lv 10+ rigs near the fight throw an ore chunk each; the loose rock, the lamp flash and the ore chunk loot are built too |
 | Pickaxe, Warhammer, Daggers, Venom | built: combat side, each weapon's own Power ring in the mine (A5), forged at the Armory rack, Venom from Glowcap at the Forge |
 | Ground Slam, Smoke Step, Rock Shield, Detonate | built; Detonate comes from the Burrow King (A4); Ground Slam, Smoke Step and Rock Shield from Gold in Pickaxe Strike, Cart Run and Beam Brace (A6) |
 | 12 relic types, every label (incl. Cursed and Broken), 5 carried slots | built (A3), renamed and redrawn (A5r): the 12 relics of the relic-identity message, each a frameless object, labels shown as light, rainbow, smoke or broken pieces, 8 curses, 5 belt slots |
@@ -942,6 +942,51 @@ The Shift (the optional section above) is dropped. Don't build it.
 - **Ore Sort sorts what you've found:** Copper on the left, and on the right the richest other ore you've found (plain stone before you find any).
 - **Stat lines** now name their fight effects: Strength, fight hits and Power taps; Agility, faster swings and a wider parry window; Appraisal, ore value, crits and loot; Endurance, HP and rigs.
 - **Fixed:** the Training Hall room was broken by A5m, because the Museum's background function had the same name as the Training Hall's. The Museum's is renamed, and no function name is declared twice now.
+
+### N1: combat rework (21 Dec 2026)
+This answers §1 and §2 of the playtest notes. Daniel was asleep, so these decisions were made without asking. Numbers are in V2_BALANCE.md §4, and the simulator that tuned them is in §9 there. This entry replaces the older decision lines about the first fight's lessons, Brute armour, the Warhammer's cleave and stun, group timing, elite numbers and Venom.
+
+**No locks**
+- No creature is ever immune any more. The tutorial lock (the first rat couldn't drop below 30% until the lessons were done) is gone.
+- The first fight is now gentler instead: one rat that only bites, winds up 35% slower and hits at half strength. The miner explains each thing the first time it happens.
+- Two automatic effects are gone: a full Stagger bar no longer stuns by itself, and a parry no longer counters by itself. Both are now your move (a heavy breaks the bar; your next strike after a parry is the counter).
+
+**"Faster" was read as tempo, not as shorter fights.** Creatures act more often: shorter gaps, and a pack takes turns 0.7 s apart. They also have about four times the HP, so a fight lasts long enough for decisions: about 10 s for a lone rat, 15-20 s for a pack or a Brute, and 55-70 s for the Burrow King with a build.
+
+**What each direction from §1 became**
+- **Enemy intents:** a parchment tag over each creature with its next move: an attack (claw marks) with how hard it will hit, a heavy blow (a fist, the number in red), a brace (a shield) or a call (sound rings). The creature whose turn it is pulses. In a pack, the waiting ones show only the icon, so the tags never overlap.
+- **One shared resource:** Breath, 5 brass pips on the miner's card. Guard, heavy, skills and the potion all spend it (cost dots sit under each button). A perfect parry and perfect strikes give some back.
+- **Sequences:**
+  - The **chain** counts strikes in a row on the strike pad.
+  - A heavy at 3 or more is a **Finisher** (the badge turns gold).
+  - The strike right after a block or a parry is a **Counter**: a sure crit, ×1.6. The strike pad glows while it's ready.
+- **A creature that changes mid-fight:** the Mole Brute's stone hide (slate plates on its back, a grey bar under its health). While the hide holds, blows deal 60%. When it cracks, the Brute rages: red glowing eyes, snorts of dust, quicker wind-ups and a three-hit flurry. Every blow wears the hide down, so the decision is when to land the cracking blow: with breath and a skill ready.
+- **Vulnerability windows:** after a big move (a pound, a pounce, the King's pound) the creature is stuck **Open!** for about a second. It's also open after your parry, a Break or a broken brace.
+- **More choices on the creatures' side:**
+  - From floor 3 a Brute can **brace** behind its paws: strikes glance off and it swipes back, but a heavy breaks through.
+  - A rat can **squeak** for help: hit it hard, or slam it, to hush it, or another rat climbs out.
+- **Element reactions:** Venom + Shock on one creature makes a Blight Burst, which clears both stacks. Shock comes in Slice B, so in Slice A the reaction can only be tried from the test menu.
+- **Relics can plug in:** the new moments fire events that future relics can listen to: finisher, counter, open, breath spent and burst.
+
+**What sets each weapon apart (§2): its decision, not its ring speed**
+- **Pickaxe:** keep the chain alive (a perfect strike adds 2), then cash it in as a finisher at the right moment.
+- **Warhammer:** fill the Stagger bar, then choose when to break it with a heavy. The fuller the bar, the longer the stun; at full it Shatters.
+- **Twin Daggers:** stack Cuts (or Venom), then choose when to burst them all with a heavy (Rupture), which also sprays 30% onto the creatures beside the target. Venom keeps ticking until you burst it: burst now, or keep stacking?
+- **Balance:** a bot played hundreds of fights per weapon (V2_BALANCE.md §9).
+  - On a training dummy the three deal about the same damage.
+  - In real fights they win about equally, with one difference in feel. The Warhammer is the safest for a careless player, because its Breaks stop creatures from attacking. The Daggers are the riskiest, and the fastest in good hands.
+  - No fight needs a particular weapon.
+- **Venom** now grows with the miner's own power (Strength, hones, relics) instead of a share of the creature's HP. It used to melt guardians: 9% of the King's HP a second at full stacks.
+- **Not built:** the bow (not decided).
+
+**Elites**
+- ×1.5 HP and ×1.15 damage, down from ×3.2 and ×1.45; Brutes get ×1.2 and ×1.1.
+- Swift is quicker but no longer frantic.
+- A Brute never rolls Shielded, since it already has its hide.
+- The first elite (it brings your first skill) is always a lone Shielded rat.
+- Brutes make up 25% of floor-2 encounters (from 42%), because the miner is still green there.
+
+**Test hook:** `window.__frz=1` freezes a fight (for screenshots of poses).
 
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.

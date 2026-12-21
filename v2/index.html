@@ -388,16 +388,29 @@ svg.tk{width:13px;height:13px;vertical-align:-2px}
 .fsk.cool canvas{opacity:.55}
 .fsk canvas{pointer-events:none}
 .fsk:active:not(:disabled),.fsk.dn{transform:translateY(3px)}
-#fst.ch{box-shadow:0 0 0 4px #ffe08a,0 4px 0 rgba(42,26,16,.45)}
+#fst.ch,#fst.ctr{filter:drop-shadow(0 0 7px #ffd36a) drop-shadow(0 0 2px #ffe8a8)}
+/* breath: brass pips that fill from the bottom; they flash red when you run out */
+#fsta{display:flex;gap:4px;margin-right:auto;align-self:center}
+#fsta i{display:block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#4a2a18;box-shadow:inset 0 2px 0 rgba(0,0,0,.4);position:relative;overflow:hidden}
+#fsta i b{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#ffeaa0,#e39a2c);box-shadow:inset 0 -2px 0 rgba(150,70,0,.35)}
+#fsta.out i{border-color:#a8402c}#fsta.out{animation:fshk .3s}
+@keyframes fshk{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+/* the chain: a brass tag on the strike pad counting strikes in a row; at 3 it turns gold (a heavy now is a finisher) */
+#fch{position:absolute;top:-13px;left:50%;transform:translateX(-50%);min-width:34px;height:31px;padding:0 7px;border-radius:16px;background:linear-gradient(#f8ebcd,#e6cf9e);border:3px solid var(--ink);font:700 20px/25px var(--tf,serif);color:var(--ink);text-align:center;display:none;pointer-events:none}
+#fch.on{display:block}#fch.fin{background:linear-gradient(#ffeaa0,#f0b840);filter:drop-shadow(0 0 5px #ffd36a)}
+/* what a skill, the guard and the potion cost in breath: small brass dots under the icon */
+.fsk .sc{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:3px;pointer-events:none}
+.fsk .sc i{display:block;width:8px;height:8px;border-radius:50%;background:#f0c050;border:2px solid var(--ink)}
+#fgd .sc{bottom:15%}.fsk.poor canvas{opacity:.42}.fsk.poor .sc i{background:#6a4a30}
 </style>
 <div id="fui" class="hide">
   <div id="fe" class="card"><div class="row"><span class="nm" id="fen"></span><span class="hpn" id="feh"></span></div><div class="bar"><i id="fef"></i></div></div>
-  <div id="fp" class="card"><div class="row"><span class="nm">You</span><span class="hpn" id="fph"></span></div><div class="bar"><i id="fpf"></i></div></div>
+  <div id="fp" class="card"><div class="row"><span class="nm">You</span><span class="pips" id="fsta"></span><span class="hpn" id="fph"></span></div><div class="bar"><i id="fpf"></i></div></div>
   <button id="sk0" class="btn gold fsk" aria-label="Skill slot 1" style="display:none"><i class="cd"></i></button>
   <button id="sk1" class="btn gold fsk" aria-label="Skill slot 2" style="display:none"><i class="cd"></i></button>
   <button id="fpot" class="btn dark fsk" aria-label="Potion" style="display:none"><i class="cd"></i></button>
   <button id="fgd" class="btn dark fsk" aria-label="Guard"></button>
-  <button id="fst" class="btn gold fsk" aria-label="Strike"></button>
+  <button id="fst" class="btn gold fsk" aria-label="Strike"><b id="fch"></b></button>
 </div>
 <script>
 {
@@ -3202,7 +3215,7 @@ function rackTap(k,i){M.armT=1;const W=WEAP[k],own=M.wpns[k];room.wb={i,t:perfor
   if(!canPay(r)){say(`To hone it again I need ${needTxt(r)}.`);room.shake=8;sfx('miss');return}
   payR(r);M.wlv[k]=l+1;room.spark=1;sfx('win');say(pick(['Honed! It bites deeper now.','Sharper. Every hit lands harder.','There. Feel that edge.']));save()}
 const cap1=x=>x[0].toUpperCase()+x.slice(1),wA=k=>k==='dagger'?'a pair of Twin Daggers':'a '+WEAP[k].n;
-const WLINE_={pick:'Steady swings, and a long Power streak in the mine.',hammer:'Slow, but every hit staggers. Heavy blows and parries stun.',dagger:'Quick cuts. Every hit adds poison, if the blades carry Venom.'};
+const WLINE_={pick:'Strikes in a row build a chain; a heavy swings it all at once. A long Power streak in the mine.',hammer:'Every hit staggers. Fill the bar, then break it with a heavy: the longer you wait, the longer it reels.',dagger:'Every cut stacks, or poisons with Venom. A heavy bursts the lot, and the spray hits the creatures beside it.'};
 function skillTok(i){M.armT=1;const o=M.skE[1-i],opts=M.sk.filter(k=>k!==o);if(!M.sk.length){say('No moves yet. The trainer teaches them, and elites drop them.');return}
   if(!opts.length){say(`${SKILL[o].n} is in your other slot.`);return}const c=M.skE[i],n=opts[(opts.indexOf(c)+1)%opts.length];M.skE[i]=n;sfx('buy');say(`${SKILL[n].n}: ${SKILL[n].d}`);save()}
 function basketTap(){M.armT=1;const W=WEAP[M.wpn];if(M.inf[M.wpn]){say(`Your ${W.n} already carries Venom.`);return}const r=IREC.venom;
@@ -4493,31 +4506,50 @@ const WLINE=['','',"Crystal Caverns! The walls glitter all the way down. Silver 
 const JOURNAL=['',
   "Day 41. The copper thins out and the lads grumble, but Hollowmere is below us, I am sure of it. Grandfather swore its halls were lit by stones that never go dark. Tonight we heard snoring through the rock, slow and deep, from the shaft that leads down to the sixth floor. Old Tam crept close with a lamp and came back white. Something down there wears a crown. — Brannoc",
   "Day 63. We are past the sleeper at last. The caves below glitter like frost and hum when you strike them. Halvard swears the crystals moved while we slept. Beyond the tenth floor a great shape of glass stands across the way and watches us without eyes. The stones that never go dark are close now. Hollowmere is past that glass. — Brannoc"];
-// enemy design numbers. hp/dmg are floor-1 values; floors scale them (hpS, dmgS). atk: wind = telegraph time, hit = damage multiplier, rec = recovery
+// a creature's moves. Its next move shows over its head (its intent) as soon as it picks it, so you can plan. A move:
+//   k key · ic the intent icon (atk, heavy, brace, call) · wind the wind-up in s (the red ring) · hit × its damage · rec recovery · p weight
+//   n hits, gn s between them · heavy: a block only halves it · open s: after the blow it's stuck, open to punishment
+//   brace s: it hunkers behind its paws (a strike glances off and it swipes back; a heavy breaks through) · call s: it squeaks for help
+//   D: the first floor it uses this move on (new tricks come with depth) · ph: the guardian's phase it starts using it in
+// hp/dmg are floor-1 values; floors scale them (hpS, dmgS)
 const EN={
-  rat:{n:'Tunnel Rat',hp:60,dmg:6,range:1.25,gap:[.55,1.35],gems:1,xp:4,sp:.76,sc:1.22,
-    atk:[{k:'bite',wind:.66,hit:1,rec:.42,p:.68},{k:'double',wind:.6,hit:.8,rec:.34,p:.32,n:2,gn:.34}]},
-  brute:{n:'Mole Brute',big:1.3,armor:.65,hp:250,dmg:14,range:1.55,gap:[.9,1.8],gems:3,xp:10,sp:1.12,sc:1,
-    atk:[{k:'swipe',wind:.95,hit:1,rec:.6,p:.62},{k:'pound',wind:1.35,hit:1.9,rec:.95,p:.38,heavy:1}]},
+  rat:{n:'Tunnel Rat',hp:260,dmg:13.5,range:1.25,gap:[.3,.8],gems:1,xp:4,sp:.76,sc:1.22,
+    atk:[{k:'bite',ic:'atk',wind:.58,hit:1,rec:.36,p:.5},{k:'double',ic:'atk',wind:.52,hit:.72,rec:.3,p:.24,n:2,gn:.3,D:2},
+      {k:'pounce',ic:'heavy',wind:.95,hit:1.7,rec:.2,p:.16,heavy:1,open:1,D:3},{k:'squeak',ic:'call',call:2.2,p:.12,D:3}]},
+  // armour: a stone hide worth 40% of its health. While it holds, blows deal 60%; crack it and the Brute goes wild (its rage moves)
+  brute:{n:'Mole Brute',big:1.3,armor:.4,elHp:1.2,elDmg:1.1,hp:520,dmg:13.5,range:1.55,gap:[.55,1.1],gems:3,xp:10,sp:1.12,sc:1,
+    atk:[{k:'swipe',ic:'atk',wind:.85,hit:1,rec:.5,p:.5},{k:'pound',ic:'heavy',wind:1.25,hit:1.9,rec:.2,p:.3,heavy:1,open:1.2},{k:'brace',ic:'brace',brace:2,p:.2,D:3}],
+    rage:[{k:'swipe',ic:'atk',wind:.62,hit:1,rec:.34,p:.42},{k:'flurry',ic:'atk',wind:.55,hit:.62,rec:.4,p:.33,n:3,gn:.28,D:3},{k:'pound',ic:'heavy',wind:.95,hit:1.9,rec:.2,p:.25,heavy:1,open:.9}]},
   // World 1's guardian. Fixed numbers (guardians sit on one floor); at 55% and 25% health he digs in and calls two rats
-  king:{n:'Burrow King',boss:1,fixed:1,big:1.7,hp:1500,dmg:18,range:1.95,gap:[.75,1.4],gems:20,xp:60,sp:1.68,sc:1.5,
-    atk:[{k:'swipe',wind:.9,hit:1,rec:.55,p:.45},{k:'double',wind:.8,hit:.75,rec:.5,p:.25,n:2,gn:.42},{k:'pound',wind:1.4,hit:2,rec:.9,p:.3,heavy:1}],
-    erupt:{k:'erupt',wind:1.2,hit:1.7,rec:.8,heavy:1}}};
+  king:{n:'Burrow King',boss:1,fixed:1,big:1.7,hp:6500,dmg:18,range:1.95,gap:[.55,1.0],gems:20,xp:60,sp:1.68,sc:1.5,
+    atk:[{k:'swipe',ic:'atk',wind:.85,hit:1,rec:.5,p:.4},{k:'double',ic:'atk',wind:.75,hit:.75,rec:.45,p:.25,n:2,gn:.4},{k:'pound',ic:'heavy',wind:1.3,hit:2,rec:.2,p:.22,heavy:1,open:1.1},{k:'brace',ic:'brace',brace:2,p:.13,ph:1}],
+    erupt:{k:'erupt',ic:'heavy',wind:1.2,hit:1.7,rec:.8,heavy:1}}};
+// a brace's answer to a poke: a quick swipe
+const POKE={k:'swipe',ic:'atk',wind:.42,hit:1.1,rec:.4};
+// a pack's rats are smaller than a lone one (× health), and the pack takes turns: the next one attacks PACKGAP s after the last blow
+const PACK=[1,1,.65,.55],PACKGAP=.7;
 const hpS=D=>1.3**(D-1)*1.1**Math.max(0,D-2),dmgS=D=>1.12**(D-1)*1.03**Math.max(0,D-2);// floor 2 as tuned for a new miner; deeper floors grow faster, for trained miners with builds
-// the player's fighting numbers (training stats finally matter: Strength = damage, Agility = attack speed and parry window, Endurance = HP, Appraisal = crit chance and loot)
+// the player's fighting numbers (training stats finally matter: Strength = damage, Agility = attack speed and parry window, Endurance = HP, Appraisal = crit chance and loot).
+// Each weapon's heavy spends its own resource: the Pickaxe swings its chain as Power, the Warhammer breaks the Stagger it built, the Daggers burst their stacks.
+// arm: how hard it bites into a stone hide
 const WEAP={
-  pick:{n:'Pickaxe',tool:'pick',dmg:10,cyc:.6,heavy:3,charge:.7,d:'Balanced. In the mine, its Power streak climbs to x15.'},
-  hammer:{n:'Warhammer',tool:'war',dmg:24,cyc:1,heavy:3.2,charge:.85,stag:1,d:'Slow. Hits build Stagger; a full bar stuns. In the mine, a perfect tap cracks the vein for one big burst.'},
-  dagger:{n:'Twin Daggers',tool:'dagger',dmg:4.6,cyc:.3,heavy:2.6,charge:.5,stk:1,d:'Fast taps. Every hit adds element stacks. In the mine, the Power streak builds twice as fast.'},
-  bomb:{n:'Bomb Satchel',tool:'bomb',dmg:17,cyc:.72,heavy:1,charge:.55,bomb:1,R:.95,fuse:2,d:'Tap plants a charge (2 s). Hold to throw it far.'}};
+  pick:{n:'Pickaxe',tool:'pick',dmg:10.5,cyc:.6,heavy:2.6,charge:.6,arm:1.3,d:'Balanced. Strikes build a chain; a heavy swings the whole chain as Power.'},
+  hammer:{n:'Warhammer',tool:'war',dmg:16,cyc:1,heavy:2.8,charge:.8,arm:1.6,stag:1,d:'Slow. Hits build Stagger; a heavy breaks it, and a full bar shatters.'},
+  dagger:{n:'Twin Daggers',tool:'dagger',dmg:5.4,cyc:.3,heavy:2,charge:.45,arm:.6,stk:1,d:'Fast. Every hit stacks Cuts, or your element; a heavy bursts them all, and the spray hits its neighbours.'},
+  bomb:{n:'Bomb Satchel',tool:'bomb',dmg:17,cyc:.72,heavy:1,charge:.55,arm:1.5,bomb:1,R:.95,fuse:2,d:'Tap plants a charge (2 s). Hold to throw it far.'}};
 const wpn=()=>WEAP[FT?FT.wpn:M.wpn]||WEAP.pick;
 const pMaxHp=()=>Math.round(100*(1+.1*lvB('end'))*rMul('hp'));
 const pDmg=()=>wpn().dmg*(1+.08*lvB('str'))*dmgMul();
+// the power behind an element: Strength, hones and relics, the same for every weapon (Venom ticks and reactions scale with it, never with the creature's size)
+const elDmg=()=>(1+.08*lvB('str'))*dmgMul();
 const pCyc=()=>Math.max(.18,wpn().cyc/(1+.03*lvB('agi'))/(FT&&FT.haste>0?1.3:1)/rMul('spd'))/slowK();
 const pParry=()=>Math.min(.55,(.17+.005*lvB('agi'))*rMul('parryW'));
 const pCrit=()=>Math.min(.6,.02*lvB('app')+rAdd('crit'));
 const lootMul=()=>(1+.04*lvB('app'))*(medals('app')>=3?1.15:1);
 const CRIT=2.2;
+// breath: the miner's one fighting resource, brass pips on his card. Guards, heavy swings, skills and the potion spend it;
+// it comes back on its own (a little with every perfect strike), and a perfect parry gives back what the guard cost
+const staMax=()=>5+Math.round(rAdd('sta')),STAR=.62,HVY=2;
 
 let FT=null;          // the fight in progress (null when none)
 const fui=$('fui');
@@ -4544,10 +4576,10 @@ function noiseTick(s){if(!M.deep)return;for(let D=1;D<=M.deep;D++){const n=rigsO
 function mkWander(D){M.wn=(M.wn||0)+1;if(!M.tutF)return {k:'rat',c:1,el:0,tut:1,em:0};
   const el=M.wn===3||Math.random()<1/15*(1+.03*lvB('app')),W=WORLD(D);let k='rat',c=1;
   // World 2's own creatures (Crystal Crawler, Shard Bat) come with Slice B; until then W2 uses the W1 mix
-  if(W<=2){if(D>=2&&Math.random()<.42)k='brute';else c=ri(1,Math.min(3,1+Math.ceil(D/2)))}
-  if(el&&k==='rat')c=Math.min(c,2);
+  if(W<=2){if(D>=2&&M.wn!==3&&Math.random()<(D===2?.25:.42))k='brute';else c=ri(1,Math.min(3,1+Math.ceil(D/2)))}
+  if(el&&k==='rat')c=Math.min(c,M.wn===3?1:2);
   if(cursed('restless'))c=Math.max(c,2);
-  return {k,c,el:el?1:0,af:el?pick(Object.keys(AFX)):null,em:0}}
+  return {k,c,el:el?1:0,af:el?(M.wn===3?'shield':pick(Object.keys(AFX).filter(a=>!(a==='shield'&&EN[k].armor)))):null,em:0}}
 // the crack sits low on the wall between the veins, clear of the lift, the cart and the shaft
 function placeCrack(wd){const ms_=mineSec(),gx=ms_.gx,busy=[...(ms_.gc!==null?[[ms_.gc,.45]]:[]),...F.veins.map(v=>[v.x,1.15]),[F.cart.x,1.5],[F.gate.x,1.4],...F.beams.map(b=>[b.x,.62]),...(gx!==null?[[gx,.5]]:[])];let x=lerp(4.6,F.len-3.7,wd.r);
   for(let k=0;k<14;k++){const h=busy.find(([b,r])=>Math.abs(b-x)<r);if(!h)break;x=h[0]+(x<h[0]?-1:1)*(h[1]+.05);if(x>F.len-3.7||x<4.6)x=h[0]+(x<h[0]?1:-1)*(h[1]+.05)}wd.x=clamp(x,4.6,F.len-3.7)}
@@ -4588,19 +4620,20 @@ function sideBubble(px,py,str,maxW,dir,pop){const lines=sayLines(str,maxW),bw=Ma
   g.fillStyle=INK;g.textAlign='left';g.textBaseline='top';lines.forEach((x,i)=>g.fillText(x,bx+12,by+8+i*19));g.restore()}
 
 /* ---- fight state ---- */
-function mkFoe(k,D,el,i){const e=EN[k],hm=e.fixed?1:hpS(D)*(el?3.2:1);
-  return {k,el,i,boss:e.boss?1:0,hp:Math.round(e.hp*hm),max:Math.round(e.hp*hm),dmg:e.dmg*(e.fixed?1:dmgS(D))*(el?1.45:1),st:'enter',t:0,gap:rand(.4,.9)+i*.25,x:0,dx:0,ph:rand(0,6),
-    hurt:0,flash:0,dead:0,stun:0,atk:null,n:0,lunge:0,seed:rand(0,99)}}
+function mkFoe(k,D,el,i){const e=EN[k],hm=e.fixed?1:hpS(D)*(el?e.elHp||1.5:1);
+  const f={k,el,i,boss:e.boss?1:0,hp:Math.round(e.hp*hm),max:Math.round(e.hp*hm),dmg:e.dmg*(e.fixed?1:dmgS(D))*(el?e.elDmg||1.15:1),st:'enter',t:0,gap:rand(.4,.9)+i*.25,x:0,dx:0,ph:rand(0,6),
+    hurt:0,flash:0,dead:0,stun:0,atk:null,n:0,lunge:0,seed:rand(0,99)};
+  if(e.armor)f.arm=f.armMax=Math.round(f.max*e.armor);return f}
 function startFight(w){w=w||curW();if(!w||FT)return;const D=F.D,side=w.x>=P.x?1:-1;
-  FT={w,D,side,t:0,zk:0,foes:[],hp:pMaxHp(),max:pMaxHp(),cyc:0,sw:-9,heavyT:0,ch:0,gd:null,gcd:0,ptr:null,q:null,
-    flinch:0,shake:0,end:null,endT:0,gems:0,hint:'',hintT:0,kills:0,ring:null,pops:[],last:null,taps:0,parries:0,bombs:[],booms:[],x0:P.x,hop:null,wpn:M.wpn||'pick',cd:[0,0],lastSk:null,shield:0,shT:0,smoke:0,haste:0,cuts:0,zaps:[],fx:[],drops:[]};FT.hp=FT.max=pMaxHp();
-  for(let i=0;i<w.c;i++){const f=mkFoe(w.k,D,!!w.el&&i===0,i);if(f.el&&w.af){f.af=w.af;if(w.af==='shield')f.sh=f.shMax=Math.round(f.max*.4)}if(w.tut)f.dmg*=.5;FT.foes.push(f)}
+  FT={w,D,side,t:0,zk:0,foes:[],hp:pMaxHp(),max:pMaxHp(),cyc:0,sw:-9,heavyT:0,ch:0,gd:null,gcd:0,ptr:null,q:null,sta:0,staMax:5,staT:0,chain:0,chT:-9,ctr:-9,tok:null,lt:[],calls:0,
+    flinch:0,shake:0,end:null,endT:0,gems:0,hint:'',hintT:0,kills:0,ring:null,pops:[],last:null,taps:0,parries:0,bombs:[],booms:[],x0:P.x,hop:null,wpn:M.wpn||'pick',cd:[0,0],lastSk:null,shield:0,shT:0,smoke:0,haste:0,cuts:0,zaps:[],fx:[],drops:[]};FT.hp=FT.max=pMaxHp();FT.sta=FT.staMax=staMax();
+  for(let i=0;i<w.c;i++){const f=mkFoe(w.k,D,!!w.el&&i===0,i);if(w.c>1&&!f.el){f.max=f.hp=Math.round(f.max*PACK[Math.min(3,w.c)])}if(f.el&&w.af){f.af=w.af;if(w.af==='shield')f.sh=f.shMax=Math.round(f.max*.25)}if(w.tut)f.dmg*=.5;FT.foes.push(f)}
   P.face=side;P.target=null;P.goal=null;P.mv=false;cur=null;pk=null;SAY=null;panel.classList.add('hide');hint.style.display='none';
   layFoes(true);FT.foes.forEach((f,i)=>{f.x=w.x;f.rise=w.g?1:-i*.3});
   // a guardian wakes where he sleeps; the miner hops back out of his reach
   if(w.g){const e=EN[w.k];FT.hop={a:P.x,b:w.x-side*(e.range+.08),t:0,d:.42};FT.shake=6;lifeSfx('thud');burst(w.x,.5,'#8a6f58',16);burst(w.x+.4,.2,'#8a6f58',10)}fui.classList.remove('hide');fuiLayout();padIcon();skBtn(0);skBtn(1);FT.pot=1;potBtn();fightMine(w);
   FT.rc={};rEv('start');
-  if(w.tut){FT.tut={step:0,hits:0};FT.hint='Tap the strike pad when the ring meets the gold circle.'}
+  if(w.tut){FT.tut=1;FT.hint='Tap the strike pad when the ring meets the gold circle.'}
   sfx('buy');save()}
 // line the foes up in front of the player: the first in reach, the rest close behind
 function layFoes(snap){const s=FT.side;let k=0;FT.foes.forEach(f=>{if(f.dead||f.und)return;const e=EN[f.k],tx=P.x+s*(e.range*(f.el?1.14:1)+k*.7);k++;if(snap)f.x=tx+s*(.9+f.i*.3);f.tx=tx})}
@@ -4611,26 +4644,64 @@ const target=()=>{if(FT.tgt&&!FT.tgt.dead&&!FT.tgt.und)return FT.tgt;let b=null;
 // a tap is judged at touch-down (the ring's timing) and swung at touch-up, so a quick tap is never late
 function ready(at){return at-FT.sw>=pCyc()*.62}
 function strikeJudge(at){const c=pCyc(),s=at-FT.sw;return Math.abs(s-c)<=(.085+.002*lvB('agi'))/slowK()?'perfect':'hit'}
-function fStrike(kind,perfect,f0){const f=f0&&!f0.dead&&!f0.und?f0:target();if(!f||FT.end)return;FT.sw=FT.t;FT.swk=kind;FT.hitAt=FT.t+.07;FT.hitF={f,kind,perfect};FT.taps++;
-  if(kind==='heavy'){FT.shake=Math.max(FT.shake,3)}}
+function fStrike(kind,perfect,f0){const f=f0&&!f0.dead&&!f0.und?f0:target();if(!f||FT.end)return;const cnt=FT.t<=FT.ctr;FT.ctr=-9;
+  FT.sw=FT.t;FT.swk=kind;FT.hitAt=FT.t+.07;FT.hitF={f,kind,perfect,cnt,fin:kind==='heavy'&&FT.chain>=3,ch:FT.chain};FT.taps++;
+  if(kind==='heavy'){FT.shake=Math.max(FT.shake,3);FT.chain=0}}
 function landHit(){const h=FT.hitF;FT.hitF=null;const f=h.f;if(f.dead)return;const W=wpn();
-  if(W.bomb){if(h.kind==='counter')explode({x:f.x,crit:true,pb:1},0);else plantBomb(h.perfect,h.kind==='heavy');return}
-  let d=pDmg()*rand(.92,1.08),crit=h.perfect||h.kind==='counter'||Math.random()<pCrit()||(FT.slowT>0&&FT.slowE&&FT.slowE.ln>=3);
-  if(h.kind==='heavy')d*=W.heavy;if(h.kind==='counter')d*=1.5;if(f.stun>0)d*=1.25;if(crit)d*=CRIT*toothMul();
-  strikeFoe(f,d,crit,h.kind);
-  if(h.kind==='heavy'&&W.stag){const o=nearOthers(f,1)[0];if(o&&Math.abs(o.x-f.x)<1.4){strikeFoe(o,d*.8,crit,'heavy');o.hurt=1}}
-  if(h.kind==='heavy'){f.hurt=1;f.x+=FT.side*.22;if(f.st==='wind'&&(EN[f.k].sp<1||W.stag)&&!f.boss)interrupt(f)}
+  if(W.bomb){if(h.cnt)explode({x:f.x,crit:true,pb:1},0);else plantBomb(h.perfect,h.kind==='heavy');return}
+  const hv=h.kind==='heavy',kind=hv?'heavy':h.cnt?'counter':'tap';let d=pDmg()*rand(.92,1.08),crit=h.perfect||h.cnt||Math.random()<pCrit()||(FT.slowT>0&&FT.slowE&&FT.slowE.ln>=3);
+  // a heavy after three strikes in a row is a Finisher: the Pickaxe swings its whole chain as Power; for the others it hits half again as hard.
+  // The Warhammer's heavy breaks the Stagger it built (a full bar shatters); the Daggers' bursts every stack on the target
+  const sg=hv&&W.stag?Math.min(1,(f.stg||0)+(h.fin?.4:0)):0,shat=sg>=.999;
+  if(hv)d*=W.heavy*(h.fin?(W.tool==='pick'?1+.1*h.ch:1.5):1)*(shat?1.5:1);
+  if(h.cnt)d*=1.6;if(f.stun>0)d*=1.5;if(crit)d*=CRIT*toothMul();
+  const br=f.st==='brace';if(br&&!hv)d*=.3;
+  strikeFoe(f,d,crit,kind,{shat});
+  if(h.fin){pop(f,'Finisher!','#ffd36a',.42);rEv('finisher',{f,ch:h.ch})}if(h.cnt)rEv('counter',{f});
+  if(!f.dead){
+    if(hv){f.hurt=1;f.x+=FT.side*.22;if(br)braceBreak(f);if(W.stag)breakFoe(f,sg,shat);if(!react(f)&&W.stk)cashIn(f,h.fin);
+      if(!f.dead&&(f.st==='wind'&&!f.boss&&(EN[f.k].sp<1||W.stag||h.fin)||f.st==='call'))interrupt(f,f.st==='call'?'Hushed!':'Interrupted!')}
+    else if(br)braceHit(f)}
+  // the Warhammer's heavy cleaves: the creature behind takes a share
+  if(hv&&W.stag){const o=nearOthers(f,1)[0];if(o&&Math.abs(o.x-f.x)<1.4){strikeFoe(o,d*.35,crit,'heavy');o.hurt=1}}
+  if(!hv){FT.chain=Math.min(10,FT.chain+(h.perfect&&W.tool==='pick'?2:1));FT.chT=FT.t;if(FT.chain>=3&&!M.tipFin&&!FT.tut){M.tipFin=1;FT.hint='Three in a row! Hold the strike pad for a heavy: a finisher.'}}
+  if(h.perfect&&!h.cnt)staGain(.2*W.cyc/.6);
   if(crit)sfx('perfect',Math.min(8,FT.perf=(FT.perf||0)+1));else{FT.perf=0;sfx('hit')}
-  if(h.kind==='heavy')lifeSfx('thud')}
+  if(hv)lifeSfx('thud')}
 // one blow on one creature: damage, then what the weapon adds (Stagger now; element stacks and relics hook in here)
-function strikeFoe(f,d,crit,kind){if(f.dead||f.und)return;
+// how hard each kind of blow bites into a stone hide (× its damage, × the weapon's own bite)
+const AMUL={tap:1,counter:1.3,heavy:2,skill:1.2,rig:1.5,rubble:2,bomb:1.5,chain:.5};
+function strikeFoe(f,d,crit,kind,o){if(f.dead||f.und)return;
   if(f.sh>0&&kind!=='venom'){const ab=Math.min(f.sh,Math.round(d));f.sh-=ab;d-=ab;fnum(f.x,barY(f)+.4,String(ab),'#b8cce0',.32);f.flash=.1;if(f.sh<=0){pop(f,'Shield broken!','#cfe0f0',.36);burst(f.x,EN[f.k].sp*.6,'#cfe0f0',12);sfx('hit')}if(d<1)return}
-  if(FT.tut&&FT.tut.step===0&&kind!=='venom'&&++FT.tut.hits>=3){FT.tut.step=1;f.gap=.2;f.t=0}const ar=EN[f.k].armor&&!(f.stun>0)&&kind!=='venom'&&!(crit&&toothBite());if(ar){d*=1-EN[f.k].armor;if(!f.arT||FT.t-f.arT>2.5){f.arT=FT.t;pop(f,'Armoured: parry or stagger it','#d8d0c4',.24)}}
+  // a stone hide: while it holds, blows deal half (a stunned creature can't brace it). Venom, bursts and reactions slip between the plates
+  let ar=false;if(f.arm>0&&kind!=='venom'&&kind!=='cash'&&kind!=='react'){ar=!(f.stun>0)&&!(crit&&toothBite());f.arm-=d*(AMUL[kind]??1)*(wpn().arm||1)*(o&&o.shat?3:1);if(ar)d*=1-EN[f.k].armor;if(f.arm<=0)crack(f)}
   d=Math.max(1,Math.round(d));dmgFoe(f,d,crit&&!ar,ar?'armor':kind);if(f.dead)return;
-  if(wpn().stag&&kind!=='bomb'&&kind!=='chain'&&kind!=='venom'&&kind!=='skill')addStag(f,(kind==='heavy'?.45:kind==='counter'?.4:.16)*(crit?1.3:1)*(f.boss?.5:f.el?.75:1));
+  if(wpn().stag&&!['bomb','chain','venom','skill','heavy','cash','react','rig','rubble'].includes(kind))addStag(f,(kind==='counter'?.3:crit?.22:.14)*(f.boss?.5:f.el?.75:1));
   onHit(f,d,crit,kind)}
-function interrupt(f){f.st='idle';f.t=0;f.gap=.6;if(FT.ring&&FT.ring.f===f)FT.ring=null;pop(f,'Interrupted!','#e8c890',.32)}
-function addStag(f,a){if(f.stgT>0||f.und)return;f.stg=Math.min(1,(f.stg||0)+a);if(f.stg>=1){f.stg=0;f.stgT=2;f.stun=2;f.st='stun';if(FT.ring&&FT.ring.f===f)FT.ring=null;pop(f,'Staggered!','#ffd36a',.42);FT.shake=Math.max(FT.shake,5);lifeSfx('tock')}}
+// stunned: it can't act, and every blow lands half again as hard. This is the open window: after a parry, a big swing of its own, a break
+function stunFoe(f,T,word,c){if(f.dead||f.und)return;if(FT.tok===f)FT.tok=null;if(FT.ring&&FT.ring.f===f)FT.ring=null;f.stun=Math.max(f.stun||0,T);f.st='stun';f.n=0;f.nx=null;if(word)pop(f,word,c||'#ffe08a',.4);rEv('open',{f,T})}
+// the stone hide gives: plates fall off, and the Brute goes wild (faster wind-ups, shorter rests, a flurry)
+function crack(f){if(f.rage)return;f.arm=0;f.rage=1;pop(f,'Armour cracked!','#e8b090',.42);burst(f.x,EN[f.k].sp*.75,'#8d949c',18);burst(f.x,EN[f.k].sp*.45,'#6e757e',10);FT.shake=Math.max(FT.shake,6);lifeSfx('thud');
+  stunFoe(f,.7);if(!M.tipRage){M.tipRage=1;FT.hint="Its hide's cracked. Now it's angry, and fast!"}rEv('crack',{f})}
+// a strike into a brace glances off, and the creature swipes back at once; a heavy (or a slam) breaks the brace and leaves it open
+function braceHit(f){if(f.dead||f.st!=='brace')return;f.atk=POKE;f.n=1;f.st='wind';f.t=0;f.windT=POKE.wind;FT.tok=f;FT.ring={f,t:0,T:f.windT,fast:1}}
+function braceBreak(f){if(f.dead)return;pop(f,'Guard broken!','#ffd36a',.42);FT.shake=Math.max(FT.shake,5);burst(f.x,EN[f.k].sp*.6,'#e6d2b0',12);stunFoe(f,f.boss?1:1.4)}
+// the Warhammer's heavy: the stun grows with the Stagger it built; a full bar shatters (a long stun, a big blow, the hide torn)
+function breakFoe(f,sg,shat){if(f.dead)return;f.stg=0;if(sg<.05)return;stunFoe(f,(shat?2:.3+1.5*sg)*(f.boss?.5:1),shat?'Shattered!':'Broken!',shat?'#ffd36a':'#e8c890');
+  if(shat){FT.shake=Math.max(FT.shake,8);burst(f.x,EN[f.k].sp*.6,'#ffd36a',16);lifeSfx('tock')}rEv('break',{f,s:sg,shat})}
+// the Daggers' heavy bursts every stack on the target at once: each Cut for a strike's worth, each Venom stack for five seconds of its poison
+function cashIn(f,fin){const c=f.cut||0,v=f.ven||0;if(!c&&!v)return;f.cut=0;f.ven=0;let d=c*pDmg()*1.3+v*elDmg()*4;if(fin)d*=1.5;
+  strikeFoe(f,d,true,'cash');nearOthers(f,3).filter(o=>Math.abs(o.x-f.x)<1.3).forEach(o=>{strikeFoe(o,d*.3,false,'cash');o.hurt=Math.max(o.hurt,.7)});burst(f.x,EN[f.k].sp*.6,v?ELEM.venom.c:'#d86a50',14);pop(f,'Rupture!',v?'#c8e078':'#f0a080',.42);FT.shake=Math.max(FT.shake,5);rEv('cashin',{f,n:c+v})}
+// help arrives: a squeak that runs its course brings another rat up out of the burrow
+function callHelp(f){if(FT.end)return;const r=mkFoe(f.k,FT.D,false,FT.foes.length);r.max=r.hp=Math.round(r.max*PACK[3]);r.x=FT.w.x;r.rise=-.3;r.add=1;FT.foes.push(r);FT.calls++;layFoes(false);pop(f,'Help came!','#e8c890',.32);burst(FT.w.x,.3,'#8a6f58',10);lifeSfx('squeak')}
+// breath: spend n pips, or puff and fail
+function spend(n){const ft=FT;if(!ft||n<=0)return true;if(ft.sta+1e-6<n){puff();return false}ft.sta-=n;ft.staT=.45;rEv('stam',{n});return true}
+function puff(){const ft=FT;ft.staX=1;if(ft.t-(ft.puffT||-9)>1.4){ft.puffT=ft.t;fnum(P.x,1.75,'Out of breath!','#e8c890',.3);if(!M.tipSta){M.tipSta=1;ft.hint='Out of breath! Guards and heavy swings cost breath. It comes back.'}}}
+const staGain=a=>{const ft=FT;if(ft)ft.sta=Math.min(ft.staMax,ft.sta+a)};
+// something that happens a moment later in fight time (so the fight never leans on real-time timers)
+function later(s,fn){if(FT)FT.lt.push({at:FT.t+s,fn})}
+function interrupt(f,w){if(FT.tok===f)FT.tok=null;f.st='idle';f.t=0;f.gap=.6;f.n=0;f.nx=null;if(FT.ring&&FT.ring.f===f)FT.ring=null;pop(f,w||'Interrupted!','#e8c890',.32)}
+function addStag(f,a){if(f.und||f.dead)return;const was=f.stg||0;f.stg=Math.min(1,was+a);f.stgH=FT.t;if(f.stg>=1&&was<1&&FT.wpn==='hammer'&&!M.tipShat){M.tipShat=1;FT.hint='Its Stagger is full. A heavy now shatters it!'}}
 /* ---- the Bomb Satchel: a tap plants a charge and you hop back a step; a hold throws it to the far creature. Every charge blows 2 s after it is set ---- */
 function plantBomb(perfect,thrown){const ft=FT,s=ft.side,W=WEAP.bomb,lf=liveFoes();if(!lf.length)return;
   if(ft.bombs.filter(b=>!b.done).length>=5){pop(target(),'Satchel empty!','#e8c890',.3);return}
@@ -4642,53 +4713,63 @@ function explode(b,chain){if(b.done)return;b.done=1;const R_=WEAP.bomb.R*bombR()
   burst(b.x,.25,'#e8b060',12);burst(b.x,.2,'#7a6656',10);
   liveFoes().forEach(f=>{if(Math.abs(f.x-b.x)>R_+.22*(EN[f.k].sc||1))return;let d=WEAP.bomb.dmg*(1+.08*lvB('str'))*dmgMul()*rand(.92,1.08)*(1+.25*(chain||0))*bombDmg()*(b.pb?.8:1)*(b.det?1.3:1);
     if(f.stun>0)d*=1.25;if(b.crit)d*=CRIT*toothMul();strikeFoe(f,d,b.crit,'bomb');if(f.dead)return;f.hurt=1;f.x+=Math.sign(f.x-b.x||FT.side)*.16;if(f.st==='wind'&&EN[f.k].sp<1&&!f.boss)interrupt(f)});
-  if(hasR('fuse'))FT.bombs.forEach(o=>{if(!o.done&&o.t>=o.fly&&Math.abs(o.x-b.x)<=R_*1.6){o.det=b.det;setTimeout(()=>{if(FT)explode(o,(chain||0)+1)},90)}})}
+  if(hasR('fuse'))FT.bombs.forEach(o=>{if(!o.done&&o.t>=o.fly&&Math.abs(o.x-b.x)<=R_*1.6){o.det=b.det;later(.09,()=>explode(o,(chain||0)+1))}})}
 const dmgMul=()=>(1+.12*(M.wlv[FT?FT.wpn:M.wpn]||0))*rMul('dmg');
 // top of a creature's little health bar, in units above the ground: numbers and calls start above it
 const barY=f=>{const e=EN[f.k];return e.sp*(f.el?1.18:1)*(e.big?1.12:1)*(f.sc||1)+.2};
-function dmgFoe(f,d,crit,kind){f.hp-=d;if(FT.tut&&FT.tut.step<3)f.hp=Math.max(f.hp,Math.ceil(f.max*.3));f.hurt=Math.max(f.hurt,crit?.9:.6);f.flash=.12;
+function dmgFoe(f,d,crit,kind){f.hp-=d;if(f.hp>0&&f.st==='call'&&(f.cDmg=(f.cDmg||0)+d)>=f.max*.35)interrupt(f,'Hushed!');f.hurt=Math.max(f.hurt,crit?.9:.6);f.flash=.12;
   const y=barY(f)+.2+(crit?.25:.18);fnum(f.x,y,String(d),kind==='armor'?'#c8c0b4':crit?'#ffd23a':'#fff6dc',crit?(kind==='heavy'?.62:.5):kind==='heavy'?.46:.36,crit);
   burst(f.x-FT.side*.15,EN[f.k].sp*.55,crit?'#ffd36a':'#e6d2b0',crit?10:5);if(crit)FT.shake=Math.max(FT.shake,kind==='heavy'?5:2.5);
   if(f.hp<=0)killFoe(f)}
-function killFoe(f){if(f.dead)return;f.hp=0;f.dead=.001;f.st='dead';FT.kills++;FT.lkx=f.x;rEv('kill',{f});if(FT.ring&&FT.ring.f===f)FT.ring=null;const e=EN[f.k];
+function killFoe(f){if(f.dead)return;f.hp=0;f.dead=.001;f.st='dead';if(f.und){f.und=0;f.rise=1}if(FT.tok===f)FT.tok=null;FT.kills++;FT.lkx=f.x;rEv('kill',{f});if(FT.ring&&FT.ring.f===f)FT.ring=null;const e=EN[f.k];
   const gm=Math.max(1,Math.round(e.gems*(1+(FT.D-1)*.35)*(f.el?5:1)*lootMul()));M.gems+=gm;M.rec.gems=(M.rec.gems||0)+gm;FT.gems+=gm;
   minerXp(e.xp*(f.el?3:1));lifeSfx('squeak');if((f.el||f.boss)&&!FT.rd)eliteDrop(f);if(FT.D<=5){const n=f.boss?3:f.el?2:Math.random()<(f.k==='brute'?.5:.25)?1:0;if(n){M.ing.glow+=n;FT.drops.push({x:f.x+rand(-.2,.2),n,t:0,fly:-1,g:'glow'})}}FT.drops.push({x:f.x+rand(-.15,.15),n:gm,t:0,fly:-1});
-  if(f.af==='split'){pop(f,'It splits!','#e0b8c0',.36);[-1,1].forEach((sd,j)=>{const c=mkFoe(f.k,FT.D,false,FT.foes.length);c.max=c.hp=Math.max(1,Math.round(f.max*.2));c.dmg=f.dmg*.45;c.sc=.72;c.kid=1;c.x=f.x+sd*.25;c.st='idle';c.gap=.9+j*.5;FT.foes.push(c)})}
+  if(f.af==='split'){pop(f,'It splits!','#e0b8c0',.36);[-1,1].forEach((sd,j)=>{const c=mkFoe(f.k,FT.D,false,FT.foes.length);c.max=c.hp=Math.max(1,Math.round(f.max*.15));c.dmg=f.dmg*.45;c.sc=.72;c.kid=1;c.x=f.x+sd*.25;c.st='idle';c.gap=.9+j*.5;FT.foes.push(c)})}
   burst(f.x,.3,'#8a7262',14);layFoes(false);save()}
-function fGuard(){if(FT.end||FT.gd!==null||FT.gcd>0)return;if(cursed('sever')){if(FT.t-(FT.svT||-9)>2.5){FT.svT=FT.t;mSay('The guard is chained shut!',2.4,1)}return}FT.gd=0;FT.ch=0;FT.heavyT=0;sfx('tick')}
+function fGuard(){if(FT.end||FT.gd!==null||FT.gcd>0)return;if(cursed('sever')){if(FT.t-(FT.svT||-9)>2.5){FT.svT=FT.t;mSay('The guard is chained shut!',2.4,1)}return}if(!spend(1))return;FT.gd=0;FT.ch=0;FT.heavyT=0;if(FT.ptr)FT.ptr.used=true;sfx('tick')}
 // numbers stack by the target; words ("Parry!", "Staggered!") are calls: one at a time, each waits its turn so they never pile up
 function fnum(x,y,s,c,sz,crit,gem){if(!gem&&/[A-Za-z]/.test(s)){const last=FT.pops.filter(p=>p.word).pop(),t0=last?Math.min(0,last.t-.5):0;FT.pops.push({x,y:y+.2,s,c,sz,word:1,t:t0});return}
   const n=FT.pops.filter(p=>!p.word&&p.t<.5&&Math.abs(p.x-x)<.7).length;FT.pops.push({x:x+rand(-.08,.08),y:y+n*.44,s,c,sz,crit,gem,t:0})}
 function pop(f,s,c,sz){fnum(f.x,barY(f)+.75,s,c,sz||.3)}
 
 /* ---- enemy turns: one wind-up at a time, so every attack can be read ---- */
+// the moves it can pick right now: new tricks come with depth (and with the guardian's phases); a call needs room for help
+function movesOf(f){const e=EN[f.k],L=f.rage&&e.rage?e.rage:e.atk;return L.filter(a=>(!a.D||FT.D>=a.D)&&(!a.ph||(f.digs||0)>=a.ph)&&(!a.call||FT.calls<2&&liveFoes().length<4)&&!(a.brace&&f.lk==='brace'))}
+function pickMove(f){const e=EN[f.k];if(FT.tut)return e.atk[0];const L=movesOf(f);let r=Math.random()*L.reduce((a,x)=>a+x.p,0);for(const a of L){if((r-=a.p)<0)return a}return L[0]||e.atk[0]}
 function foeAI(f,dt){const e=EN[f.k];f.t+=dt;f.hurt=Math.max(0,f.hurt-dt*3);f.flash=Math.max(0,f.flash-dt);f.lunge=Math.max(0,f.lunge-dt*4);
   if(f.dead){f.dead+=dt;return}
-  if(f.stun>0){f.stun-=dt;if(f.stun<=0){f.st='idle';f.t=0;f.gap=rand(.3,.7);f.stgT=0}return}
-  if(f.stg>0)f.stg=Math.max(0,f.stg-dt*.05);
+  if(f.stun>0){f.stun-=dt;if(f.stun<=0){f.st='idle';f.t=0;f.gap=rand(.3,.6)}return}
+  if(f.stg>0&&FT.t-(f.stgH||0)>2.5)f.stg=Math.max(0,f.stg-dt*.08);
   if(e.boss&&kingAI(f,dt))return;
   if(f.st==='enter'&&f.rise<1){f.rise+=dt/.45;return}
   // walk to place
   const d=f.tx+(f.st==='idle'&&f.so?f.so:0)-f.x;if(Math.abs(d)>.02){f.x+=Math.sign(d)*Math.min(Math.abs(d),dt*(f.st==='enter'?2.4:1.6)*(f.af==='swift'?1.5:1));f.walk=(f.walk||0)+dt*9}else if(f.st==='enter'){f.st='idle';f.t=0}
+  // its intent: the next move, picked as soon as it's free and shown over its head
+  if(!f.nx&&(f.st==='idle'||f.st==='enter'))f.nx=pickMove(f);
+  const wk=(f.el?.9:1)*(f.af==='swift'?.8:1)*(f.rage?.75:1)*(f.digs?.85:1)*(FT.tut?1.35:1)*(f.ven&&relAct().some(e=>e.k==='toad'&&e.ln>=2)?1+Math.min(.3,.01*f.ven):1);
   if(f.st==='idle'){if(!f.so||f.t>(f.sot||0)){f.sot=f.t+rand(1.2,2.6);f.so=rand(-.14,.14)}
-    if(f.t>=f.gap&&!FT.ring&&FT.t>=(FT.nextAtk||.9)&&Math.abs(f.x-P.x)<=e.range+1.25&&(!FT.tut||FT.tut.step>=1)){let r=Math.random(),a=e.atk[0];for(const x of e.atk){if(r<x.p){a=x;break}r-=x.p}
-      const tu=FT.tut&&FT.tut.step<3;if(tu)a=e.atk[0];f.atk=a;f.n=tu?1:a.n||1;f.st='wind';f.t=0;f.windT=tu?(FT.tut.step===1?1.7:1.35):a.wind*(f.el?.85:1)*(f.af==='swift'?.65:1)*(f.ven&&relAct().some(e=>e.k==='toad'&&e.ln>=2)?1+Math.min(.3,.01*f.ven):1);if(f.digs)f.windT*=.85;FT.ring={f,t:0,T:f.windT};
-      if(tu){FT.saidH=null;FT.hint=FT.tut.step===1?"It's winding up! Hold the guard pad.":'Now press guard just as the red ring closes!'}}}
-  else if(f.st==='wind'){FT.ring.t=f.t;if(f.t>=f.windT){foeHit(f);if(f.st==='stun'||f.dead){f.n=0;if(FT.ring&&FT.ring.f===f)FT.ring=null}else{f.n--;if(f.n>0){f.st='wind';f.t=0;f.windT=f.atk.gn;FT.ring={f,t:0,T:f.windT,fast:1}}else{f.st='rec';f.t=0;FT.ring=null}}}}
-  else if(f.st==='rec'){if(f.t>=f.atk.rec){f.st='idle';f.t=0;f.gap=rand(e.gap[0],e.gap[1])*(f.el?.75:1)*(f.af==='swift'?.6:1)}}}
+    if(f.t>=f.gap&&!FT.tok&&FT.t>=(FT.nextAtk||.9)&&Math.abs(f.x-P.x)<=e.range+1.25){const a=f.nx||pickMove(f);f.nx=null;f.atk=a;f.lk=a.k;f.t=0;FT.tok=f;
+      if(a.brace){f.st='brace';f.bT=a.brace;if(!M.tipBr){M.tipBr=1;FT.hint="It's bracing. Poke it and it swipes back; a heavy breaks through."}}
+      else if(a.call){f.st='call';f.cT=a.call;f.cDmg=0;lifeSfx('squeak');if(!M.tipCall){M.tipCall=1;FT.hint="It's calling for help! Hit it hard to shut it up."}}
+      else{f.n=a.n||1;f.st='wind';f.windT=a.wind*wk;FT.ring={f,t:0,T:f.windT};if(FT.tut&&!FT.tipW){FT.tipW=1;FT.saidH=null;FT.hint="It's going to bite! Tap guard as the red ring closes."}}}}
+  else if(f.st==='wind'){if(FT.ring&&FT.ring.f===f)FT.ring.t=f.t;if(f.t>=f.windT){foeHit(f);if(f.st==='stun'||f.dead){f.n=0}else{f.n--;if(f.n>0){f.st='wind';f.t=0;f.windT=f.atk.gn;FT.ring={f,t:0,T:f.windT,fast:1}}
+      else if(f.atk.open){stunFoe(f,f.atk.open,'Open!');if(!M.tipOpen){M.tipOpen=1;FT.hint="It's stuck! Hit it while it's open."}}else{f.st='rec';f.t=0;FT.ring=null;if(FT.tok===f)FT.tok=null}}}}
+  else if(f.st==='rec'){if(f.t>=f.atk.rec){f.st='idle';f.t=0;f.gap=rand(e.gap[0],e.gap[1])*(f.el?.85:1)*(f.af==='swift'?.7:1)*(f.rage?.6:1)}}
+  else if(f.st==='brace'){if(f.armMax&&!f.rage)f.arm=Math.min(f.armMax,f.arm+f.armMax*.07*dt);if(f.boss)f.hp=Math.min(f.max,f.hp+f.max*.012*dt);if(f.t>=f.bT){f.st='idle';f.t=0;f.gap=rand(.15,.4);if(FT.tok===f)FT.tok=null}}
+  else if(f.st==='call'){if(f.t>=f.cT){f.st='idle';f.t=0;f.gap=rand(.4,.8);if(FT.tok===f)FT.tok=null;callHelp(f)}}}
 // the Burrow King: at 55% and 25% health he digs in and two rats climb out of his hole. Under the floor a mound of dirt creeps
 // toward you; when the rats are gone (or after 9 s) he bursts up under your feet: guard as the red ring closes. A parry throws him up stunned
 function kingAI(f,dt){
   if(!f.und&&f.rise<1&&f.st!=='dig'&&f.st!=='enter')f.rise=Math.min(1,f.rise+dt/.18);
   const q=f.hp/f.max,n=f.digs||0;
-  if(!f.und&&f.st!=='dig'&&f.st!=='wind'&&f.st!=='enter'&&f.rise>=1&&(n===0&&q<=.55||n===1&&q<=.25)){f.digs=n+1;f.st='dig';f.t=0;f.bx=f.x;
-    if(FT.tgt===f)FT.tgt=null;FT.shake=Math.max(FT.shake,5);lifeSfx('thud');pop(f,'He digs in!','#e8c890',.42);return true}
+  if(!f.und&&f.st!=='dig'&&f.st!=='wind'&&f.st!=='enter'&&f.st!=='brace'&&f.rise>=1&&(n===0&&q<=.55||n===1&&q<=.25)){f.digs=n+1;f.st='dig';f.t=0;f.bx=f.x;f.nx=null;
+    if(FT.tgt===f)FT.tgt=null;if(FT.tok===f)FT.tok=null;FT.shake=Math.max(FT.shake,5);lifeSfx('thud');pop(f,'He digs in!','#e8c890',.42);return true}
   if(f.st==='dig'){f.rise=Math.max(0,1-f.t/.75);if(Math.random()<dt*16)burst(f.bx+rand(-.35,.35),.15,'#8a6f58',2);
     if(f.t>=.75){f.und=1;f.rise=0;f.st='under';f.t=0;f.mx=f.x;(f.holes=f.holes||[]).push(f.bx);
       for(let i=0;i<2;i++){const r=mkFoe('rat',FT.D,false,FT.foes.length);r.max=r.hp=Math.round(r.max*.6);r.add=1;r.x=f.bx;r.rise=-.25-i*.4;FT.foes.push(r)}
       layFoes(false);fnum(f.bx,1.5,'Rats!','#e8c890',.36)}return true}
   if(f.st==='under'){const adds=FT.foes.some(o=>o.add&&!o.dead),tx=P.x+FT.side*1.3;f.mx+=(tx-f.mx)*Math.min(1,dt*.8);f.x=f.mx;
-    if((!adds&&f.t>1.2||f.t>9)&&!FT.ring&&FT.t>=(FT.nextAtk||0)){f.x=f.mx=tx;f.tx=tx;f.atk=EN[f.k].erupt;f.n=1;f.st='wind';f.t=0;f.windT=f.atk.wind;f.er=1;FT.ring={f,t:0,T:f.windT}}
+    if((!adds&&f.t>1.2||f.t>9)&&!FT.tok&&FT.t>=(FT.nextAtk||0)){f.x=f.mx=tx;f.tx=tx;f.atk=EN[f.k].erupt;f.n=1;f.st='wind';f.t=0;f.windT=f.atk.wind;f.er=1;FT.ring={f,t:0,T:f.windT};FT.tok=f}
     return true}
   if(f.er&&f.st==='wind'){if(FT.ring)FT.ring.t=f.t;if(f.t<f.windT)return true;
     f.er=0;f.und=0;f.rise=.1;f.tx=f.x;f.holes.push(f.x);FT.shake=Math.max(FT.shake,7);burst(f.x,.2,'#8a6f58',18);lifeSfx('thud');layFoes(false);return false}
@@ -4701,25 +4782,26 @@ function drawMound(f,t){const pl=mpal(F.D),k=f.st==='wind'?clamp(f.t/f.windT,0,1
     if(k>.25){g.save();g.lineJoin=g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=OLW/K*1.2;g.beginPath();g.moveTo(-.12,-.19);g.lineTo(-.04,-.12);g.lineTo(-.1,-.04);if(k>.6){g.moveTo(.1,-.2);g.lineTo(.16,-.12);g.lineTo(.12,-.05)}g.stroke();g.restore()}})}
 function foeHit(f){const a=f.atk;f.lunge=1;let d=f.dmg*a.hit*rand(.9,1.1)*dmgTaken();
   if(FT.smoke>0){fnum(P.x,1.6,'Dodged!','#e6e0d0',.34);if(!FT.dodged){FT.dodged=1;FT.cd=[0,0];pop(f,'Perfect dodge!','#ffe08a',.36);sfx('perfect',5)}return}
-  if(FT.gd!==null&&FT.gd<=pParry()){// perfect parry: no damage, the creature reels and you counter
-    FT.parries++;M.tutG=1;if(FT.tut&&FT.tut.step<3){FT.tut.step=3;FT.hint='Ha! Now finish it.'}f.stun=a.k==='erupt'?2.2:EN[f.k].armor?1.5:f.boss?1.1:.75;f.st='stun';FT.ring=null;pop(f,'Parry!','#ffe08a',.42);sfx('perfect',4);lifeSfx('tock');FT.shake=3;
-    FT.gd=null;FT.gcd=0;FT.sw=FT.t-pCyc();fStrike('counter',true,f);
-    rEv('parry',{f});return}
-  if(FT.gd!==null&&FT.tut&&FT.tut.step===1){FT.tut.step=2;FT.hint='Blocked! Next time, press it just as the ring closes.'}
-  if(FT.gd!==null){d*=(a.heavy?.5:.3)*rMul('block');rEv('block',{f});fnum(P.x,1.6,d<1?'Blocked!':'Blocked '+Math.round(d),'#e6d2b0',.3);sfx('hit')}
-  else{if(cursed('glass'))d=Math.max(d,FT.max*.4);rEv('hitTaken',{d});FT.flinch=1;FT.ch=0;FT.heavyT=0;FT.shake=Math.max(FT.shake,a.heavy?7:4);lifeSfx('thud');fnum(P.x,1.6,'-'+Math.round(d),'#ff9a7a',a.heavy?.52:.42)}
+  // a perfect parry: no damage, the breath it cost comes back, the creature reels open, and your next strike is a counter
+  if(FT.gd!==null&&FT.gd<=pParry()){FT.parries++;M.tutG=1;staGain(1);const os=a.k==='erupt'?2.2:f.boss?1.2:EN[f.k].armor?1.5:1.1;
+    stunFoe(f,os+(a.open||0)*.5,'Parry!');FT.ctr=FT.t+os*.85;sfx('perfect',4);lifeSfx('tock');FT.shake=3;FT.gd=null;FT.gcd=0;FT.sw=FT.t-pCyc();
+    if(FT.tut&&!FT.tipP){FT.tipP=1;FT.saidH=null;FT.hint="A parry! It's open now. Hit it!"}rEv('parry',{f});return}
+  // a block: a third of the blow (half of a heavy one). The chain is broken, but a counter is ready as soon as the guard comes down
+  if(FT.gd!==null){d*=(a.heavy?.5:.3)*rMul('block');FT.chain=0;if(f.n<=1){FT.gd=null;FT.gcd=0;FT.sw=Math.min(FT.sw,FT.t-pCyc()*.62)}FT.ctr=FT.t+.8;rEv('block',{f});fnum(P.x,1.6,d<1?'Blocked!':'Blocked '+Math.round(d),'#e6d2b0',.3);sfx('hit');
+    if(FT.tut&&!FT.tipB){FT.tipB=1;FT.saidH=null;FT.hint='Blocked! Strike right away: a counter always crits.'}}
+  else{if(cursed('glass'))d=Math.max(d,FT.max*.4);rEv('hitTaken',{d});FT.chain=0;FT.flinch=1;FT.ch=0;FT.heavyT=0;if(FT.ptr)FT.ptr.used=true;FT.shake=Math.max(FT.shake,a.heavy?7:4);lifeSfx('thud');fnum(P.x,1.6,'-'+Math.round(d),'#ff9a7a',a.heavy?.52:.42)}
   if(FT.shield>0&&d>0){const ab=Math.min(FT.shield,d);FT.shield-=ab;d-=ab;burst(P.x+FT.side*.7,.8,'#a8a090',6);const rf=Math.round(ab*.5);if(rf>0&&!f.dead){strikeFoe(f,rf,false,'chain')}}
   FT.hp=Math.max(0,FT.hp-Math.round(d));if(FT.hp<=0&&!FT.end){FT.end='lost';FT.endT=0;FT.ring=null;sfx('fail')}else if(FT.hp<FT.max*.3)rEv('low')}
 
 /* ---- the build: elements, skills, relics ---- */
 const ELEM={shock:{n:'Shock',c:'#9fd8ee',ore:'qz'},venom:{n:'Venom',c:'#a6c95e',ore:'glow'}};
 const SKILL={
-  slam:{n:'Ground Slam',s:'Slam',cd:9,d:'Hit every creature for 2.5x damage and fill their Stagger.'},
-  smoke:{n:'Smoke Step',s:'Smoke',cd:8,d:'Vanish and hop back. A blow that lands in the smoke is a perfect dodge: every cooldown resets.'},
-  shield:{n:'Rock Shield',s:'Shield',cd:12,d:'A stone shield soaks 35% of your HP for 6 s and throws half of each blow back.'},
-  det:{n:'Detonate',s:'Blast',cd:6,d:'Blow every charge now, 30% harder. No charges: a blast in front of you.'},
-  spark:{n:'Spark Chain',s:'Spark',cd:10,d:'Lightning jumps through up to 4 creatures: 1.8x damage and 3 element stacks each.'},
-  wind:{n:'Second Wind',s:'Wind',cd:25,d:'Heal 35% of your HP and strike 30% faster for 5 s.'}};
+  slam:{n:'Ground Slam',s:'Slam',cd:8,st:3,d:'Hit every creature for 2.5x damage. It breaks their braces and cuts off what they were winding up.'},
+  smoke:{n:'Smoke Step',s:'Smoke',cd:6,st:1,d:'Vanish and hop back. A blow that lands in the smoke is a perfect dodge: every cooldown resets.'},
+  shield:{n:'Rock Shield',s:'Shield',cd:10,st:2,d:'A stone shield soaks 35% of your HP for 6 s and throws half of each blow back.'},
+  det:{n:'Detonate',s:'Blast',cd:5,st:2,d:'Blow every charge now, 30% harder. No charges: a blast in front of you. It sets off element reactions.'},
+  spark:{n:'Spark Chain',s:'Spark',cd:9,st:2,d:'Lightning jumps through up to 4 creatures: 1.8x damage and 3 element stacks each.'},
+  wind:{n:'Second Wind',s:'Wind',cd:22,st:2,d:'Heal 35% of your HP and strike 30% faster for 5 s.'}};
 /* ---- relics. Each one is a single table row and stands alone; there are no sets and no combo list. Relics read and write the same
    events and resources, so the right three feed each other. A row:
      n name · d its one line ({v} is its value at the relic's label) · vals its value at Common, Rare, Epic, Legendary, Mythic, Celestial, Cursed
@@ -4735,9 +4817,9 @@ const RELIC={
     on:{hit(e,c){if(c.kind==='chain'||c.kind==='venom'||c.kind==='rig'||c.kind==='rubble')return;addStacks(c.f,'venom',e.v*(c.crit&&e.ln>=1?2:1))}}},
   tally:{n:'Tally Stick',d:'Every {v}th strike doubles all the stacks on the target.',vals:[10,9,8,7,6,5,4],sc:'div',
     x1:'Each notch bites: the doubling also deals 5 damage per stack.',x2:'It doubles them twice.',cel:'It also copies the stacks onto every other creature.',
-    on:{hit(e,c){if(c.kind==='chain'||c.kind==='venom'||c.kind==='rig'||c.kind==='rubble')return;const n=FT.rc[e.id]=(FT.rc[e.id]||0)+1;if(n%e.v)return;const f=c.f,v=f.ven||0,s=f.shk||0;if(!v&&!s)return;
-      for(let r=0;r<(e.ln>=2?2:1);r++){if(v)addStacks(f,'venom',f.ven||v);if(s)addStacks(f,'shock',f.shk||s)}if(e.ln>=3)liveFoes().forEach(o=>{if(o!==f){if(v)addStacks(o,'venom',v);if(s)addStacks(o,'shock',s)}});
-      if(e.ln>=1)strikeFoe(f,5*(v+s),false,'chain');pop(f,'Tally!','#c8e08a',.36);FT.shake=Math.max(FT.shake,3)}}},
+    on:{hit(e,c){if(c.kind==='chain'||c.kind==='venom'||c.kind==='rig'||c.kind==='rubble')return;const n=FT.rc[e.id]=(FT.rc[e.id]||0)+1;if(n%e.v)return;const f=c.f,v=f.ven||0,s=f.shk||0,u=f.cut||0;if(!v&&!s&&!u)return;
+      for(let r=0;r<(e.ln>=2?2:1);r++){if(v)addStacks(f,'venom',f.ven||v);if(s)addStacks(f,'shock',f.shk||s);if(u)addStacks(f,'cut',f.cut||u)}if(e.ln>=3)liveFoes().forEach(o=>{if(o!==f){if(v)addStacks(o,'venom',v);if(s)addStacks(o,'shock',s);if(u)addStacks(o,'cut',u)}});
+      if(e.ln>=1)strikeFoe(f,5*(v+s+u),false,'chain');pop(f,'Tally!','#c8e08a',.36);FT.shake=Math.max(FT.shake,3)}}},
   puff:{n:'Old Puffball',d:'When a poisoned creature dies it bursts: {v}% of its Venom jumps to the nearest creature.',vals:[100,130,160,200,240,300,300],sc:'mul',
     x1:'The spores sting: the jump also deals 5 damage per stack.',x2:'The spores reach every creature.',cel:'It bursts for 2% of its max HP per stack on every creature.',
     on:{kill(e,c){const f=c.f,v=f.ven||0;if(!v)return;const ts=liveFoes().filter(o=>o!==f).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x)),to=e.ln>=2?ts:ts.slice(0,1);
@@ -4811,8 +4893,8 @@ const toothBite=()=>relAct().some(e=>e.k==='tooth'&&e.ln>=1);
 function canaryMul(D){let m=1;relAct().forEach(e=>{if(e.k!=='canary')return;const w=M.wd&&M.wd[D];if(e.ln>=3||!(w&&w.w))m+=e.v/100});return m}
 function oilMul(D,i){let m=1;const t=M.asst&&M.asst[D]&&M.asst[D][i];if(!t)return 1;relAct().forEach(e=>{if(e.k==='oilcan'&&Date.now()-t<e.v*60000)m*=e.ln>=3?3:2});return m}
 const oilE=()=>relAct().filter(e=>e.k==='oilcan').sort((a,b)=>b.ln-a.ln)[0]||null;
-function bellRing(e){const k=FT.lastSk||M.skE.find(x=>x);if(!k)return;const pw=e.v/100;setTimeout(()=>{if(FT&&!FT.end)castSkill(0,k,pw)},260);
-  if(e.ln>=2){const o=M.skE.find(x=>x&&x!==k);if(o)setTimeout(()=>{if(FT&&!FT.end)castSkill(0,o,pw)},560)}if(e.ln>=1){const h=Math.round(FT.max*.03);FT.hp=Math.min(FT.max,FT.hp+h)}}
+function bellRing(e){const k=FT.lastSk||M.skE.find(x=>x);if(!k)return;const pw=e.v/100;later(.26,()=>{if(!FT.end)castSkill(0,k,pw)});
+  if(e.ln>=2){const o=M.skE.find(x=>x&&x!==k);if(o)later(.56,()=>{if(!FT.end)castSkill(0,o,pw)})}if(e.ln>=1){const h=Math.round(FT.max*.03);FT.hp=Math.min(FT.max,FT.hp+h)}}
 // the lines a relic reads: its own line at its value, its extra lines, and its curse
 function relLines(r,s){const R=RELIC[r.k],v=relV(r.k,r.lb,s||1),ln=lnOf(r.lb),L=[R.d.replace('{v}',v).replace('{s}',v===1?'':'s')];if(ln>=1)L.push(R.x1);if(ln>=2)L.push(R.x2);if(ln>=3)L.push(R.cel);return L}
 const relName=r=>LB[LBI[r.lb]].n+' '+RELIC[r.k].n,aan=s=>(/^[AEIOU]/i.test(s)?'an ':'a ')+s;
@@ -4832,28 +4914,34 @@ const elOf=()=>M.inf[FT?FT.wpn:M.wpn]||null;
 const venCap=()=>30;
 // stacks on one creature. Shock stacks also cut .3 s off your skill cooldowns
 function addStacks(f,el,n){if(!n||f.dead)return;if(el==='venom'){f.ven=Math.min(venCap(),(f.ven||0)+n);f.venT=6}
-  else if(el==='shock'){f.shk=Math.min(10,(f.shk||0)+n);f.shkT=4;if(FT)FT.cd=FT.cd.map(c=>Math.max(0,c-.3*n))}}
+  else if(el==='shock'){f.shk=Math.min(10,(f.shk||0)+n);f.shkT=4;if(FT)FT.cd=FT.cd.map(c=>Math.max(0,c-.3*n))}
+  else if(el==='cut'){f.cut=Math.min(24,(f.cut||0)+n);f.cutT=6}}
+// element reactions: two elements on one creature react when a heavy, a burst or Detonate lands on it, and both stacks are spent.
+// A row: the two stacks (a, b) it needs, at least 3 of each; adding a reaction means adding a row
+const REACT=[{a:'ven',b:'shk',k:'blight',n:'Blight Burst',c:'#c8e070'}];
+function react(f){if(!f||f.dead)return false;for(const r of REACT){const na=f[r.a]||0,nb=f[r.b]||0;if(na<3||nb<3)continue;f[r.a]=0;f[r.b]=0;const d=(na+nb)*elDmg()*4;
+    nearOthers(f,3).forEach(o=>{strikeFoe(o,d*.5,false,'react');burst(o.x,EN[o.k].sp*.6,r.c,8)});strikeFoe(f,d,true,'react');burst(f.x,EN[f.k].sp*.6,r.c,20);pop(f,r.n+'!',r.c,.44);FT.shake=Math.max(FT.shake,7);lifeSfx('thud');rEv('react',{f,k:r.k});return true}return false}
 function nearOthers(f,n){return liveFoes().filter(o=>o!==f&&!o.und&&Math.abs(o.x-f.x)<2.6).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x)).slice(0,n)}
 function zap(a,b){FT.zaps.push({a:[a.x,EN[a.k].sp*.55],b:[b.x,EN[b.k].sp*.55],t:0,s:Math.random()*9})}
 // what a blow adds after its damage: element stacks, Shock jumps, Thousand Cuts
-function onHit(f,d,crit,kind){const ft=FT,W=wpn(),el=elOf();
-  if(el&&kind!=='chain'&&kind!=='venom'){let n=0;if(kind==='bomb')n=hasR('fuse')?2:0;else if(kind==='skill')n=0;else if(W.stk)n=crit?2:1;else if(crit||kind==='heavy'||kind==='counter')n=1;
-    if(n){addStacks(f,el,n);burst(f.x,EN[f.k].sp*.6,ELEM[el].c,4)}
-    if(el==='shock'&&(kind!=='bomb'||hasR('fuse')))nearOthers(f,1).forEach(o=>{zap(f,o);strikeFoe(o,d*.35,false,'chain')})}
-  if(kind!=='chain'&&kind!=='venom')rEv('hit',{f,d,crit,kind})}
-// Venom ticks twice a second: 0.6% of max HP per stack per second
-function venomTick(f){const v=f.ven||0;if(!v||f.dead||f.und)return;let d=f.max*.003*v*(f.boss?.5:1),crit=false;if(relAct().some(e=>e.k==='toad'&&e.ln>=3))FT.hp=Math.min(FT.max,FT.hp+d*.1);
-  d=Math.max(1,Math.round(d));f.hp-=d;const n=FT.pops.filter(p=>p.t<.3&&p.ven&&Math.abs(p.x-f.x)<.5).length;if(!n)FT.pops.push({x:f.x+rand(-.1,.1),y:EN[f.k].sp*.75+.2,s:String(d),c:crit?'#e8f070':'#b8dc78',sz:crit?.34:.26,crit,ven:1,t:0});
+function onHit(f,d,crit,kind){const W=wpn(),el=elOf();if(kind==='chain'||kind==='venom'||kind==='cash'||kind==='react')return;
+  let n=0;if(kind==='bomb')n=hasR('fuse')?2:0;else if(kind==='skill'||kind==='rig'||kind==='rubble')n=0;else if(W.stk)n=crit?2:1;else if(crit||kind==='heavy'||kind==='counter')n=1;
+  if(n){if(el){addStacks(f,el,n);burst(f.x,EN[f.k].sp*.6,ELEM[el].c,4)}else if(W.stk)addStacks(f,'cut',n)}
+  if(el==='shock'&&(kind!=='bomb'||hasR('fuse')))nearOthers(f,1).forEach(o=>{zap(f,o);strikeFoe(o,d*.35,false,'chain')});
+  rEv('hit',{f,d,crit,kind})}
+// Venom ticks twice a second: 0.7 damage per stack per second, grown by your Strength, hones and relics
+function venomTick(f){const v=f.ven||0;if(!v||f.dead)return;let d=.35*v*elDmg(),crit=false;if(relAct().some(e=>e.k==='toad'&&e.ln>=3))FT.hp=Math.min(FT.max,FT.hp+d*.1);
+  d=Math.max(1,Math.round(d));f.hp-=d;if(f.und){if(f.hp<=0)killFoe(f);return}const n=FT.pops.filter(p=>p.t<.3&&p.ven&&Math.abs(p.x-f.x)<.5).length;if(!n)FT.pops.push({x:f.x+rand(-.1,.1),y:EN[f.k].sp*.75+.2,s:String(d),c:crit?'#e8f070':'#b8dc78',sz:crit?.34:.26,crit,ven:1,t:0});
   if(f.hp<=0)killFoe(f)}
 /* ---- skills: two sockets in the bottom corners ---- */
-function castSkill(i,free,pw){const ft=FT;if(!ft||ft.end)return;const k=free?free:M.skE[i];if(!k||(!free&&ft.cd[i]>0))return;const lf=liveFoes().filter(f=>!f.und);
+function castSkill(i,free,pw){const ft=FT;if(!ft||ft.end)return;const k=free?free:M.skE[i];if(!k||(!free&&ft.cd[i]>0))return;if(!free&&!spend(SKILL[k].st||0))return;const lf=liveFoes().filter(f=>!f.und);
   if(!free){ft.cd[i]=SKILL[k].cd;ft.lastSk=k}const kn=relAct().find(e=>e.k==='trumpet'),fr=!!free||!!(kn&&kn.ln>=3),fc=fr&&kn,s=ft.side;pw=(pw||1)*(fc?rMul('freeSk'):1);const base=pDmg()*pw;
   if(free&&kn&&kn.ln>=2)ft.cd=[0,0];rEv('skill',{k,free:fr});
-  if(k==='slam'){lf.forEach(f=>{let d=base*2.5*rand(.92,1.08),c=fc||Math.random()<pCrit();if(f.stun>0)d*=1.25;if(c)d*=CRIT*toothMul();strikeFoe(f,d,c,'skill');if(!f.dead){addStag(f,f.boss?.35:.7);f.hurt=1;if(f.st==='wind'&&!f.boss)interrupt(f)}});
+  if(k==='slam'){lf.forEach(f=>{let d=base*2.5*rand(.92,1.08),c=fc||Math.random()<pCrit();if(f.stun>0)d*=1.25;if(c)d*=CRIT*toothMul();strikeFoe(f,d,c,'skill');if(!f.dead){addStag(f,f.boss?.2:.4);f.hurt=1;if(f.st==='brace')braceBreak(f);else if(f.st==='call'||f.st==='wind'&&!f.boss)interrupt(f,f.st==='call'?'Hushed!':'Interrupted!')}});
     FT.shake=Math.max(FT.shake,7);lifeSfx('thud');burst(P.x+s*.6,.1,'#b89a78',14);ft.fx.push({k:'slam',x:P.x+s*.5,t:0})}
   else if(k==='smoke'){ft.smoke=1.2;ft.dodged=0;const nx=P.x-s*.6;if(Math.abs(nx-ft.x0)<=2.3&&nx>F.lift.x+1.1&&nx<F.len-1.1)ft.hop={a:P.x,b:nx,t:0};burst(P.x,.6,'#a8a098',16);lifeSfx('creak')}
   else if(k==='shield'){ft.shield=ft.shMax=Math.round(ft.max*.35*pw);ft.shT=6;lifeSfx('tock');burst(P.x+s*.3,.8,'#a8a090',10)}
-  else if(k==='det'){const live=ft.bombs.filter(b=>!b.done);if(live.length)live.forEach(b=>{b.det=1;explode(b,0)});else{const f=target();if(f)explode({x:f.x,crit:Math.random()<pCrit(),pb:1,det:1},0)}}
+  else if(k==='det'){const live=ft.bombs.filter(b=>!b.done);if(live.length)live.forEach(b=>{b.det=1;explode(b,0)});else{const f=target();if(f)explode({x:f.x,crit:Math.random()<pCrit(),pb:1,det:1},0)}liveFoes().forEach(f=>react(f))}
   else if(k==='spark'){let prev={x:P.x,k:'_p'};const el=elOf()||'shock';lf.slice().sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x)).slice(0,4).forEach(f=>{FT.zaps.push({a:[prev.x,prev.k==='_p'?1.1:EN[prev.k].sp*.55],b:[f.x,EN[f.k].sp*.55],t:0,s:Math.random()*9});
       let d=base*1.8*rand(.92,1.08),c=fc||Math.random()<pCrit();if(c)d*=CRIT*toothMul();strikeFoe(f,d,c,'skill');addStacks(f,el,3);prev=f});sfx('perfect',6)}
   else if(k==='wind'){const h=Math.round(ft.max*.35*pw);ft.hp=Math.min(ft.max,ft.hp+h);ft.haste=5;fnum(P.x,1.7,'+'+h,'#b8e08a',.42);burst(P.x,.9,'#c8e0a0',12);sfx('win')}
@@ -4867,7 +4955,8 @@ function skIcon(k){if(k==='slam'){fist(0,-.1,.26,Math.PI/2,'#a2734a',0);[[-.32,.
   else if(k==='wind'){cel(SP([-.3,.25,-.25,-.1,.05,-.35,.32,-.32,.25,-.02,-.05,.25]),'#a6c46a',{sd:.05,dx:-.6,sc:'#86a44a',lw:1});stk(SO([-.24,.2,.02,-.04,.24,-.26]),.8,'#5e7a34')}}
 function paintIcon(cn,fn,px){const d=Math.min(3,window.devicePixelRatio||1),w=Math.round(px*d);if(cn.width!==w){cn.width=w;cn.height=w}cn.style.width=cn.style.height=px+'px';const c=cn.getContext('2d'),sg=g,sk=K;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,w);
   g=c;K=px;c.setTransform(px*d,0,0,px*d,w/2,w/2);try{fn()}finally{g=sg;K=sk}}
-function skBtn(i){const b=$('sk'+i),k=M.skE[i];b.style.display=k?'':'none';if(!k)return;let cn=b.querySelector('canvas');if(!cn){cn=document.createElement('canvas');b.appendChild(cn)}if(b.dataset.k!==k){b.dataset.k=k;paintIcon(cn,()=>skIcon(k),Math.round((parseFloat(b.style.width)||60)*.74));b.setAttribute('aria-label',SKILL[k].n)}}
+function skBtn(i){const b=$('sk'+i),k=M.skE[i];b.style.display=k?'':'none';if(!k)return;let cn=b.querySelector('canvas');if(!cn){cn=document.createElement('canvas');b.appendChild(cn)}if(b.dataset.k!==k){b.dataset.k=k;paintIcon(cn,()=>skIcon(k),Math.round((parseFloat(b.style.width)||60)*.74));b.setAttribute('aria-label',SKILL[k].n)}costDots(b,SKILL[k].st||0)}
+function costDots(b,n){let sc=b.querySelector('.sc');if(!sc){sc=document.createElement('span');sc.className='sc';b.appendChild(sc)}if(sc.childElementCount!==n)sc.innerHTML='<i></i>'.repeat(n)}
 ['sk0','sk1'].forEach((id,i)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();castSkill(i)}));
 /* ---- the mine fights with you: rigs near the fight throw an ore chunk each, a loose rock hangs over the creatures (tap it to drop it),
    the miner's lamp flashes in their eyes (tap him), and a beaten creature leaves an ore chunk to mine on the spot ---- */
@@ -4886,11 +4975,11 @@ function fightMineUpd(dt){const ft=FT;if(!ft.rigs)return;ft.lampCd=Math.max(0,ft
     (M.asst=M.asst||{})[ft.D]=Object.assign(M.asst[ft.D]||{},{[r.i]:Date.now()});rDirty=true;rEv('assist',{i:r.i})});
   ft.ore.forEach(o=>{o.t+=dt;if(o.t>=o.T&&!o.hit){o.hit=1;const f=o.f.dead||o.f.und?target():o.f;if(f){strikeFoe(f,pDmg()*2.2,false,'rig');addStag(f,.25);burst(f.x,EN[f.k].sp*.6,VT[o.k].c,8);lifeSfx('thud');if(!ft.rigSaid){ft.rigSaid=1;pop(f,'Your rig joins in!','#f0d896',.36)}}}});ft.ore=ft.ore.filter(o=>o.t<o.T+.05);
   const rk=ft.rock;if(rk&&rk.used&&rk.t<1.2){rk.t+=dt;if(rk.t>=.32&&!rk.hit){rk.hit=1;ft.shake=Math.max(ft.shake,6);lifeSfx('thud');burst(rk.x,.2,'#8a7262',16);
-    liveFoes().filter(f=>!f.und&&Math.abs(f.x-rk.x)<.95).forEach(f=>{strikeFoe(f,pDmg()*2.5,false,'rubble');if(!f.dead){f.stun=Math.max(f.stun||0,f.boss?.6:1.1);f.st='stun';if(ft.ring&&ft.ring.f===f)ft.ring=null}})}}}
+    liveFoes().filter(f=>!f.und&&Math.abs(f.x-rk.x)<.95).forEach(f=>{strikeFoe(f,pDmg()*2.5,false,'rubble');if(!f.dead)stunFoe(f,f.boss?.6:1.1)})}}}
 function fightMineTap(wx,ab){const ft=FT;
   // the lamp: tap the miner. The creature winding up (or the target) is dazzled for a moment; the lamp needs time to warm up again
   if(Math.abs(wx-P.x)<.45&&ab>.2&&ab<1.7){if(ft.lampCd>0){mSay('My lamp needs a moment.',1.6,1);return true}ft.lampCd=14;ft.lampF=1;M.lampT=1;sfx('perfect',2);
-    const f=ft.ring&&!ft.ring.f.dead?ft.ring.f:target();if(f&&Math.abs(f.x-P.x)<2.6&&!f.und){f.stun=Math.max(f.stun||0,f.boss?.5:.9);f.st='stun';if(ft.ring&&ft.ring.f===f)ft.ring=null;pop(f,'Dazzled!','#fff2b0',.36)}return true}
+    const f=ft.tok&&!ft.tok.dead?ft.tok:target();if(f&&Math.abs(f.x-P.x)<2.6&&!f.und)stunFoe(f,f.boss?.5:.9,'Dazzled!','#fff2b0');return true}
   const rk=ft.rock;if(rk&&!rk.used&&Math.abs(wx-rk.x)<.55&&ab>1.75&&ab<2.75){rk.used=1;rk.t=0;sfx('hit');return true}return false}
 function drawFightMine(t){const ft=FT;if(!ft.rigs)return;
   ft.ore.forEach(o=>{const k=clamp(o.t/o.T,0,1),f=o.f,x1=f.x,x=lerp(o.x0,x1,k),y=lerp(1.25,EN[f.k].sp*.55,k)+Math.sin(Math.PI*k)*1.1;tf((x-camX)*U,GY-y*U,U,()=>nugget(0,0,.14,OKND[o.k],3),k*9)});
@@ -4918,9 +5007,9 @@ function tonicArt(full){const p=SP([-.13,-.12,-.22,.02,-.24,.2,-.18,.34,0,.38,.1
   if(full){g.save();g.clip(p);fl(RPB([-.3,.0,.3,.0,.3,.45,-.3,.45],.01,.01,2),'#a8402c');fl(RPB([.06,.0,.3,.0,.3,.45,.06,.45],.01,.01,2),'#8a3022');fl(EL(-.02,.0,.25,.045),'#cf6a4c');g.restore()}
   cel(p,full?'rgba(220,236,232,.1)':'rgba(220,236,232,.45)',{sd:0,lw:1});stk(SO([-.15,.04,-.17,.18,-.12,.28]),.5,'rgba(255,255,255,.75)');
   cel(RPB([-.09,-.42,.09,-.42,.08,-.28,-.08,-.28],.02,.01,5),'#a8805a',{sd:.02,lw:.9});stk(SO([-.12,-.2,0,-.17,.12,-.2]),.6,'#7a5236')}
-function potBtn(){const b=$('fpot'),full=!!(FT&&FT.pot);b.style.display=FT?'':'none';if(!FT)return;b.classList.toggle('cool',!full);
+function potBtn(){const b=$('fpot'),full=!!(FT&&FT.pot);b.style.display=FT?'':'none';if(!FT)return;b.classList.toggle('cool',!full);costDots(b,full?1:0);costDots($('fgd'),1);
   const key=full+'|'+b.style.width;if(b.dataset.f!==key){b.dataset.f=key;paintIcon(ensureCv('fpot'),()=>tonicArt(full),Math.round((parseFloat(b.style.width)||54)*.92));b.setAttribute('aria-label',full?'Tonic: heal 35%':'Tonic: used')}}
-function drinkPot(){const ft=FT;if(!ft||ft.end||!ft.pot)return;ft.pot=0;const h=Math.round(ft.max*.35),got=Math.min(h,ft.max-ft.hp);ft.hp+=got;fnum(P.x,1.7,'+'+h,'#b8e08a',.42);sfx('buy');rEv('potion');potBtn()}
+function drinkPot(){const ft=FT;if(!ft||ft.end||!ft.pot)return;if(!spend(1))return;ft.pot=0;const h=Math.round(ft.max*.35),got=Math.min(h,ft.max-ft.hp);ft.hp+=got;fnum(P.x,1.7,'+'+h,'#b8e08a',.42);sfx('buy');rEv('potion');potBtn()}
 $('fpot').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();drinkPot()});
 /* ---- loot: an elite drops a relic (and your first skill); guardians drop their skill ---- */
 function gainSkill(k){if(M.sk.includes(k))return false;M.sk.push(k);const j=M.skE.indexOf(null);if(j>=0)M.skE[j]=k;return true}
@@ -4931,23 +5020,29 @@ function dropLine(r){if(r.br)return r.n>=3?`The last piece of the ${RELIC[r.k].n
   return `${cap1(aan(relName(r)))}!${['l','m','x'].includes(r.lb)?' Wait till they hear about this in town.':' Into the Vault with it.'}`}
 
 /* ---- the fight loop ---- */
-function fightUpd(dt){const ft=FT;ft.t+=dt;ft.zk=ft.end&&ft.endT>.7?Math.max(0,ft.zk-dt*2):Math.min(1,ft.zk+dt*1.8);
+function fightUpd(dt){if(window.__frz)return;// test-only: freeze the fight for screenshots
+  const ft=FT;ft.t+=dt;ft.zk=ft.end&&ft.endT>.7?Math.max(0,ft.zk-dt*2):Math.min(1,ft.zk+dt*1.8);
   ft.flinch=Math.max(0,ft.flinch-dt*3);ft.shake=Math.max(0,ft.shake-dt*24);ft.gcd=Math.max(0,ft.gcd-dt);ft.hintT+=dt;
   ft.pops.forEach(p=>p.t+=dt);ft.pops.forEach(p=>{if(p.word&&p.t<.85&&ft.pops.some(q=>q.word&&q!==p&&q.t>=0&&q.t<p.t))p.t=.85});ft.pops=ft.pops.filter(p=>p.t<1.1);
   if(ft.hitF&&ft.t>=ft.hitAt)landHit();
-  // a wind-up whose creature was stunned, killed or interrupted lets go of the turn
+  // one creature acts at a time (it holds the turn); one that was stunned, killed or interrupted lets go of it
   if(ft.ring&&(ft.ring.f.dead||ft.ring.f.st!=='wind'))ft.ring=null;
-  if(ft.hadRing&&!ft.ring){const n=liveFoes().length;ft.nextAtk=ft.t+.6*(1-.12*(n-1))}ft.hadRing=!!ft.ring;
+  if(ft.tok&&(ft.tok.dead||!['wind','brace','call'].includes(ft.tok.st)))ft.tok=null;
+  if(ft.hadTok&&!ft.tok){const n=liveFoes().length;ft.nextAtk=ft.t+PACKGAP}ft.hadTok=!!ft.tok;
+  // breath comes back on its own, after a short pause when spent; the chain fades if you stop striking
+  if(ft.staT>0)ft.staT-=dt;else ft.sta=Math.min(ft.staMax,ft.sta+STAR*dt);ft.staX=Math.max(0,(ft.staX||0)-dt*2);
+  if(ft.chain&&ft.t-ft.chT>2.5)ft.chain=0;
+  if(ft.lt.length){const due=ft.lt.filter(x=>ft.t>=x.at);if(due.length){ft.lt=ft.lt.filter(x=>ft.t<x.at);due.forEach(x=>{if(FT===ft)x.fn()})}}
   {const cr=rMul('cdRate');ft.cd=ft.cd.map(c=>Math.max(0,c-dt*cr))}
   ft.shT=Math.max(0,ft.shT-dt);if(ft.shT<=0)ft.shield=0;ft.smoke=Math.max(0,ft.smoke-dt);ft.haste=Math.max(0,ft.haste-dt);
   ft.drops.forEach(d=>{d.t+=dt;if(d.fly>=0&&d.t>=d.fly+.55&&!d.got){d.got=1;fnum(P.x,d.g?2.1:1.75,d.g?`+${d.n} Glowcap`:'+'+d.n+' gem'+(d.n>1?'s':''),d.g?'#a8ecc8':'#c6e8e0',.34,0,1);sfx('buy')}});
   ft.zaps.forEach(z=>z.t+=dt);ft.zaps=ft.zaps.filter(z=>z.t<.3);ft.fx.forEach(z=>z.t+=dt);ft.fx=ft.fx.filter(z=>z.t<.6);
   ft.vt=(ft.vt||0)+dt;const vtk=ft.vt>=.5;if(vtk)ft.vt-=.5;
-  ft.foes.forEach(f=>{if(f.dead)return;if(f.venT>0){f.venT-=dt;if(f.venT<=0)f.ven=0}if(f.shkT>0){f.shkT-=dt;if(f.shkT<=0)f.shk=0}if(vtk&&!ft.end)venomTick(f)});
+  ft.foes.forEach(f=>{if(f.dead)return;if(f.venT>0){f.venT-=dt;if(f.venT<=0)f.ven=0}if(f.shkT>0){f.shkT-=dt;if(f.shkT<=0)f.shk=0}if(f.cutT>0){f.cutT-=dt;if(f.cutT<=0)f.cut=0}if(vtk&&!ft.end)venomTick(f)});
   if(ft.hop){ft.hop.t=Math.min(1,ft.hop.t+dt/(ft.hop.d||.24));P.x=lerp(ft.hop.a,ft.hop.b,ease(ft.hop.t));if(ft.hop.t>=1){ft.hop=null;layFoes(false)}}
   ft.bombs.forEach(b=>{if(b.done)return;b.t+=dt;if(b.t>=b.T)explode(b,0)});ft.bombs=ft.bombs.filter(b=>!b.done);ft.booms.forEach(b=>b.t+=dt);ft.booms=ft.booms.filter(b=>b.t<.6);
   if(ft.gd!==null){ft.gd+=dt;if(ft.gd>.55+pParry()){ft.gd=null;ft.gcd=.22}}
-  if(ft.ptr&&!ft.ptr.used&&ft.gd===null){const held=performance.now()/1000-ft.ptr.t0;if(held>.26){ft.heavyT=held-.26;ft.ch=Math.min(1,ft.heavyT/wpn().charge)}}
+  if(ft.ptr&&!ft.ptr.used&&ft.gd===null){const held=ft.t-ft.ptr.at;if(held>.26){if(ft.sta<HVY&&!ft.ch){if(!ft.ptr.nb){ft.ptr.nb=1;puff()}}else{ft.heavyT=held-.26;ft.ch=Math.min(1,ft.heavyT/wpn().charge)}}}
   if(ft.qd&&ready(ft.t)){ft.qd=0;fStrike('tap',false)}
   if(ft.slowT>0){ft.slowT-=dt;if(ft.slowE&&ft.slowE.ln>=2)ft.hp=Math.min(ft.max,ft.hp+ft.max*.02*dt)}
   ft.foes.forEach(f=>foeAI(f,dt*slowK()));
@@ -4974,7 +5069,7 @@ function endFight(){const ft=FT,D=ft.D;FT=null;fui.classList.add('hide');pk=null
 /* ---- input ---- */
 function fDown(x,y){if(!FT||FT.end)return;FT.ptr={x,y,sx:x,sy:y,t0:performance.now()/1000,at:FT.t,used:false}}
 function fUp(x,y,ok){const p=FT&&FT.ptr;if(!p)return;FT.ptr=null;if(p.used||!ok||FT.end)return;
-  if(FT.ch>=1){FT.ch=0;FT.heavyT=0;if(ready(FT.t))fStrike('heavy',false);return}
+  if(FT.ch>=1){FT.ch=0;FT.heavyT=0;if(ready(FT.t)&&spend(HVY))fStrike('heavy',false);return}
   FT.ch=0;FT.heavyT=0;if(FT.gd!==null)return;
   if(ready(p.at))fStrike('tap',strikeJudge(p.at)==='perfect');else if(p.at-FT.sw>=pCyc()*.62-.14)FT.qd=1}
 
@@ -4986,9 +5081,9 @@ function taper(pts,w0,w1,c,o){const n=pts.length/2,L=[],R=[];for(let i=0;i<n;i++
 // P: br breath, wind 0..1 (rear back, mouth opens), lunge 0..1 (bite forward), hurt 0..1, walk phase, dead 0..1, stun, t time
 function ratArt(P){const fur='#7c6a5c',fur2='#68584c',belly='#b49c84',pink='#c8928a',w=P.wind||0,l=P.lunge||0,hu=P.hurt||0,wk=P.walk||0,t=P.t||0,dd=P.dead||0;
   shadowE(.02,0,.44,.07,.34*(1-dd),'#1a0e08');
-  g.save();g.translate(l*.26-hu*.07,0);if(dd){g.translate(0,-.05);g.rotate(Math.min(1,dd*2)*Math.PI*.5);g.translate(0,.05)}
-  // rear on the hind feet for the wind-up, stretch long for the bite
-  g.translate(-.2,0);g.rotate(-.2*w+.08*l+.1*hu);g.scale(1+.12*l,1-.06*l+.015*Math.sin((P.br||0)));g.translate(.2,0);
+  const pc=P.atk==='pounce';g.save();g.translate(l*(pc?.5:.26)-hu*.07,pc?-l*(1-l)*.6:0);if(dd){g.translate(0,-.05);g.rotate(Math.min(1,dd*2)*Math.PI*.5);g.translate(0,.05)}
+  // rear on the hind feet for the wind-up, stretch long for the bite; for a pounce it crouches flat and springs
+  g.translate(-.2,0);if(pc){g.rotate(.07*w-.1*l+.1*hu);g.scale(1+.08*w+.15*l,1-.2*w+.015*Math.sin((P.br||0)))}else{g.rotate(-.2*w+.08*l+.1*hu);g.scale(1+.12*l,1-.06*l+.015*Math.sin((P.br||0)))}g.translate(.2,0);
   const st=Math.sin(wk)*.05,st2=Math.sin(wk+Math.PI)*.05;
   // tail: long and bare, swishing; drawn first, behind the rump
   const tw=Math.sin(t*2.4+(P.seed||0))*.05+w*.06;
@@ -5011,7 +5106,9 @@ function ratArt(P){const fur='#7c6a5c',fur2='#68584c',belly='#b49c84',pink='#c89
     // eye: a bead (squeezed shut when hurt or stunned)
     if(hu>.35||P.stun||dd)stk(SO([.18,-.075,.21,-.06,.24,-.075]),.9,'#2a1a14');else{fl(EL(.21,-.075,.028,.03),'#2a1a14');fl(EL(.202,-.087,.009),'rgba(255,240,220,.85)')}
     // whiskers
-    [[.38,-.01,.55,-.06],[.38,.01,.56,.02],[.37,.0,.5,.08]].forEach(([a,b,c,d])=>stk(SO([a,b,(a+c)/2,(b+d)/2-.01,c,d]),.35,'#3a2a20'))});
+    [[.38,-.01,.55,-.06],[.38,.01,.56,.02],[.37,.0,.5,.08]].forEach(([a,b,c,d])=>stk(SO([a,b,(a+c)/2,(b+d)/2-.01,c,d]),.35,'#3a2a20'));
+    // a squeak for help: rings of sound roll out of its open mouth
+    if(P.call){g.save();g.lineCap='round';for(let i=0;i<3;i++){const q=(t*1.8+i/3)%1,r=.06+.26*q,a=new Path2D();a.arc(.36,.06,r,-.7,.7);g.globalAlpha=Math.min(1,(1-q)*2);g.lineWidth=OLW*2.2/K;g.strokeStyle=OUT;g.stroke(a);g.lineWidth=OLW/K;g.strokeStyle='#f3e6c8';g.stroke(a)}g.restore()}});
   limb([-.16,-.1,-.15+st,-.02],.075,fur);limb([.16,-.12,.2+st2*.8+l*.08,-.02],.065,fur);
   [[-.15+st,0],[.2+st2*.8+l*.08,0]].forEach(([x,y])=>cel(EL(x+.03,y-.02,.05,.025),pink,{sd:0,lw:.7}));
   g.restore()}
@@ -5022,7 +5119,7 @@ function ik2(S,H,a,b,bend){let dx=H[0]-S[0],dy=H[1]-S[1],d=Math.hypot(dx,dy)||1e
 // Huge spade paws with long claws, velvet fur, a pink star snout. P.atk 'swipe' (near paw back, then down) or 'pound' (both paws high, then into the ground)
 function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#463830':'#5a4539',belly=kg?'#988270':'#a2826c',paw=kg?'#c09a80':'#c79c80',claw=kg?'#efe7d8':'#e6dccb',w=P.wind||0,l=P.lunge||0,hu=P.hurt||0,t=P.t||0,dd=P.dead||0,br=Math.sin(P.br||0),pound=P.atk==='pound';
   shadowE(0,0,.62,.09,.38*(1-dd),'#1a0e08');
-  const lean=(pound?-.16*w+.3*l:-.1*w+.2*l)+.08*hu;
+  const bz=!!P.brace,lean=(pound?-.16*w+.3*l:bz?-.05*w:-.1*w+.2*l)+.08*hu;
   g.save();g.translate(l*.1-hu*.08,0);if(dd){g.rotate(-Math.min(1,dd*1.6)*.45);g.globalAlpha=Math.max(0,1-dd*.6)}
   // stumpy hind legs and wide feet, planted
   const wk=Math.sin(P.walk||0)*.04;
@@ -5031,7 +5128,7 @@ function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#4638
   g.translate(0,-.3);g.rotate(lean);g.scale(1+.02*br,1-.02*br);g.translate(0,.3);
   // paw targets: rest, wind-up, strike (in the leaning body frame)
   const L3=(a,b,c)=>[lerp(lerp(a[0],b[0],w),c[0],l),lerp(lerp(a[1],b[1],w),c[1],l)];
-  const nearT=pound?L3([.62,-.4],[.12,-1.5],[.86,-.08]):L3([.62,-.4],[-.2,-1.3],[.98,-.42]),farT=pound?L3([.46,-.44],[-.04,-1.46],[.72,-.1]):L3([.46,-.44],[.4,-.48],[.46,-.46]);
+  const nearT=pound?L3([.62,-.4],[.12,-1.5],[.86,-.08]):bz?L3([.62,-.4],[.62,-.98],[.98,-.42]):L3([.62,-.4],[-.2,-1.3],[.98,-.42]),farT=pound?L3([.46,-.44],[-.04,-1.46],[.72,-.1]):bz?L3([.46,-.44],[.54,-.84],[.46,-.46]):L3([.46,-.44],[.4,-.48],[.46,-.46]);
   const spade=(H,ang,dark)=>tf(H[0],H[1],1,()=>{const c=dark?sh(paw,.1):paw,cc=dark?sh(claw,.12):claw;g.rotate(ang);
     [[-.08,.04],[-.03,.07],[.02,.075],[.07,.06]].forEach(([y,L])=>{const cp=SP([.06,y-.028,.16+L,y-.02,.27+L,y+.02,.2+L,y+.026,.06,y+.03]);cel(cp,cc,{sd:.01,lw:.75})});
     cel(SP([-.1,-.12,.05,-.14,.13,-.07,.14,.06,.08,.13,-.06,.13,-.12,.04]),c,{sd:.03,lw:.95});if(!dark){stk(SO([-.04,-.06,.06,-.04]),.4,sh(c,.2));stk(SO([-.03,.05,.07,.06]),.4,sh(c,.2))}});
@@ -5041,13 +5138,19 @@ function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#4638
   const B=SP([-.42,-.14,-.5,-.46,-.46,-.8,-.3,-1.02,-.04,-1.12,.2,-1.06,.36,-.9,.42,-.62,.36,-.32,.22,-.12,-.02,-.05,-.26,-.06]);
   cel(B,fur,{sd:.12,dx:-.6,sc:fur2,lw:1.05});g.save();g.clip(B);fl(SP([.06,-.1,.12,-.44,.26,-.74,.46,-.7,.44,-.1]),belly);
   [[-.34,-.56,-.26,-.48],[-.3,-.84,-.2,-.78],[-.1,-.98,-.02,-.94],[.0,-.4,.06,-.33],[-.18,-.3,-.12,-.24]].forEach(([a,b,c,d])=>stk(SO([a,b,c,d]),.4,fur2));g.restore();ink(B,1.05);
+  // its stone hide: slate plates grown into the fur of its shoulder and back. The top one goes first; a plate about to go shows a crack
+  if(P.arm>0)[[-.1,-1.0,.17,.08,-.25],[-.37,-.8,.15,.1,-.95],[-.46,-.48,.13,.11,-1.4]].forEach(([x,y,rx,ry,a],i)=>{const k=P.arm*3-(2-i);if(k<=0)return;tf(x,y,1,()=>{g.rotate(a);
+    cel(RPB([-rx,-ry*.8,rx*.9,-ry,rx,ry*.7,-rx*.85,ry],.035,.012,11+i),'#8f979e',{sd:.045,dx:-.6,sc:'#6c737b',lw:.95});stk(SO([-rx*.6,-ry*.5,rx*.5,-ry*.65]),.45,'rgba(235,240,245,.55)');
+    if(k<1)stk(SO([-rx*.1,-ry*.9,rx*.15,-ry*.1,-rx*.05,ry*.4,rx*.2,ry*.9]),.8,'#2a2420')})});
   // head: a tapering cone forward from the shoulders, tiny eye, the pink star nose
   tf(0,0,1,()=>{const hl=-.06*w+.06*l;g.translate(.26,-.96);g.rotate(hl);g.translate(-.26,.96);
     const Hd=SP([.12,-1.02,.3,-1.1,.5,-1.03,.66,-.92,.72,-.85,.64,-.79,.48,-.77,.3,-.8,.16,-.86]);cel(Hd,fur,{sd:.06,dx:-.5,sc:fur2,lw:1});
     g.save();g.clip(Hd);fl(SP([.4,-.79,.56,-.8,.68,-.84,.66,-.78,.5,-.76]),sh(belly,.05));if(kg)fl(SP([.56,-.79,.6,-.93,.7,-.91,.77,-.84,.7,-.78]),'#8e847c');g.restore();if(kg)ink(Hd,1);
     const nx=.75,ny=-.855;for(let i=0;i<8;i++){const a=i/8*TAU+t*.3;cel(EL(nx+Math.cos(a)*.05,ny+Math.sin(a)*.055,.026,.02,a),'#c88a86',{sd:0,lw:.55})}cel(EL(nx,ny,.04,.042),'#cf948c',{sd:.01,lw:.7});
-    if(hu>.35||P.stun||dd)stk(SO([.43,-.955,.46,-.94,.49,-.955]),.85,'#2a1a14');else{fl(EL(.46,-.95,.019,.017),'#2a1a14');fl(EL(.455,-.957,.006),'rgba(255,240,220,.8)')}
-    stk(SO([.38,-1.0+.025*w,.46,-1.02-.02*w,.53,-1.0]),1,fur2);
+    if(hu>.35||P.stun||dd)stk(SO([.43,-.955,.46,-.94,.49,-.955]),.85,'#2a1a14');else if(P.rage){g.save();g.globalAlpha=.35+.15*Math.sin(t*9);fl(CIR(.46,-.95,.07),'#ff7a40');g.restore();fl(EL(.46,-.95,.03,.026),'#d8402a');fl(EL(.452,-.959,.009),'rgba(255,240,210,.95)')}else{fl(EL(.46,-.95,.019,.017),'#2a1a14');fl(EL(.455,-.957,.006),'rgba(255,240,220,.8)')}
+    if(P.rage)stk(SO([.38,-1.035,.46,-.995,.535,-.972]),1,fur2);else stk(SO([.38,-1.0+.025*w,.46,-1.02-.02*w,.53,-1.0]),1,fur2);
+    // in a rage it snorts dust out of the star nose
+    if(P.rage&&!dd){for(let i=0;i<2;i++){const q=(t*1.1+i*.5)%1;g.globalAlpha=.55*(1-q)*Math.min(1,q*6);cel(CIR(.86+.26*q,-.84-.04*q+.05*i,.025+.045*q),'#d9d0c2',{sd:0,lw:.55})}g.globalAlpha=1}
     if(kg){stk(SO([.42,-1.04,.455,-.975,.5,-.9]),.5,'#d2b49a');tf(.27,-1.095,1,kingCrown,-.18)}
     if(w>.4||l>.2)fl(SP([.5,-.775,.64,-.785,.58,-.745]),'#5a2a26')});
   arm([.16,-.72],nearT,0);
@@ -5084,7 +5187,7 @@ function burrow(x,k){tf(x,0,1,()=>{const r=k==='king'?.62:k==='brute'?.5:.34;fl(
   const h=new Path2D();h.moveTo(-r,0);h.bezierCurveTo(-r*1.02,-r*.9,r*1.02,-r*.9,r,0);h.quadraticCurveTo(0,r*.12,-r,0);h.closePath();fl(h,'#120a07');inkSil(h,1);
   [[-r*1.05,.01,.07],[-r*.7,-.02,.05],[r*.95,.01,.08],[r*.55,.02,.045],[r*.15,.03,.04]].forEach(([a,b,s],i)=>cel(SP([a-s,b+.02,a-s*.7,b-s*.7,a+s*.4,b-s*.8,a+s,b,a,b+s*.4]),i%2?'#7f5a41':'#9c7657',{sd:.02,lw:.65}))})}
 // one creature at world x, feet on the ground (units); s: its scale
-function drawFoe(f,x,face,o){const e=EN[f.k],P={t:performance.now()/1000+f.seed,br:performance.now()/1000*2.6+f.seed,wind:o.wind||0,lunge:o.lunge||0,hurt:o.hurt||0,walk:o.walk||0,dead:o.dead||0,stun:o.stun,atk:o.atk,seed:f.seed};
+function drawFoe(f,x,face,o){const e=EN[f.k],P={t:performance.now()/1000+f.seed,br:performance.now()/1000*2.6+f.seed,wind:o.wind||0,lunge:o.lunge||0,hurt:o.hurt||0,walk:o.walk||0,dead:o.dead||0,stun:o.stun,atk:o.atk,seed:f.seed,arm:o.arm||0,rage:o.rage,brace:o.brace,call:o.call};
   const sx=(x-camX)*U;if(sx<-2*U||sx>SW+2*U)return;
   tf(sx,GY+.06*U,U*(f.el?1.18:1)*(e.sc||1)*(f.sc||1),()=>{const sp=e.sp/(e.sc||1);
     if(f.el&&!o.dead){const tt=P.t;g.save();g.globalCompositeOperation='lighter';rglow(0,-sp*.55,sp*1.05,'#e8b860',.22+.06*Math.sin(tt*3));g.restore()}
@@ -5124,11 +5227,11 @@ function drawFight(t){const ft=FT;
   ft.drops.forEach(d=>{if(d.got)return;const k=d.fly>=0?clamp((d.t-d.fly)/.55,0,1):0,bo=d.t<.5?Math.abs(Math.sin(d.t*9))*(.5-d.t)*.6:0,x=lerp(d.x,P.x,ease(k)),y=lerp(.12+bo,1.2,ease(k))+Math.sin(Math.PI*k)*.6;
     if(d.g){tf((x-camX)*U,GY-y*U,U,()=>capShroom(0,.13,.08,d.t,1));return}tf((x-camX)*U,GY-y*U,U*.15,()=>{if(!k)fl(EL(0,.75/.15*.15,.6,.18),'rgba(20,12,8,.3)');cel(PL([-1,-.2,-.55,-.8,.55,-.8,1,-.2,0,1]),'#8fb0aa',{sd:.16,lw:.8});if(Math.sin(d.t*5+d.x*3)>.7)twinkle(.35,-.5,.5,'#f0fff8')})});
   // creatures (back to front), then the charges in front of them
-  [...ft.foes].reverse().forEach(f=>{if(f.dead>1)return;const e=EN[f.k],wind=f.st==='wind'?ease(f.t/f.windT):f.st==='rec'?Math.max(0,1-f.t*4):0;
+  [...ft.foes].reverse().forEach(f=>{if(f.dead>1)return;const e=EN[f.k],wind=f.st==='wind'?ease(f.t/f.windT):f.st==='rec'?Math.max(0,1-f.t*4):f.st==='brace'?ease(Math.min(1,f.t/.22)):f.st==='call'?.86+.1*Math.sin(f.t*18):0;
     const dk=f.dead?Math.min(1,f.dead/.9):0;if(dk>=1)return;g.globalAlpha=1-Math.max(0,dk-.5)*2;
     const up=f.rise<1?ease(clamp(f.rise,0,1)):1;if(up<=0){g.globalAlpha=1;return}
     if(up<1){g.save();g.beginPath();g.rect(-1e4,-1e4,2e4,1e4+GY+.05*U);g.clip();g.translate(0,(1-up)*e.sp*1.3*(f.el?1.18:1)*(f.sc||1)*U)}
-    drawFoe(f,f.x,-ft.side,{wind,lunge:f.lunge,hurt:f.hurt,walk:f.walk,dead:dk,stun:f.stun>0,atk:f.atk&&f.atk.k,flash:f.flash});if(up<1)g.restore();g.globalAlpha=1;
+    drawFoe(f,f.x,-ft.side,{wind,lunge:f.lunge,hurt:f.hurt,walk:f.walk,dead:dk,stun:f.stun>0,atk:f.atk&&f.atk.k,flash:f.flash,arm:f.armMax?Math.max(0,f.arm)/f.armMax:0,rage:f.rage,brace:f.st==='brace',call:f.st==='call'});if(up<1)g.restore();g.globalAlpha=1;
     // a shielded elite sits in a pale stone-glass barrier until it breaks
     if(f.sh>0&&!f.dead&&up>=1){const hgt=e.sp*(f.el?1.18:1),rx=.5*(e.big||1)*(f.el?1.18:1),k=.82+.12*f.sh/f.shMax;tf((f.x-ft.side*.16*(e.big||1)-camX)*U,GY-hgt*.5*U,U,()=>{const b=new Path2D();b.ellipse(0,0,rx*k,hgt*.58*k,0,0,TAU);
       g.save();g.globalAlpha=.16;g.fillStyle='#bcd4e6';g.fill(b);g.globalAlpha=1;g.lineWidth=OLW/K;g.strokeStyle=OUT;g.stroke(b);const h2=new Path2D();h2.ellipse(0,0,rx*k-.03,hgt*.58*k-.03,0,0,TAU);g.lineWidth=OLW*.7/K;g.strokeStyle='rgba(214,232,244,.75)';g.stroke(h2);
@@ -5143,6 +5246,20 @@ function drawFight(t){const ft=FT;
 function affixMark(x,y,k,s){tf(x,y,8.5,()=>{if(k==='shield'){cel(CIR(0,0,.95),'#bcd4e6',{sd:.2,lw:1});g.save();g.lineCap='round';g.lineWidth=OLW*.9/K;g.strokeStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(0,0,.58,Math.PI*1.1,Math.PI*1.45);g.stroke();g.restore()}
   else if(k==='swift'){g.scale(-s,1);[[-.45,'#e8d090'],[.35,'#f2dfa8']].forEach(([o,c])=>cel(PL([o-.35,-.85,o+.45,0,o-.35,.85,o-.05,0]),c,{sd:.12,lw:1}))}
   else{cel(EL(0,0,.95,.85),'#c4909c',{sd:.18,lw:1});g.save();g.lineJoin=g.lineCap='round';g.lineWidth=OLW/K;g.strokeStyle=OUT;g.beginPath();g.moveTo(.05,-.85);g.lineTo(-.18,-.25);g.lineTo(.2,.1);g.lineTo(-.05,.84);g.stroke();g.restore()}})}
+// a creature's intent: a small parchment tag over its bars with its next move, and how hard it will hit (red for a heavy blow).
+// The one whose turn it is pulses; a stunned creature has none
+function intentOf(f){if(f.dead||f.und||f.stun>0||f.rise<1)return null;return ['wind','brace','call'].includes(f.st)?f.atk:f.nx}
+function intentIc(ic){
+  if(ic==='heavy'){fist(.06,.06,.34,Math.PI/2,'#c08a62',0);[[-.44,-.38,-.3,-.24],[.46,-.38,.32,-.24]].forEach(a=>stk(SO(a),1,'#a8402c'))}
+  else if(ic==='brace'){cel(SP([-.34,-.38,.34,-.38,.36,.04,.2,.3,0,.42,-.2,.3,-.36,.04]),'#a07a58',{sd:.08,dx:-.6,sc:'#7a5a40',lw:1});stk(SO([0,-.36,0,.38]),.7,'#5a3e2a');cel(CIR(0,-.02,.08),'#c6a25a',{sd:.02,lw:.7})}
+  else if(ic==='call'){g.save();g.lineCap='round';[.12,.26,.4].forEach(r=>{const a=new Path2D();a.arc(-.3,0,r,-.8,.8);g.lineWidth=OLW*2.4/K;g.strokeStyle=OUT;g.stroke(a);g.lineWidth=OLW*1.1/K;g.strokeStyle='#f3e6c8';g.stroke(a)});g.restore()}
+  else{g.save();g.lineCap='round';[-.24,0,.24].forEach(o=>{const a=new Path2D();a.moveTo(o-.17,.34);a.quadraticCurveTo(o+.03,.06,o+.19,-.36);g.lineWidth=OLW*2.7/K;g.strokeStyle=OUT;g.stroke(a);g.lineWidth=OLW*1.25/K;g.strokeStyle='#f3e6c8';g.stroke(a)});g.restore()}}
+function drawIntent(f,cx,bot,t){const a=intentOf(f);if(!a)return;const act=FT.tok===f,ic=a.brace?'brace':a.call?'call':a.heavy?'heavy':'atk',n=a.n||1,dm=Math.max(1,Math.round(f.dmg*(a.hit||0)*dmgTaken())),
+    crowd=!act&&liveFoes().some(o=>o!==f&&!o.und&&Math.abs(o.x-f.x)<1.2),s=a.hit&&!crowd?(n>1?n+'×'+dm:String(dm)):'',isz=15,h=22;g.save();g.font=`700 14px ${FONT}`;const tw=s?g.measureText(s).width+5:0,w=isz+tw+12,x=cx-w/2,y=bot-h;
+  const pu=act?1+.07*Math.sin(t*14):1;g.translate(cx,bot-h/2);g.scale(pu,pu);g.translate(-cx,-(bot-h/2));g.globalAlpha=act?1:.85;
+  g.fillStyle=OUT;g.beginPath();g.roundRect(x-2,y-2,w+4,h+4,8);g.fill();g.fillStyle=act?'#fff1c8':'#ead6ac';g.beginPath();g.roundRect(x,y,w,h,6);g.fill();
+  tf(x+6+isz/2,y+h/2,isz,()=>intentIc(ic));
+  if(s){g.fillStyle=ic==='heavy'?'#9a2e1c':INK;g.textAlign='left';g.textBaseline='middle';g.fillText(s,x+6+isz+5,y+h/2+1)}g.restore()}
 // the fight's rings, bars and numbers: drawn over the lantern light so they stay readable
 function drawFightUI(t){const ft=FT,s=ft.side;
   // the strike ring: closes on the target; tap as it meets the gold circle for a crit
@@ -5167,11 +5284,13 @@ function drawFightUI(t){const ft=FT,s=ft.side;
     if(f.af)affixMark(sx-w/2-14,sy,f.af,s);if(f.sh>0){const y3=sy-h/2-9,h3=4;g.fillStyle=OUT;g.beginPath();g.roundRect(sx-w/2-2,y3-2,w+4,h3+4,4);g.fill();g.fillStyle='#4a5866';g.beginPath();g.roundRect(sx-w/2,y3,w,h3,2);g.fill();g.fillStyle='#bcd4e6';g.beginPath();g.roundRect(sx-w/2,y3,Math.max(0,w*f.sh/f.shMax),h3,2);g.fill()}
     g.save();g.fillStyle=INK;g.beginPath();g.roundRect(sx-w/2-2,sy-h/2-2,w+4,h+4,5);g.fill();g.fillStyle='#5a3a22';g.beginPath();g.roundRect(sx-w/2,sy-h/2,w,h,3);g.fill();
     g.fillStyle=f.el?'#e0b050':'#c0503a';g.beginPath();g.roundRect(sx-w/2,sy-h/2,Math.max(0,w*f.hp/f.max),h,3);g.fill();
-    if(wpn().stag||f.stg>0){const y2=sy+h/2+5,h2=4,sg=f.stgT>0?f.stun/2:f.stg||0;g.fillStyle=INK;g.beginPath();g.roundRect(sx-w/2-2,y2-2,w+4,h2+4,4);g.fill();g.fillStyle='#4a3826';g.beginPath();g.roundRect(sx-w/2,y2,w,h2,2);g.fill();g.fillStyle=f.stgT>0?'#ffe08a':'#d9a93a';g.beginPath();g.roundRect(sx-w/2,y2,Math.max(0,w*sg),h2,2);g.fill()}
-    const pp=[];if(e.armor&&!(f.stun>0))pp.push(['armor','']);if(f.ven>0)pp.push(['venom',f.ven]);if(f.shk>0)pp.push(['shock',f.shk]);
-    pp.forEach(([el,n],i)=>{const px=sx-((pp.length-1)/2-i)*.42*U,py=sy-.24*U;tf(px,py,U,()=>{tf(-.08,0,.5,()=>el==='armor'?cel(RPB([-.2,-.24,.2,-.24,.19,.12,0,.26,-.19,.12],.06,.01,4),'#8d949c',{sd:.05,dx:-.6,sc:'#5a6068',lw:.8}):el==='venom'?cel(SP([0,-.24,.14,0,.1,.16,-.1,.16,-.14,0]),ELEM.venom.c,{sd:.04,lw:.8}):cel(PL([.04,-.26,-.12,.03,0,.03,-.06,.26,.14,-.05,.01,-.05,.1,-.26]),ELEM.shock.c,{sd:.03,lw:.8}));
+    // under it: the stone hide (grey, a notch every quarter), then the Warhammer's Stagger (gold and pulsing when full: a heavy shatters)
+    let y2=sy+h/2+5;if(f.armMax&&f.arm>0){const h2=5;g.fillStyle=INK;g.beginPath();g.roundRect(sx-w/2-2,y2-2,w+4,h2+4,4);g.fill();g.fillStyle='#3a3f46';g.beginPath();g.roundRect(sx-w/2,y2,w,h2,2);g.fill();g.fillStyle='#b4bcc4';g.beginPath();g.roundRect(sx-w/2,y2,Math.max(0,w*f.arm/f.armMax),h2,2);g.fill();g.fillStyle=INK;for(let q=1;q<4;q++)g.fillRect(sx-w/2+w*q/4-1,y2,2,h2);y2+=h2+6}
+    if(wpn().stag){const h2=4,sg=f.stg||0,full=sg>=1;g.fillStyle=INK;g.beginPath();g.roundRect(sx-w/2-2,y2-2,w+4,h2+4,4);g.fill();g.fillStyle='#4a3826';g.beginPath();g.roundRect(sx-w/2,y2,w,h2,2);g.fill();g.fillStyle=full?(Math.sin(t*12)>0?'#fff0b0':'#ffd36a'):'#d9a93a';g.beginPath();g.roundRect(sx-w/2,y2,Math.max(0,w*sg),h2,2);g.fill()}
+    const pp=[];if(f.ven>0)pp.push(['venom',f.ven]);if(f.shk>0)pp.push(['shock',f.shk]);if(f.cut>0)pp.push(['cut',f.cut]);
+    pp.forEach(([el,n],i)=>{const px=sx-((pp.length-1)/2-i)*.42*U,py=sy-.24*U;tf(px,py,U,()=>{tf(-.08,0,.5,()=>el==='cut'?cel(SP([-.22,.2,-.1,.02,.2,-.27,.14,-.04,-.02,.15,-.12,.26]),'#d86a50',{sd:.05,dx:-.6,sc:'#a8402c',lw:.85}):el==='venom'?cel(SP([0,-.24,.14,0,.1,.16,-.1,.16,-.14,0]),ELEM.venom.c,{sd:.04,lw:.8}):cel(PL([.04,-.26,-.12,.03,0,.03,-.06,.26,.14,-.05,.01,-.05,.1,-.26]),ELEM.shock.c,{sd:.03,lw:.8}));
       txt(String(n),.08,.005,.17,'#fff6dc',{st:true,stw:3})})});
-    g.restore()});
+    g.restore();drawIntent(f,sx,sy-(pp.length?.4*U:f.sh>0?16:8),t)});
   // Shock jumps and Spark Chain: a jagged bolt
   ft.zaps.forEach(z=>{const a=1-z.t/.3,x0=(z.a[0]-camX)*U,y0=GY-z.a[1]*U,x1=(z.b[0]-camX)*U,y1=GY-z.b[1]*U,pts=[x0,y0];for(let i=1;i<6;i++){const k=i/6;pts.push(lerp(x0,x1,k)+Math.sin(z.s+i*7.3)*6,lerp(y0,y1,k)+Math.cos(z.s+i*5.1)*.12*U)}pts.push(x1,y1);
     g.save();g.globalAlpha=a;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.lineWidth=OLW*2.6;g.strokeStyle=INK;g.stroke();g.lineWidth=OLW*1.3;g.strokeStyle='#d8f2fa';g.stroke();g.globalCompositeOperation='lighter';g.lineWidth=OLW*5;g.strokeStyle='rgba(140,210,240,.25)';g.stroke();g.restore()});
@@ -5208,7 +5327,11 @@ function fightPose(){const ft=FT,W=WEAP[ft.wpn]||WEAP.pick,o={tool:W.tool,face:f
 function fuiUpd(){const ft=FT;if(!ft)return;const bs=ft.foes.find(x=>x.boss&&!x.dead),f=bs||target()||ft.foes[ft.foes.length-1],left=liveFoes().length;
   if(f){const e=EN[f.k];setH($('fen'),(f.el?(f.af?AFX[f.af].n+' elite ':'Elite '):'')+e.n+(left>1&&!bs?` <small>×${left}</small>`:''));setH($('feh'),Math.max(0,Math.ceil(f.hp))+' / '+f.max);$('fef').style.width=(100*Math.max(0,f.hp)/f.max).toFixed(1)+'%';$('fe').classList.toggle('el',!!(f.el||f.boss))}$('fe').classList.toggle('gone',ft.end==='won');
   setH($('fph'),Math.ceil(ft.hp)+' / '+ft.max);$('fpf').style.width=(100*ft.hp/ft.max).toFixed(1)+'%';$('fp').classList.toggle('low',ft.hp<ft.max*.3);
-  for(let i=0;i<2;i++){const k=M.skE[i];if(!k)continue;const b=$('sk'+i),p=ft.cd[i]/SKILL[k].cd;b.querySelector('.cd').style.setProperty('--p',(100*p).toFixed(1)+'%');b.classList.toggle('cool',p>0)}
+  for(let i=0;i<2;i++){const k=M.skE[i];if(!k)continue;const b=$('sk'+i),p=ft.cd[i]/SKILL[k].cd;b.querySelector('.cd').style.setProperty('--p',(100*p).toFixed(1)+'%');b.classList.toggle('cool',p>0);b.classList.toggle('poor',ft.sta<(SKILL[k].st||0))}
+  // breath: one pip each, the next one filling
+  const sb=$('fsta');if(sb.childElementCount!==ft.staMax)sb.innerHTML='<i><b></b></i>'.repeat(ft.staMax);[...sb.children].forEach((p,i)=>{const h=(100*clamp(ft.sta-i,0,1)).toFixed(0)+'%';if(p.firstChild.style.height!==h)p.firstChild.style.height=h});sb.classList.toggle('out',ft.staX>0);
+  $('fgd').classList.toggle('poor',ft.sta<1);$('fpot').classList.toggle('poor',!!ft.pot&&ft.sta<1);
+  const cb=$('fch'),cn=ft.chain;cb.classList.toggle('on',cn>0&&!ft.end);cb.classList.toggle('fin',cn>=3);if(cb.textContent!==String(cn))cb.textContent=cn;$('fst').classList.toggle('ctr',ft.t<=ft.ctr&&!ft.end);
   fuiLayout();padIcon();$('fst').classList.toggle('ch',ft.ch>=1);
   const hn=ft.end?'':ft.hint;if(hn&&hn!==ft.saidH&&ft.t>.5){ft.saidH=hn;mSay(hn,5,1)}}
 
