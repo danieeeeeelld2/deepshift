@@ -50,27 +50,22 @@
   - achievements, from basic ones up to extreme-luck ones
   - a soundtrack
 
-## Open work at handoff (21 Dec 2026)
-1. **Building bases (floor contest).** Three agents each redesigned how every building meets the ground, then judged each other's work.
-   - **Result:** entry3 and entry1 tied at 33.5/50. The neutral judge picked entry3. Verdicts and sheets are in `work/floor-contest/judge`.
-   - **Status:** the merge of entry3 into the live game had started in the old chat. If `index.html` still shows the shared pale slab under the buildings, it has not been merged. In that case, merge entry3 with these rules:
-     - **Mine:** keep the current Mine base EXACTLY as it is. Daniel loves it. Only the existing grass on its left must draw in front.
-     - **Training Hall:** drop entry3's pale sand ramp. Use entry1's flat stone piers with a dark crawl space.
-     - **Mole Den:** use entry1's narrow soil that climbs the dome's sides, with a lumpy edge and an opening in front of the door with the stepping stones. Use few pebbles.
-     - **Museum:** remove the leftover moss "pills".
-     - **Altar:** bed the iron runner in a low soil mound, not on wood blocks.
-     - **Grass:** no new grass at all. Existing tufts are only drawn after the buildings and props.
-     - **Shadows:** keep the soft warm contact shadows, under every prop too.
-2. **Animal sounds.** Daniel finds the current cat and chicken sounds "digital, like a 1970s synth".
-   - He wants realistic, cute sounds in the spirit of Minecraft's high-pitched kitten meow and its soft hen clucks.
-   - Five synthesized pitches (methods A–E) were made. The brief is in `work/sound-pitches`.
-   - Daniel picks one, and it goes into `VOX` as a base64 WAV (keys `cat` and `ck`).
-3. **Cart Run "perfect".** In the code, every 8th gold in a row counts as perfect (`m.combo%8===7`). Daniel thought perfect depended on reaching the gold from the side, so it isn't clear to players. Decide the rule with him.
-4. **Museum achievements.** Daniel wants achievements shown in the Museum. Ask whether to build them now or later.
-5. **Soundtrack.** Not started.
-6. **Tried and rejected:**
+## Done just before handoff (21 Dec 2026)
+- **Building bases:** three agents redesigned how each building meets the ground and judged each other's work, and the winner was merged.
+  - Each building now has its own footing and a soft warm contact shadow. The shared pale slab is gone.
+  - The training hall sits on stone piers over a dark crawl space.
+  - Earth banks climb the sides of the mole den.
+  - The Mine's base was kept exactly as it was, because Daniel loves it.
+  - Tree-root grass now draws in front of props.
+- **Cat meow:** replaced with a new synthesized meow, "version 3" (additive synthesis), which Daniel chose from 5 options.
+- **Chicken:** Daniel liked none of the 5 new clucks, so the old one stays for now.
+
+## Open work
+1. **Cart Run "perfect".** In the code, every 8th gold in a row counts as perfect (`m.combo%8===7`). Daniel thought it depended on reaching the gold from the side, so the rule isn't clear to players. Decide the rule with him.
+2. **Museum achievements.** Daniel wants achievements shown in the Museum. Ask whether to build them now or later.
+3. **Chicken sound:** still to improve. A real recording would sound most natural.
+4. **Soundtrack:** not started.
+5. **Tried and rejected; don't redo these without asking:**
    - riding the cage up on the mine floor (Daniel disliked it; it was reverted);
    - a rain pipe and barrel at the Forge (removed);
    - new path-edge grass blades (reverted).
-
-   Don't redo these without asking.

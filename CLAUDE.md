@@ -90,4 +90,4 @@ For visual work:
 Commit after every working change with a clear message, so that any change can be undone.
 
 ## Design notes and open work
-See `docs/DESIGN.md`. It covers the game systems, the ideas under discussion, and the work that was in progress at handoff. `work/` holds the material for that open work.
+See `docs/DESIGN.md`. It covers the game systems, the ideas under discussion, what was done just before handoff, and the open work.
