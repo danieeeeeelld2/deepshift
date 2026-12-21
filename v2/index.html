@@ -475,7 +475,7 @@ const CURSES=[
 /* ---------- state ---------- */
 const KEY='deepshift-next';// v2's own key: the root game imports 'deepshift-v2' as its old save, so v2 never reads or writes that key
 // the head lamp takes the colour of the element worked into the weapon in hand: lens, glow, beam
-const ELC={venom:['#dcf7b4','#a6e67e','190,240,150'],shock:['#d4f2ff','#8fd6f4','160,220,250']};
+const ELC={venom:['#a4ec5e','#5cd02e','105,215,70'],shock:['#d4f2ff','#8fd6f4','160,220,250']};
 const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},greed:0,gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},lo:[null,null,null],gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0});
 let M=freshMeta(),R=null,F=null,scene='town',mode=1,dpr=1,SW=390,SH=780,U=80,GY=500,VW=5,camX=0,OX=0,OY=0,T=80,WD=null;
 const P={x:13,face:1,fr:0,mv:false,target:null,goal:null,swing:0,swingT:0};
@@ -1098,7 +1098,7 @@ function dwarfHat(o,hx,hy,tm){const hat=o.hat||'leather',hc=o.hatC;
       const bd=SP([-.06,-.072,.07,-.078,.12,-.1,.152,-.102,.158,0,.152,.102,.12,.1,.07,.078,-.06,.072,-.078,0]);cel(bd,'#b08a3e',{sd:.03,dx:-.5,lw:.95});
       stk(SO([-.04,-.044,.03,-.05,.09,-.066]),.4,'rgba(255,240,200,.6)');stk(SO([.07,-.074,.074,0,.07,.074]),.45,'#6e4e22');fl(EL(-.025,.0,.012),'#5a4020');
       cel(EL(.156,0,.03,.098),'#7a5a2a',{sd:0,lw:.85});fl(EL(.163,0,.017,.08),o.lampC?o.lampC[0]:'#ffe9b0');fl(EL(.158,-.035,.006,.022),'rgba(255,255,255,.8)');
-      g.save();g.globalCompositeOperation='lighter';rglow(.18,0,.17,o.lampC?o.lampC[1]:'#ffd890',o.lampC?.55:.4);g.restore()})}
+      g.save();g.globalCompositeOperation='lighter';rglow(.18,0,o.lampC?.24:.17,o.lampC?o.lampC[1]:'#ffd890',o.lampC?.95:.4);g.restore()})}
   else if(hat==='helmet'){const dm=SP([hx-.36,hy-.11,hx-.35,hy-.3,hx-.2,hy-.43,hx+.04,hy-.46,hx+.24,hy-.4,hx+.35,hy-.24,hx+.37,hy-.11]);cel(dm,hc||'#8e8a76',{sd:.07,dx:-.8,dy:.6,lw:1.05});
     [[-.26,-.2],[-.1,-.33],[.08,-.36],[.24,-.27]].forEach(([a,b])=>{fl(EL(hx+a,hy+b,.015),'#4e4a46')});cel(SP([hx-.42,hy-.1,hx,hy-.16,hx+.5,hy-.13,hx+.52,hy-.07,hx,hy-.08,hx-.42,hy-.05]),sh(hc||'#8e8a76',.08),{sd:.02,lw:1});
     tf(hx+.3,hy-.3,1,()=>{cel(SP([-.06,-.06,.06,-.065,.08,.05,-.05,.06]),'#6a5a44',{sd:.015,lw:.85});cel(EL(.03,0,.035,.04),'#efd8a0',{sd:0,lw:.6})},.25)}
@@ -2593,7 +2593,7 @@ function renderMine(t){const w=SW,h=SH,D=F.D,pl=mpal(D);
   drawCart(t);drawGate(t);drawLiftCue(t);
   F.veins.forEach(v=>{const px=(v.x-camX)*U;if(px>-1.6*U&&px<w+1.6*U)drawVein(v,t)});
   if(cur!==null&&cur<100){const v=F.veins[cur];tf((v.x-camX)*U,GY,U,()=>{g.save();g.scale(1,.16);rglow(0,.6,1.05,'#fff2a0',.28+.07*Math.sin(t*2.2));g.restore()})}
-  drawCrack(t);if(FT)drawFight(t);
+  drawCrack(t);drawChunk(t);if(FT){drawFight(t);drawFightMine(t)}
   drawMineSecrets(t);mineLife(t);drawPowerRing(t);
   drawPlayer(true);
   // lantern light: low-res darkness map with warm pools (cool shadows, warm light)
@@ -2735,7 +2735,7 @@ function lifeSfx(type){if(!M.snd||!ac)return;try{const t0=ac.currentTime,out=ac.
 /* ---------- movement and input on the world ---------- */
 function nearest(){
   if(scene==='town'){let b=null,bd=9;TOWN.B.forEach((x,i)=>{const d=Math.abs(P.x-x.x);if(d<x.w*.42&&d<bd){bd=d;b=i}});return b}
-  if(!F)return null;let b=null,bd=1.05;F.veins.forEach((v,i)=>{const d=Math.abs(P.x-v.x);if(d<bd){bd=d;b=i}});
+  if(!F)return null;if(F.chunk&&Math.abs(P.x-F.chunk.x)<.95)return 500;let b=null,bd=1.05;F.veins.forEach((v,i)=>{const d=Math.abs(P.x-v.x);if(d<bd){bd=d;b=i}});
   if(b===null&&P.x<F.lift.x+.8&&Math.abs(P.x-F.lift.x)<.95)b=200;
   if(b===null&&Math.abs(P.x-F.cart.x)<1.15)b=100;
   if(b===null&&Math.abs(P.x-F.lift.x)<.95)b=200;
@@ -2769,6 +2769,7 @@ function tapWorld(sx,sy){
     for(let i=0;i<TOWN.B.length;i++){const b=TOWN.B[i];if(Math.abs(wx-b.x)<b.w/2&&above>-.6&&above<b.h+.6){P.target=b.x;P.goal=i;return}}
   }else{
     if(tapMineSecret(wx,above))return;
+    if(F.chunk&&Math.abs(wx-F.chunk.x)<.6&&above>-.5&&above<.9){const c=F.chunk,sd=c.x>=P.x?1:-1;P.target=clamp(c.x-sd*.6,.5,F.len-.5);P.goal=null;return}
     {const w=curW();if(w&&Math.abs(wx-w.x)<.95&&above>-.5&&above<1.5){const now=performance.now(),nc=carried().length;
       // an elite with charms on the belt: the miner says what's at stake, and a second tap means "go"
       if(w.el&&nc&&!(w.wn&&now-w.wn<6000)){w.wn=now;mSay(`That one glows. If it beats me, I lose ${nc>1?`all ${nc} charms on my belt`:'the charm on my belt'}.`,3.6);sfx('tick');return}
@@ -3633,7 +3634,7 @@ function buildPanel(key){
 function updPanel(){
   if(paused()){panel.classList.add('hide');hint.style.display='none';return}
   const t=cur;let key=null;
-  if(t!==null){if(scene==='town')key='b'+t;else if(t===100)key='cart';else if(t===200)key='lift';else if(t===300)key='gate';else key='v'+t+(F.veins[t].lv?'s':'n')}
+  if(t!==null){if(scene==='town')key='b'+t;else if(t===100)key='cart';else if(t===200)key='lift';else if(t===300)key='gate';else if(t<100)key='v'+t+(F.veins[t].lv?'s':'n')}
   if(key!==pk||(!key&&!panel.classList.contains('hide'))){pk=key;buildPanel(key)}
   hint.style.display=key?'none':'';if(!key){hintUpd();return}
   if(scene==='town'||key==='lift')return;
@@ -3738,7 +3739,8 @@ function update(dt){
     if(cur!==null&&cur<100&&!P.mv){
       const v=F.veins[cur];P.swingT+=dt;P.face=v.x>P.x?1:-1;PW.ph=(PW.ph+dt/PWT())%1;
       if(P.swingT>=swingT()){P.swingT=0;P.swing=1;rushHit(v);addNoise(F.D,NZ.swing);rEv('swing');const y=handYield(v)*rushMul(v);F.mined+=y;R.cash+=y;handPay(y);minerXp(1+v.t+Math.floor(F.D/10));float(v.x-P.face*.2,1.3,'+'+fmt(y));burst(v.x-P.face*.1,.4+Math.random()*.3,VT[v.t].c,5);sfx('hit')}
-    }else{P.swingT=Math.min(P.swingT,swingT()*.6);PW.ph=0;PW.streak=0}
+    }else if(cur===500&&!P.mv&&F.chunk){const c=F.chunk;P.swingT+=dt;P.face=c.x>P.x?1:-1;if(P.swingT>=swingT()*.8){P.swingT=0;P.swing=1;mineChunk(c)}}
+    else{P.swingT=Math.min(P.swingT,swingT()*.6);PW.ph=0;PW.streak=0}
   }
   HA*=Math.exp(-dt/10);if(F&&F.crk&&(F.crk.t+=dt)>.9)F.crk=null;fxTick(dt);
   const len2=worldLen(),tgt=len2<=VW?(len2-VW)/2:clamp(P.x-VW/2,0,len2-VW);camX+=(tgt-camX)*Math.min(1,dt*7);if(window.__camX!==undefined)camX=window.__camX;
@@ -4094,7 +4096,7 @@ function startFight(w){w=w||curW();if(!w||FT)return;const D=F.D,side=w.x>=P.x?1:
   P.face=side;P.target=null;P.goal=null;P.mv=false;cur=null;pk=null;SAY=null;panel.classList.add('hide');hint.style.display='none';
   layFoes(true);FT.foes.forEach((f,i)=>{f.x=w.x;f.rise=w.g?1:-i*.3});
   // a guardian wakes where he sleeps; the miner hops back out of his reach
-  if(w.g){const e=EN[w.k];FT.hop={a:P.x,b:w.x-side*(e.range+.08),t:0,d:.42};FT.shake=6;lifeSfx('thud');burst(w.x,.5,'#8a6f58',16);burst(w.x+.4,.2,'#8a6f58',10)}fui.classList.remove('hide');fuiLayout();padIcon();skBtn(0);skBtn(1);FT.pot=1;potBtn();
+  if(w.g){const e=EN[w.k];FT.hop={a:P.x,b:w.x-side*(e.range+.08),t:0,d:.42};FT.shake=6;lifeSfx('thud');burst(w.x,.5,'#8a6f58',16);burst(w.x+.4,.2,'#8a6f58',10)}fui.classList.remove('hide');fuiLayout();padIcon();skBtn(0);skBtn(1);FT.pot=1;potBtn();fightMine(w);
   FT.rc={};rEv('start');
   if(w.tut){FT.tut={step:0,hits:0};FT.hint='Tap the strike pad when the ring meets the gold circle.'}
   sfx('buy');save()}
@@ -4146,7 +4148,7 @@ function dmgFoe(f,d,crit,kind){f.hp-=d;if(FT.tut&&FT.tut.step<3)f.hp=Math.max(f.
   const y=barY(f)+.2+(crit?.25:.18);fnum(f.x,y,String(d),kind==='armor'?'#c8c0b4':crit?'#ffd23a':'#fff6dc',crit?(kind==='heavy'?.62:.5):kind==='heavy'?.46:.36,crit);
   burst(f.x-FT.side*.15,EN[f.k].sp*.55,crit?'#ffd36a':'#e6d2b0',crit?10:5);if(crit)FT.shake=Math.max(FT.shake,kind==='heavy'?5:2.5);
   if(f.hp<=0)killFoe(f)}
-function killFoe(f){if(f.dead)return;f.hp=0;f.dead=.001;f.st='dead';FT.kills++;rEv('kill',{f});if(FT.ring&&FT.ring.f===f)FT.ring=null;const e=EN[f.k];
+function killFoe(f){if(f.dead)return;f.hp=0;f.dead=.001;f.st='dead';FT.kills++;FT.lkx=f.x;rEv('kill',{f});if(FT.ring&&FT.ring.f===f)FT.ring=null;const e=EN[f.k];
   const gm=Math.max(1,Math.round(e.gems*(1+(FT.D-1)*.35)*(f.el?5:1)*lootMul()));M.gems+=gm;M.rec.gems=(M.rec.gems||0)+gm;FT.gems+=gm;
   minerXp(e.xp*(f.el?3:1));lifeSfx('squeak');if((f.el||f.boss)&&!FT.rd)eliteDrop(f);if(FT.D<=5){const n=f.boss?3:f.el?2:Math.random()<(f.k==='brute'?.5:.25)?1:0;if(n){M.ing.glow+=n;FT.drops.push({x:f.x+rand(-.2,.2),n,t:0,fly:-1,g:'glow'})}}FT.drops.push({x:f.x+rand(-.15,.15),n:gm,t:0,fly:-1});
   if(f.af==='split'){pop(f,'It splits!','#e0b8c0',.36);[-1,1].forEach((sd,j)=>{const c=mkFoe(f.k,FT.D,false,FT.foes.length);c.max=c.hp=Math.max(1,Math.round(f.max*.2));c.dmg=f.dmg*.45;c.sc=.72;c.kid=1;c.x=f.x+sd*.25;c.st='idle';c.gap=.9+j*.5;FT.foes.push(c)})}
@@ -4355,6 +4357,48 @@ function paintIcon(cn,fn,px){const d=Math.min(3,window.devicePixelRatio||1),w=Ma
   g=c;K=px;c.setTransform(px*d,0,0,px*d,w/2,w/2);try{fn()}finally{g=sg;K=sk}}
 function skBtn(i){const b=$('sk'+i),k=M.skE[i];b.style.display=k?'':'none';if(!k)return;let cn=b.querySelector('canvas');if(!cn){cn=document.createElement('canvas');b.appendChild(cn)}if(b.dataset.k!==k){b.dataset.k=k;paintIcon(cn,()=>skIcon(k),Math.round((parseFloat(b.style.width)||60)*.74));b.setAttribute('aria-label',SKILL[k].n)}}
 ['sk0','sk1'].forEach((id,i)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();castSkill(i)}));
+/* ---- the mine fights with you: rigs near the fight throw an ore chunk each, a loose rock hangs over the creatures (tap it to drop it),
+   the miner's lamp flashes in their eyes (tap him), and a beaten creature leaves an ore chunk to mine on the spot ---- */
+function fightMine(w){const ft=FT,D=ft.D,fl=M.fl[D]||[];ft.rigs=[];ft.ore=[];ft.fall=[];ft.lampCd=0;ft.lampF=0;
+  if(F)F.veins.forEach((v,i)=>{const lv=v.lv||0;if(lv>=10&&Math.abs(v.x-w.x)<=5)ft.rigs.push({i,x:v.x,k:v.t||0,at:0,done:0})});
+  ft.rigs.sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x));ft.rigs.forEach((r,j)=>r.at=3+j*2.6+rand(0,1));
+  // the loose rock: a cracked overhang in the wall right above where the creatures stand
+  // (it keeps clear of the timber posts, which stand in front of the wall at each beam's ends)
+  const posts=F?F.beams.flatMap(b=>[b.x-.75,b.x+.75]):[],clear=x=>posts.every(p=>Math.abs(p-x)>.62);const fx=FT.foes.length?FT.foes.reduce((a,f)=>a+(f.tx??f.x),0)/FT.foes.length:w.x;let rx=fx;for(const o of [0,.3,.6,-.25,.9,1.2]){if(clear(fx+ft.side*o)){rx=fx+ft.side*o;break}}
+  ft.rock={x:rx,used:0,t:0}}
+function fightMineUpd(dt){const ft=FT;if(!ft.rigs)return;ft.lampCd=Math.max(0,ft.lampCd-dt);ft.lampF=Math.max(0,ft.lampF-dt*1.5);
+  // the miner mentions each trick once, when it would help
+  if(!ft.tut&&!ft.end&&M.tutG){if(!M.lampH&&ft.ring&&ft.t>3){M.lampH=1;ft.hint='Tap me to flash my lamp in its eyes!'}else if(!M.rockH&&ft.rock&&!ft.rock.used&&ft.t>9&&!ft.ring){M.rockH=1;ft.hint='That rock above them looks loose...'}}
+  if(!ft.end)ft.rigs.forEach(r=>{if(r.done||ft.t<r.at)return;const f=target();if(!f||f.und)return;r.done=1;ft.ore.push({x0:r.x,f,t:0,T:.75,k:r.k});burst(r.x,1.3,'#ece6da',8);sfx('tick');
+    (M.asst=M.asst||{})[ft.D]=Object.assign(M.asst[ft.D]||{},{[r.i]:Date.now()});rEv('assist',{i:r.i})});
+  ft.ore.forEach(o=>{o.t+=dt;if(o.t>=o.T&&!o.hit){o.hit=1;const f=o.f.dead||o.f.und?target():o.f;if(f){strikeFoe(f,pDmg()*2.2,false,'rig');addStag(f,.25);burst(f.x,EN[f.k].sp*.6,VT[o.k].c,8);lifeSfx('thud');if(!ft.rigSaid){ft.rigSaid=1;pop(f,'Your rig joins in!','#f0d896',.36)}}}});ft.ore=ft.ore.filter(o=>o.t<o.T+.05);
+  const rk=ft.rock;if(rk&&rk.used&&rk.t<1.2){rk.t+=dt;if(rk.t>=.32&&!rk.hit){rk.hit=1;ft.shake=Math.max(ft.shake,6);lifeSfx('thud');burst(rk.x,.2,'#8a7262',16);
+    liveFoes().filter(f=>!f.und&&Math.abs(f.x-rk.x)<.95).forEach(f=>{strikeFoe(f,pDmg()*2.5,false,'rubble');if(!f.dead){f.stun=Math.max(f.stun||0,f.boss?.6:1.1);f.st='stun';if(ft.ring&&ft.ring.f===f)ft.ring=null}})}}}
+function fightMineTap(wx,ab){const ft=FT;
+  // the lamp: tap the miner. The creature winding up (or the target) is dazzled for a moment; the lamp needs time to warm up again
+  if(Math.abs(wx-P.x)<.45&&ab>.2&&ab<1.7){if(ft.lampCd>0){mSay('My lamp needs a moment.',1.6,1);return true}ft.lampCd=14;ft.lampF=1;M.lampT=1;sfx('perfect',2);
+    const f=ft.ring&&!ft.ring.f.dead?ft.ring.f:target();if(f&&Math.abs(f.x-P.x)<2.6&&!f.und){f.stun=Math.max(f.stun||0,f.boss?.5:.9);f.st='stun';if(ft.ring&&ft.ring.f===f)ft.ring=null;pop(f,'Dazzled!','#fff2b0',.36)}return true}
+  const rk=ft.rock;if(rk&&!rk.used&&Math.abs(wx-rk.x)<.55&&ab>1.75&&ab<2.75){rk.used=1;rk.t=0;sfx('hit');return true}return false}
+function drawFightMine(t){const ft=FT;if(!ft.rigs)return;
+  ft.ore.forEach(o=>{const k=clamp(o.t/o.T,0,1),f=o.f,x1=f.x,x=lerp(o.x0,x1,k),y=lerp(1.25,EN[f.k].sp*.55,k)+Math.sin(Math.PI*k)*1.1;tf((x-camX)*U,GY-y*U,U,()=>nugget(0,0,.14,OKND[o.k],3),k*9)});
+  const rk=ft.rock;if(rk&&(!rk.used||rk.t<1.2))tf((rk.x-camX)*U,GY-2.25*U,U,()=>{const e=rk.used?rk.t:0,R=mulb(7);
+    // the overhang: a lip of wall rock with a crack behind it; when it goes, its stones fall and bounce
+    if(!rk.used){cel(SP([-.46,-.13,-.2,-.22,.1,-.2,.42,-.13,.35,.03,.12,.12,-.1,.14,-.4,.06]),'#7a6a5c',{sd:.06,lw:.95});[[-.2,.01,.13],[.08,.04,.14],[.28,-.03,.1]].forEach(([x,y,r],i)=>cel(EL(x,y,r,r*.8),['#a08c76','#968270','#a8937c'][i],{sd:.035,lw:.9}));
+      stk(SO([-.34,-.17,-.13,-.06,.02,-.15,.22,-.04]),.85,'#2a1e16');const q=(t*1.3)%1;[[-.02,0],[.14,.5],[-.12,.25]].forEach(([x,o])=>{const qq=(q+o)%1;fl(CIR(x+.03*Math.sin(t*3+o*6),.18+qq*.6,.026*(1-qq)),'rgba(200,180,150,.85)')});
+      if(Math.sin(t*2.2)>.82)twinkle(.1,-.02,.07,'#f6e6c0')}
+    else for(let i=0;i<5;i++){const dx=(i-2)*.16+(R()-.5)*.06,v=Math.min(e,.32)/.32,y=v*v*2.25,b=e>.32?Math.abs(Math.sin((e-.32)*9))*.12*(1-(e-.32)/.9):0;g.save();g.globalAlpha=e>.8?1-(e-.8)/.4:1;cel(EL(dx,y-b,.09+(i%2)*.03,.07),['#85725f','#7a6858','#8e7a66'][i%3],{sd:.025,lw:.85});g.restore()}});
+  if(ft.lampF>0){const lx=P.x+P.face*.45;tf((lx-camX)*U,GY-1.32*U,U,()=>{g.save();g.globalCompositeOperation='lighter';const c=(ELC[M.inf[ft.wpn]]||[0,'#fff0c0'])[1];rglow(ft.side*.7,0,1.8,c,.8*ft.lampF);rglow(ft.side*.15,0,.5,'#ffffff',.9*ft.lampF);g.restore()})}}
+// the ore chunk a beaten creature leaves: three swings and it breaks into coins and ore for the Forge
+function dropChunk(ft){if(!F||F.D!==ft.D||ft.w.tut)return;const D=ft.D,w=Math.ceil(D/5),k=w>=2?1:0,el=ft.w.el?3:1,bs=ft.w.g?5:1,v0=F.veins[0];
+  const coins=Math.max(v0?handYield(v0)*3:0,floorRate(D)*12)*el*bs,ore=(3+2*D)*el*bs;F.chunk={x:clamp(ft.lkx===undefined?ft.w.x:ft.lkx,.8,F.len-.8),n:3,k,coins,ore,t:0}}
+function mineChunk(c){c.n--;c.t=performance.now()/1000;sfx('hit');burst(c.x,.3,VT[c.k].c,7);addNoise(F.D,NZ.swing);
+  if(c.n<=0){R.cash+=c.coins;F.mined+=c.coins;handPay(c.coins);M.ore[c.k]+=c.ore;float(c.x,1.25,'+'+fmt(c.coins));float(c.x,1.6,`+${fmt(c.ore)} ${ONAME[c.k]}`,'#f2c08a');burst(c.x,.35,VT[c.k].c,14);sfx('buy');F.chunk=null;
+    if(!M.chunkT){M.chunkT=1;mSay('Ore for the Forge. The smith will want that.',3.2)}}}
+function drawChunk(t){const c=F&&F.chunk;if(!c||scene!=='mine')return;const px=(c.x-camX)*U;if(px<-U||px>SW+U)return;const hit=Math.max(0,1-(t-(c.t||0))*6);
+  tf(px+(hit?Math.sin(t*60)*1.5:0),GY+.02*U,U,()=>{fl(EL(0,.01,.3,.05),'rgba(20,12,8,.3)');const b=SP([-.26,0,-.24,-.14,-.12,-.26,.06,-.28,.22,-.2,.27,-.06,.24,0]);cel(b,'#7a6858',{sd:.06,dx:-.6,lw:.95});
+    g.save();g.clip(b);[[-.12,-.1],[.06,-.17],[.14,-.06],[-.02,-.04]].forEach(([x,y],i)=>nugget(x,y,.055,OKND[c.k],i+1));g.restore();ink(b,.95);
+    if(c.n<3)stk(SO([-.04,-.27,.0,-.17,-.06,-.1,-.02,0]),.75,'#2a1e16');if(c.n<2)stk(SO([.18,-.21,.1,-.12,.15,-.04]),.75,'#2a1e16');
+    if(Math.sin(t*2.4+c.x)>.8)twinkle(.08,-.18,.07,'#fff2c8')})}
 /* ---- the potion slot: whatever brew you carry. Slice A has the miner's tonic: one corked bottle a fight, it heals 35% ---- */
 function tonicArt(full){const p=SP([-.13,-.12,-.22,.02,-.24,.2,-.18,.34,0,.38,.18,.34,.24,.2,.22,.02,.13,-.12]);
   cel(RPB([-.075,-.3,.075,-.3,.075,-.1,-.075,-.1],.02,.01,3),'#c9bfa8',{sd:.02,lw:.9});
@@ -4393,6 +4437,7 @@ function fightUpd(dt){const ft=FT;ft.t+=dt;ft.zk=ft.end&&ft.endT>.7?Math.max(0,f
   if(ft.ptr&&!ft.ptr.used&&ft.gd===null){const held=performance.now()/1000-ft.ptr.t0;if(held>.26){ft.heavyT=held-.26;ft.ch=Math.min(1,ft.heavyT/wpn().charge)}}
   if(ft.qd&&ready(ft.t)){ft.qd=0;fStrike('tap',false)}
   ft.foes.forEach(f=>foeAI(f,dt));
+  fightMineUpd(dt);
   if(ft.rd){const d=ft.rd;d.t+=dt;if(d.f===undefined&&ft.end==='won'&&d.t>dropT(d)-.55&&ft.endT>(d.big?1.7:.5))d.f=0;if(d.f!==undefined)d.f+=dt}
   if(ft.end){ft.endT+=dt;if(ft.end==='won'&&ft.endT>1.25&&(!ft.rd||ft.rd.f>.55)&&!ft.pops.some(p=>p.word&&p.t<.8))endFight();else if(ft.end==='lost'&&ft.endT>1.6)endFight();return}
   if(!liveFoes().length&&!ft.hitF){ft.end='won';ft.endT=0;ft.ring=null;sfx('win');ft.drops.forEach((d,i)=>d.fly=.25+i*.12);fnum(ft.cx||P.x,2.2,ft.w.el?'Elite down!':'Victory!','#ffe3a0',.5);if(ft.lvl)fnum(P.x,2,`Miner Lv ${ft.lvl}!`,'#c6f08a',.4);M.tutF=1}
@@ -4401,7 +4446,7 @@ function fightUpd(dt){const ft=FT;ft.t+=dt;ft.zk=ft.end&&ft.endT>.7?Math.max(0,f
   const len=worldLen(),cx=P.x+ft.side*(far-.55)/2,tg=clamp(cx-VW/2,0,Math.max(0,len-VW));camX+=(tg-camX)*Math.min(1,dt*5);ft.cx=cx}
 function endFight(){const ft=FT,D=ft.D;FT=null;fui.classList.add('hide');pk=null;
   rEv('end',{won:ft.end==='won'});
-  if(ft.end==='won'){M.wins=(M.wins||0)+1;let line=ft.rd?dropLine(ft.rd.r):'';if(ft.w.tut){M.tutF=1;line='Noisy work wakes them up. Good to know.'}
+  if(ft.end==='won'){M.wins=(M.wins||0)+1;dropChunk(ft);let line=ft.rd?dropLine(ft.rd.r):'';if(ft.w.tut){M.tutF=1;line='Noisy work wakes them up. Good to know.'}
     if(ft.w.g){const G=ft.w.g,first=!gdUp(G);(M.gd=M.gd||{})[G]=(M.gd[G]||0)+1;const q=[];if(first&&ft.w.k==='king'&&gainSkill('det')){q.push('He was sleeping on old blasting powder. Detonate is mine now!');skBtn(0);skBtn(1)}
       if(line)q.push(line);if(first)q.push(`The shaft is open. Floor ${G+1} is down there.`);line='';sayQ(q)}else wanderGone(D,true);
     carried().forEach(r=>{if(r.cu==='bound')r.bw=(r.bw||0)+1});
@@ -4638,7 +4683,7 @@ function drawDrop(d){const T=d.t,r=d.r,up=ease(clamp(T/.9,0,1)),fly=clamp((d.f||
   if(T<1.1){const k=T/1.1;rglow((d.x-camX)*U,GY-.1*U,U*.9*(1-k),c,.5*(1-k))}g.restore();
   tf(sx,sy,R,()=>relicCharm(r.k,r.br?null:r.lb,r.br?{frag:r.n,bail:false}:{bail:false,seed:3}),Math.sin(T*2.2)*.1*(1-fly))}
 // the player's fight pose for drawDwarf: the tool phase q (0 impact, .16-.42 raise, .42-.86 held up, .86-1 downstroke), guard and flinch
-function fightPose(){const ft=FT,W=WEAP[ft.wpn]||WEAP.pick,o={tool:W.tool,face:ft.side,lampA:.4,lampC:ELC[M.inf[ft.wpn]],glow:1,shc:'#080402',shA:.5};if(W.bomb&&ft.t-ft.sw<.32&&ft.t>.32)o.tool='bombE';
+function fightPose(){const ft=FT,W=WEAP[ft.wpn]||WEAP.pick,o={tool:W.tool,face:ft.side,lampA:.4+(ft.lampF||0)*1.6,lampC:ELC[M.inf[ft.wpn]],glow:1,shc:'#080402',shA:.5};if(W.bomb&&ft.t-ft.sw<.32&&ft.t>.32)o.tool='bombE';
   if(ft.end==='lost'){o.q=.1;o.lean=-.32;o.blinkNow=1;return o}
   if(ft.gd!==null){o.gpa=-1.15;o.lean=-.06;return o}
   const s=ft.t-ft.sw,c=pCyc()*.62;
@@ -4678,6 +4723,7 @@ function padIcon(){const W=wpn(),k=FT?FT.wpn:M.wpn;if(fuiLayout.w===k)return;fui
   [fst,fgd].forEach(b=>b.addEventListener('contextmenu',e=>e.preventDefault()))})();
 // tapping a creature in the scene picks it as the target
 function fTap(x,y){const ft=FT;if(!ft||ft.end)return;const zf=1+((ft.zf||1.3)-1)*ease(ft.zk),fx=ft.cx?clamp((ft.cx-camX)*U,SW*.25,SW*.75):SW/2,fy=GY-.9*U,x0=(x-fx*(1-zf))/zf,y0=(y-fy*(1-zf))/zf,wx=camX+x0/U;
+  if(fightMineTap(wx,(GY-y0)/U))return;
   let b=null,bd=9;liveFoes().filter(f=>!f.und).forEach(f=>{const e=EN[f.k],s=(e.sc||1)*(f.el?1.18:1),d=Math.abs(f.x-wx);if(d<.62*s+.15&&y0>GY-(e.sp*s+.45)*U&&y0<GY+.3*U&&d<bd){bd=d;b=f}});
   if(b&&b!==target()){ft.tgt=b;pop(b,'Target','#ffe08a',.28);sfx('tick')}}
 // settings: sound and which hand holds the phone in a fight

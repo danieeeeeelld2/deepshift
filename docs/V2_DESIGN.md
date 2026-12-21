@@ -543,6 +543,57 @@ The build names in §5 (Thousand Cuts, Bell Wall, Greedy Pick, Storm Bomber) sta
 - **Lightning Martyr:** Lightning Rod + a Severed Guard Cursed relic + Frayed Copper Wire. You can't guard, so every hit you take fires Shock back.
 - **Cursed Ledger:** Crooked Ledger + Penitent's Shackle + Cursed relics. Rich and strong for as long as you dare to carry curses.
 
+## A Museum you walk through (follow-up to the relic messages, 21 Dec 2026)
+Do this after the work you're on now. It belongs to Slice A's Museum, in v2. Don't stop or restart anything.
+
+### The change
+Today every building interior is a single screen with buttons: you go in, and the miner can't walk. Daniel wants the Museum to be different. Inside the Museum, the miner walks around a real room. He sees his achievements hanging on the wall and his relics standing on pedestals, and he can walk up to any of them.
+
+Only the Museum changes for now. The Forge, Training Hall, lift room and the other buildings stay as they are: you go there to do something fast, and walking would only add a commute (flow rule 4). The Museum is the place you visit to look around and feel proud, so walking fits there.
+
+### The room
+* A side-view hall, like a mine floor or the town, drawn to match the Museum's outside: warm limestone, columns, lamps and a polished floor. It's about 2 screens wide, so there's something to walk past but no long trip.
+* Controls are the same as in town and in the mine. Tap an arrow to walk to the next exhibit, and hold to walk freely. Tapping an exhibit walks the miner to it and shows its card.
+* The card is small and never covers the miner (the popup rule). It closes when he walks away.
+* Leaving: walk to the door, or tap it, and you're outside the Museum's door in town.
+* New since your last visit: an exhibit that's new gets the gold glint (flow rule 6), and the miner says a one-line reaction the first time he stops by it, such as "Found you in a Mole Brute, didn't I."
+
+### Relics on pedestals
+* Every relic type has its own pedestal. A relic you've found stands on it as the object itself, with no frame (see the relic identity message). The brass plate on the pedestal shows its name.
+* Labels:
+   * The best rarity you've ever found for it shows as the coloured label on its card.
+   * Legendary and up get a soft light from above.
+   * Celestial shimmers.
+   * A Cursed one gives off dark smoke.
+* Where it is now: the card says whether the relic is on your belt, in the Vault, or lost. A lost relic stays on its pedestal as a pale plaster replica, so the record is never wiped (as the plan says).
+* Not found yet: an empty pedestal with a blank brass plate. No silhouette and no name, so every find is a surprise.
+* Broken fragments: each relic you have fragments of gets its own stand, where its outline fills in piece by piece until the smith forges it.
+* Journal pages from the World 1 and World 2 geodes lie as parchment in a glass case.
+* Room to grow: v2 has 20 pedestals. Don't build hundreds of empty ones for the planned 400. When the collection outgrows the hall, a new wing opens through an arch at the end, with its own theme, such as one wing per world.
+
+### Achievements on the wall
+Daniel wants to see what he's achieved so far hanging on the wall. Each achievement is a real object on the back wall, never a list or a badge grid:
+* a framed certificate;
+* a mounted trophy, such as Burrow King's crown on a plaque;
+* a frame of training medals;
+* a painting of your first Legendary find;
+* a chalk tally of guardians beaten.
+
+An unearned achievement is an empty nail with a pale rectangle on the wallpaper where its frame will hang, plus a small brass plate with a one-line hint. Extreme-luck achievements are hidden: a cloth covers the frame until you earn one, and then the cloth falls.
+Tapping an achievement walks to it and shows its card: the name, what it took, and the date you earned it.
+Starting list (add more, from basic up to extreme luck):
+* Basic: first coin, first floor bought, first rig at Lv 10, first fight won, first Gold medal.
+* Progress: deepest floor (it updates), every rig on a floor at Lv 10, Burrow King beaten, Prism Golem beaten, all four Gold medals.
+* Relics: first Rare, Epic, Legendary, Mythic and Celestial; first time carrying a Cursed relic down; first Broken relic forged; 10 relic types found.
+* Risk: winning a guardian fight while carrying 5 relics; losing a Mythic or better in a fight (a "tragedy" plaque, framed in black).
+* Extreme luck (hidden): a Legendary or better from your very first elite; two Legendaries on the same day; forging a Celestial; a Celestial in the first week.
+
+### Art and checks
+* Draw the hall, pedestals, frames and trophies as one natural whole in the house style: uniform outlines, nothing bolted on, the same palette as the Museum's outside.
+* Cache each relic and each wall object as a sprite, so the hall stays at 60 fps on a phone.
+* Check it at phone size, in portrait: the miner is never hidden behind a pedestal or a card, the plates are readable, and nothing overlaps.
+* Add test-menu buttons that fill the Museum (every relic at a random rarity, plus some achievements earned) and empty it again, so both states can be checked.
+
 ## Build log
 
 ### Slice A status
