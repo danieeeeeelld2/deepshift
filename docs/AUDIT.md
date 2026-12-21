@@ -25,7 +25,7 @@ Status: each item is **fixed** (what changed and a before/after shot) or **left 
 
 ## UX
 
-- **U1** · Mine floor, landscape · The action panel covers the miner: the rig panel (118 px) covers the boots, and the gate panel with three requirement lines (about 154 px) covers more. With the iPhone home-bar margin, most of the miner is hidden. · `docs/audit/v4-landscape-panel-covers-miner.jpg` · **left alone**: already asked: a shorter landscape panel (text beside the button) would fix it, but it changes the panel's look
+- **U1** · Mine floor, landscape · The action panel covers the miner: the rig panel (118 px) covers the boots, and the gate panel with three requirement lines (about 154 px) covers more. With the iPhone home-bar margin, most of the miner is hidden. · `docs/audit/v4-landscape-panel-covers-miner.jpg` · **fixed** (Daniel chose it): in landscape the text sits beside the buttons, in a panel up to 584 px wide, so the panel is 65 to 99 px tall instead of 106 to 140. On a 390 px tall phone the panel's top now stays below the ground line, even with the home-bar gap. The walk buttons move up only when the panel really reaches under them. Portrait is unchanged (`docs/audit/fix-u1-landscape-panel-before-after.jpg`, top: before, bottom: after)
 
 ## Notes (not bugs in play)
 
