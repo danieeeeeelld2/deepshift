@@ -77,6 +77,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #hint{padding:8px 12px;font-weight:800;font-size:15px;text-align:center;pointer-events:none}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 150px);transform:translate(-50%,-8px);background:linear-gradient(#ffdf86,#e5a136);color:var(--ink);font-weight:800;padding:8px 16px;border-radius:999px;border:3px solid var(--ink);opacity:0;transition:.25s;pointer-events:none;max-width:calc(100% - 24px);text-align:center;z-index:5}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#fgd.sev{filter:saturate(.4) brightness(.8)}
 #banner{position:fixed;left:0;right:0;top:30%;text-align:center;pointer-events:none;opacity:0;z-index:3}
 #banner.on{animation:ban 2.4s ease-out forwards}
 #banner b{display:block;font:700 44px/1.05 'Cinzel Decorative',Fredoka,serif;color:#ffe3a0;-webkit-text-stroke:1.5px var(--ink);text-shadow:0 3px 0 var(--ink),0 0 18px rgba(255,190,90,.5)}
@@ -473,7 +474,7 @@ const CURSES=[
 
 /* ---------- state ---------- */
 const KEY='deepshift-next';// v2's own key: the root game imports 'deepshift-v2' as its old save, so v2 never reads or writes that key
-const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],rel:[],relE:[],sock:2,brew:{},brE:null,ing:{},ore:{},lo:[null,null,null],gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0});
+const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},greed:0,brew:{},brE:null,ing:{},ore:{},lo:[null,null,null],gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0});
 let M=freshMeta(),R=null,F=null,scene='town',mode=1,dpr=1,SW=390,SH=780,U=80,GY=500,VW=5,camX=0,OX=0,OY=0,T=80,WD=null;
 const P={x:13,face:1,fr:0,mv:false,target:null,goal:null,swing:0,swingT:0};
 const floats=[],parts=[],keys={};
@@ -483,7 +484,7 @@ let cur=null,pk=null,last=0,uiT=0,jx=0,ptr=null,holdT=null,ac=null,toastT=0,tick
 const lv=k=>M.st[k].lv;
 const coinMult=()=>(1+.25*M.forge.fund)*(1+.06*lvB('app'));
 const handMult=()=>(1+.12*lvB('str'))*(1+.5*M.forge.pick)*1.7**M.ups.pick*(1+.03*M.mx.lv)*coinMult();
-const drillMult=()=>(1+.4*M.forge.drill)*1.5**M.ups.drill*(1+.05*lvB('end'))*coinMult();
+const drillMult=()=>(1+.4*M.forge.drill)*1.5**M.ups.drill*(1+.05*lvB('end'))*coinMult()*rMul('rig');
 const MEDAL={str:[10,25,50],agi:[150,400,900],app:[10,25,50],end:[10,25,50]};
 const medals=k=>MEDAL[k].filter(t=>((M.mgBest||{})[k]||0)>=t).length;
 const lvB=k=>lv(k)*(1+.02*medals(k));
@@ -1161,7 +1162,10 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   // the eye (drawn before the brow so the bushy brow overlaps its top edge)
   const ex=hx+.13,ey=fy-.056,est=effort?'squint':o.happy?'happy':blink?'blink':'open';dwarfEye(ex,ey,est,o.eyeOpt||2);
   if(o.spec){const ln=EL(ex,ey+.005,.072,.07);fl(ln,'rgba(225,235,225,.18)');stk(ln,.9,'#9a7a3e');stk(SO([ex-.072,ey,hx-.08,ey-.02,hx-.2,ey-.03]),.6,'#9a7a3e')}
-  if(o.beardS!=='braid'&&(o.beardS||'tuck')==='tuck'){const bl_=SO([-.34,fy+.52,0,fy+.5,.36,fy+.54]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.1;g.stroke(bl_);g.strokeStyle='#4e3424';g.lineWidth=.075;g.stroke(bl_);cel(SP([.06,fy+.5,.18,fy+.5,.18,fy+.63,.06,fy+.63]),'#a88a52',{sd:.01,lw:.7});stk(SO([.1,fy+.565,.14,fy+.565]),.4,'#5a4428')}
+  if(o.beardS!=='braid'&&(o.beardS||'tuck')==='tuck'){const bl_=SO([-.34,fy+.52,0,fy+.5,.36,fy+.54]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.1;g.stroke(bl_);g.strokeStyle='#4e3424';g.lineWidth=.075;g.stroke(bl_);cel(SP([.06,fy+.5,.18,fy+.5,.18,fy+.63,.06,fy+.63]),'#a88a52',{sd:.01,lw:.7});stk(SO([.1,fy+.565,.14,fy+.565]),.4,'#5a4428');
+     // the charms he carries hang off this belt, either side of the buckle, in belt order
+     if(o.charms&&o.charms.length){const XS=[-.28,-.19,-.1,.25,.33];let j=0;o.charms.forEach((c,i)=>{const n=c.g?2:1,x=n>1?(XS[j]+XS[j+1])/2:XS[j],R=n>1?.052:.042,sw=Math.sin(tm*2.2+i*1.7)*.08+(mw?Math.sin(ph*2+i)*.2:0);j+=n;
+       tf(x,fy+.55+(x>0?.01:0),1,()=>{g.rotate(sw);const p=new Path2D();p.moveTo(0,-.02);p.lineTo(0,.03);g.lineCap='round';g.lineWidth=.028;g.strokeStyle=OUT;g.stroke(p);tf(0,.03+R,R,()=>miniCharm(c.lb))})})}}
   dwarfBeard(o,hx,fy,bc);
   if(o.whistle){stk(SO([hx+.1,fy+.22,hx+.16,fy+.36,hx+.2,fy+.42]),.5,'#3a2a20');tf(hx+.21,fy+.45,1,()=>{cel(RPB([-.04,-.03,.07,-.035,.075,.03,-.04,.032],.015,.02,4),'#b8923e',{sd:.01,lw:.75});fl(EL(-.01,0,.014),'#5a4020')},.3)}
   const nx=hx+.34,ny=fy+.04;cel(SP([nx-.1,ny-.06,nx+.0,ny-.12,nx+.12,ny-.06,nx+.15,ny+.05,nx+.08,ny+.13,nx-.04,ny+.13,nx-.11,ny+.05]),SKIN,{sd:.04,dx:-.4,sc:SKSH,lw:1});fl(EL(nx+.05,ny+.04,.06,.04),'rgba(190,96,86,.38)');
@@ -1182,6 +1186,7 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
 const NPCS={smith:{np:1,coat:'#7a5a40',apron:'#5a3a22',hat:'none',hairC:'#a8462e',beard:'#a8462e',beardS:'braid',hold:'hammer'},
   keeper:{np:1,coat:'#4e5e72',hat:'helmet',hatC:'#8e8a76',beard:'#d8d0c2',beardS:'tuck',spec:1,scarf:'#6e7a5a',hold:'clip'},
   coach:{np:1,coat:'#a5584a',pants:'#4e4034',hat:'cap',hatC:'#6e4a32',hairC:'#5a3e2a',beard:'#7a5236',beardS:'short',whistle:1},
+  warden:{np:1,coat:'#4e5a46',pants:'#3e3a34',hat:'cap',hatC:'#5a4a3a',hairC:'#8a8478',beard:'#9a948a',beardS:'braid',must:'#9a948a'},
   curator:{np:1,coat:'#5e4e6a',hat:'none',hairC:'#cfc6b8',beard:'#cfc6b8',beardS:'tuck',spec:1,scarf:'#a8845a'},
   sweeper:{np:1,coat:'#7a6a4e',apron:'#9a8a66',hat:'cap',hatC:'#6e6650',hairC:'#7e5e40',beard:'#7e5e40',beardS:'none',must:'#7e5e40',eyeOpt:1,hold:'broom'}};
 function drawMiner(px,py,s,o,V){const ST=V>20?V-20:0;if(V>20)V=2;const PZ=PROS[ST]||PROS[0],P_=charPose(o),D=MD[V],f=o.face<0?-1:1,{tm,sd,mv,ph,br,bob,lean,sqx,sqy,pa,q,effort,blink}=P_;
@@ -1478,7 +1483,7 @@ function drawMole(px,py,s){const tm=performance.now()/1000,b=Math.sin(tm*2.6)*.0
     stk(SO([.16,-.3-b,.26,-.32-b]),.3,'#4a362a');stk(SO([.16,-.29-b,.26,-.27-b]),.3,'#4a362a');
     cel(EL(-.26,-.2,.07,.05,-.4),'#c79c80',{sd:.015,lw:.8});cel(EL(.3,-.22,.07,.05,.4),'#c79c80',{sd:.015,lw:.8});
   })}
-function playerLook(){const c=M.charV|0,pv=(c>=31&&c<=34)||(c>=21&&c<=24)||(c>=1&&c<=4)?c:2;return pv===2?{pv:2,lantern:1,eyeOpt:M.eyeOpt||2}:{pv,eyeV:clamp(M.eyeV|0,1,3)||2}}
+function playerLook(){const c=M.charV|0,pv=(c>=31&&c<=34)||(c>=21&&c<=24)||(c>=1&&c<=4)?c:2;return pv===2?{pv:2,lantern:1,eyeOpt:M.eyeOpt||2,charms:M.carry.length?carried().map(r=>({lb:r.lb,g:r.cu==='glutton'})):null}:{pv,eyeV:clamp(M.eyeV|0,1,3)||2}}
 let _mwT=0;
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
   if(FT&&mine){g.globalAlpha=FT.smoke>0?.45:1;drawChar((P.x-camX)*U,GY+.1*U-(FT.hop?Math.sin(Math.PI*FT.hop.t)*.2*U:0),U*.98,Object.assign(playerLook(),fightPose(),{fr:P.fr,mv:false,mw:0,sm:1}));g.globalAlpha=1;return}
@@ -1897,7 +1902,7 @@ function rushUpd(){const now=Date.now();if(M.rush&&now>M.rush.end)M.rush=null;
   if(!M.rush){if(!M.rushNext)M.rushNext=now+150000;if(now>=M.rushNext){const fl_=Object.keys(M.fl||{}).map(Number).filter(D=>D<=M.deep&&M.fl[D]&&M.fl[D].length);if(fl_.length){const D=fl_[(Math.random()*fl_.length)|0];M.rush={D,i:(Math.random()*M.fl[D].length)|0,end:now+90000,boost:0}}M.rushNext=now+240000}}}
 function rushHit(v){const r=M.rush;if(rushOn(v)&&!r.boost){r.boost=Date.now()+30000;r.end=Math.max(r.end,r.boost);float(v.x,2.4,'Gold rush! x10','#ffd36a',1);sfx('win')}}
 function powerTap(v){const d=Math.abs(PW.ph-PWG);PW.ph=0;
-  if(d<=PWW){PW.streak++;PW.hits++;rushHit(v);addNoise(F.D,NZ.tap*(1+.1*Math.min(PW.streak,10)));const y=handYield(v)*5*(1+.1*Math.min(PW.streak-1,10))*rushMul(v);F.mined+=y;R.cash+=y;minerXp(2*(1+v.t+Math.floor(F.D/10)));P.swing=1;P.swingT=0;
+  if(d<=PWW){PW.streak++;PW.hits++;rushHit(v);addNoise(F.D,NZ.tap*(1+.1*Math.min(PW.streak,10)));rEv('streak',{n:PW.streak});const y=handYield(v)*5*(1+.1*Math.min(PW.streak-1,10))*rushMul(v);F.mined+=y;R.cash+=y;minerXp(2*(1+v.t+Math.floor(F.D/10)));P.swing=1;P.swingT=0;
     float(v.x-P.face*.2,1.7,'+'+fmt(y),'#ffe08a',1);burst(v.x-P.face*.1,.6,'#ffd36a',20);burst(v.x-P.face*.1,.5,VT[v.t].c,12);if(PW.streak>1)float(v.x+P.face*.3,2.5,'Power x'+PW.streak,'#c6f08a');sfx('perfect',PW.streak);return true}
   PW.streak=0;sfx('tick');return false}
 function drawPowerRing(t){if(!F||FT||cur===null||cur>=100||P.mv)return;const v=F.veins[cur];tf((v.x-camX)*U,GY-.62*U,U,()=>{const r=pwR(PW.ph),hit=Math.abs(PW.ph-PWG)<=PWW,gr=pwR(PWG);
@@ -1974,7 +1979,7 @@ function doorStone(cx,y,w,c,seed,o){o=o||{};const hw=w/2,dp=o.dish||.014,t=y-.00
 /* ---- buildings ---- */
 const LEAN={forge:-.018,lift:.008,train:.014,vault:-.02,museum:.02,altar:-.016,mole:0};
 function bldSprite(b){return sprite('b_'+b.k+(b.k==='train'&&maxStat()>=10?'3':''),[-b.w/2-1.6,-Math.max(b.h,3)-1.1,b.w/2+1.6,.35],()=>{if(b.k==='lift')shadowE(0,-.02,b.w*.62,.2,.32,'#1d3a12');else shadowE(0,.04,b.w*.6,.15,.2,'#3a2214');g.transform(1,0,LEAN[b.k]||0,1,0,0);
-  if(b.soon||b.k==='museum')bSoon(b);else if(b.k==='forge')bForge(b);else if(b.k==='lift')bLift(b);else if(b.k==='train')bTrain(b)})}
+  if(b.sm)bSoon(b);else if(b.k==='forge')bForge(b);else if(b.k==='lift')bLift(b);else if(b.k==='train')bTrain(b)})}
 // hand-made repairs: rope bindings, nailed board patches, stitched cloth patches
 function ropeWrap(x,y,len,ang,n){n=n||3;tf(x,y,1,()=>{for(let i=0;i<n;i++){const o=(i-(n-1)/2)*.04,p=SO([o-.012,-len/2,o+.008,0,o-.012,len/2]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.03+OLW*.9/K;g.stroke(p);g.strokeStyle='#ad9264';g.lineWidth=.03;g.stroke(p)}},ang)}
 function boardPatch(x,y,w,h,ang,c){tf(x,y,1,()=>{const p=RPB([-w/2,-h/2,w/2,-h/2+.01,w/2-.01,h/2,-w/2+.01,h/2-.01],.03,.02,w*9+h*5);cel(p,c||'#a27a52',{sd:.03,lw:.75});stk(SO([-w*.4,-h*.1,0,-h*.18,w*.4,-h*.05]),.35,'rgba(60,36,20,.5)');[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b2])=>fl(EL(a*(w/2-.05),b2*(h/2-.045),.017),'#3a2a20'))},ang)}
@@ -2235,12 +2240,8 @@ function bSoon(b){const w=b.w,k=b.k,R=mulb(k.length*97+w*10);
 }
 /* per-frame animated bits for each building */
 function sgSw(id,A){const e=TI.sg[id]!==undefined?TI.now()-TI.sg[id]:9;return e<4?(A||.24)*Math.exp(-e*1.3)*Math.sin(e*6.2):0}
-const SIGNT=[{id:'forge',x:8.6+1.95,a:1.5,rx:.6,ry:.26},{id:'hammer',x:8.6-2.42,a:1.88,rx:.36,ry:.3},{id:'vault',x:3.6+.28,a:1.53,rx:.38,ry:.17},{id:'altar',x:29-.62,a:.88,rx:.36,ry:.2},{id:'mole',x:32.3-.42,a:1.52,rx:.32,ry:.17}];
+const SIGNT=[{id:'forge',x:8.6+1.95,a:1.5,rx:.6,ry:.26},{id:'hammer',x:8.6-2.42,a:1.88,rx:.36,ry:.3}];
 function bldAnim(b,t){
-  if(b.k==='vault'){const vx=.28,an=sgSw('vault',.18),ca=Math.cos(an),sa=Math.sin(an);[-.27,.27].forEach(d=>{const c=new Path2D();c.moveTo(vx+d,-1.72);c.lineTo(vx+d*ca-.07*sa,-1.7+d*sa+.07*ca);stk(c,.75,'#7a5a3a');fl(EL(vx+d,-1.72,.02),'#3a2a20')});
-    tf(vx,-1.7,1,()=>board(0,.17,.66,.2,'SOON',.13,{c:'#e2a35a'}),an)}
-  if(b.k==='altar')tf(-.62,-1.06,1,()=>{stk(SO([0,-.08,-.05,.06]),.6,'#c2a674');stk(SO([0,-.08,.05,.06]),.6,'#c2a674');board(0,.18,.62,.24,'SOON',.15,{c:'#e2a35a'})},.12+sgSw('altar'));
-  if(b.k==='mole')tf(-.42,-1.05,1,()=>tf(0,-.05,1,()=>{plank(0,.05,.01,-.34,.045,PAL.timber,{lw:.7});board(0,-.42,.52,.19,'SOON',.12,{c:'#e2a35a'})}),-.12+sgSw('mole',.16));
   if(b.k==='forge'){{const sw=sgSw('forge');
     const an=.06+sw,ca=Math.cos(an),sa=Math.sin(an);[[-.34,-1.84],[.34,-1.71]].forEach(([d,fy])=>{const cx=1.95+d*ca-.13*sa,cy=-1.79+d*sa+.13*ca;stk(EL(1.95+d,fy-.015,.03,.026),.8,'#5a5650');const n=4;for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n,x0=1.95+d+(cx-1.95-d)*u0,y0=fy+(cy-fy)*u0,x1=1.95+d+(cx-1.95-d)*u1,y1=fy+(cy-fy)*u1,l=new Path2D();l.ellipse((x0+x1)/2,(y0+y1)/2,i%2?.012:.022,Math.hypot(x1-x0,y1-y0)/2+.008,Math.atan2(y1-y0,x1-x0)-Math.PI/2,0,TAU);g.lineWidth=OLW*1.1/K;g.strokeStyle='#4e4a44';g.stroke(l)}fl(EL(cx,cy,.016),'#3a2a20')});
     tf(1.95,-1.79,1,()=>tf(0,.29,1,()=>board(0,0,1.06,.32,'FORGE',.22,{c:'#c08a56'})),an)}
@@ -2286,7 +2287,7 @@ function bldAnim(b,t){
     if(b.k==='mole'){smoke(.55,-1.5,t,3,.08)}
   }
 }
-function bldLabel(b,t){const sm=b.soon||b.k==='museum',y=sm?(b.k==='mole'?-1.75:-2.95):(b.k==='lift'?-5.25:b.k==='forge'?-4.85:-4.05);
+function bldLabel(b,t){const sm=b.sm,y=sm?(b.k==='mole'?-1.75:-2.95):(b.k==='lift'?-5.25:b.k==='forge'?-4.85:-4.05);
   const s=sm?.24:.3;txt(b.n,0,y,s,'#ffffff',{st:true,stw:Math.max(3,s*U*.24)})}
 /* the grass growing over each tree's root flare: the same three tufts (shapes, colour, seeds, places) that used to be baked into the
    tree sprite, now drawn after the buildings, their props and the lamp posts, with the tree's own sway, so nothing can cover them */
@@ -2631,13 +2632,13 @@ function render(now){
 /* ---------- worlds ---------- */
 function farPts(len,par,lo,hi,step){const a=[];for(let x=-3;x<len*par+30;x+=rand(step*.6,step*1.4))a.push([x,rand(lo,hi)]);return a}
 const TOWN={kind:'town',len:35,B:[
-  {k:'vault',n:'Vault',x:3.6,w:2.6,h:2.6,soon:1,d:'Coming in the next update.'},
+  {k:'vault',n:'Vault',x:3.6,w:2.6,h:2.6,sm:1,d:'Your relics, safe. Pick what you carry down.'},
   {k:'forge',n:'Forge',x:8.6,w:3.9,h:4,d:'Spend gems on upgrades that last forever.'},
   {k:'lift',n:'Mine Lift',x:14.4,w:3.4,h:4.6,d:'Ride down to your floors.'},
   {k:'train',n:'Training Hall',x:20.4,w:4.2,h:3.8,d:'Play training games to grow stronger for good.'},
-  {k:'museum',n:'Museum',x:25.6,w:2.6,h:2.6,d:'Your relics: set them in sockets.'},
-  {k:'altar',n:'Sacrifice Machine',x:29,w:2.4,h:2.6,soon:1,d:'Coming with relics in the next update.'},
-  {k:'mole',n:'Mole Den',x:32.3,w:2.4,h:2.2,soon:1,d:'Your pet mole moves in soon.'}],
+  {k:'museum',n:'Museum',x:25.6,w:2.6,h:2.6,sm:1,d:'Every relic you have ever found.'},
+  {k:'altar',n:'Sacrifice Machine',x:29,w:2.4,h:2.6,sm:1,soon:1,d:'Cold and silent. Nobody in town knows how to work it yet.'},
+  {k:'mole',n:'Mole Den',x:32.3,w:2.4,h:2.2,sm:1,soon:1,d:'Something snores inside.'}],
   trees:[[.6,1.1],[5.9,.9],[11.4,1],[17.2,.85],[23,1.05],[34.4,1]],lamps:[6.7,12.3,16.6,22.8,27.3],
   clouds:Array.from({length:9},(_,i)=>[i*5.5+rand(0,3),rand(.8,2.6),rand(.7,1.3),rand(.04,.12)]),flowers:Array.from({length:40},()=>[rand(0,35),rand(.05,.5),ri(0,2)]),
   far:farPts(35,.15,1.2,2.6,2.2),mid:farPts(35,.4,.5,1.3,1.4),stones:Array.from({length:70},()=>[rand(0,35),rand(.08,.55),rand(.05,.12)]),tufts:Array.from({length:50},()=>rand(0,35))};
@@ -2737,7 +2738,10 @@ function tapWorld(sx,sy){
     for(let i=0;i<TOWN.B.length;i++){const b=TOWN.B[i];if(Math.abs(wx-b.x)<b.w/2&&above>-.6&&above<b.h+.6){P.target=b.x;P.goal=i;return}}
   }else{
     if(tapMineSecret(wx,above))return;
-    {const w=curW();if(w&&Math.abs(wx-w.x)<.95&&above>-.5&&above<1.5){const sd=w.x>=P.x?1:-1;P.target=clamp(w.x-sd*(EN[w.k].range*(w.el?1.14:1)+.5),.5,F.len-.5);P.goal=400;return}}if(cur!==null&&cur<100&&!P.mv){const v=F.veins[cur];if(Math.abs(wx-v.x)<.95&&above>-.6&&above<2.2){powerTap(v);return}}
+    {const w=curW();if(w&&Math.abs(wx-w.x)<.95&&above>-.5&&above<1.5){const now=performance.now(),nc=carried().length;
+      // an elite with charms on the belt: the miner says what's at stake, and a second tap means "go"
+      if(w.el&&nc&&!(w.wn&&now-w.wn<6000)){w.wn=now;mSay(`That one glows. If it beats me, I lose ${nc>1?`all ${nc} charms on my belt`:'the charm on my belt'}.`,3.6);sfx('tick');return}
+      const sd=w.x>=P.x?1:-1;P.target=clamp(w.x-sd*(EN[w.k].range*(w.el?1.14:1)+.5),.5,F.len-.5);P.goal=400;return}}if(cur!==null&&cur<100&&!P.mv){const v=F.veins[cur];if(Math.abs(wx-v.x)<.95&&above>-.6&&above<2.2){powerTap(v);return}}
     for(let i=0;i<F.veins.length;i++){const v=F.veins[i];if(Math.abs(wx-v.x)<.85&&above>-.6&&above<(v.lv?2.8:1.4)){P.target=v.x+(P.x<v.x?-.8:.8);P.goal=i;return}}
     if(Math.abs(wx-F.lift.x)<.9&&above>-.6&&above<3.6){P.target=F.lift.x+.55;P.goal=200;return}
     if(Math.abs(wx-F.cart.x)<1.6&&above>-.6&&above<2.1){P.target=F.cart.x+(P.x<F.cart.x?-1.1:1.1);P.goal=100;return}
@@ -2764,10 +2768,10 @@ function gateOk(D){const q=floorGate(D);return !q||(M.mx.lv>=q.mlv&&lv(q.stat)>=
 function canBuy(D){return gateOk(D)&&M.coins>=floorCost(D)&&M.gems>=floorGems(D)}
 const mxNeed=l=>Math.round(25*1.3**l);
 function minerXp(n){const m=M.mx;if(F)n*=ds(F.D)**.18;m.xp+=n;let up=0;while(m.xp>=mxNeed(m.lv)){m.xp-=mxNeed(m.lv);m.lv++;up++}
-  if(up){sfx('win');if(F&&scene==='mine')float(P.x,2.2,'Miner Lv '+m.lv+'!','#c6f08a',1);else toast('Miner Lv '+m.lv+'!')}}
+  if(up){sfx('win');if(FT){FT.lvl=m.lv;return}if(F&&scene==='mine')float(P.x,2.2,'Miner Lv '+m.lv+'!','#c6f08a',1);else toast('Miner Lv '+m.lv+'!')}}
 function mkR(){R={ups:M.ups,curse:null,seg:{k:'safe',n:'Mine',q:1,gm:1,floors:1},segIdx:0,gems:0,over:0,pending:null,opts:null,ore:0,floors:0,
   get depth(){return F?F.D:M.deep},get cash(){return M.coins},set cash(v){M.coins=v}}}
-function startRun(D){D=clamp(Math.round(D||M.deep),1,M.deep);mkR();M.runs++;scene='mine';closeOv();roomK=null;enterFloor(D)}
+function startRun(D){D=clamp(Math.round(D||M.deep),1,M.deep);carried().forEach(r=>{if(r.cu==='bound'&&!r.bd){r.bd=1;r.bw=0}});mkR();M.runs++;scene='mine';closeOv();roomK=null;enterFloor(D)}
 function enterFloor(D){if(room)leaveRoom();
   M.at=D;F=R.F=genFloor(D);WD=F;P.x=3.4;P.face=1;P.target=null;P.goal=null;camX=0;pk=null;rDirty=true;
   // the first creature: floor 2 is already restless when you first reach it, so it wakes after a minute or so of work
@@ -2812,7 +2816,7 @@ const FSHORT=[['Pickaxe','+50% hand'],['Drill','+40% rigs'],['Fund','+25% coins'
 let FADE=0;
 function enterRoom(k){FADE=.18;panel.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>panel.style.transition=''));room={k,say:roomLine(k),sayT:0,bump:[0,0,0,0],drop:0,dropD:1,shake:0,spark:0};P.target=null;P.goal=null;pk=null;panel.classList.add('hide');hint.style.display='none';$('back').style.display=k==='stop'||k==='result'?'none':'block';if(k!=='result')sfx('buy')}
 function leaveRoom(){FADE=.18;room=null;$('back').style.display='none';pk=null}
-function roomLine(k){if(k==='stop'||k==='result')return '';if(k==='museum')return M.rel.length?'Every relic bends a rule. Tap one to set it in a socket.':'No relics yet. Elites carry them: look for the ones that glow.';if(k==='forge')return M.gems?'Gems in, steel out!':'Bring me gems from the deep.';if(k==='train')return lv('str')<1?'Try the pickaxe first!':'Pick a station and train.';return M.runs===0?"Pick a floor. Your rigs keep digging while you're up here.":M.runs%2?'Down we go! Tap the cage for your deepest floor.':`Deepest so far: floor ${M.deep}.`}
+function roomLine(k){if(k==='stop'||k==='result')return '';if(k==='vault')return vaultIdle();if(k==='museum'){const n=Object.values(M.seen).filter(x=>x&&x!=='br').length;return n?`You've found ${n} of the ${POOL.length} relics. Tap one and I'll tell you about it.`:'Nothing yet. Elites carry relics: look for the ones that glow.'}if(k==='forge'){const fr=fragReady()[0];if(fr)return `Three pieces of the ${RELIC[fr].n}! Tap them and I'll forge it whole.`;return M.gems?'Gems in, steel out!':'Bring me gems from the deep.'}if(k==='train')return lv('str')<1?'Try the pickaxe first!':'Pick a station and train.';return M.runs===0?"Pick a floor. Your rigs keep digging while you're up here.":M.runs%2?'Down we go! Tap the cage for your deepest floor.':`Deepest so far: floor ${M.deep}.`}
 function say(x){room.say=x;room.sayT=0}
 function addHot(x,y,w,h,fn){HOT.push({x,y,w,h,fn})}
 function roomTap(x,y){for(let i=HOT.length-1;i>=0;i--){const r=HOT[i];if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){r.fn();return}}}
@@ -2830,13 +2834,13 @@ function trainTap(i){const s=STATS[i];if(M.unl[s.k]){leaveRoom();openMini(s.k);r
 function liftGo(d){if(room.drop||room.rise)return;room.drop=.01;room.dropD=d;sfx('win')}
 function priceTag(x,y,n,ok){const st=String(n);g.font=`700 ${Math.round(T*.26)}px "DSBook",Georgia,serif`;const w=g.measureText(st).width/T+.56,h=.42;
   paint(()=>pRect(x-w/2,y-h/2,w,h,.2),ok?'#ffe7a6':'#d9c7a4',{off:.03});gemIcon(x-w/2+.22,y,.12);text(st,x+.13,y+.01,.26,ok?INK:'#8a7558',{w:700})}
-function bubble(px,py,str,maxW,o){g.font='700 15px "DSBook",Georgia,serif';const words=str.split(' '),lines=[];let l='';
-  for(const wd of words){const t2=l?l+' '+wd:wd;if(g.measureText(t2).width>maxW&&l){lines.push(l);l=wd}else l=t2}lines.push(l);
-  const bw=Math.max(...lines.map(x=>g.measureText(x).width))+24,bh=lines.length*19+14,bx=clamp(px-bw*.25,8,(o&&o.xMax||SW-8)-bw),by=Math.min(py-bh-12,o&&o.bottom!==undefined?o.bottom-bh:1e9),pop=o&&o.pop!==undefined?o.pop:Math.min(1,room.sayT*6);
+function bubble(px,py,str,maxW,o){g.font='700 15px "DSBook",Georgia,serif';const lines=[];
+  for(let pa of String(str).split('\n')){const red=pa[0]==='§';if(red)pa=pa.slice(1);let l='';for(const wd of pa.split(' ')){const t2=l?l+' '+wd:wd;if(g.measureText(t2).width>maxW&&l){lines.push({t:l,red});l=wd}else l=t2}lines.push({t:l,red})}
+  const bw=Math.max(...lines.map(x=>g.measureText(x.t).width))+24,bh=lines.length*19+14,bx=clamp(px-bw*.25,8,(o&&o.xMax||SW-8)-bw),by=Math.min(py-bh-12,o&&o.bottom!==undefined?o.bottom-bh:1e9),pop=o&&o.pop!==undefined?o.pop:Math.min(1,room.sayT*6);
   g.save();g.translate(px,py);g.scale(.7+.3*pop,.7+.3*pop);g.translate(-px,-py);
   g.fillStyle='#fffaf0';g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();if(g.roundRect)g.roundRect(bx,by,bw,bh,12);else g.rect(bx,by,bw,bh);g.fill();g.stroke();
   const tx=clamp(px,bx+14,bx+bw-14);g.beginPath();g.moveTo(tx-8,by+bh-1.5);g.lineTo(px,py);g.lineTo(tx+8,by+bh-1.5);g.fill();g.beginPath();g.moveTo(tx-8,by+bh);g.lineTo(px,py);g.lineTo(tx+8,by+bh);g.stroke();
-  g.fillStyle=INK;g.textAlign='left';g.textBaseline='top';lines.forEach((x,i)=>g.fillText(x,bx+12,by+8+i*19));g.restore()}
+  g.textAlign='left';g.textBaseline='top';lines.forEach((x,i)=>{g.fillStyle=x.red?'#8e2a20':INK;g.fillText(x.t,bx+12,by+8+i*19)});g.restore()}
 function grid(n,cw,ch,top,bottom){const cols=SW/(cw*1.12)>=n?n:2,rows=Math.ceil(n/cols),gx=cw*.12,gy=ch*.08,tw=cols*cw+(cols-1)*gx,th=rows*ch+(rows-1)*gy;
   const x0=(SW-tw)/2+cw/2,y0=top+Math.max(0,(bottom-top-th)/2)+ch/2;return Array.from({length:n},(_,i)=>[x0+(i%cols)*(cw+gx),y0+Math.floor(i/cols)*(ch+gy)])}
 function itemIcon(k,t){
@@ -2955,8 +2959,26 @@ function drawForgeRoom(t,u,fy){
       if(mx)text('MAX',0,.98,.26,'#ffe08a',{st:1,w:700});else priceTag(0,.98,c,M.gems>=c);
       text(FSHORT[i][1],0,1.36,.19,'#e8d7b8',{w:700})});
     addHot(cx-.82*cu,cy-1.4*cu,1.64*cu,2.95*cu,()=>forgeBuy(i))});
+  forgeBroken(t,u,fy);
   bubble(hx+.2*u,fy-1.3*u,room.say,Math.min(230,w*.58));
 }
+/* ---- Broken relics: three pieces hang under the mantel. Tap them: into the fire, the smith works them, and the rim's colour shows last ---- */
+const fragReady=()=>POOL.filter(k=>(M.frag[k]||0)>=3);
+function forgeRoll(){const r=Math.random();return r<.03?'x':r<.3?'m':'l'}
+function forgeBroken(t,u,fy){const fg=room.fg,k=fg?fg.k:fragReady()[0];if(!k)return;const hx=SW-.9*u,mx=hx-.78*u,my=fy-1.415*u,R=u*.2,fx=hx,fyy=fy-.62*u;
+  if(!fg){// hanging from a nail under the mantel, glinting
+    fl(CIR(mx,my+2,2.4),'#3a2a20');tf(mx,my+3,1,()=>tf(0,1.08*R,R,()=>relicCharm(k,null,{frag:3,bail:true,hole:'#3a2a20'})),Math.sin(t*1.4)*.05);
+    if(Math.sin(t*2.4)>.55)twinkle(mx+R*.7,my+3+R*.5,R*.5,'#fff2b0');addHot(mx-R*1.4,my-6,R*2.8,R*2.8+12,()=>{if(room.fg)return;room.fg={k,t0:t,lb:forgeRoll()};say(`Three pieces of the ${RELIC[k].n}. Into the fire with them...`)});return}
+  const e=t-fg.t0,mv=ease(clamp(e/.45,0,1)),x=lerp(mx,fx,mv),y=lerp(my+3+1.08*R,fyy,mv),rv=e>=1.8,hold=e<3.4?1:1-clamp((e-3.4)/.5,0,1),RR=R*lerp(1,1.35,mv)*(e>3.4?1+.3*(1-hold):1);
+  if(!fg.hit)fg.hit=0;[.7,1.1,1.5].forEach((h,i)=>{if(e>=h&&fg.hit<=i){fg.hit=i+1;sfx('hit');for(let n=0;n<9;n++)room.spk=(room.spk||[]).concat([{x:fx,y:fyy,vx:rand(-90,90),vy:rand(-160,-40),t:0}])}});
+  if(rv&&!fg.done){fg.done=1;M.frag[k]-=3;const r=gainRel(k,fg.lb);fg.r=r;sfx('perfect');say(fg.lb==='x'?`Celestial! In forty years at this anvil I've never... it's yours.`:fg.lb==='m'?`A Mythic ${RELIC[k].n}! It's in your Vault.`:`A Legendary ${RELIC[k].n}. Fine work, if I say so myself. It's in your Vault.`)}
+  g.save();g.globalAlpha=hold;
+  if(e>.45&&!rv){g.save();g.globalCompositeOperation='lighter';rglow(x,y,RR*2.6,'#ff9a40',.5+.2*Math.sin(e*14));g.restore()}
+  if(rv){const fl2=clamp(1-(e-1.8)/.35,0,1);g.save();g.globalCompositeOperation='lighter';rglow(x,y,RR*(3.2+2*fl2),LB[LBI[fg.lb]].c,.55+.4*fl2);g.restore()}
+  tf(x,y,RR,()=>{if(rv)relicCharm(k,fg.lb,{bail:false,seed:2});else relicCharm(k,null,{frag:3,bail:false})},rv?Math.sin(e*2.2)*.06:0);
+  g.restore();
+  (room.spk||[]).forEach(p=>{p.t+=1/60;p.x+=p.vx/60;p.y+=p.vy/60;p.vy+=420/60;fl(CIR(p.x,p.y,2.2*(1-p.t)),'#ffd27a')});room.spk=(room.spk||[]).filter(p=>p.t<.9);
+  if(e>3.95){room.fg=null;room.spk=[];save()}}
 /* ---- the training hall room: every piece is placed with real spacing maths so nothing overlaps at any screen size ---- */
 let TRL=null;
 const ovl=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
@@ -3111,21 +3133,163 @@ function drawTrainRoom(t,u,fy){const L=hallLayout();if(!L)return;
   bubble(L.bpx,L.bpy,room.say,L.bmax,{bottom:L.bbot,xMax:L.bxMax});
 }
 /* ---- the Museum: relics on cushions, sockets in the wall, the curator reads them out ---- */
-const SETC={storm:'#9fd8ee',plague:'#a6c95e',bulwark:'#d9b45e'};
-const SOCKG=[0,0,0,25,80,200];// gem price of the 3rd, 4th and 5th socket
-function relicIcon(k){if(k==='fuse'){stk(SO([.02,-.2,-.08,-.36,.06,-.44,.14,-.34,.04,-.26]),1.6,'#c8b08a');tf(0,.06,1,()=>bombArt(.22,false));twinkle(.05,-.28,.08,'#ffe08a')}
+// a cord or chain with its outline: two strokes in unit space, the outline first
+function cord(p,w,c){g.save();g.lineCap=g.lineJoin='round';g.lineWidth=w+OLW*.84/K;g.strokeStyle=OUT;g.stroke(p);g.lineWidth=w;g.strokeStyle=c;g.stroke(p);g.restore()}
+// relic icons, about ±.45 across, drawn on the charm's face
+function relicIcon(k){
+  if(k==='fuse'){stk(SO([.02,-.2,-.08,-.36,.06,-.44,.14,-.34,.04,-.26]),1.6,'#c8b08a');tf(0,.06,1,()=>bombArt(.22,false));twinkle(.05,-.28,.08,'#ffe08a')}
   else if(k==='coil'){cel(RPB([-.05,-.42,.05,-.42,.05,.38,-.05,.38],.02,.005,1),'#6e5434',{sd:.01,lw:.8});for(let i=0;i<5;i++)cel(EL(0,.26-i*.14,.24,.07),i%2?'#c27248':'#d68a5a',{sd:.02,lw:.8});twinkle(0,-.4,.1,'#dff4fb')}
-  else if(k==='clock'){const h=new Path2D();h.moveTo(0,.36);h.bezierCurveTo(-.5,.02,-.34,-.42,0,-.2);h.bezierCurveTo(.34,-.42,.5,.02,0,.36);h.closePath();cel(h,'#c6a25a',{sd:.06,dx:-.6,sc:'#a8843e',lw:1});
-    const gp=new Path2D();for(let i=0;i<16;i++){const a=i/16*TAU,r=i%2?.12:.16;gp[i?'lineTo':'moveTo'](Math.cos(a)*r,-.02+Math.sin(a)*r)}gp.closePath();cel(gp,'#8a7a5a',{sd:.02,lw:.75});fl(CIR(0,-.02,.045),'#3a2a20')}
+  else if(k==='clock'){const h=new Path2D();h.moveTo(0,.36);h.bezierCurveTo(-.5,.02,-.34,-.42,0,-.2);h.bezierCurveTo(.34,-.42,.5,.02,0,.36);h.closePath();h._bb=[-.4,-.36,.4,.36];cel(h,'#c6a25a',{sd:.06,dx:-.6,sc:'#a8843e',lw:1});
+    const gp=new Path2D();for(let i=0;i<16;i++){const a=i/16*TAU,r=i%2?.12:.16;gp[i?'lineTo':'moveTo'](Math.cos(a)*r,-.02+Math.sin(a)*r)}gp.closePath();gp._bb=[-.16,-.18,.16,.14];cel(gp,'#8a7a5a',{sd:.02,lw:.75});fl(CIR(0,-.02,.045),'#3a2a20')}
   else if(k==='cuts'){tf(-.02,.02,1,()=>dagger(.42),-1.1);[[.14,-.06],[.2,.06],[.26,.18]].forEach(([x,y])=>stk(SO([x,y,x+.12,y-.06]),.9,'#c0503a'))}
-  else if(k==='fang'){cel(SP([-.16,-.34,.14,-.34,.1,-.1,.0,.3,-.08,-.06]),'#ece0c4',{sd:.04,dx:-.6,sc:'#c8b898',lw:1});cel(SP([.0,.24,.05,.32,.0,.4,-.05,.32]),ELEM.venom.c,{sd:.01,lw:.7})}
-  else if(k==='spore'){cel(EL(0,.04,.3,.26),'#d6c8a4',{sd:.07,dx:-.6,sc:'#b8a880',lw:1});[[-.12,-.04],[.1,.02],[-.02,.14],[.14,-.12]].forEach(([x,y])=>fl(CIR(x,y,.04),'#8aa84e'));[[-.3,-.3],[.28,-.34],[.0,-.42]].forEach(([x,y])=>cel(CIR(x,y,.04),ELEM.venom.c,{sd:0,lw:.6}))}
-  else if(k==='bell'){const b=new Path2D();b.moveTo(-.28,.22);b.quadraticCurveTo(-.22,.08,-.2,-.1);b.quadraticCurveTo(-.18,-.34,0,-.34);b.quadraticCurveTo(.18,-.34,.2,-.1);b.quadraticCurveTo(.22,.08,.28,.22);b.closePath();cel(b,'#c08a46',{sd:.06,dx:-.6,sc:'#9a6a30',lw:1});
-    cel(CIR(0,.27,.06),'#8a6a40',{sd:.01,lw:.7});cel(RPB([-.05,-.42,.05,-.42,.05,-.33,-.05,-.33],.02,.005,2),'#8a6a40',{sd:.01,lw:.7});[.38,.48].forEach(r=>stk(SO([r*.9,-.18,r,0,r*.9,.18]),.7,'#c08a46'))}
-  else if(k==='hide'){cel(RPB([-.3,-.34,.3,-.34,.28,.2,0,.38,-.28,.2],.08,.01,4),'#7d858e',{sd:.07,dx:-.6,sc:'#5a6068',lw:1});[[-.18,-.22],[.18,-.22],[-.16,.12],[.16,.12]].forEach(([x,y])=>cel(CIR(x,y,.035),'#b4b8bc',{sd:0,lw:.6}));stk(SO([-.12,-.1,.1,-.12]),.5,'#b4b8bc')}
-  else if(k==='anvil'){cel(PL([-.38,-.12,.36,-.12,.22,.02,.1,.04,.1,.2,.24,.3,-.24,.3,-.1,.2,-.1,.04,-.24,.0]),'#6c737c',{sd:.06,dx:-.6,sc:'#4e545c',lw:1});const h=new Path2D();h.moveTo(0,-.2);h.bezierCurveTo(-.18,-.3,-.12,-.46,0,-.38);h.bezierCurveTo(.12,-.46,.18,-.3,0,-.2);h.closePath();cel(h,'#c0503a',{sd:.01,lw:.8})}
+  else if(k==='rot'){// a sickly bloom on a bent stem, shedding spores
+    stk(SO([.02,.1,.06,.26,.0,.42]),1,'#6e8040');cel(SP([.04,.3,.2,.22,.26,.3,.14,.36]),'#8aa050',{sd:.02,lw:.8});
+    for(let i=0;i<5;i++){const a=-Math.PI/2+i*TAU/5,p=new Path2D(),cx=Math.cos(a)*.17,cy=-.06+Math.sin(a)*.17;p.ellipse(cx,cy,.15,.095,a,0,TAU);p._bb=[cx-.15,cy-.15,cx+.15,cy+.15];cel(p,i%2?'#a87a96':'#b98aa6',{sd:.03,dx:-.5,lw:.85})}
+    cel(CIR(0,-.06,.1),'#6a5a3a',{sd:.03,lw:.85});[[-.03,-.09],[.04,-.04],[-.02,-.01]].forEach(([x,y])=>fl(CIR(x,y,.022),ELEM.venom.c));
+    [[-.26,-.36,.035],[.22,-.4,.03],[.02,-.46,.026]].forEach(([x,y,r])=>cel(CIR(x,y,r),ELEM.venom.c,{sd:0,lw:.6}))}
+  else if(k==='gland'){// a swollen venom sac, veined, dripping from the duct below
+    cel(SP([.0,-.4,.22,-.32,.32,-.1,.24,.1,.08,.2,-.08,.2,-.24,.1,-.32,-.1,-.22,-.32]),'#a8c45e',{sd:.08,dx:-.6,sc:'#7e9a42',hl:EL(-.12,-.2,.1,.07),ha:.8,lw:1});
+    [[0,.16,-.08,0,-.17,-.2],[0,.16,.07,-.04,.14,-.24],[-.08,0,-.01,-.14,-.02,-.3]].forEach(a=>stk(SO(a),.5,'#6e8a3a'));
+    cel(SP([-.06,.18,.06,.18,.05,.3,0,.34,-.05,.3]),'#8aa850',{sd:.02,lw:.85});
+    const dr=new Path2D();dr.moveTo(0,.35);dr.bezierCurveTo(.02,.39,.06,.42,.06,.45);dr.arc(0,.45,.06,0,Math.PI);dr.bezierCurveTo(-.06,.42,-.02,.39,0,.35);dr.closePath();dr._bb=[-.06,.35,.06,.51];cel(dr,ELEM.venom.c,{sd:.01,lw:.7})}
+  else if(k==='fork'){// a steel tuning fork, humming
+    const p=new Path2D();p.moveTo(-.19,-.42);p.lineTo(-.19,-.04);p.quadraticCurveTo(-.19,.14,0,.14);p.quadraticCurveTo(.19,.14,.19,-.04);p.lineTo(.19,-.42);p.lineTo(.11,-.42);p.lineTo(.11,-.04);p.quadraticCurveTo(.11,.06,0,.06);p.quadraticCurveTo(-.11,.06,-.11,-.04);p.lineTo(-.11,-.42);p.closePath();p._bb=[-.19,-.42,.19,.14];
+    cel(RPB([-.035,.1,.035,.1,.035,.36,-.035,.36],.01,.003,5),'#9aa2ac',{sd:.01,lw:.85});cel(CIR(0,.38,.06),'#9aa2ac',{sd:.02,lw:.85});cel(p,'#b9c1cc',{sd:.05,dx:-.6,sc:'#8e96a0',lw:1});
+    [-1,1].forEach(d=>[.29,.37].forEach(r=>stk(SO([d*r,-.36,d*(r+.03),-.24,d*r,-.12]),.6,'#8e96a0')))}
+  else if(k==='bell'){const b=new Path2D();b.moveTo(-.28,.22);b.quadraticCurveTo(-.22,.08,-.2,-.1);b.quadraticCurveTo(-.18,-.34,0,-.34);b.quadraticCurveTo(.18,-.34,.2,-.1);b.quadraticCurveTo(.22,.08,.28,.22);b.closePath();b._bb=[-.28,-.34,.28,.22];cel(b,'#c08a46',{sd:.06,dx:-.6,sc:'#9a6a30',lw:1});
+    cel(CIR(0,.27,.06),'#8a6a40',{sd:.01,lw:.7});cel(RPB([-.05,-.42,.05,-.42,.05,-.33,-.05,-.33],.02,.005,2),'#8a6a40',{sd:.01,lw:.7});[.38,.46].forEach(r=>stk(SO([r*.9,-.18,r,0,r*.9,.18]),.7,'#c08a46'))}
+  else if(k==='knuckle'){// brass knuckles: four finger rings over a palm grip
+    cel(SP([-.42,-.1,-.36,-.25,-.18,-.26,0,-.27,.18,-.26,.36,-.25,.42,-.1,.36,.04,.2,.1,.12,.3,-.12,.3,-.2,.1,-.36,.04]),'#c9a24a',{sd:.06,dx:-.6,sc:'#a8843e',lw:1});
+    [-.27,-.09,.09,.27].forEach(x=>cel(CIR(x,-.11,.068),'#5a4026',{sd:0,lw:.75}));const h=new Path2D();h.ellipse(0,.16,.11,.05,0,0,TAU);h._bb=[-.11,.11,.11,.21];cel(h,'#5a4026',{sd:0,lw:.75});
+    stk(SO([-.32,-.2,-.2,-.22]),.5,'#ecd08a')}
   else if(k==='greed'){cel(SP([-.3,.12,-.2,-.16,.0,-.28,.22,-.2,.32,.1,.12,.28,-.16,.26]),'#a87a4a',{sd:.06,dx:-.6,sc:'#86603a',lw:1});stk(SO([-.18,-.14,0,-.08,.18,-.14]),.7,'#5e4028');
-    [[-.12,-.3,.1],[.06,-.34,.11],[.2,-.27,.08]].forEach(([x,y,r],i)=>cel(PL([x-r,y,x-r*.4,y-r*.8,x+r*.5,y-r*.7,x+r,y+r*.1,x+r*.2,y+r*.7,x-r*.6,y+r*.5]),'#e8b83a',{sd:.02,sc:'#c08a1e',lw:.8}))}}
+    [[-.12,-.3,.1],[.06,-.34,.11],[.2,-.27,.08]].forEach(([x,y,r])=>cel(PL([x-r,y,x-r*.4,y-r*.8,x+r*.5,y-r*.7,x+r,y+r*.1,x+r*.2,y+r*.7,x-r*.6,y+r*.5]),'#e8b83a',{sd:.02,sc:'#c08a1e',lw:.8}))}
+  else if(k==='lens'){// two round lenses on a brass bridge
+    cord((()=>{const p=new Path2D();p.moveTo(-.06,-.06);p.quadraticCurveTo(0,-.16,.06,-.06);return p})(),.035,'#b08a46');
+    [-1,1].forEach(d=>{cel(CIR(d*.21,0,.18),'#b08a46',{sd:.03,lw:.95});cel(CIR(d*.21,0,.13),'#cfe4ee',{sd:.05,dx:-.6,sc:'#9fc0d0',lw:.7});
+      g.save();g.lineCap='round';g.lineWidth=OLW*.7/K;g.strokeStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(d*.21,0,.085,Math.PI*1.1,Math.PI*1.45);g.stroke();g.restore()})}
+  else if(k==='martyr'){// three iron links, the last one weeping red
+    const L=(x,y,rx,ry,a)=>{const p=new Path2D();p.ellipse(x,y,rx,ry,a,0,TAU);return p};
+    cord(L(-.2,-.2,.15,.09,-.7),.05,'#8a8f96');cord(L(0,0,.05,.13,-.7),.05,'#9aa0a6');cord(L(.2,.2,.15,.09,-.7),.05,'#8a8f96');
+    cel(SP([.3,.27,.34,.36,.3,.42,.26,.36]),'#b03a30',{sd:.01,lw:.7})}
+  else if(k==='lode'){// a lump of rock shot through with gold
+    cel(SP([-.36,.08,-.26,-.18,.0,-.3,.28,-.2,.38,.06,.2,.28,-.14,.3]),'#9a8c7c',{sd:.07,dx:-.6,sc:'#7a6e60',lw:1});
+    stk(SO([-.24,.14,-.08,.04,.06,.1,.22,-.04]),.6,'#c99a2e');
+    [[-.12,-.12,.09],[.14,-.06,.1],[-.02,.16,.07]].forEach(([x,y,r])=>cel(PL([x-r,y,x-r*.4,y-r*.8,x+r*.5,y-r*.7,x+r,y+r*.1,x+r*.2,y+r*.7,x-r*.6,y+r*.5]),'#e8b83a',{sd:.02,sc:'#c08a1e',lw:.75}));
+    twinkle(.24,-.24,.1,'#fff6c0')}
+  else if(k==='whistle'){// a foreman's brass pea whistle on a red cord
+    cord(SO([-.3,-.14,-.36,-.3,-.28,-.42]),.035,'#a8402e');
+    cel(RPB([.0,-.15,.42,-.13,.42,.03,.0,.05],.03,.01,7),'#c9a24a',{sd:.03,lw:.95});cel(CIR(-.08,.06,.22),'#c9a24a',{sd:.07,dx:-.6,sc:'#a8843e',lw:1});
+    cel(RPB([-.04,-.17,.12,-.17,.12,-.12,-.04,-.12],.01,.003,8),'#5a4026',{sd:0,lw:.6});stk(CIR(-.3,-.12,.055),1,OUT);
+    [.16,.24].forEach(r=>stk(SO([.02,-.2-r*.5,.04+r*.4,-.2-r*.9]),.6,'#a8843e'))}
+}
+/* a relic as a charm: a round medallion whose rim is its label. o.big adds the glow at full size; o.frag: Broken, n of 3 pieces */
+function miniCharm(lb){const rim=charmRim(lb),hot=lb==='l'||lb==='m'||lb==='x';if(hot){g.save();g.globalCompositeOperation='lighter';rglow(0,0,2.4,LB[LBI[lb]].c,.4);g.restore()}cel(CIR(0,0,1),rim,{sd:0,lw:.6});fl(CIR(0,0,.48),lb==='cu'?'#6a5466':'#efe0bd')}
+function charmRim(lb){return lb==='x'?lbCol('x'):lb==='cu'?'#4e3a4c':lb?LB[LBI[lb]].c:'#a08a64'}
+function relicCharm(k,lb,o){o=o||{};const t=performance.now()/1000,rim=charmRim(lb),hot=lb==='l'||lb==='m'||lb==='x';
+  if(o.bail!==false){cel(CIR(0,-1.08,.17),'#8a7a5a',{sd:.02,lw:.8});fl(CIR(0,-1.08,.08),o.hole||'#5a4632')}
+  if(hot&&o.glow!==false){g.save();g.globalCompositeOperation='lighter';rglow(0,0,1.9,lb==='x'?rim:LB[LBI[lb]].c,.32+.1*Math.sin(t*2.6));g.restore()}
+  if(lb==='cu'&&o.glow!==false){rglow(0,0,1.7,'#3a1a38',.45)}
+  const face=lb==='cu'?'#6a5466':'#efe0bd';
+  const draw=()=>{cel(CIR(0,0,1),rim,{sd:.14,dx:-.6,lw:1.05});
+    if(lb==='x'){g.save();g.globalAlpha=.55;const cg=g.createConicGradient?g.createConicGradient(t*.8,0,0):null;if(cg){['#f0a0a0','#f0d890','#a8e0a0','#98c8f0','#c8a0f0','#f0a0a0'].forEach((c,i)=>cg.addColorStop(i/5,c));g.fillStyle=cg;g.fill(CIR(0,0,1));}g.restore();stk(CIR(0,0,1),1,OUT)}
+    cel(CIR(0,0,.78),face,{sd:.08,dx:.6,dy:.8,lw:.85});
+    if(lb==='cu'){g.save();g.clip(CIR(0,0,.78));g.globalAlpha=.75;tf(0,0,1.45,()=>relicIcon(k));g.restore()}else tf(0,0,1.45,()=>relicIcon(k));
+    if(lb==='cu'){// cracks through the rim and into the face
+      [[-.3,-.96,-.22,-.66,-.34,-.48],[.7,.7,.5,.52,.56,.36],[.96,-.24,.72,-.18]].forEach(a=>stk(SO(a),1,'#1e1018'))}
+    if(lb==='x')for(let i=0;i<3;i++){const a=t*.9+i*TAU/3;twinkle(Math.cos(a)*.9,Math.sin(a)*.9,.16+.05*Math.sin(t*4+i),'#fffbe8')}
+    else if(hot&&Math.sin(t*2.2+(o.seed||0))>.6)twinkle(.56,-.56,.18,'#fffbe0')};
+  if(!o.frag){draw();return}
+  // Broken: the pieces you have sit in place, the rest is a pencilled outline
+  const n=o.frag,cr=[-90,30,150].map((d,i)=>{const a=d*Math.PI/180,c=Math.cos(a),q=Math.sin(a),w=[.07,-.06,.05][i];return [.03,.02,c*.36-q*w,q*.36+c*w,c*.66+q*w,q*.66-c*w,c*1.2,q*1.2]});
+  g.save();g.setLineDash([.09,.07]);g.lineWidth=OLW*.6/K;g.strokeStyle='rgba(60,40,24,.55)';g.stroke(CIR(0,0,1));g.restore();
+  const poly=(a,p)=>{for(let j=0;j<a.length;j+=2)p.lineTo(a[j],a[j+1]);return p},sector=i=>{const a=cr[i],b=cr[(i+1)%3],p=new Path2D();p.moveTo(a[0],a[1]);poly(a.slice(2),p);
+    const a0=Math.atan2(a[7],a[6]),a1=Math.atan2(b[7],b[6]);p.arc(0,0,1.2,a0,a1+(a1<a0?TAU:0));poly(b.slice(0,-2).reverse().reduce((o,v,j,A)=>j%2?o:o.concat([A[j+1],v]),[]),p);p.closePath();return p};
+  const crack=a=>{const p=new Path2D();p.moveTo(a[0],a[1]);poly(a.slice(2,6),p);const e=Math.hypot(a[6],a[7]);p.lineTo(a[6]/e*1.02,a[7]/e*1.02);g.save();g.lineCap=g.lineJoin='round';g.lineWidth=OLW*.95/K;g.strokeStyle=OUT;g.stroke(p);g.restore()};
+  for(let i=0;i<Math.min(3,n);i++){g.save();g.clip(sector(i));draw();g.restore()}
+  if(n<3)for(let i=0;i<Math.min(3,n);i++){crack(cr[i]);crack(cr[(i+1)%3])}else cr.forEach(crack)}
+/* ---- the Vault: every relic you own hangs on the rails, your belt hangs below them. Tap a charm and the warden reads it out; tap it again to move it ---- */
+const VORD=['x','m','l','cu','e','r','c'];
+const vShelf=()=>M.inv.filter(r=>!M.carry.includes(r.id)).sort((a,b)=>VORD.indexOf(a.lb)-VORD.indexOf(b.lb)||RELIC[a.k].n.localeCompare(RELIC[b.k].n)||a.id-b.id);
+const boundLock=r=>r.cu==='bound'&&r.bd&&(r.bw||0)<10;
+const rSize=r=>r.cu==='glutton'?2:1;
+function vaultLay(u,fy){const land=SW>SH,cols=land?6:4,rows=land?2:3,R=land?19:21,x0=land?SW*.42:14,x1=land?SW-62:SW-14,pitch=(x1-x0)/cols,
+    hx=Array.from({length:cols},(_,i)=>x0+pitch*(i+.5)),rail=land?[68,142]:[116,198,280],hk=13,by=land?228:368,bR=land?19:21,bx0=land?x0+6:34,bx1=land?x1-6:SW-34;
+  return {land,cols,rows,R,hx,rail,hk,x0,x1,per:cols*rows,belt:{x0:bx0,x1:bx1,y:by,R:bR,ring:Array.from({length:5},(_,i)=>lerp(bx0+44,bx1-44,i/4))}}}
+const sagY=(L,x)=>{const b=L.belt,k=(x-b.x0)/(b.x1-b.x0);return b.y+Math.sin(Math.PI*clamp(k,0,1))*7};
+function vaultBg(u,fy,L){const w=SW,h=SH,R=mulb(31);
+  // stone walls, dim and cool, with a warm lamp glow on the left
+  g.fillStyle='#8e877c';g.fillRect(0,0,w,fy);tf(0,0,u,()=>{stones(-.2,-.2,w/u+.2,fy/u+.1,73,{rh:.42,w:.7,cols:['#9a9286','#8e877c','#a39b8e'],nohl:1})});
+  blotches(R,10,-u,-u,w+2*u,fy+u,.9*u,2.2*u,['rgba(40,30,20,','rgba(230,214,180,']);wallBrush(0,0,w,fy,.12);
+  const lg=g.createRadialGradient(w*.12,fy*.62,u*.2,w*.12,fy*.62,w*.7);lg.addColorStop(0,'rgba(255,214,140,.32)');lg.addColorStop(1,'rgba(255,214,140,0)');g.fillStyle=lg;g.fillRect(0,0,w,fy);
+  // the rails: dark beams, each held up by two iron brackets
+  L.rail.forEach((y,j)=>{tf(0,0,1,()=>{const p=RPB([L.x0,y-5,L.x1,y-5,L.x1,y+5,L.x0,y+5],2,1,j+3);K=1;cel(p,'#6a4a32',{sd:3,dx:-.6,lw:1})});
+    [L.x0+14,L.x1-14].forEach(x=>tf(x,y+5,u,()=>{cel(PL([-.07,0,.07,0,.04,.16,-.04,.16]),'#4e5256',{sd:.02,lw:.8})}))});
+  // the floor: flagstones
+  g.fillStyle='#6e665c';g.fillRect(0,fy,w,h-fy);tf(0,fy,u,()=>{const W=w/u;stk(SO([0,0,W,0]),1.2,'#3e3830');for(let r=0;r<4;r++){const y=.3+r*.44;stk(SO([0,y,W,y+.01]),.5,'rgba(30,24,18,.5)');for(let x=(r%2)*.7;x<W;x+=1.4)stk(SO([x,y-.44+.02,x+.02,y]),.45,'rgba(30,24,18,.45)')}});
+  const vg=g.createRadialGradient(w*.5,fy*.5,u,w*.5,fy*.5,w);vg.addColorStop(0,'rgba(20,14,10,0)');vg.addColorStop(1,'rgba(20,14,10,.42)');g.fillStyle=vg;g.fillRect(0,0,w,h)}
+// a charm hanging from a hook tip or a belt ring at (x,y): the charm hangs below with its bail on the point
+function hangAt(x,y,R,r,o){o=o||{};const sw=o.sw||0;tf(x,y,1,()=>{g.rotate(sw);tf(0,1.08*R,R,()=>relicCharm(r.k,r.lb,{seed:r.id}))})}
+function hookArt(x,y0,y1){const p=new Path2D();p.moveTo(x,y0);p.lineTo(x,y1-3);p.quadraticCurveTo(x,y1+3,x+4,y1+1);cord(p,2.2,'#a8864a')}
+function drawBelt(L,t){const b=L.belt,p=new Path2D();p.moveTo(b.x0-10,b.y-7);p.quadraticCurveTo((b.x0+b.x1)/2,b.y+14-7,b.x1+10,b.y-7);
+  // the strap: leather, stitched, with a brass buckle at its left end
+  g.save();g.lineCap='butt';g.lineWidth=16+OLW*.84;g.strokeStyle=OUT;g.stroke(p);g.lineWidth=16;g.strokeStyle='#7a5236';g.stroke(p);
+  g.setLineDash([4,4]);g.lineWidth=1.2;g.strokeStyle='rgba(240,214,170,.55)';[-5,5].forEach(d=>{const q=new Path2D();q.moveTo(b.x0-8,b.y-7+d);q.quadraticCurveTo((b.x0+b.x1)/2,b.y+14-7+d,b.x1+8,b.y-7+d);g.stroke(q)});g.restore();
+  [b.x0-2,b.x1+2].forEach(x=>{cel(CIR(x,b.y-8,6.5),'#7a5a3a',{sd:1.5,lw:.9});fl(CIR(x-1.2,b.y-9.2,2.4),'#a07a50')});
+  tf(b.x0+18,sagY(L,b.x0+18)-7,1,()=>{const q=new Path2D();q.rect(-9,-11,18,22);q._bb=[-9,-11,9,11];K=1;g.save();g.lineWidth=5+OLW*.84;g.strokeStyle=OUT;g.stroke(q);g.lineWidth=5;g.strokeStyle='#c9a24a';g.stroke(q);g.restore();cord(SO([0,-9,0,9]),2,'#c9a24a')})}
+function drawVaultRoom(t,u,fy){const L=vaultLay(u,fy),V=room.v||(room.v={pg:0,sel:null,sw:{}}),sh=vShelf(),np=Math.max(1,Math.ceil(sh.length/L.per));V.pg=Math.min(V.pg,np-1);
+  roomBg('vault|'+SW+'x'+SH,fy,()=>vaultBg(u,fy,L));
+  addHot(0,0,SW,SH,()=>{V.sel=null;say(vaultIdle())});
+  const swing=id=>{const s=V.sw[id];if(s===undefined)return 0;const e=t-s;return e<3?.22*Math.exp(-e*2.2)*Math.sin(e*7):0};
+  // the rails: a hook for every place; a charm on each hook that holds one
+  for(let i=0;i<L.per;i++){const c=i%L.cols,rw=(i/L.cols)|0,x=L.hx[c],y=L.rail[rw]+5,tip=y+L.hk,r=sh[V.pg*L.per+i];
+    if(r){const sel=V.sel===r.id;if(sel){g.save();g.globalCompositeOperation='lighter';rglow(x,tip+1.08*L.R,L.R*2.1,'#ffe8a0',.32);g.restore()}
+      hangAt(x,tip,L.R,r,{sw:swing(r.id)});addHot(x-L.R*1.25,y,L.R*2.5,L.hk+L.R*2.4,()=>vaultTap(r.id,'shelf'))}
+    hookArt(x,y,tip)}
+  if(np>1)[[-1,L.x0+4],[1,L.x1-4]].forEach(([d,x])=>{const y=L.rail[(L.rows-1)/2|0]+L.hk+L.R*1.3,on=d<0?V.pg>0:V.pg<np-1;if(!on)return;
+    at(x,y,26,()=>{paint(()=>pPoly(d<0?[[.45,-.5],[-.45,0],[.45,.5]]:[[-.45,-.5],[.45,0],[-.45,.5]]),'#c9a24a',{off:.05})});addHot(x-22,y-22,44,44,()=>{V.pg+=d;V.sel=null;sfx('tick')})});
+  // the belt and what hangs on it, in order
+  drawBelt(L,t);const c=carried();let slot=0;
+  c.forEach(r=>{const n=rSize(r),x=n>1?(L.belt.ring[slot]+L.belt.ring[slot+1])/2:L.belt.ring[slot],R=L.belt.R*(n>1?1.3:1),sel=V.sel===r.id,
+      tip=n>1?Math.max(sagY(L,L.belt.ring[slot]),sagY(L,L.belt.ring[slot+1]))+16:sagY(L,x)+6;
+    if(sel){g.save();g.globalCompositeOperation='lighter';rglow(x,tip+1.08*R,R*2.1,'#ffe8a0',.32);g.restore()}
+    if(n>1)[L.belt.ring[slot],L.belt.ring[slot+1]].forEach(rx=>cord(SO([rx,sagY(L,rx)+7,x,tip]),1.6,'#8a8f96'));
+    hangAt(x,tip,R,r,{sw:swing(r.id)});if(boundLock(r))tf(x,tip+.25*R,1,()=>padlock(R*.34));
+    for(let j=0;j<n;j++){const rx=L.belt.ring[slot+j];ringArt(rx,sagY(L,rx)+2)}
+    const s0=slot,hw=R*1.3*(n>1?1.6:1);addHot(x-hw,tip-14,hw*2,R*2.3+14,()=>vaultTap(r.id,'belt',s0));slot+=n});
+  for(let j=slot;j<5;j++){const rx=L.belt.ring[j],ry=sagY(L,rx)+2;ringArt(rx,ry);addHot(rx-L.belt.R*1.2,ry-10,L.belt.R*2.4,L.belt.R*2.6,()=>vaultTap(null,'ring',j))}
+  // the warden, by the lamp
+  const hx=L.land?Math.min(SW*.12,1.1*u):Math.min(SW*.16,.95*u),hs=u*.95;drawChar(hx,fy,hs,{...NPCS.warden,face:1,seed:5});
+  bubble(hx+.2*u,fy-1.08*hs,room.say,L.land?Math.min(300,L.x0-46):SW-46,{bottom:fy-1.12*hs,xMax:L.land?L.x0-8:SW-8})}
+function ringArt(x,y){const p=new Path2D();p.ellipse(x,y+4,3.2,6,0,0,TAU);cord(p,1.8,'#c9a24a')}
+function padlock(s){tf(0,0,s,()=>{const sh=new Path2D();sh.moveTo(-.5,0);sh.lineTo(-.5,-.45);sh.arc(0,-.45,.5,Math.PI,0);sh.lineTo(.5,0);cord(sh,.2,'#6e7276');cel(RPB([-.8,-.05,.8,-.05,.8,.9,-.8,.9],.15,.03,4),'#5a5e62',{sd:.08,lw:1});fl(CIR(0,.35,.14),'#2a2420')})}
+function vaultIdle(){const n=M.inv.length,c=carried().length;if(!n)return M.lostN?'Empty again. Elites carry relics: look for the ones that glow.':'Nothing here yet. Elites carry relics: look for the ones that glow.';
+  if(!c)return 'Your belt is empty. Tap a charm to read it, tap it again to carry it.';return slotsUsed()>=5?'A full belt. Lose a fight down there and every charm on it is gone.':'What you carry works. What stays here is safe.'}
+function relSay(r,extra){const L=relLines(r),cu=r.cu?`\n§Cursed: ${CURSE[r.cu].n}. ${CURSE[r.cu].d}`:'';let lens='';
+  if(r.k==='lens'&&M.carry.includes(r.id)){const cp=relAct().filter(e=>e.copy&&String(e.id).startsWith(r.id+'c'));lens=cp.length?`\nRight now it copies your ${cp.map(e=>RELIC[e.k].n).join(' and ')}.`:'\nRight now there is nothing for it to copy.'}
+  return `${relName(r)}.\n${L.join('\n')}${cu}${lens}${extra?'\n'+extra:''}`}
+function vaultTap(id,where,slot){const V=room.v,r=id&&invOf(id),now=performance.now()/1000,used=slotsUsed();
+  const hint=x=>(M.vMoves||0)<3?x:'';const moved=x=>{V.sw[x]=now;M.vMoves=(M.vMoves||0)+1;RA=null;rDirty=true;save()};
+  if(where==='ring'){const s=V.sel&&invOf(V.sel);if(!s){say(vaultIdle());return}
+    if(M.carry.includes(s.id)){M.carry=M.carry.filter(x=>x!==s.id).concat([s.id]);moved(s.id);sfx('tick');say(`${RELIC[s.k].n}, moved to the end of your belt.`);return}
+    if(used+rSize(s)>5){say(rSize(s)>1?'That one needs two free rings.':'Your belt is full. Tap a charm on it to swap.');room.shake=5;return}
+    M.carry.push(s.id);V.sel=null;moved(s.id);sfx('buy');say(`${RELIC[s.k].n}, on your belt.`);return}
+  if(where==='belt'){const s=V.sel&&V.sel!==id&&invOf(V.sel);
+    if(s&&M.carry.includes(s.id)){// swap two charms on the belt: order matters for a Twin Lens
+      const a=M.carry.indexOf(s.id),b=M.carry.indexOf(id);M.carry[a]=id;M.carry[b]=s.id;moved(id);moved(s.id);V.sel=null;sfx('tick');say(`Swapped. ${M.carry.some(x=>invOf(x).k==='lens')?'A Twin Lens copies whatever hangs to its right.':''}`.trim());return}
+    if(s){// a shelf charm onto this place on the belt; the one here goes back to the rails
+      if(boundLock(r)){say(`The ${RELIC[r.k].n} won't come off. ${10-(r.bw||0)} more wins in a row.`);room.shake=5;return}
+      if(used-rSize(r)+rSize(s)>5){say('That one needs two free rings.');room.shake=5;return}
+      const b=M.carry.indexOf(id);M.carry[b]=s.id;moved(id);moved(s.id);V.sel=null;sfx('buy');say(`${RELIC[s.k].n} on, ${RELIC[r.k].n} back on the rail.`);return}
+    if(V.sel===id){if(boundLock(r)){say(`It won't come off. ${10-(r.bw||0)} more win${10-(r.bw||0)>1?'s':''} in a row and it will.`);room.shake=5;return}
+      M.carry=M.carry.filter(x=>x!==id);if(r.cu==='bound'){r.bd=0;r.bw=0}V.sel=null;moved(id);sfx('tick');say(`${RELIC[r.k].n}, safe on the rail.`);return}
+    V.sel=id;V.sw[id]=now;sfx('tick');say(relSay(r,boundLock(r)?`It won't come off until you win ${10-(r.bw||0)} more in a row.`:hint('Tap it again to put it back.')));return}
+  // a charm on the rails
+  if(V.sel===id){if(used+rSize(r)>5){say(rSize(r)>1?'That one needs two free rings on your belt.':'Your belt is full. Tap a charm on it to swap.');room.shake=5;return}
+    M.carry.push(id);V.sel=null;moved(id);sfx('buy');say(`${RELIC[r.k].n}, on your belt.`);return}
+  V.sel=id;V.sw[id]=now;sfx('tick');say(relSay(r,hint('Tap it again to carry it.')))}
+
+/* ---- the Museum: the record of every relic ever found, best label first. Pieces of Broken ones fill in their outline ---- */
 function museumBg(u,fy){const w=SW,h=SH,R=mulb(23);
   const bg=g.createLinearGradient(0,0,0,fy);bg.addColorStop(0,'#c9b28c');bg.addColorStop(1,'#b59a72');g.fillStyle=bg;g.fillRect(0,0,w,fy);
   blotches(R,12,-u,-u,w+2*u,fy+u,.9*u,2.4*u,['rgba(90,60,30,','rgba(240,220,180,']);wallBrush(0,0,w,fy,.15);
@@ -3136,32 +3300,26 @@ function museumBg(u,fy){const w=SW,h=SH,R=mulb(23);
       cel(RPB([x-.34,F-.24,x+.34,F-.24,x+.34,F+.02,x-.34,F+.02],.02,.01,i+9),'#cfbe98',{sd:.04,lw:.9})})});
   g.fillStyle='#7e6a56';g.fillRect(0,fy,w,h-fy);tf(0,fy,u,()=>{const W=w/u;stk(SO([0,0,W,0]),1.2,'#4a3828');for(let r=0;r<4;r++){const y=.28+r*.42;stk(SO([0,y,W,y+.01]),.5,'rgba(40,28,18,.5)');for(let x=(r%2)*.6;x<W;x+=1.2)stk(SO([x,y-.42+.02,x+.02,y]),.45,'rgba(40,28,18,.45)')}});
   const vg=g.createRadialGradient(w*.5,fy*.5,u,w*.5,fy*.5,w);vg.addColorStop(0,'rgba(40,24,10,0)');vg.addColorStop(1,'rgba(40,24,10,.38)');g.fillStyle=vg;g.fillRect(0,0,w,h)}
-function museumLay(u,fy){const land=SW>SH,cw=land?58:66,ch=land?78:104,cols=5,gx=8,gy=8,x0=land?SW*.42:(SW-(cols*cw+(cols-1)*gx))/2,top=land?88:116;
-  const ns=Math.min(5,M.sock+(M.sock<5?1:0)),sr=land?21:26,sw=sr*2+14,sx0=x0+(cols*cw+(cols-1)*gx)/2-(ns-1)*sw/2;
-  return {land,cw,ch,cols,ns,sr,sock:Array.from({length:ns},(_,i)=>[sx0+i*sw,top]),setY:0,set:['storm','plague','bulwark'].map((s,i)=>[x0+(cols*cw+(cols-1)*gx)*(i+.5)/3,top+sr+(land?32:40)]),
-    card:Object.keys(RELIC).map((k,i)=>[x0+(i%cols)*(cw+gx)+cw/2,top+sr+(land?54:72)+Math.floor(i/cols)*(ch+gy)+ch/2])}}
-function museumTap(k){const r=RELIC[k];if(!M.rel.includes(k)){room.say='Not found yet. Elites carry relics: look for the ones that glow.';return}
-  const i=M.relE.indexOf(k);if(i>=0){M.relE.splice(i,1);room.say=`${r.n} is back on its cushion.`}
-  else if(M.relE.length<M.sock){M.relE.push(k);room.say=`${r.n}: ${r.d}`;sfx('buy')}else room.say='Every socket is full. Tap a socket to free it.';save()}
-function buySocket(){const c=SOCKG[M.sock+1];if(M.sock>=5)return;if(M.gems<c){room.say=`Another socket costs ${c} gems. Gems come from fights.`;room.shake=6;return}M.gems-=c;M.sock++;room.say='A new socket, set in stone.';sfx('buy');save()}
+function museumLay(u,fy){const land=SW>SH,cols=land?6:4,n=POOL.length,rows=Math.ceil(n/cols),gx=8,gy=8,x0=land?SW*.4:16,x1=land?SW-64:SW-16,cw=(x1-x0-(cols-1)*gx)/cols,top=land?70:112,ch=land?Math.min(104,(fy-top-14-(rows-1)*gy)/rows):Math.min(96,cw*1.2);
+  return {land,cw,ch,card:POOL.map((k,i)=>[x0+(i%cols)*(cw+gx)+cw/2,top+Math.floor(i/cols)*(ch+gy)+ch/2])}}
+function museumTap(k){const r=RELIC[k],s=M.seen[k],fr=M.frag[k]||0;
+  if(s===undefined){say('Not found yet. Elites carry relics: look for the ones that glow.');return}
+  const pc=fr?`\nBroken pieces: ${fr} of 3.${fr>=3?' The smith can forge them.':''}`:'';
+  if(s==='br'){say(`A Broken ${r.n}: ${fr} of 3 pieces.${fr>=3?' Take them to the smith.':' Find the rest and the smith can forge it.'}`);return}
+  const best={k,lb:s};say(`${relName(best)}, ${s==='cu'?'the only kind you have found.':'the best you have found.'}\n${relLines(best).join('\n')}${pc}`)}
 function drawMuseumRoom(t,u,fy){roomBg('museum',fy,()=>museumBg(u,fy));const L=museumLay(u,fy);
-  // sockets: round stone niches with brass rims; the last one is for sale
-  L.sock.forEach(([x,y],i)=>{const buy=i>=M.sock,k=M.relE[i];tf(x,y,L.sr,()=>{cel(CIR(0,0,1),buy?'#a8987a':'#7a6a56',{sd:.12,dx:.5,dy:.5,sc:'#5e5040',lw:1.1});cel(CIR(0,0,.78),buy?'#b8a888':'#4e4034',{sd:.1,dx:.6,dy:.6,sc:'#3a3026',lw:.9});
-    if(k)tf(0,0,1.5,()=>relicIcon(k));else if(buy){stk(SO([-.3,0,.3,0]),1.6,'#5e4a34');stk(SO([0,-.3,0,.3]),1.6,'#5e4a34')}});
-    if(buy)at(x,y+L.sr+12,44,()=>priceTag(0,0,SOCKG[M.sock+1],M.gems>=SOCKG[M.sock+1]));
-    addHot(x-L.sr,y-L.sr,L.sr*2,L.sr*2+(buy?24:0),()=>{if(buy)buySocket();else if(k)museumTap(k)})});
-  // the three sets: a lit plaque at 3 of a set
-  L.set.forEach(([x,y],i)=>{const s=['storm','plague','bulwark'][i],n=setN(s),on=n>=3;at(x,y,Math.max(40,u*.55),()=>{paint(()=>pRect(-1.3,-.26,2.6,.52,.12),on?'#e8d6a8':'#b8a27c',{off:.04});
-    text(`${RSET[s].n} ${Math.min(n,3)}/3`,0,.02,.27,on?INK:'#5a4632',{w:700})});addHot(x-1.3*Math.max(40,u*.55),y-.26*Math.max(40,u*.55),2.6*Math.max(40,u*.55),.52*Math.max(40,u*.55),()=>{room.say=`${RSET[s].n}, 3 relics: ${RSET[s].d}`})});
-  // the relics on their cushions
-  Object.keys(RELIC).forEach((k,i)=>{const [x,y]=L.card[i],own=M.rel.includes(k),eq=M.relE.includes(k),r=RELIC[k];
-    const hh=L.ch/L.cw;at(x,y,L.cw,()=>{paint(()=>pRect(-.5,-hh/2,1,hh,.1),eq?'#c08a46':'#8a5a34',{tex:'wood',off:.04});paint(()=>pRect(-.42,-hh/2+.08,.84,hh-.44,.06),own?'#efe0bd':'#bfae90',{off:.03})});
-    tf(x,y-L.ch*.1,L.cw*.48,()=>{cel(EL(0,.46,.62,.18),own?SETC[r.set]:'#a8987a',{sd:.04,lw:.9});if(own)relicIcon(k);else{g.save();g.globalAlpha=.32;relicIcon(k);g.restore()}});
-    at(x,y+L.ch/2-11,L.cw,()=>text(own?r.n.split(' ').pop():'?',0,0,.18,'#fff6dc',{st:1,w:700}));
+  POOL.forEach((k,i)=>{const [x,y]=L.card[i],s=M.seen[k],own=!!s&&s!=='br',fr=M.frag[k]||0,hh=L.ch/L.cw;
+    at(x,y,L.cw,()=>{paint(()=>pRect(-.5,-hh/2,1,hh,.1),'#8a5a34',{tex:'wood',off:.04});paint(()=>pRect(-.42,-hh/2+.08,.84,hh-.3,.06),own||fr?'#efe0bd':'#bfae90',{off:.03})});
+    const cy=y-L.ch*.1,R=Math.min(L.cw*.3,L.ch*.24);
+    tf(x,cy+R*1.05,R,()=>{const c=new Path2D();c.ellipse(0,0,1.25,.32,0,0,TAU);c._bb=[-1.25,-.32,1.25,.32];cel(c,own?sh(LB[LBI[s]].c,.08):'#a8987a',{sd:.05,lw:.9})});
+    if(own)tf(x,cy,R,()=>relicCharm(k,s,{bail:false,seed:i}));
+    else if(fr)tf(x,cy,R,()=>relicCharm(k,null,{frag:fr,bail:false}));
+    else tf(x,cy,R,()=>{g.save();g.globalAlpha=.3;relicCharm(k,'c',{bail:false,glow:false});g.restore()});
+    if(own&&fr)tf(x+R*.95,cy-R*.75,R*.36,()=>relicCharm(k,null,{frag:fr,bail:false}));
+    at(x,y+L.ch/2-L.ch*.13,L.cw,()=>text(own||fr?RELIC[k].n.split(' ').pop():'?',0,0,.15,own||fr?INK:'#6a5640',{w:700}));
     addHot(x-L.cw/2,y-L.ch/2,L.cw,L.ch,()=>museumTap(k))});
-  // the curator
   const hx=L.land?Math.min(SW*.2,1.6*u):Math.min(SW*.22,1.2*u)+.1*u,hs=u*.95;drawChar(hx,fy,hs,{...NPCS.curator,face:1,seed:3});
-  bubble(hx+.2*u,fy-1.3*u,room.say,L.land?Math.min(250,SW*.34):Math.min(230,SW*.58))}
+  bubble(hx+.2*u,fy-1.3*u,room.say,L.land?Math.min(300,SW*.4-46):SW-46,{xMax:L.land?SW*.4-8:SW-8})}
 
 function drawLiftRoom(t,u,fy){
   const w=SW,h=SH;
@@ -3248,7 +3406,7 @@ function drawResultRoom(t,u,fy){
 }
 function renderRoom(t){
   HOT.length=0;const u=clamp(Math.min(SW/5.2,SH/7),56,120),fy=Math.round(SH*.8);
-  if(room.k==='forge')drawForgeRoom(t,u,fy);else if(room.k==='museum')drawMuseumRoom(t,u,fy);else if(room.k==='train')drawTrainRoom(t,u,fy);else if(room.k==='stop')drawStopRoom(t,u,fy);else if(room.k==='result')drawResultRoom(t,u,fy);else drawLiftRoom(t,u,fy);
+  if(room.k==='forge')drawForgeRoom(t,u,fy);else if(room.k==='museum')drawMuseumRoom(t,u,fy);else if(room.k==='vault')drawVaultRoom(t,u,fy);else if(room.k==='train')drawTrainRoom(t,u,fy);else if(room.k==='stop')drawStopRoom(t,u,fy);else if(room.k==='result')drawResultRoom(t,u,fy);else drawLiftRoom(t,u,fy);
   finish();if(room.drop){g.fillStyle=`rgba(0,0,0,${Math.min(1,room.drop*1.2)})`;g.fillRect(0,0,SW,SH)}else if(room.rise){g.fillStyle=`rgba(0,0,0,${Math.min(1,room.rise*1.5)})`;g.fillRect(0,0,SW,SH)}
 }
 
@@ -3275,7 +3433,7 @@ function setH(el,h){if(el&&el._h!==h){el.innerHTML=h;el._h=h}}
 function buildPanel(key){
   if(!key){panel.classList.add('hide');return}
   panel.classList.remove('hide');
-  if(key[0]==='b'){const b=TOWN.B[+key.slice(1)];panel.innerHTML=b.soon?`<h3>${b.n}</h3><div class="sm">Coming soon</div>`:`<button class="btn gold wide" style="margin:0" data-a="enter">Enter the ${b.n}</button>`}
+  if(key[0]==='b'){const b=TOWN.B[+key.slice(1)];panel.innerHTML=b.soon?`<h3>${b.n}</h3><div class="sm">${b.d}</div>`:`<button class="btn gold wide" style="margin:0" data-a="enter">Enter the ${b.n}</button>`}
   else if(key==='lift'){panel.innerHTML=`<h3>Mine Lift</h3><div class="sm">Floor ${F.D} · deepest ${M.deep}${M.rush&&M.rush.D!==F.D?` · Gold rush on floor ${M.rush.D}!`:' · rigs keep mining while you are up'}</div><div class="btns"><button class="btn gold" data-a="goup">Ride up to town</button></div>`}
   else if(key==='gate'){panel.innerHTML=`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns"><button class="btn gold" data-a="buyfl" id="pb"></button></div>`}
   else if(key==='cart'){panel.innerHTML=`<h3 style="font-size:18px">Supply cart</h3><div class="cartg">`+RUPS.map((u,i)=>`<button class="btn" data-a="r${i}" id="rb${i}"></button>`).join('')+`</div>`}
@@ -3389,7 +3547,7 @@ function update(dt){
     F.veins.forEach(v=>{if(!v.lv)return;const a=rate(v)*dt;F.mined+=a;v.acc+=a;v.ft+=dt;if(v.ft>=1.2){v.ft=0;if(v.acc>0)float(v.x+.3,rigTop(v)+.28,'+'+fmt(v.acc),'#ffe9a0');v.acc=0}});
     if(cur!==null&&cur<100&&!P.mv){
       const v=F.veins[cur];P.swingT+=dt;P.face=v.x>P.x?1:-1;PW.ph=(PW.ph+dt/PWT)%1;
-      if(P.swingT>=swingT()){P.swingT=0;P.swing=1;rushHit(v);addNoise(F.D,NZ.swing);const y=handYield(v)*rushMul(v);F.mined+=y;R.cash+=y;minerXp(1+v.t+Math.floor(F.D/10));float(v.x-P.face*.2,1.3,'+'+fmt(y));burst(v.x-P.face*.1,.4+Math.random()*.3,VT[v.t].c,5);sfx('hit')}
+      if(P.swingT>=swingT()){P.swingT=0;P.swing=1;rushHit(v);addNoise(F.D,NZ.swing);rEv('swing');const y=handYield(v)*rushMul(v);F.mined+=y;R.cash+=y;minerXp(1+v.t+Math.floor(F.D/10));float(v.x-P.face*.2,1.3,'+'+fmt(y));burst(v.x-P.face*.1,.4+Math.random()*.3,VT[v.t].c,5);sfx('hit')}
     }else{P.swingT=Math.min(P.swingT,swingT()*.6);PW.ph=0;PW.streak=0}
   }
   fxTick(dt);
@@ -3668,11 +3826,11 @@ const WEAP={
   dagger:{n:'Twin Daggers',tool:'dagger',dmg:4.6,cyc:.3,heavy:2.6,charge:.5,stk:1,d:'Fast taps. Every hit adds element stacks.'},
   bomb:{n:'Bomb Satchel',tool:'bomb',dmg:17,cyc:.72,heavy:1,charge:.55,bomb:1,R:.95,fuse:2,d:'Tap plants a charge (2 s). Hold to throw it far.'}};
 const wpn=()=>WEAP[FT?FT.wpn:M.wpn]||WEAP.pick;
-const pMaxHp=()=>Math.round(100*(1+.1*lvB('end'))*(hasR('anvil')?1.3:1));
+const pMaxHp=()=>Math.round(100*(1+.1*lvB('end'))*rMul('hp'));
 const pDmg=()=>wpn().dmg*(1+.08*lvB('str'))*dmgMul();
-const pCyc=()=>Math.max(.18,wpn().cyc/(1+.03*lvB('agi'))/(FT&&FT.haste>0?1.3:1));
-const pParry=()=>Math.min(.42,(.17+.005*lvB('agi'))*(hasR('hide')?1.4:1));
-const pCrit=()=>Math.min(.45,.02*lvB('app'));
+const pCyc=()=>Math.max(.18,wpn().cyc/(1+.03*lvB('agi'))/(FT&&FT.haste>0?1.3:1)/rMul('spd'));
+const pParry=()=>Math.min(.55,(.17+.005*lvB('agi'))*rMul('parryW'));
+const pCrit=()=>Math.min(.6,.02*lvB('app')+rAdd('crit'));
 const lootMul=()=>1+.04*lvB('app');
 const CRIT=2.2;
 
@@ -3683,7 +3841,7 @@ const fui=$('fui');
 /* ---- mining noise: working a floor makes noise. There is no bar: a crack creeps up the wall, dust sifts down, loose stones tremble.
    When the noise is full, eyes glint in the crack and an encounter waits there. One per floor; it never interrupts anything ---- */
 const NZ={swing:.003,tap:.012,rig:.0005};
-const nzMul=()=>1;
+const nzMul=()=>rMul('nz');
 const AFX={shield:{n:'Shielded'},swift:{n:'Swift'},split:{n:'Splitting'}};
 function wdOf(D){const w=M.wd||(M.wd={});let o=w[D];if(!o||o.nz===undefined)o=w[D]={nz:0,w:o&&o.w||null,r:rand(.15,.85)};return o}
 // before the first fight, only floor 2 wakes (the scripted first creature)
@@ -3697,6 +3855,7 @@ function mkWander(D){M.wn=(M.wn||0)+1;if(!M.tutF)return {k:'rat',c:1,el:0,tut:1,
   const el=Math.random()<1/15*(1+.03*lvB('app')),W=WORLD(D);let k='rat',c=1;
   if(W===1){if(D>=2&&Math.random()<.42)k='brute';else c=ri(1,Math.min(3,1+Math.ceil(D/2)))}
   if(el&&k==='rat')c=Math.min(c,2);
+  if(cursed('restless'))c=Math.max(c,2);
   return {k,c,el:el?1:0,af:el?pick(Object.keys(AFX)):null,em:0}}
 // the crack sits low on the wall between the veins, clear of the lift, the cart and the shaft
 function placeCrack(wd){const busy=[...F.veins.map(v=>[v.x,1.15]),[F.cart.x,1.4],...F.beams.map(b=>[b.x,.62])];let x=lerp(4.2,F.len-2.6,wd.r);
@@ -3732,6 +3891,7 @@ function startFight(){const w=curW();if(!w||FT)return;const D=F.D,side=w.x>=P.x?
   for(let i=0;i<w.c;i++){const f=mkFoe(w.k,D,!!w.el&&i===0,i);if(f.el&&w.af){f.af=w.af;if(w.af==='shield')f.sh=f.shMax=Math.round(f.max*.4)}if(w.tut)f.dmg*=.5;FT.foes.push(f)}
   P.face=side;P.target=null;P.goal=null;P.mv=false;cur=null;pk=null;panel.classList.add('hide');hint.style.display='none';
   layFoes(true);FT.foes.forEach((f,i)=>{f.x=w.x;f.rise=-i*.3});fui.classList.remove('hide');fuiLayout();padIcon();skBtn(0);skBtn(1);
+  FT.rc={};rEv('start');
   if(w.tut){FT.tut={step:0,hits:0};FT.hint='Tap the strike pad when the ring meets the gold circle.'}
   sfx('buy');save()}
 // line the foes up in front of the player: the first in reach, the rest close behind
@@ -3747,7 +3907,7 @@ function fStrike(kind,perfect){const f=target();if(!f||FT.end)return;FT.sw=FT.t;
   if(kind==='heavy'){FT.shake=Math.max(FT.shake,3)}}
 function landHit(){const h=FT.hitF;FT.hitF=null;const f=h.f;if(f.dead)return;const W=wpn();
   if(W.bomb){if(h.kind==='counter')explode({x:f.x,crit:true,pb:1},0);else plantBomb(h.perfect,h.kind==='heavy');return}
-  let d=pDmg()*rand(.92,1.08),crit=h.perfect||h.kind==='counter'||Math.random()<pCrit();
+  let d=pDmg()*rand(.92,1.08),crit=h.perfect||h.kind==='counter'||Math.random()<pCrit()||relAct().some(e=>e.k==='clock'&&e.ln>=3&&lowHp(e));
   if(h.kind==='heavy')d*=W.heavy;if(h.kind==='counter')d*=1.5;if(f.stun>0)d*=1.25;if(crit)d*=CRIT;
   strikeFoe(f,d,crit,h.kind);
   if(h.kind==='heavy'&&W.stag){const o=nearOthers(f,1)[0];if(o&&Math.abs(o.x-f.x)<1.4){strikeFoe(o,d*.8,crit,'heavy');o.hurt=1}}
@@ -3759,7 +3919,7 @@ function strikeFoe(f,d,crit,kind){if(f.dead)return;
   if(f.sh>0&&kind!=='venom'){const ab=Math.min(f.sh,Math.round(d));f.sh-=ab;d-=ab;fnum(f.x,barY(f)+.4,String(ab),'#b8cce0',.32);f.flash=.1;if(f.sh<=0){pop(f,'Shield broken!','#cfe0f0',.36);burst(f.x,EN[f.k].sp*.6,'#cfe0f0',12);sfx('hit')}if(d<1)return}
   if(FT.tut&&FT.tut.step===0&&kind!=='venom'&&++FT.tut.hits>=3){FT.tut.step=1;f.gap=.2;f.t=0}const ar=EN[f.k].armor&&!(f.stun>0)&&kind!=='venom';if(ar){d*=1-EN[f.k].armor;if(!f.arT||FT.t-f.arT>2.5){f.arT=FT.t;pop(f,'Armoured: parry or stagger it','#d8d0c4',.24)}}
   d=Math.max(1,Math.round(d));dmgFoe(f,d,crit&&!ar,ar?'armor':kind);if(f.dead)return;
-  if(wpn().stag&&kind!=='bomb'&&kind!=='chain'&&kind!=='venom'&&kind!=='skill')addStag(f,(kind==='heavy'?.45*(hasR('anvil')?2:1):kind==='counter'?.4:.16)*(crit?1.3:1)*(f.boss?.5:f.el?.75:1));
+  if(wpn().stag&&kind!=='bomb'&&kind!=='chain'&&kind!=='venom'&&kind!=='skill')addStag(f,(kind==='heavy'?.45:kind==='counter'?.4:.16)*(crit?1.3:1)*(f.boss?.5:f.el?.75:1));
   onHit(f,d,crit,kind)}
 function interrupt(f){f.st='idle';f.t=0;f.gap=.6;if(FT.ring&&FT.ring.f===f)FT.ring=null;pop(f,'Interrupted!','#e8c890',.32)}
 function addStag(f,a){if(f.stgT>0)return;f.stg=Math.min(1,(f.stg||0)+a);if(f.stg>=1){f.stg=0;f.stgT=2;f.stun=2;f.st='stun';if(FT.ring&&FT.ring.f===f)FT.ring=null;pop(f,'Staggered!','#ffd36a',.42);FT.shake=Math.max(FT.shake,5);lifeSfx('tock')}}
@@ -3775,19 +3935,19 @@ function explode(b,chain){if(b.done)return;b.done=1;const R_=WEAP.bomb.R*bombR()
   liveFoes().forEach(f=>{if(Math.abs(f.x-b.x)>R_+.22*(EN[f.k].sc||1))return;let d=WEAP.bomb.dmg*(1+.08*lvB('str'))*dmgMul()*rand(.92,1.08)*(1+.25*(chain||0))*bombDmg()*(b.pb?.8:1)*(b.det?1.3:1);
     if(f.stun>0)d*=1.25;if(b.crit)d*=CRIT;strikeFoe(f,d,b.crit,'bomb');if(f.dead)return;f.hurt=1;f.x+=Math.sign(f.x-b.x||FT.side)*.16;if(f.st==='wind'&&EN[f.k].sp<1&&!f.boss)interrupt(f)});
   if(hasR('fuse'))FT.bombs.forEach(o=>{if(!o.done&&o.t>=o.fly&&Math.abs(o.x-b.x)<=R_*1.6){o.det=b.det;setTimeout(()=>{if(FT)explode(o,(chain||0)+1)},90)}})}
-const dmgMul=()=>(1+.12*(M.wlv[FT?FT.wpn:M.wpn]||0))*(hasR('greed')?1+greedPct():1);
+const dmgMul=()=>(1+.12*(M.wlv[FT?FT.wpn:M.wpn]||0))*rMul('dmg');
 // top of a creature's little health bar, in units above the ground: numbers and calls start above it
 const barY=f=>{const e=EN[f.k];return e.sp*(f.el?1.18:1)*(e.big?1.12:1)*(f.sc||1)+.2};
 function dmgFoe(f,d,crit,kind){f.hp-=d;if(FT.tut&&FT.tut.step<3)f.hp=Math.max(f.hp,Math.ceil(f.max*.3));f.hurt=Math.max(f.hurt,crit?.9:.6);f.flash=.12;
   const y=barY(f)+.2+(crit?.25:.18);fnum(f.x,y,String(d),kind==='armor'?'#c8c0b4':crit?'#ffd23a':'#fff6dc',crit?(kind==='heavy'?.62:.5):kind==='heavy'?.46:.36,crit);
   burst(f.x-FT.side*.15,EN[f.k].sp*.55,crit?'#ffd36a':'#e6d2b0',crit?10:5);if(crit)FT.shake=Math.max(FT.shake,kind==='heavy'?5:2.5);
   if(f.hp<=0)killFoe(f)}
-function killFoe(f){if(f.dead)return;f.hp=0;f.dead=.001;f.st='dead';FT.kills++;if(hasR('spore')&&f.ven>0){const v=f.ven;liveFoes().forEach(o=>{if(o!==f){addStacks(o,'venom',v);burst(o.x,EN[o.k].sp*.6,ELEM.venom.c,6)}})}if(FT.ring&&FT.ring.f===f)FT.ring=null;const e=EN[f.k];
+function killFoe(f){if(f.dead)return;f.hp=0;f.dead=.001;f.st='dead';FT.kills++;rEv('kill',{f});if(FT.ring&&FT.ring.f===f)FT.ring=null;const e=EN[f.k];
   const gm=Math.max(1,Math.round(e.gems*(1+(FT.D-1)*.35)*(f.el?5:1)*lootMul()));M.gems+=gm;M.rec.gems=(M.rec.gems||0)+gm;FT.gems+=gm;
-  minerXp(e.xp*(f.el?3:1));lifeSfx('squeak');FT.drops.push({x:f.x+rand(-.15,.15),n:gm,t:0,fly:-1});
+  minerXp(e.xp*(f.el?3:1));lifeSfx('squeak');if(f.el&&!FT.rd)eliteDrop(f);FT.drops.push({x:f.x+rand(-.15,.15),n:gm,t:0,fly:-1});
   if(f.af==='split'){pop(f,'It splits!','#e0b8c0',.36);[-1,1].forEach((sd,j)=>{const c=mkFoe(f.k,FT.D,false,FT.foes.length);c.max=c.hp=Math.max(1,Math.round(f.max*.2));c.dmg=f.dmg*.45;c.sc=.72;c.kid=1;c.x=f.x+sd*.25;c.st='idle';c.gap=.9+j*.5;FT.foes.push(c)})}
   burst(f.x,.3,'#8a7262',14);layFoes(false);save()}
-function fGuard(){if(FT.end||FT.gd!==null||FT.gcd>0)return;FT.gd=0;FT.ch=0;FT.heavyT=0;sfx('tick')}
+function fGuard(){if(FT.end||FT.gd!==null||FT.gcd>0)return;if(cursed('sever')){if(FT.t-(FT.svT||-9)>2.5){FT.svT=FT.t;mSay('The guard is chained shut!',2.4,1)}return}FT.gd=0;FT.ch=0;FT.heavyT=0;sfx('tick')}
 // numbers stack by the target; words ("Parry!", "Staggered!") are calls: one at a time, each waits its turn so they never pile up
 function fnum(x,y,s,c,sz,crit,gem){if(!gem&&/[A-Za-z]/.test(s)){const last=FT.pops.filter(p=>p.word).pop(),t0=last?Math.min(0,last.t-.5):0;FT.pops.push({x,y:y+.2,s,c,sz,word:1,t:t0});return}
   const n=FT.pops.filter(p=>!p.word&&p.t<.5&&Math.abs(p.x-x)<.7).length;FT.pops.push({x:x+rand(-.08,.08),y:y+n*.44,s,c,sz,crit,gem,t:0})}
@@ -3803,7 +3963,7 @@ function foeAI(f,dt){const e=EN[f.k];f.t+=dt;f.hurt=Math.max(0,f.hurt-dt*3);f.fl
   const d=f.tx+(f.st==='idle'&&f.so?f.so:0)-f.x;if(Math.abs(d)>.02){f.x+=Math.sign(d)*Math.min(Math.abs(d),dt*(f.st==='enter'?2.4:1.6)*(f.af==='swift'?1.5:1));f.walk=(f.walk||0)+dt*9}else if(f.st==='enter'){f.st='idle';f.t=0}
   if(f.st==='idle'){if(!f.so||f.t>(f.sot||0)){f.sot=f.t+rand(1.2,2.6);f.so=rand(-.14,.14)}
     if(f.t>=f.gap&&!FT.ring&&FT.t>=(FT.nextAtk||.9)&&Math.abs(f.x-P.x)<=e.range+1.25&&(!FT.tut||FT.tut.step>=1)){let r=Math.random(),a=e.atk[0];for(const x of e.atk){if(r<x.p){a=x;break}r-=x.p}
-      const tu=FT.tut&&FT.tut.step<3;if(tu)a=e.atk[0];f.atk=a;f.n=tu?1:a.n||1;f.st='wind';f.t=0;f.windT=tu?(FT.tut.step===1?1.7:1.35):a.wind*(f.el?.85:1)*(f.af==='swift'?.65:1);FT.ring={f,t:0,T:f.windT};
+      const tu=FT.tut&&FT.tut.step<3;if(tu)a=e.atk[0];f.atk=a;f.n=tu?1:a.n||1;f.st='wind';f.t=0;f.windT=tu?(FT.tut.step===1?1.7:1.35):a.wind*(f.el?.85:1)*(f.af==='swift'?.65:1)*(f.ven&&relAct().some(e=>e.k==='gland'&&e.ln>=2)?1+Math.min(.3,.01*f.ven):1);FT.ring={f,t:0,T:f.windT};
       if(tu){FT.saidH=null;FT.hint=FT.tut.step===1?"It's winding up! Hold the guard pad.":'Now press guard just as the red ring closes!'}}}
   else if(f.st==='wind'){FT.ring.t=f.t;if(f.t>=f.windT){foeHit(f);f.n--;if(f.n>0){f.st='wind';f.t=0;f.windT=f.atk.gn;FT.ring={f,t:0,T:f.windT,fast:1}}else{f.st='rec';f.t=0;FT.ring=null}}}
   else if(f.st==='rec'){if(f.t>=f.atk.rec){f.st='idle';f.t=0;f.gap=rand(e.gap[0],e.gap[1])*(f.el?.75:1)*(f.af==='swift'?.6:1)}}}
@@ -3812,11 +3972,10 @@ function foeHit(f){const a=f.atk;f.lunge=1;let d=f.dmg*a.hit*rand(.9,1.1)*dmgTak
   if(FT.gd!==null&&FT.gd<=pParry()){// perfect parry: no damage, the creature reels and you counter
     FT.parries++;M.tutG=1;if(FT.tut&&FT.tut.step<3){FT.tut.step=3;FT.hint='Ha! Now finish it.'}f.stun=EN[f.k].armor?1.5:.75;f.st='stun';FT.ring=null;pop(f,'Parry!','#ffe08a',.42);sfx('perfect',4);lifeSfx('tock');FT.shake=3;
     FT.gd=null;FT.gcd=0;FT.sw=FT.t-pCyc();fStrike('counter',true);
-    if(setOn('bulwark')){addStag(f,1);const h=Math.round(FT.max*.05);FT.hp=Math.min(FT.max,FT.hp+h)}
-    if(hasR('bell')){const k=FT.lastSk||M.skE.find(x=>x);if(k)setTimeout(()=>{if(FT&&!FT.end)castSkill(0,k)},260)}return}
+    rEv('parry',{f});return}
   if(FT.gd!==null&&FT.tut&&FT.tut.step===1){FT.tut.step=2;FT.hint='Blocked! Next time, press it just as the ring closes.'}
-  if(FT.gd!==null){d*=a.heavy?(hasR('hide')?.25:.5):(hasR('hide')?0:.3);fnum(P.x,1.6,d<1?'Blocked!':'Blocked '+Math.round(d),'#e6d2b0',.3);sfx('hit')}
-  else{FT.flinch=1;FT.ch=0;FT.heavyT=0;FT.shake=Math.max(FT.shake,a.heavy?7:4);lifeSfx('thud');fnum(P.x,1.6,'-'+Math.round(d),'#ff9a7a',a.heavy?.52:.42)}
+  if(FT.gd!==null){d*=(a.heavy?.5:.3)*rMul('block');rEv('block',{f});fnum(P.x,1.6,d<1?'Blocked!':'Blocked '+Math.round(d),'#e6d2b0',.3);sfx('hit')}
+  else{if(cursed('glass'))d=Math.max(d,FT.max*.4);rEv('hitTaken',{d});FT.flinch=1;FT.ch=0;FT.heavyT=0;FT.shake=Math.max(FT.shake,a.heavy?7:4);lifeSfx('thud');fnum(P.x,1.6,'-'+Math.round(d),'#ff9a7a',a.heavy?.52:.42)}
   if(FT.shield>0&&d>0){const ab=Math.min(FT.shield,d);FT.shield-=ab;d-=ab;burst(P.x+FT.side*.7,.8,'#a8a090',6);const rf=Math.round(ab*.5);if(rf>0&&!f.dead){strikeFoe(f,rf,false,'chain')}}
   FT.hp=Math.max(0,FT.hp-Math.round(d));if(FT.hp<=0&&!FT.end){FT.end='lost';FT.endT=0;FT.ring=null;sfx('fail')}}
 
@@ -3829,25 +3988,106 @@ const SKILL={
   det:{n:'Detonate',s:'Blast',cd:6,d:'Blow every charge now, 30% harder. No charges: a blast in front of you.'},
   spark:{n:'Spark Chain',s:'Spark',cd:10,d:'Lightning jumps through up to 4 creatures: 1.8x damage and 3 element stacks each.'},
   wind:{n:'Second Wind',s:'Wind',cd:25,d:'Heal 35% of your HP and strike 30% faster for 5 s.'}};
+/* ---- relics. Each one is a single table row and stands alone; there are no sets and no combo list. Relics read and write the same
+   events and resources, so the right three feed each other. A row:
+     n name · d its one line ({v} is its value at the relic's label) · vals its value at Common, Rare, Epic, Legendary, Mythic, Celestial, Cursed
+     sc 'mul' or 'div': how a Twin Lens copy at s% strength scales the value · x1 / x2 the Legendary and Mythic extra lines · cel the Celestial twist
+     on event hooks: hit, parry, block, hitTaken, kill, skill, start, end, streak · mod modifiers: dmg, parryW, cdRate, spd, crit, hp, block, rig, nz, assist, away
+   Adding a relic means adding a row. e (passed to every hook) holds its value v, its extra-line level ln (1 Legendary, 2 Mythic, 3 Celestial) and id ---- */
+const LB=[{k:'c',n:'Common',c:'#a9a59d'},{k:'r',n:'Rare',c:'#5b8fd6'},{k:'e',n:'Epic',c:'#9b68d4'},{k:'l',n:'Legendary',c:'#e2ac34'},{k:'m',n:'Mythic',c:'#d0453a'},{k:'x',n:'Celestial',c:'#e8dcf4'},{k:'cu',n:'Cursed',c:'#4e3a4c'}];
+const LBI=Object.fromEntries(LB.map((l,i)=>[l.k,i]));
+const lbCol=lb=>lb==='x'?hsl2hex(Math.round(performance.now()/25/7.5)*7.5,.62,.7):LB[LBI[lb]].c;
+const lowHp=e=>FT&&FT.hp<FT.max*(e.ln>=2&&e.k==='clock'?.5:.3);
 const RELIC={
-  fuse:{n:'Fuse Charm',set:'storm',d:'Charges carry your element, and a blast sets off the charges near it.'},
-  coil:{n:'Storm Coil',set:'storm',d:'Shock jumps to one more creature and hits 50% harder.'},
-  clock:{n:'Clockwork Heart',set:'storm',d:'Below 30% HP, cooldowns run twice as fast.'},
-  cuts:{n:'Thousand Cuts',set:'plague',d:'Every 10th dagger hit repeats all the stacks on the target.'},
-  fang:{n:'Rotting Fang',set:'plague',d:'Venom ticks can crit.'},
-  spore:{n:'Spore Sac',set:'plague',d:'When a poisoned creature dies, its Venom spreads to the others.'},
-  bell:{n:'Echoing Bell',set:'bulwark',d:'A perfect parry casts your last skill for free.'},
-  hide:{n:'Iron Hide',set:'bulwark',d:'A block shrugs off normal blows, and the parry window is 40% wider.'},
-  anvil:{n:'Anvil Heart',set:'bulwark',d:'+30% HP, and heavy hits build double Stagger.'},
-  greed:{n:"Miner's Greed",set:'bulwark',d:"+1% damage for every 10% of this floor's quota you mined since you came down."}};
-const RSET={storm:{n:'Stormcaller',d:'Every blast and every skill adds 2 Shock stacks to what it hits, and Shock jumps hit twice as hard.'},
-  plague:{n:'Plaguebearer',d:'Venom deals double damage and stacks up to 40.'},
-  bulwark:{n:'Bulwark',d:'A perfect parry fills the Stagger bar and heals 5% of your HP.'}};
-const hasR=k=>M.relE.includes(k);
-const setN=s=>M.relE.filter(k=>RELIC[k]&&RELIC[k].set===s).length,setOn=s=>setN(s)>=3;
+  gland:{n:'Venom Gland',d:'Every hit adds {v} Venom stack{s}.',vals:[1,1.5,2,2.5,3,3.5,3],sc:'mul',ic:'gland',
+    x1:'Crits add twice as many.',x2:'Each Venom stack slows its wind-ups by 1%, up to 30%.',cel:'Venom heals you for a tenth of the damage it deals.',
+    on:{hit(e,c){if(c.kind==='chain'||c.kind==='venom')return;addStacks(c.f,'venom',e.v*(c.crit&&e.ln>=1?2:1))}}},
+  cuts:{n:'Thousand Cuts',d:'Every {v}th hit repeats all the stacks on the target.',vals:[10,9,8,7,6,5,4],sc:'div',ic:'cuts',
+    x1:'The repeat also deals 5 damage per stack.',x2:'It repeats them twice.',cel:'It also copies them onto every other creature.',
+    on:{hit(e,c){if(c.kind==='chain'||c.kind==='venom')return;const n=FT.rc[e.id]=(FT.rc[e.id]||0)+1;if(n%e.v)return;const f=c.f,v=f.ven||0,s=f.shk||0;if(!v&&!s)return;
+      for(let r=0;r<(e.ln>=2?2:1);r++){if(v)addStacks(f,'venom',v);if(s)addStacks(f,'shock',s)}if(e.ln>=3)liveFoes().forEach(o=>{if(o!==f){if(v)addStacks(o,'venom',v);if(s)addStacks(o,'shock',s)}});
+      if(e.ln>=1)strikeFoe(f,5*(v+s),false,'chain');pop(f,'Thousand Cuts!','#c8e08a',.36);FT.shake=Math.max(FT.shake,3)}}},
+  rot:{n:'Rot Bloom',d:'When a poisoned creature dies, {v}% of its Venom jumps to the next one.',vals:[100,130,160,200,240,300,300],sc:'mul',ic:'rot',
+    x1:'The jump also deals 5 damage per stack.',x2:'It jumps to every creature.',cel:'It bursts for 2% of its max HP per stack on every creature.',
+    on:{kill(e,c){const f=c.f,v=f.ven||0;if(!v)return;const ts=liveFoes().filter(o=>o!==f).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x)),to=e.ln>=2?ts:ts.slice(0,1);
+      to.forEach(o=>{addStacks(o,'venom',v*e.v/100);burst(o.x,EN[o.k].sp*.6,ELEM.venom.c,8);if(e.ln>=1)strikeFoe(o,5*v,false,'chain');if(e.ln>=3)strikeFoe(o,f.max*.02*v,false,'chain')});if(to.length)pop(f,'Rot Bloom!','#b8dc78',.32)}}},
+  fork:{n:'Tuning Fork',d:'The parry window is {v}% wider.',vals:[50,65,80,100,120,150,150],sc:'mul',ic:'fork',
+    x1:'A perfect parry takes 1 s off your skill cooldowns.',x2:'Blocks take no damage at all.',cel:'A perfect parry also strikes every creature.',
+    mod:{parryW:e=>1+e.v/100,block:e=>e.ln>=2?0:1},
+    on:{parry(e){if(e.ln>=1)FT.cd=FT.cd.map(c=>Math.max(0,c-1));if(e.ln>=3)liveFoes().forEach(o=>strikeFoe(o,pDmg()*2,true,'chain'))}}},
+  bell:{n:'Echoing Bell',d:'A perfect parry casts your last skill for free, at {v}% strength.',vals:[60,75,90,110,130,160,180],sc:'mul',ic:'bell',
+    x1:'A perfect parry also heals 3% of your HP.',x2:'It rings both your skills.',cel:'Every block rings it too.',
+    on:{parry(e){bellRing(e)},block(e){if(e.ln>=3)bellRing(e)}}},
+  knuckle:{n:'Brass Knuckle',d:'Free skill casts are crits and deal {v}% more.',vals:[10,20,35,50,75,100,150],sc:'mul',ic:'knuckle',
+    x1:'Every crit you land heals 1 HP.',x2:'A free cast also resets your other skill.',cel:'Every skill you cast counts as free.',
+    mod:{freeSk:e=>1+e.v/100},on:{hit(e,c){if(e.ln>=1&&c.crit&&FT.hp<FT.max)FT.hp=Math.min(FT.max,FT.hp+1)}}},
+  clock:{n:'Clockwork Heart',d:'Below 30% HP, cooldowns run {v}× as fast.',vals:[2,2.5,3,3.5,4,5,6],sc:'mul',ic:'clock',
+    x1:'Below 30% HP you also strike 25% faster.',x2:'It starts below 50% HP.',cel:'Below 30% HP, every strike crits.',
+    mod:{cdRate:e=>lowHp(e)?e.v:1,spd:e=>e.ln>=1&&lowHp(e)?1.25:1}},
+  greed:{n:"Miner's Greed",d:'Each perfect Power tap banks +{v}% damage for your next fight (up to +150%).',vals:[1,1.4,1.8,2.2,2.7,3.5,3],sc:'mul',ic:'greed',
+    x1:'Auto-swings bank a fifth as much.',x2:'The bank holds up to +300%.',cel:'The bank is never spent.',
+    on:{streak(e){greedAdd(e,e.v)},swing(e){if(e.ln>=1)greedAdd(e,e.v/5)},end(e){if(e.ln<3)M.greed=0}},mod:{dmg:()=>1+(M.greed||0)/100}},
+  lens:{n:'Twin Lens',d:'Copies the relic to its right on your belt, at {v}% strength.',vals:[60,70,80,100,115,135,200],sc:'mul',ic:'lens',
+    x1:'With nothing to its right, it copies the one to its left.',x2:"The copy keeps that relic's extra lines.",cel:'It copies both its neighbours.'},
+  martyr:{n:"Martyr's Chain",d:'+{v}% damage for each Cursed relic you carry.',vals:[30,40,50,65,80,100,90],sc:'mul',ic:'martyr',
+    x1:'Each curse also adds 5% crit chance.',x2:'Each curse adds 10% max HP.',cel:'Each curse counts twice.',
+    mod:{dmg:e=>1+e.v/100*nCurse()*(e.ln>=3?2:1),crit:e=>e.ln>=1?.05*nCurse():0,hp:e=>e.ln>=2?1+.1*nCurse():1}},
+  lode:{n:'Lucky Lode',d:'Your rigs earn {v}% more on every floor.',vals:[15,22,30,40,50,75,90],sc:'mul',ic:'lode',eco:1,
+    x1:'Rig assists hit 50% harder.',x2:'Time away pays 75% instead of 50%.',cel:'Each perfect Power tap also pays a second of all your rigs.',
+    mod:{rig:e=>1+e.v/100,assist:e=>e.ln>=1?1.5:1,away:e=>e.ln>=2?1.5:1},on:{streak(e){if(e.ln>=3){const c=allRate();M.coins+=c;if(F)float(P.x,2.2,'+'+fmt(c),'#ffe08a')}}}},
+  whistle:{n:"Foreman's Whistle",d:'Rig assists in a fight hit {v}% harder.',vals:[50,70,90,120,150,200,250],sc:'mul',ic:'whistle',eco:1,
+    x1:'Rigs below Lv 10 assist too.',x2:'Each rig assists twice.',cel:'Every assist stuns for a second.',
+    mod:{assist:e=>1+e.v/100}}};
+const POOL=Object.keys(RELIC);
+// curses: any relic can drop Cursed: about 3× its value, with one of these. They belong to the relic itself (a Twin Lens copy does not copy a curse)
+const CURSE={
+  glass:{n:'Glass Bones',d:'Every hit that lands takes 40% of your max HP.'},
+  sever:{n:'Severed Guard',d:"You can't guard or parry. The guard pad is chained shut."},
+  bankrupt:{n:'Bankrupt Hands',d:'While you carry it, rigs on every floor earn nothing.',mod:{rig:()=>0}},
+  restless:{n:'Restless Dark',d:'Creatures wake 3× faster on every floor, and always in groups.',mod:{nz:()=>3}},
+  doom:{n:'Doom Pact',d:'Lose a fight and a random relic in your Vault is destroyed too.'},
+  shatter:{n:'Shatter',d:'After every fight, a 1 in 15 chance it destroys itself.'},
+  glutton:{n:'Glutton',d:'It takes two of your five belt slots.'},
+  bound:{n:'Bound',d:"It can't go back to the Vault until you've won 10 fights in a row."}};
+/* ---- what you carry: M.inv holds every relic you own ({id,k,lb,cu}), M.carry the ids on your belt, in order ---- */
+const invOf=id=>M.inv.find(r=>r.id===id);
+const carried=()=>M.carry.map(invOf).filter(Boolean);
+const slotsUsed=()=>carried().reduce((s,r)=>s+(r.cu==='glutton'?2:1),0);
+const cursed=k=>carried().some(r=>r.cu===k);
+const nCurse=()=>carried().filter(r=>r.lb==='cu').length;
+const lnOf=lb=>lb==='l'?1:lb==='m'?2:lb==='x'?3:0;
+function relV(k,lb,s){const R=RELIC[k],v=R.vals[LBI[lb]];return s===1?v:R.sc==='div'?Math.max(2,Math.round(v/s)):Math.round(v*s*10)/10}
+// the active effects: each carried relic, plus Twin Lens copies of their neighbours. Rebuilt only when the belt changes
+let RA=null,RAk='';
+function relAct(){const key=M.carry.join()+'|'+M.inv.length;if(RA&&RAk===key)return RA;RAk=key;const c=carried(),out=[];
+  c.forEach((r,i)=>{if(r.k!=='lens'){out.push({k:r.k,lb:r.lb,v:relV(r.k,r.lb,1),ln:lnOf(r.lb),id:r.id});return}
+    const s=relV('lens',r.lb,1)/100,ln=lnOf(r.lb),nb=[c[i+1]];if(!c[i+1]&&ln>=1)nb[0]=c[i-1];if(ln>=3)nb.push(c[i-1]);
+    nb.forEach((t,j)=>{if(t&&t.k!=='lens')out.push({k:t.k,lb:t.lb,v:relV(t.k,t.lb,s),ln:ln>=2?lnOf(t.lb):0,id:r.id+'c'+j,copy:1})})});
+  return RA=out}
+function rEv(ev,c){relAct().forEach(e=>{const h=RELIC[e.k].on;if(h&&h[ev])h[ev](e,c||{})})}
+function rMul(m){let p=1;relAct().forEach(e=>{const h=RELIC[e.k].mod;if(h&&h[m])p*=h[m](e)});carried().forEach(r=>{const h=r.cu&&CURSE[r.cu].mod;if(h&&h[m])p*=h[m]()});return p}
+function rAdd(m){let p=0;relAct().forEach(e=>{const h=RELIC[e.k].mod;if(h&&h[m])p+=h[m](e)});return p}
+const hasR=k=>relAct().some(e=>e.k===k);
+function greedAdd(e,a){M.greed=Math.min(e.ln>=2?300:150,(M.greed||0)+a)}
+function bellRing(e){const k=FT.lastSk||M.skE.find(x=>x);if(!k)return;const pw=e.v/100;setTimeout(()=>{if(FT&&!FT.end)castSkill(0,k,pw)},260);
+  if(e.ln>=2){const o=M.skE.find(x=>x&&x!==k);if(o)setTimeout(()=>{if(FT&&!FT.end)castSkill(0,o,pw)},560)}if(e.ln>=1){const h=Math.round(FT.max*.03);FT.hp=Math.min(FT.max,FT.hp+h)}}
+// the lines a relic reads: its own line at its value, its extra lines, and its curse
+function relLines(r,s){const R=RELIC[r.k],v=relV(r.k,r.lb,s||1),ln=lnOf(r.lb),L=[R.d.replace('{v}',v).replace('{s}',v===1?'':'s')];if(ln>=1)L.push(R.x1);if(ln>=2)L.push(R.x2);if(ln>=3)L.push(R.cel);return L}
+const relName=r=>LB[LBI[r.lb]].n+' '+RELIC[r.k].n;
+/* ---- drops: one roll per elite. Pure luck: every relic and every label can drop from the first elite on, with the same odds everywhere ---- */
+const DROP=[['c',.55],['r',.26],['e',.11],['cu',.03],['br',.025],['l',.02],['m',.005]];
+function rollRelic(){let r=Math.random(),lb='c';for(const [k,p] of DROP){if(r<p){lb=k;break}r-=p}const k=pick(POOL);
+  if(lb==='br'){M.frag[k]=(M.frag[k]||0)+1;seeRel(k,null);return {k,br:1,n:M.frag[k]}}
+  return gainRel(k,lb,lb==='cu'?pick(Object.keys(CURSE)):null)}
+function gainRel(k,lb,cu){const r={id:M.rid=(M.rid||0)+1,k,lb};if(cu)r.cu=cu;M.inv.push(r);seeRel(k,lb);RA=null;save();return r}
+// the Museum's record: every relic type you've ever found, with the best label (it stays after a relic is lost)
+const SRANK={x:7,m:6,l:5,e:4,r:3,c:2,cu:1,br:0};
+function seeRel(k,lb){const s=M.seen,n=lb||'br';if(s[k]===undefined||SRANK[n]>SRANK[s[k]])s[k]=n}
+// losing a fight destroys everything on your belt
+function loseCarried(){const lost=carried();if(!lost.length)return [];const doom=lost.some(r=>r.cu==='doom');M.inv=M.inv.filter(r=>!M.carry.includes(r.id));M.carry=[];
+  if(doom){const v=M.inv;if(v.length){const x=v[(Math.random()*v.length)|0];M.inv=v.filter(r=>r!==x);x.doom=1;lost.push(x)}}RA=null;rDirty=true;M.lostN=(M.lostN||0)+lost.length;return lost}
 const elOf=()=>M.inf[FT?FT.wpn:M.wpn]||null;
-const greedPct=()=>F&&F.kind==='mine'?F.mined/quotaFor(F.D,1)*.1:0;
-const venCap=()=>setOn('plague')?40:20;
+const venCap=()=>30;
 // stacks on one creature. Shock stacks also cut .3 s off your skill cooldowns
 function addStacks(f,el,n){if(!n||f.dead)return;if(el==='venom'){f.ven=Math.min(venCap(),(f.ven||0)+n);f.venT=6}
   else if(el==='shock'){f.shk=Math.min(10,(f.shk||0)+n);f.shkT=4;if(FT)FT.cd=FT.cd.map(c=>Math.max(0,c-.3*n))}}
@@ -3857,24 +4097,24 @@ function zap(a,b){FT.zaps.push({a:[a.x,EN[a.k].sp*.55],b:[b.x,EN[b.k].sp*.55],t:
 function onHit(f,d,crit,kind){const ft=FT,W=wpn(),el=elOf();
   if(el&&kind!=='chain'&&kind!=='venom'){let n=0;if(kind==='bomb')n=hasR('fuse')?2:0;else if(kind==='skill')n=0;else if(W.stk)n=crit?2:1;else if(crit||kind==='heavy'||kind==='counter')n=1;
     if(n){addStacks(f,el,n);burst(f.x,EN[f.k].sp*.6,ELEM[el].c,4)}
-    if(el==='shock'&&(kind!=='bomb'||hasR('fuse'))){const k=hasR('coil')?2:1,pc=.35*(hasR('coil')?1.5:1)*(setOn('storm')?2:1);nearOthers(f,k).forEach(o=>{zap(f,o);strikeFoe(o,d*pc,false,'chain')})}}
-  if(setOn('storm')&&(kind==='bomb'||kind==='skill'))addStacks(f,'shock',2);
-  if(W.stk&&hasR('cuts')&&kind!=='chain'&&kind!=='venom'&&kind!=='skill'){ft.cuts++;if(ft.cuts%10===0&&(f.ven||f.shk)){const v=f.ven||0,s_=f.shk||0;if(v)addStacks(f,'venom',v);if(s_)addStacks(f,'shock',s_);pop(f,'Thousand Cuts!','#c8e08a',.36);FT.shake=Math.max(FT.shake,3)}}}
+    if(el==='shock'&&(kind!=='bomb'||hasR('fuse')))nearOthers(f,1).forEach(o=>{zap(f,o);strikeFoe(o,d*.35,false,'chain')})}
+  if(kind!=='chain'&&kind!=='venom')rEv('hit',{f,d,crit,kind})}
 // Venom ticks twice a second: 0.6% of max HP per stack per second
-function venomTick(f){const v=f.ven||0;if(!v||f.dead)return;let d=f.max*.003*v*(setOn('plague')?2:1)*(f.boss?.5:1),crit=hasR('fang')&&Math.random()<pCrit();if(crit)d*=CRIT;
+function venomTick(f){const v=f.ven||0;if(!v||f.dead)return;let d=f.max*.003*v*(f.boss?.5:1),crit=false;if(relAct().some(e=>e.k==='gland'&&e.ln>=3))FT.hp=Math.min(FT.max,FT.hp+d*.1);
   d=Math.max(1,Math.round(d));f.hp-=d;const n=FT.pops.filter(p=>p.t<.3&&p.ven&&Math.abs(p.x-f.x)<.5).length;if(!n)FT.pops.push({x:f.x+rand(-.1,.1),y:EN[f.k].sp*.75+.2,s:String(d),c:crit?'#e8f070':'#b8dc78',sz:crit?.34:.26,crit,ven:1,t:0});
   if(f.hp<=0)killFoe(f)}
 /* ---- skills: two sockets in the bottom corners ---- */
-function castSkill(i,free){const ft=FT;if(!ft||ft.end)return;const k=free?free:M.skE[i];if(!k||(!free&&ft.cd[i]>0))return;const lf=liveFoes();
-  if(!free){ft.cd[i]=SKILL[k].cd;ft.lastSk=k}const base=pDmg(),s=ft.side;
-  if(k==='slam'){lf.forEach(f=>{let d=base*2.5*rand(.92,1.08),c=Math.random()<pCrit();if(f.stun>0)d*=1.25;if(c)d*=CRIT;strikeFoe(f,d,c,'skill');if(!f.dead){addStag(f,f.boss?.35:.7);f.hurt=1;if(f.st==='wind'&&!f.boss)interrupt(f)}});
+function castSkill(i,free,pw){const ft=FT;if(!ft||ft.end)return;const k=free?free:M.skE[i];if(!k||(!free&&ft.cd[i]>0))return;const lf=liveFoes();
+  if(!free){ft.cd[i]=SKILL[k].cd;ft.lastSk=k}const kn=relAct().find(e=>e.k==='knuckle'),fr=!!free||!!(kn&&kn.ln>=3),fc=fr&&kn,s=ft.side;pw=(pw||1)*(fc?rMul('freeSk'):1);const base=pDmg()*pw;
+  if(free&&kn&&kn.ln>=2)ft.cd=[0,0];rEv('skill',{k,free:fr});
+  if(k==='slam'){lf.forEach(f=>{let d=base*2.5*rand(.92,1.08),c=fc||Math.random()<pCrit();if(f.stun>0)d*=1.25;if(c)d*=CRIT;strikeFoe(f,d,c,'skill');if(!f.dead){addStag(f,f.boss?.35:.7);f.hurt=1;if(f.st==='wind'&&!f.boss)interrupt(f)}});
     FT.shake=Math.max(FT.shake,7);lifeSfx('thud');burst(P.x+s*.6,.1,'#b89a78',14);ft.fx.push({k:'slam',x:P.x+s*.5,t:0})}
   else if(k==='smoke'){ft.smoke=1.2;ft.dodged=0;const nx=P.x-s*.6;if(Math.abs(nx-ft.x0)<=2.3&&nx>F.lift.x+1.1&&nx<F.len-1.1)ft.hop={a:P.x,b:nx,t:0};burst(P.x,.6,'#a8a098',16);lifeSfx('creak')}
-  else if(k==='shield'){ft.shield=ft.shMax=Math.round(ft.max*.35);ft.shT=6;lifeSfx('tock');burst(P.x+s*.3,.8,'#a8a090',10)}
+  else if(k==='shield'){ft.shield=ft.shMax=Math.round(ft.max*.35*pw);ft.shT=6;lifeSfx('tock');burst(P.x+s*.3,.8,'#a8a090',10)}
   else if(k==='det'){const live=ft.bombs.filter(b=>!b.done);if(live.length)live.forEach(b=>{b.det=1;explode(b,0)});else{const f=target();if(f)explode({x:f.x,crit:Math.random()<pCrit(),pb:1,det:1},0)}}
   else if(k==='spark'){let prev={x:P.x,k:'_p'};const el=elOf()||'shock';lf.slice().sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x)).slice(0,4).forEach(f=>{FT.zaps.push({a:[prev.x,prev.k==='_p'?1.1:EN[prev.k].sp*.55],b:[f.x,EN[f.k].sp*.55],t:0,s:Math.random()*9});
-      let d=base*1.8*rand(.92,1.08),c=Math.random()<pCrit();if(c)d*=CRIT;strikeFoe(f,d,c,'skill');addStacks(f,el,3);prev=f});sfx('perfect',6)}
-  else if(k==='wind'){const h=Math.round(ft.max*.35);ft.hp=Math.min(ft.max,ft.hp+h);ft.haste=5;fnum(P.x,1.7,'+'+h,'#b8e08a',.42);burst(P.x,.9,'#c8e0a0',12);sfx('win')}
+      let d=base*1.8*rand(.92,1.08),c=fc||Math.random()<pCrit();if(c)d*=CRIT;strikeFoe(f,d,c,'skill');addStacks(f,el,3);prev=f});sfx('perfect',6)}
+  else if(k==='wind'){const h=Math.round(ft.max*.35*pw);ft.hp=Math.min(ft.max,ft.hp+h);ft.haste=5;fnum(P.x,1.7,'+'+h,'#b8e08a',.42);burst(P.x,.9,'#c8e0a0',12);sfx('win')}
   if(free)pop(target()||{x:P.x,k:'rat'},'Echo: '+SKILL[k].s+'!','#ffe08a',.34)}
 // skill and potion icons for the corner buttons, painted with the art kit into each button's own canvas
 function skIcon(k){if(k==='slam'){fist(0,-.1,.26,Math.PI/2,'#a2734a',0);[[-.32,.3,-.12,.22],[.32,.3,.12,.22],[0,.38,0,.24]].forEach(a=>stk(SO(a),1,'#3a2414'))}
@@ -3889,11 +4129,11 @@ function skBtn(i){const b=$('sk'+i),k=M.skE[i];b.style.display=k?'':'none';if(!k
 ['sk0','sk1'].forEach((id,i)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();castSkill(i)}));
 /* ---- loot: an elite drops a relic (and your first skill); guardians drop their skill ---- */
 function gainSkill(k){if(M.sk.includes(k))return false;M.sk.push(k);const j=M.skE.indexOf(null);if(j>=0)M.skE[j]=k;return true}
-function gainRelic(k){if(M.rel.includes(k))return false;M.rel.push(k);if(M.relE.length<M.sock)M.relE.push(k);return true}
-function eliteLoot(){const got=[];if(gainSkill('slam'))got.push('Skill: '+SKILL.slam.n);
-  else{const ms=['shield','wind','det'].filter(k=>!M.sk.includes(k));if(ms.length&&Math.random()<.45){const k=pick(ms);gainSkill(k);got.push('Skill: '+SKILL[k].n)}}
-  const un=Object.keys(RELIC).filter(k=>!M.rel.includes(k));if(un.length){const k=pick(un);gainRelic(k);got.push('Relic: '+RELIC[k].n)}
-  else{const gm=10*WORLD(FT.D);M.gems+=gm;got.push('+'+gm+' gems')}return got}
+// an elite's relic: rolled as it falls, and it rises out of the rock right there
+function eliteDrop(f){const r=rollRelic();FT.rd={r,x:f.x,t:0,big:!r.br&&['l','m','x'].includes(r.lb)};if(FT.rd.big)M.bell=1;sfx('perfect',6)}
+function dropLine(r){if(r.br)return r.n>=3?`The last piece of the ${RELIC[r.k].n}! The smith can forge it now.`:`A piece of the ${RELIC[r.k].n}. ${r.n} of 3.`;
+  if(r.lb==='cu')return `The ${RELIC[r.k].n}... cursed with ${CURSE[r.cu].n}. Careful with that one.`;
+  return `A ${relName(r)}!${['l','m','x'].includes(r.lb)?' Wait till they hear about this in town.':' Into the Vault with it.'}`}
 
 /* ---- the fight loop ---- */
 function fightUpd(dt){const ft=FT;ft.t+=dt;ft.zk=ft.end&&ft.endT>.7?Math.max(0,ft.zk-dt*2):Math.min(1,ft.zk+dt*1.8);
@@ -3901,7 +4141,7 @@ function fightUpd(dt){const ft=FT;ft.t+=dt;ft.zk=ft.end&&ft.endT>.7?Math.max(0,f
   ft.pops.forEach(p=>p.t+=dt);ft.pops.forEach(p=>{if(p.word&&p.t<.85&&ft.pops.some(q=>q.word&&q!==p&&q.t>=0&&q.t<p.t))p.t=.85});ft.pops=ft.pops.filter(p=>p.t<1.1);
   if(ft.hitF&&ft.t>=ft.hitAt)landHit();
   if(ft.hadRing&&!ft.ring){const n=liveFoes().length;ft.nextAtk=ft.t+.6*(1-.12*(n-1))}ft.hadRing=!!ft.ring;
-  {const cr=hasR('clock')&&ft.hp<ft.max*.3?2:1;ft.cd=ft.cd.map(c=>Math.max(0,c-dt*cr))}
+  {const cr=rMul('cdRate');ft.cd=ft.cd.map(c=>Math.max(0,c-dt*cr))}
   ft.shT=Math.max(0,ft.shT-dt);if(ft.shT<=0)ft.shield=0;ft.smoke=Math.max(0,ft.smoke-dt);ft.haste=Math.max(0,ft.haste-dt);
   ft.drops.forEach(d=>{d.t+=dt;if(d.fly>=0&&d.t>=d.fly+.55&&!d.got){d.got=1;fnum(P.x,1.75,'+'+d.n+' gem'+(d.n>1?'s':''),'#c6e8e0',.34,0,1);sfx('buy')}});
   ft.zaps.forEach(z=>z.t+=dt);ft.zaps=ft.zaps.filter(z=>z.t<.3);ft.fx.forEach(z=>z.t+=dt);ft.fx=ft.fx.filter(z=>z.t<.6);
@@ -3913,15 +4153,21 @@ function fightUpd(dt){const ft=FT;ft.t+=dt;ft.zk=ft.end&&ft.endT>.7?Math.max(0,f
   if(ft.ptr&&!ft.ptr.used&&ft.gd===null){const held=performance.now()/1000-ft.ptr.t0;if(held>.26){ft.heavyT=held-.26;ft.ch=Math.min(1,ft.heavyT/wpn().charge)}}
   if(ft.qd&&ready(ft.t)){ft.qd=0;fStrike('tap',false)}
   ft.foes.forEach(f=>foeAI(f,dt));
-  if(ft.end){ft.endT+=dt;if(ft.end==='won'&&ft.endT>1.25)endFight();else if(ft.end==='lost'&&ft.endT>1.6)endFight();return}
-  if(!liveFoes().length&&!ft.hitF){ft.end='won';ft.endT=0;ft.ring=null;sfx('win');ft.drops.forEach((d,i)=>d.fly=.25+i*.12);const lt=ft.w.el?eliteLoot():[];ft.loot=lt;banner(ft.w.el?'Elite down!':'Victory!',`+${ft.gems} gem${ft.gems>1?'s':''}`+(lt.length?' · '+lt.join(' · '):''));M.tutF=1}
+  if(ft.rd){const d=ft.rd;d.t+=dt;if(d.f===undefined&&ft.end==='won'&&d.t>dropT(d)-.55&&ft.endT>(d.big?1.7:.5))d.f=0;if(d.f!==undefined)d.f+=dt}
+  if(ft.end){ft.endT+=dt;if(ft.end==='won'&&ft.endT>1.25&&(!ft.rd||ft.rd.f>.55)&&!ft.pops.some(p=>p.word&&p.t<.8))endFight();else if(ft.end==='lost'&&ft.endT>1.6)endFight();return}
+  if(!liveFoes().length&&!ft.hitF){ft.end='won';ft.endT=0;ft.ring=null;sfx('win');ft.drops.forEach((d,i)=>d.fly=.25+i*.12);fnum(ft.cx||P.x,2.2,ft.w.el?'Elite down!':'Victory!','#ffe3a0',.5);if(ft.lvl)fnum(P.x,2,`Miner Lv ${ft.lvl}!`,'#c6f08a',.4);M.tutF=1}
   // camera: centre the arena, ease the zoom in
   const lf=liveFoes(),far=lf.length?Math.max(...lf.map(f=>Math.abs(f.tx-P.x)+.55*(EN[f.k].sc||1))):1.6,span=far+.55;ft.zf=clamp(VW/(span+.5),1,SH>SW?1.3:1.4);ft.cx=0;
   const len=worldLen(),cx=P.x+ft.side*(far-.55)/2,tg=clamp(cx-VW/2,0,Math.max(0,len-VW));camX+=(tg-camX)*Math.min(1,dt*5);ft.cx=cx}
 function endFight(){const ft=FT,D=ft.D;FT=null;fui.classList.add('hide');pk=null;
-  if(ft.end==='won'){wanderGone(D,true);M.wins=(M.wins||0)+1;if(ft.w.tut){M.tutF=1;setTimeout(()=>mSay('Noisy work wakes them up. Good to know.',4),700)}if(ft.loot&&ft.loot.length){const r=ft.loot.find(x=>x.startsWith('Relic: ')),k=r&&Object.keys(RELIC).find(k=>RELIC[k].n===r.slice(7)),sk=ft.loot.find(x=>x.startsWith('Skill: '));toast(k?`${RELIC[k].n}: ${RELIC[k].d}`+(M.relE.includes(k)?'':' See it at the Museum.'):sk?sk.slice(7)+' is in a skill button now.':ft.loot[0])}}
-  else{// knocked out: back to the lift with the loot you already have; the creature stays where it was
-    FADE=.18;P.x=F.lift.x+.9;P.face=1;camX=0;toast(ft.gems?`Knocked out! You keep the ${ft.gems} gem${ft.gems>1?'s':''} you won. It's still down here.`:"Knocked out! You're back at the lift. It's still down here.")}
+  rEv('end',{won:ft.end==='won'});
+  if(ft.end==='won'){wanderGone(D,true);M.wins=(M.wins||0)+1;let line=ft.rd?dropLine(ft.rd.r):'';if(ft.w.tut){M.tutF=1;line='Noisy work wakes them up. Good to know.'}
+    carried().forEach(r=>{if(r.cu==='bound')r.bw=(r.bw||0)+1});
+    const sh=carried().filter(r=>r.cu==='shatter'&&Math.random()<1/15);if(sh.length){M.inv=M.inv.filter(r=>!sh.includes(r));M.carry=M.carry.filter(id=>!sh.some(r=>r.id===id));RA=null;rDirty=true;line=`The ${RELIC[sh[0].k].n} just... shattered.`}
+    if(line)setTimeout(()=>mSay(line,4.5),600)}
+  else{// knocked out: back to the lift. Gems you won are yours; everything on your belt is gone; the creature waits
+    FADE=.18;P.x=F.lift.x+.9;P.face=1;camX=0;const lost=loseCarried(),belt=lost.filter(r=>!r.doom),dm=lost.find(r=>r.doom),nm=belt.slice(0,2).map(r=>RELIC[r.k].n).join(' and the ')+(belt.length>2?`, and ${belt.length-2} more`:'');
+    setTimeout(()=>mSay(belt.length?`Knocked out... and they took the ${nm}.${dm?` The Doom Pact took the ${RELIC[dm.k].n} from the Vault too.`:''}`:'Knocked out. It is still down there.',5.5),500)}
   save()}
 
 /* ---- input ---- */
@@ -4112,7 +4358,14 @@ function drawFightUI(t){const ft=FT,s=ft.side;
     tf(sx,sy,U*pp,()=>{if(p.gem){const w=txtW(p.s,p.sz);tf(-w/2-.12,0,.11,()=>{const q=PL([-1,-.2,-.55,-.8,.55,-.8,1,-.2,0,1]);cel(q,'#8fb0aa',{sd:.16,lw:.75})});txt(p.s,.06,0,p.sz,p.c,{st:true,stw:Math.max(3.4,p.sz*K*.22)})}
       else txt(p.s,0,0,p.sz,p.c,{st:true,stw:Math.max(3.6,p.sz*K*.22)})})});
   // knocked out: dizzy stars over your head
-  if(ft.end==='lost'){const cx=(P.x-camX)*U,cy=GY-1.75*U;for(let i=0;i<3;i++){const a=t*3+i*TAU/3;tf(cx+Math.cos(a)*.25*U,cy+Math.sin(a)*.06*U,U,()=>twinkle(0,0,.08,'#ffe6a0'))}}}
+  if(ft.end==='lost'){const cx=(P.x-camX)*U,cy=GY-1.75*U;for(let i=0;i<3;i++){const a=t*3+i*TAU/3;tf(cx+Math.cos(a)*.25*U,cy+Math.sin(a)*.06*U,U,()=>twinkle(0,0,.08,'#ffe6a0'))}}
+  if(ft.rd)drawDrop(ft.rd)}
+const dropT=d=>d.big?2.6:1.6;
+function drawDrop(d){const T=d.t,r=d.r,up=ease(clamp(T/.9,0,1)),fly=clamp((d.f||0)/.45,0,1),x=lerp(d.x,P.x,ease(fly)),y=lerp(.15+1.35*up+.05*Math.sin(T*3),1.05,ease(fly)),R=.3*U*(1-.72*ease(fly)),sx=(x-camX)*U,sy=GY-y*U;
+  if(d.big&&FT.end){g.save();g.fillStyle=`rgba(14,8,4,${.5*clamp(FT.endT/.4,0,1)*(1-fly)})`;g.fillRect(-1e4,-1e4,2e4,2e4);g.restore()}
+  const c=r.br?'#e0d0a8':r.lb==='cu'?'#8a5a88':lbCol(r.lb);g.save();g.globalCompositeOperation='lighter';rglow(sx,sy,R*(3+.4*Math.sin(T*5)),c,.55*(1-fly)*up);
+  if(T<1.1){const k=T/1.1;rglow((d.x-camX)*U,GY-.1*U,U*.9*(1-k),c,.5*(1-k))}g.restore();
+  tf(sx,sy,R,()=>relicCharm(r.k,r.br?null:r.lb,r.br?{frag:r.n,bail:false}:{bail:false,seed:3}),Math.sin(T*2.2)*.1*(1-fly))}
 // the player's fight pose for drawDwarf: the tool phase q (0 impact, .16-.42 raise, .42-.86 held up, .86-1 downstroke), guard and flinch
 function fightPose(){const ft=FT,W=WEAP[ft.wpn]||WEAP.pick,o={tool:W.tool,face:ft.side,lampA:.4,glow:1,shc:'#080402',shA:.5};if(W.bomb&&ft.t-ft.sw<.32&&ft.t>.32)o.tool='bombE';
   if(ft.end==='lost'){o.q=.1;o.lean=-.32;o.blinkNow=1;return o}
@@ -4130,7 +4383,7 @@ function fuiUpd(){const ft=FT;if(!ft)return;const f=target()||ft.foes[ft.foes.le
   const hn=ft.end?'':ft.hint;if(hn&&hn!==ft.saidH&&ft.t>.5){ft.saidH=hn;mSay(hn,5,1)}}
 
 /* ---- the combat bar: laid out from the floor line down, for either hand ---- */
-function fuiLayout(){const key=[SW,SH,GY,M.lefty|0].join();if(fuiLayout.k===key)return;fuiLayout.k=key;
+function fuiLayout(){const sev=cursed('sever'),key=[SW,SH,GY,M.lefty|0,sev].join();if(fuiLayout.k===key)return;fuiLayout.k=key;
   const land=SW>SH,top=GY+.14*U,av=SH-top,L=!!M.lefty,m=land?10:14,S=land?clamp(av-22,64,96):clamp(av-150,90,128),Gd=Math.round(S*.8),k=land?50:60,pt=land?46:54,
     pos=(id,side,b,w)=>{const e=$(id);e.style.width=e.style.height=w+'px';e.style.bottom=`calc(env(safe-area-inset-bottom) + ${b}px)`;e.style[L?'right':'left']='auto';e.style[L?'left':'right']=side+'px'},
     pr=(id,side,b,w)=>pos(id,side,b,w);
@@ -4139,7 +4392,10 @@ function fuiLayout(){const key=[SW,SH,GY,M.lefty|0].join();if(fuiLayout.k===key)
   if(!land){const rb=m+S+12;pr('sk1',m+S/2-k/2,rb,k);pr('sk0',m+S+12+Gd/2-k/2,rb,k);pr('fpot',m+S+12+Gd+16,rb+(k-pt)/2,pt);hpB=rb+k+10;hpW=Math.min(340,SW-24);hpL=(SW-hpW)/2}
   else{const x0=m+S+12+Gd+14;pr('sk1',x0,m+(S-k)/2,k);pr('sk0',x0+k+10,m+(S-k)/2,k);pr('fpot',x0+2*k+20,m+(S-pt)/2,pt);hpB=m;hpW=Math.min(280,SW-(x0+3*k+30)-24);hpL=12}
   const fp=$('fp');fp.style.width=hpW+'px';fp.style.bottom=`calc(env(safe-area-inset-bottom) + ${hpB}px)`;fp.style.left=(L&&land?SW-hpW-hpL:hpL)+'px';
-  paintIcon(ensureCv('fgd'),()=>{const a=new Path2D();a.arc(-.08,0,.36,-1.05,1.05);g.lineCap='round';g.lineWidth=.2+OLW*2/K;g.strokeStyle=OUT;g.stroke(a);g.lineWidth=.2;g.strokeStyle='#e8d6a8';g.stroke(a);fist(-.2,.02,.2,0,'#a2734a',0)},Math.round(Gd*.62));
+  paintIcon(ensureCv('fgd'),()=>{const a=new Path2D();a.arc(-.08,0,.36,-1.05,1.05);g.lineCap='round';g.lineWidth=.2+OLW*2/K;g.strokeStyle=OUT;g.stroke(a);g.lineWidth=.2;g.strokeStyle='#e8d6a8';g.stroke(a);fist(-.2,.02,.2,0,'#a2734a',0);
+    // Severed Guard: two iron chains across the pad and a padlock where they cross
+    if(sev){[Math.PI/4,-Math.PI/4].forEach(a=>{const c=Math.cos(a),q=Math.sin(a);for(let i=-3;i<=3;i++){const p=new Path2D();p.ellipse(i*.13*c,i*.13*q,.085,i%2?.02:.048,a,0,TAU);cord(p,.032,i%2?'#9aa0a6':'#7e848a')}});tf(0,.04,.17,()=>padlock(1))}},Math.round(Gd*.62));
+  $('fgd').classList.toggle('sev',sev);
   fuiLayout.w=null}
 function ensureCv(id){const b=$(id);let c=b.querySelector('canvas');if(!c){c=document.createElement('canvas');b.appendChild(c)}return c}
 function padIcon(){const W=wpn(),k=FT?FT.wpn:M.wpn;if(fuiLayout.w===k)return;fuiLayout.w=k;const b=$('fst'),px=Math.round(parseFloat(b.style.width||'120')*.66);
@@ -4182,7 +4438,7 @@ addEventListener('keyup',e=>{const k=kn(e);keys[k]=0;if(FT&&(k===' '||k==='Enter
 /* ---------- save and loop ---------- */
 function snap(){if(!document.hidden)M.lastT=Date.now();return {M,scene,fD:F?F.D:0,px:P.x}}// while hidden, lastT stays at the moment the app went away
 // time away (closed, or in the background without a reload): rigs fill the ore cart at 50% for up to 2 h
-function offPay(){if(!M.lastT)return '';const ea=(Date.now()-M.lastT)/1000;if(ea>5)noiseTick(ea);const el=Math.min(7200,ea);if(el>30){const gg=allRate()*el*.5;if(gg>=1){M.cartC=(M.cartC||0)+gg;return `Your rigs filled the ore cart by the Mine Lift: ${fmt(gg)} coins. Tap it!`}}return ''}
+function offPay(){if(!M.lastT)return '';const ea=(Date.now()-M.lastT)/1000;if(ea>5)noiseTick(ea);const el=Math.min(7200,ea);if(el>30){const gg=allRate()*el*.5*rMul('away');if(gg>=1){M.cartC=(M.cartC||0)+gg;return `Your rigs filled the ore cart by the Mine Lift: ${fmt(gg)} coins. Tap it!`}}return ''}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({v2:1,d:snap()}))}catch(e){}}
 let dprCap=3,slowT=0,fpsAvg=.016;
 function resize(){dpr=Math.min(dprCap,devicePixelRatio||1);SW=innerWidth;SH=innerHeight;cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);lcv.width=cv.width;lcv.height=cv.height;
