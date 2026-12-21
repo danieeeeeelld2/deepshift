@@ -2877,7 +2877,7 @@ function nextFloor(){
   M.coins-=floorCost(D);M.gems-=floorGems(D);M.deep=D;minerXp(10);M.best=Math.max(M.best,D);M.rec.depth=Math.max(M.rec.depth,D);
   const gw=gemsFor(D,1);M.gems+=gw;enterFloor(D);const w=WORLD(D);
   if(D%5===1&&WLINE[w]){banner(WNAME[w]+'!','World '+w+' · Floor '+D+' · +'+gw+' gems');sayQ([WLINE[w]],2900)}else banner('Floor '+D+'!','New floor · +'+gw+' gems');burst(P.x,1.4,'#ffe08a',18);return true}
-function goUp(){if(room)leaveRoom();R=null;F=null;scene='town';WD=TOWN;P.x=TOWN.B[2].x+.9;P.face=-1;P.target=null;P.goal=null;pk=null;closeOv();rDirty=true;save();enterRoom('lift');room.rise=1;room.say=pick(['Welcome back up!','Good haul down there?','Back in daylight!'])}
+function goUp(){if(room)leaveRoom();R=null;F=null;scene='town';WD=TOWN;P.x=TOWN.B[2].x+.9;P.face=-1;P.target=null;P.goal=null;pk=null;closeOv();rDirty=true;save();enterRoom('lift');room.rise=1;if(!room.asked)room.say=pick(['Welcome back up!','Good haul down there?','Back in daylight!'])}
 function endFloor(){return nextFloor()}
 function speedBonus(){return 0}
 function paintArrow(c){const p=new Path2D();p.moveTo(-.12,-.27);p.quadraticCurveTo(.01,-.3,.13,-.26);p.quadraticCurveTo(.115,-.15,.125,-.07);p.quadraticCurveTo(.23,-.09,.3,-.05);p.quadraticCurveTo(.16,.09,.02,.25);p.quadraticCurveTo(-.13,.1,-.3,-.03);p.quadraticCurveTo(-.22,-.08,-.13,-.07);p.quadraticCurveTo(-.14,-.17,-.12,-.27);p.closePath();cel(p,c||'#d4b068',{sd:.06,dx:-.5,lw:1.1});stitch(SO([-.06,-.2,-.05,-.05,.01,.12]),'rgba(90,60,30,.55)',.5,.03)}
@@ -2917,7 +2917,7 @@ const FSHORT=[['Pickaxe','+50% hand'],['Drill','+40% rigs'],['Fund','+25% coins'
 let FADE=0;
 const MOLEL=['Mmf. Too bright out here.','Dig your own hole, miner.','I can smell copper on you.','Shh. Napping.','Deeper is warmer. Just saying.','Mind the carrots.'];
 function enterBld(b){if(!b)return;if(b.soon){if(b.k==='mole'){TI.mole=TI.now();lifeSfx('squeak');townSay('mole',pick(MOLEL),3.4)}else mSay(pick(["Cold and silent. Nobody in town knows how to work it.","Some kind of machine. It hasn't moved in years."]),3.6);return}if(b.k==='museum')enterHall();else enterRoom(b.k)}
-function enterRoom(k){FADE=.18;panel.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>panel.style.transition=''));room={k,say:roomLine(k),sayT:0,bump:[0,0,0,0],drop:0,dropD:1,shake:0,spark:0,t0:performance.now()};P.target=null;P.goal=null;pk=null;panel.classList.add('hide');hint.style.display='none';$('back').style.display=k==='stop'||k==='result'?'none':'block';if(k!=='result')sfx('buy')}
+function enterRoom(k){FADE=.18;panel.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>panel.style.transition=''));room={k,say:roomLine(k),sayT:0,bump:[0,0,0,0],drop:0,dropD:1,shake:0,spark:0,t0:performance.now()};P.target=null;P.goal=null;pk=null;panel.classList.add('hide');hint.style.display='none';$('back').style.display=k==='stop'||k==='result'?'none':'block';if(k!=='result')sfx('buy');askRoom(k)}
 function leaveRoom(){FADE=.18;room=null;$('back').style.display='none';pk=null}
 function roomLine(k){if(k==='stop'||k==='result')return '';if(k==='vault')return vaultIdle();if(k==='forge')return forgeIdle();if(k==='train')return lv('str')<1?'Try the pickaxe first!':'Pick a station and train.';if(M.rush&&Date.now()<M.rush.end&&M.rush.D<=M.deep)return `Gold rush on floor ${M.rush.D}! Its button's glowing.`;return M.runs===0?"Pick a floor. Your rigs keep digging while you're up here.":M.runs%2?'Down we go! Tap the cage for your deepest floor.':`Deepest so far: floor ${M.deep}.`}
 function say(x){room.say=x;room.sayT=0}
@@ -3972,7 +3972,7 @@ function drawLiftRoom(t,u,fy){
      if(own&&py>gy0+2&&py<gy0+gh-2)addHot(px-ts/2,Math.max(gy0,py-ts/2),ts,Math.min(ts,gy0+gh-(py-ts/2)),()=>{if(!room.dragged)liftGo(D)})}
    g.restore();if(room.fmax>0){const sh_=gh*gh/(rows*ts),sy=gy0+(gh-sh_)*(room.fs/room.fmax);fl(RPB([x0+bw-7,sy,x0+bw-4,sy,x0+bw-4,sy+sh_,x0+bw-7,sy+sh_],1.5,0,1),'rgba(60,40,14,.5)')}}
   addHot(cx-1.05*u,fy-4.6*u,2.1*u,4.6*u,()=>{if(!room.dragged)liftGo(M.deep)});
-  bubble(hx+.2*u,fy-1.3*u,room.say,Math.min(220,w*.55));
+  bubble(hx+.2*u,fy-1.3*u,room.say,w>h?Math.min(400,w*.48):Math.min(220,w*.55));
 }
 function drawStopRoom(t,u,fy){
   const w=SW,h=SH;
@@ -4105,6 +4105,34 @@ function idleHint(){
 let lastIn=performance.now();['pointerdown','keydown'].forEach(n=>addEventListener(n,()=>{lastIn=performance.now()},true));
 function hintTick(){if(paused()||JPG||SAY||P.mv||P.target!==null||(scene!=='town'&&scene!=='mine'))return;const now=performance.now();if(now-lastIn<(M.runs?7000:3500))return;
   const h=idleHint();if(!h)return;const [id,line,once]=h,sd=M.said||(M.said={}),last=sd[id];lastIn=now;if((once&&last)||(last&&Date.now()-last<240000))return;sd[id]=Date.now();mSay(line,4.6)}
+/* ---- town asks: one person at a time asks for one thing, with a reason. No log, no list, no timer: a bubble over their building
+   (seen from the lift), the miner remarks when he has it, and the reward is handed over in their room ---- */
+const ASKS=[
+  {id:'bellows',b:'forge',when:()=>M.runs>=1&&(ownO(0)>=10||M.deep>=2),
+    ask:"My bellows leak. Bring me 60 Copper and I'll reforge your pick.",ready:'Got my 60 Copper? Come on in!',told:"That's the 60 Copper the smith wanted.",met:()=>ownO(0)>=60,
+    done(){M.ore[0]-=60;M.forge.pick++;room.give={i:0,k:'pick',t0:performance.now()};room.spark=1;sfx('win');say('The bellows sing again! Here, your pick, reforged. It hits harder by hand.')}},
+  {id:'rats',b:'lift',when:()=>M.tutF&&M.deep>=2,
+    ask:'Something keeps chewing my cables on floor 2. Sort it out?',ready:'My cables are safe? Come and tell me!',told:"That's the thing that chewed the lift man's cables.",met:()=>!!(M.ask&&M.ask.ok),
+    done(){RSRC='the lift man';const r=rollRelic();RSRC=null;sfx('win');rDirty=true;say(r.br?`Thanks! Found this in the cable drum. ${dropLine(r)}`:`Quiet down there now. Found this in the cable drum: ${aan(relName(r))}. It's in your Vault.`)}},
+  {id:'medal',b:'train',when:()=>lv('str')>=1&&STATS.some(s=>!M.unl[s.k]),
+    ask:'Win a Silver medal at any station, and I open the next one for free.',ready:'A Silver? Come and show me!',told:null,met:()=>STATS.some(s=>medals(s.k)>=2),
+    done(){const s=STATS.find(s=>!M.unl[s.k]);sfx('win');if(s){M.unl[s.k]=1;room.bump[STATS.indexOf(s)]=1;say(`Silver! As promised: ${s.game} is open.`)}else{M.gems+=20;say('Silver! Nothing left to open, so take these 20 gems.')}}},
+  {id:'silver',b:'forge',when:()=>(M.askDone||{}).bellows&&M.deep>=4,
+    ask:"I've a new drill bit in mind. It needs 12 Silver from the deep veins.",ready:'Got the Silver? Come on in!',told:"That's the Silver the smith wanted.",met:()=>ownO(1)>=12,
+    done(){M.ore[1]-=12;M.forge.drill++;room.give={i:1,k:'drill',t0:performance.now()};room.spark=1;sfx('win');say("New bits! They go on your rigs the next time you're down there.")}}];
+const askNow=()=>M.ask&&ASKS.find(a=>a.id===M.ask.id);
+let ASKN=0,ASKS0='';
+function askTick(){const now=performance.now();
+  if(!M.ask&&Date.now()>(M.askNx||0)){const a=ASKS.find(a=>!(M.askDone||{})[a.id]&&a.when());if(a){M.ask={id:a.id};ASKN=0;save()}}
+  const A=askNow();if(!A)return;const met=A.met();
+  if(met&&!M.ask.told&&A.told&&scene==='mine'&&!room&&!FT&&!SAY&&!mg){M.ask.told=1;mSay(A.told,4);save()}
+  const st=room||mg||JPG?'room':scene;if(st!=='town'){ASKS0=st;return}
+  if(ASKS0!=='town'){ASKS0='town';ASKN=now+900}
+  if(now>ASKN&&!TSAY){townSay(A.b,met?A.ready:A.ask,5.5);ASKN=now+(met?15000:30000)}}
+// walking into their room: a met ask is settled there, an open one is the first thing they mention
+function askRoom(k){const A=askNow();if(!A||A.b!==k)return;
+  if(A.met()){A.done();(M.askDone||(M.askDone={}))[A.id]=1;M.ask=null;M.askNx=Date.now()+90000;room.asked=1;save()}
+  else{room.say=A.ask;room.asked=1}}
 function hintUpd(){hint.style.display='none'}// the parchment hint bar is gone: the miner says what matters (hintTick)
 function act(a){
   if(scene==='town'){if(a==='enter'&&cur!==null)enterBld(TOWN.B[cur]);return}
@@ -4782,7 +4810,7 @@ function bellRing(e){const k=FT.lastSk||M.skE.find(x=>x);if(!k)return;const pw=e
   if(e.ln>=2){const o=M.skE.find(x=>x&&x!==k);if(o)setTimeout(()=>{if(FT&&!FT.end)castSkill(0,o,pw)},560)}if(e.ln>=1){const h=Math.round(FT.max*.03);FT.hp=Math.min(FT.max,FT.hp+h)}}
 // the lines a relic reads: its own line at its value, its extra lines, and its curse
 function relLines(r,s){const R=RELIC[r.k],v=relV(r.k,r.lb,s||1),ln=lnOf(r.lb),L=[R.d.replace('{v}',v).replace('{s}',v===1?'':'s')];if(ln>=1)L.push(R.x1);if(ln>=2)L.push(R.x2);if(ln>=3)L.push(R.cel);return L}
-const relName=r=>LB[LBI[r.lb]].n+' '+RELIC[r.k].n;
+const relName=r=>LB[LBI[r.lb]].n+' '+RELIC[r.k].n,aan=s=>(/^[AEIOU]/i.test(s)?'an ':'a ')+s;
 /* ---- drops: one roll per elite. Pure luck: every relic and every label can drop from the first elite on, with the same odds everywhere ---- */
 const DROP=[['c',.55],['r',.26],['e',.11],['cu',.03],['br',.025],['l',.02],['m',.005]];
 function rollRelic(o){let r=Math.random(),lb='c';for(const [k,p] of DROP){if(r<p){lb=k;break}r-=p}if(o&&o.boss&&Math.random()<.01)lb='x';const k=pick(POOL);
@@ -4895,7 +4923,7 @@ function gainSkill(k){if(M.sk.includes(k))return false;M.sk.push(k);const j=M.sk
 function eliteDrop(f){const first=!f.boss&&!M.elN;if(!f.boss){M.elN=(M.elN||0)+1;(M.elF||(M.elF={}))[FT.D]=1}RSRC=(f.boss?'boss:':'')+EN[f.k].n;const r=rollRelic({boss:f.boss});RSRC=null;if(first&&!r.br&&['l','m','x'].includes(r.lb))achGet('luck1',{k:r.k,lb:r.lb});FT.rd={r,x:f.x,t:0,big:!r.br&&['l','m','x'].includes(r.lb)};if(FT.rd.big)M.bell=1;sfx('perfect',6)}
 function dropLine(r){if(r.br)return r.n>=3?`The last piece of the ${RELIC[r.k].n}! The smith can forge it now.`:`A piece of the ${RELIC[r.k].n}. ${r.n} of 3.`;
   if(r.lb==='cu')return `The ${RELIC[r.k].n}... cursed with ${CURSE[r.cu].n}. Careful with that one.`;
-  return `A ${relName(r)}!${['l','m','x'].includes(r.lb)?' Wait till they hear about this in town.':' Into the Vault with it.'}`}
+  return `${cap1(aan(relName(r)))}!${['l','m','x'].includes(r.lb)?' Wait till they hear about this in town.':' Into the Vault with it.'}`}
 
 /* ---- the fight loop ---- */
 function fightUpd(dt){const ft=FT;ft.t+=dt;ft.zk=ft.end&&ft.endT>.7?Math.max(0,ft.zk-dt*2):Math.min(1,ft.zk+dt*1.8);
@@ -4927,7 +4955,7 @@ function fightUpd(dt){const ft=FT;ft.t+=dt;ft.zk=ft.end&&ft.endT>.7?Math.max(0,f
   const len=worldLen(),cx=P.x+ft.side*(far-.55)/2,tg=clamp(cx-VW/2,0,Math.max(0,len-VW));camX+=(tg-camX)*Math.min(1,dt*5);ft.cx=cx}
 function endFight(){const ft=FT,D=ft.D;FT=null;fui.classList.add('hide');pk=null;
   rEv('end',{won:ft.end==='won'});
-  if(ft.end==='won'){M.wins=(M.wins||0)+1;if(ft.w.g&&slotsUsed()>=5)achGet('full5');dropChunk(ft);let line=ft.rd?dropLine(ft.rd.r):'';if(ft.w.tut){M.tutF=1;line='Noisy work wakes them up. Good to know.'}
+  if(ft.end==='won'){M.wins=(M.wins||0)+1;if(M.ask&&M.ask.id==='rats'&&D===2)M.ask.ok=1;if(ft.w.g&&slotsUsed()>=5)achGet('full5');dropChunk(ft);let line=ft.rd?dropLine(ft.rd.r):'';if(ft.w.tut){M.tutF=1;line='Noisy work wakes them up. Good to know.'}
     if(ft.w.g){const G=ft.w.g,first=!gdUp(G);(M.gd=M.gd||{})[G]=(M.gd[G]||0)+1;const q=[];if(first&&ft.w.k==='king'&&gainSkill('det')){q.push('He was sleeping on old blasting powder. Detonate is mine now!');skBtn(0);skBtn(1)}
       if(line)q.push(line);if(first)q.push(`The shaft is open. Floor ${G+1} is down there.`);line='';sayQ(q)}else wanderGone(D,true);
     carried().forEach(r=>{if(r.cu==='bound')r.bw=(r.bw||0)+1});
@@ -5257,7 +5285,7 @@ function loop(now){
   fpsAvg+=(dt-fpsAvg)*.05;if(fpsAvg>.026&&dprCap>2&&!document.hidden&&!window.__lockDpr){slowT+=dt;if(slowT>2){dprCap=2;resize();slowT=0}}else slowT=0;
   update(dt);
   if(!mg)mvPlace();
-  if(!mg&&!room)hintTick();
+  if(!mg&&!room)hintTick();askTick();
   if(mg)mgDraw();else{render(now);if(FADE>0){FADE=Math.max(0,FADE-dt);g.save();g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=`rgba(24,14,8,${FADE/.18*.85})`;g.fillRect(0,0,SW,SH);g.restore()}hud();if(FT)fuiUpd();uiT+=dt;if(uiT>.1){uiT=0;updPanel()}}
   requestAnimationFrame(loop);
 }
