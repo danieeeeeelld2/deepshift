@@ -1,0 +1,93 @@
+# Deepshift: guide for Claude Code
+
+## What this is
+Deepshift is a 2D side-view mining tycoon game made by Daniel. The whole game is one self-contained HTML/Canvas2D file, `index.html` (~625 KB), with no build step: open it in a browser to play.
+
+He plays it mostly on a phone in portrait, so the main target is 390x844 at dpr 3. To let him play on his phone, host the file, for example on GitHub Pages, and redeploy after each change.
+
+Daniel writes or speaks in Hebrew, sometimes in English. Reply in the language of his latest message. Voice messages arrive as speech-to-text and can be garbled, so ask when a sentence doesn't make sense. All text inside the game is English.
+
+## Working rules (Daniel's preferences, learned the hard way)
+- **Ask when unclear.** When a request is unclear, ask before building. If he says "spy me", ask every question that would make the result better before you start.
+- **No bolted-on extras.** Never add elements just to fill a gap. Design every visual as one natural, "well rounded" whole, with no copy-pasted look, no glitchy edges and no random extra lines.
+- **Art style:** the muted, hand-drawn look of the original Swords & Souls (`art/swords-and-souls-reference.jpg`). That means:
+  - soft earthy colours;
+  - uniform dark outlines of the same width everywhere, based on `OLW`;
+  - side-profile characters;
+  - one shared body for every character: a short, wide dwarf with a big head and beard.
+- **Round things must be truly round.** For the sun, markers and knobs, use `CIR()` or `Path2D.ellipse`. `EL()` is deliberately wobbly.
+- **Grass:**
+  - Never invent new grass, and never redraw the path-edge grass in `drawTownGround`. He hated it when new spiky blades appeared everywhere.
+  - Grass tufts that grow next to a building or prop must be drawn in FRONT of its base. Fix that by changing the drawing order only.
+- **Hanging things must look attached.** Chains are real iron chains that reach a hook, bolt or bracket. When a hung sign swings, the chains' top ends stay fixed; see the hammer sign in `bldAnim`. Nailed signs, such as MINE, never swing.
+- **Animations must really connect.** For example, the smith's hammer must truly hit the anvil. Verify contact in screenshots, don't assume it.
+- **Check before you claim.** Verify every visual fix at phone size, zoomed in, and measure it where you can. Never say something works without looking.
+- **Reverting:** when he dislikes a change, revert exactly that change and keep the unrelated fixes made with it.
+- **Main character:** the old prospector, with a leather cap, a brass head lamp and a natural warm-brown eye.
+- **Fonts and text:**
+  - Crimson Text Bold, except the VAULT and TRAINING HALL signs, which use Cardo Bold.
+  - Text is dark, carved or painted, never white on black.
+- **Minimal text:** no menu-heavy popups. Tapping a building drops you into an interactive scene.
+- **Core feeling:** constant tension and bragging-rights moments, with huge comparable numbers and rare finds ("one more run, beat my record").
+
+## Code map
+Line numbers are approximate.
+
+| Area | Where |
+|---|---|
+| Design numbers `E` (tuned economy), `RUPS`, `FORGE`, `STATS`, ore types `VT` (Copper, Silver, Gold, Crystal) | ~400–470 |
+| Income: `ds()`, `rateFor`/`allRate` (rigs). `handYield` is hand mining tied to rig income (0.5x–3x via `handF`). | ~431–470 |
+| Drawing helpers: `cel`, `ink`, `inkSil`, `stk`, `fl`, `plank`, `tf`, `SP`, `SO`, `RPB`, `RP`, `EL`, `CIR` (~1748). `K` is px per unit and `OLW` is the outline width. | ~530–1750 |
+| Smith at the forge: `smAnvil`, `smMetal`, `smSparks`, pose `smh` (tongs and a hot bar) | ~766 |
+| Characters: `drawChar`, NPC looks in `NPCS` | ~1233 |
+| Buildings: `bldSprite` (cached, `LEAN` skew), painters `bForge`, `bLift`, `bTrain`, `bSoon`, … | ~1877 |
+| Live building layer `bldAnim`: swinging signs (`SIGNT`, `sgSw`), the mole's burrow and peek, forge fire | ~2069 |
+| Town render: `renderTown` with cached strips `TL`, ground `drawTownGround` | ~2123 |
+| Mine render `renderMine`, the lift sprite `liftSprite`, `drawLiftCue` (the Up sign hanging from the shaft beam) | ~2376, ~2621 |
+| Town layout `TOWN.B` | ~2453 |
+| Town life: `TI` state, `tapLife` (chickens, apples `APL`, birds `BIRDS`, cat, butterflies, signs), `lifeSfx`; animal voices are base64 WAVs in `VOX` | ~2502–2600 |
+| Floors: `startRun`, `enterFloor`, `nextFloor`, `goUp` (opens the lift room with a rising-cage animation) | ~2589–2600 |
+| Rooms: `enterRoom`/`leaveRoom`, `drawForgeRoom`, `drawTrainRoom`, `drawLiftRoom` | ~2700–2950 |
+| Mini-games `MINI`: `str` Pickaxe Strike (every tap in the yellow or green zone counts), `agi` Cart Run, `app` Ore Sort (tap or swipe), `end` Beam Brace | ~3319 |
+| Save: key `deepshift-v3` in localStorage, `save()` | ~3431 |
+| Test hook `window.__t`, only with `?test` | ~3467 |
+
+**Notes**
+- **Rendering:** dpr goes up to 3 and drops to 2 if frames are slow.
+- **Test-only globals:** `window.__lockDpr=1` disables the dpr drop, `window.__camX=<x>` forces the camera, and `window.__hideP=1` hides the player.
+- **Cached art:** building art is cached as sprites, so a change to a building painter shows after a reload.
+
+## Testing
+Install Playwright once:
+
+```
+pip install playwright pillow
+playwright install chromium
+```
+
+Run the checks:
+
+```
+python3 tools/e2e2.py index.html /tmp/e2e     # full gameplay flow; prints JSON, "errors" must be []
+python3 tools/features.py index.html          # extra features; "errors" must be []
+python3 tools/capture.py index.html /tmp/cap --quick   # screenshots, movement tests, fps
+python3 tools/bases.py index.html /tmp/bases.png       # contact sheet of all 7 building bases
+python3 tools/minez.py index.html /tmp/m.png "<js>" [ms]  # screenshot on mine floor 1 after running js
+```
+
+Check the syntax:
+
+```
+python3 -c "import re;s=open('index.html').read();open('/tmp/g.js','w').write(re.findall(r'<script>(.*?)</script>',s,re.S)[-1])" && node --check /tmp/g.js
+```
+
+For visual work:
+1. Screenshot at 390x844 dpr 3 with `?test`.
+2. Frame the shot with `__t.P.x=...; __t.snapCam()` or `window.__camX`.
+3. Crop and zoom on the part you changed, and look at it before you report.
+
+## Git
+Commit after every working change with a clear message, so that any change can be undone.
+
+## Design notes and open work
+See `docs/DESIGN.md`. It covers the game systems, the ideas under discussion, and the work that was in progress at handoff. `work/` holds the material for that open work.
