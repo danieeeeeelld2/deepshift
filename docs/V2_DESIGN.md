@@ -765,6 +765,7 @@ Starting list (add more, from basic up to extreme luck):
   - A fresh save.
 - **`v2_smoke.py`** (repo root, next to `e2e2.py`) plays a short path in portrait and landscape and prints JSON whose `errors` must be `[]`.
 - **Balance (bot playtest).** Training and one build piece had made World 1's creatures and the Burrow King far too easy (a rat group in 4 s, the King in 14 s). Creatures now grow faster from floor 3 down (HP another ×1.1 a floor, damage another ×1.03), floor 2 is unchanged, and the Burrow King has 1,500 HP and 18 damage (was 1,100 and 16). Numbers and results are in `docs/V2_BALANCE.md`.
+- **Fresh-save check.** Playing the first minute of a new save with real taps found one dead spot: on floor 1 the miner landed between the lift and the first vein, with no ring and nothing to do for about 12 seconds. The first visit to any floor now starts beside its first vein, so the ring and its one-line intro start within 3 seconds of arriving. The first rig (80 coins) can be built about 4 seconds later.
 
 ### A7: flow and town life (21 Dec 2026)
 **Walking and arriving**
