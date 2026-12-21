@@ -12,16 +12,17 @@ function veinType(D,r){const w=W(D),q=r();if(w===1)return D>=4&&q<.08?1:0;if(w==
 const CURVE={
   old:D=>D<=1?0:500*2.4**(D-2)*(1+.004*(D-2))**(D-2),
   v2:D=>{if(D<=1)return 0;const w=W(D);return FC2.c0*FC2.gIn**(D-2-(w-1))*FC2.jump**(w-1)}};
-let FC2={c0:4000,gIn:5,jump:8};
+let FC2={c0:3000,gIn:4,jump:12};   // the curve in v2/index.html (FC)
 function run(curve,seed,o={}){const r=mulb(seed);const S={t:0,coins:100,deep:1,fl:{},str:0,end:0,agi:0,drill:0,fund:0,log:{}};
   const mkF=D=>{const n=Math.min(10,5+Math.floor((D-1)/5));S.fl[D]=Array.from({length:n},()=>({m:VTm[veinType(D,r)]*(r()<.1?4:1),lv:0}))};mkF(1);
   const coinMult=()=>(1+.25*S.fund);const drill=()=>(1+.4*S.drill)*(1+.05*S.end)*coinMult();
   const rate=(D,v,L)=>L?E.rate0*ds(D)*v.m*L*2**ms(L)*drill():0;
   const allRate=()=>{let s=0;for(const D in S.fl)for(const v of S.fl[D])s+=rate(+D,v,v.lv);return s};
   const cost=(D,v)=>v.lv?E.up0*ds(D)*Math.sqrt(v.m)*E.upG**(v.lv-1):E.cost0*ds(D)*Math.sqrt(v.m);
-  const handPow=()=>(1+.12*S.str),handF=()=>Math.min(3,Math.max(.5,.5+.2*Math.log2(Math.max(1,handPow()))));
-  const hy=()=>{const D=S.deep,best=Math.max(...S.fl[D].map(v=>v.m));const early=E.hand0*4*ds(D)*best*(1+.12*S.str)*coinMult(),prop=allRate()*handF()*E.swing0*Math.sqrt(best)/1.6;return Math.max(early,prop)*1.25};
-  const handRate=()=>hy()*(1/E.swing0+.67*.6*5.25);
+  // v2 hand model: the auto-swing earns max(the floor's base rate, a third of this floor's rigs); Strength raises Power taps only
+  const floorRate=D=>S.fl[D].reduce((a,v)=>a+rate(D,v,v.lv),0);
+  const hy=()=>{const D=S.deep,best=Math.max(...S.fl[D].map(v=>v.m));const early=E.hand0*4*ds(D)*best*coinMult(),prop=floorRate(D)*E.swing0/3;return Math.max(early,prop)};
+  const handRate=()=>hy()*(1/E.swing0+.67*.6*5*(1+.1*S.str)*1.4);
   const gate=o.gate||{5:[5,3,3]};const train=o.train||720;let trained=0;
   for(S.t=0;S.t<5*3600;S.t+=1){
     S.str=Math.min(12,S.t/420);S.end=Math.min(8,S.t/700);S.drill=Math.floor(S.t/1100);S.fund=Math.floor(S.t/1500);

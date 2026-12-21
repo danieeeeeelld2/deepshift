@@ -461,7 +461,7 @@ const FORGE=[
   {k:'fund',n:'Coin purse',d:'All coins +25% per level',c:l=>Math.round(12*2**l),max:20},
   {k:'luck',n:'Lucky lamp',d:'More rich veins (x4 ore) on every floor',c:l=>Math.round(25*2.1**l),max:10}];
 const STATS=[
-  {k:'str',n:'Strength',game:'Pickaxe Strike',d:'Hand mining earns more per level',how:'Tap inside the zone. Every hit speeds it up and raises your XP multiplier. One miss resets both.',unlock:0},
+  {k:'str',n:'Strength',game:'Pickaxe Strike',d:'Power taps and fight hits land harder',how:'Tap inside the zone. Every hit speeds it up and raises your XP multiplier. One miss resets both.',unlock:0},
   {k:'agi',n:'Agility',game:'Cart Run',d:'Walk +5% and swing +3% faster per level',how:'Tap left or right to switch rails. Grab gold, dodge rocks.',unlock:8},
   {k:'app',n:'Appraisal',game:'Ore Sort',d:'All ore worth +6% per level',how:'Copper to the left crate, silver to the right. Tap that side or swipe toward it.',unlock:25},
   {k:'end',n:'Endurance',game:'Beam Brace',d:'Rigs mine +5% per level',how:'Tap a crack when its ring meets the gold circle.',unlock:60}];
@@ -483,7 +483,6 @@ let cur=null,pk=null,last=0,uiT=0,jx=0,ptr=null,holdT=null,ac=null,toastT=0,tick
 
 const lv=k=>M.st[k].lv;
 const coinMult=()=>(1+.25*M.forge.fund)*(1+.06*lvB('app'));
-const handMult=()=>(1+.12*lvB('str'))*(1+.5*M.forge.pick)*1.7**M.ups.pick*(1+.03*M.mx.lv)*coinMult();
 const drillMult=()=>(1+.4*M.forge.drill)*1.5**M.ups.drill*(1+.05*lvB('end'))*coinMult()*rMul('rig');
 const MEDAL={str:[10,25,50],agi:[150,400,900],app:[10,25,50],end:[10,25,50]};
 const medals=k=>MEDAL[k].filter(t=>((M.mgBest||{})[k]||0)>=t).length;
@@ -492,8 +491,11 @@ function medalCheck(k,b0,b1){const a=MEDAL[k].filter(t=>b0>=t).length,b=MEDAL[k]
 const ms=L=>[10,25,50,100,200].filter(m=>L>=m).length;
 const nextMs=L=>[10,25,50,100,200].find(m=>m>L);
 const vMul=v=>VT[v.t].m*(v.rich?4:1);
-const handPow=()=>handMult()/coinMult(),handF=()=>clamp(.5+.2*Math.log2(Math.max(1,handPow())),.5,3);
-const handYield=v=>{const early=E.hand0*4*ds(F.D)*vMul(v)*(1+.12*lvB('str'))*(1+.5*M.forge.pick)*coinMult(),prop=allRate()*handF()*swingT()*Math.sqrt(vMul(v))/1.6;return Math.max(early,prop)*(M.wpn==='pick'||!M.wpn?WEAP.pick.mine:1)};
+// v2 hand mining: the auto-swing earns a third of what this floor's rigs earn (or the floor's base rate before it has rigs).
+// Strength no longer raises the auto-swing; it raises Power taps (and combat damage). The pick upgrades still raise hand mining.
+const floorRate=D=>{let s=0;for(const v of M.fl[D]||[])if(v[2])s+=rateFor(D,v[0],v[1],v[2]);return s};
+const pickMult=()=>(1+.5*M.forge.pick)*1.5**M.ups.pick;
+const handYield=v=>{const vs=F.veins,am=vs.reduce((a,x)=>a+Math.sqrt(vMul(x)),0)/vs.length,early=E.hand0*4*ds(F.D)*vMul(v)*coinMult(),prop=floorRate(F.D)*swingT()/3*Math.sqrt(vMul(v))/am;return Math.max(early,prop)*pickMult()};
 const rateFor=(D,t,rich,L)=>L?E.rate0*ds(D)*VT[t].m*(rich?4:1)*L*2**ms(L)*drillMult():0;
 const rateAt=(v,L)=>rateFor(F.D,v.t,v.rich,L);
 const rate=v=>rateAt(v,v.lv);
@@ -1488,7 +1490,7 @@ let _mwT=0;
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
   if(FT&&mine){g.globalAlpha=FT.smoke>0?.45:1;drawChar((P.x-camX)*U,GY+.1*U-(FT.hop?Math.sin(Math.PI*FT.hop.t)*.2*U:0),U*.98,Object.assign(playerLook(),fightPose(),{fr:P.fr,mv:false,mw:0,sm:1}));g.globalAlpha=1;return}
   const mining=mine&&F&&!F.done&&cur!==null&&cur<100&&!P.mv;
-  const px=(P.x-camX)*U;drawChar(px,GY+.1*U,U*.98,Object.assign(playerLook(),{face:P.face,fr:P.fr,mv:P.mv,mw:P.mw,sm:1,lampA:mine?1:.3,tool:mine,q:mining?clamp(P.swingT/swingT(),0,1):null,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3}));
+  const px=(P.x-camX)*U;drawChar(px,GY+.1*U,U*.98,Object.assign(playerLook(),{face:P.face,fr:P.fr,mv:P.mv,mw:P.mw,sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),q:mining?clamp(P.swingT/swingT(),0,1):null,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3}));
 }
 
 /* ---------- shared props & building parts (local units, y up = negative) ---------- */
@@ -1894,19 +1896,25 @@ function roofCat(x,y,s,t,sl,mw=0,me=9){tf(x,y,s,()=>{const fur='#7c7269',dk='#56
     fl(PL([-.018,.022,.018,.022,0,.042]),'#c07a72');stk(SO([0,.042,0,.05]),.3,'#6e4a40');if(mw>.12){const mh=.012+.034*mw,mo=EL(0,.058+mh*.5,.022+.012*mw,mh);cel(mo,'#5a2a2a',{sd:0,lw:.55});g.save();g.clip(mo);fl(EL(0,.06+mh*1.1,.02,mh*.55),'#c46a6a');g.restore()}else stk(SO([-.028,.062,-.014,.07,0,.056,.014,.07,.028,.062]),.32,'#6e4a40');
     [[-1,-.01],[-1,.015],[1,-.01],[1,.015]].forEach(([d,o])=>stk(SO([d*.05,.045+o,d*.12,.04+o*1.6,d*.19,.03+o*2.4]),.22,'rgba(240,232,214,.85)'))},-sl*.85-.32*mw)},sl)}
 /* ===== round 8 features: power swing (G1), gold rush (G5), mine secrets (G6), rig fanfare (G10), welcome-back cart (G2), growing town (G7) ===== */
-const PW={ph:0,streak:0,hits:0},PWT=1.5,PWG=.79,PWW=.075;
+const PW={ph:0,streak:0,hits:0},PWG=.79;
+// each weapon has its own Power-ring rhythm: T = seconds per ring, W = timing window, x = payout (in auto-swings), st/cb = streak bonus per hit and its cap
+const PWR={pick:{T:1.5,W:.075,x:5,st:.1,cb:1.5,lw:.03},hammer:{T:2.1,W:.1,x:14,st:0,cb:0,lw:.045,crack:1},dagger:{T:1,W:.075,x:4,st:.2,cb:1,lw:.022},bomb:{T:1.5,W:.075,x:0,st:.1,cb:1,lw:.03,rig:3}};
+const pwr=()=>PWR[M.wpn]||PWR.pick,PWT=()=>pwr().T,PWW=()=>pwr().W;
+let HA=0;   // a running average of hand-mining coins per second, for the HUD
+function handPay(y){HA+=y/10}
 const pwR=ph=>.25+.95*(1-ph);
 function rushOn(v){const r=M.rush;return !!(r&&F&&F.D===r.D&&F.veins[r.i]===v&&Date.now()<r.end)}
 function rushMul(v){const r=M.rush;return rushOn(v)&&r.boost>Date.now()?10:1}
 function rushUpd(){const now=Date.now();if(M.rush&&now>M.rush.end)M.rush=null;
   if(!M.rush){if(!M.rushNext)M.rushNext=now+150000;if(now>=M.rushNext){const fl_=Object.keys(M.fl||{}).map(Number).filter(D=>D<=M.deep&&M.fl[D]&&M.fl[D].length);if(fl_.length){const D=fl_[(Math.random()*fl_.length)|0];M.rush={D,i:(Math.random()*M.fl[D].length)|0,end:now+90000,boost:0}}M.rushNext=now+240000}}}
 function rushHit(v){const r=M.rush;if(rushOn(v)&&!r.boost){r.boost=Date.now()+30000;r.end=Math.max(r.end,r.boost);float(v.x,2.4,'Gold rush! x10','#ffd36a',1);sfx('win')}}
-function powerTap(v){const d=Math.abs(PW.ph-PWG);PW.ph=0;
-  if(d<=PWW){PW.streak++;PW.hits++;rushHit(v);addNoise(F.D,NZ.tap*(1+.1*Math.min(PW.streak,10)));rEv('streak',{n:PW.streak});const y=handYield(v)*5*(1+.1*Math.min(PW.streak-1,10))*rushMul(v);F.mined+=y;R.cash+=y;minerXp(2*(1+v.t+Math.floor(F.D/10)));P.swing=1;P.swingT=0;
-    float(v.x-P.face*.2,1.7,'+'+fmt(y),'#ffe08a',1);burst(v.x-P.face*.1,.6,'#ffd36a',20);burst(v.x-P.face*.1,.5,VT[v.t].c,12);if(PW.streak>1)float(v.x+P.face*.3,2.5,'Power x'+PW.streak,'#c6f08a');sfx('perfect',PW.streak);return true}
+function powerTap(v){const d=Math.abs(PW.ph-PWG);PW.ph=0;const p=pwr();
+  if(d<=PWW()){PW.streak++;PW.hits++;rushHit(v);addNoise(F.D,NZ.tap*(1+.1*Math.min(PW.streak,10)));rEv('streak',{n:PW.streak});
+    const y=(p.rig?floorRate(F.D)*p.rig:handYield(v)*p.x)*(1+.1*lvB('str'))*(1+Math.min(p.st*(PW.streak-1),p.cb))*rushMul(v);F.mined+=y;R.cash+=y;handPay(y);if(p.crack){F.crk={i:F.veins.indexOf(v),t:0};float(v.x+P.face*.35,2.2,'Crack!','#ffd36a')}minerXp(2*(1+v.t+Math.floor(F.D/10)));P.swing=1;P.swingT=0;
+    float(v.x-P.face*.2,1.7,'+'+fmt(y),'#ffe08a',1);burst(v.x-P.face*.1,.6,'#ffd36a',20);burst(v.x-P.face*.1,.5,VT[v.t].c,12);if(PW.streak>1&&p.st)float(v.x+P.face*.3,2.5,'Power x'+PW.streak,'#c6f08a');sfx('perfect',PW.streak);return true}
   PW.streak=0;sfx('tick');return false}
-function drawPowerRing(t){if(!F||FT||cur===null||cur>=100||P.mv)return;const v=F.veins[cur];tf((v.x-camX)*U,GY-.62*U,U,()=>{const r=pwR(PW.ph),hit=Math.abs(PW.ph-PWG)<=PWW,gr=pwR(PWG);
-  g.save();g.setLineDash([.06,.05]);g.lineWidth=.03;g.strokeStyle=hit?'rgba(255,214,110,.95)':'rgba(214,176,102,.6)';g.beginPath();g.arc(0,0,gr,0,TAU);g.stroke();g.restore();
+function drawPowerRing(t){if(!F||FT||cur===null||cur>=100||P.mv)return;const v=F.veins[cur];tf((v.x-camX)*U,GY-.62*U,U,()=>{const r=pwR(PW.ph),hit=Math.abs(PW.ph-PWG)<=PWW(),gr=pwR(PWG);
+  g.save();g.setLineDash([.06,.05]);g.lineWidth=pwr().lw;g.strokeStyle=hit?'rgba(255,214,110,.95)':'rgba(214,176,102,.6)';g.beginPath();g.arc(0,0,gr,0,TAU);g.stroke();g.restore();
   g.lineWidth=.06;g.strokeStyle='rgba(43,29,22,.55)';g.beginPath();g.arc(0,0,r,0,TAU);g.stroke();g.lineWidth=.03;g.strokeStyle=hit?'#ffe08a':'rgba(240,226,196,.85)';g.stroke();
   if(hit){g.save();g.globalCompositeOperation='lighter';rglow(0,0,gr*1.3,'#ffcf60',.25);g.restore()}})}
 // mine secrets: one loose ceiling crystal per floor (+1 gem), one hidden geode on every 7th floor of each ten (+15 gems)
@@ -2530,6 +2538,9 @@ function drawVein(v,t){const px=(v.x-camX)*U;
     if(v.rich){const p=(t*1.3+v.x)%1;[[-.5,-.95],[.55,-.7],[0,-1.25],[.3,-1.05]].forEach(([x,y],i)=>{const q=(p+i*.27)%1,s2=.11*Math.sin(q*Math.PI);if(s2>.01)twinkle(x,y*v.hs,s2,'#fffbe0')})}
     else{const q=(t*.2+v.x*.37)%1;if(q<.08){const ch=v.chips[(v.x*7|0)%v.chips.length];twinkle(ch.cx,ch.cy-ch.s*.5,.09*Math.sin(q/.08*Math.PI),'#ffffff')}}
     if(rushOn(v)){g.save();g.globalCompositeOperation='lighter';rglow(0,-.6,1.3,'#ffd060',.28+.1*Math.sin(t*2));g.restore();const q=(t*.7+v.x)%1;twinkle(-.3+q*.6,-1.1+Math.sin(q*6)*.2,.1*Math.sin(q*Math.PI),'#fff6c0')}
+    if(F.crk&&F.veins[F.crk.i]===v){const k=F.crk.t/.9,sd=P.x<v.x?1:-1,a=1-k*k,gw=clamp(k*5,0,1),h=v.hs;g.save();g.globalAlpha=a;   // the Warhammer's perfect tap splits the vein, from its crown down the far side
+      [[-.05,-.98,.1,-.8,.06,-.6,.24,-.42,.3,-.2],[.08,-.72,.32,-.68,.5,-.52],[.2,-.38,.46,-.34,.62,-.18],[-.04,-.9,-.22,-.74]].forEach(c=>{const q=c.map((z,j)=>j%2?z*h:z*sd);
+        stk(SO(q),.95,'#24160e');g.globalAlpha=a*gw*.9;stk(SO(q),.35,'#ffd890');g.globalAlpha=a});g.restore()}
     if(v.lv){if(v.fan)fanfare(v,t,()=>drawRig(v,t));else drawRig(v,t)}
     if(false){const bx=v.lv?.98:.62,byy=v.lv?-.42:-.95*v.hs,bb=1+.06*Math.sin(t*5+v.x);tf(bx,byy,bb,()=>{cel(SP([-.22,-.04,-.14,-.17,.06,-.2,.21,-.12,.23,.05,.13,.17,-.06,.19,-.2,.11]),'#efe2c2',{sd:.04,lw:1.2});stitch(SP([-.16,-.03,-.1,-.12,.05,-.14,.16,-.08,.17,.04,.1,.12,-.05,.13,-.15,.08]),'rgba(110,60,40,.6)',.4,.025);txt('x4',0,.005,.17,'#8e3324',{st:false})})}});
 }
@@ -2765,8 +2776,8 @@ let FLN=0;function float(x,y,s,c,big){FLN++;x+=(FLN%2?.15:-.15);floats.push({x,y
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=rand(Math.PI*.15,Math.PI*.85),v=rand(1.5,3.5);parts.push({x,y,vx:Math.cos(a)*v*(Math.random()<.5?-1:1),vy:Math.sin(a)*v,t:0,c,r:rand(.035,.07)})}if(parts.length>160)parts.splice(0,parts.length-160)}
 
 /* ---------- floors: bought once, kept forever ---------- */
-// v2 floor prices: x5 a floor inside a world, x8 at the step into a new world (tools/sim.js; re-tuned with the economy in A5)
-const FC={c0:4000,g:5,jump:8};
+// v2 floor prices: x4 a floor inside a world, x12 at the step into a new world (tuned with v2/tools/sim.js after the A5 income change)
+const FC={c0:3000,g:4,jump:12};
 const floorCost=D=>{if(D<=1)return 0;const w=Math.ceil(D/5);return FC.c0*FC.g**(D-2-(w-1))*FC.jump**(w-1)};
 const floorGems=D=>D%10===0?Math.ceil(2*gemsFor(D,1)):0;
 const STC=['str','agi','app','end'];
@@ -3565,7 +3576,7 @@ function hud(){
   const mx=M.mx,pct=Math.min(100,mx.xp/mxNeed(mx.lv)*100);
   $('hq').style.visibility='visible';setH($('qt'),Math.floor(pct)+'%');setH($('tm'),'Miner Lv '+mx.lv);$('tm').classList.remove('low');
   $('qf').style.width=pct+'%';$('qb').classList.remove('met');$('desc').style.display='none';
-  hudIcon('coin');setH($('c1'),fmt(M.coins));setH($('c1s'),`+${fmt(allRate())}/s`);const r1=$('hr1');
+  hudIcon('coin');setH($('c1'),fmt(M.coins));setH($('c1s'),`+${fmt(allRate()+HA)}/s`);const r1=$('hr1');
   const rs=M.rush&&!(scene==='mine'&&F&&F.D===M.rush.D)?`Gold rush: floor ${M.rush.D}`:null;
   if(scene==='town'||!F){if(r1.dataset.ic!=='gem')r1.dataset.ic='gem';setH($('d1'),fmt(M.gems));setH($('d1s'),rs||`gems · deepest ${M.deep}`);return}
   if(r1.dataset.ic!=='pick')r1.dataset.ic='pick';setH($('d1'),String(F.D));setH($('d1s'),rs||`floor · ${fmt(M.gems)} gems`);
@@ -3592,11 +3603,11 @@ function update(dt){
   if(scene==='mine'&&F&&!F.done){
     F.veins.forEach(v=>{if(!v.lv)return;const a=rate(v)*dt;F.mined+=a;v.acc+=a;v.ft+=dt;if(v.ft>=1.2){v.ft=0;if(v.acc>0)float(v.x+.3,rigTop(v)+.28,'+'+fmt(v.acc),'#ffe9a0');v.acc=0}});
     if(cur!==null&&cur<100&&!P.mv){
-      const v=F.veins[cur];P.swingT+=dt;P.face=v.x>P.x?1:-1;PW.ph=(PW.ph+dt/PWT)%1;
-      if(P.swingT>=swingT()){P.swingT=0;P.swing=1;rushHit(v);addNoise(F.D,NZ.swing);rEv('swing');const y=handYield(v)*rushMul(v);F.mined+=y;R.cash+=y;minerXp(1+v.t+Math.floor(F.D/10));float(v.x-P.face*.2,1.3,'+'+fmt(y));burst(v.x-P.face*.1,.4+Math.random()*.3,VT[v.t].c,5);sfx('hit')}
+      const v=F.veins[cur];P.swingT+=dt;P.face=v.x>P.x?1:-1;PW.ph=(PW.ph+dt/PWT())%1;
+      if(P.swingT>=swingT()){P.swingT=0;P.swing=1;rushHit(v);addNoise(F.D,NZ.swing);rEv('swing');const y=handYield(v)*rushMul(v);F.mined+=y;R.cash+=y;handPay(y);minerXp(1+v.t+Math.floor(F.D/10));float(v.x-P.face*.2,1.3,'+'+fmt(y));burst(v.x-P.face*.1,.4+Math.random()*.3,VT[v.t].c,5);sfx('hit')}
     }else{P.swingT=Math.min(P.swingT,swingT()*.6);PW.ph=0;PW.streak=0}
   }
-  fxTick(dt);
+  HA*=Math.exp(-dt/10);if(F&&F.crk&&(F.crk.t+=dt)>.9)F.crk=null;fxTick(dt);
   const len2=worldLen(),tgt=len2<=VW?(len2-VW)/2:clamp(P.x-VW/2,0,len2-VW);camX+=(tgt-camX)*Math.min(1,dt*7);if(window.__camX!==undefined)camX=window.__camX;
 }
 
@@ -3876,9 +3887,9 @@ const EN={
 const hpS=D=>1.3**(D-1),dmgS=D=>1.12**(D-1);
 // the player's fighting numbers (training stats finally matter: Strength = damage, Agility = attack speed and parry window, Endurance = HP, Appraisal = crit chance and loot)
 const WEAP={
-  pick:{n:'Pickaxe',tool:'pick',dmg:10,cyc:.6,heavy:3,charge:.7,mine:1.25,d:'Balanced, and mines 25% faster.'},
-  hammer:{n:'Warhammer',tool:'war',dmg:24,cyc:1,heavy:3.2,charge:.85,stag:1,d:'Slow. Hits build Stagger; a full bar stuns.'},
-  dagger:{n:'Twin Daggers',tool:'dagger',dmg:4.6,cyc:.3,heavy:2.6,charge:.5,stk:1,d:'Fast taps. Every hit adds element stacks.'},
+  pick:{n:'Pickaxe',tool:'pick',dmg:10,cyc:.6,heavy:3,charge:.7,d:'Balanced. In the mine, its Power streak climbs to x15.'},
+  hammer:{n:'Warhammer',tool:'war',dmg:24,cyc:1,heavy:3.2,charge:.85,stag:1,d:'Slow. Hits build Stagger; a full bar stuns. In the mine, a perfect tap cracks the vein for one big burst.'},
+  dagger:{n:'Twin Daggers',tool:'dagger',dmg:4.6,cyc:.3,heavy:2.6,charge:.5,stk:1,d:'Fast taps. Every hit adds element stacks. In the mine, the Power streak builds twice as fast.'},
   bomb:{n:'Bomb Satchel',tool:'bomb',dmg:17,cyc:.72,heavy:1,charge:.55,bomb:1,R:.95,fuse:2,d:'Tap plants a charge (2 s). Hold to throw it far.'}};
 const wpn=()=>WEAP[FT?FT.wpn:M.wpn]||WEAP.pick;
 const pMaxHp=()=>Math.round(100*(1+.1*lvB('end'))*rMul('hp'));
@@ -4593,7 +4604,7 @@ function start(d){
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>JSON.parse(JSON.stringify(snap())));
-if(location.search.includes('test'))window.__t={get M(){return M},get R(){return R},get F(){return F},get P(){return P},startRun,endFloor,nextFloor,goUp,floorCost,sealed,gdSkulls,wakeGd,canBuy,exitMini,act,enterRoom,openMini,get allRate(){return allRate()},handYield,handF,dirty(){rDirty=true},get TI(){return TI},get APL(){return APL},get room(){return room},get mg(){return mg},setCash:v=>{R.cash=v},tapWorld,get cur(){return cur},get scene(){return scene},get camX(){return camX},get GY(){return GY},get U(){return U},leaveRoom,X:c=>eval(c),get FT(){return FT},startFight,curW,noiseTick,addNoise,fStrike,fGuard,EN,snapCam(){const l=worldLen();camX=l<=VW?(l-VW)/2:clamp(P.x-VW/2,0,l-VW)}};
+if(location.search.includes('test'))window.__t={get M(){return M},get R(){return R},get F(){return F},get P(){return P},startRun,endFloor,nextFloor,goUp,floorCost,sealed,gdSkulls,wakeGd,canBuy,exitMini,act,enterRoom,openMini,get allRate(){return allRate()},handYield,floorRate,dirty(){rDirty=true},get TI(){return TI},get APL(){return APL},get room(){return room},get mg(){return mg},setCash:v=>{R.cash=v},tapWorld,get cur(){return cur},get scene(){return scene},get camX(){return camX},get GY(){return GY},get U(){return U},leaveRoom,X:c=>eval(c),get FT(){return FT},startFight,curW,noiseTick,addNoise,fStrike,fGuard,EN,snapCam(){const l=worldLen();camX=l<=VW?(l-VW)/2:clamp(P.x-VW/2,0,l-VW)}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 

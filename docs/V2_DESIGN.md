@@ -540,6 +540,16 @@ Design rules:
 - **Journal pages.** The geode moved to the last floor of each world, in the wall between two veins and clear of the timber posts. Cracking it still gives 15 gems, and a folded page of Brannoc's journal; the miner says the curator will want it. In the Museum the curator mentions it, and a lectern now stands on the right (between the curator and the cards in landscape) with the journal lying open and a red ribbon; it glints until you've read every page. Tap it to read the page on parchment over the room; tap again for the next page. Page 1 (floor 5) is about Hollowmere, the stones that never go dark and something with a crown snoring in the shaft; page 2 (floor 10) is about the crystal caves and a shape of glass that watches without eyes.
 - **Early elite.** The third creature you meet is always an elite (`M.wn===3`), so the first relic comes early; after that it's 1 in 15 again.
 
+### A5: economy, the Forge and the mine joining fights (21 Dec 2026)
+- **Rigs are the main income.** The auto-swing now earns a third of what the current floor's rigs earn (or the floor's base rate while it has no rigs), shared so a rich vein pays a little more than a plain one. So a floor's rigs earn about 3x the auto-swing. The Sharper pick (x1.5 a level) and the Forge's Master pickaxe still raise hand mining. Strength no longer raises the auto-swing: it raises every Power tap by 10% a level (and fight damage, as before).
+- **The HUD shows total income:** rigs plus a running 10-second average of what you mine by hand. In town the hand part fades out and it shows the rigs alone.
+- **Each weapon has its own Power ring in the mine** (§5), and the miner mines with the weapon he carries:
+  - Pickaxe: a ring every 1.5 s, 0.11 s window, a perfect tap pays 5 swings, and the streak adds 10% a hit up to +150% (x15; the cap is 5 higher than the old one).
+  - Warhammer: a slow ring every 2.1 s with a wide 0.21 s window; a perfect tap cracks the vein (cracks run from its crown down the far side for a moment, "Crack!") and pays 14 swings at once, with no streak.
+  - Twin Daggers: a fast ring every second with a 0.075 s window (drawn thinner); a perfect tap pays 4 swings, and the streak builds twice as fast (20% a hit, up to +100%).
+  - With a full streak the three pay about the same per second; the hammer pays from the first tap, the pickaxe rewards long streaks.
+- **Floor prices, retuned for the new income:** x4 a floor inside a world and x12 into a new world. Floor 2 costs 3,000, floor 5 192,000, floor 6 2.3M, floor 10 590M. The sim's steady player buys floor 5 at about 14 minutes, floor 6 at about 47 and floor 10 at about 2 h 40 min, before training and the guardians' own walls.
+
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
 - **Alchemist:** on the Vault's plot, at the left end next to the Forge. Before World 2 it stands boarded up.
