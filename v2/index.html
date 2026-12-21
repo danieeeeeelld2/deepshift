@@ -4094,7 +4094,7 @@ function startFight(w){w=w||curW();if(!w||FT)return;const D=F.D,side=w.x>=P.x?1:
   P.face=side;P.target=null;P.goal=null;P.mv=false;cur=null;pk=null;SAY=null;panel.classList.add('hide');hint.style.display='none';
   layFoes(true);FT.foes.forEach((f,i)=>{f.x=w.x;f.rise=w.g?1:-i*.3});
   // a guardian wakes where he sleeps; the miner hops back out of his reach
-  if(w.g){const e=EN[w.k];FT.hop={a:P.x,b:w.x-side*(e.range+.08),t:0,d:.42};FT.shake=6;lifeSfx('thud');burst(w.x,.5,'#8a6f58',16);burst(w.x+.4,.2,'#8a6f58',10)}fui.classList.remove('hide');fuiLayout();padIcon();skBtn(0);skBtn(1);
+  if(w.g){const e=EN[w.k];FT.hop={a:P.x,b:w.x-side*(e.range+.08),t:0,d:.42};FT.shake=6;lifeSfx('thud');burst(w.x,.5,'#8a6f58',16);burst(w.x+.4,.2,'#8a6f58',10)}fui.classList.remove('hide');fuiLayout();padIcon();skBtn(0);skBtn(1);FT.pot=1;potBtn();
   FT.rc={};rEv('start');
   if(w.tut){FT.tut={step:0,hits:0};FT.hint='Tap the strike pad when the ring meets the gold circle.'}
   sfx('buy');save()}
@@ -4355,6 +4355,16 @@ function paintIcon(cn,fn,px){const d=Math.min(3,window.devicePixelRatio||1),w=Ma
   g=c;K=px;c.setTransform(px*d,0,0,px*d,w/2,w/2);try{fn()}finally{g=sg;K=sk}}
 function skBtn(i){const b=$('sk'+i),k=M.skE[i];b.style.display=k?'':'none';if(!k)return;let cn=b.querySelector('canvas');if(!cn){cn=document.createElement('canvas');b.appendChild(cn)}if(b.dataset.k!==k){b.dataset.k=k;paintIcon(cn,()=>skIcon(k),Math.round((parseFloat(b.style.width)||60)*.74));b.setAttribute('aria-label',SKILL[k].n)}}
 ['sk0','sk1'].forEach((id,i)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();castSkill(i)}));
+/* ---- the potion slot: whatever brew you carry. Slice A has the miner's tonic: one corked bottle a fight, it heals 35% ---- */
+function tonicArt(full){const p=SP([-.13,-.12,-.22,.02,-.24,.2,-.18,.34,0,.38,.18,.34,.24,.2,.22,.02,.13,-.12]);
+  cel(RPB([-.075,-.3,.075,-.3,.075,-.1,-.075,-.1],.02,.01,3),'#c9bfa8',{sd:.02,lw:.9});
+  if(full){g.save();g.clip(p);fl(RPB([-.3,.0,.3,.0,.3,.45,-.3,.45],.01,.01,2),'#a8402c');fl(RPB([.06,.0,.3,.0,.3,.45,.06,.45],.01,.01,2),'#8a3022');fl(EL(-.02,.0,.25,.045),'#cf6a4c');g.restore()}
+  cel(p,full?'rgba(220,236,232,.1)':'rgba(220,236,232,.45)',{sd:0,lw:1});stk(SO([-.15,.04,-.17,.18,-.12,.28]),.5,'rgba(255,255,255,.75)');
+  cel(RPB([-.09,-.42,.09,-.42,.08,-.28,-.08,-.28],.02,.01,5),'#a8805a',{sd:.02,lw:.9});stk(SO([-.12,-.2,0,-.17,.12,-.2]),.6,'#7a5236')}
+function potBtn(){const b=$('fpot'),full=!!(FT&&FT.pot);b.style.display=FT?'':'none';if(!FT)return;b.classList.toggle('cool',!full);
+  const key=full+'|'+b.style.width;if(b.dataset.f!==key){b.dataset.f=key;paintIcon(ensureCv('fpot'),()=>tonicArt(full),Math.round((parseFloat(b.style.width)||54)*.92));b.setAttribute('aria-label',full?'Tonic: heal 35%':'Tonic: used')}}
+function drinkPot(){const ft=FT;if(!ft||ft.end||!ft.pot)return;ft.pot=0;const h=Math.round(ft.max*.35),got=Math.min(h,ft.max-ft.hp);ft.hp+=got;fnum(P.x,1.7,'+'+h,'#b8e08a',.42);sfx('buy');rEv('potion');potBtn()}
+$('fpot').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();drinkPot()});
 /* ---- loot: an elite drops a relic (and your first skill); guardians drop their skill ---- */
 function gainSkill(k){if(M.sk.includes(k))return false;M.sk.push(k);const j=M.skE.indexOf(null);if(j>=0)M.skE[j]=k;return true}
 // an elite's relic: rolled as it falls, and it rises out of the rock right there
