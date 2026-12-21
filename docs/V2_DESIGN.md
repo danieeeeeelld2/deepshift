@@ -1,108 +1,366 @@
 # Deepshift v2: design
 
-This is Daniel's brief for v2, saved word for word. The build status and the decisions made while building are at the end, under "Build log".
+This is Daniel's updated plan for v2 (21 Dec 2026), saved word for word. It replaces the first v2 brief, which is still in git history (commit 89065f6). The build status, what carries over from the first build, and the decisions made while building are at the end, under "Build log".
 
 ---
 
-We're building Deepshift v2: a deeper version of the game, built around combat and builds. Build it as a separate version next to the current one, so I can compare the two on my phone.
+Deepshift v2: UPDATED plan (this replaces the earlier v2 message)
+You may already have started v2 from the first message. Don't throw work away: where something you built already meets the intent below, keep it. Markers: [NEW] means added in this revision and [CHANGED] means revised.
 
-SETUP
-- Copy index.html to v2/index.html and build everything there. Don't change the root index.html. Use the save key 'deepshift-v2' so v2 never touches the current save. Copy the icon and manifest links too, with their paths fixed.
-- First save this whole message as docs/V2_DESIGN.md, and keep it updated as you build.
-- Follow CLAUDE.md: the art style, uniform outlines, no bolted-on details, and check everything at phone size. Keep the town, the art and the tycoon side. This changes what you do in the mine, and why.
+## 0. What to keep, change and drop
+Keep: the /v2 copy with its own save, the art rules, Worlds 1–2, semi-active combat built on a timing ring, enemy telegraphs, elites and guardians, "losing costs only time", the 4 weapons, Shock and Venom, the 6 skill names, the relics and sets shown in the Museum, 3 saved loadouts, the test menu and V2_BALANCE.md.
 
-THE GOAL
-By mid and late game, "what's your build?" must be a real question. There should be many combinations, each one should change how you play, synergies should be strong, and some combos can be broken on purpose. Every reason to go deeper or back up comes from this.
+Change:
+1. The save key (a bug to fix now). `deepshift-v2` is the root game's old key: the root game imports from it whenever it has no v3 save. Use `deepshift-next`, and remove the old-key import from the v2 copy.
+2. The flow rules (§2) apply to everything. [NEW]
+3. Creatures wake from mining noise instead of on a timer, and groups follow an attack-token rule (§4). [CHANGED]
+4. The controls: two thumb pads instead of gestures (§4).
+5. Signals are in-world. Lift-button lanterns, NPC lines and physical cues replace the goal chip, banners and badges (§9). [CHANGED]
+6. Gem sources: fights are the main repeatable source, but floors and secrets still give gems (§6).
+7. Guardians replace the current Miner Lv and stat gates (§3).
+8. Slice A now has 3 weapons and 12 relics, and Bombs move to Slice B (§11). [CHANGED]
+9. Smaller changes:
+   * Ores are tied to worlds.
+   * Skills also come from training medals.
+   * A brew is whatever sits in the potion slot.
+   * The Armory is a rack in the Forge.
+   * Miner's Greed and the Pickaxe perk are redefined.
+   * Relics now come in 6 rarities (Daniel removed Uncommon), plus Cursed relics and relic Shards (§5).
 
-1. WORLDS (why go deeper)
-Floors come in worlds of 5. Each world has its own look, its own ore, its own alchemy ingredient, 2 enemy types, and a Guardian on its 5th floor that seals the way down. Ore values still rise every floor.
-- World 1, Topsoil Tunnels (F1-5): Copper and Glowcap mushroom. Enemies: Tunnel Rat, Mole Brute. Guardian: the Burrow King.
-- World 2, Crystal Caverns (F6-10): Silver, Quartz and Echo Moss. Enemies: Crystal Crawler, Shard Bat. Guardian: the Prism Golem.
-- Later, design only, don't build yet: Magma Veins (Gold, Emberstone, Fire Lichen) and Sunken Hold (Mithril, Ghost Pearl).
-Reaching a new world is an event: it has a new palette, and the town gains something (World 2 opens the Alchemist).
+Drop: swipe gestures in combat, and every "SOON" sign. Keep every town building, because Daniel likes their art (the Mole Den's peeking mole included). Here is what each unfinished one does in v2:
+* Sacrifice Machine (Slice B): the relic fuser. Feed it 3 relics of the same rarity for a chance at one relic of the next rarity up.
+* Vault (Slice A): it becomes real. It's where relics are kept safe (see "Risk: carried relics" in §4).
+* Mole Den: stays as a decorated, closed building until it gets its own feature. Tapping it gives a short line from the mole. Never show a placeholder sign.
 
-2. COMBAT (semi-active, one thumb, portrait)
-Fights happen in place on the mine floor and last 15-40 seconds while the camera eases in. There is no joystick.
-- Tap: strike. A timing ring like Pickaxe Strike; perfect taps crit.
-- Hold and release: heavy attack.
-- Swipe down: guard. Guarding just before a hit lands is a perfect parry: no damage, and a counter.
-- Two skill buttons with cooldowns sit in the bottom corners, plus one potion button.
-Enemies telegraph every attack with a wind-up pose and a ring, so the skill is reading and timing, not spamming. HP and damage numbers are big and readable.
-Training stats finally matter: Strength is damage, Agility is attack speed and the parry window, Endurance is HP, and Appraisal is crit chance and loot.
-Where fights come from:
-- Guardians: tap the sealed gate on a world's 5th floor to challenge it. Beat it to buy the next floor. Guardians have 2-3 phases and drop a skill.
-- Wanderers: on floors you already own, a creature sometimes crawls out of a wall, every few minutes. Tap it to fight. This is the reason to go back up.
-- Elites: about 1 in 15 wanderers glows. Elites are harder and drop a relic.
-Losing costs only time: you go back to the lift with the loot you already have.
+## 1. Daniel's standing decisions
+* Combat is semi-active, like Swords & Souls, not twitch.
+* Enemies appear on floors you already own, and rare ones drop more.
+* Builds go deep, and some are broken on purpose.
+* Floors you buy are kept forever. No reset may wipe them unless Daniel approves it.
+* Rejected: bosses attacking rigs or floors, and a lift-ride animation.
+* Art: the hand-drawn Swords & Souls look, uniform outlines, nothing bolted on, and every new visual designed as one natural whole. Portrait phone, played with one thumb.
+* [NEW] Great game flow. One activity leads into the next on its own. Every system makes sense inside the world, and there's no dead time.
 
-3. THE BUILD (five layers that combine)
-a) Weapon, forged at the Forge. Each one changes how you play:
-- Pickaxe: balanced, and also mines faster.
-- Warhammer: slow. Hits build Stagger, and a full Stagger bar stuns. Rewards heavy attacks and parries.
-- Twin Daggers: fast taps. Every hit adds element stacks.
-- Bomb Satchel: a tap places a charge that blows up 2 seconds later; hold to throw it far. Rewards keeping distance and chaining.
-b) Element infusion, forged from world ores, one per weapon:
-- Shock (Quartz): hits chain to a nearby enemy, and stacks speed up your next skill.
-- Venom (Glowcap): stacks deal a % of max HP over time.
-- Later: Burn (Emberstone) and Soul (Ghost Pearl).
-c) Skills, 2 slots, earned from Guardians and Elites: Ground Slam, Smoke Step (a perfect dodge resets cooldowns), Rock Shield, Detonate (blows up every charge now), Spark Chain, Second Wind.
-d) Brews, made at the Alchemist from sets of ingredients. You take one into a fight: Berserker Brew (+40% damage, -30% defense), Stoneskin, Quickdraw (attack speed), Volatile Tonic (bigger bombs).
-e) Relics, shown in the Museum, with a set bonus at 3 of a set. Each one bends a rule, and this is where the synergies live:
-- Fuse Charm: bombs carry your element, and charges set each other off.
-- Thousand Cuts: every 10th dagger hit repeats all the stacks on the target.
-- Echoing Bell: a perfect parry casts your last skill for free.
-- Miner's Greed: +1% damage for every 10% of the floor quota mined this run.
-- Clockwork Heart: below 30% HP, cooldowns run twice as fast.
-- 10 relics in total for the slice, in 3 sets: Stormcaller, Plaguebearer and Bulwark.
-Example builds. Each must feel different, and I should be able to discover them:
-- Storm Bomber: Bombs + Shock + Fuse Charm + Detonate. Plant charges, step back, and one detonation chains across the room.
-- Bell Wall: Warhammer + Rock Shield + Echoing Bell + Stoneskin. Read the wind-ups and parry; every parry fires a free slam.
-- Thousand Cuts: Daggers + Venom + Quickdraw + the Thousand Cuts relic. Frantic tapping, and the poison stacks explode.
-- Greedy Pick: Pickaxe + Miner's Greed + Berserker Brew. Mine hard, then fight; damage is tied to the tycoon side.
-Make at least one of these overpowered on purpose once it is complete. That is a feature.
-Respec is free at an Armory rack in the Forge, which keeps 3 saved loadouts.
+## 2. [NEW] Flow rules (apply them to every feature)
+1. Rewards land where they're used, and you see them arrive.
+   * Ore piles up at the Forge.
+   * Relics appear on Museum pedestals.
+   * Gems drop from the creatures you beat.
+   * Away-time coins fill the ore cart by the lift (today's best moment: keep it).
+2. Every gate is something in the world. It's a guardian at a sealed shaft or a cracked anvil, never a rule in a toast.
+3. Characters talk, the interface doesn't. Hints, goals and events come as one-line speech bubbles from the miner, the smith, the trainer or the lift operator, only when relevant. Toasts and the hint bar are a last resort.
+4. No commute. Walking is for work (veins, creatures, secrets), never for getting somewhere. Any trip with nothing to do along the way should take about 3 seconds at most.
+5. Every ending points to the next thing.
+   * A results card, a guardian win or a Forge purchase each ends with one natural next step: a line, a glowing lift button, or the door you walk out of.
+   * "Done" never leads to an empty menu.
+6. One verb, one visual language.
+   * The gold ring is your timing, in mining, training and combat.
+   * The red ring is danger.
+   * A gold glint means something to find.
+   * The same sounds are used everywhere.
+7. Every upgrade shows on the miner or the mine. A new tool in his hand, a new part on a rig, a heavier swing, a lantern lit on a lift button. Never only a silent +% number.
 
-4. ECONOMY (why go back up)
-- Gems now come ONLY from fighting (wanderers, elites and guardians), never randomly. Gems buy Forge upgrades and relic sockets.
-- Forge recipes mix depths. For example, Shock Daggers need Copper and Quartz, so the top floors stay useful.
-- Ingredients grow as nodes on owned floors and also drop from enemies.
-- Rigs stay as the idle income. Each vein gets two new rig types to choose from: the Blast Rig, which pays in big bursts, and the Conveyor, which boosts the rigs next to it.
+## 3. Worlds (the reason to go deeper)
+Floors come in worlds of 5. Each world has its own palette, ore, ingredient and 2 enemies, and a Guardian on floor 5 seals the way down.
+* W1 Topsoil Tunnels (F1–5): Copper and Glowcap. Tunnel Rat and Mole Brute. Guardian: Burrow King.
+* W2 Crystal Caverns (F6–10): Silver, Crystal (the same ore as today's) and Echo Moss. Crystal Crawler and Shard Bat. Guardian: Prism Golem.
+* Later, design only: W3 Magma Veins (Gold) and W4 Sunken Hold (Mithril).
+* Remap `veinType` so each world brings its own ore. Today silver appears from F3, gold from F7 and crystal from F14. A rare vein of the next world's ore on floors 4–5 can serve as a teaser.
+* Guardians replace `floorGate`. [CHANGED] The guardian waits, asleep, in the sealed shaft. Its plaque shows 1–3 skulls by how strong it is compared with you, instead of a "Power X" number.
+* Entering a new world is an event: the palette changes and the town gains a fully designed building (W2 opens the Alchemist).
+* Rebalance the cost curve. Today each floor costs about 2.7× the last while ore value grows about 1.45×. Make it flatter inside a world, add a jump at each world, and make guardians the main wall. Re-run the balance sim.
+* [NEW] Journal pages. The floor-5 geode of each world holds one page about the lost dwarf city. It's shown in the Museum as text on parchment.
 
-5. WHAT TO BUILD NOW (a vertical slice)
-Make Worlds 1-2 fully playable. That means: 4 weapons, 2 elements, 6 skills, 4 brews, 10 relics in 3 sets, 4 enemies, 2 guardians, wanderers and elites, the Alchemist building, Armory loadouts, the new gem sources and the two rig types. Everything else in this doc stays as design for later.
-Art: draw every new enemy, weapon and building with the game's own art kit, in the same style. Check each one by hand at phone size. No placeholders in the version you show me.
-Build in this order, and commit after each step:
-1. The combat core, with the Pickaxe and the World 1 enemies, until it feels good.
-2. The other weapons.
-3. Elements, skills and relics.
-4. Brews and the Alchemist.
-5. The guardians.
-6. The economy changes.
+## 4. Combat (portrait, one thumb)
+Fights happen in place on the floor and last 15–40 seconds. The camera eases in. The panel and arrows hide during a fight and a combat bar takes the bottom third.
 
-6. DONE MEANS
-- Play v2 from a fresh save to the World 2 guardian, and win with at least two different builds. Note how long it took and anything that felt grindy or unclear, then tune it.
-- Write a balance table to docs/V2_BALANCE.md.
-- tools/e2e2.py and tools/features.py must still pass on the root game, and add a smoke test for v2.
-- Add a test-only menu (?test) that unlocks everything, so I can try builds without grinding.
-- Push to main. Give me the v2 link (.../deepshift/v2/) and a short guide to trying each example build quickly.
+Controls:
+* Strike pad (large, right): tap to strike, and hold to use the weapon's heavy attack.
+* Guard pad (left of it): press to guard. A press just before a hit lands is a perfect parry and counters. Judge it on pointer-down, so there's no gesture delay.
+* Above the pads: 2 skills with cooldowns and 1 potion. Add a left-handed mirror toggle in settings.
+* Rings: a gold ring is your timing (the same ring as the mine's Power tap and Pickaxe Strike; a perfect tap is a crit). A red ring is an enemy's wind-up closing on the miner, meaning "guard now".
+* Keep combat numbers small (HP in the tens to thousands) and separate from coin math.
+
+[NEW] The mine fights with you. This is what makes the combat Deepshift's own and not a Swords & Souls arena. The fight happens inside the mine, and the mine takes part:
+* Rubble: a strike on a vein or on loose ceiling rock during a fight drops rubble on the enemy below it.
+* Ore loot: a fallen creature leaves an ore chunk that you mine on the spot.
+* Lamp: your lamp can dazzle a creature for a moment.
+
+[NEW] Rigs fight with you. Bosses never attack rigs, but rigs help: each Lv 10+ rig within reach of a fight gives one assist per fight, such as a steam burst or a thrown ore chunk. A Blast Rig's assist is bigger.
+
+Each enemy has a job, so builds have a home and a weakness:
+* Tunnel Rat: packs of 3 with low HP. Favours Bombs and Shock; slow for the Warhammer.
+* Mole Brute: armoured until staggered or parried, with a big telegraphed slam. Favours the Warhammer and parry builds.
+* Crystal Crawler: heavy armour and slow. Venom (% of max HP) ignores the armour.
+* Shard Bat: comes in pairs, flies erratically and dodges charges. Favours Daggers and Shock.
+* Guardians: 2 phases in the slice. Burrow King burrows and calls rats. Prism Golem splits into shards.
+
+[NEW] More than one enemy (groups):
+* One encounter, not one creature. "At most one waiting per floor" means one encounter, which can be a group (3 rats, 2 bats). Slice A allows at most 3 in a group.
+* Positions:
+  * The group lines up side by side on one side of the miner: the side of the crack it crawled out of. It never surrounds him, so one thumb is enough.
+  * He auto-targets the nearest one. Tapping another enemy in the scene switches target.
+* Attack token: only one enemy winds up at a time, so there is only ever one red ring and guarding never becomes chaos.
+  * The others shuffle, wait or reposition, and their wind-ups queue with a short gap.
+  * The gap shrinks a little as the group grows, so groups feel busier but stay readable.
+  * A parry counters whoever holds the token.
+  * Guardian adds follow the same rule, and never wind up during the guardian's own wind-up.
+* Builds and groups: groups are where area builds shine, and single brutes are where focused builds shine.
+  * Warhammer: its heavy cleaves the first two.
+  * Shock: chains to the next enemy.
+  * Venom: spreads on death, with a relic.
+  * Daggers: strongest against a single target.
+  * Bombs (Slice B): hit the whole line.
+  * Rig assists: hit the target the miner has picked.
+* Rewards: each creature drops its gems where it falls, and the drops fly to the miner when the last one goes down. If you lose, you keep what has already dropped.
+
+[CHANGED] Where fights come from: mining noise.
+* Working a floor makes noise. Power-tap streaks and hand mining fill it fast; rigs fill it slowly, also while you're away.
+* There is no bar: dust falls, the wall trembles, a crack spreads. When the noise is full, eyes glint in the crack and an encounter waits there.
+* At most one encounter waits per floor. It never interrupts a streak and never touches rigs. Tap it to fight.
+* Elites: about 1 in 15 encounters has a glowing elite, with one affix (Shielded, Swift or Splitting).
+
+[NEW] Guardian rematches (the day-30 loop). A beaten guardian can be fought again at higher Depth Heat for better relic drops, racing your own best time. Each week one Heat mutator rolls from the unused CURSES list (Flooded, Cave-in, …). Nothing is wiped.
+
+[NEW] Risk: carried relics (Daniel's decision: losing must really cost something).
+* Carried relics are active. The miner carries up to 5 relics (Daniel's choice), all of them active. Five slots leave room for real synergies: for example, a full 3-piece set plus 2 rule-benders that twist it. Your build and set bonuses come from what you carry.
+* Relics in the Vault are safe but do nothing. You choose what to carry in town, at the Vault, before going down. You can't swap relics in the mine.
+* Losing a fight loses every relic you carry, forever. There's no dropped bag and no second chance to win it back. (Daniel was clear: a second chance means you'd just fetch your strongest build from the Vault and recover everything, so there'd be no real risk.) The miner is knocked out and wakes at the lift. The fight's loot is lost and the creature waits.
+* Coins, rigs, floors and gems are never at risk. The stake is the build itself.
+* The Museum keeps the record. It shows every relic you've ever found, as a sketch or a replica, even after you've lost one. So the collection is never wiped, only the power.
+* Never a surprise: before a guardian or elite fight, the miner names what he's carrying ("I've got the Echoing Bell on me... sure about this?"). During any fight, the carried relics show as small charms on his belt.
+* This makes every trip down a real choice: carry your best relics and be strong but risk them, or leave them in the Vault and play it safe.
+
+Losing and the first fight:
+* Losing: you lose your carried relics as above, and the creature waits for a rematch.
+* First fight: a single scripted creature on F2 that teaches strike, then guard, then parry, one line at a time. The first group comes after that.
+
+## 5. The build
+Weapons are forged at the Forge. Each one changes the rhythm of the ring, in combat and on the mine's Power tap:
+* Pickaxe: the standard ring. Its Power-tap streak cap is +5. (This replaces "mines faster", because hand mining is already too strong.)
+* Warhammer: a slow, wide ring that builds Stagger; a full bar stuns. Its heavy cleaves 2 targets. In the mine, a perfect tap cracks the vein for one big burst.
+* Twin Daggers: a fast, small ring, and every hit adds element stacks. In the mine, the Power streak builds twice as fast.
+* Bomb Satchel (Slice B): tap plants a charge that resolves 2 seconds later; hold throws it. In the mine, a charge pays out the floor's rigs for 3 seconds.
+
+Elements: Venom (Glowcap, W1) deals % of max HP over time. Shock (Crystal, W2) chains, and its stacks speed up your next skill. Burn and Soul come later.
+
+Skills (2 slots):
+* A Gold medal teaches a skill: Pickaxe Strike gives Ground Slam, Cart Run gives Smoke Step, and Beam Brace gives Rock Shield. Ore Sort's Gold raises loot luck. [CHANGED] The trainer teaches it in person, as a move.
+* Burrow King teaches Detonate, Prism Golem teaches Spark Chain, and elites drop Second Wind.
+
+Potion slot = your brew. Slice A has one basic tonic. In Slice B the Alchemist brews Berserker, Stoneskin, Quickdraw and Volatile Tonic from ingredient sets.
+
+Relics (Museum pedestals):
+* 20 relic types in all (12 in Slice A, 8 in Slice B):
+  * 4 sets of 3 (Plaguebearer, Bulwark, Stormcaller, plus one more of your design), each with a set bonus at 3 pieces;
+  * 4 standalone rule-benders;
+  * 2 Cursed relics;
+  * 2 Shard relics. With 5 slots, a build is roughly one set plus two twists, or two half-sets chasing a cross-set synergy.
+* [NEW] Rarity (Daniel's decision: many sources, hard to get, and great relics are VERY rare).
+  * Every relic drop rolls a rarity, which scales its effect. The rarities, with their frame and glow colours:
+    1. Common: grey.
+    2. Rare: blue.
+    3. Epic: purple.
+    4. Legendary: gold. Adds one extra rule-bending line to the relic.
+    5. Mythic: red. Adds a second extra line.
+    6. Celestial: the top rarity, almost mythical. The charm shimmers through every colour, slowly cycling like a rainbow. It has a unique twist found nowhere else.
+  * The same relic at a higher rarity is a real upgrade, so finding your favourite relic again at a better rarity is exciting, especially after losing one.
+  * [NEW] Cursed relics: a different kind of relic, not a rarity. They're hugely powerful but come with a real drawback. Examples:
+    * double damage, but you take 50% more;
+    * triple mining speed, but creatures wake twice as fast. They have a dark, cracked frame. Some builds will be built entirely around cancelling a curse, and that's intended.
+  * [NEW] Shards: broken relics.
+    * Each Shard relic is split into 3–4 fragments, hidden at different depths (secrets, elites, guardian rematches, rare mining strikes).
+    * The Museum shows the empty outline filling in as you collect them.
+    * When all the fragments are found, the smith forges them together. The result rolls Legendary or Mythic, with a small chance of Celestial. That's a moment of tension: the smith hammers, sparks fly, and the frame colour is revealed last.
+  * Sources, all of them hard:
+    * Elites: the main source.
+    * Guardians: the first kill is always Rare or better, and rematches at higher Heat improve the odds.
+    * Secrets: one-time named relics.
+    * Mining: a tiny chance when you crack a vein during a Power streak ("You struck something!").
+    * Town asks: an occasional relic as the reward.
+    * Shards: see above.
+    * The Sacrifice Machine: fusing (Slice B).
+  * Starting drop table for elites (tune with the balance sim):
+    * Common 58%, Rare 28%, Epic 11%, Legendary 2.5%, Mythic 0.5%.
+    * Celestial never drops from normal sources. It comes only from Shard forging, or as a tiny chance from guardians at max Heat.
+  * Pacing targets:
+    * first Rare in about a day;
+    * first Epic in about a week;
+    * first Legendary after weeks;
+    * Mythic is rare even for veterans;
+    * Celestial is a story people tell.
+  * A Legendary or better drop is an event: the screen dims, the relic rises out of the rock in its colour, and the town bell rings next time you're up. Since a lost fight destroys carried relics, choosing to carry a Mythic or Celestial is the biggest decision in the game.
+
+Armory: a weapon rack in the Forge, with free respec and 3 saved loadouts. Switching loadouts happens in town, because relics come from the Vault.
+
+[NEW] The miner carries his build:
+* His weapon is in his hand.
+* His lamp glows in his element's colour.
+* Relic charms hang on his belt.
+* Later, a shareable Build Card shows the loadout, a generated build name and his best guardian time.
+
+Target builds:
+* Slice A: Thousand Cuts (Daggers + Venom), Bell Wall (Warhammer + parry), and Greedy Pick, which is overpowered on purpose but needs your rarest relics carried, so it's high risk.
+* Slice B: Storm Bomber.
+
+## 6. Economy (the reason to go back up)
+* Rigs are the main income.
+  * Today the auto-swing beats rigs: on F2, after 52 seconds of Strength training, swings paid about 20 coins/s while a new rig paid 1.4/s.
+  * Target: at matching investment, a floor's rigs earn about 3× the auto-swing.
+  * Strength should boost Power taps and combat damage, not raw auto-swing yield.
+* The HUD shows total income (rigs plus your average mining).
+* Gems: fights are the main repeatable source. Buying a floor still gives its one-time gems, and secrets still give gems.
+* Ore stockpile: rigs still pay coins, and each rig also trickles its ore into a stock that piles up visibly at the Forge. Forge recipes use ores from several depths.
+* Ingredients grow as nodes on owned floors and drop from creatures.
+* Slice B: the Blast Rig (pays in bursts) and the Conveyor (boosts its neighbours).
+
+## 7. Training (stakes and mastery)
+* Runs stay endless (Daniel's choice). A run still ends on a miss, but instead of restarting at once it shows a results card: score, medal (Bronze, Silver or Gold), XP gained and best score, with "Again" and "Done" buttons.
+* Even out XP per minute across the four games. Today Strength reaches Lv 16 in 52 seconds while Cart Run reaches Lv 5 in 45.
+* Medal gates: a stat can't pass Lv 10 without Bronze, Lv 20 without Silver, or Lv 30 without Gold in its game. The trainer explains this once.
+* Stats keep today's economy effects and gain combat ones:
+  * Strength: damage.
+  * Agility: speed and the parry window.
+  * Endurance: HP, and rigs +5% as today.
+  * Appraisal: crit and loot, and ore +6% as today.
+* Ore Sort uses the ores the player has found.
+* [NEW] On "Done", the trainer names what changed and where to try it, for example: "Your swing hits harder now. Go test it on that Brute."
+
+## 8. [NEW] Town life
+* Asks, not quests. One NPC at a time asks one thing in a speech bubble, with a reason. For example, the smith: "My anvil cracked. Bring me 50 Crystal." The reward is in-world: the smith forges you something, or the trainer teaches a move. There's no quest log, no list and no timer.
+* Why go back up: a speech bubble over a building (the smith has a new recipe ready, the trainer wants you) shows from the lift, so the trip has a reason before you take it.
+
+## 9. [CHANGED] Flow and playtest fixes
+These are the breaks seen while playing the current game, each with its fix.
+
+Going down and up:
+* Today: going down takes four steps (the "Enter the Mine Lift" button, then the lift room, then a brass button, then the cage). Coming up lands you inside the lift room and needs "Back to town".
+* Fix: tap the lift to go in, and tap a brass button to ride (a cut). Riding up still arrives in the lift room with the rising cage (Daniel asked for this, so keep it); from there one tap on the door takes you to town. Each floor's cage has the same brass panel, so you can go floor to floor directly.
+
+Commuting in the mine:
+* Today: the shaft down is at the far right, the lift at the far left, and every new floor starts you at the lift. Buying floors means walking the whole corridor each time (about 15 seconds on F1, longer deeper down).
+* Fix: the sealed shaft to the next floor sits beside the lift cage, so the floor stretches out from the lift and you walk only to work. Tapping an arrow walks to the next stop and holding walks freely. Base speed goes up 50%. The lift returns you to the vein you were working.
+
+Town errands:
+* Today: a lift → Forge → Training → lift round trip is about 20 seconds of walking plus 4 room changes.
+* Fix: one tap on a building walks you there and goes in. Leaving a room puts you outside its door. In town the miner jogs.
+
+Gates: "Floor 10 needs Agility Lv 2" in a toast becomes the guardian at the sealed shaft (§3).
+
+Silent upgrades:
+* Today: a Forge drill upgrade changed only the HUD (+19/s to +26/s), and 844 XP of Strength showed nowhere.
+* Fix: the smith hands you the item. On your next visit the new part is fitted on each rig with the existing milestone fanfare. The first swing after training hits visibly harder.
+
+Events in a HUD corner:
+* Today: the gold rush and the floor number take turns in the gem box.
+* Fix: gems stay fixed on the right. The floor number goes on a plaque by the lift. For a gold rush, the town bell rings, the lift operator calls out the floor, its brass button glows gold, and the vein sparkles on arrival (+70 per swing against 2.4 normally).
+
+The tutorial voice:
+* Today: the parchment hint bar ("Walk right to the shaft…").
+* Fix: the miner says it once, in a bubble, only when you hesitate. The goal chip is dropped. The next goal is chalked on the lift room's board, which already shows "Deepest floor / Rigs per second", and the miner mentions it when idle.
+
+Power ring:
+* Today: the game's best active moment is never introduced.
+* Fix: on F1 the first rings are slow and the miner says "Tap when the ring meets the circle" once. Tapping fast should not silently reset the streak without feedback.
+
+Vein hidden: the miner settles beside a vein, facing it, never in front of it. Arrow-walking stops there too.
+
+Secrets, floor progress and creatures on the lift buttons:
+* Secrets: the crystal and geode glint every few seconds.
+* Floor progress: each brass lift button has 3 lantern pips (rigs at Lv 10, secrets found, elite beaten).
+* Creatures: a button rattles when an encounter waits on that floor.
+
+Supply cart:
+* Today: the cart shop is invisible until you stand on it, and its sign isn't tappable.
+* Fix: the newest affordable tool sits on top of the cart and glints, and tapping the cart or its sign walks you there.
+
+Repeated ceremony: the big "Floor N" title shows only on first arrival. Revisits get just the plaque.
+
+## 10. Art budget (one hand-drawn HTML file)
+* Draw each creature as one whole, but share motion skeletons: crawler (Rat, Crawler), brute (Mole Brute, Burrow King, Prism Golem) and flyer (Bat).
+* Each creature has 6 states: idle, wind-up, attack, hit, stagger and death, plus a shuffle step for waiting in a group.
+* Weapons reuse the miner's swing, with a wind-up for heavy attacks.
+* Skill effects are shapes in the house style.
+* Elites get a glow plus an affix mark.
+* Noise is shown with dust and cracks, not a bar.
+* Keep a steady 60 fps on a mid-range phone at DPR 3, with up to 3 enemies plus effects, and cap particles.
+
+## 11. Build order and "done"
+Slice A (World 1, playtest before moving on): [CHANGED]
+* the save-key fix
+* the flow rules (§2) and every fix in §9
+* training (§7)
+* town asks (§8)
+* the combat core with pads, rings, groups with the attack token, and rig assists
+* the Pickaxe, Warhammer and Daggers, done deeply, plus Venom
+* Ground Slam, Smoke Step, Rock Shield and Detonate
+* 12 relic types: the Plaguebearer and Bulwark sets (3 each, with their idle bonuses), 4 rule-benders (Thousand Cuts, Echoing Bell, Clockwork Heart and Miner's Greed), 1 Cursed relic and 1 Shard relic with its fragments in World 1. Plus all 6 rarities and 5 carried slots.
+* mining noise and elites
+* Tunnel Rat, Mole Brute and Burrow King
+* the Museum, the Armory rack, and the Vault with the carried-relic risk
+* the miner carrying his build
+* the gem changes and the ore stockpile
+
+Done means playing a fresh save to Burrow King with two loadouts that feel different, including one rat group and one lone Brute, with no step that feels like dead time.
+
+Slice B (World 2):
+* the Bomb Satchel and Shock
+* Spark Chain and Second Wind
+* 8 more relic types: the Stormcaller set (with Fuse Charm as one of its pieces), the fourth set, 1 more Cursed relic and 1 more Shard relic (fragments in World 2), to make 20
+* Crystal Crawler, Shard Bat and Prism Golem
+* the Alchemist and brews
+* the Sacrifice Machine fuser
+* the Blast Rig and Conveyor
+* guardian rematches with Heat
+* the Build Card
+
+Done means playing a fresh save to Prism Golem with two builds, then tuning.
+
+Throughout:
+* The old tests pass on the root game.
+* Keep `?test`, and add a test menu that unlocks everything.
+* Write V2_BALANCE.md.
+* Push, and report the v2 link with a short guide to the builds.
+
+## OPTIONAL: The Shift (delete this whole section if Daniel says no)
+This is a long-term loop that keeps every floor and rig:
+* A Shift lasts 3–5 days. It sets a coin quota across all your owned floors, plus 1–2 rolled modifiers from the CURSES list that pay extra.
+* The lift operator announces it, and his chalkboard tracks the quota.
+* Meeting the quota pays a relic roll, or a missing fragment of a Shard relic.
+* When the Shift ends, only the quota and the modifiers reset. Owned floors, rigs, gems, training and relics all stay. The unused quota and timer fields in the floor state can be reused.
+* A floor-wiping prestige is not part of this. Build it only if Daniel explicitly approves it.
 
 ---
 
 ## Build log
 
-| Step | Status |
+### Slice A status
+| Item | Status |
 |---|---|
-| Setup: v2/index.html, save key `deepshift-v2`, icon and manifest links | done |
-| 1. Combat core, Pickaxe, World 1 enemies | done |
-| 2. Other weapons | done |
-| 3. Elements, skills, relics | done |
-| 4. Brews and the Alchemist | not started |
-| 5. Guardians | not started |
-| 6. Economy changes | not started |
-| Playtest, balance table, smoke test, test menu | not started |
+| Save key `deepshift-next`, no import from any older key | done (checked in a browser: v2 starts fresh and leaves `deepshift-v2` and `deepshift-v3` untouched) |
+| Flow rules (§2) and the §9 fixes | not started |
+| Training (§7) | not started |
+| Town asks (§8) | not started |
+| Combat core: pads, rings, groups with the attack token, rig assists | partly: rings, telegraphs, one wind-up at a time, groups of up to 3 are built; pads, target switching, queue gaps and rig assists are not |
+| Pickaxe, Warhammer, Daggers, Venom | partly: combat side built; mine Power-tap perks not yet |
+| Ground Slam, Smoke Step, Rock Shield, Detonate | built (sources still to move to medals and Burrow King) |
+| 12 relic types, 6 rarities, Cursed, Shard, 5 carried slots | partly: 10 relics from the first plan exist; needs the new list, rarities, Cursed, Shard, carry/Vault |
+| Mining noise and elites with affixes | not started (creatures currently wake on a timer) |
+| Tunnel Rat, Mole Brute, Burrow King | rat and brute built; brute armour and Burrow King not yet |
+| Museum, Armory rack, Vault with carried-relic risk | Museum built as a socket room; must become the record room, with carrying moved to the Vault |
+| The miner carrying his build | weapon in hand done; element lamp and belt charms not yet |
+| Gem changes and ore stockpile | not started |
+
+### Carried over from the first build (commits af36bb6, 02bfd43, 54f2f61)
+- Combat core: the timing ring around the target (perfect = crit), heavy on hold, guard and perfect parry with a counter, red wind-up ring, one wind-up at a time, zoom-to-fit camera, creatures crawling out of a burrow, knock-out back to the lift.
+- Tunnel Rat (packs of 1-3) and Mole Brute art and attacks.
+- The four weapons with art in the miner's hands; Stagger bar for the Warhammer; Bomb Satchel charges (kept for Slice B, not offered in Slice A).
+- Shock and Venom stacks, Shock jumps (Shock is kept for Slice B).
+- The six skills with painted icons in round buttons and cooldown sweeps.
+- Ten relics with icons and three sets; the Museum room with the curator.
 
 ### Decisions made while building
-- **Save key.** The original game still reads `deepshift-v2` as its own legacy save key when it has no `deepshift-v3` save. So v2 stores its save under `deepshift-v2` as `{v2:1,d:{...}}`, with no top-level `M`. The original game never picks it up, and v2 ignores any old-format save under that key. Checked both ways in a browser.
+- **Save key.** (Superseded by the updated plan.) v2 now saves under `deepshift-next` as `{v2:1,d:{...}}` and reads no other key.
 - **Home-screen name.** v2 has its own `v2/manifest.webmanifest` (start_url `.` opens v2, not the original), the title "Deepshift v2" and the same icons, so the two can sit side by side on the phone.
 - **Strike timing.** A tap is judged when the finger goes down (perfect = the closing ring meets the gold circle) and the swing lands when it lifts. Holding past 0.7 s turns it into a heavy attack (x3 damage).
 - **One wind-up at a time.** In a pack only one creature winds up at once, so every attack can be read and parried.
