@@ -474,6 +474,8 @@ const CURSES=[
 
 /* ---------- state ---------- */
 const KEY='deepshift-next';// v2's own key: the root game imports 'deepshift-v2' as its old save, so v2 never reads or writes that key
+// the head lamp takes the colour of the element worked into the weapon in hand: lens, glow, beam
+const ELC={venom:['#dcf7b4','#a6e67e','190,240,150'],shock:['#d4f2ff','#8fd6f4','160,220,250']};
 const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},greed:0,gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},lo:[null,null,null],gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0});
 let M=freshMeta(),R=null,F=null,scene='town',mode=1,dpr=1,SW=390,SH=780,U=80,GY=500,VW=5,camX=0,OX=0,OY=0,T=80,WD=null;
 const P={x:13,face:1,fr:0,mv:false,target:null,goal:null,swing:0,swingT:0};
@@ -1095,8 +1097,8 @@ function dwarfHat(o,hx,hy,tm){const hat=o.hat||'leather',hc=o.hatC;
     if(o.candle!==false)tf(hx+.27,hy-.33,1,()=>{cel(RPB([-.1,-.06,.03,-.07,.04,.07,-.09,.08],.02,.02,3),'#4a3524',{sd:0,lw:.8});stitch(SO([-.08,-.03,.02,-.04]),'#c8b08a',.3,.016);
       const bd=SP([-.06,-.072,.07,-.078,.12,-.1,.152,-.102,.158,0,.152,.102,.12,.1,.07,.078,-.06,.072,-.078,0]);cel(bd,'#b08a3e',{sd:.03,dx:-.5,lw:.95});
       stk(SO([-.04,-.044,.03,-.05,.09,-.066]),.4,'rgba(255,240,200,.6)');stk(SO([.07,-.074,.074,0,.07,.074]),.45,'#6e4e22');fl(EL(-.025,.0,.012),'#5a4020');
-      cel(EL(.156,0,.03,.098),'#7a5a2a',{sd:0,lw:.85});fl(EL(.163,0,.017,.08),'#ffe9b0');fl(EL(.158,-.035,.006,.022),'rgba(255,255,255,.8)');
-      g.save();g.globalCompositeOperation='lighter';rglow(.18,0,.17,'#ffd890',.4);g.restore()})}
+      cel(EL(.156,0,.03,.098),'#7a5a2a',{sd:0,lw:.85});fl(EL(.163,0,.017,.08),o.lampC?o.lampC[0]:'#ffe9b0');fl(EL(.158,-.035,.006,.022),'rgba(255,255,255,.8)');
+      g.save();g.globalCompositeOperation='lighter';rglow(.18,0,.17,o.lampC?o.lampC[1]:'#ffd890',o.lampC?.55:.4);g.restore()})}
   else if(hat==='helmet'){const dm=SP([hx-.36,hy-.11,hx-.35,hy-.3,hx-.2,hy-.43,hx+.04,hy-.46,hx+.24,hy-.4,hx+.35,hy-.24,hx+.37,hy-.11]);cel(dm,hc||'#8e8a76',{sd:.07,dx:-.8,dy:.6,lw:1.05});
     [[-.26,-.2],[-.1,-.33],[.08,-.36],[.24,-.27]].forEach(([a,b])=>{fl(EL(hx+a,hy+b,.015),'#4e4a46')});cel(SP([hx-.42,hy-.1,hx,hy-.16,hx+.5,hy-.13,hx+.52,hy-.07,hx,hy-.08,hx-.42,hy-.05]),sh(hc||'#8e8a76',.08),{sd:.02,lw:1});
     tf(hx+.3,hy-.3,1,()=>{cel(SP([-.06,-.06,.06,-.065,.08,.05,-.05,.06]),'#6a5a44',{sd:.015,lw:.85});cel(EL(.03,0,.035,.04),'#efd8a0',{sd:0,lw:.6})},.25)}
@@ -1178,7 +1180,7 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   dwarfHat(o,hx,hy,tm);
   if(o.lampA&&(o.hat||'leather')==='leather'&&o.candle!==false){const a=o.lampA,lx=hx+.45,ly=hy-.33,L=1.2+2.4*Math.min(1,a),an=.2,c=Math.cos(an),s_=Math.sin(an),p=new Path2D();
     p.moveTo(lx,ly-.07);p.lineTo(lx+c*L+s_*L*.42,ly+s_*L-c*L*.42);p.quadraticCurveTo(lx+c*L*1.08,ly+s_*L*1.08,lx+c*L-s_*L*.42,ly+s_*L+c*L*.42);p.lineTo(lx,ly+.07);p.closePath();
-    const gr=g.createLinearGradient(lx,ly,lx+c*L,ly+s_*L);gr.addColorStop(0,'rgba(255,214,140,'+(.26*a)+')');gr.addColorStop(.55,'rgba(255,206,130,'+(.09*a)+')');gr.addColorStop(1,'rgba(255,200,120,0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=gr;g.fill(p);g.restore()}
+    const bc=o.lampC?o.lampC[2]:'255,210,135',gr=g.createLinearGradient(lx,ly,lx+c*L,ly+s_*L);gr.addColorStop(0,'rgba('+bc+','+(.26*a)+')');gr.addColorStop(.55,'rgba('+bc+','+(.09*a)+')');gr.addColorStop(1,'rgba('+bc+',0)');g.save();g.globalCompositeOperation='lighter';g.fillStyle=gr;g.fill(p);g.restore()}
 
   if(!hand){if(SR){limb([SR.S[0],SR.S[1],SR.E[0],SR.E[1],SR.H[0],SR.H[1]],.15,coat,sh(coat,.16));tf(SR.H[0],SR.H[1],SMA.k,()=>hammer(SMA.hl),SR.a);fist(SR.H[0],SR.H[1],.12,Math.atan2(SR.H[1]-SR.E[1],SR.H[0]-SR.E[0]),glove,0)}
     else if(o.hold==='hammer'){tf(nhx,nhy2,1,()=>hammer(.46),-.6);fist(nhx,nhy2,.12,aN,glove,0)}
@@ -1486,7 +1488,7 @@ function drawMole(px,py,s){const tm=performance.now()/1000,b=Math.sin(tm*2.6)*.0
     stk(SO([.16,-.3-b,.26,-.32-b]),.3,'#4a362a');stk(SO([.16,-.29-b,.26,-.27-b]),.3,'#4a362a');
     cel(EL(-.26,-.2,.07,.05,-.4),'#c79c80',{sd:.015,lw:.8});cel(EL(.3,-.22,.07,.05,.4),'#c79c80',{sd:.015,lw:.8});
   })}
-function playerLook(){const c=M.charV|0,pv=(c>=31&&c<=34)||(c>=21&&c<=24)||(c>=1&&c<=4)?c:2;return pv===2?{pv:2,lantern:1,eyeOpt:M.eyeOpt||2,charms:M.carry.length?carried().map(r=>({lb:r.lb,g:r.cu==='glutton'})):null}:{pv,eyeV:clamp(M.eyeV|0,1,3)||2}}
+function playerLook(){const c=M.charV|0,pv=(c>=31&&c<=34)||(c>=21&&c<=24)||(c>=1&&c<=4)?c:2;return pv===2?{pv:2,lantern:1,eyeOpt:M.eyeOpt||2,lampC:ELC[M.inf[M.wpn]],charms:M.carry.length?carried().map(r=>({lb:r.lb,g:r.cu==='glutton'})):null}:{pv,eyeV:clamp(M.eyeV|0,1,3)||2}}
 let _mwT=0;
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
   if(FT&&mine){g.globalAlpha=FT.smoke>0?.45:1;drawChar((P.x-camX)*U,GY+.1*U-(FT.hop?Math.sin(Math.PI*FT.hop.t)*.2*U:0),U*.98,Object.assign(playerLook(),fightPose(),{fr:P.fr,mv:false,mw:0,sm:1}));g.globalAlpha=1;return}
@@ -2864,7 +2866,7 @@ const FSHORT=[['Pickaxe','+50% hand'],['Drill','+40% rigs'],['Fund','+25% coins'
 let FADE=0;
 function enterRoom(k){FADE=.18;panel.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>panel.style.transition=''));room={k,say:roomLine(k),sayT:0,bump:[0,0,0,0],drop:0,dropD:1,shake:0,spark:0};P.target=null;P.goal=null;pk=null;panel.classList.add('hide');hint.style.display='none';$('back').style.display=k==='stop'||k==='result'?'none':'block';if(k!=='result')sfx('buy')}
 function leaveRoom(){FADE=.18;room=null;$('back').style.display='none';pk=null}
-function roomLine(k){if(k==='stop'||k==='result')return '';if(k==='vault')return vaultIdle();if(k==='museum'){const n=Object.values(M.seen).filter(x=>x&&x!=='br').length;if(M.jpNew){M.jpNew=0;save();return 'A page of an old miner\'s journal! I put it on the lectern. Tap it to read.'}return n?`You've found ${n} of the ${POOL.length} relics. Tap one and I'll tell you about it.`:'Nothing yet. Elites carry relics: look for the ones that glow.'}if(k==='forge'){const fr=fragReady()[0];if(fr)return `Three pieces of the ${RELIC[fr].n}! Tap them and I'll forge it whole.`;return M.gems?'Gems in, steel out!':'Bring me gems from the deep.'}if(k==='train')return lv('str')<1?'Try the pickaxe first!':'Pick a station and train.';return M.runs===0?"Pick a floor. Your rigs keep digging while you're up here.":M.runs%2?'Down we go! Tap the cage for your deepest floor.':`Deepest so far: floor ${M.deep}.`}
+function roomLine(k){if(k==='stop'||k==='result')return '';if(k==='vault')return vaultIdle();if(k==='museum'){const n=Object.values(M.seen).filter(x=>x&&x!=='br').length;if(M.jpNew){M.jpNew=0;save();return 'A page of an old miner\'s journal! I put it on the lectern. Tap it to read.'}return n?`You've found ${n} of the ${POOL.length} relics. Tap one and I'll tell you about it.`:'Nothing yet. Elites carry relics: look for the ones that glow.'}if(k==='forge')return forgeIdle();if(k==='train')return lv('str')<1?'Try the pickaxe first!':'Pick a station and train.';return M.runs===0?"Pick a floor. Your rigs keep digging while you're up here.":M.runs%2?'Down we go! Tap the cage for your deepest floor.':`Deepest so far: floor ${M.deep}.`}
 function say(x){room.say=x;room.sayT=0}
 function addHot(x,y,w,h,fn){HOT.push({x,y,w,h,fn})}
 function roomTap(x,y){for(let i=HOT.length-1;i>=0;i--){const r=HOT[i];if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){r.fn();return}}}
@@ -2993,12 +2995,13 @@ function liftBg(u,fy){const w=SW,h=SH,R=mulb(31);
   tf(0,fy,u,()=>{const W=w/u;for(let i=0;i<16;i++){const x=R()*W,y=.08+R()*1.6,r=.04+R()*.07;cel(EL(x,y,r*1.5,r),'#5a4232',{sd:r*.4,lw:.45})}stk(SO([-.1,.02,W*.5,0,W+.1,.02]),1.1,'rgba(20,12,8,.7)')});
   const vb=g.createLinearGradient(0,h*.7,0,h);vb.addColorStop(0,'rgba(20,10,6,0)');vb.addColorStop(1,'rgba(20,10,6,.5)');g.fillStyle=vb;g.fillRect(0,h*.7,w,h*.3)}
 function drawForgeRoom(t,u,fy){
-  const w=SW,h=SH;
+  const w=SW,h=SH,L=forgeLay(u,fy);
   roomBg('forge',fy,()=>forgeBg(u,fy));forgeFire(t,u,fy);
   const hx=Math.min(w*.22,1.2*u)+.1*u,hs=u*.95,hp=room.smh===undefined?t*.8+.3:room.smh,hh=window.__smHS!==undefined?window.__smHS:hp%1,bn=Math.floor(hp-.78+1e-6);
   tf(hx,fy,hs,()=>smMetal(hh,0));drawChar(hx,fy,hs,{...NPCS.smith,face:1,seed:1,smh:hh});tf(hx,fy,hs,()=>smSparks(hh,0,bn,bn===room.smb));
-  const avH=fy-1.3*u-70-100,cu0=u*.78,rw=SW/(1.62*cu0*1.12)>=4?1:2,land=SW>SH,cu=land?cu0:Math.min(cu0,avH/(rw*2.65*1.08+(rw-1)*.25)),pos=land?grid(4,1.62*cu,2.65*cu,96,fy-2*u):grid(4,1.62*cu,2.65*cu,100,fy-1.3*u-70),sk=room.shake?rand(-room.shake,room.shake):0;
-  FORGE.forEach((it,i)=>{const[cx,cy]=pos[i],l=M.forge[it.k],mx=l>=it.max,c=it.c(l),b=room.bump[i];
+  addHot(0,0,w,h,()=>{if(room.lo!==null&&room.lo!==undefined){room.lo=null;say(forgeIdle())}});
+  const cu=L.cu,sk=room.shake?rand(-room.shake,room.shake):0;
+  FORGE.forEach((it,i)=>{const[cx,cy]=L.cards[i],l=M.forge[it.k],mx=l>=it.max,c=it.c(l),b=room.bump[i];
     at(cx+(!mx&&M.gems<c?sk:0),cy-.15*cu,cu*(1+b*.1),()=>{line(0,-1.15,0,-.95,INK,.03);fill(()=>pCirc(0,-1.17,.05),'#7a7d88');
       paint(()=>pRect(-.76,-.95,1.52,1.62,.1),'#8a5a34',{tex:'wood',off:.06});paint(()=>pRect(-.65,-.85,1.3,1.1,.06),'#efe0bd',{off:.04});
       at(OX,OY-.3*T,T,()=>itemIcon(it.k,t));
@@ -3007,9 +3010,127 @@ function drawForgeRoom(t,u,fy){
       if(mx)text('MAX',0,.98,.26,'#ffe08a',{st:1,w:700});else priceTag(0,.98,c,M.gems>=c);
       text(FSHORT[i][1],0,1.36,.19,'#e8d7b8',{w:700})});
     addHot(cx-.82*cu,cy-1.4*cu,1.64*cu,2.95*cu,()=>forgeBuy(i))});
+  armRack(L,t,u);stockpile(L,t,u);
   forgeBroken(t,u,fy);
-  bubble(hx+.2*u,fy-1.3*u,room.say,Math.min(230,w*.58));
+  bubble(hx+.2*u,fy-1.3*u,room.say,Math.min(w-46,L.land?300:330));
 }
+/* ---- the Armory: a weapon rack on the forge wall. Weapons stand in it, heads up. Tap one to take it, tap the one in your hand to hone it,
+   tap an empty bay to forge that weapon. The rack's bottom board carries your two move tokens (tap to change the move) and three loadout plaques.
+   Ore from your rigs piles up in crates on the floor, and Glowcap in a basket: tap the basket to work Venom into the weapon in hand ---- */
+const OKND=['cu','ag','au','gem'],ONAME=['Copper','Silver','Gold','Crystal'],RACK=['pick','hammer','dagger'],HONEMAX=10;
+const WREC={hammer:{ore:[140,0,0,0],gems:30},dagger:{ore:[100,0,0,0],gems:40}};
+const IREC={venom:{ore:[40,0,0,0],glow:10,gems:15}};
+// honing: copper at first, and from the 5th hone a little silver too (the World 1 teaser veins)
+const honeC=l=>({ore:[Math.round(20*1.55**l),l>=4?4*(l-3):0,0,0],gems:0});
+const ownO=i=>Math.floor(M.ore[i]||0);
+const canPay=r=>M.gems>=(r.gems||0)&&(M.ing.glow||0)>=(r.glow||0)&&r.ore.every((n,i)=>ownO(i)>=n);
+function payR(r){M.gems-=r.gems||0;M.ing.glow-=r.glow||0;r.ore.forEach((n,i)=>M.ore[i]-=n)}
+function needTxt(r){const m=[];r.ore.forEach((n,i)=>{if(ownO(i)<n)m.push(`${n-ownO(i)} more ${ONAME[i]}`)});if((M.ing.glow||0)<(r.glow||0))m.push(`${r.glow-(M.ing.glow||0)} more Glowcap`);if(M.gems<(r.gems||0))m.push(`${r.gems-M.gems} more gems`);
+  return m.length>1?m.slice(0,-1).join(', ')+' and '+m[m.length-1]:m[0]||''}
+function forgeLay(u,fy){const land=SW>SH,cu=land?Math.min(u*.78,38):Math.min(u*.78,(SW-24)/(4*1.62*1.12)),top=land?66:92,cy=top+1.32*cu,cx0=land?SW*.33:SW/2;
+  const cards=[0,1,2,3].map(i=>[cx0+(i-1.5)*1.62*cu*1.12,cy]);
+  const x0=land?SW*.575:20,x1=land?SW-1.95*u:SW-20,y0=land?72:cy+1.5*cu+14,y1=land?y0+198:y0+222,H=y1-y0,bw=(x1-x0)/3;
+  const rk={x0,x1,y0,y1,H,bw,ledge:y0+.56*H,rail:y0+.38*H,price:y0+.635*H,b0:y0+.7*H,b1:y0+.97*H,S:Math.min(bw*.95,.5*H/(1.02))};
+  const bm=(rk.b0+rk.b1)/2,bh=rk.b1-rk.b0,ix0=x0+16,ix1=x1-16,split=ix0+(ix1-ix0)*.36;
+  rk.disc=[0,1].map(i=>({x:lerp(ix0,split,(i+.5)/2),y:bm,r:Math.min(bh*.36,(split-ix0)/4.6)}));
+  rk.plq=[0,1,2].map(i=>({x:lerp(split,ix1,(i+.5)/3),y:bm,w:Math.min((ix1-split)/3-10,58),h:Math.min(bh*.6,34)}));
+  const fyF=land?fy+(SH-fy)*.8:fy+(SH-fy)*.62;
+  return {land,cu,cards,rk,floorY:fyF,fy}}
+// a parchment pill with what something costs: ore nuggets, Glowcap and gems with their counts
+function costPill(cx,cy,r,fs){const it=[];r.ore.forEach((n,i)=>{if(n)it.push({k:OKND[i],n,ok:ownO(i)>=n})});if(r.glow)it.push({k:'glow',n:r.glow,ok:(M.ing.glow||0)>=r.glow});if(r.gems)it.push({k:'gem',n:r.gems,ok:M.gems>=r.gems});
+  g.font=`700 ${fs}px "DSBook",Georgia,serif`;const ic=fs*1.05,ws=it.map(o=>ic+3+g.measureText(String(o.n)).width),tw=ws.reduce((a,b)=>a+b,0)+(it.length-1)*8+16,ph=fs+9,ok=it.every(o=>o.ok);
+  at(cx,cy,1,()=>paint(()=>pRect(-tw/2,-ph/2,tw,ph,ph/2),ok?'#ffe7a6':'#d9c7a4',{off:1.2}));
+  let x=cx-tw/2+8;it.forEach((o,j)=>{const ix=x+ic/2;
+    if(o.k==='gem')at(0,0,1,()=>gemIcon(ix,cy,ic*.42));else if(o.k==='glow')tf(ix,cy+ic*.42,ic*1.15,()=>capShroom(0,.32,.3,0,0));else nugget(ix,cy,ic*.4,o.k,j+3);
+    at(0,0,1,()=>text(String(o.n),x+ic+3,cy+.5,fs,o.ok?INK:'#8a7558',{al:'left'}));x+=ws[j]+8});return tw}
+// a small carved wooden plate with dark lettering (loadout plaques, the Wear and Save pegs)
+function woodPlate(x,y,w,h,c,lbl,fs,o){o=o||{};at(x,y,1,()=>paint(()=>pRect(-w/2,-h/2,w,h,Math.min(6,h*.25)),c,{tex:'wood',off:1.4}));if(o.nails)[-1,1].forEach(d=>fl(CIR(x+d*(w/2-6),y-h/2+6,1.8),'#4e5256'));
+  if(lbl)at(0,0,1,()=>text(lbl,x,y+(o.dy||1),fs,o.tc||'#3a2414',{w:700,f:o.f}))}
+function rackWeapon(k,S,t){if(k==='pick')pickaxe(.86);else if(k==='hammer')warhammer(.78);else{tf(0,-.1,1.3,()=>dagger(.5),-.1);tf(0,.1,1.3,()=>dagger(.5),.1)}}
+function armRack(L,t,u){const R=L.rk,{x0,x1,y0,y1,H,bw,S}=R,wd='#6e4a32',wd2='#7a5236';
+  // the frame: two posts bolted to the wall, a ledge the weapons stand on and a rail that holds them upright
+  tf(0,0,1,()=>{K=1;fl(RPB([x0+6,y0+10,x1+6,y0+10,x1+6,y1+8,x0+6,y1+8],3,2,4),'rgba(30,16,8,.16)')});
+  tf(x0,y0,u,()=>{const W=(x1-x0)/u,Hu=H/u,ld=(R.ledge-y0)/u;
+    [.09,W-.09].forEach((x,i)=>plank(x,-.06,x+(i?-.01:.01),Hu+.02,.15,wd,{lw:.95}));
+    plank(-.04,ld,W+.04,ld,.11,wd2,{lw:.95});stk(SO([.02,ld+.07,W-.02,ld+.07]),.4,'rgba(30,16,8,.45)')});
+  RACK.forEach((k,i)=>{const cx=x0+bw*(i+.5),own=!!M.wpns[k],hand=M.wpn===k,lv=M.wlv[k]||0,bump=room.wb&&room.wb.i===i?Math.max(0,1-(t-room.wb.t)*3):0;
+    if(hand){g.save();g.globalCompositeOperation='lighter';rglow(cx,R.ledge-.55*S,S*.7,'#ffd27a',.5+.08*Math.sin(t*2.2));g.restore()}
+    const by=R.ledge-(k==='dagger'?.0:.15)*S;g.save();if(!own)g.globalAlpha=.34;tf(cx,by-bump*4,S*(1+bump*.05),()=>rackWeapon(k,S,t),-Math.PI/2);g.restore();
+    // Venom: a green sheen on the metal and drops that swell on its lower edge and fall
+    if(own&&M.inf[k]==='venom')tf(cx,by,S,()=>{const hy=k==='pick'?-.78:k==='hammer'?-.65:-.5,dx=k==='pick'?[-.2,.16]:k==='hammer'?[-.13,.1]:[-.08,.08];
+      g.save();g.globalCompositeOperation='lighter';rglow(0,hy-.12,.32,'#a6e67e',.24);g.restore();
+      dx.forEach((x,j)=>{const q=(t*.45+j*.5)%1,sw=Math.min(1,q/.55),fall=q>.55?(q-.55)/.45:0,y=hy+fall*fall*.5,r=.022*(.5+.5*sw);g.save();g.globalAlpha=1-fall;
+        cel(SP([x-r,y+r*.4,x,y-r*1.6,x+r,y+r*.4,x,y+r*1.25]),'#8fd06a',{sd:r*.3,lw:.55});g.restore()})});
+    if(own&&lv)at(cx+bw*.36,R.y0+12,1,()=>{paint(()=>pCirc(0,0,11),'#c23d26',{tex:'cloth',ta:.14,off:1.2});text(String(lv),0,1,13,'#fff',{w:700})});
+    // under the ledge: the price to forge it, or for the one in hand its hone (or a brass "In hand" plate when it can't be honed further)
+    const fs=Math.round(clamp(u*.17,10.5,13));
+    if(!own&&WREC[k])costPill(cx,R.price,WREC[k],fs);
+    else if(hand){if(lv<HONEMAX)costPill(cx,R.price,honeC(lv),fs);else woodPlate(cx,R.price,54,fs+8,'#c9a24a','In hand',fs-1)}
+    addHot(cx-bw/2,y0,bw,R.price+12-y0,()=>rackTap(k,i))});
+  // the rail across the handles, drawn over them so the weapons sit in it
+  tf(x0,y0,u,()=>{const W=(x1-x0)/u,rl=(R.rail-y0)/u;plank(-.04,rl,W+.04,rl,.1,wd2,{lw:.95});[.09,W-.09].forEach(x=>fl(CIR(x,rl,.03),'#3e3a36'));
+    const b0=(R.b0-y0)/u,b1=(R.b1-y0)/u;cel(RPB([-.02,b0,W+.02,b0,W+.02,b1,-.02,b1],.03,.012,6),'#7e573a',{sd:.04,lw:.95});stk(SO([0,(b0+b1)/2,W,(b0+b1)/2+.005]),.4,'rgba(40,24,14,.45)');
+    [[.09,b0+.09],[W-.09,b0+.09],[.09,b1-.09],[W-.09,b1-.09]].forEach(([x,y])=>fl(CIR(x,y,.028),'#3e3a36'))});
+  // move tokens: round wooden discs with the move's mark burnt in
+  R.disc.forEach((d,i)=>{const k=M.skE[i];at(d.x,d.y,1,()=>paint(()=>pCirc(0,0,d.r),k?'#b98a58':'#8a6040',{tex:'wood',off:1.3}));fl(CIR(d.x,d.y-d.r+4,1.6),'#4e5256');
+    if(k)tf(d.x,d.y+1,d.r*1.45,()=>skIcon(k));else stk(CIR(d.x,d.y,d.r*.5),.5,'rgba(40,24,14,.5)');
+    addHot(d.x-d.r-6,d.y-d.r-6,2*d.r+12,2*d.r+12,()=>skillTok(i))});
+  // loadout plaques I II III; a saved one is light oak with its weapon burnt in, an empty one dark
+  const sel=room.lo;R.plq.forEach((q,i)=>{const sv=M.lo[i],on=sel===i;
+    if(on){g.save();g.globalCompositeOperation='lighter';rglow(q.x,q.y,q.w*.85,'#ffd27a',.42);g.restore()}
+    woodPlate(q.x,q.y,q.w,q.h,sv?'#c49a64':'#7a5434',['I','II','III'][i],Math.round(q.h*.5),{nails:1,tc:sv?'#3a2414':'#2a180e',dy:sv?-q.h*.14:1});
+    if(sv)tf(q.x,q.y+q.h*.3,q.h*.34,()=>rackWeapon(sv.w,0,t),0);
+    addHot(q.x-q.w/2-4,q.y-q.h/2-6,q.w+8,q.h+12,()=>loTap(i))});
+  // the selected plaque's two pegs: Wear (if it holds a loadout) and Save
+  if(sel!==null&&sel!==undefined){const q=R.plq[sel],by=R.y1+17,fs=Math.round(clamp(u*.18,12,14)),bw2=58,bh=fs+12,has=!!M.lo[sel],xs=has?[q.x-bw2/2-4,q.x+bw2/2+4]:[q.x],cl=x=>clamp(x,bw2/2+8,SW-bw2/2-8);
+    const B=has?[['Wear',()=>loWear(sel)],['Save',()=>loSave(sel)]]:[['Save',()=>loSave(sel)]];
+    B.forEach(([lb,fn],j)=>{const x=cl(xs[j]+(has&&q.x+bw2+4>SW-8?SW-8-(q.x+bw2+4):0));woodPlate(x,by,bw2,bh,'#ffe7a6',lb,fs,{tc:INK});addHot(x-bw2/2-4,by-bh/2-6,bw2+8,bh+12,fn)})}}
+// the stockpile on the floor in front: a crate per ore you have, heaped by how much is in it, and the Glowcap basket
+function stockpile(L,t,u){const land=L.land,y=L.floorY,s=u*(land?1.3:1.3),items=[];[0,1,2,3].forEach(i=>{if(i===0||(M.ore[i]||0)>=1)items.push(i)});items.push('glow');
+  const gap=s*.62,x1=land?SW-16-s*.3:SW-16-s*.3;items.forEach((k,j)=>{const x=x1-(items.length-1-j)*gap,n=k==='glow'?(M.ing.glow||0):ownO(k);
+    fl(EL(x+s*.02,y+s*.005,s*.3,s*.035),'rgba(20,10,6,.3)');
+    if(k==='glow'){basket(x,y,s,n,t);const can=!M.inf[M.wpn]&&canPay(IREC.venom);if(can&&Math.sin(t*2.6)>.6)twinkle(x+s*.16,y-s*.5,s*.11,'#eaffd8');addHot(x-s*.3,y-s*.62,s*.6,s*.7,basketTap);return}
+    crate(x,y,s,'#b98652');const R=mulb(17+k),m=Math.min(9,n<=0?0:Math.ceil(Math.log2(n+1)*1.3));
+    for(let q=0;q<m;q++){const row=q<4?0:q<7?1:2,col=row===0?q:row===1?q-4:q-7,cnt=row===0?4:row===1?3:2,px=x+(col-(cnt-1)/2)*s*.115+(R()-.5)*s*.02,py=y-s*.5-row*s*.075-(R()*.01)*s;nugget(px,py,s*.06,OKND[k],q+k*9)}
+    at(x,y-s*.24,1,()=>paint(()=>pRect(-s*.17,-s*.075,s*.34,s*.15,3),'#efe0bd',{off:1}));at(0,0,1,()=>text(fmt(n),x,y-s*.235,Math.round(clamp(s*.12,10,13)),INK,{w:700}));
+    addHot(x-s*.28,y-s*.62,s*.56,s*.66,()=>say(n?`${fmt(n)} ${ONAME[k]}. Your rigs keep sending it up.`:`${ONAME[k]} comes up from your rigs. Build some and this crate fills.`))})}
+// a wicker basket of Glowcaps: caps poke out over the rim by how many you have; a paper tag shows the count
+function basket(x,y,s,n,t){tf(x,y,s,()=>{const m=Math.min(5,n<=0?0:Math.ceil(Math.log2(n+1)*1.2));
+  [[-.1,.16,.06],[.06,.2,.07],[.15,.13,.055],[-.02,.12,.05],[-.17,.11,.05]].slice(0,m).forEach(([dx,hh,r],i)=>tf(0,-.3,1,()=>capShroom(dx,hh,r,t,i)));
+  const b=SP([-.26,-.33,-.22,-.05,-.17,0,.17,0,.22,-.05,.26,-.33,0,-.3]);cel(b,'#b48a52',{sd:.05,dx:-.6,lw:.95});g.save();g.clip(b);for(let i=0;i<4;i++)stk(SO([-.3,-.27+i*.075,0,-.25+i*.075,.3,-.27+i*.075]),.45,'rgba(80,50,24,.55)');for(let i=-3;i<=3;i++)stk(SO([i*.075,-.34,i*.07,.02]),.35,'rgba(80,50,24,.35)');g.restore();
+  cel(SP([-.27,-.31,0,-.36,.27,-.31,.27,-.34,0,-.39,-.27,-.34]),'#9a7040',{sd:.01,lw:.85})});
+  at(x,y-s*.16,1,()=>paint(()=>pRect(-s*.15,-s*.07,s*.3,s*.14,3),'#efe0bd',{off:1}));at(0,0,1,()=>text(fmt(n),x,y-s*.155,Math.round(clamp(s*.12,10,13)),INK,{w:700}))}
+function forgeIdle(){const fr=fragReady()[0];if(fr)return `Three pieces of the ${RELIC[fr].n}! Tap them and I'll forge it whole.`;
+  const nw=RACK.find(k=>!M.wpns[k]&&WREC[k]&&canPay(WREC[k]));if(nw)return `I can forge you ${wA(nw)} now. Tap its place on the rack.`;
+  if(!M.inf[M.wpn]&&canPay(IREC.venom))return `Enough Glowcap! Tap the basket and I'll work Venom into your ${WEAP[M.wpn].n}.`;
+  if(!M.armT)return 'Your weapons stand in the rack, your moves sit below. Tap the one in your hand to hone it.';
+  return M.gems?'Gems in, steel out!':'Bring me ore and gems from the deep.'}
+function rackTap(k,i){M.armT=1;const W=WEAP[k],own=M.wpns[k];room.wb={i,t:performance.now()/1000};
+  if(!own){const r=WREC[k];if(!canPay(r)){say(`For ${wA(k)} I need ${needTxt(r)}.`);room.shake=8;sfx('miss');return}
+    payR(r);M.wpns[k]=1;M.wpn=k;room.spark=1;sfx('win');say(`${cap1(wA(k))}, hot off the anvil! ${WLINE_[k]}`);save();return}
+  if(M.wpn!==k){M.wpn=k;sfx('buy');say(`${W.n} in hand. ${WLINE_[k]}`);save();return}
+  const l=M.wlv[k]||0;if(l>=HONEMAX){say(`Your ${W.n} is as keen as steel gets.`);return}const r=honeC(l);
+  if(!canPay(r)){say(`To hone it again I need ${needTxt(r)}.`);room.shake=8;sfx('miss');return}
+  payR(r);M.wlv[k]=l+1;room.spark=1;sfx('win');say(pick(['Honed! It bites deeper now.','Sharper. Every hit lands harder.','There. Feel that edge.']));save()}
+const cap1=x=>x[0].toUpperCase()+x.slice(1),wA=k=>k==='dagger'?'a pair of Twin Daggers':'a '+WEAP[k].n;
+const WLINE_={pick:'Steady swings, and a long Power streak in the mine.',hammer:'Slow, but every hit staggers. Heavy blows and parries stun.',dagger:'Quick cuts. Every hit adds poison, if the blades carry Venom.'};
+function skillTok(i){M.armT=1;const o=M.skE[1-i],opts=M.sk.filter(k=>k!==o);if(!M.sk.length){say('No moves yet. The trainer teaches them, and elites drop them.');return}
+  if(!opts.length){say(`${SKILL[o].n} is in your other slot.`);return}const c=M.skE[i],n=opts[(opts.indexOf(c)+1)%opts.length];M.skE[i]=n;sfx('buy');say(`${SKILL[n].n}: ${SKILL[n].d}`);save()}
+function basketTap(){M.armT=1;const W=WEAP[M.wpn];if(M.inf[M.wpn]){say(`Your ${W.n} already carries Venom.`);return}const r=IREC.venom;
+  if(!canPay(r)){say(M.ing.glow?`Venom for your ${W.n}: I need ${needTxt(r)}.`:'Glowcap grows between the veins on the first floors. Bring me some and I\'ll make your blade poison.');if(M.ing.glow){room.shake=8;sfx('miss')}return}
+  payR(r);M.inf[M.wpn]='venom';room.spark=1;sfx('win');say(`Venom worked into the edge! Every hit of your ${W.n} poisons now.`);save()}
+const loDesc=i=>{const L=M.lo[i];if(!L)return '';const sk=L.sk.filter(Boolean).map(k=>SKILL[k].s);return `${WEAP[L.w].n}${M.inf[L.w]?' with Venom':''}${sk.length?', '+sk.join(' and '):''}, ${L.c.length} charm${L.c.length===1?'':'s'}`};
+const loSame=i=>{const L=M.lo[i];return L&&L.w===M.wpn&&L.sk.join()===M.skE.join()&&L.c.join()===M.carry.join()};
+function loTap(i){M.armT=1;room.lo=i;sfx('buy');say(M.lo[i]?(loSame(i)?`Loadout ${['I','II','III'][i]} is what you carry now: ${loDesc(i)}.`:`Loadout ${['I','II','III'][i]}: ${loDesc(i)}.`):`An empty plaque. Save what you carry now on it.`)}
+function loSave(i){M.lo[i]={w:M.wpn,sk:M.skE.slice(),c:M.carry.slice()};sfx('win');room.spark=1;say(`Saved on plaque ${['I','II','III'][i]}: ${loDesc(i)}.`);room.lo=null;save()}
+function loWear(i){const L=M.lo[i];if(!L)return;const miss=[];
+  if(M.wpns[L.w])M.wpn=L.w;else miss.push(`the ${WEAP[L.w].n}`);
+  M.skE=L.sk.map(k=>k&&M.sk.includes(k)?k:null);
+  // charms: a Bound one stays on the belt; the saved ones go on while they fit (a lost charm is gone for good)
+  const c=M.carry.filter(id=>{const r=invOf(id);return r&&boundLock(r)});let n=c.reduce((a,id)=>a+rSize(invOf(id)),0),lost=0;
+  for(const id of L.c){if(c.includes(id))continue;const r=invOf(id);if(!r){lost++;continue}if(n+rSize(r)>5){miss.push(`the ${RELIC[r.k].n}`);continue}c.push(id);n+=rSize(r)}
+  M.carry=c;sfx('win');room.lo=null;
+  say(`Loadout ${['I','II','III'][i]} on.`+(lost?` ${lost===1?'One charm':lost+' charms'} from it ${lost===1?'is':'are'} lost for good.`:'')+(miss.length?` No room or no ${miss.join(', ')}.`:''));save()}
 /* ---- Broken relics: three pieces hang under the mantel. Tap them: into the fire, the smith works them, and the rim's colour shows last ---- */
 const fragReady=()=>POOL.filter(k=>(M.frag[k]||0)>=3);
 function forgeRoll(){const r=Math.random();return r<.03?'x':r<.3?'m':'l'}
@@ -4507,7 +4628,7 @@ function drawDrop(d){const T=d.t,r=d.r,up=ease(clamp(T/.9,0,1)),fly=clamp((d.f||
   if(T<1.1){const k=T/1.1;rglow((d.x-camX)*U,GY-.1*U,U*.9*(1-k),c,.5*(1-k))}g.restore();
   tf(sx,sy,R,()=>relicCharm(r.k,r.br?null:r.lb,r.br?{frag:r.n,bail:false}:{bail:false,seed:3}),Math.sin(T*2.2)*.1*(1-fly))}
 // the player's fight pose for drawDwarf: the tool phase q (0 impact, .16-.42 raise, .42-.86 held up, .86-1 downstroke), guard and flinch
-function fightPose(){const ft=FT,W=WEAP[ft.wpn]||WEAP.pick,o={tool:W.tool,face:ft.side,lampA:.4,glow:1,shc:'#080402',shA:.5};if(W.bomb&&ft.t-ft.sw<.32&&ft.t>.32)o.tool='bombE';
+function fightPose(){const ft=FT,W=WEAP[ft.wpn]||WEAP.pick,o={tool:W.tool,face:ft.side,lampA:.4,lampC:ELC[M.inf[ft.wpn]],glow:1,shc:'#080402',shA:.5};if(W.bomb&&ft.t-ft.sw<.32&&ft.t>.32)o.tool='bombE';
   if(ft.end==='lost'){o.q=.1;o.lean=-.32;o.blinkNow=1;return o}
   if(ft.gd!==null){o.gpa=-1.15;o.lean=-.06;return o}
   const s=ft.t-ft.sw,c=pCyc()*.62;
