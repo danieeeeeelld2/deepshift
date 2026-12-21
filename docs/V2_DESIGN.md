@@ -1,6 +1,6 @@
 # Deepshift v2: design
 
-This is Daniel's updated plan for v2 (21 Dec 2026), saved word for word. It replaces the first v2 brief, which is still in git history (commit 89065f6). The build status, what carries over from the first build, and the decisions made while building are at the end, under "Build log".
+This is Daniel's updated plan for v2 (21 Dec 2026), saved word for word, followed by his relic update, which wins where the two disagree. It replaces the first v2 brief, which is still in git history (commit 89065f6). The build status, what carries over from the first build, and the decisions made while building are at the end, under "Build log".
 
 ---
 
@@ -332,6 +332,117 @@ This is a long-term loop that keeps every floor and rig:
 
 ---
 
+## Relic update (follow-up to the updated plan, 21 Dec 2026)
+Daniel's message, saved word for word. Where it disagrees with the plan above, this wins.
+
+---
+
+Deepshift v2: relic update (follow-up to the "UPDATED plan" you already have)
+This follows the "Deepshift v2: UPDATED plan" message. It changes only the relics: §0, "Risk: carried relics" in §4, "Relics" in §5, the relic lines in §11, and one line in The Shift. Everything else in that plan stands. Where the two disagree, this message wins. If you already built sets, Shard relics or the separate Cursed relics, convert that work instead of throwing it away.
+
+### 1. Removed (Daniel's decisions)
+* Sets and set bonuses are gone. That includes the Plaguebearer, Bulwark and Stormcaller sets, the fourth set and their idle bonuses. No group of relics gives a bonus for being carried together.
+* There's no synergy system. No tags, no bonuses for carrying several relics with the same tag, and no hidden combo list. Synergy comes only from each relic's own mechanic (§8 below).
+* Cursed and Shard relics are no longer separate kinds of relic. Cursed and Broken are now labels that any relic can drop with (§3). Drop the old split of 4 sets, 4 rule-benders, 2 Cursed and 2 Shard relics.
+
+### 2. The relic pool
+* 20 relic types in v2 (12 in Slice A, 8 in Slice B), all standalone.
+* Daniel plans to grow this to about 400 types later. Build relics as data: one table row per relic with its effect hooks, so adding a relic means adding a row, not a new system.
+* Every relic reads in one line and is fun on its own.
+* Mix the roles across the pool: producers, payoffs, converters, copiers and rule-benders (§8).
+* A few relics act on the economy instead of combat, for example faster ingredient regrowth or stronger rig assists. That makes a build an economy choice too.
+* Carried slots stay at 5. Daniel considered 7 and kept 5, so every choice hurts.
+
+### 3. Labels instead of a rarity ladder
+Every relic drop rolls one label, and the relic shows it as a single label with its own frame and glow. There's no rarity-list screen: you see the relic and its label.
+* Common: grey.
+* Rare: blue.
+* Epic: purple.
+* Legendary: gold, with one extra rule-bending line.
+* Mythic: red, with a second extra line.
+* Celestial: almost mythical. The charm shimmers through every colour, slowly cycling like a rainbow, and it has a unique twist found nowhere else.
+* Cursed: a dark, cracked frame (§4).
+* Broken: a fragment with a cracked outline frame (§5).
+
+Any relic type can drop with any label, so every relic has a Cursed version and can be found in pieces. The same relic at a better rarity is a stronger version, so finding a favourite again is exciting, especially after losing it.
+
+### 4. Cursed: the curse must really hurt
+This replaces the old mild examples (double damage but you take 50% more). A curse is never a small minus you can shrug off. It's a real problem that changes how you play every minute you carry the relic.
+* Upside: the relic's effect is about 3× its normal value, or becomes unique.
+* Downside: one harsh curse, rolled from a pool and shown in red under the relic's name. Starting pool:
+   * Glass Bones: every hit that lands takes 40% of your max HP.
+   * Severed Guard: you can't guard or parry at all, and the Guard pad is chained shut.
+   * Bankrupt Hands: while you carry it, rigs on every floor earn nothing.
+   * Restless Dark: creatures wake 3× faster on every floor you own, and every encounter is a group.
+   * Doom Pact: if you lose a fight while carrying it, one random relic in your Vault is destroyed too.
+   * Shatter: after every fight there's a 1-in-15 chance it destroys itself.
+   * Glutton: it takes 2 of your 5 slots.
+   * Bound: once you carry it down, you can't put it back in the Vault until you've won 10 fights in a row.
+* Cleansing is possible but very expensive. At the Sacrifice Machine (Slice B), sacrificing two Epic or better relics turns a Cursed relic into its normal version at a random rarity. Most players will either live with the curse or build around it.
+* Builds made entirely around a curse (a no-guard build for Severed Guard, for example) are intended, and they should be hard.
+
+### 5. Broken: fragments the smith forges
+This replaces the Shard relics with 3–4 fragments hidden at set depths.
+* A Broken fragment does nothing on its own and takes no carried slot.
+* It takes 3 Broken fragments of the same relic to make it whole. The Museum shows its outline filling in as you collect them.
+* Fragments drop at random anywhere: from elites, secrets, guardian rematches and rare mining strikes.
+* The smith forges them together, and the result rolls Legendary or Mythic, with a small chance of Celestial. Keep the moment of tension: the smith hammers, sparks fly, and the frame colour is revealed last.
+
+### 6. Pure luck, no progression gating (Daniel's decision)
+* Every relic type and every label can drop from the very first elite on floor 2, with the same odds everywhere.
+* Depth, Miner level and play time never unlock relics or improve the odds. A brand-new player can get lucky and pull a relic that veterans envy, and that's the point.
+* Going deeper or fighting harder gives more relic rolls (more elites, rematches), never better odds per roll. So guardian rematches at higher Heat give more rolls, not better odds; this replaces "rematches improve the odds".
+* Broken fragments drop anywhere too, so a lucky new player can even forge a Celestial.
+* A relic stays great whatever your level. Don't scale it down for new players.
+
+### 7. Drop table (elites; a starting point, tune it with the balance sim)
+* Common 55%, Rare 26%, Epic 11%, Cursed 3%, Broken 2.5%, Legendary 2%, Mythic 0.5%.
+* Celestial never drops directly. It comes only from forging Broken fragments, or as a tiny chance on any guardian kill (not only at max Heat).
+* The pacing targets stay the same.
+
+### 8. Synergy, Balatro-style (Daniel's decision)
+Like Balatro's jokers, each relic is a clear, standalone mechanic that's fun on its own. Synergy appears because relics read and write the same game events and resources, so the right three relics feed each other's point. There's no combo code.
+
+The shared vocabulary every relic is written in:
+* Events: strike, crit (perfect tap), heavy, guard, perfect parry, hit taken, kill, group cleared, skill cast, potion drunk, stack applied, Power streak, vein cracked, below 30% HP, fight start and fight end.
+* Resources: Venom stacks, Shock stacks, Stagger, bomb charges, HP, skill cooldowns, the Power streak, rig income and the number of curses carried.
+
+Relic roles:
+* Producers make a resource or trigger an event.
+* Payoffs scale with a resource or event.
+* Converters turn one thing into another.
+* Retriggers and copiers repeat or copy another relic, like Balatro's Blueprint. For example, Twin Lens copies the relic to its right on the belt, so belt order matters.
+* Rule-benders change one rule.
+
+Example trios that combine with no combo code:
+* Plague: Venom Gland (every hit adds a Venom stack), Thousand Cuts (every 10th hit repeats all stacks on the target) and Rot Bloom (when a poisoned creature dies, its stacks jump to the next one). Together they melt whole groups.
+* Bell engine: Tuning Fork (the parry window is 50% wider), Echoing Bell (a perfect parry casts your last skill for free) and Brass Knuckle (free skills count as crits). Together, every parry becomes a crit skill.
+* Martyr: Martyr's Chain (+30% damage for each Cursed relic you carry), Twin Lens placed to its left (copies it) and two Cursed relics. Double the risk, huge payoff.
+
+Design rules:
+* Before building each slice, list at least 5 strong emergent trios from its pool, and make sure at least one of them is broken on purpose.
+* As the pool grows toward 400, new relics are new producers, payoffs and converters on the same vocabulary, so combinations keep multiplying without new systems.
+
+### 9. Updated relic lines in §11
+* Slice A: 12 standalone relic types, including Thousand Cuts, Echoing Bell, Clockwork Heart, Miner's Greed, Venom Gland, Rot Bloom, Tuning Fork, Brass Knuckle, Twin Lens and Martyr's Chain, plus 2 economy relics. Also every label, including Cursed versions and Broken fragments, and 5 carried slots.
+* Slice B: 8 more standalone relic types built around Shock and Bombs (including Fuse Charm), to make 20. The Sacrifice Machine both fuses relics and cleanses curses.
+
+### 10. Small text fixes in the plan
+* §0 Keep: "the relics shown in the Museum" (no sets).
+* §0 Change 9, last bullet: every relic drop shows one label: Common, Rare, Epic, Legendary, Mythic, Celestial, Cursed or Broken.
+* §0 Sacrifice Machine: it fuses relics and also cleanses curses (§4).
+* §4 Risk, first bullet: "Five slots force hard choices, and the right 3–5 relics feed each other. Your build comes from what you carry." (no set bonuses)
+* §5 sources: "Shards" becomes "Broken fragments".
+* The Shift (optional): meeting the quota pays a relic roll or a missing Broken fragment.
+
+### Unchanged
+* Losing a fight destroys every carried relic forever, with no second chance.
+* Vault relics are safe but inactive, and you swap relics only in town.
+* The Museum keeps a record of every relic ever found.
+* The miner warns you before guardian and elite fights, and carried relics hang as charms on his belt.
+
+---
+
 ## Build log
 
 ### Slice A status
@@ -345,7 +456,7 @@ This is a long-term loop that keeps every floor and rig:
 | Pickaxe, Warhammer, Daggers, Venom | partly: combat side built; mine Power-tap perks not yet |
 | Ground Slam, Smoke Step, Rock Shield, Detonate | built (sources still to move to medals and Burrow King) |
 | 12 relic types, 6 rarities, Cursed, Shard, 5 carried slots | partly: 10 relics from the first plan exist; needs the new list, rarities, Cursed, Shard, carry/Vault |
-| Mining noise and elites with affixes | not started (creatures currently wake on a timer) |
+| Mining noise and elites with affixes | built: noise from hand swings, Power taps and rigs (also while away); a crack grows on the wall, dust sifts, stones tremble, then eyes glint; one encounter per floor; elites 1 in 15 with Shielded, Swift or Splitting; the scripted first fight on floor 2 |
 | Tunnel Rat, Mole Brute, Burrow King | rat and brute built, brute armoured (a parry or stagger opens it); Burrow King not yet |
 | Museum, Armory rack, Vault with carried-relic risk | Museum built as a socket room; must become the record room, with carrying moved to the Vault |
 | The miner carrying his build | weapon in hand done; element lamp and belt charms not yet |
@@ -384,6 +495,11 @@ This is a long-term loop that keeps every floor and rig:
 - **Warhammer heavy** also cleaves the nearest other creature within reach for 80%.
 - **Gems drop where creatures fall** and bounce there; when the fight is won they fly to the miner one by one. If you lose, the gems already dropped are still yours.
 - **Fight calls.** Words such as "Parry!" and "Staggered!" take turns in one spot over the target instead of piling up; numbers start above the health bars.
+- **Mining noise.** Each owned floor has a hidden noise level. An auto-swing adds 0.3%, a perfect Power tap 1.2% (more on a streak, up to 2.4%), and each built rig 0.05% a second, also while you are away. About 2.5 minutes of plain hand mining, or about a minute of good Power tapping, wakes a floor; four rigs alone take about 8 minutes. At 12% a crack starts at the foot of the wall between the veins and creeps up; at 35% dust sifts down from above it; at 50% its foot splits open; at 60% the loose stones at its foot tremble. At 100% the foot opens into a hole and eyes glint inside, one pair per creature (gold for an elite). The crack never sits on a vein, the cart or a support post.
+- **Fights start at the crack.** Tap the crack and the miner walks up to it; the creatures climb out one after another and line up on the crack's side. A won fight closes the crack and the next one opens somewhere else on that floor; a lost fight leaves it waiting.
+- **The miner talks.** Lines appear in a speech bubble over his head (beside him in a landscape fight, when the creature's name plate takes the space above). Fight lines vanish when the fight ends. The fight hint card is gone.
+- **First fight.** Until it is won, only floor 2 makes noise, and floor 2 starts at 62% the first time you reach it, so it wakes after about a minute of work. It is one Tunnel Rat at half damage that cannot drop below 30% health until the lessons are done: three strikes ("Tap the strike pad when the ring meets the gold circle"), then a slow wind-up ("It's winding up! Hold the guard pad"), then, once you have blocked, a parry ("Now press guard just as the red ring closes!"). After a parry: "Ha! Now finish it." Winning turns noise on for every floor.
+- **Elites.** 1 encounter in 15 (a little more with Appraisal). Only the leader is elite (a rat group with an elite has at most 2 rats). Each elite has one affix, named on its plate and marked beside its health bar: **Shielded** (a pale glass barrier soaks 40% of its health first; Venom slips through), **Swift** (wind-ups 35% shorter, rests 40% shorter, moves faster), **Splitting** (on death it breaks into two small copies with 20% of its health each).
 - **Rock Shield** shows as a crescent of five stones between you and the creature; blows it soaks knock stones away.
 
 ### Daniel's answers (21 Dec 2026)
