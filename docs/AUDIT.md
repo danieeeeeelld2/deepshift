@@ -6,7 +6,7 @@ Status: **open** until fixed; a fix names its commit.
 
 ## Gameplay
 
-- **G1** · Mine floor, supply cart · Tapping the cart walks the miner to exactly 1.1 units away, but the cart panel only opens when closer than 1.1, so it never opens. Happens in both orientations (`tapWorld` cart target vs `nearest()`). · `docs/audit/g1-cart-tap-no-panel-portrait.jpg`, `docs/audit/g1-cart-tap-no-panel-landscape.jpg` · open
+- **G1** · Mine floor, supply cart · Tapping the cart walks the miner to exactly 1.1 units away, but the cart panel only opens when closer than 1.1, so it never opens. Happens in both orientations (`tapWorld` cart target vs `nearest()`). · `docs/audit/g1-cart-tap-no-panel-portrait.jpg`, `docs/audit/g1-cart-tap-no-panel-landscape.jpg` · **fixed**: the cart reach is now 1.15, so the panel opens where the walk stops (`docs/audit/fix-g1-cart-before-after.jpg`)
 - **G2** · Whole game, coming back from the background · Rigs earn nothing while the app is in the background. Returning to the still-open app pays 0 for the time away. Measured: 1 h away at 7.1K/s gave +0; the reload rule (50%, max 2 h) would give about 12.9M in the cart. The 4 s save timer also keeps moving `lastT` forward while the app is hidden, so a later reload loses that time too. · no screenshot (measured in a test) · open
 - **G3** · Beam Brace, landscape · The header plaque covers the top 124 of 390 px, so the top row of cells is half hidden and its rings are cut off. · `docs/audit/v9-beam-brace-landscape-top-row.jpg` · open
 - **G4** · All mini-games, landscape · "New best!", level-up, "Rock smashed!" and "Crack spread!" pop up under the header and can't be read. · `docs/audit/v9b-landscape-new-best-hidden.jpg` · open
