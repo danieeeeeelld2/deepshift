@@ -697,6 +697,64 @@ Push after each step, and report what changed in a few lines plus the link.
 ### 11. The Shift is out
 The Shift (the optional section above) is dropped. Don't build it.
 
+## Proposal for Daniel: ores and the Forge (N2, waiting for your OK)
+Nothing here is built yet: §5 asks to show the ore design first. The one N2 change already made is the rack's height (see the N2 build-log entry).
+
+**The idea:** three ores, all found in World 1, plus gems, which only creatures drop. Each one pays for a different layer of your build, so all four stay worth having, and your weapon is made of what you mined and what you fought for. Coins stay the town's money.
+
+| Material | Where it comes from | Its own job at the Forge | How it shows |
+|---|---|---|---|
+| **Iron** | every floor; the first vein is on floor 1 | **The weapon itself:** forging a new weapon, and the bulk of every tier | the head and the blade |
+| **Copper** | every floor; the first vein is on floor 1 | **The element:** a copper inlay along the weapon that carries Venom (Shock in Slice B; Frost, Fire and Soul later). A new tier or a new element needs a new inlay. | a copper line, tinted by the element |
+| **Gold** | every floor; the first vein is on floor 3 | **The relics:** mending a Broken relic with gold seams (like kintsugi), and **gilding** a relic one label up, as far as Legendary. Mythic and Celestial stay luck only. | gold seams on the mended relic, a gold rim on a gilded one |
+| **Gems** | creatures only: wanderers, elites and guardians, plus a few floor and secret rewards | **The trait:** Reforge rolls a new trait on the weapon in hand | the trait's mark on the weapon |
+
+**Why no material goes stale**
+- There are no "better" ores later. Every floor has all three ores, and deeper veins just hold more.
+- Each floor favours one ore (floor 1 iron, floor 2 copper, floor 3 gold, and the same pattern in each world), so there's a reason to ride back up to a particular floor.
+- Every job is endless:
+  - every world adds a new tier for every weapon you own;
+  - inlays grow with the tier;
+  - gilding and Reforge can always go one more step.
+- Every tier needs all three ores, so whatever you don't spend on an ore's own job goes into the next tier. The Forge shows what each crate is saving toward. Nothing piles up with nothing to do.
+
+**The Forge with this design**
+
+| Job | Cost | When |
+|---|---|---|
+| Forge a weapon you don't have | iron + coins | once per weapon |
+| **Tier up** the weapon in hand: that world's look and about +40% power. The weapon type and your build stay the same. | about one world's worth of all three ores + coins | once per world, from the moment you reach that world |
+| Inlay or change the element | copper | any time |
+| **Reforge** the trait | gems (a little more each tier) | any time |
+| Mend a Broken relic | gold | when all its pieces are found |
+| Gild a relic one label up | gold, steeply more each step | any time, up to Legendary |
+
+- **Tiers in the slice:**
+  - the plain weapon you start with;
+  - the **Topsoil** tier (roots and bands, an earthy look), forged in World 1 before the Burrow King;
+  - the **Crystal** tier (quartz studs, a cool blue-white look), forged in World 2.
+- **Traits** are written in the same events as relics. Examples:
+  - a hammer whose heavy adds Venom (your example);
+  - a pickaxe whose finisher also knocks gems loose;
+  - daggers whose burst heals you a little.
+  - The full list comes after your OK.
+
+**What goes away**
+- The four old cards (Pickaxe, Drill, Fund, Lamp) and the hones. Their power moves into tiers:
+  - a higher-tier Pickaxe also mines harder by hand;
+  - rigs grow with their own coin levels;
+  - gems now go to Reforge.
+- Silver goes away as a separate ore. Its vein art becomes Iron (grey with rust).
+- The economy and fight numbers get retuned after this lands.
+
+**Ingredients (Glowcap and the World 2 one)** aren't ores. My suggestion: they become the ingredients of the new Potions & Spells building's potions (with coins), so they're used up all the time. The Venom inlay then needs only copper.
+
+**Questions for you**
+1. Iron, Copper and Gold, plus gems from fights. Or would you rather have a fourth ore for the traits, instead of gems?
+2. Gold can **gild** a relic up to Legendary: yes or no?
+3. Do the hones go, with their power moving into the tiers?
+4. Ingredients become potion ingredients: yes or no?
+
 ## Build log
 
 ### Slice A status
@@ -987,6 +1045,11 @@ This answers §1 and §2 of the playtest notes. Daniel was asleep, so these deci
 - Brutes make up 25% of floor-2 encounters (from 42%), because the miner is still green there.
 
 **Test hook:** `window.__frz=1` freezes a fight (for screenshots of poses).
+
+### N2, part 1: the rack's height (21 Dec 2026)
+- In landscape and on desktop the weapon rack hung 72 px from the top of the screen whatever its height, so on a big screen it floated near the ceiling. It now hangs low on the wall, with its Wear and Save pegs just above the floor, and on a big screen it grows a little (up to ×1.45).
+- The quench barrel stands just left of the rack in landscape, clear of its posts.
+- In portrait the rack already sits right above the hearth, and the smith's speech bubble needs the space under it, so it can only come lower once the old card row is gone. That happens with the rest of N2, after the ore proposal above is approved.
 
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
