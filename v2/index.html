@@ -483,7 +483,7 @@ const CURSES=[
 
 /* ---------- state ---------- */
 const KEY='deepshift-v2';// v2 saves as {v2:1,d:{M,...}}: no top-level M, so the original game never mistakes it for its own old save
-const freshMeta=()=>({gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0});
+const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],rel:[],relE:[],sock:2,brew:{},brE:null,ing:{},ore:{},lo:[null,null,null],gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0});
 let M=freshMeta(),R=null,F=null,scene='town',mode=1,dpr=1,SW=390,SH=780,U=80,GY=500,VW=5,camX=0,OX=0,OY=0,T=80,WD=null;
 const P={x:13,face:1,fr:0,mv:false,target:null,goal:null,swing:0,swingT:0};
 const floats=[],parts=[],keys={};
@@ -502,7 +502,7 @@ const ms=L=>[10,25,50,100,200].filter(m=>L>=m).length;
 const nextMs=L=>[10,25,50,100,200].find(m=>m>L);
 const vMul=v=>VT[v.t].m*(v.rich?4:1);
 const handPow=()=>handMult()/coinMult(),handF=()=>clamp(.5+.2*Math.log2(Math.max(1,handPow())),.5,3);
-const handYield=v=>{const early=E.hand0*4*ds(F.D)*vMul(v)*(1+.12*lvB('str'))*(1+.5*M.forge.pick)*coinMult(),prop=allRate()*handF()*swingT()*Math.sqrt(vMul(v))/1.6;return Math.max(early,prop)};
+const handYield=v=>{const early=E.hand0*4*ds(F.D)*vMul(v)*(1+.12*lvB('str'))*(1+.5*M.forge.pick)*coinMult(),prop=allRate()*handF()*swingT()*Math.sqrt(vMul(v))/1.6;return Math.max(early,prop)*(M.wpn==='pick'||!M.wpn?WEAP.pick.mine:1)};
 const rateFor=(D,t,rich,L)=>L?E.rate0*ds(D)*VT[t].m*(rich?4:1)*L*2**ms(L)*drillMult():0;
 const rateAt=(v,L)=>rateFor(F.D,v.t,v.rich,L);
 const rate=v=>rateAt(v,v.lv);
@@ -769,6 +769,30 @@ function pickaxe(len){
   cel(p,'#77808a',{sd:.045,dx:-1,dy:.2,sc:'#545b66',lw:.95});stk(SO([hx-.03,-.22,hx+.07,-.08]),.4,'#b8bcc0');
   const rb=SP([hx-.07,-.08,hx+.05,-.085,hx+.06,.08,hx-.06,.085]);cel(rb,'#b49a6a',{sd:.015,lw:.75});[-.05,0,.05].forEach(yy=>stk(SO([hx-.06,yy-.02,hx+.05,yy+.02]),.4,'#6e5634'))}
 const HAML=.56;
+// ---- v2 weapons, drawn like pickaxe(): grip at 0,0, the handle along +x, the striking end at +y ----
+function warhammer(len){const hp=SO([-.15,.004,len*.5,-.01,len,.004]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.085+OLW*1.5/K;g.stroke(hp);g.strokeStyle='#8f6238';g.lineWidth=.085;g.stroke(hp);
+  g.save();g.strokeStyle='#704a2a';g.lineWidth=.028;g.translate(0,.02);g.stroke(hp);g.restore();
+  [-.1,-.04,.02].forEach(x=>stk(SO([x,-.042,x+.028,.042]),.55,'#3e2a1c'));
+  const hx=len,hd=RPB([hx-.12,-.24,hx+.12,-.24,hx+.12,.24,hx-.12,.24],.035,.012,3);cel(hd,'#6c737c',{sd:.06,dx:-1,dy:.2,sc:'#4e545c',lw:1});
+  [-.25,.25].forEach((y,i)=>cel(RPB([hx-.15,y-.065,hx+.15,y-.065,hx+.15,y+.065,hx-.15,y+.065],.03,.01,i+7),'#7d858e',{sd:.03,dx:-1,sc:'#5a6068',lw:.9}));
+  cel(RPB([hx-.13,-.055,hx+.13,-.055,hx+.13,.055,hx-.13,.055],.02,.008,5),'#b06c3e',{sd:.02,lw:.8});[hx-.065,hx+.065].forEach(x=>fl(CIR(x,0,.019),'#e2a676'));
+  stk(SO([hx-.09,-.28,hx+.08,-.285]),.45,'#b4b8bc')}
+function dagger(len){g.lineCap='round';
+  const bl=SP([.1,-.04,.1+len*.55,-.052,.1+len,.0,.1+len*.55,.052,.1,.04]);cel(bl,'#a4acb4',{sd:.025,dy:1,sc:'#7c858e',lw:.9});stk(SO([.13,0,.1+len*.72,0]),.4,'#6e767e');
+  cel(RPB([.065,-.09,.105,-.09,.105,.09,.065,.09],.015,.006,2),'#c09a52',{sd:.012,lw:.8});
+  cel(RPB([-.08,-.034,.07,-.034,.07,.034,-.08,.034],.015,.004,4),'#5e3c28',{sd:.012,lw:.8});[-.04,.0,.04].forEach(x=>stk(SO([x,-.03,x+.015,.03]),.35,'#3a2416'));
+  cel(CIR(-.1,0,.036),'#c09a52',{sd:.012,lw:.8})}
+function bombArt(r,lit){cel(CIR(0,0,r),'#4c5158',{sd:r*.32,dx:-.6,dy:.5,sc:'#33373c',lw:1});fl(EL(-r*.34,-r*.36,r*.26,r*.15),'rgba(220,226,232,.28)');
+  cel(RPB([-r*.34,-r*1.14,r*.34,-r*1.14,r*.32,-r*.84,-r*.32,-r*.84],.02,.006,2),'#b89048',{sd:.015,lw:.8});
+  const fu=SO([0,-r*1.12,r*.12,-r*1.42,r*.42,-r*1.5]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=r*.2+OLW*1.4/K;g.stroke(fu);g.strokeStyle='#c8b08a';g.lineWidth=r*.2;g.stroke(fu);
+  if(lit!==false){const tm=performance.now()/1000,fl_=.75+.25*Math.sin(tm*31);g.save();g.globalCompositeOperation='lighter';rglow(r*.45,-r*1.5,r*1.1*fl_,'#ffb040',.55);g.restore();twinkle(r*.45,-r*1.5,r*.5*fl_,'#fff0b0')}}
+// the satchel hangs at the back hip; its strap crosses the coat (drawn inside the coat's clip)
+function satchelBag(){tf(-.37,-.2,1,()=>{[[-.08,-.15,.058],[.02,-.165,.052]].forEach(([x,y,r])=>tf(x,y,1,()=>bombArt(r,false)));
+  const b=SP([-.17,-.13,.04,-.15,.11,-.09,.12,.12,-.01,.17,-.18,.12]);cel(b,'#8a6040',{sd:.05,dx:-.6,sc:'#6e4a30',lw:1});
+  const fp=SP([-.165,-.125,.045,-.145,.11,-.085,.09,.02,-.03,.045,-.16,.015]);cel(fp,'#9e7250',{sd:.02,lw:.85});stitch(SP([-.14,-.1,.035,-.12,.085,-.07,.07,.0,-.03,.02,-.135,-.005]),'#e0c8a0',.32,.02);
+  cel(CIR(-.03,.03,.024),'#c6a25a',{sd:.008,lw:.7})})}
+function satchelStrap(){cel(SP([.06,-.6,.15,-.58,-.26,-.08,-.35,-.12]),'#6e4a30',{sd:.015,lw:.85})}
+function toolArt(k,len){if(k==='hammer')hammer(HAML);else if(k==='war')warhammer(.6);else if(k==='dagger')dagger(.36);else if(k==='bombE');else if(k==='bomb')tf(.14,0,1,()=>bombArt(.12));else pickaxe(len||.5)}
 function hammer(len){const hp=SO([-.12,0,len*.5,-.01,len,0]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.07+OLW*1.5/K;g.stroke(hp);g.strokeStyle='#97683e';g.lineWidth=.07;g.stroke(hp);
   const hd=SP([len-.06,-.15,len+.13,-.16,len+.15,.0,len+.13,.15,len-.06,.14,len-.08,0]);cel(hd,'#6f767f',{sd:.045,dx:-1,dy:0,sc:'#50565e',lw:1});stk(SO([len-.02,-.11,len+.09,-.12]),.4,'#b0b4b8')}
 // ---- the smith at his anvil. One layout, in the smith's own units (feet at 0,0, facing +x, drawn at his scale), shared by the town and the forge room:
@@ -1025,7 +1049,7 @@ function drawHelm(px,py,s,o,ST){if(o.np)o=Object.assign({},o,{eyeV:2});helmStyle
   const raised=pa!==null&&pa<-1.0;
   const arm=(S,x,y,back)=>{if(C.float)return;const ex=(S[0]+x)/2+(back?-.04:.04),ey=(S[1]+y)/2+.05*ay*.7;limb([S[0],S[1],ex,ey,x,y],C.armW,back?sh(shirt,.08):shirt,sh(shirt,.16))};
   const drawTool=()=>{if(!hand)return;if(q!==null||o.swing!==undefined){const fx=hand[0]-dir[0]*.13,fy=hand[1]-dir[1]*.13;arm(shB,fx,fy,1);mitten(fx,fy,C.mr*.94,pa,glove,1)}
-    tf(hand[0],hand[1],1,()=>pickaxe(C.pk),pa);arm(shF,hand[0],hand[1],0);mitten(hand[0],hand[1],C.mr,pa+.3,glove,0)};
+    tf(hand[0],hand[1],1,()=>toolArt(o.tool,C.pk),pa);arm(shF,hand[0],hand[1],0);mitten(hand[0],hand[1],C.mr,pa+.3,glove,0)};
   if(o.pack){tf(-.08*C.tsx,C.ty-.27*C.tsy,1,()=>pickaxe(.46),-2.45)}
   const nkY=C.ty-.6*C.tsy;
   if(scC){const w1=Math.sin(tm*5+sd)*.025+(mv?.045:0);cel(SP([-.1*C.tsx,nkY+.02,-.26*C.tsx,nkY+.045-w1,-.38*C.tsx,nkY+.1-w1*1.5,-.33*C.tsx,nkY+.14,-.22*C.tsx,nkY+.1,-.1*C.tsx,nkY+.09]),scC,{sd:.025,lw:.9})}
@@ -1120,16 +1144,17 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   const raised=pa!==null&&pa<-1.0;
   const arm=(S,x,y,back)=>{const ex=(S[0]+x)/2+(back?-.05:.05),ey=(S[1]+y)/2+.05;limb([S[0],S[1],ex,ey,x,y],.15,back?sh(coat,.08):coat,sh(coat,.16));return Math.atan2(y-ey,x-ex)};
   // sleeves are drawn before the head (the beard hangs over them); the fists and the tool after it
-  const two=hand&&(q!==null||o.swing!==undefined||o.gpa!==undefined),fx=two?hand[0]-dir[0]*.13:0,fy2=two?hand[1]-dir[1]*.13:0;let aB=0,aF=0;
+  const two=hand&&o.tool!=='bomb'&&o.tool!=='bombE'&&(q!==null||o.swing!==undefined||o.gpa!==undefined),dg=o.tool==='dagger',fx=!two?0:dg?.3:hand[0]-dir[0]*.13,fy2=!two?0:dg?-.3+.03*Math.sin(tm*2):hand[1]-dir[1]*.13;let aB=0,aF=0;
   const toolArms=()=>{if(!hand)return;if(two)aB=arm(shB,fx,fy2,1);aF=arm(shF,hand[0],hand[1],0)};
-  const toolHands=()=>{if(!hand)return;if(two)fist(fx,fy2,.115,aB,glove,1);tf(hand[0],hand[1],1,()=>o.tool==='hammer'?hammer(HAML):pickaxe(.5),pa);fist(hand[0],hand[1],.12,aF,glove,0)};
+  const toolHands=()=>{if(!hand)return;if(two&&dg)tf(fx,fy2,1,()=>dagger(.31),-.55);if(two)fist(fx,fy2,.115,aB,glove,1);tf(hand[0],hand[1],1,()=>toolArt(o.tool),pa);fist(hand[0],hand[1],.12,aF,glove,0)};
   if(o.pack){tf(-.1,-.25,1,()=>pickaxe(.46),-2.45)}
   if(o.scarf){const w1=Math.sin(tm*5+sd)*.025+mw*.04;cel(SP([-.1,-.55,-.28,-.52-w1,-.42,-.46-w1*1.5,-.38,-.42,-.24,-.47,-.1,-.48]),o.scarf,{sd:.025,lw:.9})}
   if(o.hold==='clip')tf(-.3,-.36,1,()=>{cel(RR(-.12,-.17,.24,.3,.03),'#8a6640',{sd:.03,lw:.9});cel(RR(-.09,-.13,.18,.22,.02),'#e8dcc0',{sd:0,lw:.55})},-.35);
-  if(!SM&&(!hand||q===null&&o.swing===undefined&&o.gpa===undefined)){const a_=arm(shB,fhx,fhy,1);fist(fhx,fhy,.115,a_,glove,1)}
+  if(o.tool==='bomb'||o.tool==='bombE')satchelBag();
+  if(!SM&&(!hand||o.tool==='bomb'||o.tool==='bombE'||q===null&&o.swing===undefined&&o.gpa===undefined)){const a_=arm(shB,fhx,fhy,1);fist(fhx,fhy,.115,a_,glove,1)}
   // torso: a short, wide, triangular coat
   const T=SP([-.38,-.05,-.3,-.25,-.24,-.42,-.14,-.55,.02,-.58,.17,-.54,.27,-.4,.36,-.22,.44,-.05,.2,.0,-.1,.0]);cel(T,coat,{sd:.08,dx:-.6,lw:1.05});g.save();g.clip(T);
-  const p2=SP([.18,-.25,.32,-.27,.34,-.12,.2,-.1]);fl(p2,o.patchC||'#9c8466');stitch(p2,'#3e2a1c',.34,.016);stitch(SO([-.02,-.56,.0,-.3,.02,0]),'#e0c8a0',.36,.024);
+  const p2=SP([.18,-.25,.32,-.27,.34,-.12,.2,-.1]);fl(p2,o.patchC||'#9c8466');stitch(p2,'#3e2a1c',.34,.016);stitch(SO([-.02,-.56,.0,-.3,.02,0]),'#e0c8a0',.36,.024);if(o.tool==='bomb'||o.tool==='bombE')satchelStrap();
   if(o.apron){const A=SP([-.02,-.5,.22,-.52,.36,-.3,.44,-.02,-.06,.0,-.1,-.3]);fl(A,o.apron);stitch(SP([.01,-.47,.2,-.49,.33,-.3,.4,-.05,-.03,-.03,-.07,-.3]),THREAD,.34,.02);stk(A,.6);fl(EL(-.2,-.3,.06,.035),'rgba(40,30,26,.3)')}
   g.restore();ink(T,1.05);
   if(o.lantern)tf(.36,-.37,1,()=>{stk(SO([0,-.12,.0,-.02]),.6,'#3a2a20');lantern(0,0,.8,true);g.save();g.globalCompositeOperation='lighter';rglow(0,.15,.4,'#e8a050',.25);g.restore()});
@@ -1195,7 +1220,7 @@ function drawMiner(px,py,s,o,V){const ST=V>20?V-20:0;if(V>20)V=2;const PZ=PROS[S
   const hnd=(x,y,r,rot,dk)=>{if(V===1)ragHand(x,y,r,rot,dk);else if(V===3)clawHand(x,y,r,rot,dk);else mitten(x,y,r,rot,V===2?PZ.gl:'#9a6a42',dk)};
   const hr=V===4?.12:V===2?PZ.gr:.1;
   const drawTool=()=>{if(!hand)return;if(q!==null||o.swing!==undefined){const fx=hand[0]-dir[0]*.13,fy=hand[1]-dir[1]*.13;arm(sh0[0],fx,fy,1);hnd(fx,fy,hr*.94,pa,1)}
-    tf(hand[0],hand[1],1,()=>o.tool==='hammer'?hammer(HAML):pickaxe(.5),pa);arm(sh0[1],hand[0],hand[1],0);hnd(hand[0],hand[1],hr,pa+.3,0)};
+    tf(hand[0],hand[1],1,()=>toolArt(o.tool),pa);arm(sh0[1],hand[0],hand[1],0);hnd(hand[0],hand[1],hr,pa+.3,0)};
   if(V===2&&ST)prosBack(ST);
   if(o.pack){tf(-.1,-.3+dy*.6,1,()=>pickaxe(.46),-2.45)}
   if(V===4&&o.scarf!==null){const w1=Math.sin(tm*5+sd)*.03+(mv?.06:0);cel(SP([-.08,-.55,-.28,-.52-w1,-.44,-.44-w1*1.6,-.38,-.4,-.24,-.45,-.08,-.47]),'#b8903e',{sd:.025,lw:.9})}
@@ -1465,7 +1490,7 @@ function drawMole(px,py,s){const tm=performance.now()/1000,b=Math.sin(tm*2.6)*.0
 function playerLook(){const c=M.charV|0,pv=(c>=31&&c<=34)||(c>=21&&c<=24)||(c>=1&&c<=4)?c:2;return pv===2?{pv:2,lantern:1,eyeOpt:M.eyeOpt||2}:{pv,eyeV:clamp(M.eyeV|0,1,3)||2}}
 let _mwT=0;
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
-  if(FT&&mine){drawChar((P.x-camX)*U,GY+.1*U,U*.98,Object.assign(playerLook(),fightPose(),{fr:P.fr,mv:false,mw:0,sm:1}));return}
+  if(FT&&mine){drawChar((P.x-camX)*U,GY+.1*U-(FT.hop?Math.sin(Math.PI*FT.hop.t)*.2*U:0),U*.98,Object.assign(playerLook(),fightPose(),{fr:P.fr,mv:false,mw:0,sm:1}));return}
   const mining=mine&&F&&!F.done&&cur!==null&&cur<100&&!P.mv;
   const px=(P.x-camX)*U;drawChar(px,GY+.1*U,U*.98,Object.assign(playerLook(),{face:P.face,fr:P.fr,mv:P.mv,mw:P.mw,sm:1,lampA:mine?1:.3,tool:mine,q:mining?clamp(P.swingT/swingT(),0,1):null,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3}));
 }
@@ -3583,16 +3608,20 @@ const WORLD=D=>Math.ceil(D/5);
 const WNAME=['','Topsoil Tunnels','Crystal Caverns','Magma Veins','Sunken Hold'];
 // enemy design numbers. hp/dmg are floor-1 values; floors scale them (hpS, dmgS). atk: wind = telegraph time, hit = damage multiplier, rec = recovery
 const EN={
-  rat:{n:'Tunnel Rat',hp:30,dmg:6,range:1.25,gap:[.55,1.35],gems:1,xp:4,sp:.76,sc:1.22,
+  rat:{n:'Tunnel Rat',hp:60,dmg:6,range:1.25,gap:[.55,1.35],gems:1,xp:4,sp:.76,sc:1.22,
     atk:[{k:'bite',wind:.66,hit:1,rec:.42,p:.68},{k:'double',wind:.6,hit:.8,rec:.34,p:.32,n:2,gn:.34}]},
-  brute:{n:'Mole Brute',hp:120,dmg:14,range:1.55,gap:[.9,1.8],gems:3,xp:10,sp:1.12,sc:1,
+  brute:{n:'Mole Brute',big:1.3,hp:250,dmg:14,range:1.55,gap:[.9,1.8],gems:3,xp:10,sp:1.12,sc:1,
     atk:[{k:'swipe',wind:.95,hit:1,rec:.6,p:.62},{k:'pound',wind:1.35,hit:1.9,rec:.95,p:.38,heavy:1}]}};
 const hpS=D=>1.3**(D-1),dmgS=D=>1.12**(D-1);
 // the player's fighting numbers (training stats finally matter: Strength = damage, Agility = attack speed and parry window, Endurance = HP, Appraisal = crit chance and loot)
-const WEAP={pick:{n:'Pickaxe',dmg:10,cyc:.6,heavy:3,reach:1.5,charge:.7,mine:1.25}};
+const WEAP={
+  pick:{n:'Pickaxe',tool:'pick',dmg:10,cyc:.6,heavy:3,charge:.7,mine:1.25,d:'Balanced, and mines 25% faster.'},
+  hammer:{n:'Warhammer',tool:'war',dmg:21,cyc:1.08,heavy:3.2,charge:.85,stag:1,d:'Slow. Hits build Stagger; a full bar stuns.'},
+  dagger:{n:'Twin Daggers',tool:'dagger',dmg:4.6,cyc:.3,heavy:2.6,charge:.5,stk:1,d:'Fast taps. Every hit adds element stacks.'},
+  bomb:{n:'Bomb Satchel',tool:'bomb',dmg:17,cyc:.72,heavy:1,charge:.55,bomb:1,R:.95,fuse:2,d:'Tap plants a charge (2 s). Hold to throw it far.'}};
 const wpn=()=>WEAP[M.wpn]||WEAP.pick;
 const pMaxHp=()=>Math.round(100*(1+.1*lvB('end')));
-const pDmg=()=>wpn().dmg*(1+.08*lvB('str'));
+const pDmg=()=>wpn().dmg*(1+.08*lvB('str'))*dmgMul();
 const pCyc=()=>Math.max(.3,wpn().cyc/(1+.03*lvB('agi')));
 const pParry=()=>Math.min(.32,.17+.005*lvB('agi'));
 const pCrit=()=>Math.min(.45,.02*lvB('app'));
@@ -3622,7 +3651,7 @@ function mkFoe(k,D,el,i){const e=EN[k],hm=hpS(D)*(el?3.2:1);
     hurt:0,flash:0,dead:0,stun:0,atk:null,n:0,lunge:0,seed:rand(0,99)}}
 function startFight(){const w=curW();if(!w||FT)return;const D=F.D,side=w.x>=P.x?1:-1;
   FT={w,D,side,t:0,zk:0,foes:[],hp:pMaxHp(),max:pMaxHp(),cyc:0,sw:-9,heavyT:0,ch:0,gd:null,gcd:0,ptr:null,q:null,
-    flinch:0,shake:0,end:null,endT:0,gems:0,hint:'',hintT:0,kills:0,ring:null,pops:[],last:null,taps:0,parries:0};
+    flinch:0,shake:0,end:null,endT:0,gems:0,hint:'',hintT:0,kills:0,ring:null,pops:[],last:null,taps:0,parries:0,bombs:[],booms:[],x0:P.x,hop:null,wpn:M.wpn||'pick'};
   for(let i=0;i<w.c;i++){const f=mkFoe(w.k,D,w.el,i);FT.foes.push(f)}
   P.face=side;P.target=null;P.goal=null;P.mv=false;cur=null;pk=null;panel.classList.add('hide');hint.style.display='none';
   layFoes(true);fui.classList.remove('hide');FT.hint=M.tutF?'':'Tap to strike. Tap as the ring meets the gold circle: crit!';
@@ -3638,12 +3667,31 @@ function ready(at){return at-FT.sw>=pCyc()*.62}
 function strikeJudge(at){const c=pCyc(),s=at-FT.sw;return Math.abs(s-c)<=.085+.002*lvB('agi')?'perfect':'hit'}
 function fStrike(kind,perfect){const f=target();if(!f||FT.end)return;FT.sw=FT.t;FT.swk=kind;FT.hitAt=FT.t+.07;FT.hitF={f,kind,perfect};FT.taps++;
   if(kind==='heavy'){FT.shake=Math.max(FT.shake,3)}}
-function landHit(){const h=FT.hitF;FT.hitF=null;const f=h.f;if(f.dead)return;const W=wpn();let d=pDmg()*rand(.92,1.08),crit=h.perfect||h.kind==='counter'||Math.random()<pCrit();
-  if(h.kind==='heavy')d*=W.heavy;if(h.kind==='counter')d*=1.5;if(f.stun>0)d*=1.25;if(crit)d*=CRIT;d=Math.max(1,Math.round(d));
-  dmgFoe(f,d,crit,h.kind);
-  if(h.kind==='heavy'){f.hurt=1;f.x+=FT.side*.22;if(f.st==='wind'&&EN[f.k].sp<1){f.st='idle';f.t=0;f.gap=.6;FT.ring=null;pop(f,'Interrupted!','#e8c890',.32)}}
+function landHit(){const h=FT.hitF;FT.hitF=null;const f=h.f;if(f.dead)return;const W=wpn();
+  if(W.bomb){if(h.kind==='counter')explode({x:f.x,crit:true,pb:1},0);else plantBomb(h.perfect,h.kind==='heavy');return}
+  let d=pDmg()*rand(.92,1.08),crit=h.perfect||h.kind==='counter'||Math.random()<pCrit();
+  if(h.kind==='heavy')d*=W.heavy;if(h.kind==='counter')d*=1.5;if(f.stun>0)d*=1.25;if(crit)d*=CRIT;
+  strikeFoe(f,d,crit,h.kind);
+  if(h.kind==='heavy'){f.hurt=1;f.x+=FT.side*.22;if(f.st==='wind'&&(EN[f.k].sp<1||W.stag)&&!f.boss)interrupt(f)}
   if(crit)sfx('perfect',Math.min(8,FT.perf=(FT.perf||0)+1));else{FT.perf=0;sfx('hit')}
   if(h.kind==='heavy')lifeSfx('thud')}
+// one blow on one creature: damage, then what the weapon adds (Stagger now; element stacks and relics hook in here)
+function strikeFoe(f,d,crit,kind){if(f.dead)return;d=Math.max(1,Math.round(d));dmgFoe(f,d,crit,kind);if(f.dead)return;
+  if(wpn().stag&&kind!=='bomb')addStag(f,(kind==='heavy'?.45:kind==='counter'?.4:.16)*(crit?1.3:1)*(f.boss?.5:f.el?.75:1))}
+function interrupt(f){f.st='idle';f.t=0;f.gap=.6;if(FT.ring&&FT.ring.f===f)FT.ring=null;pop(f,'Interrupted!','#e8c890',.32)}
+function addStag(f,a){if(f.stgT>0)return;f.stg=Math.min(1,(f.stg||0)+a);if(f.stg>=1){f.stg=0;f.stgT=2;f.stun=2;f.st='stun';if(FT.ring&&FT.ring.f===f)FT.ring=null;pop(f,'Staggered!','#ffd36a',.42);FT.shake=Math.max(FT.shake,5);lifeSfx('tock')}}
+/* ---- the Bomb Satchel: a tap plants a charge and you hop back a step; a hold throws it to the far creature. Every charge blows 2 s after it is set ---- */
+function plantBomb(perfect,thrown){const ft=FT,s=ft.side,W=WEAP.bomb,lf=liveFoes();if(!lf.length)return;
+  if(ft.bombs.filter(b=>!b.done).length>=5){pop(target(),'Satchel empty!','#e8c890',.3);return}
+  const far=lf.reduce((a,f)=>Math.abs(f.x-P.x)>Math.abs(a.x-P.x)?f:a),x=thrown?far.x:P.x+s*.55;
+  ft.bombs.push({x,x0:P.x+s*.2,t:0,T:W.fuse*fuseMul(),fly:thrown?.45:.14,crit:perfect||Math.random()<pCrit(),thr:thrown});lifeSfx('tock');
+  if(!thrown){const nx=P.x-s*.55;if(Math.abs(nx-ft.x0)<=1.7&&nx>F.lift.x+1.1&&nx<F.len-1.1)ft.hop={a:P.x,b:nx,t:0}}}
+const fuseMul=()=>1,bombR=()=>1,bombDmg=()=>1;
+function explode(b,chain){if(b.done)return;b.done=1;const R_=WEAP.bomb.R*bombR();FT.booms.push({x:b.x,t:0,r:R_});FT.shake=Math.max(FT.shake,b.pb?4:6);lifeSfx('thud');sfx('hit');
+  burst(b.x,.25,'#e8b060',12);burst(b.x,.2,'#7a6656',10);
+  liveFoes().forEach(f=>{if(Math.abs(f.x-b.x)>R_+.22*(EN[f.k].sc||1))return;let d=WEAP.bomb.dmg*(1+.08*lvB('str'))*dmgMul()*rand(.92,1.08)*(1+.25*(chain||0))*bombDmg()*(b.pb?.8:1);
+    if(f.stun>0)d*=1.25;if(b.crit)d*=CRIT;strikeFoe(f,d,b.crit,'bomb');if(f.dead)return;f.hurt=1;f.x+=Math.sign(f.x-b.x||FT.side)*.16;if(f.st==='wind'&&EN[f.k].sp<1&&!f.boss)interrupt(f)})}
+const dmgMul=()=>1+.12*(M.wlv[M.wpn]||0);
 function dmgFoe(f,d,crit,kind){f.hp-=d;f.hurt=Math.max(f.hurt,crit?.9:.6);f.flash=.12;
   const y=EN[f.k].sp*.95+.35;fnum(f.x,y,String(d),crit?'#ffd23a':'#fff6dc',crit?(kind==='heavy'?.62:.5):kind==='heavy'?.46:.36,crit);
   burst(f.x-FT.side*.15,EN[f.k].sp*.55,crit?'#ffd36a':'#e6d2b0',crit?10:5);if(crit)FT.shake=Math.max(FT.shake,kind==='heavy'?5:2.5);
@@ -3659,7 +3707,8 @@ function pop(f,s,c,sz){fnum(f.x,EN[f.k].sp+.95,s,c,sz||.3)}
 /* ---- enemy turns: one wind-up at a time, so every attack can be read ---- */
 function foeAI(f,dt){const e=EN[f.k];f.t+=dt;f.hurt=Math.max(0,f.hurt-dt*3);f.flash=Math.max(0,f.flash-dt);f.lunge=Math.max(0,f.lunge-dt*4);
   if(f.dead){f.dead+=dt;return}
-  if(f.stun>0){f.stun-=dt;if(f.stun<=0){f.st='idle';f.t=0;f.gap=rand(.3,.7)}return}
+  if(f.stun>0){f.stun-=dt;if(f.stun<=0){f.st='idle';f.t=0;f.gap=rand(.3,.7);f.stgT=0}return}
+  if(f.stg>0)f.stg=Math.max(0,f.stg-dt*.05);
   // walk to place
   const d=f.tx-f.x;if(Math.abs(d)>.02){f.x+=Math.sign(d)*Math.min(Math.abs(d),dt*(f.st==='enter'?2.4:1.6));f.walk=(f.walk||0)+dt*9}else if(f.st==='enter'){f.st='idle';f.t=0}
   if(f.st==='idle'){if(f.t>=f.gap&&!FT.ring&&FT.t>.9&&Math.abs(f.x-P.x)<=e.range+1.25){let r=Math.random(),a=e.atk[0];for(const x of e.atk){if(r<x.p){a=x;break}r-=x.p}
@@ -3679,6 +3728,8 @@ function fightUpd(dt){const ft=FT;ft.t+=dt;ft.zk=ft.end&&ft.endT>.7?Math.max(0,f
   ft.flinch=Math.max(0,ft.flinch-dt*3);ft.shake=Math.max(0,ft.shake-dt*24);ft.gcd=Math.max(0,ft.gcd-dt);ft.hintT+=dt;
   ft.pops.forEach(p=>p.t+=dt);ft.pops=ft.pops.filter(p=>p.t<1.1);
   if(ft.hitF&&ft.t>=ft.hitAt)landHit();
+  if(ft.hop){ft.hop.t=Math.min(1,ft.hop.t+dt/.24);P.x=lerp(ft.hop.a,ft.hop.b,ease(ft.hop.t));if(ft.hop.t>=1){ft.hop=null;layFoes(false)}}
+  ft.bombs.forEach(b=>{if(b.done)return;b.t+=dt;if(b.t>=b.T)explode(b,0)});ft.bombs=ft.bombs.filter(b=>!b.done);ft.booms.forEach(b=>b.t+=dt);ft.booms=ft.booms.filter(b=>b.t<.6);
   if(ft.gd!==null){ft.gd+=dt;if(ft.gd>.55+pParry()){ft.gd=null;ft.gcd=.22}}
   if(ft.ptr&&!ft.ptr.used&&ft.gd===null){const held=performance.now()/1000-ft.ptr.t0;if(held>.26){ft.heavyT=held-.26;ft.ch=Math.min(1,ft.heavyT/wpn().charge)}}
   if(ft.qd&&ready(ft.t)){ft.qd=0;fStrike('tap',false)}
@@ -3801,14 +3852,20 @@ function drawWander(t){const w=curW();if(!w)return;const e=EN[w.k],now=performan
   // a tap marker: the same gold bob as the walk marker, so it reads as "tap me"
   if(em>=1&&Math.abs(P.x-w.x)>1.4){const sx2=(w.x-camX)*U;tf(sx2,GY,U,()=>{const hb=Math.abs(Math.sin(t*3));tf(0,-e.sp*(w.el?1.18:1)-.45-hb*.1,1,()=>paintArrow(w.el?'#e0b860':'#d4b068'))})}}
 function drawFight(t){const ft=FT;
-  // creatures (back to front)
+  // creatures (back to front), then the charges in front of them
   [...ft.foes].reverse().forEach(f=>{if(f.dead>1)return;const e=EN[f.k],wind=f.st==='wind'?ease(f.t/f.windT):f.st==='rec'?Math.max(0,1-f.t*4):0;
     const dk=f.dead?Math.min(1,f.dead/.9):0;if(dk>=1)return;g.globalAlpha=1-Math.max(0,dk-.5)*2;
-    drawFoe(f,f.x,-ft.side,{wind,lunge:f.lunge,hurt:f.hurt,walk:f.walk,dead:dk,stun:f.stun>0,atk:f.atk&&f.atk.k,flash:f.flash});g.globalAlpha=1})}
+    drawFoe(f,f.x,-ft.side,{wind,lunge:f.lunge,hurt:f.hurt,walk:f.walk,dead:dk,stun:f.stun>0,atk:f.atk&&f.atk.k,flash:f.flash});g.globalAlpha=1});
+  // charges: on the ground with a lit fuse; thrown ones fly in an arc first
+  ft.bombs.forEach(b=>{const k=clamp(b.t/b.fly,0,1),x=lerp(b.x0,b.x,ease(k)),y=k<1?Math.sin(Math.PI*k)*(b.thr?1.1:.25)+.35*(1-k):0,blink=b.T-b.t<.6&&Math.sin(b.t*40)>0;
+    tf((x-camX)*U,GY+(.02-y)*U-.1*U,U,()=>{if(k>=1)fl(EL(0,.1,.15,.04),'rgba(20,12,8,.35)');bombArt(.1,true);if(blink){g.save();g.globalCompositeOperation='lighter';rglow(0,0,.3,'#ff9040',.45);g.restore()}},k<1?k*7:0)});
+  ft.booms.forEach(b=>{const k=b.t/.6,sx=(b.x-camX)*U,sy=GY-.3*U;g.save();g.globalCompositeOperation='lighter';rglow(sx,sy,b.r*U*(.6+.8*k),'#ffb050',.7*(1-k));g.restore();
+    g.save();g.globalAlpha=1-k;g.lineWidth=OLW*2.2;g.strokeStyle=INK;g.beginPath();g.ellipse(sx,sy,b.r*U*(.3+.9*k),b.r*U*(.18+.5*k),0,0,TAU);g.stroke();g.lineWidth=OLW*1.1;g.strokeStyle='#ffe0a0';g.stroke();g.restore()});
+}
 // the fight's rings, bars and numbers: drawn over the lantern light so they stay readable
 function drawFightUI(t){const ft=FT,s=ft.side;
   // the strike ring: closes on the target; tap as it meets the gold circle for a crit
-  const f=target();if(f&&!ft.end&&ft.gd===null){const c=pCyc(),k=(ft.t-ft.sw)/c,e=EN[f.k],cx=(f.x-camX)*U,cy=GY-e.sp*.55*U*(f.el?1.18:1),R0=.36*U*(f.k==='brute'?1.35:1);
+  const f=target();if(f&&!ft.end&&ft.gd===null){const c=pCyc(),k=(ft.t-ft.sw)/c,e=EN[f.k],cx=(f.x-camX)*U,cy=GY-e.sp*.55*U*(f.el?1.18:1),R0=.36*U*(e.big?e.big*1.04:1);
     const rdy=ready(ft.t),r=R0*(1+Math.max(0,1-k)*1.6),pf=Math.abs(ft.t-ft.sw-c)<=.085+.002*lvB('agi');
     g.save();g.lineCap='round';
     g.globalAlpha=rdy?1:.45;g.lineWidth=OLW*1.6;g.strokeStyle=INK;g.beginPath();g.arc(cx,cy,R0,0,TAU);g.stroke();g.lineWidth=OLW*.9;g.strokeStyle=pf?'#ffe08a':'#d9a93a';g.beginPath();g.arc(cx,cy,R0,0,TAU);g.stroke();
@@ -3825,9 +3882,11 @@ function drawFightUI(t){const ft=FT,s=ft.side;
   if(ft.gd!==null){const cx=(P.x-camX)*U,cy=GY-.8*U,r=.72*U,pa=ft.gd<=pParry(),a0=s>0?-.95:Math.PI-.95,a1=a0+1.9;g.save();g.lineCap='round';g.lineWidth=OLW*4.2;g.strokeStyle=INK;g.beginPath();g.arc(cx,cy,r,a0,a1);g.stroke();g.lineWidth=OLW*2.6;g.strokeStyle=pa?'#ffe08a':'#c8b58a';g.stroke();
     if(pa){g.globalCompositeOperation='lighter';g.lineWidth=OLW*6;g.strokeStyle='rgba(255,220,140,.22)';g.stroke()}g.restore()}
   // small health bars over the creatures
-  ft.foes.forEach(f=>{if(f.dead)return;const e=EN[f.k],sx=(f.x-camX)*U,sy=GY-(e.sp*(f.el?1.18:1)*(f.k==='brute'?1.12:1)+.2)*U,w=Math.max(34,.55*U*(f.k==='brute'?1.3:1)),h=7;
+  ft.foes.forEach(f=>{if(f.dead)return;const e=EN[f.k],sx=(f.x-camX)*U,sy=GY-(e.sp*(f.el?1.18:1)*(e.big?1.12:1)+.2)*U,w=Math.max(34,.55*U*(e.big||1)),h=7;
     g.save();g.fillStyle=INK;g.beginPath();g.roundRect(sx-w/2-2,sy-h/2-2,w+4,h+4,5);g.fill();g.fillStyle='#5a3a22';g.beginPath();g.roundRect(sx-w/2,sy-h/2,w,h,3);g.fill();
-    g.fillStyle=f.el?'#e0b050':'#c0503a';g.beginPath();g.roundRect(sx-w/2,sy-h/2,Math.max(0,w*f.hp/f.max),h,3);g.fill();g.restore()});
+    g.fillStyle=f.el?'#e0b050':'#c0503a';g.beginPath();g.roundRect(sx-w/2,sy-h/2,Math.max(0,w*f.hp/f.max),h,3);g.fill();
+    if(wpn().stag||f.stg>0){const y2=sy+h/2+5,h2=4,sg=f.stgT>0?f.stun/2:f.stg||0;g.fillStyle=INK;g.beginPath();g.roundRect(sx-w/2-2,y2-2,w+4,h2+4,4);g.fill();g.fillStyle='#4a3826';g.beginPath();g.roundRect(sx-w/2,y2,w,h2,2);g.fill();g.fillStyle=f.stgT>0?'#ffe08a':'#d9a93a';g.beginPath();g.roundRect(sx-w/2,y2,Math.max(0,w*sg),h2,2);g.fill()}
+    g.restore()});
   // big damage numbers: pop in, rise, fade
   ft.pops.forEach(p=>{const pp=p.t<.12?1+.5*(1-p.t/.12):p.t>.85?Math.max(0,1-(p.t-.85)/.25):1;if(pp<=0)return;const sx=(p.x-camX)*U,sy=GY-(p.y+p.t*.55)*U;
     tf(sx,sy,U*pp,()=>{if(p.gem){const w=txtW(p.s,p.sz);tf(-w/2-.12,0,.11,()=>{const q=PL([-1,-.2,-.55,-.8,.55,-.8,1,-.2,0,1]);cel(q,'#8fb0aa',{sd:.16,lw:.75})});txt(p.s,.06,0,p.sz,p.c,{st:true,stw:Math.max(3.4,p.sz*K*.22)})}
@@ -3835,7 +3894,7 @@ function drawFightUI(t){const ft=FT,s=ft.side;
   // knocked out: dizzy stars over your head
   if(ft.end==='lost'){const cx=(P.x-camX)*U,cy=GY-1.75*U;for(let i=0;i<3;i++){const a=t*3+i*TAU/3;tf(cx+Math.cos(a)*.25*U,cy+Math.sin(a)*.06*U,U,()=>twinkle(0,0,.08,'#ffe6a0'))}}}
 // the player's fight pose for drawDwarf: the tool phase q (0 impact, .16-.42 raise, .42-.86 held up, .86-1 downstroke), guard and flinch
-function fightPose(){const ft=FT,o={tool:1,face:ft.side,lampA:.4,glow:1,shc:'#080402',shA:.5};
+function fightPose(){const ft=FT,W=WEAP[ft.wpn]||WEAP.pick,o={tool:W.tool,face:ft.side,lampA:.4,glow:1,shc:'#080402',shA:.5};if(W.bomb&&ft.t-ft.sw<.32&&ft.t>.32)o.tool='bombE';
   if(ft.end==='lost'){o.q=.1;o.lean=-.32;o.blinkNow=1;return o}
   if(ft.gd!==null){o.gpa=-1.15;o.lean=-.06;return o}
   const s=ft.t-ft.sw,c=pCyc()*.62;

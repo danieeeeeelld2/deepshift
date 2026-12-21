@@ -94,7 +94,7 @@ Build in this order, and commit after each step:
 |---|---|
 | Setup: v2/index.html, save key `deepshift-v2`, icon and manifest links | done |
 | 1. Combat core, Pickaxe, World 1 enemies | done |
-| 2. Other weapons | not started |
+| 2. Other weapons | done |
 | 3. Elements, skills, relics | not started |
 | 4. Brews and the Alchemist | not started |
 | 5. Guardians | not started |
@@ -110,6 +110,8 @@ Build in this order, and commit after each step:
 - **Wanderers.** One per owned floor at a time, placed away from veins. The first appears on floor 1 about 40 s into a new save, then every 2.5-4.5 minutes per floor. They rise out of a burrow in the wall. From floor 2, 42% are Mole Brutes; the rest are packs of 1-3 Tunnel Rats.
 - **Losing.** A knockout fades to the lift; gems already earned in the fight are kept, and the creature stays.
 - **Lighting.** During a fight the mine's darkness lifts a little and the miner's lamp beam dims, so the creatures read clearly.
+- **Weapons.** Pickaxe: 10 damage every 0.6 s, heavy x3, and hand mining +25% while it is equipped. Warhammer: 21 damage every 1.08 s; each hit fills a Stagger bar under the creature's health (heavy and counter hits fill it fastest), a full bar stuns for 2 s, and a heavy hit interrupts any wind-up. Twin Daggers: 4.6 damage every 0.3 s; weak alone, built for element stacks (step 3). Bomb Satchel: a tap plants a charge in front and the miner hops back a step (at most three steps from where the fight began); a hold throws the charge onto the farthest creature; every charge blows 2 s after it is set, hitting everything within about one body length for 17 damage; a parry with the satchel is a point-blank blast. A perfect tap makes a critical charge. At most 5 charges at once.
+- **Creature health.** Raised to Tunnel Rat 60 and Mole Brute 250 (x1.3 per floor), so fights last 15-40 s for a person; a perfect bot clears a 3-rat pack in 5-9 s.
 
 ### Daniel's answers (21 Dec 2026)
 - **Alchemist:** on the Vault's plot, at the left end next to the Forge. Before World 2 it stands boarded up.
