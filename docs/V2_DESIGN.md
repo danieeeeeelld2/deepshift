@@ -603,15 +603,15 @@ Starting list (add more, from basic up to extreme luck):
 | Flow rules (§2) and the §9 fixes | not started |
 | Training (§7) | not started |
 | Town asks (§8) | not started |
-| Combat core: pads, rings, groups with the attack token, rig assists | built: strike and guard pads in a combat bar (bottom third), skills and potion above them, left-hand mirror in settings, tap a creature to target it, one wind-up at a time with a gap that shrinks as the group grows, idle shuffling. Rig assists come with the economy step |
-| Pickaxe, Warhammer, Daggers, Venom | partly: combat side built; mine Power-tap perks not yet |
+| Combat core: pads, rings, groups with the attack token, rig assists | built: strike and guard pads in a combat bar (bottom third), skills and potion above them, left-hand mirror in settings, tap a creature to target it, one wind-up at a time with a gap that shrinks as the group grows, idle shuffling. Rig assists built (A5): Lv 10+ rigs near the fight throw an ore chunk each; the loose rock, the lamp flash and the ore chunk loot are built too |
+| Pickaxe, Warhammer, Daggers, Venom | built: combat side, each weapon's own Power ring in the mine (A5), forged at the Armory rack, Venom from Glowcap at the Forge |
 | Ground Slam, Smoke Step, Rock Shield, Detonate | built; Detonate now comes from the Burrow King (A4); the other three move to training medals in A6 |
 | 12 relic types, every label (incl. Cursed and Broken), 5 carried slots | built (A3): 12 standalone relics as table rows on a shared event bus, 7 labels plus Broken pieces, 8 curses, 5 belt slots |
 | Mining noise and elites with affixes | built: noise from hand swings, Power taps and rigs (also while away); a crack grows on the wall, dust sifts, stones tremble, then eyes glint; one encounter per floor; elites 1 in 15 with Shielded, Swift or Splitting; the scripted first fight on floor 2 |
 | Tunnel Rat, Mole Brute, Burrow King | built (A4): the Burrow King sleeps across the sealed shaft on floor 5, two phases, burrows and calls rats |
-| Museum, Armory rack, Vault with carried-relic risk | Vault and Museum built (A3); losing destroys the belt. Armory rack comes with A5 |
-| The miner carrying his build | weapon in hand and belt charms done; element-coloured lamp not yet |
-| Gem changes and ore stockpile | not started |
+| Museum, Armory rack, Vault with carried-relic risk | Vault and Museum built (A3); losing destroys the belt. Armory rack built (A5). The walk-through Museum hall comes next (A5m) |
+| The miner carrying his build | done: weapon in hand, belt charms, and the head lamp in the element's colour (A5) |
+| Gem changes and ore stockpile | built: gems come from fights, new floors and secrets only; rigs trickle ore into crates at the Forge; ore chunks from fights (A5) |
 | Worlds, ores, guardians, cost curve, journal pages (§3) | built (A4): world palettes, ores per world with a teaser vein, guardians replace the stat gates, a new floor-price curve, the World 2 entry, journal pages in the floor-5 and floor-10 geodes, read at a Museum lectern |
 
 ### Carried over from the first build (commits af36bb6, 02bfd43, 54f2f61)
@@ -700,6 +700,20 @@ Starting list (add more, from basic up to extreme luck):
   - Twin Daggers: a fast ring every second with a 0.075 s window (drawn thinner); a perfect tap pays 4 swings, and the streak builds twice as fast (20% a hit, up to +100%).
   - With a full streak the three pay about the same per second; the hammer pays from the first tap, the pickaxe rewards long streaks.
 - **Floor prices, retuned for the new income:** x4 a floor inside a world and x12 into a new world. Floor 2 costs 3,000, floor 5 192,000, floor 6 2.3M, floor 10 590M. The sim's steady player buys floor 5 at about 14 minutes, floor 6 at about 47 and floor 10 at about 2 h 40 min, before training and the guardians' own walls.
+- **Ore stockpile.** Every rig also trickles its ore into a stock (a Lv 10 rig sends about 2 a minute, a rich vein twice that), also while you're away. World 1 floors grow a Glowcap patch between two veins: tap it for up to 3 caps, and it regrows one every 2.5 minutes. World 1 creatures drop Glowcap too (a rat 1 in 4, a Brute 1 in 2, an elite 2, the King 3).
+- **The Armory rack (Forge).** The upgrade cards now sit in one row along the top, and a weapon rack stands on the wall below them:
+  - Weapons stand in it heads up. Tap an empty bay to forge that weapon (Warhammer: 140 Copper and 30 gems; Twin Daggers: 100 Copper and 40 gems; the price sits under the bay). Tap a weapon to take it; the one in hand has a warm light behind it.
+  - Tap the weapon in your hand to hone it: +12% damage a hone, up to 10. Hones cost Copper, and from the 5th hone a little Silver (World 1's teaser veins). The hone count shows as the red number on its bay, like the upgrade cards.
+  - The rack's bottom board holds two round move tokens (tap one to swap in your next move; the smith reads it out) and three loadout plaques. Tap a plaque, then Wear or Save. A loadout is the weapon, the two moves and the charms; Wear puts the saved charms back on the belt while they fit, keeps any Bound charm on, and says if a saved charm has since been lost.
+  - On the floor in front: a crate for each ore you have, heaped by how much is in it with the count on a paper label, and a wicker basket of Glowcap. Tap the basket to work Venom into the weapon in your hand (10 Glowcap, 40 Copper and 15 gems). A Venom weapon drips green on the rack, and the miner's head lamp glows green.
+  - The smith's line points at the next thing: a weapon you can now afford, then the Venom basket.
+- **The potion slot** holds the miner's tonic: one corked bottle a fight, heals 35%. Used, the bottle shows empty.
+- **The mine fights with you** (§4):
+  - Every Lv 10+ rig within 5 steps of the fight throws one ore chunk at your target during the fight (2.2x a hit and some Stagger). The first one calls "Your rig joins in!".
+  - A loose rock overhang hangs over the creatures (kept clear of the timber posts). Tap it and it falls: 2.5x a hit on every creature under it, and a 1.1 s stun (0.6 s on a guardian). Once a fight.
+  - Tap the miner to flash his lamp: the creature winding up (or your target) is dazzled for 0.9 s. The lamp needs 14 s to warm up again.
+  - A beaten creature leaves an ore chunk where it fell. Three swings break it: about 12 seconds of the floor's rig income in coins and 3 + 2 per floor of the world's ore (x3 from an elite, x5 from a guardian).
+  - The miner names the lamp and the rock once each, in a fight where they'd help.
 
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
