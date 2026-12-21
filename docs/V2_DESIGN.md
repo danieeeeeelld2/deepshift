@@ -323,6 +323,8 @@ Throughout:
 * Push, and report the v2 link with a short guide to the builds.
 
 ## OPTIONAL: The Shift (delete this whole section if Daniel says no)
+**Dropped (Daniel, 21 Dec 2026): The Shift is out. Kept here only as a record.**
+
 This is a long-term loop that keeps every floor and rig:
 * A Shift lasts 3–5 days. It sets a coin quota across all your owned floors, plus 1–2 rolled modifiers from the CURSES list that pay extra.
 * The lift operator announces it, and his chalkboard tracks the quota.
@@ -593,6 +595,107 @@ Starting list (add more, from basic up to extreme luck):
 * Cache each relic and each wall object as a sprite, so the hall stays at 60 fps on a phone.
 * Check it at phone size, in portrait: the miner is never hidden behind a pedestal or a card, the plates are readable, and nothing overlaps.
 * Add test-menu buttons that fill the Museum (every relic at a random rarity, plus some achievements earned) and empty it again, so both states can be checked.
+
+## Daniel's playtest notes and the next design decisions (21 Dec 2026)
+
+Daniel played Slice A and talked through the next steps with Claude. This message collects all of it. Where it disagrees with earlier messages, this one wins. Read it all before starting, then work in the order of §10.
+
+### 1. Combat: make it hard, and make it about decisions (TOP PRIORITY)
+What Daniel saw on floor 2: fights feel forced. An enemy comes out of a wall now and then, and it's far too easy to kill. When the game wants a certain move, the enemy simply can't lose HP until you do that move. That's a quiz, not a fight.
+Fix:
+
+* No locks. Never make an enemy immune until the "right" move. A move is good at a given moment because it pays off then, never because nothing else works.
+* Real difficulty. Combat must be genuinely challenging and faster. The start is medium-easy, never trivial, and difficulty climbs steadily through the game.
+* Decisions, not reflexes. At any moment you should have several options, each good at different moments, and choosing the right one is the skill. Keep it general, not "this enemy needs that move."
+* Depth that grows. There's always a way to play better with the mechanics you already have (a skill ceiling), and the game also keeps revealing new mechanics as you go. Layer the complexity in gradually: each layer is simple, and together they create many decisions.
+
+Directions Daniel liked (design them properly, test them, and keep what's fun):
+
+* Enemy intents: you can see what an enemy is about to do: a heavy blow, a shield, calling rats.
+* One shared combat resource (for example stamina) that you split between guarding, heavy attacks, skills and potions.
+* Element reactions: two elements on one enemy react, for example Venom plus Shock explodes but clears both stacks. Detonate now, or keep stacking?
+* Sequences: the order of actions matters. Guard then strike is a counter; three strikes then a heavy is a finisher. Each action opens or closes options for the next.
+* Enemies that change mid-fight: the Brute is armoured until you break the armour, and then it becomes fast and dangerous. When to break it is a decision in itself.
+* Vulnerability windows: after a big attack an enemy is open for a moment. Spend resources to punish it, or save them.
+* Relics should plug into exactly these systems (a relic that changes a reaction, adds a sequence, and so on). That's what makes room for about 400 relics.
+
+### 2. Weapons: different decisions, all balanced (STRONG EMPHASIS)
+
+* Ring speed is not an identity. Everyone gets used to the ring. Each weapon must differ in the decisions it creates:
+   * Warhammer: build Stagger and choose when to break the enemy.
+   * Twin Daggers: stack an element and choose when to cash in the whole stack.
+   * Bombs: plant now, explode later, so you plan ahead.
+* No weapon quiz. Every weapon can beat every enemy and every stage. Never design a fight or enemy that needs a specific weapon. The difference is play style, how you like to play, not what the level forces on you.
+* Balanced on its own and against the others. No weapon is always the best. Real power comes from how the weapon combines with your relics. Check this in the balance sim and in V2_BALANCE.md.
+* You carry one weapon at a time (unchanged).
+* A bow came up as an idea (it would choose its target, including the back row) but isn't decided. Don't build it.
+
+### 3. Active-combat prototype (a separate page)
+Daniel is tempted by fully active combat: you really use all your resources in real time, and skill wins. Before deciding, build a small prototype on its own page (like v2), after the current work:
+
+* One floor. The miner moves left and right, strikes, dodges and has one spell, against two enemies. Portrait phone, one thumb.
+* Don't touch v2's combat for this. If active combat wins, relics, weapons, elements, the Vault and the worlds carry over as they are.
+* Report its link so Daniel can play both on his phone and compare.
+
+### 4. The Forge
+What Daniel sees now: the Forge only shows the old upgrades (Pickaxe, Drill, Fund, Lamp). They're the same upgrade four times, since all of them just add coins. Next to them is the weapon shelf (pickaxe, hammer, spears), which Daniel loves.
+Changes:
+
+* Lower the weapon shelf. It hangs far too high.
+* Replace the old upgrade list with a real forge:
+   * One weapon tier per world. Each world (5 floors, a guardian at the end) has its own visual theme. That theme is design only: no "tier material" exists as an item. The weapons of that tier simply look like that world.
+   * A tier upgrades power and looks, never the weapon type or the build. A late-world hammer is still a hammer, just stronger and much cooler to look at. Avoid tiers that feel like "just another number."
+   * A tier costs resources worth about the progress of that world: ores plus some coins.
+   * Reforge rolls a new trait on your weapon, for example a hammer whose heavy adds Venom.
+* Daniel wants many worlds over the whole game.
+
+### 5. Ores (STRONG EMPHASIS)
+This replaces "each world brings its own ore."
+
+* There are only a few real ores, and the player discovers all of them early, well before the middle of the game, around the start.
+* Every ore has its own use, and every ore is essential to the game in its own unique way. Each ore is worth as much as the others. No ore may ever become useless, worthless or "old". Never let ores pile up in the bag with nothing to do.
+* Coins are the town's money: buildings and rigs, potions, spells, and cleansing curses. Ores are for the Forge.
+* Design the ores and their uses, then show them to Daniel before building.
+
+### 6. New building: Potions and Spells
+
+* A new town building, designed as a whole like the others. It replaces the Alchemist from the plan and sells both potions and spells.
+* Potions are single-use. You carry them in a few pockets on your belt (about 3), so choosing what to take down is a decision.
+* Spells are learned forever. They're magic, separate from the trainer's skills (Ground Slam and the rest). They cost mana, which fills up during a fight. Spend it now on a small spell, or save it for a big one? Examples: a fireball that hits from range and sets the enemy alight, a stone wall that blocks one blow, lightning that hits the whole line. A Venom spell feeds a Venom build.
+
+### 7. Elements
+
+* Today: Venom and Shock. Fire and Soul are planned but not yet defined. Frost (slows the enemy, so its red ring closes more slowly) was suggested.
+* To reach about 400 relics, add mechanics before adding relics: more elements first, then more weapons and potions. Each of these opens about 20–30 relics that feel new.
+* Add more relics only after Daniel has played Slice A and the core feels fun.
+
+### 8. Museum fixes
+
+* It's cramped, long and narrow, and walls stop it from filling the screen. Make the inside full-screen, and let it continue to the right beyond the screen so you walk through it.
+* Space the pedestals out much more.
+* Reduce its height, especially on desktop.
+* Keep its cute design.
+* A pedestal of a relic you haven't found shows "???" as its name. This replaces the blank plate.
+* New achievement: pet every animal in town: the cat, the chickens, the birds and the mole, not the butterfly.
+
+### 9. Controls and interface
+
+* Down arrow leaves a building. Up enters a building you stand in front of, so down inside a building takes you out.
+* On desktop, the HUD is too small. Make the Miner level and coin icons bigger.
+* The level circle is too small next to the XP bar. Make the white circle bigger relative to the bar.
+
+### 10. Order of work
+
+1. Combat difficulty and decisions (§1), with weapons differing by decisions and balanced (§2).
+2. The Forge (§4) and ores (§5). Show Daniel the ore design first.
+3. Museum, controls and HUD fixes (§8, §9).
+4. The Potions and Spells building (§6).
+5. The active-combat prototype on its own page (§3).
+
+Push after each step, and report what changed in a few lines plus the link.
+
+### 11. The Shift is out
+The Shift (the optional section above) is dropped. Don't build it.
 
 ## Build log
 
