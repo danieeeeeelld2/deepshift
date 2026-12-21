@@ -1913,7 +1913,7 @@ function roofCat(x,y,s,t,sl,mw=0,me=9){tf(x,y,s,()=>{const fur='#7c7269',dk='#56
 const PW={ph:0,streak:0,hits:0},PWG=.79;
 // each weapon has its own Power-ring rhythm: T = seconds per ring, W = timing window, x = payout (in auto-swings), st/cb = streak bonus per hit and its cap
 const PWR={pick:{T:1.5,W:.075,x:5,st:.1,cb:1.5,lw:.03},hammer:{T:2.1,W:.1,x:14,st:0,cb:0,lw:.045,crack:1},dagger:{T:1,W:.075,x:4,st:.2,cb:1,lw:.022},bomb:{T:1.5,W:.075,x:0,st:.1,cb:1,lw:.03,rig:3}};
-const pwr=()=>PWR[M.wpn]||PWR.pick,PWT=()=>pwr().T,PWW=()=>pwr().W;
+const pwr=()=>PWR[M.wpn]||PWR.pick,PWT=()=>pwr().T*(F&&F.D===1&&(M.pwN||0)<6?1.8:1),PWW=()=>pwr().W;
 let HA=0;   // a running average of hand-mining coins per second, for the HUD
 function handPay(y){HA+=y/10}
 const pwR=ph=>.25+.95*(1-ph);
@@ -1931,15 +1931,18 @@ function rushCall(D){const far=scene!=='town'||!!room;bell(3,far?.03:.07);const 
   else if(scene==='town')townSay('lift',`${s} Hop in!`,7);
   else mSay(`That's the town bell. ${s}`,4.2)}
 function rushHit(v){const r=M.rush;if(rushOn(v)&&!r.boost){r.boost=Date.now()+30000;r.end=Math.max(r.end,r.boost);float(v.x,2.4,'Gold rush! x10','#ffd36a',1);sfx('win')}}
-function powerTap(v){const d=Math.abs(PW.ph-PWG);PW.ph=0;const p=pwr();
-  if(d<=PWW()){PW.streak++;PW.hits++;rushHit(v);addNoise(F.D,NZ.tap*(1+.1*Math.min(PW.streak,10)));rEv('streak',{n:PW.streak});
+function powerTap(v){const d=Math.abs(PW.ph-PWG);PW.ph0=PW.ph;PW.ph=0;const p=pwr();
+  if(d<=PWW()){PW.streak++;PW.hits++;M.pwN=(M.pwN||0)+1;rushHit(v);addNoise(F.D,NZ.tap*(1+.1*Math.min(PW.streak,10)));rEv('streak',{n:PW.streak});
     const y=(p.rig?floorRate(F.D)*p.rig:handYield(v)*p.x)*(1+.1*lvB('str'))*(1+Math.min(p.st*(PW.streak-1),p.cb))*rushMul(v)*toothMul();F.mined+=y;R.cash+=y;handPay(y);if(p.crack){F.crk={i:F.veins.indexOf(v),t:0};float(v.x+P.face*.35,2.2,'Crack!','#ffd36a')}minerXp(2*(1+v.t+Math.floor(F.D/10)));P.swing=1;P.swingT=0;
     float(v.x-P.face*.2,1.7,'+'+fmt(y),'#ffe08a',1);burst(v.x-P.face*.1,.6,'#ffd36a',20);burst(v.x-P.face*.1,.5,VT[v.t].c,12);if(PW.streak>1&&p.st)float(v.x+P.face*.3,2.5,'Power x'+PW.streak,'#c6f08a');sfx('perfect',PW.streak);return true}
-  PW.streak=0;sfx('tick');return false}
+  const ph=PW.ph0??0,lost=PW.streak>1;PW.streak=0;PW.miss={t0:performance.now(),s:lost?'Streak lost':ph<PWG?'Too early':'Too late',lost};sfx(lost?'miss':'tick');return false}
 function drawPowerRing(t){if(!F||FT||cur===null||cur>=100||P.mv)return;const v=F.veins[cur];tf((v.x-camX)*U,GY-.62*U,U,()=>{const r=pwR(PW.ph),hit=Math.abs(PW.ph-PWG)<=PWW(),gr=pwR(PWG);
   g.save();g.setLineDash([.06,.05]);g.lineWidth=pwr().lw;g.strokeStyle=hit?'rgba(255,214,110,.95)':'rgba(214,176,102,.6)';g.beginPath();g.arc(0,0,gr,0,TAU);g.stroke();g.restore();
   g.lineWidth=.06;g.strokeStyle='rgba(43,29,22,.55)';g.beginPath();g.arc(0,0,r,0,TAU);g.stroke();g.lineWidth=.03;g.strokeStyle=hit?'#ffe08a':'rgba(240,226,196,.85)';g.stroke();
-  if(hit){g.save();g.globalCompositeOperation='lighter';rglow(0,0,gr*1.3,'#ffcf60',.25);g.restore()}})}
+  if(hit){g.save();g.globalCompositeOperation='lighter';rglow(0,0,gr*1.3,'#ffcf60',.25);g.restore()}
+  // a mistimed tap: the gold circle flashes red and says why, under the ring, clear of the coin numbers
+  const ms=PW.miss&&(performance.now()-PW.miss.t0)/1000;if(ms!==null&&ms<1){if(ms<.3){g.save();g.globalAlpha=1-ms/.3;g.lineWidth=.06;g.strokeStyle='#c8543a';g.beginPath();g.arc(0,0,gr,0,TAU);g.stroke();g.restore()}
+    g.save();g.globalAlpha=Math.min(1,(1-ms)*3);txt(PW.miss.s,0,gr+.3-ms*.08,.21,PW.miss.lost?'#f2a07e':'#efe2c4');g.restore()}})}
 // mine secrets: one loose ceiling crystal per floor (+1 gem), one hidden geode on every 7th floor of each ten (+15 gems)
 // the geode sits in the wall between two veins on the last floor of each world, and holds a page of Brannoc's journal
 function mineSec(){const D=F.D;if(F.sec&&F.sec.D===D)return F.sec;const v=F.veins;let gx=null;
@@ -3913,10 +3916,12 @@ function drawLiftRoom(t,u,fy){
       stk(SO([-.5,-2.98,-.3,-3.3,0,-3.42,.3,-3.3,.5,-2.98]),1.6,'#a88e62')});
     stk(SO([-1.0,-3.22,-1.5,-3.22]),1.3,'#4e5256');stk(SO([-1.0,-2.98,-1.24,-3.22]),.9,'#4e5256');fl(EL(-1.03,-3.22,.028),'#8a857e');fl(EL(-1.47,-3.22,.03),'#4e5256');stk(SO([-1.45,-3.2,-1.45,-2.98]),.9,'#2e2620');lantern(-1.45,-2.8,1,true);g.save();g.globalCompositeOperation='lighter';rglow(-1.45,-2.5,1.4,'#e8a050',.3);g.restore()});
   const hx=Math.min(w*.22,1.2*u)+.1*u;drawChar(hx,fy,u*.95,{...NPCS.keeper,face:1,seed:3});
-  tf(16,108,u,()=>{stk(SO([.3,.06,1.25,-.3,2.2,.06]),.6,'#a88e62');fl(EL(1.25,-.31,.045),'#2a1c14');fl(EL(1.24,-.32,.015),'#8a857e');const bd=RPB([0,0,2.5,.03,2.48,1.05,.02,1.03],.08,.02,9);cel(bd,'#6e4a32',{sd:.06,lw:1});cel(RPB([.1,.1,2.4,.12,2.38,.95,.12,.93],.06,.02,4),'#3e463c',{sd:.04,lw:.6});[[.06,.06],[2.44,.06],[.06,.98],[2.44,.98]].forEach(([a,b2])=>fl(EL(a,b2,.025),'#2a1c14'));txt(`Deepest floor ${M.deep}`,1.25,.36,.22,'#e8e0cc',{st:false});txt(`Rigs ${fmt(allRate())}/s`,1.25,.7,.19,'#cfc6b2',{st:false})});
+  tf(16,108,u,()=>{stk(SO([.3,.06,1.25,-.3,2.2,.06]),.6,'#a88e62');fl(EL(1.25,-.31,.045),'#2a1c14');fl(EL(1.24,-.32,.015),'#8a857e');const bd=RPB([0,0,2.5,.03,2.48,1.4,.02,1.38],.08,.02,9);cel(bd,'#6e4a32',{sd:.06,lw:1});cel(RPB([.1,.1,2.4,.12,2.38,1.3,.12,1.28],.06,.02,4),'#3e463c',{sd:.04,lw:.6});[[.06,.06],[2.44,.06],[.06,1.33],[2.44,1.33]].forEach(([a,b2])=>fl(EL(a,b2,.025),'#2a1c14'));txt(`Deepest floor ${M.deep}`,1.25,.34,.22,'#e8e0cc',{st:false});txt(`Rigs ${fmt(allRate())}/s`,1.25,.66,.19,'#cfc6b2',{st:false});
+    // the next goal, chalked underneath
+    stk(SO([.5,.86,1.25,.85,2,.87]),.35,'rgba(232,224,204,.35)');const ns='Next: '+goalText();txt(ns,1.25,1.07,Math.min(.18,2.1/Math.max(.1,txtW(ns,1))),'#e6dca8',{st:false})});
   // the floor panel: a riveted brass call-panel bolted to the cage frame with two iron brackets, one push-button per floor
   {const cageL=cx-1.05*u,bubR=Math.min(w-8,hx+.2*u+Math.min(220,w*.55)*.78+24),bbR=16+2.5*u,gap=Math.max(18,.32*u);
-   const A={x:14,y:108+1.05*u+14,w:cageL-gap-14,h:fy-1.3*u-74-(108+1.05*u+14)},B={x:Math.max(bbR+14,bubR+12),y:108,w:cageL-gap-Math.max(bbR+14,bubR+12),h:fy-24-108};
+   const A={x:14,y:108+1.4*u+14,w:cageL-gap-14,h:fy-1.3*u-74-(108+1.4*u+14)},B={x:Math.max(bbR+14,bubR+12),y:108,w:cageL-gap-Math.max(bbR+14,bubR+12),h:fy-24-108};
    const Rr=(A.w*Math.max(0,A.h)>=B.w*Math.max(0,B.h))?A:B,ts=clamp(Math.min(.66*u,56),40,56),pad=12,hd=22,cols=Math.max(1,Math.min(5,Math.floor((Rr.w-2*pad)/ts))),tot=Math.max(cols,Math.ceil((M.deep+1)/cols)*cols),
      rows=tot/cols,vis=Math.max(1,Math.floor((Rr.h-2*pad-hd)/ts)),bw=cols*ts+2*pad,bh=Math.min(rows,vis)*ts+2*pad+hd,x0=Math.max(Rr.x,cageL-gap-bw),y0=Rr.y+Math.max(0,(Rr.h-bh)*.35),gy0=y0+pad+hd,gh=bh-2*pad-hd;
    room.fmax=Math.max(0,rows*ts-gh);room.fs=clamp(room.fs||0,0,room.fmax);room.fbox={x:x0,y:y0,w:bw,h:bh};
@@ -4021,7 +4026,7 @@ function updPanel(){
   const t=cur;let key=null;
   if(t!==null){if(scene==='town')key='b'+t;else if(t===100)key='cart';else if(t===200)key='lift';else if(t===300)key='gate';else if(t<100)key='v'+t+(F.veins[t].lv?'s':'n')}
   if(key!==pk||(!key&&!panel.classList.contains('hide'))){pk=key;buildPanel(key)}
-  hint.style.display=key?'none':'';if(!key){hintUpd();return}
+  hint.style.display='none';if(!key)return;
   if(key==='lift'){liftKeys();return}
   if(scene==='town')return;
   if(key==='gate'){const D=F.D+1,own=D<=M.deep,b=$('pb');$('pt').textContent='Floor '+D;b.style.display='';
@@ -4045,25 +4050,27 @@ function updPanel(){
     const b=$('pb'),c=buildCost(v);
     {setH(b,`Build a drill rig<small>${fmt(c)} coins · mines ${fmt(rateAt(v,1))}/s</small>`);b.disabled=R.cash<c||F.done}}
 }
-function hintUpd(){
-  let m='';
-  if(scene==='town'){
-    const cheap=Math.min(...FORGE.map(u=>u.c(M.forge[u.k])));
-    if(M.runs===0)m='Tap the Mine Lift to start.';
-    else if(M.gems>=cheap)m='You can afford an upgrade at the Forge.';
-    else if(lv('str')<1)m='Train at the Training Hall.';
-    else if(STATS.some(s=>!M.unl[s.k]&&M.gems>=s.unlock))m='New training unlockable!';
-    else m=`Your rigs keep mining. Deepest floor: ${M.deep}.`;
-  }else if(F){
-    const D=F.D+1,built=F.veins.some(v=>v.lv),w=curW();
-    if(D<=M.deep)m='The shaft beside the lift goes down; the lift goes up.';
-    else if(sealed(F.D)&&gdOf(F.D)&&!built)m='Tap a vein and build a drill rig. Rigs mine forever, even when you are away.';
-    else if(canBuy(D))m=`Floor ${D} is ready to buy: tap the shaft beside the lift.`;
-    else if(!built)m='Tap a vein and build a drill rig. Rigs mine forever, even when you are away.';
-    else if(D===M.deep+1&&sealed(F.D)&&gdOf(F.D))m=`The ${EN[gdOf(F.D)].n} sleeps across the shaft. Wake him when you're ready.`;
-  }
-  setH(hint,m);hint.style.display=m?'':'none';
-}
+// the next goal, as chalked on the lift room's board and said by the miner when idle
+function goalText(say){const D=M.deep+1;if(!M.tutF&&M.deep>=2)return say?'something stirs on floor 2. I can hear it':'something stirs on floor 2';
+  if(sealed(M.deep)){const k=gdOf(M.deep);return k?(say?`the ${EN[k].n}. He sleeps across the shaft on floor ${M.deep}`:`beat the ${EN[k].n}`):say?`nothing. Solid rock below floor ${M.deep}`:`solid rock below ${M.deep}`}
+  const c=floorCost(D),gm=floorGems(D);return say?`floor ${D}. That's ${fmt(c)} coins${gm?` and ${gm} gems`:''}`:`floor ${D} · ${fmt(c)}${gm?` + ${gm} gems`:''}`}
+// what the miner mutters when you stand still for a while: [id, line, once]
+function idleHint(){
+  if(scene==='town'){const cheap=Math.min(...FORGE.map(u=>u.c(M.forge[u.k])));
+    if(M.runs===0)return ['lift0',"The Mine Lift's right here. Let's see what's down there.",1];
+    if(M.gems>=cheap)return ['forge',"I've got the gems for something at the Forge."];
+    if(lv('str')<1)return ['train0','The Training Hall could toughen me up for what lives down there.',1];
+    if(STATS.some(s=>!M.unl[s.k]&&M.gems>=s.unlock))return ['trainU','I could open a new station at the Training Hall.'];
+    return ['goal','Next up: '+goalText(1)+'.']}
+  if(scene==='mine'&&F){const D=F.D+1,anyRig=Object.values(M.fl).some(f=>f.some(v=>v[2]>0));
+    if(!anyRig)return ['rig0',"A drill rig on one of these veins would keep digging while I'm away."];
+    if(D>M.deep&&sealed(F.D)&&gdOf(F.D)&&M.tutF)return ['gd'+F.D,`The ${EN[gdOf(F.D)].n} sleeps in that shaft. I'll wake him when I'm ready.`,1];
+    if(D>M.deep&&canBuy(D))return ['buy'+D,`I can afford floor ${D}. The shaft's right beside the lift.`]}
+  return null}
+let lastIn=performance.now();['pointerdown','keydown'].forEach(n=>addEventListener(n,()=>{lastIn=performance.now()},true));
+function hintTick(){if(paused()||JPG||SAY||P.mv||P.target!==null||(scene!=='town'&&scene!=='mine'))return;const now=performance.now();if(now-lastIn<(M.runs?7000:3500))return;
+  const h=idleHint();if(!h)return;const [id,line,once]=h,sd=M.said||(M.said={}),last=sd[id];lastIn=now;if((once&&last)||(last&&Date.now()-last<240000))return;sd[id]=Date.now();mSay(line,4.6)}
+function hintUpd(){hint.style.display='none'}// the parchment hint bar is gone: the miner says what matters (hintTick)
 function act(a){
   if(scene==='town'){if(a==='enter'&&cur!==null)enterBld(TOWN.B[cur]);return}
   if(scene!=='mine')return;
@@ -4127,7 +4134,7 @@ function update(dt){
   if(scene==='mine'&&F&&!F.done){
     F.veins.forEach(v=>{if(!v.lv)return;const a=rate(v)*dt;F.mined+=a;v.acc+=a;v.ft+=dt;if(v.ft>=1.2){v.ft=0;if(v.acc>0)float(v.x+.3,rigTop(v)+.28,'+'+fmt(v.acc),'#ffe9a0');v.acc=0}});
     if(cur!==null&&cur<100&&!P.mv){
-      const v=F.veins[cur];P.swingT+=dt;P.face=v.x>P.x?1:-1;PW.ph=(PW.ph+dt/PWT())%1;
+      const v=F.veins[cur];P.swingT+=dt;P.face=v.x>P.x?1:-1;PW.ph=(PW.ph+dt/PWT())%1;if(!M.pwTold&&F.D===1&&PW.ph>.35&&!SAY){M.pwTold=1;mSay('Tap when the ring meets the circle.',5)}
       if(P.swingT>=swingT()){P.swingT=0;P.swing=1;M.wv[F.D]=cur;rushHit(v);addNoise(F.D,NZ.swing);achGet('coin');rEv('swing');const y=handYield(v)*rushMul(v);F.mined+=y;R.cash+=y;handPay(y);minerXp(1+v.t+Math.floor(F.D/10));float(v.x-P.face*.2,1.3,'+'+fmt(y));burst(v.x-P.face*.1,.4+Math.random()*.3,VT[v.t].c,5);sfx('hit')}
     }else if(cur===500&&!P.mv&&F.chunk){const c=F.chunk;P.swingT+=dt;P.face=c.x>P.x?1:-1;if(P.swingT>=swingT()*.8){P.swingT=0;P.swing=1;mineChunk(c)}}
     else{P.swingT=Math.min(P.swingT,swingT()*.6);PW.ph=0;PW.streak=0}
@@ -5200,7 +5207,7 @@ addEventListener('keyup',e=>{const k=kn(e);keys[k]=0;if(FT&&(k===' '||k==='Enter
 /* ---------- save and loop ---------- */
 function snap(){if(!document.hidden)M.lastT=Date.now();return {M,scene,fD:F?F.D:0,px:P.x}}// while hidden, lastT stays at the moment the app went away
 // time away (closed, or in the background without a reload): rigs fill the ore cart at 50% for up to 2 h
-function offPay(){if(!M.lastT)return '';const ea=(Date.now()-M.lastT)/1000;if(ea>5)noiseTick(ea);const el=Math.min(7200,ea);if(el>30){const gg=allRate()*el*.5*rMul('away');for(let i=0;i<4;i++)M.ore[i]+=ORC[i]*el*.5;if(gg>=1){M.cartC=(M.cartC||0)+gg;return `Your rigs filled the ore cart by the Mine Lift: ${fmt(gg)} coins. Tap it!`}}return ''}
+function offPay(){if(!M.lastT)return '';const ea=(Date.now()-M.lastT)/1000;if(ea>5)noiseTick(ea);const el=Math.min(7200,ea);if(el>30){const gg=allRate()*el*.5*rMul('away');for(let i=0;i<4;i++)M.ore[i]+=ORC[i]*el*.5;if(gg>=1){M.cartC=(M.cartC||0)+gg;return `The rigs filled the ore cart by the lift while I was away: ${fmt(gg)} coins!`}}return ''}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({v2:1,d:snap()}))}catch(e){}}
 let dprCap=3,slowT=0,fpsAvg=.016;
 function resize(){dpr=Math.min(dprCap,devicePixelRatio||1);SW=innerWidth;SH=innerHeight;cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);lcv.width=cv.width;lcv.height=cv.height;
@@ -5215,6 +5222,7 @@ function loop(now){
   fpsAvg+=(dt-fpsAvg)*.05;if(fpsAvg>.026&&dprCap>2&&!document.hidden&&!window.__lockDpr){slowT+=dt;if(slowT>2){dprCap=2;resize();slowT=0}}else slowT=0;
   update(dt);
   if(!mg)mvPlace();
+  if(!mg&&!room)hintTick();
   if(mg)mgDraw();else{render(now);if(FADE>0){FADE=Math.max(0,FADE-dt);g.save();g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=`rgba(24,14,8,${FADE/.18*.85})`;g.fillRect(0,0,SW,SH);g.restore()}hud();if(FT)fuiUpd();uiT+=dt;if(uiT>.1){uiT=0;updPanel()}}
   requestAnimationFrame(loop);
 }
@@ -5238,7 +5246,7 @@ function start(d){
   $('snd').textContent='Sound '+(M.snd?'on':'off');
   resize();camX=clamp(P.x-VW/2,0,Math.max(0,worldLen()-VW));
   if(!M.intro){M.intro=1;save()}
-  if(off)setTimeout(()=>toast(off),900);
+  if(off)setTimeout(()=>mSay(off,5),900);
   requestAnimationFrame(t=>{last=t;loop(t)});
 }
 const hot=window.claude?.hot;
