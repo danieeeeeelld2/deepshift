@@ -3538,13 +3538,15 @@ addEventListener('keydown',e=>{const k=kn(e);
 addEventListener('keyup',e=>{keys[kn(e)]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 
 /* ---------- save and loop ---------- */
-function snap(){M.lastT=Date.now();return {M,scene,fD:F?F.D:0,px:P.x}}
+function snap(){if(!document.hidden)M.lastT=Date.now();return {M,scene,fD:F?F.D:0,px:P.x}}// while hidden, lastT stays at the moment the app went away
+// time away (closed, or in the background without a reload): rigs fill the ore cart at 50% for up to 2 h
+function offPay(){if(!M.lastT)return '';const el=Math.min(7200,(Date.now()-M.lastT)/1000);if(el>30){const gg=allRate()*el*.5;if(gg>=1){M.cartC=(M.cartC||0)+gg;return `Your rigs filled the ore cart by the Mine Lift: ${fmt(gg)} coins. Tap it!`}}return ''}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()))}catch(e){}}
 let dprCap=3,slowT=0,fpsAvg=.016;
 function resize(){dpr=Math.min(dprCap,devicePixelRatio||1);SW=innerWidth;SH=innerHeight;cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);lcv.width=cv.width;lcv.height=cv.height;
   U=clamp(Math.min(SH/8.6,SW/4.4),58,112);GY=Math.round(SH*(SH>SW*1.2?.64:.7));if(SH<700&&SH>SW)U=Math.max(56,Math.min(U,(GY-74)/5.3));VW=SW/U;npat=null;if(mg)sizeMg();const mv=$('mv');if(mv)mv.style.top=Math.round(Math.min(GY+.58*U,SH-150))+'px';artResize()}
 addEventListener('resize',resize);
-setInterval(save,4000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else last=performance.now()});
+setInterval(save,4000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){M.lastT=Date.now();save()}else{last=performance.now();const o=offPay();M.lastT=Date.now();if(o){save();setTimeout(()=>toast(o),300)}}});
 function prebuild(){const jobs=[...TOWN.B.map(b=>()=>bldSprite(b)),...TD.trees.map(([x,s,v])=>()=>treeSprite(v,s)),()=>lampSprite()];const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),60));const step=d=>{while(jobs.length&&d.timeRemaining()>4){try{jobs.shift()()}catch(e){}}if(jobs.length)ric(step)};ric(step)}
 setTimeout(prebuild,700);addEventListener('resize',()=>setTimeout(prebuild,400));
 function loop(now){
@@ -3564,7 +3566,7 @@ function start(d){
     for(const k in f.st)M.st[k]=Object.assign({lv:0,xp:0},(s.M.st||{})[k]);
     if(migr){M.coins=100;M.deep=1;M.at=1;M.fl={};M.lastT=0}
     M.deep=Math.max(1,M.deep|0);if(!M.cv31){M.charV=31;M.cv31=1}if(!M.cv2){M.charV=2;M.cv2=1}if(!M.ev2){M.eyeV=2;M.ev2=1}if(!M.fv4){M.fontV=4;M.fv4=1}
-    if(M.lastT){const el=Math.min(7200,(Date.now()-M.lastT)/1000);if(el>30){const gg=allRate()*el*.5;if(gg>=1){M.cartC=(M.cartC||0)+gg;off=`Your rigs filled the ore cart by the Mine Lift: ${fmt(gg)} coins. Tap it!`}}}
+    off=offPay();
     if(s.scene==='mine'&&s.fD>=1&&s.fD<=M.deep){mkR();scene='mine';F=R.F=genFloor(s.fD);WD=F;P.x=clamp(s.px||4.1,.5,F.len-.5);M.at=s.fD}}
   if(!WD){WD=TOWN;scene='town';P.x=TOWN.B[2].x-.9}
   $('snd').textContent='Sound '+(M.snd?'on':'off');
