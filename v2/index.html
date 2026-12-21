@@ -73,6 +73,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .srow:first-of-type{border-top:0}
 .srow b{font-family:Fredoka,sans-serif;font-weight:600}
 .mode{min-height:44px;padding:2px 10px;font-size:14px}
+.lkeys{display:flex;flex-wrap:wrap;gap:0 2px;justify-content:center;margin-top:2px}.lk{width:52px;height:52px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}.lk canvas{display:block;pointer-events:none}.lk.rat canvas{animation:krat 2.4s infinite}.lk:active canvas{transform:translateY(1px) scale(.95)}
+@keyframes krat{0%,22%,100%{transform:rotate(0)}3%,11%{transform:rotate(-9deg)}7%,15%{transform:rotate(8deg)}19%{transform:rotate(-3deg)}}
 .cartg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}.cartg .btn{padding:6px 4px;font-size:14px;min-height:56px}.lvb{display:inline-block;background:#c23d26;color:#fff;border-radius:999px;padding:0 6px;font-size:12px;margin-left:2px}
 #hint{padding:8px 12px;font-weight:800;font-size:15px;text-align:center;pointer-events:none}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 150px);transform:translate(-50%,-8px);background:linear-gradient(#ffdf86,#e5a136);color:var(--ink);font-weight:800;padding:8px 16px;border-radius:999px;border:3px solid var(--ink);opacity:0;transition:.25s;pointer-events:none;max-width:calc(100% - 24px);text-align:center;z-index:5}
@@ -239,7 +241,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   /* text beside the buttons, so the panel stays low and the miner stays in view */
   #panel{width:min(584px,calc(100% - 190px));display:grid;grid-template-columns:minmax(min-content,1fr) auto;column-gap:12px;align-items:center}
   #panel>h3,#panel>.row2,#panel>.sm{grid-column:1}
-  #panel>.btns,#panel>.cartg{grid-column:2;grid-row:1/span 2;margin-top:0}
+  #panel>.btns,#panel>.cartg,#panel>.lkeys{grid-column:2;grid-row:1/span 2;margin-top:0}
   #panel>.btns .btn{min-width:190px}
   #panel h3{font-size:17px}
   #panel .sm{font-size:12px}
@@ -479,7 +481,7 @@ const CURSES=[
 const KEY='deepshift-next';// v2's own key: the root game imports 'deepshift-v2' as its old save, so v2 never reads or writes that key
 // the head lamp takes the colour of the element worked into the weapon in hand: lens, glow, beam
 const ELC={venom:['#a4ec5e','#5cd02e','105,215,70'],shock:['#d4f2ff','#8fd6f4','160,220,250']};
-const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},lo:[null,null,null],gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0,ach:{},achD:{},hseen:{},ssrc:{},achC:{},born:Date.now(),elN:0,hallV:0,fseen:{},wv:{}});
+const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},lo:[null,null,null],gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0,ach:{},achD:{},hseen:{},ssrc:{},achC:{},born:Date.now(),elN:0,hallV:0,fseen:{},wv:{},elF:{}});
 let M=freshMeta(),R=null,F=null,scene='town',mode=1,dpr=1,SW=390,SH=780,U=80,GY=500,VW=5,camX=0,OX=0,OY=0,T=80,WD=null;
 const P={x:13,face:1,fr:0,mv:false,target:null,goal:null,swing:0,swingT:0};
 const floats=[],parts=[],keys={};
@@ -1918,7 +1920,16 @@ const pwR=ph=>.25+.95*(1-ph);
 function rushOn(v){const r=M.rush;return !!(r&&F&&F.D===r.D&&F.veins[r.i]===v&&Date.now()<r.end)}
 function rushMul(v){const r=M.rush;return rushOn(v)&&r.boost>Date.now()?10:1}
 function rushUpd(){const now=Date.now();if(M.rush&&now>M.rush.end)M.rush=null;
-  if(!M.rush){if(!M.rushNext)M.rushNext=now+150000;if(now>=M.rushNext){const fl_=Object.keys(M.fl||{}).map(Number).filter(D=>D<=M.deep&&M.fl[D]&&M.fl[D].length);if(fl_.length){const D=fl_[(Math.random()*fl_.length)|0];M.rush={D,i:(Math.random()*M.fl[D].length)|0,end:now+90000,boost:0}}M.rushNext=now+240000}}}
+  if(!M.rush){if(!M.rushNext)M.rushNext=now+150000;if(now>=M.rushNext){const fl_=Object.keys(M.fl||{}).map(Number).filter(D=>D<=M.deep&&M.fl[D]&&M.fl[D].length);if(fl_.length){const D=fl_[(Math.random()*fl_.length)|0];M.rush={D,i:(Math.random()*M.fl[D].length)|0,end:now+90000,boost:0};rushCall(D)}M.rushNext=now+240000}}}
+// a church-style bell: three strikes with a long ring; quieter when you hear it from below or indoors
+function bell(n,vol){if(!M.snd||!ac)return;try{const t0=ac.currentTime;for(let i=0;i<n;i++){const t=t0+i*.45;[[880,1],[2432,.32],[1324,.22]].forEach(([f,a])=>{const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol*a,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+1.45)})}}catch(e){}}
+function rushCall(D){const far=scene!=='town'||!!room;bell(3,far?.03:.07);const s=`Gold rush on floor ${D}!`;
+  if(mg)return;
+  if(room&&room.k==='lift')say(`${s} One vein's running gold down there.`);
+  else if(room&&room.say!==undefined&&room.k!=='stop'&&room.k!=='result')say(`Hear the bell? ${s}`);
+  else if(scene==='mine'&&F)mSay(F.D===D?'The town bell! A gold rush, right here on this floor!':`That's the town bell. ${s}`,4.2);
+  else if(scene==='town')townSay('lift',`${s} Hop in!`,7);
+  else mSay(`That's the town bell. ${s}`,4.2)}
 function rushHit(v){const r=M.rush;if(rushOn(v)&&!r.boost){r.boost=Date.now()+30000;r.end=Math.max(r.end,r.boost);float(v.x,2.4,'Gold rush! x10','#ffd36a',1);sfx('win')}}
 function powerTap(v){const d=Math.abs(PW.ph-PWG);PW.ph=0;const p=pwr();
   if(d<=PWW()){PW.streak++;PW.hits++;rushHit(v);addNoise(F.D,NZ.tap*(1+.1*Math.min(PW.streak,10)));rEv('streak',{n:PW.streak});
@@ -2586,7 +2597,7 @@ function liftSprite(){return sprite('lift'+F.D,[-1.0,-3.9,1.0,.2],()=>{
   stk(SO([0,-2.98,0,-3.9]),.8,'#3a3f4c');
   tf(0,-.04,1,()=>{const cg=RP([-.5,0,.5,0,.5,-1.75,-.5,-1.75],.04);fl(cg,'rgba(60,46,34,.5)');for(let i=0;i<6;i++){const x=-.5+i*.2;plank(x,0,x,-1.75,.04,'#b8c0cc',{sd:0,lw:.5})}
     plank(-.54,-1.75,.54,-1.75,.1,'#8a5a34',{lw:.8});plank(-.54,-.02,.54,-.02,.1,'#8a5a34',{lw:.8});stk(SO([0,-1.75,0,-2.98]),.7,'#3a3f4c')});
-  board(0,-3.32,.9,.36,'LIFT',.22,{c:'#e2a35a'});ropeWrap(-.66,-2.9,.22,0,3);ropeWrap(.66,-2.9,.22,0,3)})}
+  board(0,-3.32,1.16,.36,'FLOOR '+F.D,.2,{c:'#e2a35a'});ropeWrap(-.66,-2.9,.22,0,3);ropeWrap(.66,-2.9,.22,0,3)})}
 /* ---- render the mine ---- */
 function renderMine(t){const w=SW,h=SH,D=F.D,pl=mpal(D);
   if(ML._F!==F){ML._F=F;['mfar','mwall','mfore'].forEach(k=>ART.strips.delete(k))}
@@ -2663,7 +2674,7 @@ function render(now){
   floats.forEach(f=>{const pop=f.t<.14?1+.45*(1-f.t/.14):f.t>.95?Math.max(0,1-(f.t-.95)/.15):1;if(pop<=0)return;
     tf((f.x-camX)*U,GY-(Math.min(f.y,(GY-84)/U-.77)+f.t*.7)*U,U*pop,()=>{const sz=f.big?.36:.29,num=f.s[0]==='+'&&/\d/.test(f.s[1]),sw=Math.max(3.4,sz*K*.24);if(num){const w=txtW(f.s,sz);tf(-w/2-.1,0,1,()=>{cel(EL(0,.015,.13,.13),'#e2901a',{sd:0,lw:1});cel(EL(0,0,.12,.12),'#ffd23a',{sd:0,hl:EL(-.04,-.05,.05,.025,-.5),hc:'#fff6c0',ha:1,lw:.9});stk(EL(0,0,.075,.075),.5,'#d9941c')});txt(f.s,.08,0,sz,f.c,{st:true,stw:sw})}else txt(f.s,0,0,sz,f.c,{st:true,stw:sw})})});
   if(FT)g.setTransform(dpr,0,0,dpr,0,0);
-  drawSay();
+  drawTownSay();drawSay();
   finish();
   // drag-to-walk joystick
   if(ptr&&ptr.joy){const dx=clamp(ptr.x-ptr.sx,-50,50);g.save();g.lineWidth=7;g.strokeStyle='rgba(28,18,11,.55)';g.beginPath();g.arc(ptr.sx,ptr.sy,50,0,TAU);g.stroke();g.lineWidth=3.5;g.strokeStyle='rgba(255,246,220,.9)';g.stroke();
@@ -2799,7 +2810,7 @@ function arrive(){
   const k=P.goal;P.goal=null;if(k===null||k===undefined)return;
   if(scene==='hall'){hallArrive(k);return}
   if(scene==='town')enterBld(TOWN.B[k]);
-  else if(k<100){P.face=F.veins[k].x>P.x?1:-1}else if(k===200)goUp();else if(k===300){P.face=F.gate.x>P.x?1:-1;if(sealed(F.D))gdSay();else if(F.D<M.deep)nextFloor()}else if(k===400)startFight();else P.face=F.cart.x>P.x?1:-1;
+  else if(k<100){P.face=F.veins[k].x>P.x?1:-1}else if(k===200)P.face=-1;else if(k===300){P.face=F.gate.x>P.x?1:-1;if(sealed(F.D))gdSay();else if(F.D<M.deep)nextFloor()}else if(k===400)startFight();else P.face=F.cart.x>P.x?1:-1;
 }
 function mvPlace(){const mv=$('mv');if(!mv||!SH)return;let top=Math.round(Math.min(GY+.58*U,SH-150));if(!panel.classList.contains('hide')){const pr=panel.getBoundingClientRect(),bh=($('mvR')&&$('mvR').offsetHeight)||68;if(pr.width&&pr.left<$('mvL').getBoundingClientRect().right+8)top=Math.min(top,Math.round(pr.top-bh-8));else if(pr.width&&pr.left>SW/2){const mh=Math.max(90,top-8-pr.top);if(panel._mh!==mh){panel._mh=mh;panel.style.maxHeight=mh+'px'}}}else if(hint.style.display!=='none'){const hr=hint.getBoundingClientRect(),bh=($('mvR')&&$('mvR').offsetHeight)||68;if(hr.width&&hr.left<SW-110)top=Math.min(top,Math.round(hr.top-bh-6))}top=Math.max(top,Math.round(GY-1.3*U));if(mv._t!==top){mv._t=top;mv.style.top=top+'px'}}
 let FLN=0;function float(x,y,s,c,big){FLN++;x+=(FLN%2?.15:-.15);floats.push({x,y,s,c:c||'#ffe08a',t:FLN%2?-.06:0,big});if(floats.length>60)floats.shift()}
@@ -2882,9 +2893,9 @@ let room=null;const HOT=[];
 const FSHORT=[['Pickaxe','+50% hand'],['Drill','+40% rigs'],['Fund','+25% coins'],['Lamp','rich veins']];
 let FADE=0;
 function enterBld(b){if(!b||b.soon)return;if(b.k==='museum')enterHall();else enterRoom(b.k)}
-function enterRoom(k){FADE=.18;panel.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>panel.style.transition=''));room={k,say:roomLine(k),sayT:0,bump:[0,0,0,0],drop:0,dropD:1,shake:0,spark:0};P.target=null;P.goal=null;pk=null;panel.classList.add('hide');hint.style.display='none';$('back').style.display=k==='stop'||k==='result'?'none':'block';if(k!=='result')sfx('buy')}
+function enterRoom(k){FADE=.18;panel.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>panel.style.transition=''));room={k,say:roomLine(k),sayT:0,bump:[0,0,0,0],drop:0,dropD:1,shake:0,spark:0,t0:performance.now()};P.target=null;P.goal=null;pk=null;panel.classList.add('hide');hint.style.display='none';$('back').style.display=k==='stop'||k==='result'?'none':'block';if(k!=='result')sfx('buy')}
 function leaveRoom(){FADE=.18;room=null;$('back').style.display='none';pk=null}
-function roomLine(k){if(k==='stop'||k==='result')return '';if(k==='vault')return vaultIdle();if(k==='forge')return forgeIdle();if(k==='train')return lv('str')<1?'Try the pickaxe first!':'Pick a station and train.';return M.runs===0?"Pick a floor. Your rigs keep digging while you're up here.":M.runs%2?'Down we go! Tap the cage for your deepest floor.':`Deepest so far: floor ${M.deep}.`}
+function roomLine(k){if(k==='stop'||k==='result')return '';if(k==='vault')return vaultIdle();if(k==='forge')return forgeIdle();if(k==='train')return lv('str')<1?'Try the pickaxe first!':'Pick a station and train.';if(M.rush&&Date.now()<M.rush.end&&M.rush.D<=M.deep)return `Gold rush on floor ${M.rush.D}! Its button's glowing.`;return M.runs===0?"Pick a floor. Your rigs keep digging while you're up here.":M.runs%2?'Down we go! Tap the cage for your deepest floor.':`Deepest so far: floor ${M.deep}.`}
 function say(x){room.say=x;room.sayT=0}
 function addHot(x,y,w,h,fn){HOT.push({x,y,w,h,fn})}
 function roomTap(x,y){for(let i=HOT.length-1;i>=0;i--){const r=HOT[i];if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){r.fn();return}}}
@@ -2899,6 +2910,26 @@ function forgeBuy(i){const u=FORGE[i],l=M.forge[u.k];if(l>=u.max){say('That one 
 function trainTap(i){const s=STATS[i];if(M.unl[s.k]){leaveRoom();openMini(s.k);return}
   if(M.gems<s.unlock){say(`Unlock it for ${s.unlock} gems.`);room.shake=8;sfx('miss');return}
   M.gems-=s.unlock;M.unl[s.k]=1;room.bump[i]=1;sfx('win');say(`${s.game} is open!`);save()}
+// a brass call-button for floor D (D=0: up to town). The same key sits in the lift room and on the cage of every floor.
+// Three lamp pips over it light up as the floor is mastered: every rig at Lv 10, its secrets found, an elite beaten there.
+function floorPips(D){const f=M.fl[D]||[];return [f.length&&f.every(v=>v[2]>=10)?1:0,(M.cry||{})[D]&&(D%5||(M.geo||{})[D])?1:0,(M.elF||{})[D]?1:0]}
+const waits=D=>{const w=(M.wd||{})[D];return !!(w&&w.w)};
+// a key rattles now and then while a creature waits on that floor
+function keyRattle(D,t){if(!waits(D))return 0;const k=(t+D*.37)%2.4;return k<.5?Math.sin(k*46)*.16*(1-k/.5):0}
+function brassKey(D,rr,px1,here,own){const rush=M.rush&&M.rush.D===D&&own&&Date.now()<M.rush.end;
+  if(D&&own){const pp=floorPips(D),pr=Math.max(2.5*px1,rr*.13);pp.forEach((on,i)=>{const x=(i-1)*pr*2.9,y=-rr-pr-3*px1;fl(CIR(x,y,pr+1.1*px1),'rgba(40,26,10,.55)');cel(CIR(x,y,pr),on?'#ffd46a':'#5e4c36',{sd:pr*.45,lw:.55});
+    if(on){fl(CIR(x-pr*.3,y-pr*.3,pr*.35),'rgba(255,250,220,.9)');g.save();g.globalCompositeOperation='lighter';rglow(x,y,pr*3,'#ffb840',.45);g.restore()}})}
+  fl(CIR(0,0,rr+3*px1),'rgba(50,32,10,.55)');cel(CIR(0,0,rr),own?(here||rush?'#f0d488':'#d2ad5c'):'#8e8a80',{sd:rr*.3,dx:-.5,lw:.8});stk(CIR(0,0,rr*.74),.3,own?'rgba(110,74,24,.55)':'rgba(60,56,50,.4)');
+  if(here){g.save();g.globalCompositeOperation='lighter';rglow(0,0,rr*1.4,'#ffcf70',.4);g.restore()}
+  if(rush){g.save();g.globalCompositeOperation='lighter';rglow(0,0,rr*2,'#ffd060',.5);g.restore()}
+  if(D)txt(String(D),0,rr*.04,rr*(D>99?.66:.82),own?'#3a2410':'#5a564e',{st:false,sh:false});
+  else{const a=new Path2D();a.moveTo(-rr*.34,rr*.2);a.lineTo(0,-rr*.32);a.lineTo(rr*.34,rr*.2);a.closePath();fl(a,'#3a2410')}
+  if(D===M.deep)fl(CIR(rr*.72,-rr*.72,2.6*px1),'#9a3a2a')}
+// a ride from cage to cage on the mine side: a cut, and you come out beside the vein you were working there
+function rideTo(D){if(!F||D===F.D||D<1||D>M.deep)return;FADE=.25;sfx('win');enterFloor(D,1);hud()}
+// paints the brass keys of the mine's lift panel; repaints a key only when its look changes
+function liftKeys(){const now=Date.now();panel.querySelectorAll('.lk').forEach(b=>{const D=+b.dataset.a.slice(2),here=!!F&&F.D===D,st=[here,M.deep===D,M.rush&&M.rush.D===D&&now<M.rush.end,D?floorPips(D).join(''):''].join('|');
+  if(b.dataset.st!==st){b.dataset.st=st;paintIcon(b.querySelector('canvas'),()=>tf(0,.07,1,()=>brassKey(D,.32,1/52,here,true)),52)}const r=!!D&&!here&&waits(D);if(b.classList.contains('rat')!==r)b.classList.toggle('rat',r)})}
 function liftGo(d){if(room.drop||room.rise)return;room.drop=.01;room.dropD=d;sfx('win')}
 function priceTag(x,y,n,ok){const st=String(n);g.font=`700 ${Math.round(T*.26)}px "DSBook",Georgia,serif`;const w=g.measureText(st).width/T+.56,h=.42;
   paint(()=>pRect(x-w/2,y-h/2,w,h,.2),ok?'#ffe7a6':'#d9c7a4',{off:.03});gemIcon(x-w/2+.22,y,.12);text(st,x+.13,y+.01,.26,ok?INK:'#8a7558',{w:700})}
@@ -3886,7 +3917,7 @@ function drawLiftRoom(t,u,fy){
   // the floor panel: a riveted brass call-panel bolted to the cage frame with two iron brackets, one push-button per floor
   {const cageL=cx-1.05*u,bubR=Math.min(w-8,hx+.2*u+Math.min(220,w*.55)*.78+24),bbR=16+2.5*u,gap=Math.max(18,.32*u);
    const A={x:14,y:108+1.05*u+14,w:cageL-gap-14,h:fy-1.3*u-74-(108+1.05*u+14)},B={x:Math.max(bbR+14,bubR+12),y:108,w:cageL-gap-Math.max(bbR+14,bubR+12),h:fy-24-108};
-   const Rr=(A.w*Math.max(0,A.h)>=B.w*Math.max(0,B.h))?A:B,ts=clamp(Math.min(.62*u,52),36,52),pad=12,hd=22,cols=Math.max(1,Math.min(5,Math.floor((Rr.w-2*pad)/ts))),tot=Math.max(cols,Math.ceil((M.deep+1)/cols)*cols),
+   const Rr=(A.w*Math.max(0,A.h)>=B.w*Math.max(0,B.h))?A:B,ts=clamp(Math.min(.66*u,56),40,56),pad=12,hd=22,cols=Math.max(1,Math.min(5,Math.floor((Rr.w-2*pad)/ts))),tot=Math.max(cols,Math.ceil((M.deep+1)/cols)*cols),
      rows=tot/cols,vis=Math.max(1,Math.floor((Rr.h-2*pad-hd)/ts)),bw=cols*ts+2*pad,bh=Math.min(rows,vis)*ts+2*pad+hd,x0=Math.max(Rr.x,cageL-gap-bw),y0=Rr.y+Math.max(0,(Rr.h-bh)*.35),gy0=y0+pad+hd,gh=bh-2*pad-hd;
    room.fmax=Math.max(0,rows*ts-gh);room.fs=clamp(room.fs||0,0,room.fmax);room.fbox={x:x0,y:y0,w:bw,h:bh};
    // iron brackets into the cage post
@@ -3897,10 +3928,7 @@ function drawLiftRoom(t,u,fy){
    letterHand('FLOORS',x0+bw/2,y0+pad+hd*.42,Math.min(15,hd*.62),'#3e2a12');
    g.save();const cl=new Path2D();cl.rect(x0+pad-4,gy0-2,bw-2*pad+8,gh+4);g.clip(cl);
    for(let D=1;D<=tot;D++){const c=(D-1)%cols,r=((D-1)/cols)|0,px=x0+pad+(c+.5)*ts,py=gy0+(r+.5)*ts-room.fs;if(py<gy0-ts||py>gy0+gh+ts)continue;const own=D<=M.deep,rr=ts*.36,here=scene==='mine'&&F?F.D===D:M.at===D;
-     tf(px,py,1,()=>{fl(CIR(0,0,rr+3),'rgba(50,32,10,.55)');cel(CIR(0,0,rr),own?(here?'#f0d488':'#d2ad5c'):'#8e8a80',{sd:rr*.3,dx:-.5,lw:.8});stk(CIR(0,0,rr*.74),.3,own?'rgba(110,74,24,.55)':'rgba(60,56,50,.4)');
-       if(here){g.save();g.globalCompositeOperation='lighter';rglow(0,0,rr*1.4,'#ffcf70',.4);g.restore()}
-       if(M.rush&&M.rush.D===D&&own){g.save();g.globalCompositeOperation='lighter';rglow(0,0,rr*1.9,'#ffd060',.35);g.restore()}
-       txt(String(D),0,rr*.04,rr*(D>99?.66:.82),own?'#3a2410':'#5a564e',{st:false,sh:false});if(D===M.deep)fl(CIR(rr*.72,-rr*.72,2.6),'#9a3a2a')});
+     tf(px,py+ts*.06,1,()=>brassKey(D,rr,1,here,own),own?keyRattle(D,t):0);
      if(own&&py>gy0+2&&py<gy0+gh-2)addHot(px-ts/2,Math.max(gy0,py-ts/2),ts,Math.min(ts,gy0+gh-(py-ts/2)),()=>{if(!room.dragged)liftGo(D)})}
    g.restore();if(room.fmax>0){const sh_=gh*gh/(rows*ts),sy=gy0+(gh-sh_)*(room.fs/room.fmax);fl(RPB([x0+bw-7,sy,x0+bw-4,sy,x0+bw-4,sy+sh_,x0+bw-7,sy+sh_],1.5,0,1),'rgba(60,40,14,.5)')}}
   addHot(cx-1.05*u,fy-4.6*u,2.1*u,4.6*u,()=>{if(!room.dragged)liftGo(M.deep)});
@@ -3981,7 +4009,7 @@ function buildPanel(key){
   if(!key){panel.classList.add('hide');return}
   panel.classList.remove('hide');
   if(key[0]==='b'){const b=TOWN.B[+key.slice(1)];panel.innerHTML=b.soon?`<h3>${b.n}</h3><div class="sm">${b.d}</div>`:`<button class="btn gold wide" style="margin:0" data-a="enter">Enter the ${b.n}</button>`}
-  else if(key==='lift'){panel.innerHTML=`<h3>Mine Lift</h3><div class="sm">Floor ${F.D} · deepest ${M.deep}${M.rush&&M.rush.D!==F.D?` · Gold rush on floor ${M.rush.D}!`:' · rigs keep mining while you are up'}</div><div class="btns"><button class="btn gold" data-a="goup">Ride up to town</button></div>`}
+  else if(key==='lift'){const ks=[0];for(let D=1;D<=M.deep;D++)ks.push(D);panel.innerHTML=`<h3>Mine Lift</h3><div class="lkeys">`+ks.map(D=>`<button class="lk" data-a="lf${D}" aria-label="${D?'Floor '+D:'Up to town'}"><canvas></canvas></button>`).join('')+`</div>`;liftKeys()}
   else if(key==='gate'){panel.innerHTML=`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns"><button class="btn gold" data-a="buyfl" id="pb"></button></div>`}
   else if(key==='cart'){panel.innerHTML=`<h3 style="font-size:18px">Supply cart</h3><div class="cartg">`+RUPS.map((u,i)=>`<button class="btn" data-a="r${i}" id="rb${i}"></button>`).join('')+`</div>`}
   else if(key.endsWith('s')){panel.innerHTML=`<div class="row2"><h3 id="pt"></h3><button class="btn dark mode" data-a="mode" id="pm"></button></div><div class="sm" id="pi"></div><div class="btns"><button class="btn" data-a="up" id="pu"></button></div>`}
@@ -3994,7 +4022,8 @@ function updPanel(){
   if(t!==null){if(scene==='town')key='b'+t;else if(t===100)key='cart';else if(t===200)key='lift';else if(t===300)key='gate';else if(t<100)key='v'+t+(F.veins[t].lv?'s':'n')}
   if(key!==pk||(!key&&!panel.classList.contains('hide'))){pk=key;buildPanel(key)}
   hint.style.display=key?'none':'';if(!key){hintUpd();return}
-  if(scene==='town'||key==='lift')return;
+  if(key==='lift'){liftKeys();return}
+  if(scene==='town')return;
   if(key==='gate'){const D=F.D+1,own=D<=M.deep,b=$('pb');$('pt').textContent='Floor '+D;b.style.display='';
     if(sealed(F.D)){const k=gdOf(F.D);$('pt').textContent=k?EN[k].n:'Caved in';if(!k){$('pi').textContent=`Solid rock. No way below floor ${F.D} yet.`;b.style.display='none';return}
       const nc=carried().length;setH($('pi'),!M.tutF?'Learn to fight first: something stirs on floor 2.':nc?`Lose, and the ${nc>1?nc+' charms':'charm'} on your belt ${nc>1?'are':'is'} gone for good.`:`Beat him to open the way to floor ${D}.`);setH(b,'Wake him');b.disabled=!M.tutF;return}
@@ -4039,7 +4068,8 @@ function act(a){
   if(scene==='town'){if(a==='enter'&&cur!==null)enterBld(TOWN.B[cur]);return}
   if(scene!=='mine')return;
   if(!F)return;
-  if(a==='goup'){goUp();return}
+  if(a==='goup'||a==='lf0'){goUp();return}
+  if(/^lf\d+$/.test(a)){const D=+a.slice(2);if(D===F.D){mSay(pick([`This is floor ${D}.`,`Already on floor ${D}.`]),2.2);sfx('tick')}else rideTo(D);return}
   if(a==='buyfl'){if(sealed(F.D))wakeGd();else nextFloor();return}
   if(a==='mode'){mode=mode===1?10:mode===10?'max':1;pk=null;updPanel();return}
   const v=cur!==null&&cur<100?F.veins[cur]:null;
@@ -4058,7 +4088,7 @@ panel.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.close
 const stopHold=()=>{clearTimeout(holdT);holdT=null};
 addEventListener('pointerup',stopHold);addEventListener('pointercancel',stopHold);
 $('desc').addEventListener('click',()=>{if(F&&!F.done&&F.mined>=F.quota&&!paused())endFloor()});
-$('back').addEventListener('click',()=>{if(room)leaveRoom()});
+$('back').addEventListener('click',()=>{if(room&&performance.now()-(room.t0||0)>400)leaveRoom()});
 $('snd').addEventListener('click',()=>{if(FT)return;settingsSheet()});
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function banner(a,b){const el=$('banner');$('bt').textContent=a;$('bs').textContent=b;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
@@ -4069,9 +4099,7 @@ function hud(){
   $('hq').style.visibility='visible';setH($('qt'),Math.floor(pct)+'%');setH($('tm'),'Miner Lv '+mx.lv);$('tm').classList.remove('low');
   $('qf').style.width=pct+'%';$('qb').classList.remove('met');$('desc').style.display='none';
   hudIcon('coin');setH($('c1'),fmt(M.coins));setH($('c1s'),`+${fmt(allRate()+HA)}/s`);const r1=$('hr1');
-  const rs=M.rush&&!(scene==='mine'&&F&&F.D===M.rush.D)?`Gold rush: floor ${M.rush.D}`:null;
-  if(scene!=='mine'||!F){if(r1.dataset.ic!=='gem')r1.dataset.ic='gem';setH($('d1'),fmt(M.gems));setH($('d1s'),rs||`gems · deepest ${M.deep}`);return}
-  if(r1.dataset.ic!=='pick')r1.dataset.ic='pick';setH($('d1'),String(F.D));setH($('d1s'),rs||`floor · ${fmt(M.gems)} gems`);
+  if(r1.dataset.ic!=='gem')r1.dataset.ic='gem';setH($('d1'),fmt(M.gems));setH($('d1s'),'gems');
 }
 
 /* ---------- update ---------- */
@@ -4458,7 +4486,12 @@ let SAY=null,ZM=null,SAYQ=[];
 // a few lines one after another (each waits for the one before)
 function sayQ(q,d){SAYQ.forEach(clearTimeout);SAYQ=q.map((s,i)=>setTimeout(()=>mSay(s,4.2),(d||600)+i*4400))}
 function mSay(s,T,ft){const now=performance.now();if(SAY&&SAY.s===s){SAY.end=Math.max(SAY.end,now+(T||3.4)*1000);return}SAY={s,t0:now,end:now+(T||3.4)*1000,ft}}
-let SAYR=null;
+let SAYR=null,TSAY=null;
+function townSay(k,s,T){TSAY={k,s,t0:performance.now(),end:performance.now()+(T||5)*1000}}
+// over the building when it is in view; otherwise at the screen's edge, its tail pointing the way to the building
+function drawTownSay(){if(!TSAY||scene!=='town'||room||JPG)return;const now=performance.now();if(now>TSAY.end+250){TSAY=null;return}const b=TOWN.B.find(b=>b.k===TSAY.k);if(!b)return;
+  const pop=Math.min(1,(now-TSAY.t0)/160),mw=Math.min(230,SW*.58),x=(b.x-camX)*U,y=GY-(b.h+.25)*U,top=hudBot()+8;g.save();g.globalAlpha=now>TSAY.end?Math.max(0,1-(now-TSAY.end)/250):1;
+  if(x>40&&x<SW-40)bubble(x,Math.max(y,top+sayH(TSAY.s,mw)+12),TSAY.s,mw,{pop});else{const d=x<0?-1:1,sb=$('snd').getBoundingClientRect().bottom+8;sideBubble(d<0?10:SW-10,Math.max(GY-3*U,Math.max(top,sb)+sayH(TSAY.s,mw)*.7+4),TSAY.s,mw,-d,pop)}g.restore()}
 function drawSay(){SAYR=null;if(!SAY||room||JPG)return;if(SAY.ft&&(!FT||FT.end)){SAY=null;return}const now=performance.now();if(now>SAY.end+250){SAY=null;return}
   let x=(P.x-camX)*U,y=GY-1.72*U,hx=(P.x-camX)*U,hy=GY-1.15*U;const z=ZM?ZM.zf:1;if(ZM){x=ZM.fx+(x-ZM.fx)*z;y=ZM.fy+(y-ZM.fy)*z;hx=ZM.fx+(hx-ZM.fx)*z;hy=ZM.fy+(hy-ZM.fy)*z}
   const pop=Math.min(1,(now-SAY.t0)/160),mw=Math.min(250,SW*.62),fe=FT&&$('fe').getBoundingClientRect(),top=fe&&fe.height?fe.bottom+6:0;
@@ -4817,7 +4850,7 @@ $('fpot').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagatio
 /* ---- loot: an elite drops a relic (and your first skill); guardians drop their skill ---- */
 function gainSkill(k){if(M.sk.includes(k))return false;M.sk.push(k);const j=M.skE.indexOf(null);if(j>=0)M.skE[j]=k;return true}
 // an elite's relic: rolled as it falls, and it rises out of the rock right there
-function eliteDrop(f){const first=!f.boss&&!M.elN;if(!f.boss)M.elN=(M.elN||0)+1;RSRC=(f.boss?'boss:':'')+EN[f.k].n;const r=rollRelic({boss:f.boss});RSRC=null;if(first&&!r.br&&['l','m','x'].includes(r.lb))achGet('luck1',{k:r.k,lb:r.lb});FT.rd={r,x:f.x,t:0,big:!r.br&&['l','m','x'].includes(r.lb)};if(FT.rd.big)M.bell=1;sfx('perfect',6)}
+function eliteDrop(f){const first=!f.boss&&!M.elN;if(!f.boss){M.elN=(M.elN||0)+1;(M.elF||(M.elF={}))[FT.D]=1}RSRC=(f.boss?'boss:':'')+EN[f.k].n;const r=rollRelic({boss:f.boss});RSRC=null;if(first&&!r.br&&['l','m','x'].includes(r.lb))achGet('luck1',{k:r.k,lb:r.lb});FT.rd={r,x:f.x,t:0,big:!r.br&&['l','m','x'].includes(r.lb)};if(FT.rd.big)M.bell=1;sfx('perfect',6)}
 function dropLine(r){if(r.br)return r.n>=3?`The last piece of the ${RELIC[r.k].n}! The smith can forge it now.`:`A piece of the ${RELIC[r.k].n}. ${r.n} of 3.`;
   if(r.lb==='cu')return `The ${RELIC[r.k].n}... cursed with ${CURSE[r.cu].n}. Careful with that one.`;
   return `A ${relName(r)}!${['l','m','x'].includes(r.lb)?' Wait till they hear about this in town.':' Into the Vault with it.'}`}
