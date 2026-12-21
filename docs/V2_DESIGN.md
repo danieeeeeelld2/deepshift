@@ -95,7 +95,7 @@ Build in this order, and commit after each step:
 | Setup: v2/index.html, save key `deepshift-v2`, icon and manifest links | done |
 | 1. Combat core, Pickaxe, World 1 enemies | done |
 | 2. Other weapons | done |
-| 3. Elements, skills, relics | not started |
+| 3. Elements, skills, relics | done |
 | 4. Brews and the Alchemist | not started |
 | 5. Guardians | not started |
 | 6. Economy changes | not started |
@@ -112,6 +112,13 @@ Build in this order, and commit after each step:
 - **Lighting.** During a fight the mine's darkness lifts a little and the miner's lamp beam dims, so the creatures read clearly.
 - **Weapons.** Pickaxe: 10 damage every 0.6 s, heavy x3, and hand mining +25% while it is equipped. Warhammer: 21 damage every 1.08 s; each hit fills a Stagger bar under the creature's health (heavy and counter hits fill it fastest), a full bar stuns for 2 s, and a heavy hit interrupts any wind-up. Twin Daggers: 4.6 damage every 0.3 s; weak alone, built for element stacks (step 3). Bomb Satchel: a tap plants a charge in front and the miner hops back a step (at most three steps from where the fight began); a hold throws the charge onto the farthest creature; every charge blows 2 s after it is set, hitting everything within about one body length for 17 damage; a parry with the satchel is a point-blank blast. A perfect tap makes a critical charge. At most 5 charges at once.
 - **Creature health.** Raised to Tunnel Rat 60 and Mole Brute 250 (x1.3 per floor), so fights last 15-40 s for a person; a perfect bot clears a 3-rat pack in 5-9 s.
+- **Element stacks.** Twin Daggers add 1 stack per hit (2 on a crit); other weapons add 1 on crits, heavies and counters; charges add 2 only with the Fuse Charm. Venom: 0.6% of max HP per stack per second, ticking twice a second, stacks last 6 s and cap at 20 (40 with Plaguebearer); guardians take half. Shock: every hit jumps to the nearest other creature for 35% of its damage, stacks cap at 10 and last 4 s, and each Shock stack cuts 0.3 s off both skill cooldowns.
+- **Skills.** Ground Slam 9 s, Smoke Step 8 s, Rock Shield 12 s, Detonate 6 s, Spark Chain 10 s, Second Wind 25 s (numbers in V2_BALANCE.md). Echoing Bell repeats the skill you cast last (or your first slot if you have not cast one yet).
+- **Relic sets.** The brief names five relics; the other five were added so each set has a theme. Stormcaller: Fuse Charm, Storm Coil, Clockwork Heart. Plaguebearer: Thousand Cuts, Rotting Fang, Spore Sac. Bulwark: Echoing Bell, Iron Hide, Anvil Heart, Miner's Greed. A set bonus lights at 3 equipped relics of that set.
+- **Miner's Greed quota.** v1 floors have no quota, so the "floor quota" is the floor's base quota from the economy formula (`quotaFor(D,1)`, 126 coins on floor 1, about 3,300 on floor 5). Hand-mined coins since you came down count; it has no cap.
+- **Loot.** The first elite gives Ground Slam and a relic. Every elite gives a relic you don't have (gems once you have all ten), and has a 45% chance to also give one of Rock Shield, Second Wind or Detonate until you own them. Smoke Step and Spark Chain come from the guardians (step 5).
+- **Museum.** Open now (the scaffold sign reads RELICS). Inside: socket niches at the top (2 to start; the 3rd costs 25 gems, the 4th 80, the 5th 200), the three set plaques, and the ten relics on cushions. Tap a relic to socket or unsocket it; the curator reads it out.
+- **Overpowered on purpose:** Thousand Cuts (Twin Daggers + Venom + the Plaguebearer set) kills an elite Mole Brute in about 4 s with a bot, and Storm Bomber wipes an elite rat pack in about 3 s.
 
 ### Daniel's answers (21 Dec 2026)
 - **Alchemist:** on the Vault's plot, at the left end next to the Forge. Before World 2 it stands boarded up.
