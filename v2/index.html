@@ -4202,7 +4202,8 @@ function update(dt){
     else{P.swingT=Math.min(P.swingT,swingT()*.6);PW.ph=0;PW.streak=0}
   }
   HA*=Math.exp(-dt/10);HSHK=Math.max(0,HSHK-dt);if(F&&F.crk&&(F.crk.t+=dt)>.9)F.crk=null;fxTick(dt);
-  const len2=worldLen(),tgt=len2<=VW?(len2-VW)/2:clamp(P.x-VW/2,0,len2-VW);camX+=(tgt-camX)*Math.min(1,dt*7);if(window.__camX!==undefined)camX=window.__camX;
+  if(CREV&&((CREV.t+=dt)>2.6||FT||P.mv||scene!=='mine'))CREV=null;
+  const len2=worldLen(),fx=CREV&&CREV.t<1.7?CREV.x:P.x,tgt=len2<=VW?(len2-VW)/2:clamp(fx-VW/2,0,len2-VW);camX+=(tgt-camX)*Math.min(1,dt*7);if(window.__camX!==undefined)camX=window.__camX;
 }
 
 /* ---------- render ---------- */
@@ -4531,8 +4532,13 @@ function wdOf(D){const w=M.wd||(M.wd={});let o=w[D];if(!o||o.nz===undefined)o=w[
 // before the first fight, only floor 2 wakes (the scripted first creature)
 const noiseOk=D=>D>=1&&D<=M.deep&&(M.tutF||D===2);
 function addNoise(D,a){if(!noiseOk(D))return;const wd=wdOf(D);if(wd.w)return;const was=wd.nz;wd.nz=Math.min(1,wd.nz+a*nzMul());
-  if(wd.nz>=1)wake(D);else if(F&&F.D===D&&!FT&&wd.x!==undefined&&[.35,.6].some(q=>was<q&&wd.nz>=q))burst(wd.x,2.2,'#b8a68a',6)}
-function wake(D){const wd=wdOf(D);wd.nz=1;wd.w=mkWander(D);if(F&&F.D===D&&!FT){wd.w.em=performance.now();sfx('thud');if(wd.x!==undefined)burst(wd.x,.4,'#8a6f58',8);if(!M.seenEyes){M.seenEyes=1;mSay('Something is moving in that crack...',4.5)}}}
+  if(wd.nz>=1)wake(D);else if(F&&F.D===D&&!FT&&wd.x!==undefined&&[.35,.6].some(q=>was<q&&wd.nz>=q))burst(offCam(wd.x)?P.x:wd.x,2.2,'#b8a68a',6)}
+// off screen: the crack is outside the camera's view
+const offCam=x=>x<camX+.4||x>camX+VW-.4;
+// the camera's reveal: when a creature wakes out of view, the camera glides to its crack, holds, and glides back
+let CREV=null;
+function wake(D){const wd=wdOf(D);wd.nz=1;wd.w=mkWander(D);if(F&&F.D===D&&!FT){wd.w.em=performance.now();sfx('thud');if(wd.x!==undefined)burst(wd.x,.4,'#8a6f58',8);const off=wd.x!==undefined&&offCam(wd.x);if(off)CREV={x:wd.x,t:0};
+    if(!M.seenEyes){M.seenEyes=1;mSay(off?(wd.x>P.x?'Something is moving in a crack further down...':'Something is moving in a crack back that way...'):'Something is moving in that crack...',4.5)}}}
 const rigsOn=D=>{const f=M.fl&&M.fl[D];return f?f.filter(v=>v[2]>0).length:0};
 function noiseTick(s){if(!M.deep)return;for(let D=1;D<=M.deep;D++){const n=rigsOn(D);if(n)addNoise(D,NZ.rig*n*s)}}
 function mkWander(D){M.wn=(M.wn||0)+1;if(!M.tutF)return {k:'rat',c:1,el:0,tut:1,em:0};
@@ -5246,7 +5252,9 @@ cv.addEventListener('pointerup',e=>endPtr(e,true));cv.addEventListener('pointerc
 // an arrow tap walks to the next stop (a door in town; a vein's near side, the cart, the lift, the shaft or a waiting creature in the mine); holding walks freely
 function stopsAt(d){if(scene==='town')return TOWN.B.map(b=>b.x);if(scene!=='mine'||!F)return [];const s=F.veins.map(v=>v.x-d*VSIDE),w=curW(),gk=sealed(F.D)&&gdOf(F.D);
   s.push(F.lift.x+.55,F.cart.x-d*CSIDE,F.gate.x+(gk?1.78:.8));if(w)s.push(w.x-d*(EN[w.k].range*(w.el?1.14:1)+.5));if(F.chunk)s.push(F.chunk.x-d*.6);return s}
-function stepStop(d){const len=worldLen(),fx=P.target!==null&&(P.target-P.x)*d>0?P.target:P.x;let best=null;for(const x of stopsAt(d)){if((x-fx)*d<=.3)continue;if(best===null||Math.abs(x-fx)<Math.abs(best-fx))best=x}
+function stepStop(d){const len=worldLen(),fx=P.target!==null&&(P.target-P.x)*d>0?P.target:P.x;let best=null;
+  const w=scene==='mine'&&F?curW():null,wx=w?w.x-d*(EN[w.k].range*(w.el?1.14:1)+.5):null;if(wx!==null&&(wx-fx)*d>.3){P.target=clamp(wx,.5,len-.5);P.goal=null;return}
+  for(const x of stopsAt(d)){if((x-fx)*d<=.3)continue;if(best===null||Math.abs(x-fx)<Math.abs(best-fx))best=x}
   P.target=clamp(best===null?(d>0?len:0):best,.5,len-.5);P.goal=null}
 function bindMv(el,d){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');if(paused()){bdir=d;return}if(scene==='hall'){if(JPG)return;HOLD={d,t0:performance.now()};hallStep(d);return}
   if(scene==='town'||scene==='mine'){HOLD={d,t0:performance.now()};stepStop(d);return}bdir=d});
