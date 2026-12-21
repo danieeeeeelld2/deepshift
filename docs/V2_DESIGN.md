@@ -609,10 +609,10 @@ Starting list (add more, from basic up to extreme luck):
 | 12 relic types, every label (incl. Cursed and Broken), 5 carried slots | built (A3), renamed and redrawn (A5r): the 12 relics of the relic-identity message, each a frameless object, labels shown as light, rainbow, smoke or broken pieces, 8 curses, 5 belt slots |
 | Mining noise and elites with affixes | built: noise from hand swings, Power taps and rigs (also while away); a crack grows on the wall, dust sifts, stones tremble, then eyes glint; one encounter per floor; elites 1 in 15 with Shielded, Swift or Splitting; the scripted first fight on floor 2 |
 | Tunnel Rat, Mole Brute, Burrow King | built (A4): the Burrow King sleeps across the sealed shaft on floor 5, two phases, burrows and calls rats |
-| Museum, Armory rack, Vault with carried-relic risk | Vault and Museum built (A3); losing destroys the belt. Armory rack built (A5). The walk-through Museum hall comes next (A5m) |
+| Museum, Armory rack, Vault with carried-relic risk | built: the Vault (A3; losing destroys the belt), the Armory rack (A5), and the walk-through Museum hall with pedestals and achievements on the wall (A5m) |
 | The miner carrying his build | done: weapon in hand, belt charms, and the head lamp in the element's colour (A5) |
 | Gem changes and ore stockpile | built: gems come from fights, new floors and secrets only; rigs trickle ore into crates at the Forge; ore chunks from fights (A5) |
-| Worlds, ores, guardians, cost curve, journal pages (§3) | built (A4): world palettes, ores per world with a teaser vein, guardians replace the stat gates, a new floor-price curve, the World 2 entry, journal pages in the floor-5 and floor-10 geodes, read at a Museum lectern |
+| Worlds, ores, guardians, cost curve, journal pages (§3) | built (A4): world palettes, ores per world with a teaser vein, guardians replace the stat gates, a new floor-price curve, the World 2 entry, journal pages in the floor-5 and floor-10 geodes, read in a glass case in the Museum hall (A5m) |
 
 ### Carried over from the first build (commits af36bb6, 02bfd43, 54f2f61)
 - Combat core: the timing ring around the target (perfect = crit), heavy on hold, guard and perfect parry with a counter, red wind-up ring, one wind-up at a time, zoom-to-fit camera, creatures crawling out of a burrow, knock-out back to the lift.
@@ -735,6 +735,26 @@ Starting list (add more, from basic up to extreme luck):
   - Greedy Pick (Mirror copying the Gold Tooth, three Epic-or-better relics): the Brute in 4 s. Broken on purpose, as planned.
   - Last Stand (Rare): the hourglass turns when you drop low; a sloppy guard still loses to the Brute, since each hit takes 40%.
   - Busy Mine: floor 2's rigs go from 87/s to 144/s with the Canary, and to 431/s while two oiled rigs run under the Oil Can and its Mirror copy.
+
+### A5m: the Museum you walk through (21 Dec 2026)
+- **The Museum is a hall now.** Tapping the Museum in town walks you in through an arched door at the left end (you can see the town through it). The hall is warm limestone: pilasters with brass sconces, painted wallpaper over a dark panelled wainscot, a polished slab floor and a red runner. The old one-screen Museum room, its curator and the lectern are gone; the miner does the talking.
+- **Walking.** A tap on an arrow walks to the next exhibit; holding it walks freely. Tapping an exhibit or a frame walks you there, and he stops beside it, facing it, never on top of it. Walk out through the door, or tap it, and you come out at the Museum's door in town.
+- **Cards.** Each exhibit opens a small parchment card. It goes above the exhibit if there's room, else below it, else beside it (in landscape), and never over the miner or his speech bubble. His bubble, in turn, moves down to his beard, or to his other side, if the card is in its way. The card closes when he walks off.
+- **Pedestals:** one per relic type (12), each with a velvet cushion and a brass plate.
+  - A found relic stands on the cushion as the object itself. Legendary and up get a soft beam of light from above, Celestial shimmers, and Cursed smokes. The card gives the best label you've found, its first ability line, and where it is now: on your belt, in the Vault, or lost.
+  - A lost relic stays on its pedestal as a pale plaster copy.
+  - An unfound relic is an empty cushion with a blank plate. Its card says only "An empty pedestal".
+  - Broken pieces get their own easel at the end of the hall. The outline of the whole relic fills in, piece by piece.
+- **The journal** lies under the glass of a wooden case by the door. Walk to it, then tap it again to read. Unread pages open first.
+- **New things** glint gold. The first time he stops at one he says a line: "Found you in a Tunnel Rat, didn't I.", "Took you off the Burrow King himself.", "Gold this time! Better than the last one.", and so on. From outside, while anything new waits inside, the pot on the Museum's plinth in town glints.
+- **25 achievements hang on the back wall as objects**, never a list:
+  - The kinds: framed certificates with a wax seal; the Burrow King's crown on a wooden shield; a crystal for the Prism Golem; medal frames on green velvet; gilt paintings of the relic behind each first (first Rare, Epic, Legendary, Mythic, Celestial, the first curse carried down); a brass depth gauge that shows your deepest floor; a chalk slate tallying guardian wins; a black "In memory" frame with a plaster copy of the Mythic-or-better relic you lost.
+  - The groups: 5 basic, 6 progress, 8 relic, 2 risk, and 4 hidden luck ones (Beginner's luck, Twice in a day, a forged Celestial, a Celestial in the first week).
+  - An unearned one is a nail, a pale patch on the wallpaper and a brass hint plate ("Win a fight"); its card says what it takes and "Not earned yet." A hidden one hangs under a cloth that slides off the day you earn it.
+  - Each earned card gives the name, what it took, the relic involved where there is one, and the date.
+- **Size.** Portrait fits 3 rows of frames, so the hall is about 14 units long: about 3 portrait screens, a bit more than the "about 2" in the brief, because 25 frames need the wall. Landscape fits 1 row and is about 29 units: about 2 landscape screens.
+- **Speed.** The hall is one cached strip plus one sprite per pedestal, relic and frame; a frame takes under 1 ms to draw once the sprites exist. The town costs the same as before.
+- **Test hooks:** `__t.hallFill()` fills the Museum: every relic at a spread of labels with two of them lost, Broken pieces of two relics, a journal page and about half the achievements. `__t.hallEmpty()` empties it. The test menu (A8) will get buttons for both.
 
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
