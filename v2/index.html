@@ -3902,8 +3902,7 @@ function clothOver(fw,fh){const ny=-fh/2-.12;nail(0,ny);const p=new Path2D();p.m
 const clothSpr=()=>sprite('hcloth|'+HALL.fw,[-HALL.fw/2-.12,-HALL.fh/2-.2,HALL.fw/2+.12,HALL.fh/2+.1],()=>clothOver(HALL.fw,HALL.fh));
 // test menu: fill the Museum (every relic at some rarity, a few lost or in pieces, a mix of achievements), or empty it
 function hallFill(){const LBS=['c','r','e','l','m','x','cu'],SR=['Tunnel Rat','Mole Brute','boss:Burrow King','forge',null];POOL.forEach((k,i)=>{RSRC=SR[i%SR.length];const lb=LBS[i%LBS.length];gainRel(k,lb,lb==='cu'?Object.keys(CURSE)[i%Object.keys(CURSE).length]:null);RSRC=null});
-  [POOL[2],POOL[9]].forEach(k=>{M.inv=M.inv.filter(r=>r.k!==k)});M.carry=M.inv.filter(r=>r.lb!=='cu').slice(0,3).map(r=>r.id);RA=null;rDirty=true;M.frag[POOL[1]]=2;M.frag[POOL[6]]=1;M.jp=Object.assign(M.jp||{},{1:1});
-  M.deep=Math.max(M.deep,7);(M.gd=M.gd||{})[5]=Math.max(3,M.gd[5]||0);M.wins=Math.max(M.wins||0,12);
+  [POOL[2],POOL[9]].forEach(k=>{M.inv=M.inv.filter(r=>r.k!==k)});RA=null;rDirty=true;M.frag[POOL[1]]=2;M.frag[POOL[6]]=1;M.jp=Object.assign(M.jp||{},{1:1});
   ['coin','floor','rig','fight','gold1','deep','king','tally','ten','forged'].forEach(k=>achGet(k));achGet('trag',{k:POOL[2],lb:'m'});achGet('luck1',{k:POOL[4],lb:'l'});achPoll();HALL.k='';save()}
 function hallEmpty(){Object.assign(M,{inv:[],carry:[],seen:{},frag:{},ach:{},achD:{},hseen:{},ssrc:{},achC:{},jp:{},jpR:{},legD:null,elN:0});RA=null;rDirty=true;HALL.k='';HN=0;HC=null;save()}
 function renderHall(t){const L=hallLay();HL.y0=0;HL.h=SH;HL.maxX=(L.len+2)*U+SW;HL.id='mus|'+L.k;strip(HL,camX*U);
@@ -5314,7 +5313,42 @@ function start(d){
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>JSON.parse(JSON.stringify(snap())));
-if(location.search.includes('test'))window.__t={get M(){return M},get R(){return R},get F(){return F},get P(){return P},startRun,endFloor,nextFloor,goUp,enterHall,leaveHall,hallFill,hallEmpty,hallLay,get HALL(){return HALL},get HC(){return HC},get JPG(){return JPG},floorCost,sealed,gdSkulls,wakeGd,canBuy,exitMini,act,enterRoom,openMini,get allRate(){return allRate()},handYield,floorRate,dirty(){rDirty=true},get TI(){return TI},get APL(){return APL},get room(){return room},get mg(){return mg},setCash:v=>{R.cash=v},tapWorld,get cur(){return cur},get scene(){return scene},get camX(){return camX},get GY(){return GY},get U(){return U},leaveRoom,X:c=>eval(c),get FT(){return FT},startFight,curW,noiseTick,addNoise,fStrike,fGuard,EN,snapCam(){const l=worldLen();camX=l<=VW?(l-VW)/2:clamp(P.x-VW/2,0,l-VW)}};
+/* ---- the test menu (?test only): unlock everything and try the example builds without grinding ---- */
+function tUnlock(){M.gems=Math.max(M.gems,5000);M.coins=Math.max(M.coins,1e7);M.tutF=1;M.runs=Math.max(M.runs,3);
+  M.wpns={pick:1,hammer:1,dagger:1};['pick','hammer','dagger'].forEach(k=>{M.wlv[k]=Math.max(M.wlv[k]||0,4);M.inf[k]='venom'});
+  ['slam','smoke','shield','det'].forEach(gainSkill);STATS.forEach(s=>{M.unl[s.k]=1;M.st[s.k].lv=Math.max(M.st[s.k].lv,12)});
+  M.ore=M.ore.map((n,i)=>Math.max(n,[2000,200,0,0][i]));M.ing.glow=Math.max(M.ing.glow||0,100);
+  M.deep=Math.max(M.deep,5);for(let D=1;D<=5;D++){if(!M.fl[D])genFloor(D);if(D<5)M.fl[D].forEach(q=>q[2]=Math.max(q[2],12))}
+  RA=null;rDirty=true;save();hud()}
+// the example builds: weapon, the two skills, and the belt in order (the Shaving Mirror copies the relic to its right)
+const TBUILDS=[
+  {n:'Plague',w:'dagger',sk:['smoke','slam'],c:[['toad','r'],['tally','r'],['puff','r']]},
+  {n:'Bell Wall',w:'hammer',sk:['shield','slam'],c:[['fork','r'],['bell','r'],['trumpet','r']]},
+  {n:'Greedy Pick',w:'pick',sk:['slam','smoke'],c:[['mirror','e'],['tooth','e'],['canary','l'],['oilcan','e']]},
+  {n:'Martyr',w:'hammer',sk:['slam','shield'],c:[['mirror','r'],['shackle','r'],['toad','cu','restless'],['tally','cu','shatter']]},
+  {n:'Last Stand',w:'pick',sk:['slam','smoke'],c:[['hglass','r'],['fork','cu','glass'],['tooth','e'],['bell','e']]},
+  {n:'Busy Mine',w:'pick',sk:['slam','smoke'],c:[['mirror','r'],['oilcan','r'],['canary','r']]}];
+function tBuild(b){tUnlock();M.wpn=b.w;M.skE=b.sk.slice();const used=[];
+  M.carry=b.c.map(([k,lb,cu])=>{let r=M.inv.find(r=>r.k===k&&r.lb===lb&&(r.cu||null)===(cu||null)&&!used.includes(r.id));if(!r){RSRC='test menu';r=gainRel(k,lb,cu||null);RSRC=null}used.push(r.id);return r.id});
+  RA=null;rDirty=true;save();hud();if(typeof skBtn==='function'){skBtn(0);skBtn(1)}
+  mSay(`${b.n}: ${WEAP[b.w].n}; ${b.sk.map(k=>SKILL[k].n).join(' and ')}; ${b.c.map(([k,lb,cu])=>(cu?'cursed ':'')+RELIC[k].n).join(', ')}.`,6)}
+function tMine(D){if(room)leaveRoom();if(scene==='hall')leaveHall();if(mg)return;M.deep=Math.max(M.deep,D);startRun(D)}
+function tWake(k,c,el){if(scene!=='mine'||!F||FT){mSay('Go down to a floor first.',3);return}const wd=wdOf(F.D);wake(F.D);wd.w=Object.assign(wd.w,{k,c,el,af:el?pick(Object.keys(AFX)):null});rDirty=true}
+function tMenu(){const box=document.createElement('div');box.id='tmenu';box.className='card';box.style.display='none';
+  const sec=(t)=>{const h=document.createElement('div');h.className='tmh';h.textContent=t;box.appendChild(h)},
+    btn=(t,fn,dark)=>{const b=document.createElement('button');b.className='btn '+(dark?'dark':'gold');b.textContent=t;b.onclick=()=>{box.style.display='none';fn()};box.appendChild(b)};
+  sec('Everything');btn('Unlock all',()=>{tUnlock();mSay('Everything unlocked: 3 weapons, 4 skills, floors 1 to 5, gems and ore.',5)});
+  sec('Builds (unlocks all too)');TBUILDS.forEach(b=>btn(b.n,()=>tBuild(b)));
+  sec('Fights');btn('Burrow King',()=>{tUnlock();tMine(5);setTimeout(()=>{P.x=F.gate.x+1.8;P.target=null;P.face=-1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));setTimeout(()=>mSay('He sleeps across the shaft. Tap him to wake him.',4),2200)},300)});
+  btn('Rat group here',()=>tWake('rat',3,0),1);btn('Lone Brute here',()=>tWake('brute',1,0),1);btn('Elite here',()=>tWake(Math.random()<.5?'rat':'brute',1,1),1);
+  sec('Museum');btn('Fill Museum',()=>{hallFill();mSay('Every relic and a wall of achievements. Go and look.',4)});btn('Empty Museum',()=>{hallEmpty();mSay('The Museum is bare again.',3)},1);
+  sec('Save');btn('Fresh save',()=>{if(confirm('Start a fresh v2 save?')){localStorage.removeItem(KEY);location.reload()}},1);
+  const close=document.createElement('button');close.className='btn dark';close.textContent='Close';close.onclick=()=>box.style.display='none';box.appendChild(close);
+  document.body.appendChild(box);
+  const t=document.createElement('button');t.id='tst';t.className='card';t.textContent='Test';t.onclick=()=>{box.style.display=box.style.display==='none'?'grid':'none'};$('hr').appendChild(t);
+  const st=document.createElement('style');st.textContent='#tst{pointer-events:auto;font:700 14px "Crimson Text",serif;padding:4px 10px;min-height:40px}#tmenu{position:fixed;z-index:9;left:10px;top:calc(env(safe-area-inset-top) + 70px);width:min(340px,calc(100% - 86px));max-height:calc(100% - 150px);overflow:auto;padding:26px 22px 20px;gap:6px;grid-template-columns:1fr 1fr}@media (orientation:landscape){#tmenu{left:50%;transform:translateX(-50%);width:min(600px,calc(100% - 24px));max-height:calc(100% - 100px);top:calc(env(safe-area-inset-top) + 60px);grid-template-columns:1fr 1fr 1fr}}#tmenu .btn{min-height:42px;font-size:14px;padding:6px 8px}#tmenu .tmh{grid-column:1/-1;font:700 15px "Crimson Text",serif;margin-top:4px}';document.head.appendChild(st)}
+if(location.search.includes('test'))tMenu();
+if(location.search.includes('test'))window.__t={tUnlock,tBuild,TBUILDS,tWake,tMine,get M(){return M},get R(){return R},get F(){return F},get P(){return P},startRun,endFloor,nextFloor,goUp,enterHall,leaveHall,hallFill,hallEmpty,hallLay,get HALL(){return HALL},get HC(){return HC},get JPG(){return JPG},floorCost,sealed,gdSkulls,wakeGd,canBuy,exitMini,act,enterRoom,openMini,get allRate(){return allRate()},handYield,floorRate,dirty(){rDirty=true},get TI(){return TI},get APL(){return APL},get room(){return room},get mg(){return mg},setCash:v=>{R.cash=v},tapWorld,get cur(){return cur},get scene(){return scene},get camX(){return camX},get GY(){return GY},get U(){return U},leaveRoom,X:c=>eval(c),get FT(){return FT},startFight,curW,noiseTick,addNoise,fStrike,fGuard,EN,snapCam(){const l=worldLen();camX=l<=VW?(l-VW)/2:clamp(P.x-VW/2,0,l-VW)}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 

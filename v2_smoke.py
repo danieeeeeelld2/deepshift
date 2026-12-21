@@ -1,0 +1,131 @@
+"""Smoke test for Deepshift v2 (v2/index.html).
+
+Usage: python3 v2_smoke.py [v2/index.html] [/tmp/v2smoke]
+Prints JSON; "errors" must be [].
+
+It plays a short path through Slice A in portrait and in landscape:
+a fresh save under its own key, a rig, the scripted first fight on floor 2,
+the test menu's builds, the Burrow King, floor 6, the Forge, the Museum hall,
+a town ask, and a reload that must keep the progress.
+"""
+import sys, json, os
+from playwright.sync_api import sync_playwright
+
+SRC = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else 'v2/index.html')
+OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp/v2smoke'
+os.makedirs(OUT, exist_ok=True)
+R = {}
+ALL = []
+
+
+def check(r, name, ok):
+    r.setdefault('checks', {})[name] = bool(ok)
+    if not ok:
+        ALL.append(f"{r['view']}: check failed: {name}")
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for view, (w, h) in [('portrait', (390, 844)), ('landscape', (844, 390))]:
+        ctx = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        pg = ctx.new_page()
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+        url = 'file://' + SRC + '?test'
+        pg.goto(url)
+        pg.evaluate("()=>localStorage.clear()")
+        pg.goto(url)
+        pg.wait_for_timeout(900)
+        X = lambda c: pg.evaluate("c=>__t.X(c)", c)
+        wait = pg.wait_for_timeout
+        r = {'view': view}
+
+        # a fresh save, under its own key only
+        r['fresh'] = X("({coins:M.coins,deep:M.deep,gems:M.gems,scene})")
+        X("save()")
+        keys = pg.evaluate("()=>Object.keys(localStorage)")
+        check(r, 'save key is deepshift-next only', keys == ['deepshift-next'])
+
+        # floor 1: build a rig on the first vein
+        X("startRun(1)"); wait(900)
+        X("P.x=F.veins[0].x-1.2;P.target=null"); pg.evaluate("()=>__t.snapCam()"); wait(300)
+        X("M.coins=1e4;act('build')"); wait(200)
+        check(r, 'rig built', X("M.fl[1][0][2]") >= 1)
+        pg.screenshot(path=f'{OUT}/{view}_floor1.png')
+
+        # floor 2 and the scripted first fight
+        X("M.coins=1e7;nextFloor()"); wait(900)
+        check(r, 'bought floor 2', X("M.deep") >= 2 and X("F.D") == 2)
+        X("wake(2);const w=curW();P.x=w.x-.95;startFight()"); wait(800)
+        check(r, 'first fight starts', X("!!FT"))
+        box = pg.evaluate("()=>{const b=document.getElementById('fst').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}")
+        for i in range(6):
+            pg.touchscreen.tap(box[0], box[1]); wait(260)
+        pg.screenshot(path=f'{OUT}/{view}_fight.png')
+        # the first fight holds the rat at 30% until you've guarded and parried; mark that lesson done
+        for i in range(4):
+            X("FT&&!FT.end&&(FT.tut&&(FT.tut.step=3),FT.foes.forEach(f=>{f.hp=1}),liveFoes().forEach(f=>strikeFoe(f,5,false,'tap')))"); wait(1200)
+        wait(3500)
+        r['fight'] = X("({ft:!!FT,tut:M.tutF,wins:M.wins})")
+        check(r, 'first fight won', not r['fight']['ft'] and r['fight']['tut'] == 1 and r['fight']['wins'] >= 1)
+
+        # the test menu: a build, then the Burrow King
+        pg.click('#tst')
+        pg.click("#tmenu .btn:text-is('Plague')"); wait(300)
+        r['plague'] = X("({w:M.wpn,belt:carried().map(r=>r.k)})")
+        check(r, 'Plague build applied', r['plague'] == {'w': 'dagger', 'belt': ['toad', 'tally', 'puff']})
+        pg.click('#tst')
+        pg.click("#tmenu .btn:text-is('Burrow King')"); wait(1500)
+        check(r, 'on floor 5', X("F&&F.D") == 5)
+        X("wakeGd()"); wait(900)
+        check(r, 'guardian fight starts', X("!!(FT&&FT.w.g)"))
+        pg.screenshot(path=f'{OUT}/{view}_king.png')
+        for i in range(10):
+            if not X("!!FT"):
+                break
+            X("FT&&!FT.end&&(FT.tut&&(FT.tut.step=3),FT.foes.forEach(f=>{f.hp=1}),liveFoes().forEach(f=>strikeFoe(f,5,false,'tap')))"); wait(1500)
+        wait(3000)
+        r['king'] = X("({ft:!!FT,gd:M.gd,det:M.sk.includes('det')})")
+        check(r, 'Burrow King beaten', not r['king']['ft'] and (r['king']['gd'] or {}).get('5', 0) >= 1)
+        check(r, 'Detonate learned', r['king']['det'])
+        X("M.coins=1e12;nextFloor()"); wait(900)
+        check(r, 'floor 6 opens', X("F&&F.D") == 6)
+
+        # the Forge: buy the Master pickaxe
+        X("goUp()"); wait(500); X("leaveRoom()"); wait(300)
+        X("M.gems=Math.max(M.gems,100);enterRoom('forge')"); wait(400)
+        pk = X("M.forge.pick"); X("forgeBuy(0)"); wait(1900)
+        check(r, 'Forge buy', X("M.forge.pick") == pk + 1)
+        pg.screenshot(path=f'{OUT}/{view}_forge.png')
+        X("leaveRoom()"); wait(300)
+
+        # a town ask: the smith's copper, settled in the Forge
+        X("M.ask=null;M.askDone={};M.askNx=0;M.ore[0]=80"); wait(400)
+        check(r, 'an ask starts', X("M.ask&&M.ask.id") == 'bellows')
+        X("enterRoom('forge')"); wait(400)
+        check(r, 'ask settled', X("!!(M.askDone&&M.askDone.bellows)"))
+        X("leaveRoom()"); wait(300)
+
+        # the Museum hall, full
+        X("hallFill();enterHall()"); wait(900)
+        check(r, 'Museum hall opens', X("scene") == 'hall')
+        pg.screenshot(path=f'{OUT}/{view}_hall.png')
+        X("leaveHall()"); wait(500)
+
+        # a reload keeps everything
+        before = X("({deep:M.deep,wins:M.wins,gd5:(M.gd||{})[5]||0,inv:M.inv.length,pick:M.forge.pick})")
+        X("save()"); pg.reload(); wait(1200)
+        after = X("({deep:M.deep,wins:M.wins,gd5:(M.gd||{})[5]||0,inv:M.inv.length,pick:M.forge.pick})")
+        r['reload'] = after
+        check(r, 'reload keeps progress', before == after)
+        pg.screenshot(path=f'{OUT}/{view}_town.png')
+
+        r['errors'] = errs
+        ALL += [f'{view}: {e}' for e in errs]
+        R[view] = r
+        ctx.close()
+    b.close()
+
+R['errors'] = ALL
+print(json.dumps(R, indent=1))
