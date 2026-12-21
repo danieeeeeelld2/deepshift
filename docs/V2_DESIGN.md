@@ -600,9 +600,9 @@ Starting list (add more, from basic up to extreme luck):
 | Item | Status |
 |---|---|
 | Save key `deepshift-next`, no import from any older key | done (checked in a browser: v2 starts fresh and leaves `deepshift-v2` and `deepshift-v3` untouched) |
-| Flow rules (§2) and the §9 fixes | not started |
+| Flow rules (§2) and the §9 fixes | built (A7): faster walking and a town jog, arrow taps step to the next stop, the miner works a vein from beside it, the lift returns you to your vein, the same brass floor keys at every cage with lamp pips and rattles, the gold-rush bell, the miner's voice instead of the hint bar, the next goal chalked on the lift board, a gentle Power ring intro, the supply cart's tool on top, upgrades that show (handover, rig collars, pick ferrules, the harder first swing) |
 | Training (§7) | built (A6): results card on a miss, medals that land mid-run, medal gates at Lv 10, 20 and 30, XP evened out across the four games (bot-measured), Gold teaches a move in person, the trainer's line on Done, Ore Sort sorts the ores you've found |
-| Town asks (§8) | not started |
+| Town asks (§8) | built (A7): four asks from the smith, the lift man and the trainer, one at a time, each with an in-world reward |
 | Combat core: pads, rings, groups with the attack token, rig assists | built: strike and guard pads in a combat bar (bottom third), skills and potion above them, left-hand mirror in settings, tap a creature to target it, one wind-up at a time with a gap that shrinks as the group grows, idle shuffling. Rig assists built (A5): Lv 10+ rigs near the fight throw an ore chunk each; the loose rock, the lamp flash and the ore chunk loot are built too |
 | Pickaxe, Warhammer, Daggers, Venom | built: combat side, each weapon's own Power ring in the mine (A5), forged at the Armory rack, Venom from Glowcap at the Forge |
 | Ground Slam, Smoke Step, Rock Shield, Detonate | built; Detonate comes from the Burrow King (A4); Ground Slam, Smoke Step and Rock Shield from Gold in Pickaxe Strike, Cart Run and Beam Brace (A6) |
@@ -755,6 +755,46 @@ Starting list (add more, from basic up to extreme luck):
 - **Size.** Portrait fits 3 rows of frames, so the hall is about 14 units long: about 3 portrait screens, a bit more than the "about 2" in the brief, because 25 frames need the wall. Landscape fits 1 row and is about 29 units: about 2 landscape screens.
 - **Speed.** The hall is one cached strip plus one sprite per pedestal, relic and frame; a frame takes under 1 ms to draw once the sprites exist. The town costs the same as before.
 - **Test hooks:** `__t.hallFill()` fills the Museum: every relic at a spread of labels with two of them lost, Broken pieces of two relics, a journal page and about half the achievements. `__t.hallEmpty()` empties it. The test menu (A8) will get buttons for both.
+
+### A7: flow and town life (21 Dec 2026)
+**Walking and arriving**
+- Walking is 50% faster (3.6 units a second), and in town the miner jogs (another 30%, with a bigger bob, lean and stride).
+- A tap on an arrow walks to the next stop: the next building in town; in the mine, the next vein, the cage, the supply cart, the sealed shaft or a waiting creature. Holding an arrow still walks freely.
+- The miner works a vein from beside it (1.2 units to the side, facing it), never standing in front of it. If he stops on top of one, he steps to its side.
+- The lift brings you back to the vein you were last working on that floor. The big "Floor N" title shows only the first time you reach a floor.
+
+**The lift**
+- Every cage carries the same brass panel of floor keys as the lift room, so you can ride floor to floor without going up. Going up from the mine is two taps: the cage, then the up key.
+- Each key has three lamp pips: every rig on the floor at Lv 10, the floor's secrets found, and its elite beaten.
+- A key rattles while a creature waits on its floor.
+- A gold rush rings the town bell. The lift man calls out the floor (in town his bubble points to the lift), and the floor's key glows gold.
+- The floor number moved off the gem box onto a plaque on the cage; the gem box always shows gems.
+
+**The miner's voice**
+- The parchment hint bar and the goal chip are gone. When you hesitate (7 seconds, 3.5 on a new save), the miner says the one thing that matters, once, or at most every 4 minutes.
+- The lift room's chalkboard has a third line: "Next: ..." with the current goal.
+- On floor 1 the first Power rings are slower, and the miner says "Tap when the ring meets the circle" once. A miss now says why under the ring ("Too early", "Too late", "Streak lost") with a red flash.
+- The away-coins line is said by the miner instead of a toast.
+
+**Upgrades you can see**
+- **The smith hands you what you buy:** it flies from its card onto the anvil, glows hot through the blow, then hops down in front of you with a glint.
+- **Drill blueprints are fitted on your rigs the next time you reach each floor:** every rig does the milestone fanfare with a "Fitted!" stamp, and the miner says so. Brass collars on every drill shaft show the level (one from Lv 1, two from Lv 3, three from Lv 6).
+- **The Master pickaxe** gets a brass ferrule on its handle at Lv 1 and a second at Lv 3. (A gilded edge for Lv 6 was tried and dropped: it read as a stray line.)
+- **The first swing after training hits visibly harder:** a burst, a shake and "Harder!".
+- **The supply cart** shows its best tool you can afford on top of the load (a pickaxe, a drill bit or a rolled map), with a glint. Tapping the cart or its SUPPLY sign walks you there.
+
+**Town life**
+- **Asks, not quests.** One person at a time asks for one thing, with a reason, in a bubble over their building. It shows each time you come back to town; if the building is off screen, the bubble sits at the screen's edge with its tail pointing the way. In the mine, the miner says once that he has what they wanted. Walking into their room settles it there and then; walking in before you have it, they ask again.
+
+  | Who | Asks | When it starts | Reward |
+  |---|---|---|---|
+  | The smith | 60 Copper for his leaking bellows | after your first run, once you have some Copper | a free Master pickaxe level, handed over |
+  | The lift man | deal with whatever chews his cables on floor 2 (win a fight there) | after the first fight, with floor 2 owned | a relic from his cable drum, rolled like an elite's drop |
+  | The trainer | a Silver medal at any station | after your first training | the next locked station opens free (20 gems if none is left) |
+  | The smith | 12 Silver for a new drill bit | after his first ask, with floor 4 owned | a free drill blueprint level, fitted on your next visit |
+
+  After each one there is a 90-second pause before the next person asks.
+- **The Mole Den** answers a tap with a short line from the mole (it peeks out and squeaks). The Sacrifice Machine gets a line from the miner. Neither opens an empty panel any more.
 
 ### A6: training (21 Dec 2026)
 - **A run ends on a miss with a results card.** The game dims behind it. The card shows:
