@@ -66,11 +66,11 @@ const AEN={
     atk:[{k:'bite',wind:.52,act:.16,rec:.6,lunge:1.3,z:[.1,1.75],reach:1.7,d:12,kb:.5,p:1},
       {k:'pounce',atk:'pounce',wind:.85,act:.26,rec:.95,lunge:2.5,z:[.4,3],reach:3,min:1.9,d:17,kb:.8,p:.5,open:1,rd:2}]},
   // slow and heavy; plain blows don't stop it. A pound shakes a wide stretch in front of it, then leaves it stuck and open
-  brute:{n:'Mole Brute',hp:600,spd:1.15,r:.56,want:1.15,bar:[1.22,1.7],h:1.62,sp:1.12,poise:1,stag:.17,
+  brute:{n:'Mole Brute',hp:600,spd:1.15,r:.56,want:1.15,bar:[1.22,1.96],h:1.62,sp:1.12,poise:1,stag:.17,
     atk:[{k:'swipe',atk:'swipe',wind:.75,act:.16,rec:.62,z:[.1,1.5],reach:1.42,d:17,kb:.6,p:.6},
       {k:'double',atk:'swipe',wind:.75,act:.16,rec:.7,n:2,gn:.42,z:[.1,1.5],reach:1.42,d:14,kb:.35,p:.3,rd:3,el:1},
       {k:'pound',atk:'pound',wind:1.05,act:.18,rec:1.3,z:[.1,2.1],reach:1.9,d:27,kb:1.1,p:.4,open:1}]},
-  king:{n:'Burrow King',hp:2100,spd:1.25,r:.8,want:1.5,bar:[2.04,2.52],h:1.92,sp:1.68,poise:2,stag:.09,boss:1,
+  king:{n:'Burrow King',hp:2100,spd:1.25,r:.8,want:1.5,bar:[2.04,2.92],h:1.92,sp:1.68,poise:2,stag:.09,boss:1,
     atk:[{k:'swipe',atk:'swipe',wind:.75,act:.16,rec:.55,z:[.1,2.05],reach:1.95,d:18,kb:.7,p:.45},
       {k:'double',atk:'swipe',wind:.72,act:.16,rec:.7,n:2,gn:.42,z:[.1,2.05],reach:1.95,d:15,kb:.4,p:.35},
       {k:'pound',atk:'pound',wind:1.1,act:.18,rec:1.35,z:[.1,2.9],reach:2.6,d:28,kb:1.2,p:.3,open:1},
@@ -289,13 +289,13 @@ function aFoe(f,dt){const e=AEN[f.k],p=A.p;
     if(dist>e.want+.05)aStep(f,Math.sign(dx)*e.spd,dt);else if(dist<e.want-.35)aStep(f,-Math.sign(dx)*e.spd*.6,dt);
     return}
   if(f.st==='wind'){if(f.und&&Math.random()<dt*22){aBurst(f.x+rand(-.45,.45),.12,'#9c7657',2);A.shake=Math.max(A.shake,2.5)}
-    if(f.t>=f.windT){f.st='act';f.t=0;f.hit=0;if(a.dig){f.und=1;f.st='under';f.zone=null;f.atk=null;f.stun=0;aBurst(f.x,.1,'#9c7657',18);return}
+    if(f.t>=f.windT){f.st='act';f.t=0;f.hit=0;if(a.k==='pound'){A.shake=Math.max(A.shake,6);snd('stomp',1,1,f.x);for(let i=0;i<5;i++)aBurst(f.x+f.face*(.7+(a.z[1]-.7)*i/4),.05,'#b09878',3)}if(a.dig){f.und=1;f.st='under';f.zone=null;f.atk=null;f.stun=0;aBurst(f.x,.1,'#9c7657',18);return}
       if(a.round){f.und=0;aBurst(f.x,.1,'#9c7657',22);A.shake=Math.max(A.shake,9);snd('slam',1,1,f.x);aClampP()}aPerfect(f)}return}
   if(f.st==='act'){if(a.lunge&&!f.hit){const nx=f.x+f.face*a.lunge/a.act*dt;f.x=clamp(nx,.4,ALEN-.4);const w=A.wall;if(w&&w.t<6&&(w.x-f.x)*f.face<aR(f)&&(w.x-f.x)*f.face>-.5){f.hit=1;f.x=w.x-f.face*(aR(f)+.2);A.wall=null;aBurst(w.x,.5,'#a59c8e',16);snd('rubble',1,1,w.x)}}
     if(!f.hit&&f.t<=Math.max(AQ.land,a.lunge?a.act:0)+.06&&aInZone(p.x,f)){if(aPInv())aPerfect(f);else if(p.smoke<=0||p.smD)aHitP(f,a)}
     // a blow that lands in the smoke he left behind is a Perfect, and it readies both skills
     if(p.smoke>0&&!p.smD&&f.st==='act'&&aInZone(p.smx,f)){p.smD=1;p.cd=[0,0];aPerf(f)}
-    if(f.st==='act'&&f.t>=a.act){if(a.k==='pound'){A.shake=Math.max(A.shake,6);snd('stomp',1,1,f.x);for(let i=0;i<5;i++)aBurst(f.x+f.face*(.7+(a.z[1]-.7)*i/4),.05,'#b09878',3)}
+    if(f.st==='act'&&f.t>=a.act){
       f.hn=(f.hn||0)+1;if(f.hn<(a.n||1)){f.face=Math.sign(dx)||f.face;f.st='wind';f.windT=a.wind*A.R.w;f.t=f.windT-a.gn*A.R.w;aZone(f)}else{f.st='rec';f.t=0;if(a.open)f.open=a.rec}
       if(a.lunge){const d=aR(f)+.28;if(!aPInv()&&Math.abs(f.x-p.x)<d)f.x=clamp(p.x-f.face*d,.4,ALEN-.4)}}return}
   if(f.st==='rec'){if(f.t>=a.rec){f.st='walk';f.t=0;f.zone=null;f.atk=null;if(f.k==='rat')f.back=.45}}}
@@ -330,12 +330,17 @@ function aFoesDraw(t){A.foes.forEach(f=>{if(f.st==='hide')return;if(f.dead&&f.de
   if(f.st==='wind'){const k=aWK(f);wind=ease(Math.min(1,k/.7));if(k>.7)jx=Math.sin(t*55)*.012*(1+(f.k==='rat'?0:.6))}
   else if(f.st==='act'){wind=1;lunge=clamp(f.t/Math.min(a.act,.12),0,1)}else if(f.st==='rec'){lunge=a&&a.open?1-clamp((f.t-a.rec+.3)/.3,0,1):Math.max(0,1-f.t/.3)}
   if(a&&a.dig){wind=wind*.6;lunge=0}
-  const o={wind:a&&a.lunge&&f.st==='act'?Math.max(0,1-lunge*1.5):wind,lunge,hurt:f.hurt,walk:f.walk,dead:f.dead?clamp(f.deadT/.8,0,1):0,stun:f.stun>0||f.open>0,atk:a&&(a.dig?'pound':a.atk),flash:f.flash};
+  // a mole's blow, from the first gathering to the paw back at rest. The second blow of a double comes from the other arm
+  let blow=null;if(f.k!=='rat'&&a&&!a.dig&&!f.dead&&(f.st==='wind'||f.st==='act'||f.st==='rec')){const k=a.atk==='pound'?'pound':'swipe',n=f.st==='rec'?(a.n||1)-1:f.hn||0,act=f.st==='act';
+    blow=Object.assign(f.st==='wind'?blowAt(k,{left:Math.max(1e-4,f.windT-f.t),T:n?a.gn*A.R.w:f.windT}):blowAt(k,{since:f.t+(act?0:a.act),rec:a.rec,stuck:a.open?a.rec+(act?a.act:0)-f.t:undefined}),{k,n,far:n%2})}
+  const o={blow,dig:!!(a&&a.dig&&f.st==='wind'),wind:a&&a.lunge&&f.st==='act'?Math.max(0,1-lunge*1.5):wind,lunge,hurt:f.hurt,walk:f.walk,dead:f.dead?clamp(f.deadT/.8,0,1):0,stun:f.stun>0||f.open>0,atk:a&&(a.dig?'pound':a.atk),flash:f.flash};
   const ga=f.dead?1-clamp((f.deadT-.9)/.6,0,1):1;g.globalAlpha=ga;
   if(f.st==='emerge'){g.save();g.beginPath();g.rect(0,0,SW,GY+.02*U);g.clip();g.translate(0,(1-ease(f.em))*(aBody(f)-.05)*U);drawFoe(f,f.x,f.face,o);g.restore()}
-  else drawFoe(f,f.x+jx,f.face,o);g.globalAlpha=1})}
+  else drawFoe(f,f.x+jx,f.face,o);f._fr=blow&&!f.dead&&blow.c>1.25&&blow.c<2.7&&!blow.far?o:null;g.globalAlpha=1})}
+// the arm that strikes passes in front of the miner, the rest of the creature stays behind him. Only the part that crosses him is painted again: past his lamp it already lies in the light
+function aArmsFront(){const p=A.p;A.foes.forEach(f=>{if(f._fr&&!f.und&&(f.st==='wind'||f.st==='act'||f.st==='rec')){const d=Math.sign(f.x-p.x)||1,x0=(p.x-camX)*U;f._fr.front=1;g.save();g.beginPath();g.rect(d>0?x0-2*U:x0-.56*U,-1e4,2.56*U,2e4);g.clip();drawFoe(f,f.x,f.face,f._fr);g.restore()}})}
 // where the glint sits: a mole's raised claws, a rat's eye
-function aGlint(f){if(f.st!=='wind'||f.und||f.atk.dig)return;const left=f.windT-f.t,T=.3;if(left>T)return;const k=1-left/T,e=AEN[f.k],m=(EN[f.k].sc||1)*(f.el?1.18:1)*f.sc,sz=f.k==='rat'?.15:.2,pt=f.k==='rat'?(f.atk.k==='pounce'?[.47,.3]:[.29,.6]):f.atk.atk==='pound'?[.08,1.56]:[-.24,1.38];
+function aGlint(f){if(f.st!=='wind'||f.und||f.atk.dig)return;const left=f.windT-f.t,T=.3;if(left>T)return;const k=1-left/T,e=AEN[f.k],m=(EN[f.k].sc||1)*(f.el?1.18:1)*f.sc,sz=f.k==='rat'?.15:.2,pt=f.k==='rat'?(f.atk.k==='pounce'?[.47,.3]:[.29,.6]):(tp=>[tp[0],-tp[1]-.06/m])((f._tip||[[-.1,-1.5],[-.1,-1.5]])[f.atk.atk!=='pound'&&(f.hn||0)%2?0:1]);
   const x=(f.x+pt[0]*m*f.face-camX)*U,y=GY-pt[1]*m*U,q=Math.sin(Math.min(1,k*1.15)*Math.PI*.62);g.save();g.globalCompositeOperation='lighter';rglow(x,y,.34*U*q,'#fff2c8',.5);tf(x,y,U,()=>{g.rotate(k*.9);twinkle(0,0,sz*q,'#fffdf0');twinkle(0,0,sz*q,'#fffdf0')});g.restore()}
 function aBurrows(){[...new Map(A.foes.map(f=>[f.hx??=f.x,f.k])).entries()].forEach(([x,k])=>{const sx=(x-camX)*U;if(sx>-U&&sx<SW+U)tf(sx,GY,U,()=>burrow(0,k))})}
 // burning: little flames lick up the creature (as in v2)
@@ -406,7 +411,7 @@ function actRender(now){const t=now/1000,w=SW,h=SH;g.setTransform(dpr,0,0,dpr,0,
   g.fillStyle=pl.far;g.fillRect(-20,-20,w+40,h+40);strip(ML.far,cam);strip(ML.wall,cam);
   F.beams.forEach((bm,i)=>{const px=(bm.x-camX)*U;if(px<-U*2||px>w+U*2)return;tf(px,GY,U,()=>{lglow(0,-2.42,.5,'#ffd070',.5+.1*Math.sin(t*7+i))})});
   F.gl.forEach(([x,y,k,p])=>{const px=(x-camX)*U;if(px<-20||px>w+20)return;const tw=Math.sin(t*2+p);if(tw>.85)tf(px,GY,U,()=>twinkle(0,-y-.12,.07*(tw-.85)/.15*1.4,'#fffbe0'))});
-  aBurrows();aWorldFx(t);aFoesDraw(t);aFlames(t);aMiner(t);A.foes.forEach(f=>{if(f.und&&!f.dead)drawMound(f,t)});aSmoke(t);
+  aBurrows();aWorldFx(t);aFoesDraw(t);aFlames(t);aMiner(t);aArmsFront();A.foes.forEach(f=>{if(f.und&&!f.dead)drawMound(f,t)});aSmoke(t);
   // lantern light (as on a mine floor): a low-res darkness map with warm pools
   const lights=[];F.beams.forEach(b=>lights.push([(b.x-camX)*U,GY-2.45*U,2.9*U,1,1]));const p=A.p;lights.push([(p.x-camX+.22*p.face)*U,GY-1.25*U,2.3*U,.95,.6]);
   A.foes.forEach(f=>{if(f.st!=='hide'&&!(f.dead&&f.deadT>1.2))lights.push([(f.x-camX)*U,GY-.6*U,(f.k==='king'?2.1:1.6)*U,.88,f.burn>0?.3:0])});

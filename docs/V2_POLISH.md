@@ -209,6 +209,9 @@ Later the same day, after playing the combat page (typed or spoken in Hebrew):
 - **The rat's jaw is very weird.** Done: a short lower jaw tucked under the snout; it opens from the cheek for a bite, with a real mouth inside.
 - **All the black outlines in the game must be one colour**, not some faded and some black, a colour that fits everything. Done: the ink is the warm near-black the game already used most (`OUT`, #2b1d16). Two things made lines look faded: lamp light was painted over the drawing and washed the ink out (now it brightens the colours and leaves the ink alone), and some 45 lines had a dark colour of their own, the town's trees and bushes in the middle distance among them.
 - **Arms that strike must be one arm** (2026-12-22): the mole's arm looked like two Lego parts joined at the elbow that simply fold. Every arm is one drawn shape from shoulder to hand, and a blow is a real animation of it, in v2 and on the combat page.
+- **The hammer's blow** (2026-12-22): it looks like pulling the cord of a train's whistle. The hand is pulled up instead of swinging. It needs a real hammer movement, a swing.
+- **The keepers inside the buildings** (2026-12-22): on entering any building, the character who runs it looks very small for the room. Fix it in every building.
+- **The Vault seen from the valley** (2026-12-22): it looks terrible now. Redesign its outside completely.
 
 ## Progress
 
@@ -224,6 +227,10 @@ Later the same day, after playing the combat page (typed or spoken in Hebrew):
 | The moles' voices without breath | pushed: before a heavy blow the paws come down, the claws scrape the dirt, two short squeaks, then one squeal that climbs until the blow. No mole breathes any more, in fights or in town |
 | Speech bubbles in v2 | pushed: warm parchment like the plates of the HUD, the same thin outline as the rest of the game, a tail that bends to the speaker's head and a box right over it. Lines are equally long. In town one person speaks at a time, and in a fight the miner's words stay on his own side, clear of the creature's intent |
 | 2b Stretched structures (§3) | in work: the mini-games' sign, Pickaxe Strike's bar and boulder, the Training Hall's boulder and the smith's anvil are redrawn. the Vault's relic rack is built from parts that keep their size on every screen. The rock above the mine tunnel has real stones instead of flattened ovals, its layers are wavy, and the stalactites and crystals grow out of the ceiling. Potions & Spells has a turned lectern on three carved feet and a thick old spell book with brass corners; both keep their proportions on every screen. Still to look at: the Forge's weapon rack, the shed beside the Mine, the beams of the combat chamber |
+| One-piece arms and real blows (the moles and the King) | pushed: each arm is one drawn shape that grows out of the shoulder, and every blow has key poses: weight back, paw behind the head, over the top in an arc, claws raking down to the floor, a short recovery. The heavy blow rears up with both paws overhead and slams them into the ground, where they stay while the mole is open. The arm that strikes passes in front of the miner. No timing or damage changed |
+| The hammer's blow | next |
+| Bigger keepers in every room | not started |
+| The Vault's outside | not started |
 | 3a Icons (§8) | not started |
 | 3b Build screen (§9) | not started; the other screens wait for approval |
 | 4 Grumpy design review (§1) | not started |

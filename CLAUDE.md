@@ -15,6 +15,7 @@ Daniel writes or speaks in Hebrew, sometimes in English. Reply in the language o
   - uniform dark outlines of the same width everywhere, based on `OLW`, and in `v2/` and `active/` all in the one colour `OUT`: no faded or tinted outlines (Daniel, 2026-12-22). The far distance in town has no outline at all;
   - side-profile characters;
   - one shared body for every character: a short, wide dwarf with a big head and beard.
+  - an arm is one drawn shape from shoulder to hand, never two jointed pieces, and a blow is a real animation: wind-up, a swing along an arc, contact, follow-through (Daniel, 2026-12-22). Check it as a strip of frames. The mole's key poses are `BCLIP`, its arm `limbShape`.
 - **Round things must be truly round.** For the sun, markers and knobs, use `CIR()` or `Path2D.ellipse`. `EL()` is deliberately wobbly.
 - **Grass:**
   - Never invent new grass, and never redraw the path-edge grass in `drawTownGround`. He hated it when new spiky blades appeared everywhere.

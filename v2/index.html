@@ -676,12 +676,13 @@ function inkSil(p,m,c){if(!m)return;g.lineWidth=OLW/K;g.strokeStyle=c||OUT;g.lin
 function ink(p,m,c){m=m===undefined?1:m;if(!m)return;const w=OLW/K;g.lineWidth=w*.42;g.strokeStyle=c||OUT;g.lineJoin='round';g.lineCap='round';g.stroke(p);
   g.save();const cp=new Path2D();cp.rect(-1e4,-1e4,2e4,2e4);cp.addPath(p);g.clip(cp,'evenodd');g.lineWidth=w;g.stroke(p);g.restore()}
 // fill with a soft painted volume (light upper-left, darker sack-like lower-right), brush-inked edge
+function celC(bb,o){const w=bb[2]-bb[0],h=bb[3]-bb[1],dx=o.dx===undefined?.7:o.dx,dy=o.dy===undefined?1:o.dy,L=Math.hypot(dx,dy)||1;
+  return {x:(bb[0]+bb[2])/2-dx/L*w*.24,y:(bb[1]+bb[3])/2-dy/L*h*.26,r:Math.max(w,h,.001)*.8}}
+function celGr(bb,c,o){const {x,y,r}=celC(bb,o),gr=g.createRadialGradient(x,y,r*.04,x,y,r);gr.addColorStop(0,hi(c,.045));gr.addColorStop(.4,c);gr.addColorStop(1,o.sc||sh(c,.17));return gr}
 function cel(p,c,o){o=o||{};const lw=o.lw===undefined?1:o.lw,tr=isTr(c),bb=p._bb,ga=g.globalAlpha;
   if(lw&&!tr&&o.oc!=='none')inkSil(p,lw,o.oc);
   const sd=o.sd===undefined?.06:o.sd;
-  if(sd&&bb&&!o.sp&&typeof c==='string'&&!tr&&CELM!=='flat'){const w=bb[2]-bb[0],h=bb[3]-bb[1],dx=o.dx===undefined?.7:o.dx,dy=o.dy===undefined?1:o.dy,L=Math.hypot(dx,dy)||1,
-      cx=(bb[0]+bb[2])/2-dx/L*w*.24,cy=(bb[1]+bb[3])/2-dy/L*h*.26,r=Math.max(w,h,.001)*.8,gr=g.createRadialGradient(cx,cy,r*.04,cx,cy,r);
-    gr.addColorStop(0,hi(c,.045));gr.addColorStop(.4,c);gr.addColorStop(1,o.sc||sh(c,.17));g.fillStyle=gr;g.fill(p)}
+  if(sd&&bb&&!o.sp&&typeof c==='string'&&!tr&&CELM!=='flat'){g.fillStyle=celGr(bb,c,o);g.fill(p)}
   else if(CELM==='flat'&&sd&&typeof c==='string'&&!tr){g.fillStyle=c;g.fill(p);g.save();g.clip(p);g.fillStyle=o.sc||sh(c,.15);g.fill(p);g.translate(-sd*1.25*(o.dx===undefined?.7:o.dx),-sd*1.25*(o.dy===undefined?1:o.dy));g.fillStyle=c;g.fill(p);g.restore()}
   else{g.fillStyle=c;g.fill(p);
     if((sd||o.sp)&&(PAINT||sd>=.035||o.sp)){g.save();g.clip(p);
@@ -5260,7 +5261,7 @@ function strikeFoe(f,d,crit,kind,o){if(f.dead||f.und)return;
   if(wpn().stag&&!['bomb','chain','venom','skill','heavy','cash','react','rig','rubble','spell'].includes(kind))addStag(f,(kind==='counter'?.3:crit?.22:.14)*(f.boss?.5:f.el?.75:1));
   onHit(f,d,crit,kind)}
 // stunned: it can't act, and every blow lands half again as hard. This is the open window: after a parry, a big swing of its own, a break
-function stunFoe(f,T,word,c){if(f.dead||f.und)return;if(FT.tok===f)FT.tok=null;if(FT.ring&&FT.ring.f===f)FT.ring=null;f.stun=Math.max(f.stun||0,T);f.st='stun';f.n=0;f.nx=null;if(word)pop(f,word,c||'#ffe08a',.4);rEv('open',{f,T})}
+function stunFoe(f,T,word,c){if(f.dead||f.und)return;f.plant=0;if(FT.tok===f)FT.tok=null;if(FT.ring&&FT.ring.f===f)FT.ring=null;f.stun=Math.max(f.stun||0,T);f.st='stun';f.n=0;f.nx=null;if(word)pop(f,word,c||'#ffe08a',.4);rEv('open',{f,T})}
 // the stone hide gives: plates fall off, and the Brute goes wild (faster wind-ups, shorter rests, a flurry)
 function crack(f){if(f.rage)return;f.arm=0;f.rage=1;pop(f,'Armour cracked!','#e8b090',.42);burst(f.x,EN[f.k].sp*.75,'#8d949c',18);burst(f.x,EN[f.k].sp*.45,'#6e757e',10);FT.shake=Math.max(FT.shake,6);snd('shbrk');
   stunFoe(f,.7);if(!M.tipRage){M.tipRage=1;FT.hint="Its hide's cracked. Now it's angry, and fast!"}rEv('crack',{f})}
@@ -5334,7 +5335,7 @@ function foeAI(f,dt){const e=EN[f.k];f.t+=dt;f.hurt=Math.max(0,f.hurt-dt*3);f.fl
       else if(a.call){f.st='call';f.cT=a.call;f.cDmg=0;snd('ratC');if(!M.tipCall){M.tipCall=1;FT.hint="It's calling for help! Hit it hard to shut it up."}}
       else{f.n=a.n||1;f.st='wind';f.windT=a.wind*wk;FT.ring={f,t:0,T:f.windT};foeSnd(f,a.heavy?'C':'A');if(FT.tut&&!FT.tipW){FT.tipW=1;FT.saidH=null;FT.hint="It's going to bite! Tap guard as the red ring closes."}}}}
   else if(f.st==='wind'){if(FT.ring&&FT.ring.f===f)FT.ring.t=f.t;if(f.t>=f.windT){foeHit(f);if(f.st==='stun'||f.dead){f.n=0}else{f.n--;if(f.n>0){f.st='wind';f.t=0;f.windT=f.atk.gn;FT.ring={f,t:0,T:f.windT,fast:1}}
-      else if(f.atk.open){stunFoe(f,f.atk.open,'Open!');if(!M.tipOpen){M.tipOpen=1;FT.hint="It's stuck! Hit it while it's open."}}else{f.st='rec';f.t=0;FT.ring=null;if(FT.tok===f)FT.tok=null}}}}
+      else if(f.atk.open){stunFoe(f,f.atk.open,'Open!');f.plant=f.stun;if(!M.tipOpen){M.tipOpen=1;FT.hint="It's stuck! Hit it while it's open."}}else{f.st='rec';f.t=0;FT.ring=null;if(FT.tok===f)FT.tok=null}}}}
   else if(f.st==='rec'){if(f.t>=f.atk.rec){f.st='idle';f.t=0;f.gap=rand(e.gap[0],e.gap[1])*(f.el?.85:1)*(f.af==='swift'?.7:1)*(f.rage?.6:1)}}
   else if(f.st==='brace'){if(f.armMax&&!f.rage)f.arm=Math.min(f.armMax,f.arm+f.armMax*.07*dt);if(f.boss)f.hp=Math.min(f.max,f.hp+f.max*.012*dt);if(f.t>=f.bT){f.st='idle';f.t=0;f.gap=rand(.15,.4);if(FT.tok===f)FT.tok=null}}
   else if(f.st==='call'){if(f.t>=f.cT){f.st='idle';f.t=0;f.gap=rand(.4,.8);if(FT.tok===f)FT.tok=null;callHelp(f)}}}
@@ -5759,46 +5760,128 @@ function ratArt(P){const fur='#7c6a5c',fur2='#68584c',belly='#b49c84',pink='#c89
 // two-bone arm: shoulder S, hand target H, bone lengths a,b; bend: +1 elbow below the line, -1 above
 function ik2(S,H,a,b,bend){let dx=H[0]-S[0],dy=H[1]-S[1],d=Math.hypot(dx,dy)||1e-6;dx/=d;dy/=d;const dd=clamp(d,Math.abs(a-b)+1e-4,a+b-1e-4),al=(a*a-b*b+dd*dd)/(2*dd),h=Math.sqrt(Math.max(0,a*a-al*al))*(bend||1);
   const E=[S[0]+dx*al-dy*h,S[1]+dy*al+dx*h],Hc=[S[0]+dx*dd,S[1]+dy*dd];return [E,Hc]}
-// the Mole Brute: a hulking wild cousin of the town's mole, up on its hind legs like a bear.
-// Huge spade paws with long claws, velvet fur, a pink star snout. P.atk 'swipe' (near paw back, then down) or 'pound' (both paws high, then into the ground)
-function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#463830':'#5a4539',belly=kg?'#988270':'#a2826c',paw=kg?'#c09a80':'#c79c80',claw=kg?'#efe7d8':'#e6dccb',w=P.wind||0,l=P.lunge||0,hu=P.hurt||0,t=P.t||0,dd=P.dead||0,br=Math.sin(P.br||0),pound=P.atk==='pound';
-  shadowE(0,0,.62,.09,.38*(1-dd),'#1a0e08');
-  const bz=!!P.brace,lean=(pound?-.16*w+.3*l:bz?-.05*w:-.1*w+.2*l)+.08*hu;
-  g.save();g.translate(l*.1-hu*.08,0);if(dd){g.rotate(-Math.min(1,dd*1.6)*.45);g.globalAlpha=Math.max(0,1-dd*.6)}
-  // stumpy hind legs and wide feet, planted
-  const wk=Math.sin(P.walk||0)*.04;
-  limb([-.2,-.34,-.24+wk,-.07],.2,sh(fur,.12),sh(fur,.2));cel(EL(-.2+wk,-.035,.17,.06),sh(paw,.1),{sd:.01,lw:.9});
-  // the body leans from the hips
-  g.translate(0,-.3);g.rotate(lean);g.scale(1+.02*br,1-.02*br);g.translate(0,.3);
-  // paw targets: rest, wind-up, strike (in the leaning body frame)
-  const L3=(a,b,c)=>[lerp(lerp(a[0],b[0],w),c[0],l),lerp(lerp(a[1],b[1],w),c[1],l)];
-  const nearT=pound?L3([.62,-.4],[.12,-1.5],[.86,-.08]):bz?L3([.62,-.4],[.62,-.98],[.98,-.42]):L3([.62,-.4],[-.2,-1.3],[.98,-.42]),farT=pound?L3([.46,-.44],[-.04,-1.46],[.72,-.1]):bz?L3([.46,-.44],[.54,-.84],[.46,-.46]):L3([.46,-.44],[.4,-.48],[.46,-.46]);
-  const spade=(H,ang,dark)=>tf(H[0],H[1],1,()=>{const c=dark?sh(paw,.1):paw,cc=dark?sh(claw,.12):claw;g.rotate(ang);
-    [[-.08,.04],[-.03,.07],[.02,.075],[.07,.06]].forEach(([y,L])=>{const cp=SP([.06,y-.028,.16+L,y-.02,.27+L,y+.02,.2+L,y+.026,.06,y+.03]);cel(cp,cc,{sd:.01,lw:.75})});
-    cel(SP([-.1,-.12,.05,-.14,.13,-.07,.14,.06,.08,.13,-.06,.13,-.12,.04]),c,{sd:.03,lw:.95});if(!dark){stk(SO([-.04,-.06,.06,-.04]),.4,sh(c,.2));stk(SO([-.03,.05,.07,.06]),.4,sh(c,.2))}});
-  const arm=(S,T,dark)=>{const[E,H]=ik2(S,T,.33,.31,-1),col=dark?sh(fur,.14):fur;limb([S[0],S[1],E[0],E[1]],.21,col);limb([E[0],E[1],H[0],H[1]],.18,col);fl(EL(E[0],E[1],.092,.092),col);spade(H,Math.atan2(H[1]-E[1],H[0]-E[0]),dark)};
-  arm([.0,-.74],farT,1);
+/* ---- the mole's blows: real key poses, and an arm that is one drawn shape from shoulder to wrist ---- */
+// a pose: [near arm: upper-arm angle, forearm angle, stretch, stretch, paw angle to the forearm, claws spread] [the far arm, the same]
+// [lean, shift, height, head tilt, shoulder x, shoulder y, mouth, paws planted on the ground]. Angles in degrees: 0 ahead, 90 down, 180 behind, 270 up
+const BPO=(n,f,b)=>[...n,...f,...b],BPA=[0,1,4,6,7,10],
+BREST=BPO([80,20,1,1,20,0],[84,27,1,1,16,0],[0,0,1,0,0,0,0,0]),
+BCLIP={
+  // a swipe: it sinks and gathers, draws the elbow back and up behind its head, then throws the whole shoulder into it and rakes down past its own feet
+  swipe:[[0,BREST],
+    [.24,BPO([104,6,1,1,8,0],[78,18,1,1,14,0],[.06,.01,.955,.04,-.02,.01,0,0])],
+    [.62,BPO([176,-44,1,1,-4,.4],[62,16,1,1,6,.2],[-.09,-.04,1.02,-.03,-.05,-.03,.3,0])],
+    [1,BPO([226,-84,1,1,-14,1],[44,12,1,1,0,.5],[-.2,-.07,1.05,-.06,-.07,-.05,.7,0])],
+    [1.22,BPO([244,-94,1.02,1,-30,1],[50,16,1,1,6,.4],[-.1,-.02,1.05,-.03,-.03,-.05,.9,0])],
+    [1.5,BPO([286,-66,1.08,1.05,-38,.8],[72,24,1,1,14,.2],[.08,.05,1.03,.03,.03,-.04,1,0])],
+    [1.78,BPO([322,-24,1.16,1.18,-22,.5],[104,50,1,1,16,0],[.22,.11,1,.07,.07,-.02,1,0])],
+    [2,BPO([346,8,1.14,1.22,10,.2],[112,58,1,1,16,0],[.3,.14,.97,.1,.09,0,1,0])],
+    [2.2,BPO([378,40,1.04,1.1,26,0],[114,60,1,1,16,0],[.35,.15,.92,.12,.09,.02,.8,0])],
+    [2.42,BPO([400,40,1,1,24,0],[108,54,1,1,16,0],[.28,.11,.94,.08,.05,.02,.4,0])],
+    [2.75,BPO([430,30,1,1,22,0],[92,36,1,1,16,0],[.06,.03,1.02,.01,.01,0,0,0])],
+    [3,BPO([440,20,1,1,20,0],[84,27,1,1,16,0],[0,0,1,0,0,0,0,0])]],
+  // a pound: it crouches, heaves both paws high over its head, and brings its whole weight down on them; the paws stay in the ground until it has pulled them free
+  pound:[[0,BREST],
+    [.24,BPO([98,34,1,1,14,0],[102,40,1,1,12,0],[.12,.02,.91,.07,0,.02,0,0])],
+    [.62,BPO([6,-46,1,1,-8,.4],[-4,-30,1,1,-8,.4],[-.02,-.01,1.05,-.05,.02,-.05,.4,0])],
+    [1,BPO([-74,-108,1.04,1.04,-10,1],[-46,-80,1.04,1.04,-10,1],[-.2,-.07,1.11,-.1,-.02,-.08,.8,0])],
+    [1.22,BPO([-78,-122,1.05,1.04,-26,1],[-50,-94,1.05,1.04,-26,1],[-.16,-.05,1.13,-.08,0,-.09,1,0])],
+    [1.5,BPO([-50,-86,1.1,1.06,-34,.8],[-32,-66,1.1,1.06,-34,.8],[.04,.03,1.08,0,.04,-.06,1,0])],
+    [1.78,BPO([-6,-30,1.14,1.16,-20,.4],[-2,-24,1.14,1.16,-20,.4],[.2,.09,1,-.02,.07,-.01,1,.35])],
+    [2,BPO([48,22,1.05,1.05,-40,0],[52,28,1.05,1.05,-44,0],[.36,.15,.9,-.1,.07,.03,1,1])],
+    [2.14,BPO([54,16,1,1,-44,0],[58,22,1,1,-48,0],[.41,.15,.83,-.04,.07,.06,.9,1])],
+    [2.32,BPO([48,22,1,1,-40,0],[52,28,1,1,-44,0],[.34,.14,.92,-.12,.06,.03,.6,1])],
+    [2.5,BPO([50,20,1,1,-40,0],[54,26,1,1,-44,0],[.36,.14,.9,-.08,.06,.04,.5,1])],
+    [2.75,BPO([66,22,1,1,-4,0],[70,28,1,1,-4,0],[.16,.07,.97,-.02,.03,.01,.2,.3])],
+    [3,BREST]]},
+BBRACE=BPO([26,-74,1,1,-12,.7],[20,-82,1,1,-8,.7],[-.07,-.05,.96,.16,.02,.01,0,0]),
+BSTUN=BPO([104,78,1,1,12,0],[98,72,1,1,12,0],[-.1,-.03,.98,.14,-.02,.03,.3,0]);
+function clipAt(K,c){let i=0;while(i<K.length-2&&c>K[i+1][0])i++;const a=K[i],b=K[i+1],z=K[i-1]||a,y=K[i+2]||b,h=b[0]-a[0],u=clamp((c-a[0])/h,0,1),u2=u*u,u3=u2*u;
+  return a[1].map((p,j)=>{const q=b[1][j],m0=(q-z[1][j])/(b[0]-z[0])*h*(i?1:0),m1=(y[1][j]-p)/(y[0]-a[0])*h*(K[i+2]?1:0);return (2*u3-3*u2+1)*p+(u3-2*u2+u)*m0+(3*u2-2*u3)*q+(u3-u2)*m1})}
+const turnTo=(a,b)=>b+((a-b)%360+540)%360-180;
+function poseMix(a,b,q){return b.map((v,i)=>{const p=BPA.includes(i)?turnTo(a[i],v):a[i];return lerp(p,v,q)})}
+// where a creature is in its blow: 0 at rest, 1 wound up, 2 the blow lands, 3 at rest again. The swing begins a moment before the hit, so the paw is there when it counts.
+// left: seconds to the hit, T: the whole wind-up, since: seconds after the hit, rec: how long it takes to recover, stuck: seconds its paws are still in the ground
+function blowAt(k,{left,T,since,rec,stuck}){const D=Math.min(k==='pound'?.12:.1,T*.4||.1);
+  if(left>0){const up=(T-D)*.72,e=T-left;if(left<D)return {c:2-left/D,h:1};return {c:ease(Math.min(1,e/up)),h:clamp((e-up)/(T-D-up),0,1)}}
+  if(stuck!==undefined)return {c:stuck<.38?3-.5*stuck/.38:2+.5*Math.min(1,since/.24),h:0};
+  const x=clamp(since/clamp(rec,.34,.6),0,1);return {c:x<.24?2+.42*(1-(1-x/.24)**2):2.42+.58*ease((x-.24)/.76),h:0}}
+// the pose of this moment. P.blow: {k, c, h, far: the other arm strikes}
+function brutePose(P){const t=P.t||0,br=P.br||0,b=P.blow;let q;
+  if(b){q=clipAt(BCLIP[b.k],b.c);if(b.h&&b.c<=1){q[0]+=7*b.h*(b.k==='pound'?-1:1);q[6]-=5*b.h*(b.k==='pound'?1:0);q[12]-=.03*b.h}if(b.far)q=[...q.slice(6,12),...q.slice(0,6),...q.slice(12)]}
+  else if(P.dig){const s=Math.sin(t*24);q=BPO([42+26*s,50+34*Math.sin(t*24+.9),1,1,18,.3],[42-26*s,50-34*Math.sin(t*24+.9),1,1,18,.3],[.4,.09,.9,.14,.06,.03,.4,0])}
+  else if(P.brace)q=BBRACE.slice();else if(P.stun||P.dead){q=BSTUN.slice();const s=Math.sin(t*3.4);q[0]+=7*s;q[1]+=10*Math.sin(t*3.4-.7);q[6]+=6*s;q[7]+=9*Math.sin(t*3.4-.7);q[12]+=.05*s}
+  else{q=BREST.slice();const m=P.step||0,w=P.walk||0,s=Math.sin(w)*m;q[0]+=2*Math.sin(br)+16*s;q[1]+=3*Math.sin(br-.7)+12*Math.sin(w-.6)*m;q[6]+=2*Math.sin(br+.3)-16*s;q[7]+=3*Math.sin(br-.4)-12*Math.sin(w-.6)*m;q[12]+=.05*m+.02*Math.sin(w*2)*m;q[14]+=.025*Math.sin(w*2+.6)*m}
+  return q}
+// ease from the pose it was in whenever it does something new (a stagger, the next blow of a flurry), so no limb ever jumps
+function foePose(f,P,key){const q=brutePose(P),now=P.t,s=f._an||(f._an={k:key,o:null,t:0,q});if(s.k!==key){s.k=key;s.o=s.q;s.t=now}
+  const u=s.o?clamp((now-s.t)/.14,0,1):1;if(u>=1)s.o=null;return s.q=u<1?poseMix(s.o,q,ease(u)):q}
+// a limb drawn as one shape: a soft line S-E-W with its own thickness along the way. R: radius at the shoulder, upper arm, elbow, forearm, wrist.
+// f is the whole filled shape. Its two halves (f1 with outline o1, f2 with outline o2) share the same edges, so the forearm can pass in front of the upper arm
+// with the hand between them. o1 starts where the limb leaves the body; o2 ends in a cuff of fur
+function limbShape(S,E,W,R){const n=9,P=[],m1=[(W[0]-S[0])*.62,(W[1]-S[1])*.62],seg=(a,b,p,q)=>{for(let i=P.length?1:0;i<=n;i++){const u=i/n,u2=u*u,u3=u2*u,h=(k)=>(2*u3-3*u2+1)*a[k]+(u3-2*u2+u)*p[k]+(3*u2-2*u3)*b[k]+(u3-u2)*q[k],d=(k)=>(6*u2-6*u)*a[k]+(3*u2-4*u+1)*p[k]+(6*u-6*u2)*b[k]+(3*u2-2*u)*q[k];P.push([h(0),h(1),d(0),d(1)])}};
+  seg(S,E,[(E[0]-S[0])*1.1,(E[1]-S[1])*1.1],m1);seg(E,W,m1,[(W[0]-E[0])*1.1,(W[1]-E[1])*1.1]);
+  const N=P.length-1,A=[],B=[],rr=i=>{const t=i/N*4,j=Math.min(3,t|0),u=t-j;return lerp(R[j],R[j+1],u*u*(3-2*u))};let ux=1,uy=0;
+  P.forEach((p,i)=>{const l=Math.hypot(p[2],p[3]);if(l>.02){ux=p[2]/l;uy=p[3]/l}const r=rr(i);A.push([p[0]-uy*r,p[1]+ux*r]);B.push([p[0]+uy*r,p[1]-ux*r])});
+  const r=rr(N),X=(a,b)=>[W[0]+ux*a-uy*b*r,W[1]+uy*a+ux*b*r],run=(p,pts,go)=>{if(go)p.moveTo(...pts[0]);else p.lineTo(...pts[0]);for(let i=1;i<pts.length-1;i++)p.quadraticCurveTo(...pts[i],(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2);p.lineTo(...pts[pts.length-1])},
+    cuff=p=>{[[.05,.98,.056,.56],[.03,.44,.03,.4],[.078,.3,.066,-.02],[.034,-.1,.034,-.14],[.062,-.5,0,-1]].forEach(([a,b,c,d])=>p.quadraticCurveTo(...X(a,b),...X(c,d)))},
+    fill=(i0,i1)=>{const f=new Path2D();run(f,A.slice(i0,i1+1),1);if(i1===N)cuff(f);run(f,B.slice(i0,i1+1).reverse());f.closePath();for(let i=i0;i<=i1;i++){const p=P[i],q=rr(i)*.965;f.moveTo(p[0]+q,p[1]);f.arc(p[0],p[1],q,0,TAU,true)}return f};
+  const o1=new Path2D(),o2=new Path2D();run(o1,A.slice(3,n+3),1);run(o1,B.slice(3,n+3),1);run(o2,A.slice(n+1),1);cuff(o2);run(o2,B.slice(n+1).reverse());
+  return {f:fill(0,N),f1:fill(0,n+2),f2:fill(n+1,N),o1,o2}}
+// the Mole Brute: a hulking wild cousin of the town's mole, up on its hind legs like a bear. Huge spade paws with long claws, velvet fur, a pink star snout.
+// Its body bends from planted hips up to the shoulders, and the whole blow comes from the pose above
+function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#463830':'#5a4539',belly=kg?'#988270':'#a2826c',paw=kg?'#c09a80':'#c79c80',claw=kg?'#efe7d8':'#e6dccb',hu=P.hurt||0,t=P.t||0,dd=P.dead||0,br=Math.sin(P.br||0),q=P.pose||brutePose(P);
+  const ln=q[12]+.1*hu,ky=q[14]*(1-.02*br)*(1-.05*hu),kx=1/Math.sqrt(ky),mo=clamp(q[18],0,1),PL2=q[19]||0;
+  // the body bends: nothing moves at the ground, the shoulders carry the whole lean
+  const bend=(x,y)=>{const X=x*kx,Y=y*ky,u=clamp((-y-.02)/.95,0,1),w=u*u*(3-2*u),a=ln*w,c=Math.cos(a),n=Math.sin(a),k=clamp(-y/.35,0,1);return [X*c-(Y+.18)*n+q[13]*k,X*n+(Y+.18)*c-.18,a]};
+  const B2=a=>{const r=[];for(let i=0;i<a.length;i+=2){const p=bend(a[i],a[i+1]);r.push(p[0],p[1])}return r},at=(x,y,fn,k)=>{const p=bend(x,y);tf(p[0],p[1],1,fn,p[2]*(k===undefined?1:k))};
+  const fr=P.front;if(!fr)shadowE(q[13]*.5,0,.62,.09,.38*(1-dd),'#1a0e08');
+  g.save();g.translate(-hu*.08,0);if(dd)g.rotate(-Math.min(1,dd*1.6)*.45);
+  // stumpy hind leg and a wide foot, planted
+  const wk=Math.sin(P.walk||0)*.05*(P.step===undefined?1:P.step),hp=bend(-.2,-.34);
+  if(!fr)limb([hp[0],hp[1],-.23+wk,-.07],.2,sh(fur,.12),sh(fur,.2)),cel(EL(-.2+wk,-.035,.17,.06),sh(paw,.1),{sd:.01,lw:.9});
+  // a paw: four long claws that spread as it is raised and close as they rake
+  const spade=(x,y,ang,dark,sp,fl2)=>tf(x,y,1,()=>{const c=dark?sh(paw,.1):paw,cc=dark?sh(claw,.12):claw;g.rotate(ang);g.scale(1+.05*fl2,1-.12*fl2);
+    [[-.08,.04],[-.03,.07],[.02,.075],[.07,.06]].forEach(([y,L],i)=>{const cp=SP([.06,y-.028,.16+L,y-.02,.27+L,y+.02,.2+L,y+.026,.06,y+.03]);tf(.05,y,1,()=>{g.translate(-.05,-y);cel(cp,cc,{sd:.01,lw:.75})},(i-1.4)*.15*sp)});
+    cel(SP([-.1,-.12,.05,-.14,.13,-.07,.14,.06,.08,.13,-.06,.13,-.12,.04]),c,{sd:.03,lw:.95});if(!dark){stk(SO([.0,-.06,.08,-.04]),.4,sh(c,.2));stk(SO([.01,.05,.09,.06]),.4,sh(c,.2))}});
+  const D=Math.PI/180,tip=[],BO={sd:.12,dx:-.6,sc:fur2};let BB=null;
+  const arm=(o,sx,sy,gx,dark)=>{const S0=bend(sx+q[16],sy+q[17]),S=[S0[0],S0[1]],th=S0[2],l1=.34*q[o+2],l2=.31*q[o+3];let a1=q[o]*D+th,a2=q[o+1]*D+th,ap=a2+q[o+4]*D;
+    // paws in the ground stay where they landed while the body settles over them
+    if(PL2>0){const G=[gx,-.13],[E,H]=ik2(S,G,l1,l2,1),b1=Math.atan2(E[1]-S[1],E[0]-S[0]),b2=Math.atan2(H[1]-E[1],H[0]-E[0]),w=(a,b)=>b+Math.atan2(Math.sin(a-b),Math.cos(a-b))*(1-PL2);a1=w(a1,b1);a2=w(a2,b2);ap=w(ap,.12)}
+    const E=[S[0]+Math.cos(a1)*l1,S[1]+Math.sin(a1)*l1];let W=[E[0]+Math.cos(a2)*l2,E[1]+Math.sin(a2)*l2];
+    // never through the floor
+    if(W[1]>-.12){const sd=(W[0]-S[0])*(E[1]-S[1])-(W[1]-S[1])*(E[0]-S[0])<0?-1:1;W[1]=-.12;const k=ik2(S,W,l1,l2,sd);E[0]=k[0][0];E[1]=k[0][1];W=k[1]}
+    {const m=Math.asin(clamp((-.03-W[1])/.36,-1,1));let v=Math.atan2(Math.sin(ap),Math.cos(ap));if(v>m&&v<Math.PI-m)v=v<2.3?m:Math.PI-m;ap=v}
+    const col=dark?sh(fur,.1):fur,f1=.5+.5*Math.cos(a2-a1+Math.PI),R=[.15,.128+.02*f1,.108,.106,.09].map((r,i)=>r/Math.sqrt(i<2?q[o+2]:i>2?q[o+3]:(q[o+2]+q[o+3])/2)),c=Math.cos(a2),n=Math.sin(a2);
+    const L=limbShape(S,E,[W[0]-c*.075,W[1]-n*.075],R),lo=mix(col,dark?sh(fur2,.1):fur2,dark?.4:.62);
+    // fur with a soft shade along its lower, back side
+    const part=(f,o)=>{g.lineWidth=OLW*1.42/K;g.strokeStyle=OUT;g.lineJoin='round';g.lineCap='round';g.stroke(o);fl(f,lo);g.save();g.clip(f);g.fillStyle=col;g.globalAlpha*=.3;for(let i=1;i<9;i++){g.save();g.translate(.0085*i,-.0095*i);g.fill(L.f);g.restore()}g.restore()};
+    part(L.f1,L.o1);
+    // the shoulder is the body's own fur: no edge, no cap, the arm simply grows out of it
+    if(!dark){g.save();g.clip(L.f1);g.fillStyle=celGr(BB,fur,BO);[.27,.25,.23,.21,.19,.168].forEach((r,i)=>{g.save();if(i<5)g.globalAlpha*=.3;g.fill(CIR(S[0],S[1],r));g.restore()});g.restore()}
+    spade(W[0],W[1],ap,dark,q[o+5],PL2);part(L.f2,L.o2);
+    tip.push([W[0]+Math.cos(ap)*.3,W[1]+Math.sin(ap)*.3])};
+  if(!fr)arm(6,.03,-.76,1.14,1);
   // body: a hunched upright pear, wide in the shoulders
-  const B=SP([-.42,-.14,-.5,-.46,-.46,-.8,-.3,-1.02,-.04,-1.12,.2,-1.06,.36,-.9,.42,-.62,.36,-.32,.22,-.12,-.02,-.05,-.26,-.06]);
-  cel(B,fur,{sd:.12,dx:-.6,sc:fur2,lw:1.05});g.save();g.clip(B);fl(SP([.06,-.1,.12,-.44,.26,-.74,.46,-.7,.44,-.1]),belly);
-  [[-.34,-.56,-.26,-.48],[-.3,-.84,-.2,-.78],[-.1,-.98,-.02,-.94],[.0,-.4,.06,-.33],[-.18,-.3,-.12,-.24]].forEach(([a,b,c,d])=>stk(SO([a,b,c,d]),.4,fur2));g.restore();ink(B,1.05);
+  const B=SP(B2([-.42,-.14,-.5,-.46,-.46,-.8,-.3,-1.02,-.04,-1.12,.2,-1.06,.36,-.9,.42,-.62,.36,-.32,.22,-.12,-.02,-.05,-.26,-.06]));
+  BB=B._bb;if(!fr){cel(B,fur,Object.assign({lw:1.05},BO));g.save();g.clip(B);fl(SP(B2([.08,-.06,.16,-.38,.29,-.63,.46,-.7,.5,-.1])),belly);
+  [[-.34,-.56,-.26,-.48],[-.3,-.84,-.2,-.78],[-.1,-.98,-.02,-.94],[.0,-.4,.06,-.33],[-.18,-.3,-.12,-.24]].forEach(a=>stk(SO(B2(a)),.4,fur2));g.restore();ink(B,1.05);
   // its stone hide: slate plates grown into the fur of its shoulder and back. The top one goes first; a plate about to go shows a crack
-  if(P.arm>0)[[-.1,-1.0,.17,.08,-.25],[-.37,-.8,.15,.1,-.95],[-.46,-.48,.13,.11,-1.4]].forEach(([x,y,rx,ry,a],i)=>{const k=P.arm*3-(2-i);if(k<=0)return;tf(x,y,1,()=>{g.rotate(a);
+  if(P.arm>0)[[-.1,-1.0,.17,.08,-.25],[-.37,-.8,.15,.1,-.95],[-.46,-.48,.13,.11,-1.4]].forEach(([x,y,rx,ry,a],i)=>{const k=P.arm*3-(2-i);if(k<=0)return;at(x,y,()=>{g.rotate(a);
     cel(RPB([-rx,-ry*.8,rx*.9,-ry,rx,ry*.7,-rx*.85,ry],.035,.012,11+i),'#8f979e',{sd:.045,dx:-.6,sc:'#6c737b',lw:.95});stk(SO([-rx*.6,-ry*.5,rx*.5,-ry*.65]),.45,'rgba(235,240,245,.55)');
     if(k<1)stk(SO([-rx*.1,-ry*.9,rx*.15,-ry*.1,-rx*.05,ry*.4,rx*.2,ry*.9]),.8)})});
-  // head: a tapering cone forward from the shoulders, tiny eye, the pink star nose
-  tf(0,0,1,()=>{const hl=-.06*w+.06*l;g.translate(.26,-.96);g.rotate(hl);g.translate(-.26,.96);
+  // head: a tapering cone forward from the shoulders, tiny eye, the pink star nose. It keeps looking ahead while the body leans
+  at(.26,-.96,()=>{g.rotate(q[15]);g.translate(-.26,.96);
+    if(mo>.15)cel(SP([.36,-.82,.5,-.8,.63,-.79,.6,-.79+.09*mo,.5,-.77+.085*mo,.4,-.79]),'#5a2a26',{sd:0,lw:.8});
     const Hd=SP([.12,-1.02,.3,-1.1,.5,-1.03,.66,-.92,.72,-.85,.64,-.79,.48,-.77,.3,-.8,.16,-.86]);cel(Hd,fur,{sd:.06,dx:-.5,sc:fur2,lw:1});
     g.save();g.clip(Hd);fl(SP([.4,-.79,.56,-.8,.68,-.84,.66,-.78,.5,-.76]),sh(belly,.05));if(kg)fl(SP([.56,-.79,.6,-.93,.7,-.91,.77,-.84,.7,-.78]),'#8e847c');g.restore();if(kg)ink(Hd,1);
     const nx=.75,ny=-.855;for(let i=0;i<8;i++){const a=i/8*TAU+t*.3;cel(EL(nx+Math.cos(a)*.05,ny+Math.sin(a)*.055,.026,.02,a),'#c88a86',{sd:0,lw:.55})}cel(EL(nx,ny,.04,.042),'#cf948c',{sd:.01,lw:.7});
     {const st=hu>.35||P.stun||dd?'blink':'open',rg=P.rage&&st==='open';if(rg)rglow(.46,-.945,.13,'#e88a50',.6+.2*Math.sin(t*9));beastEye(.46,-.945,rg?.74:.64,st,fur,rg?{c:'#a5432c',sk:0}:null)}
-    if(P.rage)stk(SO([.38,-1.035,.46,-.995,.535,-.972]),1,fur2);else stk(SO([.38,-1.0+.025*w,.46,-1.02-.02*w,.53,-1.0]),1,fur2);
+    if(P.rage)stk(SO([.38,-1.035,.46,-.995,.535,-.972]),1,fur2);else stk(SO([.38,-1.0+.025*mo,.46,-1.02-.02*mo,.53,-1.0]),1,fur2);
     // in a rage it snorts dust out of the star nose
     if(P.rage&&!dd){for(let i=0;i<2;i++){const q=(t*1.1+i*.5)%1;g.globalAlpha=.55*(1-q)*Math.min(1,q*6);cel(CIR(.86+.26*q,-.84-.04*q+.05*i,.025+.045*q),'#d9d0c2',{sd:0,lw:.55})}g.globalAlpha=1}
-    if(kg){stk(SO([.42,-1.04,.455,-.975,.5,-.9]),.5,'#d2b49a');tf(.27,-1.095,1,kingCrown,-.18)}
-    if(w>.4||l>.2)fl(SP([.5,-.775,.64,-.785,.58,-.745]),'#5a2a26')});
-  arm([.16,-.72],nearT,0);
-  g.restore()}
+    if(kg){stk(SO([.42,-1.04,.455,-.975,.5,-.9]),.5,'#d2b49a');tf(.27,-1.095,1,kingCrown,-.18)}},.72)}
+  arm(0,.09,-.75,.98,0);
+  g.restore();P.tip=tip}
 function kingCrown(){const c=PL([-.15,.04,-.15,-.03,-.12,-.12,-.065,-.035,0,-.15,.065,-.035,.12,-.12,.15,-.03,.15,.04]);cel(c,'#c4824a',{sd:.03,dx:-.5,sc:'#9a5e34',lw:.95});
   stk(SO([-.13,.008,.13,.008]),.45,'#8a5230');[[-.12,-.12],[0,-.15],[.12,-.12]].forEach(([x,y])=>cel(CIR(x,y,.022),'#e8b070',{sd:0,lw:.7}));[-.07,.07].forEach(x=>cel(CIR(x,.004,.02),'#e8b070',{sd:0,lw:.6}))}
 // the Burrow King asleep across the mouth of the sealed shaft: curled up, chin on his paws, crown slipped, snoring dust
@@ -5831,14 +5914,19 @@ function burrow(x,k){tf(x,0,1,()=>{const r=k==='king'?.62:k==='brute'?.5:.34;fl(
   const h=new Path2D();h.moveTo(-r,0);h.bezierCurveTo(-r*1.02,-r*.9,r*1.02,-r*.9,r,0);h.quadraticCurveTo(0,r*.12,-r,0);h.closePath();fl(h,'#120a07');inkSil(h,1);
   [[-r*1.05,.01,.07],[-r*.7,-.02,.05],[r*.95,.01,.08],[r*.55,.02,.045],[r*.15,.03,.04]].forEach(([a,b,s],i)=>cel(SP([a-s,b+.02,a-s*.7,b-s*.7,a+s*.4,b-s*.8,a+s,b,a,b+s*.4]),i%2?'#7f5a41':'#9c7657',{sd:.02,lw:.65}))})}
 // one creature at world x, feet on the ground (units); s: its scale
-function drawFoe(f,x,face,o){const e=EN[f.k],P={t:performance.now()/1000+f.seed,br:performance.now()/1000*2.6+f.seed,wind:o.wind||0,lunge:o.lunge||0,hurt:o.hurt||0,walk:o.walk||0,dead:o.dead||0,stun:o.stun,atk:o.atk,seed:f.seed,arm:o.arm||0,rage:o.rage,brace:o.brace,call:o.call};
+// fade a whole creature as one picture, so its far arm never shines through its body
+let ONEC=null;
+function asOne(a,fn){if(a>.995){fn();return}if(a<.005)return;const G=g,c=G.canvas;ONEC=ONEC||document.createElement('canvas');if(ONEC.width!==c.width||ONEC.height!==c.height){ONEC.width=c.width;ONEC.height=c.height}
+  const q=ONEC.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.clearRect(0,0,c.width,c.height);q.setTransform(G.getTransform());g=q;try{fn()}finally{g=G}G.save();G.setTransform(1,0,0,1,0,0);G.globalAlpha=a;G.drawImage(ONEC,0,0);G.restore()}
+function drawFoe(f,x,face,o){const e=EN[f.k],P={t:performance.now()/1000+f.seed,br:performance.now()/1000*2.6+f.seed,wind:o.wind||0,lunge:o.lunge||0,hurt:o.hurt||0,walk:o.walk||0,dead:o.dead||0,stun:o.stun,atk:o.atk,seed:f.seed,arm:o.arm||0,rage:o.rage,brace:o.brace,call:o.call,blow:o.blow,dig:o.dig,front:o.front};
+  if(o.front)P.pose=f._an&&f._an.q;else if(f.k!=='rat'){const n=P.t,dt=clamp(n-(f._wt||n),0,.1),mv=(o.walk||0)!==(f._wk||0);f._wt=n;f._wk=o.walk||0;f._st=clamp((f._st||0)+(mv?dt*7:-dt*5),0,1);P.step=f._st;P.pose=foePose(f,P,o.blow?o.blow.k+(o.blow.n||0):o.dig?'dig':o.brace?'brace':o.stun?'stun':'idle')}
   const sx=(x-camX)*U;if(sx<-2*U||sx>SW+2*U)return;
-  tf(sx,GY+.06*U,U*(f.el?1.18:1)*(e.sc||1)*(f.sc||1),()=>{const sp=e.sp/(e.sc||1);
-    if(f.el&&!o.dead){const tt=P.t;g.save();g.globalCompositeOperation='lighter';rglow(0,-sp*.55,sp*1.05,'#e8b860',.22+.06*Math.sin(tt*3));g.restore()}
-    g.save();g.scale(face,1);P.king=f.k==='king';(f.k==='rat'?ratArt:bruteArt)(P);g.restore();
+  const al=g.globalAlpha*(f.k==='rat'?1:1-.6*(o.dead||0));g.save();g.globalAlpha=1;asOne(al,()=>tf(sx,GY+.06*U,U*(f.el?1.18:1)*(e.sc||1)*(f.sc||1),()=>{const sp=e.sp/(e.sc||1);
+    if(f.el&&!o.dead&&!o.front){const tt=P.t;g.save();g.globalCompositeOperation='lighter';rglow(0,-sp*.55,sp*1.05,'#e8b860',.22+.06*Math.sin(tt*3));g.restore()}
+    g.save();g.scale(face,1);P.king=f.k==='king';(f.k==='rat'?ratArt:bruteArt)(P);if(P.tip&&!o.front)f._tip=P.tip;g.restore();if(o.front)return;
     if(o.flash){g.save();g.globalCompositeOperation='lighter';rglow(0,-sp*.5,sp*.8,'#fff0d0',o.flash*3);g.restore()}
     if(o.stun){const tt=P.t;for(let i=0;i<3;i++){const a=tt*3+i*TAU/3;twinkle(Math.cos(a)*.22,-sp*1.05-.12+Math.sin(a)*.05,.07,'#ffe6a0')}}
-    if(f.el&&!o.dead){const tt=P.t;g.save();g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const k=(tt*.5+i/4)%1;g.globalAlpha=Math.sin(k*Math.PI)*.8;twinkle(Math.sin(i*2.3+tt)*.3,-k*sp*1.4,.045,'#ffe6a0')}g.restore();g.globalAlpha=1}})}
+    if(f.el&&!o.dead){const tt=P.t;g.save();g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const k=(tt*.5+i/4)%1;g.globalAlpha=Math.sin(k*Math.PI)*.8;twinkle(Math.sin(i*2.3+tt)*.3,-k*sp*1.4,.045,'#ffe6a0')}g.restore();g.globalAlpha=1}}));g.restore()}
 
 /* ---- drawing the fight (inside the mine render, under the camera zoom) ---- */
 // the waiting wanderer on this floor: its burrow, then the creature pacing and sniffing beside it
@@ -5875,7 +5963,9 @@ function drawFight(t){const ft=FT;
     const dk=f.dead?Math.min(1,f.dead/.9):0;if(dk>=1)return;g.globalAlpha=1-Math.max(0,dk-.5)*2;
     const up=f.rise<1?ease(clamp(f.rise,0,1)):1;if(up<=0){g.globalAlpha=1;return}
     if(up<1){g.save();g.beginPath();g.rect(-1e4,-1e4,2e4,1e4+GY+.05*U);g.clip();g.translate(0,(1-up)*e.sp*1.3*(f.el?1.18:1)*(f.sc||1)*U)}
-    drawFoe(f,f.x,-ft.side,{wind,lunge:f.lunge,hurt:f.hurt,walk:f.walk,dead:dk,stun:f.stun>0,atk:f.atk&&f.atk.k,flash:f.flash,arm:f.armMax?Math.max(0,f.arm)/f.armMax:0,rage:f.rage,brace:f.st==='brace',call:f.st==='call'});if(up<1)g.restore();g.globalAlpha=1;
+    const A0=f.atk,bk=A0&&(A0.k==='pound'||A0.k==='erupt'?'pound':'swipe'),bn=A0&&A0.n>1?A0.n-f.n:0;
+    const blow=f.k==='rat'||!A0||f.dead?null:f.st==='wind'?Object.assign(blowAt(bk,{left:Math.max(1e-4,f.windT-f.t),T:f.windT}),{k:bk,n:bn,far:bn%2}):f.st==='rec'?Object.assign(blowAt(bk,{since:f.t,rec:A0.rec}),{k:bk,n:Math.max(0,(A0.n||1)-1),far:((A0.n||1)-1)%2}):f.st==='stun'&&f.plant?Object.assign(blowAt(bk,{since:f.plant-f.stun,stuck:f.stun}),{k:bk,n:0}):null;
+    drawFoe(f,f.x,-ft.side,{blow,dig:f.st==='dig',wind,lunge:f.lunge,hurt:f.hurt,walk:f.walk,dead:dk,stun:f.stun>0,atk:f.atk&&f.atk.k,flash:f.flash,arm:f.armMax?Math.max(0,f.arm)/f.armMax:0,rage:f.rage,brace:f.st==='brace',call:f.st==='call'});if(up<1)g.restore();g.globalAlpha=1;
     // a shielded elite sits in a pale stone-glass barrier until it breaks
     if(f.sh>0&&!f.dead&&up>=1){const hgt=e.sp*(f.el?1.18:1),rx=.5*(e.big||1)*(f.el?1.18:1),k=.82+.12*f.sh/f.shMax;tf((f.x-ft.side*.16*(e.big||1)-camX)*U,GY-hgt*.5*U,U,()=>{const b=new Path2D();b.ellipse(0,0,rx*k,hgt*.58*k,0,0,TAU);
       g.save();g.globalAlpha=.16;g.fillStyle='#bcd4e6';g.fill(b);g.globalAlpha=1;g.lineWidth=OLW/K;g.strokeStyle=OUT;g.stroke(b);const h2=new Path2D();h2.ellipse(0,0,rx*k-.03,hgt*.58*k-.03,0,0,TAU);g.lineWidth=OLW*.7/K;g.strokeStyle='rgba(214,232,244,.75)';g.stroke(h2);
