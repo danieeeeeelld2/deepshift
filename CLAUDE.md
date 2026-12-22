@@ -61,6 +61,8 @@ Line numbers are approximate.
 - **Test-only globals:** `window.__lockDpr=1` disables the dpr drop, `window.__camX=<x>` forces the camera, and `window.__hideP=1` hides the player.
 - **Cached art:** building art is cached as sprites, so a change to a building painter shows after a reload.
 
+**Sounds in `v2/`:** real recordings only, never synthesised. The player is `snd()`; the clips are in `v2/sfx.js`, built by `music-src/sfx/mk.py`. Footsteps stay very quiet. `sounds/` lets Daniel hear every sound by number.
+
 ## Testing
 Install Playwright once:
 

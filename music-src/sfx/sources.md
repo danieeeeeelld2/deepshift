@@ -1,0 +1,50 @@
+# Where the sound effects come from
+
+`mk.py` cuts and mixes the recordings below into `v2/sfx.js`. The recordings themselves are not in the repo. Put them in these folders to build again:
+
+| Folder | Source | Licence |
+|---|---|---|
+| `ogg/` | "Oculus Audio Pack 01" by Oculus VR, LLC, https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/ | CC BY 4.0 |
+| `vsco/` | VSCO 2 Community Edition by Versilian Studios, https://github.com/sgossner/VSCO-2-CE | CC0 |
+| `esc/` | single Freesound recordings, in the copies cut for ESC-50 (https://github.com/karolpiczak/ESC-50); only clips marked CC0 | CC0 |
+
+`python3 music-src/sfx/mk.py v2/sfx.js` builds the sounds, `python3 music-src/sfx/board.py` the page where each one can be heard by number (`sounds/`).
+
+## esc/
+
+- `1-51805-C-33.wav`: "door hinge squeak" by kyles, https://freesound.org/people/kyles/sounds/51805/
+- `1-87565-A-29.wav`: "gulps" by SGAK, https://freesound.org/people/SGAK/sounds/87565/
+- `2-110010-A-5.wav`: "cat meow II" by tuberatanka, https://freesound.org/people/tuberatanka/sounds/110010/
+- `5-214759-A-5.wav`: "Cat meowing x5" by peridactyloptrix, https://freesound.org/people/peridactyloptrix/sounds/214759/
+- `5-256452-A-5.wav`: "Cat meow" by philsapphire, https://freesound.org/people/philsapphire/sounds/256452/
+- `3-187549-A-6.wav`: "Chickens in the hen house" by felix.blume, https://freesound.org/people/felix.blume/sounds/187549/
+- `3-94344-A-25.wav`: "Fotsteg på grus" by Ryding, https://freesound.org/people/Ryding/sounds/94344/
+- `4-156993-A-19.wav`: "Thunder" by chrscrwfrd18, https://freesound.org/people/chrscrwfrd18/sounds/156993/
+- `5-156999-A-19.wav`: "Lightening" by chrscrwfrd18, https://freesound.org/people/chrscrwfrd18/sounds/156999/
+- `4-181563-A-12.wav`: "Fire Crackling 01" by kingsrow, https://freesound.org/people/kingsrow/sounds/181563/
+- `5-219044-A-46.wav`: "Church Clock Strikes 12" by JarredGibb, https://freesound.org/people/JarredGibb/sounds/219044/
+- `tw1.wav`, `tw2.wav`: two phrases of "Song thrush (pevchiy drozd)" by urupin, https://freesound.org/people/urupin/sounds/122616/
+
+## vsco/
+
+- `Percussion/BellTree_Stroke2_v1_Sum.wav`
+- `Percussion/Glock/glock_medium_C6.wav`
+- `Percussion/Glock/glock_medium_C7.wav`
+- `Percussion/Glock/glock_medium_G5.wav`
+- `Percussion/Glock/glock_medium_G6.wav`
+- `Percussion/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav`
+- `Percussion/Marimba/Marimba_hit_Outrigger_C6_loud_01.wav`
+- `Percussion/Marimba/Marimba_hit_Outrigger_G4_loud_01.wav`
+- `Percussion/Ratchet1-Crank_v1_rr1_Sum.wav`
+- `Percussion/Ratchet1-Crank_v1_rr2_Sum.wav`
+- `Percussion/Triangle6-Hit_v1_rr1_Sum.wav`
+- `Percussion/Triangle6-Hit_v2_rr1_Sum.wav`
+- `Percussion/gongHit_p.wav`
+- `VSCO 1 Percussion/varWood/slapstick_quiet1.wav`
+- `VSCO 1 Percussion/varWood/slapstick_quiet2.wav`
+- `VSCO 1 Percussion/varWood/wood_click3.wav`
+- `VSCO 1 Percussion/varWood/wood_click_mp.wav`
+
+## ogg/
+
+`ANMLFarm_PigSqueal_OS_01`, `ANMLFarm_PigSqueal_OS_02`, `CHAINMvmt_ChainsCreepy_OS_02`, `CLOCKTick_ClockCreepy_OS_01`, `CLOTHFlp_FlagFlapping_LOOP_01`, `CLOTHMvmt_ClothingMovement_OS_01`, `CLOTHMvmt_ClothingMovement_OS_02`, `CLOTHMvmt_ClothingMovement_OS_03`, `CLOTHMvmt_ClothingMovement_OS_04`, `CLOTHMvmt_MovementWithGear_OS_01`, `CLOTHMvmt_MovementWithGear_OS_02`, `CREAHmn_GiantDeath_OS_03`, `CREAHmn_GiantEffort_OS_01`, `CREAHmn_GiantHurt_OS_01`, `CREAHmn_GiantHurt_OS_02`, `CREAHmn_GiantHurt_OS_03`, `CREAHmn_GiantLaugh_OS_02`, `CREAHmn_OgreDeathScream_OS_01`, `CREAHmn_OgreDeath_OS_01`, `CREAHmn_OgreDeath_OS_02`, `CREAHmn_OgreEffort_OS_01`, `CREAHmn_OgreHurt_OS_01`, `CREAHmn_OgreHurt_OS_02`, `CREAHmn_OgreHurt_OS_03`, `CREAHmn_TrollDeath_OS_01`, `CREAHmn_TrollEffort_OS_01`, `CREAHmn_TrollHurt_OS_01`, `CREAHmn_TrollHurt_OS_02`, `CREAHmn_TrollHurt_OS_03`, `DOORMetl_HatchClose_OS_01`, `DOORWood_FrontDoorClose_OS_01`, `DOORWood_FrontDoorOpen_OS_01`, `DOORWood_OfficeDoorClose_OS_01`, `FEETHmn_ShoeConcreteWalk_OS_01`, `FEETHmn_ShoeConcreteWalk_OS_02`, `FEETHmn_ShoeConcreteWalk_OS_03`, `FEETHmn_ShoeConcreteWalk_OS_04`, `FEETHmn_ShoeConcreteWalk_OS_05`, `FEETHmn_ShoeDirtLand_OS_01`, `FEETHmn_ShoeDirtLand_OS_02`, `FEETHmn_ShoeDirtRun_OS_01`, `FEETHmn_ShoeDirtRun_OS_02`, `FEETHmn_ShoeDirtRun_OS_03`, `FEETHmn_ShoeDirtRun_OS_04`, `FEETHmn_ShoeDirtRun_OS_05`, `FEETHmn_ShoeDirtWalk_OS_01`, `FEETHmn_ShoeDirtWalk_OS_02`, `FEETHmn_ShoeDirtWalk_OS_03`, `FEETHmn_ShoeDirtWalk_OS_04`, `FEETHmn_ShoeDirtWalk_OS_05`, `FGHTImpt_Kick_OS_01`, `FGHTImpt_Kick_OS_02`, `FGHTImpt_Kick_OS_03`, `FGHTImpt_Kick_OS_04`, `FGHTImpt_PunchHarder_OS_01`, `FGHTImpt_PunchHarder_OS_02`, `FGHTImpt_PunchHarder_OS_03`, `FGHTImpt_PunchHarder_OS_04`, `FGHTImpt_PunchHardest_OS_01`, `FGHTImpt_PunchRegular_OS_01`, `FGHTImpt_PunchRegular_OS_02`, `FGHTImpt_PunchRegular_OS_03`, `FGHTImpt_PunchRegular_OS_04`, `FGHTImpt_PunchRegular_OS_05`, `FGHTImpt_PunchRegular_OS_06`, `GLASBrk_WindowPaneSmallBreak_OS_01`, `GLASImpt_GlassBottleDrop_OS_01`, `GOREBone_BonesBreaking_OS_01`, `GOREBone_BonesBreaking_OS_02`, `GOREBone_BonesBreaking_OS_03`, `GOREBone_SkullCracking_OS_01`, `GOREBone_SkullCracking_OS_02`, `HMNBrth_MaleBreathing_OS_01`, `MECHLock_DoorUnlockKey_OS_02`, `MECHLvr_LeverPull_OS_03`, `MECHLvr_LeverPull_OS_06`, `METLImpt_BucketDrop_OS_01`, `METLImpt_HammerAnvilAmbient_OS_01`, `METLImpt_HammerAnvil_OS_01`, `METLImpt_MetalHitSurface_OS_01`, `METLImpt_MetalHitSurface_OS_02`, `METLImpt_MetalHitSurface_OS_03`, `METLImpt_MetalHitSurface_OS_04`, `METLImpt_MetalHitSurface_OS_05`, `METLImpt_MetalObjDrop_OS_01`, `METLImpt_MetalObjDrop_OS_02`, `METLImpt_MetalObjDrop_OS_03`, `METLImpt_MetalObjDrop_OS_04`, `MUSCStngr_LevelUpMallet_OS_01`, `MUSCStngr_LevelUpOrchestral_OS_02`, `MUSCStngr_LossMallet_OS_01`, `MUSCStngr_VictoryMallet_OS_01`, `OBJBag_CanvasCaseDrop_OS_01`, `OBJBag_KnapsackLeatherClose_OS_01`, `OBJBag_KnapsackLeatherOpen_OS_01`, `OBJBag_ToolBagDrop_OS_01`, `OBJCoin_CoinDrop_OS_01`, `OBJCoin_CoinsUI_LOOP_01`, `OBJKey_KeyDrop_OS_01`, `OBJKey_KeyDrop_OS_02`, `PAPRHndl_BookPageTurns_OS_01`, `SWSH_Swoosh_OS_01`, `SWSH_Swoosh_OS_02`, `SWSH_Swoosh_OS_03`, `SWSH_Swoosh_OS_04`, `SWSH_Swoosh_OS_05`, `SWSH_Swoosh_OS_06`, `UIAlert_WoodError_OS_01`, `UIClick_CasualPopsConfirm_OS_01`, `UIClick_MetalClose_OS_01`, `UIClick_WoodBack_OS_01`, `UIClick_WoodConfirm_OS_01`, `UIMisc_BelltreeUp_OS_01`, `VEGELeaf_MovementThroughBushes_OS_01`, `VOXEfrt_Male01Effort_OS_01`, `VOXEfrt_Male02Effort_OS_01`, `VOXMale_Male01Hurt_OS_03`, `VOXMale_Male02Hurt_OS_01`, `VOXMale_Male02Hurt_OS_02`, `WATRBubl_WaterBubbles_LOOP_01`, `WEAPAxe_WoodCutAxe_OS_01`, `WEAPSwrd_SwordClash_OS_01`, `WEAPSwrd_SwordScrape_OS_02`, `WEAPSwrd_Sword_OS_01`, `WEAPSwrd_Sword_OS_02`, `WHSH_WhooshMedium_OS_01`, `WHSH_WhooshMedium_OS_02`, `WHSH_WhooshMedium_OS_03`, `WHSH_WhooshSmall_OS_01`, `WHSH_WhooshSmall_OS_02`, `WHSH_WhooshSmall_OS_03`, `WOODFric_CreaksCreepy_OS_01`, `WOODFric_CreaksCreepy_OS_02`, `WOODFric_LargeWoodMetalDrag_OS_01`, `WOODImpt_LargeWoodDrop_OS_01`

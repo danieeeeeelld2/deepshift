@@ -4,3 +4,7 @@
 - **VAULT and TRAINING signs:** Cardo Bold, SIL Open Font License 1.1.
 - **MUSEUM sign:** Cinzel Decorative Bold, copyright (c) 2012 Natanael Gama, SIL Open Font License 1.1. The copy inside the page has only the five letters it needs and is embedded under another name, "DS Museum", as the licence asks.
 - **Bird song:** two short phrases of a real song thrush, from "Song thrush (pevchiy drozd)" by urupin, https://freesound.org/people/urupin/sounds/122616/, CC0 (public domain). Taken from the copy in the ESC-50 collection (clip 2-122616-A), trimmed and faded.
+- **Sound effects** (`sfx.js`): cut, layered, pitched and levelled from real recordings; the full list is in `music-src/sfx/sources.md`.
+  - "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed as described above.
+  - VSCO 2 Community Edition by Versilian Studios, CC0: anvil, bells, marimba, glockenspiel, gong, ratchet and wood clicks.
+  - Freesound recordings, all CC0: door hinge (kyles), gulps (SGAK), cats (tuberatanka, peridactyloptrix, philsapphire), hens (felix.blume), steps on gravel (Ryding), thunder (chrscrwfrd18), crackling fire (kingsrow), church clock (JarredGibb).

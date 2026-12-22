@@ -1202,3 +1202,14 @@ These answer the first brief. Where the updated plan says otherwise, the plan wi
 - **Pacing:** a fresh save should reach and beat the Prism Golem (floor 10) in about 4 hours, with idle rig income playing a part.
 - **First skill:** the 3rd wanderer you meet is always an elite, and it drops your first skill. After that, elites are about 1 in 15.
 - **Distance in fights:** automatic. You stand still and enemies walk in. Planting a charge makes you hop back a step by itself, and Smoke Step also moves you. The controls stay tap, hold and swipe down.
+
+### Sound effects (2026-12-22)
+
+Every action has a sound made from real recordings; nothing is synthesised any more. The player is `snd(key,volume,pitch,x,delay)` in the "sound" block of `v2/index.html`, and the clips are in `v2/sfx.js` (built by `music-src/sfx/mk.py`), which loads by itself after the first frame so it never slows the start.
+
+- All clips are equally loud; the table `SV` sets how loud each one is in the game. Footsteps sit about 18 dB under a fight.
+- Untuned sounds vary a little in pitch and loudness and never repeat the same take twice in a row.
+- A sound with a place in the world fades and moves aside with distance.
+- A run of perfect hits climbs a five-note scale (`pent`).
+- The combat page uses the same clips and the same player.
+- `sounds/` lists every sound by number at its in-game loudness. `music-src/sfx/board.py` rebuilds that page after a level changes.
