@@ -1179,6 +1179,8 @@ Still only in `active/`; v2's own combat is unchanged until Daniel says so. He l
 
 **The roll has its own three charges (22 Dec 2026, Daniel's wish).** Three circles under the roll button: full is a roll you have, an empty one fills up again from the bottom, one after the other, 1.5 s each. A Perfect gives its roll back at once. With none left the circles shake red and there is one soft sigh, no word. Breath (the four circles beside "You") is now only for heavy blows and skills, so it returns more slowly, 1.9 s each instead of 1.2.
 
+**The end of a fight is a wooden sign (22 Dec 2026, Daniel's wish).** The white card is gone. Planks in a frame of logs, tied with rope, come down on two ropes with a small bounce (0.6 s, a creak and a knock), and go back up as the next fight starts. `aSign` paints it at one natural size for every screen; the wood grain keeps clear of the words. On a low, wide screen the words stand on the left and the buttons on the right.
+
 **Tools:** `active/tools/balance.js` runs the bots. Results in V2_BALANCE.md.
 
 ### N6: Daniel's town and general fixes (22 Dec 2026)

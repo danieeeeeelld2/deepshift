@@ -6122,7 +6122,8 @@ const ABLD=[
   {n:'Last Stand',w:'pick',e:'sharp',sk:['slam','smoke'],sp:['fire','bolt'],pk:['bers','quick','bers'],r:['hglass','tooth','fork!','bell']}];
 const AVS={duo:{n:'Rat and Brute',d:'A Tunnel Rat, then a Mole Brute.'},pack:{n:'Rat pack',d:'Four rats from both sides. They take turns to bite.'},elite:{n:'Elite Brute',d:'Tougher, and it swipes twice.'},king:{n:'Burrow King',d:'The guardian of World 1. He digs under you and calls rats.'}};
 const LDEF={w:'pick',e:'sharp',sk:['slam','shield'],sp:['fire','bolt'],pk:['tonic','bers','skin'],r:[],vs:'duo'};
-let LO=JSON.parse(JSON.stringify(LDEF));// a ?go= link (duo, pack, elite, king) starts its fight at once, with this build, and leaves the saved one alone
+let LO=JSON.parse(JSON.stringify(LDEF));// a ?go= link (duo, pack, elite, king) starts its fight at once, with this build, and leaves the saved one alone.
+// ?go=out starts with one health and ?go=won with creatures of one health: they lead straight to the sign at the end
 if(GO)LO.vs=AVS[GO]?GO:'duo';else try{const q=JSON.parse(localStorage.getItem('deepshift-active-build')||'null');if(q&&AW[q.w]&&AEDGE[q.e]&&AVS[q.vs])LO={w:q.w,e:q.e,vs:q.vs,sk:(q.sk||[]).filter(k=>ASK[k]).slice(0,2),sp:(q.sp||[]).filter(k=>ASP[k]).slice(0,2),pk:(q.pk||[]).filter(k=>APT[k]).slice(0,3),r:(q.r||[]).filter(k=>ARL[k.replace('!','')]).slice(0,5)}}catch(e){}
 const aSave=()=>{if(!GO)try{localStorage.setItem('deepshift-active-build',JSON.stringify(LO))}catch(e){}};
 const AEN={
@@ -6514,7 +6515,7 @@ function actLayout(){const {port,m,S}=aPads(),land=!port,Gd=Math.round(S*.8),dk=
   LO.sp.forEach((k,i)=>{const b=$('sp'+i);paintIcon(ensureCv2(b),()=>tf(0,.02,.92,()=>spellArt(k)),Math.round(sw*.7));b.setAttribute('aria-label',SPELL[k].n)});
   [0,1,2].forEach(i=>{const b=$('pk'+i),k=LO.pk[i];b.style.display=k?'':'none';if(k){paintIcon(ensureCv2(b),()=>tf(0,-.02,.92,()=>potArt(k)),38);b.setAttribute('aria-label',POT[k].n)}});
   $('fgd').setAttribute('aria-label',`Roll, ${AQ.roll.n} charges`);$('fst').setAttribute('aria-label','Strike: tap, hold for a heavy');
-  const c=$('acard');if(c)c.style.top=Math.round(Math.max(AIN.t+(land?14:62),GY-2*U-170))+'px'}
+  aHang()}
 /* the view: the chamber fills what the player sees. Its ceiling sits just under the top of the screen, its floor and rails just above
    your card and the thumb buttons. The frames below go from roomy to tight ([rock above, floor shown under the ground line]); the first that fits wins */
 const AIN=INS,ACDH=66;
@@ -6546,7 +6547,7 @@ const ASEC=[
   {t:'Against',items:()=>Object.keys(AVS).map(k=>({k,n:AVS[k].n,d:AVS[k].d,ic:()=>icoV(k),on:LO.vs===k,go(){LO.vs=k}}))}];
 function aTog(a,k,n){const i=a.indexOf(k);if(i>=0)a.splice(i,1);else{if(a.length>=n)a.shift();a.push(k)}}
 let aSaid='';
-function aSet(){const box=$('aset');A.phase='ready';A.card=1;$('acard').style.display='none';$('abld').style.display='none';$('fui').style.visibility=$('mv').style.visibility='hidden';box.style.display='flex';const bd=box.querySelector('.bd'),y=bd.scrollTop;bd.innerHTML='';
+function aSet(){const box=$('aset');A.phase='ready';A.card=1;aUnhang();$('abld').style.display='none';$('fui').style.visibility=$('mv').style.visibility='hidden';box.style.display='flex';const bd=box.querySelector('.bd'),y=bd.scrollTop;bd.innerHTML='';
   const say=q=>{aSaid=q;box.querySelector('.dsc').innerHTML=q};
   const sec=(t,row)=>{const h=document.createElement('section');if(row)h.className='half';h.innerHTML=`<h3>${t}</h3><div class="g"></div>`;bd.appendChild(h);return h.lastChild};
   const q=sec('Quick builds');q.className='g q';ABLD.forEach(b=>{const e=document.createElement('button');e.className='chip';e.textContent=b.n;e.onclick=()=>{Object.assign(LO,{w:b.w,e:b.e,sk:b.sk.slice(),sp:b.sp.slice(),pk:b.pk.slice(),r:b.r.slice()});say(`<b>${b.n}</b>: ${AW[b.w].n}, ${AEDGE[b.e].n.toLowerCase()}, ${b.r.map(r=>(r.endsWith('!')?'cursed ':'')+RELIC[r.replace('!','')].n).join(', ')}.`);aSet()};q.appendChild(e)});
@@ -6556,20 +6557,63 @@ function aSet(){const box=$('aset');A.phase='ready';A.card=1;$('acard').style.di
     e.onclick=()=>{S.items()[n].go();const q=S.items()[n];say(`<b>${q.n}</b>${q.on?'':' (not taken)'}: ${q.d}`);fresh.forEach(f=>f());chips();aSave()}})});
   box.querySelector('.dsc').innerHTML=aSaid||'Tap Strike to hit, hold it for a heavy blow. The three circles are your rolls. Roll just as a blow lands for a Perfect: that roll comes back at once.';bd.scrollTop=y;aSave()}
 function aSetGo(){aStart(1,true)}
-function aCard(k){A.card=1;const c=$('acard'),p=A.p,s=Math.round(A.t);let h='';
-  if(k==='won')h=`<div class="tt">Round ${A.round} won</div><p>${s} s, ${Math.ceil(p.hp)} health left${A.perfN?`, ${A.perfN} Perfect${A.perfN>1?'s':''}`:''}.</p><div class="bb"><button class="btn gold go">Round ${A.round+1}</button><button class="btn dark again">Again</button><button class="btn dark bld">Build</button></div>`;
-  else{const left=A.foes.filter(f=>!f.dead).map(f=>`the ${AEN[f.k].n} had ${Math.ceil(f.hp)}`).slice(0,2).join(' and ');h=`<div class="tt">Knocked out</div><p>Round ${A.round}: ${left} health left.</p><div class="bb"><button class="btn gold go">Try again</button><button class="btn dark bld">Build</button></div>`}
-  c.innerHTML=h;c.style.display='block';
+/* ---- the sign at the end of a fight: planks in a frame of logs, lashed with rope, let down on two ropes from the dark above.
+   Everything is drawn in units of 100 css px around the text and buttons, so logs, planks, nails and rope keep their natural size ---- */
+// a log lying from x0 to x1: round, barked, a knot, and both sawn ends showing their rings. It is drawn upright when up is set
+function aLog(x0,x1,y,r,seed,up){const R=mulb(seed*97+3),L=x1-x0,n=Math.max(2,Math.round(L/.55)),T=[],B=[];for(let i=0;i<=n;i++){const x=x0+L*i/n,q=()=>(R()-.5)*r*.13;T.push(x,y-r+q());B.unshift(x,y+r+q())}
+  const b=SP(T.concat(B),.62);cel(b,'#93643d',{sd:r*.5,dx:0,sc:'#6b4427',lw:1});
+  g.save();g.clip(b);const hl=SO([x0,y-r*.5,x0+L*.3,y-r*.62,x0+L*.7,y-r*.55,x1,y-r*.6]);g.lineCap='round';g.lineWidth=r*.34;g.strokeStyle='rgba(206,158,104,.4)';g.stroke(hl);
+  for(let i=0,m=Math.round(L*5);i<m;i++){const x=x0+r*.7+(L-r*1.4)*(i+R()*.8)/m,yy=y+r*(R()*1.5-.72),l=.06+R()*.13;stk(SO([x,yy,x+l*.5,yy+(R()-.5)*.018,x+l,yy+(R()-.5)*.012]),.36,'rgba(74,44,24,.75)')}g.restore();
+  if(up)return;const kx=x0+L*(.3+R()*.4),ky=y+r*.12;
+  cel(EL(kx,ky,r*.27,r*.2),'#7a4f2f',{sd:0,lw:.5});fl(EL(kx,ky,r*.12,r*.08),'#4c2e1a');
+  [[x0,-1],[x1,1]].forEach(([x,d])=>{const e=ELL(x,y,r*.46,r*1.01);cel(e,'#dbb57f',{sd:r*.12,dx:.4,sc:'#b98d58',lw:1});[.66,.34].forEach(q=>{g.lineWidth=OLW*.34/K;g.strokeStyle='rgba(128,82,42,.8)';g.stroke(ELL(x-d*.004,y+.004,r*.46*q,r*q))})})}
+// a rope hanging straight down, with the lay of its strands
+function aRope(x,y0,y1,w){const p=new Path2D();p.moveTo(x,y0);p.lineTo(x,y1);cord(p,w,'#b89c6a');g.save();g.beginPath();g.rect(x-w/2,y0,w,y1-y0);g.clip();g.lineWidth=OLW*.36/K;g.strokeStyle='rgba(92,66,34,.8)';g.beginPath();for(let y=y0-w;y<y1;y+=w*.95){g.moveTo(x-w/2,y+w*.8);g.lineTo(x+w/2,y)}g.stroke();g.restore()}
+// W, H: the sign's outer edges; up: how far the ropes run; seams: between the planks; keep: boxes of the words and buttons, which the grain
+// stays clear of; tx, ty, ts: the title's middle and size. All in css px
+function aSign(c,W,H,up,seams,keep,title,tx,ty,ts){const pad=22,w=W+2*pad,h=H+up+12;c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);c.style.cssText=`position:absolute;left:${-pad}px;top:${-up}px;width:${w}px;height:${h}px;z-index:-1;pointer-events:none`;
+  const x=c.getContext('2d'),sg=g,sk=K,sp=PAINT,so=OLW;g=x;K=1;PAINT=true;OLW=2.3;x.setTransform(dpr,0,0,dpr,pad*dpr,up*dpr);
+  try{tf(0,0,100,()=>{const w=W/100,h=H/100,r=.125,xl=r*1.05,xr=w-r*1.05,yt=r,yb=h-r,Y=[yt,...seams.map(v=>v/100),yb];
+    // the planks: behind the logs, each with its own tone, nailed at both ends
+    const clr=(x0,x1,y)=>!keep.some(k=>x1>k[0]/100-.07&&x0<k[2]/100+.07&&y>k[1]/100-.035&&y<k[3]/100+.035);
+    for(let i=0;i<Y.length-1;i++){const a=Y[i],b=Y[i+1],R=mulb(i*31+7),d=(R()-.5)*.012;const q=RPB([xl,a+d,xr,a-d,xr,b+(i<Y.length-2?((mulb(i*31+38)()-.5)*-.012):0),xl,b],.01,.006,i+3);cel(q,['#c79d69','#c0955f','#caa06c'][i%3],{sd:.05,sc:'#a47a49',lw:1});
+      const ia=i?a:yt+r,ib=i<Y.length-2?b:yb-r;g.save();g.clip(q);for(let k=0,n=Math.round((xr-xl)*(ib-ia)*26);k<n;k++){const l=.14+R()*.42,x0=xl+r+R()*(xr-xl-2*r-l),yy=ia+.05+R()*Math.max(0,ib-ia-.1);if(!clr(x0,x0+l,yy))continue;const e=(R()-.5)*.02;stk(SO([x0,yy,x0+l*.35,yy+e,x0+l*.7,yy-e*.6,x0+l,yy+e*.3]),.38,`rgba(104,68,36,${(.26+R()*.24).toFixed(2)})`)}g.restore();
+      const m=(ia+ib)/2;[xl+r+.075,xr-r-.075].forEach(nx=>{if(!clr(nx-.03,nx+.03,m))return;fl(EL(nx,m,.026,.026),'#33251c');fl(EL(nx-.007,m-.008,.01,.01),'#a89b8c')})}
+    // the frame: posts, then the two beams over them, tied at every crossing
+    g.save();g.translate(xl,0);g.rotate(Math.PI/2);aLog(yt,yb,0,r*.92,5,1);g.restore();g.save();g.translate(xr,0);g.rotate(Math.PI/2);aLog(yt,yb,0,r*.92,8,1);g.restore();
+    const o=.12;aLog(-o,w+o,yb,r,3);aLog(-o,w+o,yt,r,2);
+    [[xl,yt],[xr,yt],[xl,yb],[xr,yb]].forEach(([a,b],i)=>{ropeWrap(a,b,.335,.76,3);ropeWrap(a,b,.335,-.76,3)});
+    // the two ropes it hangs on, each wound round the top beam
+    [w*.24,w*.76].forEach(a=>{aRope(a,-up/100-.1,yt-r*.9,.052);ropeWrap(a,yt,2*r+.03,.06,3)});
+    letterHand(title,tx/100,ty/100,ts/100,'#3a2414')})}finally{g=sg;K=sk;PAINT=sp;OLW=so}}
+function aCard(k){A.card=1;const c=$('acard'),p=A.p,s=Math.round(A.t);let h='',tt;
+  if(k==='won'){tt=`Round ${A.round} won`;h=`<p>${s} s, ${Math.ceil(p.hp)} health left${A.perfN?`, ${A.perfN} Perfect${A.perfN>1?'s':''}`:''}.</p><div class="bb"><button class="btn gold go">Round ${A.round+1}</button><button class="btn dark again">Again</button><button class="btn dark bld">Build</button></div>`}
+  else{const L=A.foes.filter(f=>!f.dead),n=L.reduce((a,f)=>a+Math.ceil(f.hp),0);tt='Knocked out';h=`<p>Round ${A.round}: ${L.length===1?`the ${AEN[L[0].k].n} had ${n} health left`:`they had ${n} health left`}.</p><div class="bb"><button class="btn gold go">Try again</button><button class="btn dark bld">Build</button></div>`}
+  c.innerHTML=`<canvas></canvas><div class="tx"><div class="tt">${tt}</div>`+h.replace('<div class="bb">','</div><div class="bb">');c._t=tt;c.className='';c.style.display='';document.body.classList.add('aend');aHang();void c.offsetWidth;c.classList.add('in');snd('creak',.7);setTimeout(()=>{if(A.card&&c.classList.contains('in'))snd('tock',.8)},300);
   const ag=c.querySelector('.again');c.querySelector('.go').onclick=()=>aStart(k==='won'?A.round+1:A.round,true);c.querySelector('.bld').onclick=aSet;if(ag)ag.onclick=()=>aStart(A.round,true)}
-function aStart(round,go){aPtr.clear();ACTL.forEach(q=>aBtn(q[1],0));actNew(round);actLayout();$('acard').style.display='none';if(go){snd('guard');A.phase='fight';A.card=0;$('aset').style.display='none';$('fui').style.visibility=$('mv').style.visibility='';$('abld').style.display=''}else aSet()}
+// hang the sign over the fighters, clear of his head. On a low, wide screen the sign is low and wide too: words on the left, buttons on the right
+function aHang(){const c=$('acard');if(!c||c.style.display==='none'||!c._t)return;const low=SW>SH&&SH<500,W=low?Math.min(SW-60,630):Math.min(SW-44,SH>SW?350:430);c.classList.toggle('low',low);c.style.width=W+'px';
+  const H=c.offsetHeight,lo=AIN.t+(low?14:16),hi=Math.max(lo,GY-1.32*U-H),top=Math.round(lerp(lo,hi,.7));c.style.top=top+'px';c.style.setProperty('--up',top+'px');
+  const o=c.getBoundingClientRect(),sc=c.offsetWidth/Math.max(1,o.width),bx=e=>{const q=e.getBoundingClientRect();return[(q.left-o.left)*sc,(q.top-o.top)*sc,(q.right-o.left)*sc,(q.bottom-o.top)*sc]},t=bx(c.querySelector('.tt')),pe=c.querySelector('p'),rg=document.createRange();rg.selectNodeContents(pe);const q=bx(rg),b=[...c.querySelectorAll('.btn')].map(bx);
+  const mx=(t[0]+t[2])/2,tw=t[2]-t[0],w1=letterPx(c._t,40),ts=Math.min(low?33:40,40*(tw-8)/Math.max(1,w1)),hw=w1*ts/80,mid=(t[3]+q[1])/2,my=(26+mid)/2-.5;
+  aSign(c.querySelector('canvas'),W,H,top+60,low?[mid]:[mid,(q[3]+b[0][1])/2],[[mx-hw,my-ts*.42,mx+hw,my+ts*.42],q,...b],c._t,mx,my,ts)}
+function letterPx(t,s){const k=K;K=1;try{return letterW(t,s)}finally{K=k}}
+// it goes back up as the next round starts
+function aUnhang(){const c=$('acard');document.body.classList.remove('aend');if(!c.classList.contains('in')){c.style.display='none';return}c.classList.remove('in');c.classList.add('out');setTimeout(()=>{if(c.classList.contains('out'))c.style.display='none'},260)}
+function aStart(round,go){aPtr.clear();ACTL.forEach(q=>aBtn(q[1],0));actNew(round);actLayout();aUnhang();if(go){snd('guard');A.phase='fight';A.card=0;$('aset').style.display='none';$('fui').style.visibility=$('mv').style.visibility='';$('abld').style.display=''}else aSet()}
 function actStart(){M=freshMeta();M.snd=1;M.wpn='pick';M.tutF=1;
   [...document.body.children].forEach(el=>{if(el.tagName==='SCRIPT'||el.tagName==='STYLE'||['game','fui','mv'].includes(el.id))return;el.style.display='none'});
   $('fui').classList.remove('hide');['fe','fch'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});$('mv').style.display='block';$('fpk').classList.remove('hide');[...$('fpk').querySelectorAll('.pk')].forEach((b,i)=>b.id='pk'+i);
-  const c=document.createElement('div');c.id='acard';c.className='card';document.body.appendChild(c);
+  const c=document.createElement('div');c.id='acard';c.style.display='none';document.body.appendChild(c);
   const b=document.createElement('button');b.id='abld';b.className='btn dark';b.textContent='Build';b.onclick=()=>{if(A.phase==='fight')aSet()};document.body.appendChild(b);
   const q=document.createElement('div');q.id='aset';q.className='card';q.style.display='none';q.innerHTML='<div class="bd"></div><div class="ft"><p class="dsc"></p><button class="btn gold go">Fight</button></div>';document.body.appendChild(q);q.querySelector('.go').onclick=aSetGo;
-  const st=document.createElement('style');st.textContent=`#acard{position:fixed;z-index:6;left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 28px));padding:12px 16px 14px;display:none;text-align:center;font:600 16px/1.3 var(--tf);color:var(--ink)}
-#acard .tt{font:700 24px var(--tf);margin-bottom:6px}#acard p{margin:5px 0}#acard .bb{display:flex;gap:8px;justify-content:center;margin-top:10px}#acard .btn{min-width:86px;font-size:17px;padding:7px 8px}
+  const st=document.createElement('style');st.textContent=`#acard{position:fixed;z-index:6;left:0;right:0;margin:0 auto;box-sizing:border-box;padding:32px 34px 38px;text-align:center;font:600 18px/1.25 var(--tf);color:var(--ink);transform-origin:50% calc(var(--up,0px)*-1)}
+#acard canvas{position:absolute}#acard .tt{height:46px;font-size:1px;color:transparent}#acard p{margin:8px 0 0;text-wrap:balance}#acard .bb{display:flex;gap:9px;justify-content:center;margin-top:16px}#acard .btn{flex:1 1 0;max-width:122px;font-size:19px;padding:7px 4px;white-space:nowrap}
+@media (max-height:700px) and (orientation:portrait){#acard{padding:30px 34px 35px}#acard .tt{height:43px}#acard p{margin-top:6px}#acard .bb{margin-top:13px}}@media (max-width:350px){#acard{padding-left:30px;padding-right:30px}#acard .bb{gap:6px}#acard .btn{font-size:17px}}
+#acard.low{display:flex;align-items:center;gap:20px;padding:30px 47px 33px 40px}#acard.low .tx{flex:1 1 0}#acard.low .tt{height:36px}#acard.low p{margin-top:7px}#acard.low .bb{margin:0}#acard.low .btn{flex:none;max-width:none;min-width:90px;padding:7px 17px}
+#acard.in{animation:sgin .62s both}@keyframes sgin{0%{transform:translateY(calc(-100% - var(--up,0px) - 20px));animation-timing-function:cubic-bezier(.3,.1,.6,1)}52%{transform:translateY(7px) rotate(.55deg);animation-timing-function:ease-in-out}76%{transform:translateY(-2px) rotate(-.3deg);animation-timing-function:ease-in-out}100%{transform:none}}
+#acard.out{pointer-events:none;animation:sgout .24s ease-in both}@keyframes sgout{to{transform:translateY(calc(-100% - var(--up,0px) - 20px))}}
+#abld,#fp{transition:opacity .18s}.aend #abld{opacity:0;pointer-events:none}@media (orientation:landscape) and (max-height:500px){.aend #fp{opacity:0}}
 /* the roll's charges */
 #fgd .rc{position:absolute;left:50%;transform:translateX(-50%);display:flex;pointer-events:none}#fgd .rc i{display:block;border-radius:50%;border:2.5px solid var(--ink);background:#6d4c33;position:relative;overflow:hidden}
 #fgd .rc b{position:absolute;left:0;right:0;bottom:0;height:0;background:#cdb88a}#fgd .rc .on b{background:radial-gradient(circle at 38% 30%,#fffbea,#f0e0b2 62%,#dcc68e)}#fgd .rc .on{animation:rcon .22s ease-out}@keyframes rcon{0%{transform:scale(.8)}60%{transform:scale(1.18)}}
@@ -6583,7 +6627,7 @@ function actStart(){M=freshMeta();M.snd=1;M.wpn='pick';M.tutF=1;
 #aset .tile.on{background:linear-gradient(#ffe9a6,#eeb24a);box-shadow:0 0 0 2px #fff3cf inset}#aset .tile.cu{background:linear-gradient(#c9a5ae,#8d5f70)}#aset .tile i{position:absolute;right:-5px;top:-6px;min-width:20px;height:20px;border-radius:10px;border:2px solid var(--ink);background:#f8ebcd;font:700 14px/16px var(--tf);color:var(--ink);text-align:center}
 #aset .chip{border:2.5px solid var(--ink);border-radius:12px;background:#d9c08e;color:var(--ink);font:700 16px var(--tf);padding:0 10px;height:44px;touch-action:manipulation}#aset .chip.on{background:linear-gradient(#ffe9a6,#eeb24a)}
 #aset .ft{display:flex;align-items:center;gap:10px;padding:8px 12px 10px;border-top:2.5px solid var(--ink);background:#f3dfb2}#aset .dsc{flex:1;margin:0;min-height:62px;font-size:16.5px;line-height:1.25}#aset .ft .btn{min-width:92px;font-size:20px}`;st.textContent+='@media (max-height:500px){#aset .dsc{min-height:42px}#aset .ft{padding:5px 12px 7px}#aset section{flex:0 1 auto}}@media (min-height:740px){#aset button.tile{width:58px;height:58px}#aset .bd{row-gap:8px}#aset .chip{padding:0 9px}}';document.head.appendChild(st);
-  addEventListener('resize',actSize);actNew(1);actSize();aStart(1,!!GO);
+  addEventListener('resize',actSize);actNew(1);actSize();aStart(1,!!GO);if(GO==='out')A.p.hp=1;if(GO==='won')A.foes.forEach(f=>f.hp=1);
   window.__a={get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)actStep(dt||1/60)},press:aPress,rel:aRel,start:aStart,set:aSet,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
   requestAnimationFrame(t=>{aLast=t;actLoop(t)})}
 actStart();
