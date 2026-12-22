@@ -1,5 +1,5 @@
 import sys,subprocess,re; from compose import *; from scipy.signal import welch; from scipy.ndimage import uniform_filter1d as uf
-n=sys.argv[1]; p=dict(valley=valley,lamps=lamps,market=market)[n](); m=p.m
+n=sys.argv[1]; p=PIECES[n](); m=p.m
 kw=lambda x: sosfilt(butter(1,200/(SR/2),'high',output='sos'),x)
 print('==',n)
 bg=None; T=None
@@ -11,11 +11,12 @@ two=np.concatenate([y[-SR:],y[:SR]]); d=np.abs(np.diff(two,axis=0)).max(1); allj
 print('  seam jump %.5f, largest jump nearby %.5f, 99.99 pct in piece %.5f'%(d[SR-1],d[SR-300:SR+300].max(),np.percentile(allj,99.99)))
 # clicks: second difference spikes against the local level
 dd=np.abs(np.diff(mo,3)); w=1024; loc=np.sqrt(np.maximum(uf(dd**2,w),0))+1e-6; r=dd/loc; i=np.argsort(r)[-3:][::-1]; print('  spikiest moments',[(round(j/SR,2),round(float(r[j]),1)) for j in i])
-f,P=welch(mo,SR,nperseg=8192); tot=P.sum(); print('  energy <150Hz %.0f%%  150-500 %.0f%%  .5-2k %.0f%%  2-6k %.1f%%  >6k %.2f%%'%tuple(100*P[(f>=a)&(f<b)].sum()/tot for a,b in[(0,150),(150,500),(500,2000),(2000,6000),(6000,22050)]))
+f,P=welch(mo,SR,nperseg=8192); tot=P.sum(); 
+jj=np.sort(np.abs(np.diff(mo)))[-20:].mean(); print('  sharpest edge %.3f, peak to loudness %.1f dB'%(jj,20*np.log10(np.abs(y).max()/np.sqrt((y**2).mean())))); print('  energy <150Hz %.0f%%  150-500 %.0f%%  .5-2k %.0f%%  2-6k %.1f%%  >6k %.2f%%'%tuple(100*P[(f>=a)&(f<b)].sum()/tot for a,b in[(0,150),(150,500),(500,2000),(2000,6000),(6000,22050)]))
 c=np.corrcoef(y[:,0],y[:,1])[0,1]; print('  stereo match %.2f'%c,' DC %.5f'%abs(y.mean()))
 w=int(3*SR); e=[20*np.log10(np.sqrt((kw(mo)[i:i+w]**2).mean())) for i in range(0,len(mo)-w,w)]; print('  loudness every 3 s:',' '.join('%.0f'%x for x in e))
 # clashes: a sustained tune note a semitone from a chord note sounding with it
-T={'valley':('flute',),'lamps':('clar',),'market':('bassoon','vln')}[n]
+T=TUNE[n]
 for a in m.ev:
     if a[0] in T and a[3]>.45:
         c=[(b[0],b[1]) for b in m.ev if b[0]!=a[0] and b[0]!='glock' and b[2]<a[2]+a[3]*.6 and b[2]+min(b[3],1.2)>a[2]+.15 and abs(a[1]-b[1])%12 in(1,11) and abs(a[1]-b[1])<14]

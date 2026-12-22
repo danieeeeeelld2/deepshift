@@ -1,4 +1,4 @@
-import sys; from eng import *; from insts import P
+import sys; from eng import *; from insts import P,DR
 def N(s): return midi(s)
 def mel(txt):
     """'D5:2 E5:1 r:3 | ...' -> [(unit position, midi, length)]; bars are checked"""
@@ -158,6 +158,166 @@ def market():
         (48,1,'D6'),(48,2,'B5'),(49,1,'C6'),(49,2,'E6'),(50,0,'D6'),(52,1,'B5'),(52,2,'D6'),(53,1,'E6'),(53,2,'C6'),(54,0,'B5'),(55,0,'A5')]: m.play(G,N(n),p.t(b,u),2.2,.62)
     p.tune(BN,50,'r:3 | A3:1 B3:1 C4:1 | B3:2 r:1 | r:3 | D4:1.5 B3:.5 G3:1 | A3:2 r:1',.7)
     return p
+
+# ---------- round 2: the soft piano and clarinet of Lamplight Lane, now on the move ----------
+def band(piano=2.0):
+    """the players of round 2, already balanced against each other"""
+    K=P['piano'](); K.gain=piano; K.pan=-.15; K.send=.3; K.lp=11200; K.width=.4
+    C=P['clar'](); C.gain=.21; C.pan=.18; C.send=.45; C.lp=10500
+    HN=P['horn2'](); HN.gain=.2; HN.pan=-.28; HN.send=.62; HN.lp=5600
+    VC=P['vc'](); VC.gain=.4; VC.pan=-.3; VC.send=.5; VC.lp=7140
+    VA=P['vla'](); VA.gain=.36; VA.pan=.35; VA.send=.55; VA.lp=7560
+    VN=P['vln'](); VN.gain=.72; VN.pan=.12; VN.send=.62; VN.lp=8800
+    CB=P['cb'](); CB.gain=1.2; CB.pan=.02; CB.send=.22; CB.lp=5040
+    SP=P['vlasp'](); SP.gain=.62; SP.pan=.4; SP.send=.42; SP.lp=8600
+    CS=P['vcsp'](); CS.gain=.68; CS.pan=-.36; CS.send=.4; CS.lp=6200
+    CP=P['vcp'](); CP.gain=.78; CP.pan=-.2; CP.send=.35; CP.lp=7350
+    HD=DR['hand'](); HD.gain=.2; HD.pan=-.05; HD.send=.42; HD.lp=5200
+    TP=DR['tap'](); TP.gain=.17; TP.pan=.22; TP.send=.5; TP.lp=3200
+    TB=DR['tamb'](); TB.gain=.13; TB.pan=.42; TB.send=.6; TB.lp=6000
+    return K,C,HN,VC,VA,VN,CB,SP,CS,CP,HD,TP,TB
+low=lambda n,top=42: n-12 if n>top else n
+def pk(p,I,n,t,dur,vel,jit=.011):
+    end=(np.floor((t+.06)/p.bs)+1)*p.bs-t+.03; p.m.play(I,n,t,max(.18,min(dur,end)),vel,jit=jit)
+def setout():
+    # 2A. Setting Out: the tune of Lamplight Lane with its boots on. F major, brisk walk, short strings, a hand drum, a horn that answers.
+    K,C,HN,VC,VA,VN,CB,SP,CS,CP,HD,TP,TB=band()
+    p=Piece(40,8,2.42,41,swing=.1); m=p.m; r=m.rng
+    A=['F','Am','Bb','F/A','Gm','C7','F','Csus']; A2=['F','Am','Bb','F/A','Gm','C7','F','F']; B=['Dm','Am','Bb','F/A','Gm','Bbm','F/C','C7']
+    V={'F':('F2','C3',['A3','C4','F4']),'Am':('A2','E3',['G3','C4','E4']),'Bb':('A#2','F3',['A#3','D4','F4']),'F/A':('A2','F3',['A3','C4','F4']),'Gm':('G2','D3',['A#3','D4','F4']),'C7':('C3','G2',['A#3','C4','E4']),
+       'Csus':('C3','G2',['A#3','D4','F4']),'Dm':('D3','A2',['A3','D4','F4']),'Bbm':('A#2','F3',['A#3','C#4','G4']),'F/C':('C3','F3',['A3','C4','F4']),'Eb':('D#3','A#2',['G3','A#3','D#4']),'Bb/F':('F2','C3',['A#3','D4','F4'])}
+    seq=['F','Eb','Bb','C7']+A+A2+B+A2+['F','Eb','Bb','Csus']
+    for b,c in enumerate(seq):
+        lo,fi,up=V[c]; sec=(b-4)//8 if b>=4 else -1; ups=[N(x) for x in up]; lo=N(lo); fi=N(fi); quiet=sec in(-1,4); mid=sec==2
+        lv={-1:.6,0:.62,1:.66,2:.56,3:.72,4:.6}[sec]
+        # piano: 3+3+2, the step of someone who has somewhere to be
+        pk(p,K,lo,p.t(b),1.5,lv*.95)
+        if mid:
+            for u,k in [(1,-1),(2,0),(3,1),(4,2),(5,1),(6,0),(7,1)]: pk(p,K,fi if k<0 else ups[k],p.t(b,u),1.5,lv*(.72 if u in(1,4) else .6))
+        else:
+            pat=[[(2,1),(3,3),(4,0),(6,3),(7,1)],[(2,2),(3,3),(5,0),(6,3)],[(1,0),(3,3),(4,1),(6,3),(7,2)]][int(r.integers(3))]
+            for u,k in pat:
+                for q,n in enumerate(ups if k==3 else [ups[k]]): pk(p,K,n,p.t(b,u)+q*.007,.9 if k==3 else 1.2,lv*(.7 if k==3 else .54)*(1-.04*q),jit=.007)
+        # plucked bass
+        if sec>=0 and not (sec==4 and b%2): 
+            m.play(CB,low(lo),p.t(b),1.2,.6); 
+            if not mid: m.play(CB,low(fi),p.t(b,3 if b%2 else 4),.9,.42)
+        # short violas: a light gallop under the tune
+        if sec in(1,3) or b in(38,39) and False:
+            for u in ([0,2,3,4,6,7] if b%2 else [0,2,3,5,6]):
+                m.play(SP,ups[(u+b)%3]+(12 if ups[(u+b)%3]<57 else 0),p.t(b,u),.35,(.5 if u in(0,3,6) else .34)*(1.1 if sec==3 else 1),jit=.008)
+        if sec==3:
+            for u in (0,3,6): m.play(CS,fi if fi>47 else fi+12,p.t(b,u),.5,.5 if u==0 else .38)
+        # drum
+        if sec in(0,1,3) or b in(2,3,36,37):
+            m.hit(HD,p.t(b),.62 if sec!=0 else .46); m.hit(HD,p.t(b,3),.3 if sec!=0 else .2); m.hit(HD,p.t(b,6),.42 if sec!=0 else .28)
+            if sec in(1,3): 
+                for u in (2,4,7): 
+                    if r.random()<.8: m.hit(TP,p.t(b,u),.4)
+            if sec==3 and b%2: m.hit(TB,p.t(b,4),.45)
+    a1='A4:3 G4:1 F4:2 A4:2 | C5:6 r:2 | D5:3 C5:1 A#4:2 F4:2 | A4:6 r:2 | A#4:3 A4:1 G4:2 D4:2 | G4:3 F4:1 E4:2 C4:2 | F4:2 G4:2 A4:4 | G4:5 r:3'
+    a2='A4:3 G4:1 F4:2 A4:2 | C5:4 r:2 E5:2 | D5:3 C5:1 A#4:2 D5:2 | C5:6 r:2 | A#4:3 C5:1 D5:4 | C5:2 A#4:2 G4:4 | A4:3 G4:1 F4:4 | F4:4 r:4'
+    b1='D4:2 F4:2 A4:4 | C5:2 E4:4 r:2 | D4:2 F4:2 A#4:4 | C5:2 A4:4 r:2 | G4:2 A#4:2 D5:3 F5:1 | C#5:3 A#4:1 G4:4 | A4:3 C5:1 F5:4 | E5:5 r:3'
+    a3='A4:3 G4:1 F4:2 A4:2 | C5:4 E5:2 r:2 | F5:3 D5:1 A#4:2 F4:2 | A4:6 r:2 | A#4:3 C5:1 D5:2 F5:2 | E5:3 D5:1 C5:2 A#4:2 | A4:3 G4:1 F4:4 | F4:5 r:3'
+    p.tune(C,4,a1,.8); p.tune(C,12,a2,.85); p.tune(C,28,a3,.92)
+    # the horn: a call at the start, answers in the gaps, the wistful tune, and a line under the last verse
+    p.tune(HN,0,'C4:3 F4:1 A4:4 | A#4:3 G4:1 D#4:4 | F4:3 D4:1 A#3:4 | C4:6 r:2',.62)
+    p.tune(HN,12,'r:8 | r:4 G3:2 C4:2 | D4:5 r:3 | r:4 A3:2 C4:2 | D4:6 r:2 | r:8 | r:8 | r:2 C4:1 D4:1 F4:4',.55)
+    p.tune(HN,20,b1.replace('4:','3:').replace('5:','4:'),.9)
+    p.tune(HN,28,'F3:4 A3:4 | G3:6 r:2 | F3:4 A#3:4 | C4:6 r:2 | A#3:8 | G3:4 C4:4 | C4:3 A#3:1 A3:4 | A3:5 r:3',.62)
+    p.tune(HN,36,'r:4 C4:2 F4:2 | G4:3 F4:1 D#4:4 | D4:3 F4:1 A#3:4 | C4:5 r:3',.52)
+    p.tune(C,20,'r:8 | r:4 G4:2 C5:2 | D5:6 r:2 | r:4 C5:2 A4:2 | A#4:6 r:2 | r:4 E4:2 G4:2 | F4:6 r:2 | r:3 G4:1 A#4:2 E5:2',.55)
+    PD={'Dm':['A3','D4'],'Am':['G3','C4'],'Bb':['A#3','D4'],'F/A':['A3','C4'],'Gm':['A#3','D4'],'Bbm':['A#3','C#4'],'F/C':['A3','C4'],'C7':['A#3','C4'],'F':['A3','C4'],'Eb':['G3','A#3']}
+    p.pad(VA,20,[PD[c] for c in B],.55); p.tune(VC,20,'D3:8 | C3:8 | A#2:8 | C3:8 | G3:8 | A#3:4 G3:4 | F3:8 | E3:6 r:2',.75)
+    p.tune(VN,28,'C5:8 | C5:6 r:2 | D5:8 | C5:6 r:2 | D5:8 | C5:8 | C5:8 | A4:6 r:2',.42); p.pad(VA,36,[PD['F'],PD['Eb'],PD['Bb']],.42)
+    return p
+def road():
+    # 2B. The Open Road: D major with the flat seventh of old songs, 4/4, a rolling piano, a tune that leaps, the horn takes it over at the end.
+    K,C,HN,VC,VA,VN,CB,SP,CS,CP,HD,TP,TB=band(1.9)
+    p=Piece(40,8,2.3,53); m=p.m; r=m.rng
+    A=['D','C','G','D','Bm','G','Em','A']; A2=['D','C','G','D','Bm','G','Em/A','D']; B=['Bm','F#m','G','D/F#','Em','Bm','C','A']
+    V={'D':('D3','A3',['D4','F#4','A4']),'C':('C3','G3',['C4','E4','G4']),'G':('G2','D3',['B3','D4','G4']),'Bm':('B2','F#3',['B3','D4','F#4']),'Em':('E3','B3',['E4','G4','B4']),'A':('A2','E3',['A3','C#4','E4']),
+       'F#m':('F#2','C#3',['A3','C#4','F#4']),'D/F#':('F#2','D3',['A3','D4','F#4']),'Em/A':('E3','B3',['D4','E4','G4'])}
+    seq=['D','D','C','G']+A+A2+B+A2+['D','C','G','A']
+    for b,c in enumerate(seq):
+        lo,fi,up=V[c]; ups=[N(x) for x in up]; lo=N(lo); fi=N(fi); sec=(b-4)//8 if b>=4 else -1; mid=sec==2; lv={-1:.58,0:.6,1:.64,2:.52,3:.7,4:.56}[sec]
+        rl=[lo,fi,ups[0],ups[1],fi,ups[2],ups[1],ups[0]] if not mid else [lo,fi,ups[0],ups[1],ups[2],ups[1],ups[0],fi]
+        if b%4==3 and not mid: rl=[lo,fi,ups[0],ups[2],ups[1],ups[0],fi,ups[1]]
+        ac=(0,3,6) if not mid else (0,4)
+        for u,n in enumerate(rl):
+            if not mid and u in(4,7) and r.random()<.3: continue
+            pk(p,K,n,p.t(b,u),1.7 if u==0 else 1.1,lv*(1. if u==0 else .82 if u in ac else .58),jit=.007)
+        if sec>=0 and sec!=4 or b in(36,38): m.play(CB,low(lo),p.t(b),1.4,.6); 
+        if sec in(1,3): m.play(CB,low(fi),p.t(b,3),.8,.38); m.play(CB,low(lo),p.t(b,6),.7,.42)
+        if sec in(1,3):
+            for u in range(8):
+                if u in(1,5): continue
+                m.play(SP,ups[[0,1,2,1][u%4]] if ups[0]>=59 else ups[u%3],p.t(b,u),.32,(.48 if u in(0,3,6) else .3)*(1.12 if sec==3 else 1),jit=.008)
+        if sec==3:
+            for u in (0,3,6): m.play(CS,lo+(12 if lo<45 else 0),p.t(b,u),.45,.46 if u==0 else .36)
+        if sec in(0,1,3) or b in(1,2,3,36):
+            v=.4 if sec<1 else .55 if sec==1 else .66 if sec==3 else .4
+            m.hit(HD,p.t(b),v); m.hit(HD,p.t(b,3),v*.55); m.hit(HD,p.t(b,6),v*.7)
+            if b%4==3 and sec>0: m.hit(HD,p.t(b,7),v*.5)
+            if sec in(1,3):
+                for u in (2,4): m.hit(TP,p.t(b,u),.36)
+            if sec==3: m.hit(TB,p.t(b,4),.42)
+    a1='A4:2 D5:3 E5:1 F#5:2 | G5:3 E5:1 C5:2 E5:2 | D5:3 B4:1 G4:2 B4:2 | A4:6 r:2 | B4:2 D5:3 E5:1 F#5:2 | G5:3 F#5:1 D5:4 | E5:3 F#5:1 G5:2 E5:2 | C#5:3 B4:1 A4:2 r:2'
+    a2='A4:2 D5:3 E5:1 F#5:2 | G5:3 E5:1 C5:2 E5:2 | D5:3 B4:1 G4:2 B4:2 | A4:5 r:3 | B4:2 D5:3 E5:1 F#5:2 | G5:3 F#5:1 D5:2 B4:2 | E5:3 D5:1 B4:2 E5:2 | D5:6 r:2'
+    p.tune(C,4,a1,.8); p.tune(C,12,a2,.86)
+    p.tune(C,20,'F#5:3 E5:1 D5:4 | C#5:3 B4:1 A4:4 | B4:2 D5:2 G5:3 F#5:1 | F#5:4 D5:2 r:2 | G5:3 F#5:1 E5:2 B4:2 | D5:3 C#5:1 B4:4 | C5:2 E5:2 G5:3 E5:1 | E5:3 F#5:1 E5:3 r:1',.74)
+    d1='A3:2 D4:3 E4:1 F#4:2 | G4:3 E4:1 C4:2 E4:2 | D4:3 B3:1 G3:2 B3:2 | A3:5 r:3 | B3:2 D4:3 E4:1 F#4:2 | G4:3 F#4:1 D4:2 B3:2 | E4:3 D4:1 B3:2 E4:2 | D4:6 r:2'
+    p.tune(HN,0,'r:8 | r:4 A3:2 D4:2 | E4:5 r:3 | D4:3 B3:1 D4:4',.55)
+    p.tune(HN,12,'r:8 | r:8 | r:8 | r:2 A3:2 D4:3 E4:1 | F#4:6 r:2 | D4:6 r:2 | G4:6 r:2 | r:2 A3:1 B3:1 D4:4',.55)
+    p.tune(HN,28,d1,.95); p.tune(C,28,'F#5:6 r:2 | E5:3 G5:1 E5:4 | B4:3 D5:1 B4:4 | r:2 D5:2 F#5:3 E5:1 | D5:6 r:2 | B4:3 D5:1 G5:4 | G5:3 F#5:1 E5:2 G5:2 | F#5:6 r:2',.66)
+    p.tune(HN,36,'r:4 A3:2 D4:2 | E4:3 D4:1 C4:4 | D4:3 B3:1 G3:4 | A3:5 r:3',.5); p.tune(C,37,'r:8 | r:4 G4:2 B4:2 | E5:5 r:3',.5)
+    PD={'Bm':['F#3','D4'],'F#m':['F#3','C#4'],'G':['G3','D4'],'D/F#':['A3','D4'],'Em':['G3','B3'],'C':['G3','C4'],'A':['A3','C#4'],'D':['A3','D4'],'Em/A':['G3','B3']}
+    p.pad(VA,20,[PD[c] for c in B],.55); p.pad(VA,12,[PD[c] for c in A2],.38); p.pad(VA,28,[PD[c] for c in A2],.42)
+    p.tune(VC,20,'B2:8 | C#3:8 | G3:4 D3:4 | F#3:6 r:2 | E3:8 | F#3:8 | G3:4 E3:4 | A3:6 r:2',.85); p.tune(VC,28,'D3:8 | C3:8 | G2:8 | D3:6 r:2 | B2:8 | G2:8 | E3:8 | D3:6 r:2',.55)
+    p.tune(VN,28,'A4:8 | G4:8 | G4:8 | A4:6 r:2 | F#4:8 | G4:8 | B4:8 | A4:6 r:2',.4)
+    return p
+def hills():
+    # 2C. Over the Hills: 6/8 at a trot. A low clarinet in the old dorian mode, then the view opens into F major with horn and strings.
+    K,C,HN,VC,VA,VN,CB,SP,CS,CP,HD,TP,TB=band(1.9)
+    p=Piece(44,6,1.76,67); m=p.m; r=m.rng
+    V1=['Dm','Dm','C','Dm','F','C','G','Am']; V2=['Dm','Dm','C','Dm','F','C','G','Dm']; CH=['F','C','Bb','F','Gm','F/A','Bb','C']; CE=['F','C','Bb','F','Gm','F/A','Bb','F']
+    V={'Dm':('D3','A3',['D4','F4','A4']),'C':('C3','G3',['C4','E4','G4']),'F':('F2','C3',['A3','C4','F4']),'G':('G2','D3',['B3','D4','G4']),'Am':('A2','E3',['A3','C4','E4']),'Bb':('A#2','F3',['A#3','D4','F4']),'Gm':('G2','D3',['A#3','D4','G4']),'F/A':('A2','F3',['A3','C4','F4'])}
+    seq=['Dm','C','Dm','C']+V1+CH+V2+CE+['Dm','C','Dm','C','Dm','C','G','Am']; seq=seq[:44]
+    for b,c in enumerate(seq):
+        lo,fi,up=V[c]; ups=[N(x) for x in up]; lo=N(lo); fi=N(fi); s=-1 if b<4 else (b-4)//8; ch=s in(1,3); lv={-1:.56,0:.56,1:.66,2:.62,3:.72,4:.55}[s]
+        # piano: low note, then the trot (long-short, long-short)
+        pk(p,K,lo,p.t(b),1.3,lv)
+        if ch:
+            for u,k in [(1,0),(2,1),(3,2),(4,1),(5,0)]: pk(p,K,ups[k],p.t(b,u),1.1,lv*(.74 if u==3 else .55),jit=.007)
+        else:
+            for u,ns in [(2,ups[:2] if b%2 else ups[1:]),(3,[fi]),(5,ups[1:] if b%2 else ups[:2])]:
+                for q,n in enumerate(ns): pk(p,K,n,p.t(b,u)+q*.007,.6 if u!=3 else .9,lv*(.66 if u==3 else .56),jit=.007)
+        # plucked cellos and bass
+        if s>=0: m.play(CB,low(lo),p.t(b),1.1,.58); 
+        if s in(0,2,4,-1): 
+            for u,n in [(0,lo+(12 if lo<45 else 0)),(3,fi if fi>47 else fi+12),(5,ups[0])][:3 if b%2 else 2]: pk(p,CP,n,p.t(b,u),.8,.5 if u==0 else .4)
+        if ch or s==2:
+            for u in (0,2,3,5): m.play(SP,ups[(u+b)%3],p.t(b,u),.3,(.5 if u in(0,3) else .34)*(1.1 if ch else .8),jit=.007)
+        if ch: 
+            for u in (0,3): m.play(CS,lo+(12 if lo<45 else 0),p.t(b,u),.4,.46 if u==0 else .36)
+        v={-1:.42,0:.44,1:.62,2:.5,3:.68,4:.4}[s]
+        if b>=2 and b<42: m.hit(HD,p.t(b),v); m.hit(HD,p.t(b,3),v*.62); m.hit(HD,p.t(b,5),v*.42)
+        if s in(1,2,3) and b%2: m.hit(TP,p.t(b,2),.34); m.hit(TP,p.t(b,5),.3)
+        if s==3 or (s==1 and b%2): m.hit(TB,p.t(b,3),.4)
+    v1='D4:2 E4:1 F4:2 G4:1 | A4:3 D5:2 C5:1 | G4:3 E4:2 C4:1 | F4:2 E4:1 D4:2 r:1 | F4:2 G4:1 A4:2 C5:1 | G4:3 C5:2 E5:1 | D5:2 B4:1 G4:2 B4:1 | A4:5 r:1'
+    v2='D4:2 E4:1 F4:2 G4:1 | A4:3 D5:2 C5:1 | G4:3 E4:2 G4:1 | F4:2 E4:1 D4:2 r:1 | F4:2 G4:1 A4:2 C5:1 | E5:3 D5:2 C5:1 | B4:2 A4:1 G4:2 E4:1 | D4:4 r:2'
+    c1='A4:2 C5:1 F5:3 | E5:2 D5:1 C5:2 G4:1 | A#4:2 D5:1 F5:2 G5:1 | A5:3 F5:2 r:1 | G5:2 F5:1 D5:2 A#4:1 | C5:3 A4:2 C5:1 | D5:2 C5:1 A#4:2 D5:1 | C5:5 r:1'
+    c2='A4:2 C5:1 F5:3 | E5:2 D5:1 C5:2 G4:1 | A#4:2 D5:1 F5:2 G5:1 | A5:3 F5:2 r:1 | G5:2 F5:1 D5:2 A#4:1 | C5:3 F5:2 A4:1 | A#4:2 D5:1 F5:2 D5:1 | F5:5 r:1'
+    dn=lambda t: re.sub(r'([A-G]#?)(\d):',lambda q:q[1]+str(int(q[2])-1)+':',t)
+    p.tune(C,4,v1,.86); p.tune(HN,12,dn(c1),.85); p.tune(C,12,'r:6 | G4:3 E4:3 | D5:3 A#4:3 | C5:5 r:1 | A#4:3 G4:3 | A4:3 F4:3 | F4:3 A#4:3 | E5:3 G4:2 r:1',.5)
+    p.tune(C,20,v2,.9); p.tune(C,28,c2,.82); p.tune(HN,28,'F3:3 A3:3 | G3:5 r:1 | A#3:3 D4:3 | C4:5 r:1 | D4:3 A#3:3 | A3:3 C4:3 | D4:3 A#3:3 | A3:5 r:1',.72)
+    p.tune(HN,20,'r:6 | r:6 | r:6 | r:3 A3:2 D4:1 | C4:5 r:1 | r:6 | D4:5 r:1 | r:3 A3:2 C4:1',.5)
+    p.tune(VN,12,'C5:6 | C5:6 | D5:6 | C5:5 r:1 | D5:6 | C5:6 | D5:6 | C5:5 r:1',.4); p.tune(VN,28,'C5:6 | C5:6 | D5:6 | C5:5 r:1 | A#4:6 | A4:6 | A#4:6 | A4:5 r:1',.46)
+    PD={'F':['A3','C4'],'C':['G3','C4'],'Bb':['A#3','D4'],'Gm':['A#3','D4'],'F/A':['A3','C4']}
+    p.pad(VA,12,[PD[c] for c in CH],.45); p.pad(VA,28,[PD[c] for c in CE],.5); p.tune(VC,12,'F3:6 | E3:6 | D3:6 | F3:5 r:1 | G3:6 | A3:6 | A#3:6 | G3:5 r:1',.6); p.tune(VC,28,'F3:6 | E3:6 | D3:6 | F3:5 r:1 | G3:6 | A3:6 | A#3:6 | F3:5 r:1',.65)
+    p.tune(C,36,'r:3 A4:2 D5:1 | E5:3 C5:2 G4:1 | A4:5 r:1 | r:6 | r:3 F4:2 A4:1 | G4:3 E4:2 C4:1 | D4:5 r:1 | r:6',.55); p.tune(HN,38,'r:3 A3:2 D4:1 | E4:3 C4:3 | D4:5 r:1 | r:6 | r:3 G3:2 B3:1 | C4:5 r:1',.45)
+    return p
+PIECES=dict(valley=valley,lamps=lamps,market=market,setout=setout,road=road,hills=hills); AIR=dict(valley=6,lamps=8,market=5,setout=7,road=7,hills=7); TUNE=dict(valley=('flute',),lamps=('clar',),market=('bassoon','vln'),setout=('clar','horn2'),road=('clar','horn2'),hills=('clar','horn2'))
 if __name__=='__main__':
-    n=sys.argv[1]; p=dict(valley=valley,lamps=lamps,market=market)[n](); y=p.m.render(rt=1.9,level=1.0); y=eq(y,dict(valley=6,lamps=8,market=5)[n]); y,I,pk=finish(y,-20.0,-2.0)
-    sf.write(f'out/{n}.wav',y,SR,subtype='PCM_24'); print(n,'length %.1f s, raw LUFS %.1f, peak before limit %.2f'%(len(y)/SR,I,pk)); print(' short notes:',[l for l in p.m.log if l[0] in('flute','clar','bassoon','vla','vln','vc')][:8])
+    n=sys.argv[1]; p=PIECES[n](); y=p.m.render(rt=1.9,level=1.0); y=eq(y,AIR[n]); y,I,pk=finish(y,-20.0,-2.0)
+    sf.write(f'out/{n}.wav',y,SR,subtype='PCM_24'); print(n,'length %.1f s, raw LUFS %.1f, peak before limit %.2f'%(len(y)/SR,I,pk)); print(' short notes:',[l for l in p.m.log if l[0] in('flute','clar','bassoon','vla','vln','vc','horn2')][:8])

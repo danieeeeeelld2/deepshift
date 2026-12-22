@@ -55,6 +55,14 @@ class Inst:
             fr=Fraction(1/ratio).limit_denominator(400); s.cache[key]=resample_poly(best['x'],fr.numerator,fr.denominator,axis=0)
         return s.cache[key],best
 def glob_esc(p): return p
+class Drum:
+    """unpitched hits: several takes, never the same one twice in a row, played as recorded"""
+    def __init__(s,name,pat,gain=1,pan=0,send=.35,lp=None,on=True):
+        s.name,s.gain,s.pan,s.send,s.lp=name,gain,pan,send,lp; s.T=[]; s.last=-1
+        for f in sorted(sum([glob.glob(p) for p in ([pat] if isinstance(pat,str) else pat)],[])):
+            x,sr=sf.read(f,always_2d=True,dtype='float64'); x=np.repeat(x,2,1) if x.shape[1]==1 else x[:,:2]; e=np.abs(x).max(1); st=int(np.argmax(e>e.max()*.05)) if on else 0; x=x[max(0,st-int(.003*sr)):]
+            if sr!=SR: x=resample_poly(x,SR,sr,axis=0)
+            s.T.append((os.path.basename(f),x/np.sqrt((x[:int((.25 if on else 2)*SR)]**2).mean())*.05))
 class Mix:
     def __init__(s,L,tail=6,seed=1): s.L=L; s.n=int((L+tail)*SR); s.dry=np.zeros((s.n,2)); s.wet=np.zeros((s.n,2)); s.rng=np.random.default_rng(seed); s.log=[]; s.st={}; s.ev=[]
     def play(s,I,mi,t,dur,vel,legato=False,jit=.011):
@@ -75,6 +83,10 @@ class Mix:
         if fc<14500: y=sosfilt(butter(1,fc/(SR/2),output='sos'),y,axis=0)
         mid=y.mean(1); sd=(y[:,0]-y[:,1])/2*I.width; p=(I.pan+1)*np.pi/4; y=np.stack([(mid+sd)*np.cos(p),(mid-sd)*np.sin(p)],1)*1.414
         o=int(t*SR); n=min(n,s.n-o); z=s.st.setdefault(I.name,np.zeros(s.n)); z[o:o+n]+=y[:n].mean(1); s.ev.append((I.name,mi,t,dur,q['b'])); s.dry[o:o+n]+=y[:n]*(1-I.send*.35); s.wet[o:o+n]+=y[:n]*I.send
+    def hit(s,D,t,vel,dur=1.6,jit=.006):
+        r=s.rng; k=int(r.integers(len(D.T))); k=(k+1)%len(D.T) if k==D.last and len(D.T)>1 else k; D.last=k; b,x=D.T[k]; vel=vel*(1+r.normal(0,.1)); n=min(len(x),int(dur*SR)); y=x[:n].copy(); f=min(n,int(.25*SR)); y[-f:]*=np.linspace(1,0,f)[:,None]
+        fc=(D.lp or 15000)*(.6+.4*min(1,vel)); y=sosfilt(butter(1,min(fc,20000)/(SR/2),output='sos'),y,axis=0)*vel*D.gain; p=(D.pan+1)*np.pi/4; y=y*np.array([np.cos(p),np.sin(p)])*1.414
+        o=int(max(0,t+np.clip(r.normal(0,jit),-.012,.012))*SR); n=min(n,s.n-o); z=s.st.setdefault(D.name,np.zeros(s.n)); z[o:o+n]+=y[:n].mean(1); s.dry[o:o+n]+=y[:n]*(1-D.send*.35); s.wet[o:o+n]+=y[:n]*D.send
     def render(s,rt=1.7,level=1.0,loud=-20):
         r=np.random.default_rng(7); n=int(rt*1.3*SR); t=np.arange(n)/SR; ir=np.zeros((n,2))
         for c in range(2):
