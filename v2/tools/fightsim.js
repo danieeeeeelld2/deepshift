@@ -9,6 +9,19 @@ const {chromium}=require('playwright');const path=require('path');
 const SRC=path.resolve(__dirname,'..','index.html');
 const LO=Object.assign({},{
   Z:{n:'bare Pickaxe',wpn:'pick',hone:0,inf:{},skE:[null,null],belt:[]},
+  Z0:{n:'bare Pickaxe, empty pockets',wpn:'pick',hone:0,inf:{},skE:[null,null],belt:[],pk:[]},
+  Zt3:{n:'bare Pickaxe, 3 Tonics',wpn:'pick',hone:0,inf:{},skE:[null,null],belt:[],pk:['tonic','tonic','tonic']},
+  WPt3:{n:'pick 3h slam, 3 Tonics',wpn:'pick',hone:3,inf:{},skE:['slam',null],belt:[],pk:['tonic','tonic','tonic']},
+  WPbst:{n:'pick 3h slam, Berserker+Stoneskin+Tonic',wpn:'pick',hone:3,inf:{},skE:['slam',null],belt:[],pk:['bers','skin','tonic']},
+  WPsp:{n:'pick 3h slam, Tonic, Fireball+Stone Wall',wpn:'pick',hone:3,inf:{},skE:['slam',null],belt:[],pk:['tonic'],sp:['fire','wall']},
+  WPall:{n:'pick 3h slam, Bers+Skin+Tonic, Fireball+Wall',wpn:'pick',hone:3,inf:{},skE:['slam',null],belt:[],pk:['bers','skin','tonic'],sp:['fire','wall']},
+  WHsp:{n:'hammer 3h slam, Tonic, Fireball+Stone Wall',wpn:'hammer',hone:3,inf:{},skE:['slam',null],belt:[],pk:['tonic'],sp:['fire','wall']},
+  WDsp:{n:'daggers venom 3h slam, Tonic, Venom Cloud+Fireball',wpn:'dagger',hone:3,inf:{dagger:'venom'},skE:['slam',null],belt:[],pk:['tonic'],sp:['cloud','fire']},
+  Dsp:{n:'Daggers+Venom h2+Slam, Tonic, Venom Cloud+Fireball',wpn:'dagger',hone:2,inf:{dagger:'venom'},skE:['slam',null],belt:[],pk:['tonic'],sp:['cloud','fire']},
+  Psp:{n:'Pickaxe h2+Slam, Tonic, Fireball',wpn:'pick',hone:2,inf:{},skE:['slam',null],belt:[],pk:['tonic'],sp:['fire']},
+  WPfb:{n:'pick 3h slam, Tonic, Fireball+Lightning',wpn:'pick',hone:3,inf:{},skE:['slam',null],belt:[],pk:['tonic'],sp:['fire','bolt']},
+  Pfb:{n:'Pickaxe h2+Slam, Tonic, Fireball+Lightning',wpn:'pick',hone:2,inf:{},skE:['slam',null],belt:[],pk:['tonic'],sp:['fire','bolt']},
+  K1x:{n:'King: Pick 4 hones, Slam+Shield, Toad Fork Tooth, Bers+Skin+Tonic, Fireball+Wall',wpn:'pick',hone:4,inf:{},skE:['slam','shield'],belt:[['toad','r'],['fork','r'],['tooth','r']],pk:['bers','skin','tonic'],sp:['fire','wall']},
   P:{n:'Pickaxe+Slam',wpn:'pick',hone:2,inf:{},skE:['slam',null],belt:[]},
   H:{n:'Hammer+Slam',wpn:'hammer',hone:2,inf:{},skE:['slam',null],belt:[]},
   D:{n:'Daggers+Venom+Slam',wpn:'dagger',hone:2,inf:{dagger:'venom'},skE:['slam',null],belt:[]},
@@ -35,7 +48,11 @@ const BOT=`window.__simBot=function(){const ft=FT;if(!ft||ft.end)return;const B=
   if(gnow){fGuard();return}
   for(let i=0;i<2;i++){const k=M.skE[i];if(!k||ft.cd[i]>0)continue;const st=SKILL[k].st||0;if(ft.sta<st+B.keep)continue;
     if(k==='shield'&&!(r&&r.T-r.t<.5))continue;if(k==='smoke'&&!(r&&r.T-r.t<.3&&f.atk.heavy))continue;if(k==='slam'&&liveFoes().length<2&&!(ft.tok&&(ft.tok.st==='call'||ft.tok.st==='brace')))continue;castSkill(i);B.sk++;return}
-  if(ft.pot&&ft.hp<ft.max*.35&&ft.sta>=1){drinkPot();return}
+  // pockets: a Tonic when low; Berserker and Quickdraw early; Stoneskin when a heavy blow is coming and you are hurt
+  if(ft.pk0&&ft.potCd<=0&&ft.sta>=1){const i=M.pk.findIndex(p=>p&&(p.k==='tonic'?ft.hp<ft.max*.35:p.k==='bers'?ft.t>1&&ft.hp>ft.max*.5&&!ft.bers:p.k==='quick'?ft.t>1&&!ft.quick:p.k==='skin'?!ft.skin&&r&&f.atk.heavy&&ft.hp<ft.max*.75:false));if(i>=0){drinkPk(i);B.pot=(B.pot||0)+1;return}}
+  // spells: the Wall just before a heavy blow; Lightning and the Cloud on a group (or the King); Fireball whenever it is up, unless saving for Lightning
+  if(ft.spl){const lf2=liveFoes().filter(o=>!o.und),hasB=M.spE.includes('bolt');for(let j=0;j<2;j++){const k=M.spE[j];if(!k||ft.mana<SPELL[k].mana)continue;
+    if(k==='wall'&&!(r&&f.atk.heavy&&r.T-r.t<.9&&!ft.wall))continue;if(k==='bolt'&&lf2.length<2)continue;if(k==='fire'&&hasB&&lf2.length>=2&&ft.mana<75)continue;if(k==='cloud'&&lf2.length<2&&M.inf[ft.wpn]!=='venom')continue;if(castSpell(j)){B.spl=(B.spl||0)+1;return}}}
   const lf=liveFoes().filter(o=>!o.und);if(!lf.length)return;const caller=lf.find(o=>o.st==='call');const tg=caller||lf.reduce((a,b)=>a.hp<b.hp?a:b);ft.tgt=tg;
   if(!ready(ft.t)||ft.hitF||ft.gd!==null)return;
   let hv=false;if(ft.sta>=2+B.keep&&B.gp>0||ft.sta>=2&&B.gp===0){if(tg.st==='brace'||caller)hv=true;else if(tg.stun>W.charge+.35)hv=true;else if(W.stag&&(tg.stg||0)>=.95)hv=true;
@@ -46,11 +63,12 @@ const BOT=`window.__simBot=function(){const ft=FT;if(!ft||ft.end)return;const B=
   if(ft.t-ft.sw-pCyc()>=B.off){B.off=null;fDown(0,0);fUp(0,0,true)}};
 window.__simOne=function(spec){const {lo,st,enc,bot}=spec,[k,c,D,el]=enc;
   M.tutF=enc[4]==='tut'?0:1;M.deep=Math.max(M.deep,5);M.wn=9;M.wpns={pick:1,hammer:1,dagger:1};M.wpn=lo.wpn;M.wlv={[lo.wpn]:lo.hone};M.inf=JSON.parse(JSON.stringify(lo.inf));M.sk=lo.skE.filter(x=>x);M.skE=lo.skE.slice();
+  M.pk=[0,1,2].map(i=>{const k=(lo.pk||['tonic'])[i];return k?{k,p:0}:null});M.spl={};(lo.sp||[]).forEach(k=>M.spl[k]=1);M.spE=[(lo.sp||[])[0]||null,(lo.sp||[])[1]||null];
   Object.entries(st).forEach(([q,v])=>{M.st[q].lv=v;M.st[q].xp=0});M.gd={};M.inv=[];M.carry=[];lo.belt.forEach(([kk,lb,cu])=>{const r=gainRel(kk,lb,cu||null);M.carry.push(r.id)});RA=null;
   if(k==='king'){P.x=F.gate.x+1.8;wakeGd()}else{M.wd={};M.wd[D]={nz:1,w:enc[4]==='tut'?{k:'rat',c:1,el:0,tut:1,em:0}:{k,c,el:el||0,af:el?(enc[5]||'swift'):null,em:0},r:.5};const w=curW();w.x=Math.min(P.x+2,F.len-4);P.x=w.x-EN[w.k].range;startFight()}
   window.__B=Object.assign({hold:null,off:null,hv:0,sk:0},bot);const dt=1/60;let n=0;const ft=FT;
   while(FT===ft&&!ft.end&&n<60*300){__simBot();fightUpd(dt);n++}
-  const out={res:ft.end||'timeout',t:+ft.t.toFixed(1),hp:Math.round(ft.hp),max:ft.max,par:ft.parries,taps:ft.taps,hv:__B.hv,sk:__B.sk,left:ft.foes.filter(o=>!o.dead).map(o=>Math.round(100*o.hp/o.max))};
+  const out={res:ft.end||'timeout',pot:__B.pot||0,spl:__B.spl||0,t:+ft.t.toFixed(1),hp:Math.round(ft.hp),max:ft.max,par:ft.parries,taps:ft.taps,hv:__B.hv,sk:__B.sk,left:ft.foes.filter(o=>!o.dead).map(o=>Math.round(100*o.hp/o.max))};
   if(FT===ft){ft.end=ft.end||'lost';endFight()}return out};`;
 const RUNS=[
 {
@@ -468,15 +486,225 @@ null,
 5
 ],
 "n": 10
+},
+{
+"id": "F2 Brute | new | bare Pickaxe, empty pockets | casual",
+"lo": "Z0",
+"st": "new",
+"bot": "casual",
+"enc": [
+"brute",
+1,
+2,
+0
+],
+"n": 16
+},
+{
+"id": "F2 Brute | new | bare Pickaxe, 3 Tonics | casual",
+"lo": "Zt3",
+"st": "new",
+"bot": "casual",
+"enc": [
+"brute",
+1,
+2,
+0
+],
+"n": 16
+},
+{
+"id": "F4 3 rats | mid | Daggers+Venom h2+Slam, Venom Cloud+Fireball | casual",
+"lo": "Dsp",
+"st": "mid",
+"bot": "casual",
+"enc": [
+"rat",
+3,
+4,
+0
+],
+"n": 16
+},
+{
+"id": "F4 elite Splitting rat + rat | mid | Pickaxe h2+Slam, Fireball | casual",
+"lo": "Psp",
+"st": "mid",
+"bot": "casual",
+"enc": [
+"rat",
+2,
+4,
+1,
+null,
+"split"
+],
+"n": 16
+},
+{
+"id": "King | late | Pickaxe+3 hones+Slam, 3 Tonics | casual",
+"lo": "WPt3",
+"st": "late",
+"bot": "casual",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 10
+},
+{
+"id": "King | late | Pickaxe+3 hones+Slam, 3 Tonics | good",
+"lo": "WPt3",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 10
+},
+{
+"id": "King | late | Pickaxe+3 hones+Slam, Berserker+Stoneskin+Tonic | casual",
+"lo": "WPbst",
+"st": "late",
+"bot": "casual",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 10
+},
+{
+"id": "King | late | Pickaxe+3 hones+Slam, Berserker+Stoneskin+Tonic | good",
+"lo": "WPbst",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 10
+},
+{
+"id": "King | late | Pickaxe+3 hones+Slam, Fireball+Stone Wall | casual",
+"lo": "WPsp",
+"st": "late",
+"bot": "casual",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 10
+},
+{
+"id": "King | late | Pickaxe+3 hones+Slam, Fireball+Stone Wall | good",
+"lo": "WPsp",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 10
+},
+{
+"id": "King | late | Pickaxe+3 hones+Slam, all brews and spells | good",
+"lo": "WPall",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 10
+},
+{
+"id": "King | late | Warhammer+3 hones+Slam, Fireball+Stone Wall | good",
+"lo": "WHsp",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 10
+},
+{
+"id": "King | late | Daggers+Venom+3 hones+Slam, Venom Cloud+Fireball | good",
+"lo": "WDsp",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 10
+},
+{
+"id": "King | late | Pickaxe+3 hones+Slam, Fireball+Lightning | good",
+"lo": "WPfb",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 10
+},
+{
+"id": "F4 3 rats | mid | Pickaxe h2+Slam, Fireball+Lightning | casual",
+"lo": "Pfb",
+"st": "mid",
+"bot": "casual",
+"enc": [
+"rat",
+3,
+4,
+0
+],
+"n": 16
+},
+{
+"id": "King | late | A: Pickaxe 4 hones, relics, Bers+Skin+Tonic, Fireball+Wall | good",
+"lo": "K1x",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 10
 }
 ];
 (async()=>{const f=process.argv[2]||'';const br=await chromium.launch();const ctx=await br.newContext({viewport:{width:390,height:844}});
   await ctx.addInitScript('window.__lockDpr=1;localStorage.clear()');const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+SRC+'?test');await p.waitForTimeout(1500);const X=c=>p.evaluate(c=>__t.X(c),c);await X('M.snd=0;'+BOT);
-  console.log('| Encounter | Miner | Loadout | Bot | Won | Time (won) | HP left (won) |\n|---|---|---|---|---|---|---|');
+  console.log('| Encounter | Miner | Loadout | Bot | Won | Time (won) | HP left (won) | Sips / casts |\n|---|---|---|---|---|---|---|---|');
   for(const run of RUNS.filter(r=>r.id.includes(f))){const enc=run.enc;await X(`tUnlock();M.snd=0;startRun(${enc[2]})`);await p.waitForTimeout(700);
     const rs=[];for(let i=0;i<run.n;i++)rs.push(await X(`__simOne(${JSON.stringify({lo:LO[run.lo],st:ST[run.st],enc,bot:BOTS[run.bot]})})`));
     const W=rs.filter(r=>r.res==='won'),avg=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0,[e,m,l,b]=run.id.split(' | ');
-    console.log(`| ${e} | ${m} | ${l} | ${b} | ${Math.round(100*W.length/rs.length)}% | ${W.length?avg(W.map(r=>r.t)).toFixed(0)+' s':'-'} | ${W.length?Math.round(100*avg(W.map(r=>r.hp/r.max)))+'%':'-'} |`);
+    console.log(`| ${e} | ${m} | ${l} | ${b} | ${Math.round(100*W.length/rs.length)}% | ${W.length?avg(W.map(r=>r.t)).toFixed(0)+' s':'-'} | ${W.length?Math.round(100*avg(W.map(r=>r.hp/r.max)))+'%':'-'} | ${avg(rs.map(r=>r.pot)).toFixed(1)} / ${avg(rs.map(r=>r.spl)).toFixed(1)} |`);
     await X(`FT&&endFight();room&&leaveRoom();if(scene==='mine')goUp();`);await p.waitForTimeout(900);await X('room&&leaveRoom()');await p.waitForTimeout(300)}
   if(errs.length)console.log('errors',errs);await br.close()})();

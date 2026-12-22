@@ -1070,6 +1070,59 @@ This answers §1 and §2 of the playtest notes. Daniel was asleep, so these deci
 
 **Open question for Daniel:** "the white level circle next to the XP bar". The game has no circle there: the Miner Lv card holds only the title and the bar. Which screen did you mean? A screenshot would settle it.
 
+### N4: the Potions & Spells shop (22 Dec 2026)
+**In town**
+- A new building, **Potions & Spells**, stands just right of the lamp past the lift. The town is 3.4 units longer, and every building to its right moved with it.
+- It's a timber-framed shop with a jettied plaster upper floor, a round window, a slate roof with a crooked stone chimney that smokes, a painted shopfront on a stone plinth, and a teal door with a porthole. A flask sign hangs from iron chains on a bracket and swings, and the windows glow.
+- Inside stands the alchemist, a new townsperson: a pointed felt hat with its tip bent back, a white braided beard, spectacles and a green coat.
+
+**Inside the shop** (one screen, like the other buildings)
+- Four bottles stand on a shelf, each with a price tag. Your belt hangs below it, with 3 pockets and 2 scroll loops. The spell book lies open on a lectern to the right.
+- **Potions:** tap a bottle to hear what it does, then tap it again to buy it. It flies into the first free pocket. Tap a bottle in a pocket to hand it back for what you paid.
+- **Spells:** turn the book's pages with the turned-up corners or the dots. Tap the seal to learn the spell (a second tap confirms). Its scroll goes on a free loop of your belt, which readies it. Tap the ribbon to put it away or ready it again. With both loops full, a new spell takes the second loop.
+- **Prices:** a potion costs a fixed price or a few seconds of your income, whichever is more, so it never becomes free:
+  - Tonic: 40 coins or 20 s of income;
+  - Berserker and Stoneskin: 120 or 45 s;
+  - Quickdraw: 90 or 35 s.
+- A spell costs half the price of a floor:
+  - Fireball: 6K, half of floor 3;
+  - Stone Wall and Venom Cloud: 24K, half of floor 4;
+  - Lightning: 96K, half of floor 5.
+
+**In a fight**
+- **Pockets:** a leather strap holds your three pockets, and the old potion button is gone. Tap a pocket to drink.
+  - A sip costs 1 breath, shown as a brass dot like the skills'.
+  - The pockets share a 6-second cooldown, so you can't gulp three at once.
+  - A drunk potion is gone: buy more in town.
+- **Brews:**
+  - Tonic: heals 25% of your health. It used to be a free 35% each fight.
+  - Berserker Brew: for 15 s you deal 40% more damage and take 15% more.
+  - Stoneskin Draught: for 15 s, blows do half damage.
+  - Quickdraw: for 15 s the strike ring turns a third faster.
+  - A brew shows as a soft glow around the miner, which blinks in its last 2 seconds.
+- **Mana:** two spell buttons fill with blue, and a mana bar sits under your health. Mana starts empty and fills as you fight, up to 100:
+  - +1 a hit, +2 for a crit, counter or heavy;
+  - +4 a perfect parry, +2 a block, +4 a kill;
+  - a slow trickle of 0.5 a second.
+- Skills and potions spend breath, and spells spend mana, so a spell never competes with a guard.
+- **Spells:**
+  - Fireball (30 mana): flies to the creature in front. It hits for 1.6× a strike, then the creature burns for 4 s (another 1.2×).
+  - Stone Wall (40): a stack of stones rises in front of you and takes the next blow whole. It stands for 6 s.
+  - Venom Cloud (45): 4 Venom on every creature, for a Venom build.
+  - Lightning (75): bolts from the ceiling hit every creature for 2.4× a strike and stun each one for 0.8 s (0.45 s on a guardian).
+- **The decision:** Fireball is the best value on one creature, and Lightning is better on a pack of three. Saving for Lightning means skipping Fireballs.
+- **Layout:**
+  - Portrait: the strap sits left of the skill pair, above the pads, and the two spells sit at the bottom left.
+  - Landscape: one row of You card, strap, spells, skills, Guard and Strike.
+
+**Elsewhere**
+- A fresh save starts with one Tonic in a pocket.
+- The Forge's saved loadouts remember the two readied spells too.
+- Test menu:
+  - Unlock all also learns the 4 spells and fills empty pockets;
+  - a new **Potions & Spells** section has Learn all spells and Fill pockets.
+- The fight simulator's bot drinks and casts (its rules are in `v2/tools/fightsim.js`). See V2_BALANCE.md §10.
+
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
 - **Alchemist:** on the Vault's plot, at the left end next to the Forge. Before World 2 it stands boarded up.
