@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deepshift town music: pick one</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#cdb98f;color:#2e2419;font-family:Georgia,'Times New Roman',serif;display:flex;justify-content:center}
+main{width:100%;max-width:520px;padding:28px 16px 40px}
+h1{font-size:27px;margin:0 0 18px;text-align:center}
+.c{display:flex;align-items:center;gap:16px;background:#ead9b2;border:3px solid #3a2c1e;border-radius:16px;padding:16px;margin-bottom:16px}
+button{flex:none;width:72px;height:72px;border-radius:50%;border:3px solid #3a2c1e;background:#b98a4b;padding:0;cursor:pointer}
+button:active{background:#a67a3e}
+button svg{display:block;width:100%;height:100%}
+.on button{background:#7f9a5b}
+.t{flex:1;min-width:0}
+h2{font-size:21px;margin:0 0 4px}
+p{margin:0 0 10px;font-size:16px;line-height:1.35;direction:rtl;text-align:right}
+.b{height:14px;border:2px solid #3a2c1e;border-radius:8px;background:#d3bf92;overflow:hidden;cursor:pointer}
+.b i{display:block;height:100%;width:0;background:#8d6a3c}
+.s{display:flex;justify-content:space-between;font-size:14px;margin-top:5px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main><h1>Town music: pick one</h1><div id="l"></div></main>
+<script>
+const T=[
+ {f:'valley',n:'1. The Green Valley',d:'נבל וחליל, עם כלי קשת רכים. הכי רגוע ואגדי.',L:86.4},
+ {f:'lamps',n:'2. Lamplight Lane',d:'פסנתר ישן ורך וקלרינט. הכי חמים וביתי.',L:109.8},
+ {f:'market',n:'3. Market Day',d:'פריטות מיתרים, בסון ופעמונים. הכי שובב, עם כינורות באמצע.',L:95.2}];
+const PLAY='<svg viewBox="0 0 72 72"><path d="M27 20v32l27-16z" fill="#2e2419"/></svg>',STOP='<svg viewBox="0 0 72 72"><path d="M23 21h9v30h-9zM40 21h9v30h-9z" fill="#2e2419"/></svg>',WAIT='<svg viewBox="0 0 72 72"><g fill="#2e2419"><circle cx="22" cy="36" r="4"/><circle cx="36" cy="36" r="4"/><circle cx="50" cy="36" r="4"/></g></svg>';
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+let ac=null,cur=null,want=null;
+// the file holds a little of the loop's end before it and of its start after it, so the jump back can't be heard
+const P=.3;
+T.forEach(t=>{const e=t.e=document.createElement('div');e.className='c';e.innerHTML='<button aria-label="Play '+t.n+'">'+PLAY+'</button><div class="t"><h2>'+t.n+'</h2><p>'+t.d+'</p><div class="b"><i></i></div><div class="s"><span>0:00</span><span>'+mmss(t.L)+'</span></div></div>';
+ t.at=0;t.btn=e.querySelector('button');t.bar=e.querySelector('i');t.tm=e.querySelector('.s span');
+ t.btn.onclick=()=>{if(cur===t||want===t)stop();else play(t,t.at)};
+ e.querySelector('.b').onclick=v=>{const r=v.currentTarget.getBoundingClientRect();play(t,(v.clientX-r.left)/r.width*t.L)};
+ document.getElementById('l').append(e)});
+function stop(){want=null;if(cur){cur.at=pos(cur);const s=cur.src,g=cur.g;g.gain.setTargetAtTime(0,ac.currentTime,.06);s.stop(ac.currentTime+.4);cur=null}draw()}
+function pos(t){return(t.off+ac.currentTime-t.t0)%t.L}
+async function play(t,at){
+ if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(e){}   // sound even when the iPhone's side switch is on silent
+ ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+ stop();want=t;draw();
+ try{if(!t.buf){const a=await(await fetch(t.f+'.m4a?v=1')).arrayBuffer();t.buf=await new Promise((y,n)=>ac.decodeAudioData(a,y,n));T.forEach(o=>{if(o!==t&&o!==cur)o.buf=null})}}
+ catch(e){if(want===t){want=null;draw();t.tm.textContent='Could not load. Tap to try again.'}return}
+ if(want!==t)return;want=null;
+ const s=t.src=ac.createBufferSource(),g=t.g=ac.createGain();s.buffer=t.buf;s.loop=true;s.loopStart=P;s.loopEnd=P+t.L;s.connect(g).connect(ac.destination);
+ g.gain.value=0;g.gain.setTargetAtTime(1,ac.currentTime,.05);t.off=at%t.L;t.t0=ac.currentTime;let o=P+.3+t.off;if(o>=P+t.L)o-=t.L;s.start(0,o);cur=t;draw()}
+function draw(){T.forEach(t=>{const on=t===cur||t===want;t.e.classList.toggle('on',on);t.btn.innerHTML=t===want?WAIT:t===cur?STOP:PLAY})}
+setInterval(()=>{if(cur){const p=pos(cur);cur.bar.style.width=p/cur.L*100+'%';cur.tm.textContent=mmss(p)}},200);
+</script>
+</body>
+</html>
