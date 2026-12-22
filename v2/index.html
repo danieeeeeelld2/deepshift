@@ -3108,7 +3108,9 @@ function sayDraw(B,bx,by,tx,ty,side,str){const{S,lh,L,w,h}=B,r=S*.72,hw=S*.46,k=
   g.fillStyle='#fffaf0';g.fill(p);g.strokeStyle=INK;g.lineWidth=Math.max(2.5,S*.13);g.lineJoin='round';g.stroke(p);
   g.font=`700 ${S}px "DSBook",Georgia,serif`;g.textAlign='left';g.textBaseline='alphabetic';L.forEach((x,i)=>{g.fillStyle=x.col||(x.red?'#8e2a20':INK);g.fillText(x.t,bx+B.px,by+B.py+(i+.5)*lh+S*.36)});g.restore()}
 // over the speaker: (px,py) is the tail's tip, just above his head
-function bubble(px,py,str,maxW,o){if(!str)return;const B=sayBox(str,maxW),bx=clamp(px-B.w*.25,8,Math.max(8,(o&&o.xMax||SW-8)-B.w)),by=Math.min(py-B.h-B.S*.7,o&&o.bottom!==undefined?o.bottom-B.h:1e9);sayDraw(B,bx,by,px,py,'b',str)}
+function bubble(px,py,str,maxW,o){if(!str)return;const x1=o&&o.xMax||SW-8;let B,by;
+  for(let k=1;k<2;k+=.15){B=sayBox(str,maxW*k);by=Math.min(py-B.h-B.S*.7,o&&o.bottom!==undefined?o.bottom-B.h:1e9);if(!room||by>=HB.v+4||B.w+8>=x1)break}
+  sayDraw(B,clamp(px-B.w*.25,8,Math.max(8,x1-B.w)),by,px,py,'b',str)}
 // a relic's label as ink on parchment: the label's own colour, deep enough to read
 function lbInk(k){return k==='x'?`hsl(${(performance.now()/25)%360},48%,36%)`:({c:'#68645c',r:'#2c5ea4',e:'#6a38a4',l:'#94660e',m:'#a3281f',cu:'#8e2a20',br:'#6e5a44'})[k]||INK}
 function grid(n,cw,ch,top,bottom){const cols=SW/(cw*1.12)>=n?n:2,rows=Math.ceil(n/cols),gx=cw*.12,gy=ch*.08,tw=cols*cw+(cols-1)*gx,th=rows*ch+(rows-1)*gy;
@@ -3197,27 +3199,27 @@ function forgeBg(u,fy){const w=SW,h=SH,R=mulb(11);
   blotches(R,16,-u,-u,w+2*u,fy+u,.9*u,2.4*u,['rgba(40,24,14,','rgba(170,130,96,']);wallBrush(0,0,w,fy,.2);
   tf(0,0,u,()=>{const W=w/u,F=fy/u;for(let i=0;i<7;i++){const x=.4+R()*(W-.8),y=1.2+R()*(F-2),l=.2+R()*.3;stk(SO([x,y,x+l*.5,y+(R()-.5)*.05,x+l,y+(R()-.5)*.07]),.8,R()<.5?'rgba(30,18,10,.4)':'rgba(190,150,110,.3)')}
     stk(SO([W*.3,1.5,W*.32,1.72,W*.29,1.9,W*.33,2.1]),.55,'rgba(30,16,8,.5)');
-    [[.6,F*.5,.34,.22],[W*.38,F*.72,.3,.2],[W-2.3,F*.3,.36,.24]].forEach(([x,y,rw,rh],i)=>{cel(RPB([x-rw,y-rh*.8,x+rw*.9,y-rh,x+rw,y+rh*.7,x-rw*.85,y+rh],.07,.03,i+3),'#5e4b3e',{sd:.06,lw:.7})})});
+    (W>F?[[.62,F*.2,.34,.22],[1.5,F*.4,.3,.2]]:[]).forEach(([x,y,rw,rh],i)=>{cel(RPB([x-rw,y-rh*.8,x+rw*.9,y-rh,x+rw,y+rh*.7,x-rw*.85,y+rh],.07,.03,i+3),'#5e4b3e',{sd:.06,lw:.7})})});
   const vg=g.createRadialGradient(w*.5,fy*.55,u,w*.5,fy*.55,w);vg.addColorStop(0,'rgba(30,16,8,0)');vg.addColorStop(1,'rgba(30,16,8,.5)');g.fillStyle=vg;g.fillRect(0,0,w,fy);
   const fg=g.createLinearGradient(0,fy,0,h);fg.addColorStop(0,'#55402f');fg.addColorStop(1,'#1e140e');g.fillStyle=fg;g.fillRect(0,fy,w,h-fy);wallBrush(0,fy,w,h-fy,.15);
   tf(0,fy,u,()=>{const W=w/u;for(let i=0;i<10;i++){const x=-.5+R()*(W+.5),y=.15+R()*((h-fy)/u)*.6,l=.8+R()*1.6;fl(SP([x,y,x+l*.5,y-.035,x+l,y+.01,x+l*.5,y+.06]),R()<.6?'rgba(20,12,6,.22)':'rgba(180,140,100,.12)')}
     stk(SO([-.1,.02,W*.5,0,W+.1,.02]),1.1,'rgba(20,12,8,.7)')});
   // hearth with a stone chimney breast, tools hanging on it
-  tf(w-.9*u,fy,u,()=>{const cb=RPB([-.98,.02,.98,.02,.86,-2.45,-.86,-2.45],.06,.02,3);cel(cb,'#6b5a4e',{sd:.08,lw:1});g.save();g.clip(cb);stones(-1.05,-2.5,1.05,0,21,{rh:.3,w:.42,cols:['#7a6a5c','#6d5d51','#827061'],nohl:1});g.restore();ink(cb,1);
+  tf(forgeLay(u,fy).hr,fy,u,()=>{const cb=RPB([-.98,.02,.98,.02,.86,-2.45,-.86,-2.45],.06,.02,3);cel(cb,'#6b5a4e',{sd:.08,lw:1});g.save();g.clip(cb);stones(-1.05,-2.5,1.05,0,21,{rh:.3,w:.42,cols:['#7a6a5c','#6d5d51','#827061'],nohl:1});g.restore();ink(cb,1);
     const op=archP(-.56,.02,1.12,1.28);fl(op,'#24110a');ink(op,1.05);plank(-1.02,-1.5,1.02,-1.47,.17,'#5e4636',{lw:.95});
     [[-.5,-1.42],[.5,-1.4]].forEach(([x,y])=>fl(EL(x,y,.025),'#2e2018'));
     tf(-.45,-1.95,1,()=>{fl(EL(0,-.2,.025),'#2e2018');const hs=new Path2D();hs.moveTo(-.12,-.05);hs.bezierCurveTo(-.17,-.32,.17,-.32,.12,-.05);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.07+OLW*1.4/K;g.stroke(hs);g.strokeStyle='#7d7a74';g.lineWidth=.07;g.stroke(hs)});
     tf(.42,-1.98,1,()=>{fl(EL(0,-.2,.025),'#2e2018');limb([0,-.2,-.05,.1,-.08,.38],.035,'#6d6a66');limb([0,-.2,.05,.1,.09,.37],.035,'#6d6a66')})});
   // the smith's anvil on its stump (the same layout as outside, in his units), and a quench barrel
-  tf(Math.min(w*.22,1.2*u)+.1*u,fy,u*.95,()=>smAnvil());
-  // landscape: just left of the rack, clear of its posts
-  const L=forgeLay(u,fy);tf(L.land?L.rk.x0-.62*u:w*.52+1.05*u,fy,u,()=>barrel(0,0,.9,'#7a5a3e'))}
-function forgeFire(t,u,fy){const gl=.8+.2*Math.sin(t*9)*Math.sin(t*21);
-  tf(SW-.9*u,fy,u,()=>{const op=archP(-.56,.02,1.12,1.28);g.save();g.clip(op);rglow(0,-.1,1.1,'#e8843a',.6*gl);
+  const L=forgeLay(u,fy);tf(L.hx,fy,u*.95,()=>smAnvil());
+  // the quench barrel: behind him on the wide screen, between the anvil and the hearth on a tall one
+  tf(L.land?L.hx-.86*u:(L.hx+1.2*u+L.hr-.56*u)/2,fy,u,()=>barrel(0,0,.9,'#7a5a3e'))}
+function forgeFire(t,u,fy,hr){const gl=.8+.2*Math.sin(t*9)*Math.sin(t*21);
+  tf(hr,fy,u,()=>{const op=archP(-.56,.02,1.12,1.28);g.save();g.clip(op);rglow(0,-.1,1.1,'#e8843a',.6*gl);
     fl(SP([-.5,.05,-.4,-.12,-.1,-.18,.2,-.16,.45,-.1,.52,.05]),'#3a1a10');[[-.25,-.1],[0,-.14],[.24,-.1],[-.1,-.05],[.12,-.05]].forEach(([x,y])=>fl(EL(x,y,.08,.04),'#e89a48'));
     for(let i=0;i<5;i++){const x=-.32+i*.16,hh=.42+.16*Math.sin(t*11+i*2.1)+.08*Math.sin(t*17+i);const p=new Path2D();p.moveTo(x-.1,-.08);p.quadraticCurveTo(x-.11,-hh*.5,x+Math.sin(t*8+i)*.035,-hh);p.quadraticCurveTo(x+.11,-hh*.5,x+.1,-.08);p.closePath();fl(p,i%2?'#e8a24a':'#d8702e');fl(EL(x,-.14,.05,.07),'#f4d690')}
     g.restore()});
-  g.save();g.globalCompositeOperation='lighter';tf(SW-.9*u,fy,u,()=>rglow(0,-.7,3,'#e88a3a',.14*gl));g.restore()}
+  g.save();g.globalCompositeOperation='lighter';tf(hr,fy,u,()=>rglow(0,-.7,3,'#e88a3a',.14*gl));g.restore()}
 // the lift room: a dark timbered shaft head lit by a lantern
 function liftBg(u,fy){const w=SW,h=SH,R=mulb(31);
   const bg=g.createLinearGradient(0,0,0,fy);bg.addColorStop(0,'#2e211a');bg.addColorStop(1,'#3e2d22');g.fillStyle=bg;g.fillRect(0,0,w,fy);
@@ -3231,23 +3233,23 @@ function liftBg(u,fy){const w=SW,h=SH,R=mulb(31);
   const vb=g.createLinearGradient(0,h*.7,0,h);vb.addColorStop(0,'rgba(20,10,6,0)');vb.addColorStop(1,'rgba(20,10,6,.5)');g.fillStyle=vb;g.fillRect(0,h*.7,w,h*.3)}
 function drawForgeRoom(t,u,fy){
   const w=SW,h=SH,L=forgeLay(u,fy);
-  roomBg('forge',fy,()=>forgeBg(u,fy));forgeFire(t,u,fy);
-  const hx=Math.min(w*.22,1.2*u)+.1*u,hs=u*.95,hp=room.smh===undefined?t*.8+.3:room.smh,hh=window.__smHS!==undefined?window.__smHS:hp%1,bn=Math.floor(hp-.78+1e-6);
+  roomBg('forge',fy,()=>forgeBg(u,fy));forgeFire(t,u,fy,L.hr);
+  const hx=L.hx,hs=u*.95,hp=room.smh===undefined?t*.8+.3:room.smh,hh=window.__smHS!==undefined?window.__smHS:hp%1,bn=Math.floor(hp-.78+1e-6);
   tf(hx,fy,hs,()=>smMetal(hh,0));drawChar(hx,fy,hs,{...NPCS.smith,face:1,seed:1,smh:hh});tf(hx,fy,hs,()=>smSparks(hh,0,bn,bn===room.smb));
   addHot(0,0,w,h,()=>{if(room.lo!==null&&room.lo!==undefined){room.lo=null;say(forgeIdle())}});
   const cu=L.cu,sk=room.shake?rand(-room.shake,room.shake):0;
   FORGE.forEach((it,i)=>{const[cx,cy]=L.cards[i],l=M.forge[it.k],mx=l>=it.max,c=it.c(l),b=room.bump[i];
     at(cx+(!mx&&M.gems<c?sk:0),cy-.15*cu,cu*(1+b*.1),()=>{line(0,-1.15,0,-.95,INK,.03);fill(()=>pCirc(0,-1.17,.05),'#7a7d88');
       paint(()=>pRect(-.76,-.95,1.52,1.62,.1),'#8a5a34',{tex:'wood',off:.06});paint(()=>pRect(-.65,-.85,1.3,1.1,.06),'#efe0bd',{off:.04});
-      at(OX,OY-.3*T,T,()=>itemIcon(it.k,t));
+      at(OX,OY-.31*T,T*1.22,()=>itemIcon(it.k,t));
       text(FSHORT[i][0],0,.45,.24,'#fff6dc',{st:1,w:700});
       paint(()=>pCirc(.63,-.86,.2),'#c23d26',{tex:'cloth',ta:.14,off:.03});text(String(l),.63,-.85,.2,'#fff',{w:700});
       if(mx)text('MAX',0,.98,.26,'#ffe08a',{st:1,w:700});else priceTag(0,.98,c,M.gems>=c);
       text(FSHORT[i][1],0,1.36,.19,'#e8d7b8',{w:700})});
     addHot(cx-.82*cu,cy-1.4*cu,1.64*cu,2.95*cu,()=>forgeBuy(i))});
-  armRack(L,t,u);stockpile(L,t,u);
-  forgeBroken(t,u,fy);forgeGive(t,u,fy,L,hx,hs);
-  bubble(hx+.2*u,fy-1.3*u,room.say,Math.min(w-46,L.land?300:330));
+  armRack(L,t,u);stockpile(L,t,u);rackPegs(L);
+  forgeBroken(t,u,fy,L.hr);forgeGive(t,u,fy,L,hx,hs);
+  bubble(hx+.2*u,fy-1.3*u,room.say,L.sayW*19/sayPx(),{xMax:L.land?L.cards[0][0]-.9*L.cu:SW-8});
 }
 /* ---- the Armory: a weapon rack on the forge wall. Weapons stand in it, heads up. Tap one to take it, tap the one in your hand to hone it,
    tap an empty bay to forge that weapon. The rack's bottom board carries your two move tokens (tap to change the move) and three loadout plaques.
@@ -3262,17 +3264,19 @@ const canPay=r=>M.gems>=(r.gems||0)&&(M.ing.glow||0)>=(r.glow||0)&&r.ore.every((
 function payR(r){M.gems-=r.gems||0;M.ing.glow-=r.glow||0;r.ore.forEach((n,i)=>M.ore[i]-=n)}
 function needTxt(r){const m=[];r.ore.forEach((n,i)=>{if(ownO(i)<n)m.push(`${n-ownO(i)} more ${ONAME[i]}`)});if((M.ing.glow||0)<(r.glow||0))m.push(`${r.glow-(M.ing.glow||0)} more Glowcap`);if(M.gems<(r.gems||0))m.push(`${r.gems-M.gems} more gems`);
   return m.length>1?m.slice(0,-1).join(', ')+' and '+m[m.length-1]:m[0]||''}
-// the cards hang from the top, always clear of the top bar (it grows on a big screen)
-function forgeLay(u,fy){const land=SW>SH,cu=land?Math.min(u*.78,38):Math.min(u*.78,(SW-24)/(4*1.62*1.12)),top=Math.max(land?66:92,Math.round(hudBot())+8),cy=top+1.32*cu,cx0=land?SW*.33:SW/2;
-  const cards=[0,1,2,3].map(i=>[cx0+(i-1.5)*1.62*cu*1.12,cy]);
-  // landscape: the rack hangs low on the wall, its Wear and Save pegs just above the floor; on a big screen it grows a little with the room
-  const k=land?clamp(u/56,1,1.45):1,x1=land?SW-1.95*u:SW-20,x0=land?x1-250*k:20;let y0=land?Math.max(72,fy-44-198*k):cy+1.5*cu+14;const y1=land?y0+198*k:y0+222,H=y1-y0,bw=(x1-x0)/3;
-  const rk={x0,x1,y0,y1,H,bw,ledge:y0+.56*H,rail:y0+.38*H,price:y0+.635*H,b0:y0+.7*H,b1:y0+.97*H,S:Math.min(bw*.95,.5*H/(1.02))};
-  const bm=(rk.b0+rk.b1)/2,bh=rk.b1-rk.b0,ix0=x0+16,ix1=x1-16,split=ix0+(ix1-ix0)*.36;
+// the smith at his anvil on the left, his four upgrades beside him, the weapon rack, and the hearth running out of view on the right.
+// Everything is sized from the wall that is really there, so nothing floats small in an empty room
+function forgeLay(u,fy){const land=SW>SH,hud=Math.round(hudBot()),rk={};let cu,cards,hx,hr,x0,x1,y0,y1,sayW;
+  if(land){const top=hud+10,H0=fy-top,gap=.2*u,wh=.95*u,ws0=2.3*u;let c=H0/5.5,h=Math.min(H0*.94,H0-.12*u);
+    const q=Math.min(1,(SW-ws0-wh-3*gap)/(3.6*c+1.24*h));c*=q;h*=q;cu=c;const w=1.24*h,ws=SW-wh-3*gap-3.6*c-w,cx=ws+gap+1.8*c,cy=(top+fy)/2-.08*u;
+    cards=[0,1,2,3].map(i=>[cx+(i%2-.5)*1.8*cu,cy+((i>>1)-.5)*2.76*cu-.1*cu]);hx=Math.max(1.3*u,ws*.4);hr=SW-.2*u;x1=SW-wh-gap;x0=x1-w;y1=Math.min(fy-.3*u,cy+h/2+.12*u);y0=y1-h;sayW=ws-26}
+  else{const top=Math.max(90,hud+8);cu=Math.min(u*.78,(SW-14)/(4*1.64*1.035));const cy=Math.max(top+1.32*cu,sndBot()+4+1.21*cu);cards=[0,1,2,3].map(i=>[SW/2+(i-1.5)*1.64*1.035*cu,cy]);
+    hx=1.05*u;hr=SW-.62*u;x0=13;x1=SW-13;y0=cy+1.5*cu+12;y1=Math.max(y0+200,Math.min(y0+.72*(x1-x0),fy-1.3*u-86));sayW=SW-44}
+  const H=y1-y0,bw=(x1-x0)/3;Object.assign(rk,{x0,x1,y0,y1,H,bw,ledge:y0+.56*H,rail:y0+.38*H,price:y0+.635*H,b0:y0+.7*H,b1:y0+.97*H,S:Math.min(bw*.95,.5*H/(1.02)),k:H/222});
+  const bm=(rk.b0+rk.b1)/2,bh=rk.b1-rk.b0,ix0=x0+16*rk.k,ix1=x1-16*rk.k,split=ix0+(ix1-ix0)*.36;
   rk.disc=[0,1].map(i=>({x:lerp(ix0,split,(i+.5)/2),y:bm,r:Math.min(bh*.36,(split-ix0)/4.6)}));
-  rk.plq=[0,1,2].map(i=>({x:lerp(split,ix1,(i+.5)/3),y:bm,w:Math.min((ix1-split)/3-10,58),h:Math.min(bh*.6,34)}));
-  const fyF=land?fy+(SH-fy)*.8:fy+(SH-fy)*.62;
-  return {land,cu,cards,rk,floorY:fyF,fy}}
+  rk.plq=[0,1,2].map(i=>({x:lerp(split,ix1,(i+.5)/3),y:bm,w:Math.min((ix1-split)/3-10*rk.k,58*rk.k),h:Math.min(bh*.6,34*rk.k)}));
+  return {land,cu,cards,rk,floorY:fy+(SH-fy)*(land?.8:.54),fy,hx,hr,sayW}}
 // a parchment pill with what something costs: ore nuggets, Glowcap and gems with their counts
 function costPill(cx,cy,r,fs){const it=[];r.ore.forEach((n,i)=>{if(n)it.push({k:OKND[i],n,ok:ownO(i)>=n})});if(r.glow)it.push({k:'glow',n:r.glow,ok:(M.ing.glow||0)>=r.glow});if(r.gems)it.push({k:'gem',n:r.gems,ok:M.gems>=r.gems});
   g.font=`700 ${fs}px "DSBook",Georgia,serif`;const ic=fs*1.05,ws=it.map(o=>ic+3+g.measureText(String(o.n)).width),tw=ws.reduce((a,b)=>a+b,0)+(it.length-1)*8+16,ph=fs+9,ok=it.every(o=>o.ok);
@@ -3298,11 +3302,11 @@ function armRack(L,t,u){const R=L.rk,{x0,x1,y0,y1,H,bw,S}=R,wd='#6e4a32',wd2='#7
       g.save();g.globalCompositeOperation='lighter';rglow(0,hy-.12,.32,'#a6e67e',.24);g.restore();
       dx.forEach((x,j)=>{const q=(t*.45+j*.5)%1,sw=Math.min(1,q/.55),fall=q>.55?(q-.55)/.45:0,y=hy+fall*fall*.5,r=.022*(.5+.5*sw);g.save();g.globalAlpha=1-fall;
         cel(SP([x-r,y+r*.4,x,y-r*1.6,x+r,y+r*.4,x,y+r*1.25]),'#8fd06a',{sd:r*.3,lw:.55});g.restore()})});
-    if(own&&lv)at(cx+bw*.36,R.y0+12,1,()=>{paint(()=>pCirc(0,0,11),'#c23d26',{tex:'cloth',ta:.14,off:1.2});text(String(lv),0,1,13,'#fff',{w:700})});
+    if(own&&lv)at(Math.min(cx+bw*.3,R.x1-31*R.k),R.y0+12*R.k,R.k,()=>{paint(()=>pCirc(0,0,11),'#c23d26',{tex:'cloth',ta:.14,off:1.2});text(String(lv),0,1,13,'#fff',{w:700})});
     // under the ledge: the price to forge it, or for the one in hand its hone (or a brass "In hand" plate when it can't be honed further)
-    const fs=Math.round(clamp(u*.17,10.5,13));
+    const fs=Math.round(12.5*R.k);
     if(!own&&WREC[k])costPill(cx,R.price,WREC[k],fs);
-    else if(hand){if(lv<HONEMAX)costPill(cx,R.price,honeC(lv),fs);else woodPlate(cx,R.price,54,fs+8,'#c9a24a','In hand',fs-1)}
+    else if(hand){if(lv<HONEMAX)costPill(cx,R.price,honeC(lv),fs);else woodPlate(cx,R.price,54*R.k,fs+8,'#c9a24a','In hand',fs-1)}
     addHot(cx-bw/2,y0,bw,R.price+12-y0,()=>rackTap(k,i))});
   // the rail across the handles, drawn over them so the weapons sit in it
   tf(x0,y0,u,()=>{const W=(x1-x0)/u,rl=(R.rail-y0)/u;plank(-.04,rl,W+.04,rl,.1,wd2,{lw:.95});[.09,W-.09].forEach(x=>fl(CIR(x,rl,.03),'#3e3a36'));
@@ -3318,25 +3322,27 @@ function armRack(L,t,u){const R=L.rk,{x0,x1,y0,y1,H,bw,S}=R,wd='#6e4a32',wd2='#7
     woodPlate(q.x,q.y,q.w,q.h,sv?'#c49a64':'#7a5434',['I','II','III'][i],Math.round(q.h*.5),{nails:1,tc:sv?'#3a2414':'#2a180e',dy:sv?-q.h*.14:1});
     if(sv)tf(q.x,q.y+q.h*.3,q.h*.34,()=>rackWeapon(sv.w,0,t),0);
     addHot(q.x-q.w/2-4,q.y-q.h/2-6,q.w+8,q.h+12,()=>loTap(i))});
-  // the selected plaque's two pegs: Wear (if it holds a loadout) and Save
-  if(sel!==null&&sel!==undefined){const q=R.plq[sel],by=R.y1+17,fs=Math.round(clamp(u*.18,12,14)),bw2=58,bh=fs+12,has=!!M.lo[sel],xs=has?[q.x-bw2/2-4,q.x+bw2/2+4]:[q.x],cl=x=>clamp(x,bw2/2+8,SW-bw2/2-8);
+}
+// the selected plaque's two pegs, hung under the rack's board and in front of the crates: Wear (if it holds a loadout) and Save
+function rackPegs(L){const R=L.rk,sel=room.lo;
+  if(sel!==null&&sel!==undefined){const q=R.plq[sel],by=R.y1+9*Math.min(R.k,1.6),fs=Math.round(14*Math.min(R.k,1.6)),bw2=58*Math.min(R.k,1.6),bh=fs+12,has=!!M.lo[sel],xs=has?[q.x-bw2/2-4,q.x+bw2/2+4]:[q.x],cl=x=>clamp(x,bw2/2+8,SW-bw2/2-8);
     const B=has?[['Wear',()=>loWear(sel)],['Save',()=>loSave(sel)]]:[['Save',()=>loSave(sel)]];
     B.forEach(([lb,fn],j)=>{const x=cl(xs[j]+(has&&q.x+bw2+4>SW-8?SW-8-(q.x+bw2+4):0));woodPlate(x,by,bw2,bh,'#ffe7a6',lb,fs,{tc:INK});addHot(x-bw2/2-4,by-bh/2-6,bw2+8,bh+12,fn)})}}
 // the stockpile on the floor in front: a crate per ore you have, heaped by how much is in it, and the Glowcap basket
-function stockpile(L,t,u){const land=L.land,y=L.floorY,s=u*(land?1.3:1.3),items=[];[0,1,2,3].forEach(i=>{if(i===0||(M.ore[i]||0)>=1)items.push(i)});items.push('glow');
+function stockpile(L,t,u){const land=L.land,y=L.floorY,s=u*(land?1.15:1.3),items=[];[0,1,2,3].forEach(i=>{if(i===0||(M.ore[i]||0)>=1)items.push(i)});items.push('glow');
   const gap=s*.62,x1=land?SW-16-s*.3:SW-16-s*.3;items.forEach((k,j)=>{const x=x1-(items.length-1-j)*gap,n=k==='glow'?(M.ing.glow||0):ownO(k);
     fl(EL(x+s*.02,y+s*.005,s*.3,s*.035),'rgba(20,10,6,.3)');
     if(k==='glow'){basket(x,y,s,n,t);const can=!M.inf[M.wpn]&&canPay(IREC.venom);if(can&&Math.sin(t*2.6)>.6)twinkle(x+s*.16,y-s*.5,s*.11,'#eaffd8');addHot(x-s*.3,y-s*.62,s*.6,s*.7,basketTap);return}
     crate(x,y,s,'#b98652');const R=mulb(17+k),m=Math.min(9,n<=0?0:Math.ceil(Math.log2(n+1)*1.3));
     for(let q=0;q<m;q++){const row=q<4?0:q<7?1:2,col=row===0?q:row===1?q-4:q-7,cnt=row===0?4:row===1?3:2,px=x+(col-(cnt-1)/2)*s*.115+(R()-.5)*s*.02,py=y-s*.5-row*s*.075-(R()*.01)*s;nugget(px,py,s*.06,OKND[k],q+k*9)}
-    at(x,y-s*.24,1,()=>paint(()=>pRect(-s*.17,-s*.075,s*.34,s*.15,3),'#efe0bd',{off:1}));at(0,0,1,()=>text(fmt(n),x,y-s*.235,Math.round(clamp(s*.12,10,13)),INK,{w:700}));
+    at(x,y-s*.24,1,()=>paint(()=>pRect(-s*.17,-s*.075,s*.34,s*.15,3),'#efe0bd',{off:1}));at(0,0,1,()=>text(fmt(n),x,y-s*.235,Math.round(clamp(s*.13,11,22)),INK,{w:700}));
     addHot(x-s*.28,y-s*.62,s*.56,s*.66,()=>say(n?`${fmt(n)} ${ONAME[k]}. Your rigs keep sending it up.`:`${ONAME[k]} comes up from your rigs. Build some and this crate fills.`))})}
 // a wicker basket of Glowcaps: caps poke out over the rim by how many you have; a paper tag shows the count
 function basket(x,y,s,n,t){tf(x,y,s,()=>{const m=Math.min(5,n<=0?0:Math.ceil(Math.log2(n+1)*1.2));
   [[-.1,.16,.06],[.06,.2,.07],[.15,.13,.055],[-.02,.12,.05],[-.17,.11,.05]].slice(0,m).forEach(([dx,hh,r],i)=>tf(0,-.3,1,()=>capShroom(dx,hh,r,t,i)));
   const b=SP([-.26,-.33,-.22,-.05,-.17,0,.17,0,.22,-.05,.26,-.33,0,-.3]);cel(b,'#b48a52',{sd:.05,dx:-.6,lw:.95});g.save();g.clip(b);for(let i=0;i<4;i++)stk(SO([-.3,-.27+i*.075,0,-.25+i*.075,.3,-.27+i*.075]),.45,'rgba(80,50,24,.55)');for(let i=-3;i<=3;i++)stk(SO([i*.075,-.34,i*.07,.02]),.35,'rgba(80,50,24,.35)');g.restore();
   cel(SP([-.27,-.31,0,-.36,.27,-.31,.27,-.34,0,-.39,-.27,-.34]),'#9a7040',{sd:.01,lw:.85})});
-  at(x,y-s*.16,1,()=>paint(()=>pRect(-s*.15,-s*.07,s*.3,s*.14,3),'#efe0bd',{off:1}));at(0,0,1,()=>text(fmt(n),x,y-s*.155,Math.round(clamp(s*.12,10,13)),INK,{w:700}))}
+  at(x,y-s*.16,1,()=>paint(()=>pRect(-s*.15,-s*.07,s*.3,s*.14,3),'#efe0bd',{off:1}));at(0,0,1,()=>text(fmt(n),x,y-s*.155,Math.round(clamp(s*.13,11,22)),INK,{w:700}))}
 function forgeIdle(){const fr=fragReady()[0];if(fr)return `Three pieces of the ${RELIC[fr].n}! Tap them and I'll forge it whole.`;
   const nw=RACK.find(k=>!M.wpns[k]&&WREC[k]&&canPay(WREC[k]));if(nw)return `I can forge you ${wA(nw)} now. Tap its place on the rack.`;
   if(!M.inf[M.wpn]&&canPay(IREC.venom))return `Enough Glowcap! Tap the basket and I'll work Venom into your ${WEAP[M.wpn].n}.`;
@@ -3371,7 +3377,7 @@ function loWear(i){const L=M.lo[i];if(!L)return;const miss=[];
 /* ---- Broken relics: three pieces hang under the mantel. Tap them: into the fire, the smith works them, and the rim's colour shows last ---- */
 const fragReady=()=>POOL.filter(k=>(M.frag[k]||0)>=3);
 function forgeRoll(){const r=Math.random();return r<.03?'x':r<.3?'m':'l'}
-function forgeBroken(t,u,fy){const fg=room.fg,k=fg?fg.k:fragReady()[0];if(!k)return;const hx=SW-.9*u,mx=hx-.78*u,my=fy-1.415*u,R=u*.2,fx=hx,fyy=fy-.62*u;
+function forgeBroken(t,u,fy,hx){const fg=room.fg,k=fg?fg.k:fragReady()[0];if(!k)return;const mx=hx-.78*u,my=fy-1.415*u,R=u*.2,fx=hx,fyy=fy-.62*u;
   if(!fg){// hanging from a nail under the mantel, glinting
     fl(CIR(mx,my+2,2.4),'#3a2a20');tf(mx,my+3,1,()=>tf(0,1.08*R,R,()=>relicCharm(k,null,{frag:3,bail:true,hole:'#3a2a20'})),Math.sin(t*1.4)*.05);
     if(Math.sin(t*2.4)>.55)twinkle(mx+R*.7,my+3+R*.5,R*.5,'#fff2b0');addHot(mx-R*1.4,my-6,R*2.8,R*2.8+12,()=>{if(room.fg)return;room.fg={k,t0:t,lb:forgeRoll()};say(`Three pieces of the ${RELIC[k].n}. Into the fire with them...`)});return}
@@ -3413,14 +3419,14 @@ function toolRack(x,y,s){tf(x,y,s,()=>{shadowE(0,0,.62,.06,.3,'#3a2010');plank(-
    and four physical training setups standing on the floor (each with a plaque). Laid out with real spacing maths for every screen. ---- */
 let HLL=null;
 const HW_=.86,HWK={str:.82,agi:1.0,app:.88,end:.86},TOP_={str:1.62,agi:1.1,app:1.56,end:1.46};
-function plaqH(S,k){return .08*S*k+clamp(.2*S*k,12,17)+clamp(.15*S*k,10.5,13)+16}
+function plaqH(S,k){return .08*S*k+clamp(.2*S*k,12,26)+clamp(.15*S*k,10.5,20)+16}
 function freeRect(bl,x0,y0,x1,y1,rw,rh,st,score){let best=null,bs=1e9;for(let y=y0;y+rh<=y1;y+=st)for(let x=x0;x+rw<=x1;x+=st){const r={x,y,w:rw,h:rh};if(bl.some(o=>ovl(r,o)))continue;const s=score(r);if(s<bs){bs=s;best=r}}return best}
 function hallLayout(){const w=SW,h=SH,R_=id=>{const e=$(id);if(!e||e.style.display==='none'||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return r.width?{x:r.left,y:r.top,w:r.width,h:r.height}:null};
   const hud=['hl','hq','hr1','snd','back'].map(R_),st=STATS.map(s=>(M.unl[s.k]?1:0)+':'+M.st[s.k].lv+':'+medals(s.k)+':'+(M.gems>=s.unlock?1:0)).join(','),key=[w,h,fontV(),st,...hud.map(r=>r?[r.x,r.y,r.w,r.h].map(Math.round).join(','):'-')].join('|');
   if(HLL&&HLL.key===key)return HLL;
   const top=Math.max(62,...hud.slice(0,3).filter(Boolean).map(r=>r.y+r.h))+6,snd=hud[3],bk=hud[4]||{x:10,y:h-58,w:135,h:48},obst=hud.filter(Boolean).map(r=>({x:r.x-6,y:r.y-6,w:r.w+12,h:r.h+12}));
   const port=w<h*.95,maxW=Math.min(230,w*.58),bw=maxW+24,bh=52;let L=null;
-  for(let S=Math.min(120,port?w/3.7:w/8);S>=30&&!L;S*=.96){
+  for(let S=Math.min(210,port?w/3.4:w/6.6,h/2.9);S>=30&&!L;S*=.97){
     const cs=.95*S,it=[];let ok=true;
     if(port){const kF=1.12,bottom=bk.y-8;let yF=bottom-plaqH(S,kF),yM=yF-TOP_.app*kF*S-10-plaqH(S,1),wallB=yM-TOP_.str*S-10;
       const g=(w-12-(2*(HWK.str+HWK.agi)*S+1.15*cs))/4,g2=(w-12-2*(HWK.app+HWK.end)*kF*S)/3;if(g<4||g2<6)continue;
@@ -3494,7 +3500,7 @@ function hallTarp(h,i){const tp=SP([-.86,0,-.82,-h*.48,-.62,-h*.86,-.24,-h,.16,-
   tf(0,-h*.44,1,()=>{const sk_=new Path2D();sk_.moveTo(-.07,-.02);sk_.lineTo(-.07,-.1);sk_.bezierCurveTo(-.07,-.2,.07,-.2,.07,-.1);sk_.lineTo(.07,-.02);g.lineWidth=.055;g.strokeStyle=OUT;g.stroke(sk_);g.lineWidth=.032;g.strokeStyle='#8a8378';g.stroke(sk_);cel(RPB([-.12,-.04,.12,-.04,.11,.16,-.11,.16],.03,.02,9),'#b8923e',{sd:.03,lw:.85});fl(EL(0,.05,.02,.022),'#3a2a20')})}
 function hallTag(h,s,ok,S){tf(.12,-h*.44+.12,1,()=>{stk(SO([-.04,-.02,0,.1]),.35,'#3a2a20');tf(.02,.24,1,()=>{const t=RPB([-.17,-.12,.17,-.12,.2,.12,-.2,.12],.03,.02,4);cel(t,'#e6d6b0',{sd:.01,lw:.75});fl(CIR(-.13,0,.018),'#5a4430');
     const gm=PL([-.08,-.01,-.055,-.05,.0,-.05,.025,-.01,-.03,.05]);if(ok)cel(gm,'#8fb0aa',{sd:.01,lw:.5});else{g.lineWidth=.022;g.strokeStyle='#8a3a2a';g.stroke(gm)}txt(String(s.unlock),.08,0,Math.max(.15,11/S),'#3a2414',{st:false,sh:false,w:700})},.18)})}
-function hallPlaque(o,s,open,st){const S=o.s,fn=clamp(.2*S,12,17),fl_=clamp(.15*S,10.5,13),ph=fn+fl_+16,y0=o.y+.08*S,pw=Math.min(1.55*S,Math.max(fn*5.4,1.25*S));
+function hallPlaque(o,s,open,st){const S=o.s,fn=clamp(.2*S,12,26),fl_=clamp(.15*S,10.5,20),ph=fn+fl_+16,y0=o.y+.08*S,pw=Math.min(1.55*S,Math.max(fn*5.4,1.25*S));
   [-.32,.32].forEach(d=>plank(o.x+d*pw,y0+ph*.3,o.x+d*pw*.98,y0+ph+3,Math.max(3,.05*S),'#6e4a32',{sd:0,lw:.6}));
   const bd=RPB([o.x-pw/2,y0,o.x+pw/2,y0+1,o.x+pw/2-1,y0+ph,o.x-pw/2+1,y0+ph-1],5,.01,o.x);cel(bd,'#c49a64',{sd:4,dx:-.4,lw:1});stk(SO([o.x-pw*.4,y0+ph*.7,o.x+pw*.4,y0+ph*.72]),.3,'rgba(90,56,28,.3)');
   [[o.x-pw/2+5,y0+5],[o.x+pw/2-5,y0+5]].forEach(([a,b])=>fl(CIR(a,b,1.6),'#3a2a20'));
@@ -3846,7 +3852,9 @@ function achPoll(){if(!M.ach)return;const fl=Object.values(M.fl||{}),gold=k=>(M.
 // the hall's layout: the door, the journal case, a pedestal for every relic type, a stand for every relic in pieces; frames in bays between pilasters
 const HALL={len:12,ex:[],aw:[],pil:[],k:'',fw:.7,fh:.56,ph:.15,rows:3,top:4};
 const HPB=-.14,HPT=-1.29,HRR=.25,HWB=-.32,HPW=.4,HPS=2.1;   // ... and HPS: the room between two pedestals   // the pedestals' base line, their top, the relic's size, where the wall meets the floor, pilaster width
-const HB={t:-1e9,v:96};function hudBot(){const n=performance.now();if(n-HB.t>1000){HB.t=n;let b=0;for(const id of ['hq','hr1']){const e=$(id);if(e&&e.offsetParent)b=Math.max(b,e.getBoundingClientRect().bottom)}HB.v=b||96}return HB.v}
+const HB={t:-1e9,v:96};
+const sndBot=()=>{const e=$('snd');return e&&e.offsetParent!==null?e.getBoundingClientRect().bottom:0};
+function hudBot(){const n=performance.now();if(n-HB.t>1000){HB.t=n;let b=0;for(const id of ['hq','hr1']){const e=$(id);if(e&&e.offsetParent)b=Math.max(b,e.getBoundingClientRect().bottom)}HB.v=b||96}return HB.v}
 function hallLay(){const fr=POOL.filter(k=>(M.frag[k]||0)>0),hb=Math.round(hudBot()),key=[POOL.length,fr.join(','),U,GY,SW,SH,hb].join('|');if(HALL.k===key)return HALL;
   const L=HALL;L.k=key;L.top=(GY-hb-8)/U;const n=ACH.length,np=POOL.length+fr.length,w0=1.82;
   // a long, low gallery: one row of frames on a wide screen, at most two on a phone held upright; smaller frames before fewer rows
@@ -4223,14 +4231,14 @@ function manaDrop(){cel(SP([0,-.5,.3,-.02,.32,.22,.14,.44,-.14,.44,-.32,.22,-.3,
 /* ---------- POTIONS & SPELLS: inside the alchemist's shop. The potion shelf on the wall, each bottle with its price tag; your belt on two pegs
    with three pockets and two scroll loops; the spell book open on a lectern. Tap a bottle to read it and again to pocket it, a pocket to put
    its bottle back, a corner of the book to turn the page, and the seal to learn the spell or ready it ---------- */
-function apothLay(u,fy){const land=SW>SH,top=Math.round(hudBot())+10;let L;
-  if(!land){const S=clamp(u*1.15,70,96),sy=top+.95*S+14,by=sy+80,bw=Math.min(320,SW-40),bh=Math.round(bw*.56),x1=SW-62;
-    L={shelf:{x0:12,x1,y:sy,xs:[0,1,2,3].map(i=>lerp(48,x1-34,i/3)),S},belt:{x0:18,x1:SW-18,y:by,pk:[0,1,2].map(i=>64+i*64),sc:[SW-116,SW-62],R:22},
-      book:{cx:SW/2+6,cy:by+56+bh/2,w:bw,h:bh},hx:Math.min(SW*.14,.8*u),bubW:SW-46,xMax:SW-8}}
-  else{const S=clamp(u*1.08,54,78),x0=Math.max(SW*.29,240),x1=x0+Math.min(290,SW*.34),sy=top+.95*S+8,by=sy+64,b0=x1+28,b1=SW-66,bw=Math.min(260,b1-b0),bh=Math.round(bw*.56);
-    L={shelf:{x0,x1,y:sy,xs:[0,1,2,3].map(i=>lerp(x0+36,x1-36,i/3)),S},belt:{x0,x1,y:by,pk:[0,1,2].map(i=>x0+38+i*52),sc:[x1-84,x1-38],R:18},
-      book:{cx:(b0+b1)/2,cy:fy-46-bh/2,w:bw,h:bh},hx:Math.min(SW*.08,1.0*u),bubW:Math.min(230,x0-56),xMax:x0-10}}
-  L.land=land;L.top=top;return L}
+function apothLay(u,fy){const land=SW>SH,top=Math.round(hudBot())+10,hs=u*.95,m=k=>[0,1,2].map(k);let L;
+  if(!land){const S=Math.min(u*1.12,104),q=S/86,sy=Math.max(top+.95*S+12,($('snd').getBoundingClientRect().bottom||0)+.95*S),by=sy+78*q,x0=12,x1=SW-12,R=24*q,y0=by+16*q+2.12*R+12,y1=fy-1.46*hs,bh=Math.min((SW-44)*.56,y1-y0),bw=bh/.56;
+    L={shelf:{x0,x1,y:sy,xs:[0,1,2,3].map(i=>lerp(x0+.5*S,x1-.5*S,i/3)),S},belt:{x0:16,x1:SW-16,y:by,pk:m(i=>66*q+i*58*q),sc:[SW-98*q,SW-50*q],R,q},
+      book:{cx:SW/2,cy:y0+(y1-y0)/2,w:bw,h:bh},hx:.72*u,side:1}}
+  else{const ws=Math.max(2.15*u,SW*.24),gp=.2*u,W=SW-ws-2.4*gp,wm=W*.5,bw=Math.min(W*.5,(fy-top)*.86/.56*.8),bh=bw*.56,S=Math.min(wm/3.7,(fy-top)*.36),q=S/70,x0=ws,x1=x0+wm,R=17*q,gh=.95*S+66*q+16*q+2.12*R,sy=top+.95*S+Math.max(4,(fy-.72*u-top-gh)*.5),by=sy+66*q,cx=(x1+gp+SW-gp)/2;
+    L={shelf:{x0,x1,y:sy,xs:[0,1,2,3].map(i=>lerp(x0+.5*S,x1-.5*S,i/3)),S},belt:{x0,x1,y:by,pk:m(i=>x0+52*q+i*45*q),sc:[x1-72*q,x1-32*q],R,q},
+      book:{cx,cy:Math.min(fy-.5*u-bh/2,Math.max(sndBot()+10+bh/2,(top+fy)/2-.1*u)),w:bw,h:bh},hx:Math.max(.8*u,ws*.3),bubW:ws-34,xMax:x0-6}}
+  L.land=land;L.top=top;L.q=L.belt.q;return L}
 function apothBg(u,fy,L){const w=SW,h=SH,R=mulb(57);
   // warm plaster in a dark timber frame, a wainscot in the shopfront's teal, an oak floor; light comes in from the shop window on the left
   g.fillStyle='#d8c49c';g.fillRect(0,0,w,fy);blotches(R,9,-u,-u,w+2*u,fy+u,.9*u,2.2*u,['rgba(70,44,24,','rgba(250,236,200,']);wallBrush(0,0,w,fy,.1);
@@ -4239,18 +4247,18 @@ function apothBg(u,fy,L){const w=SW,h=SH,R=mulb(57);
   g.fillStyle='#7a5236';g.fillRect(0,fy,w,h-fy);tf(0,fy,u,()=>{const W=w/u,H=(h-fy)/u,bx=PL([-.1,0,W+.1,0,W+.1,H,-.1,H]);g.save();g.clip(bx);planks(-.1,0,W+.1,H+.1,'#7e5538',43,true,.3);g.restore();stk(SO([0,0,W,0]),1.2,'#3e2a1c')});
   const lg=g.createRadialGradient(w*.06,fy*.5,u*.2,w*.06,fy*.5,w*.85);lg.addColorStop(0,'rgba(255,214,140,.26)');lg.addColorStop(1,'rgba(255,214,140,0)');g.fillStyle=lg;g.fillRect(0,0,w,fy);
   const vg=g.createRadialGradient(w*.5,fy*.5,u,w*.5,fy*.5,w);vg.addColorStop(0,'rgba(20,14,10,0)');vg.addColorStop(1,'rgba(20,14,10,.36)');g.fillStyle=vg;g.fillRect(0,0,w,h)}
-const apSag=(b,x)=>{const k=clamp((x-b.x0)/(b.x1-b.x0),0,1);return b.y+20*k*(1-k)};
+const apSag=(b,x)=>{const k=clamp((x-b.x0)/(b.x1-b.x0),0,1);return b.y+20*b.q*k*(1-k)};
 // a small paper tag on a string: a coin and the price
-function priceTagC(x,y,n,ok,fs){const s=fmt(n);g.font=`700 ${fs}px ${FONT}`;const tw=g.measureText(s).width,w=tw+fs*1.5+12,h=fs+9;
+function priceTagC(x,y,n,ok,fs){const s=fmt(n);g.font=`700 ${fs}px ${FONT}`;const tw=g.measureText(s).width,w=tw+fs*1.65+12,h=fs+9;
   tf(0,0,1,()=>{K=1;const p=RPB([x-w/2+6,y-h/2,x+w/2,y-h/2,x+w/2,y+h/2,x-w/2+6,y+h/2,x-w/2,y],1.5,.5,n%7+2);cel(p,ok?'#f4e6c4':'#d8c8a6',{sd:2,lw:.9});stk(CIR(x-w/2+7,y,1.6),.6,'#8a7558')});
-  tf(x-w/2+8+fs*.55,y,fs*.95,()=>coinIco());g.fillStyle=ok?INK:'#8a7558';g.textAlign='left';g.textBaseline='middle';g.fillText(s,x-w/2+10+fs*1.1,y+1);return w}
-function apShelf(L,t){const s=L.shelf,S=s.S,V=room.ap;
-  tf(0,0,1,()=>{K=1;[s.x0+20,s.x1-20].forEach(x=>{const d=x<SW/2?1:-1;cel(PL([x-4*d,s.y+8,x+4*d,s.y+8,x+4*d,s.y+30]),'#5c5854',{sd:1,lw:.9})});plank(s.x0,s.y+4,s.x1,s.y+4,9,'#7a5236',{lw:1})});
+  tf(x-w/2+8+fs*.55,y,fs*.95,()=>coinIco());g.fillStyle=ok?INK:'#8a7558';g.textAlign='left';g.textBaseline='middle';g.fillText(s,x-w/2+10+fs*1.22,y+1);return w}
+function apShelf(L,t){const s=L.shelf,S=s.S,V=room.ap,q=L.q;
+  tf(0,0,1,()=>{K=1;[[s.x0+20*q,1],[s.x1-20*q,-1]].forEach(([x,d])=>cel(PL([x-4*q*d,s.y+8*q,x+4*q*d,s.y+8*q,x+4*q*d,s.y+30*q]),'#5c5854',{sd:1,lw:.9}));plank(s.x0,s.y+4*q,s.x1,s.y+4*q,9*q,'#7a5236',{lw:1})});
   POTK.forEach((k,i)=>{const x=s.xs[i],pr=potPrice(k),ok=M.coins>=pr&&pkN()<3,sel=V.sel===k,b=V.bump[k]?Math.max(0,1-(t-V.bump[k])*4):0;
     if(sel){g.save();g.globalCompositeOperation='lighter';rglow(x,s.y-.42*S,S*.62,'#ffe8a0',.3);g.restore()}
     tf(x,s.y-.38*S-b*6,S*(1+b*.06),()=>potArt(k));
-    const ty=s.y+28;stk(SO([x-6,s.y+9,x-6,ty-8]),.8,'#8a7a62');priceTagC(x,ty,pr,ok,s.S>80?14:12);
-    addHot(x-.36*S,s.y-.9*S,.72*S,.9*S+ty-s.y+14,()=>apTapPot(k))})}
+    const ty=s.y+28*q;stk(SO([x-6*q,s.y+9*q,x-6*q,ty-8*q]),.8,'#8a7a62');priceTagC(x,ty,pr,ok,Math.round(14*q));
+    addHot(x-.36*S,s.y-.9*S,.72*S,.9*S+ty-s.y+14*q,()=>apTapPot(k))})}
 function apPouch(x,y,R,k){// a leather pouch on the strap: an empty one has its flap shut; a full one shows its bottle's neck and cork
   if(k)tf(x,y-.1*R,2.1*R,()=>potArt(k));
   tf(x,y,R,()=>{const bd=SP([-.88,.22,-.92,1.2,-.72,1.9,0,2.08,.72,1.9,.92,1.2,.88,.22,0,.3]);cel(bd,'#8a5a36',{sd:.16,dx:-.6,lw:1.1});g.save();g.clip(bd);stitch(SO([-.72,.5,-.76,1.3,-.55,1.8,0,1.92,.55,1.8,.76,1.3,.72,.5]),'rgba(240,214,170,.6)',.5,.12);g.restore();
@@ -4259,41 +4267,41 @@ function apPouch(x,y,R,k){// a leather pouch on the strap: an empty one has its 
 function apScroll(x,y,R,k){// a leather loop on the strap; a readied spell's scroll hangs in it, sealed in the spell's colour
   if(k)tf(x,y,R,()=>{cel(RR(-.44,.12,.88,1.44,.08),'#efe2c4',{sd:.08,dx:-.6,lw:1});[[.02],[1.44]].forEach(([yy])=>cel(RR(-.54,yy,1.08,.26,.13),'#e0cca4',{sd:.06,dy:-1,lw:1}));tf(0,1.02,.6,()=>spellArt(k))});
   tf(x,y,R,()=>{const lp=RPB([-.36,-.62,.36,-.62,.34,.62,-.34,.62],.08,.02,3);cel(lp,'#6e4428',{sd:.08,dx:-.6,lw:1});stitch(SO([-.26,-.5,.26,-.5]),'rgba(240,214,170,.55)',.5,.1);stitch(SO([-.26,.5,.26,.5]),'rgba(240,214,170,.55)',.5,.1)})}
-function apBelt(L,t){const b=L.belt,p=new Path2D();p.moveTo(b.x0,b.y);p.quadraticCurveTo((b.x0+b.x1)/2,b.y+20,b.x1,b.y);
-  g.save();g.lineCap='butt';g.lineWidth=15+OLW*.84;g.strokeStyle=OUT;g.stroke(p);g.lineWidth=15;g.strokeStyle='#7a5236';g.stroke(p);
-  g.setLineDash([4,4]);g.lineWidth=1.2;g.strokeStyle='rgba(240,214,170,.55)';[-4.5,4.5].forEach(d=>{const q=new Path2D();q.moveTo(b.x0+6,b.y+d);q.quadraticCurveTo((b.x0+b.x1)/2,b.y+20+d,b.x1-6,b.y+d);g.stroke(q)});g.restore();
-  [b.x0+2,b.x1-2].forEach(x=>{cel(CIR(x,b.y-1,6.5),'#7a5a3a',{sd:1.5,lw:.9});fl(CIR(x-1.2,b.y-2.2,2.4),'#a07a50')});
-  tf(b.x0+22,apSag(b,b.x0+22),1,()=>{const q=new Path2D();q.rect(-8,-10,16,20);q._bb=[-8,-10,8,10];K=1;g.save();g.lineWidth=4.5+OLW*.84;g.strokeStyle=OUT;g.stroke(q);g.lineWidth=4.5;g.strokeStyle='#c9a24a';g.stroke(q);g.restore();cord(SO([0,-8,0,8]),2,'#c9a24a')});
+function apBelt(L,t){const b=L.belt,q0=b.q,sg=20*q0,p=new Path2D();p.moveTo(b.x0,b.y);p.quadraticCurveTo((b.x0+b.x1)/2,b.y+sg,b.x1,b.y);
+  g.save();g.lineCap='butt';g.lineWidth=15*q0+OLW*.84;g.strokeStyle=OUT;g.stroke(p);g.lineWidth=15*q0;g.strokeStyle='#7a5236';g.stroke(p);
+  g.setLineDash([4,4]);g.lineWidth=1.2;g.strokeStyle='rgba(240,214,170,.55)';[-4.5*q0,4.5*q0].forEach(d=>{const q=new Path2D();q.moveTo(b.x0+6,b.y+d);q.quadraticCurveTo((b.x0+b.x1)/2,b.y+sg+d,b.x1-6,b.y+d);g.stroke(q)});g.restore();
+  [b.x0+2,b.x1-2].forEach(x=>{cel(CIR(x,b.y-1,6.5*q0),'#7a5a3a',{sd:1.5,lw:.9});fl(CIR(x-1.2*q0,b.y-1-1.2*q0,2.4*q0),'#a07a50')});
+  tf(b.x0+19*q0,apSag(b,b.x0+19*q0),q0,()=>{const q=new Path2D();q.rect(-8,-10,16,20);q._bb=[-8,-10,8,10];g.save();g.lineWidth=4.5+OLW*.84/K;g.strokeStyle=OUT;g.stroke(q);g.lineWidth=4.5;g.strokeStyle='#c9a24a';g.stroke(q);g.restore();cord(SO([0,-8,0,8]),2,'#c9a24a')});
   const V=room.ap;b.pk.forEach((x,i)=>{const it=M.pk[i],y=apSag(b,x)+3,fly=V.fly&&V.fly.to===i&&V.fly.dir>0;apPouch(x,y,b.R,it&&!fly?it.k:null);addHot(x-b.R*1.05,y-b.R*.8,b.R*2.1,b.R*3,()=>apTapPocket(i))});
   b.sc.forEach((x,j)=>{const k=M.spE[j],y=apSag(b,x)+1;apScroll(x,y,b.R*.9,k);addHot(x-b.R,y-b.R*.6,b.R*2,b.R*2.8,()=>apTapScroll(j))})}
-function apBook(L,t){const B=L.book,V=room.ap,k=SPK[V.pg],S=SPELL[k],own=!!M.spl[k],rd=M.spE.includes(k),x0=B.cx-B.w/2,x1=B.cx+B.w/2,y0=B.cy-B.h/2,y1=B.cy+B.h/2,fl2=V.flip?Math.max(0,1-(t-V.flip)*5):0;
+function apBook(L,t){const B=L.book,V=room.ap,k=SPK[V.pg],S=SPELL[k],own=!!M.spl[k],rd=M.spE.includes(k),x0=B.cx-B.w/2,x1=B.cx+B.w/2,y0=B.cy-B.h/2,y1=B.cy+B.h/2,fl2=V.flip?Math.max(0,1-(t-V.flip)*5):0,z=B.h/160;
   // the lectern: a slanted board on a turned post with a three-footed base
-  tf(0,0,1,()=>{K=1;const px=B.cx,pb=room.fy;plank(px,y1+6,px,pb-6,12,'#6e4a32',{lw:1});cel(RPB([px-34,pb-12,px+34,pb-12,px+28,pb+2,px-28,pb+2],3,1,3),'#6e4a32',{sd:2,lw:1});
-    cel(RPB([x0-6,y1-2,x1+6,y1-2,x1-2,y1+14,x0+2,y1+14],3,1,5),'#7a5236',{sd:2,lw:1})});
+  tf(0,0,1,()=>{K=1;const px=B.cx,pb=room.fy;plank(px,y1+6,px,pb-6*z,12*z,'#6e4a32',{lw:1});cel(RPB([px-34*z,pb-12*z,px+34*z,pb-12*z,px+28*z,pb+2,px-28*z,pb+2],3,1,3),'#6e4a32',{sd:2,lw:1});
+    cel(RPB([x0-6*z,y1-2,x1+6*z,y1-2,x1-2,y1+14*z,x0+2,y1+14*z],3,1,5),'#7a5236',{sd:2,lw:1})});
   // the cover, then the two pages, which bow toward the spine
-  tf(0,0,1,()=>{K=1;cel(RPB([x0-10,y0-4,x1+10,y0-4,x1+10,y1+8,x0-10,y1+8],5,1,7),'#6a3a2a',{sd:3,lw:1.1});
+  tf(0,0,1,()=>{K=1;cel(RPB([x0-10*z,y0-4*z,x1+10*z,y0-4*z,x1+10*z,y1+8*z,x0-10*z,y1+8*z],5,1,7),'#6a3a2a',{sd:3,lw:1.1});
     [-1,1].forEach(d=>{const ox=d<0?x0:x1,p=new Path2D();p.moveTo(B.cx,y0+7);p.quadraticCurveTo((B.cx+ox)/2,y0-5,ox,y0);p.lineTo(ox,y1);p.quadraticCurveTo((B.cx+ox)/2,y1-6,B.cx,y1+3);p.closePath();p._bb=[Math.min(B.cx,ox),y0-5,Math.max(B.cx,ox),y1+3];
       cel(p,'#f1e4c6',{sd:5,dx:-d,lw:1});[3,6].forEach(o=>stk(SO([ox-d*2,y1+o*.5,(B.cx+ox)/2,y1-6+o*.5,B.cx,y1+3+o*.3]),.4,'rgba(120,90,50,.45)'))});
     const sg=g.createLinearGradient(B.cx-18,0,B.cx+18,0);sg.addColorStop(0,'rgba(90,60,30,0)');sg.addColorStop(.5,'rgba(90,60,30,.32)');sg.addColorStop(1,'rgba(90,60,30,0)');g.fillStyle=sg;g.fillRect(B.cx-18,y0+2,36,B.h-2);
-    cel(RPB([B.cx-4,y1,B.cx+4,y1,B.cx+5,y1+22,B.cx,y1+17,B.cx-5,y1+22],1,.5,9),'#a8402c',{sd:1,lw:.8})});
+    cel(RPB([B.cx-4*z,y1,B.cx+4*z,y1,B.cx+5*z,y1+22*z,B.cx,y1+17*z,B.cx-5*z,y1+22*z],1,.5,9),'#a8402c',{sd:1,lw:.8})});
   g.save();if(fl2>0){g.globalAlpha=1-fl2*.8}
   // the left page: the spell, painted
-  tf((x0+B.cx)/2,B.cy-10,B.h*.58,()=>spellArt(k));
+  tf((x0+B.cx)/2,B.cy-8*z,B.h*.6,()=>spellArt(k));
   // the right page: its name, its mana, one line on what it does; at the foot the seal (learn) or a ribbon (ready)
-  const rx=(B.cx+x1)/2,pw=B.w/2-26,fs=Math.round(clamp(B.h*.1,13,19));g.textAlign='center';g.textBaseline='middle';g.fillStyle=INK;g.font=`700 ${fs+2}px ${FONT}`;g.fillText(S.n,rx,y0+B.h*.15);
-  g.font=`700 ${fs-2}px ${FONT}`;const ms=S.mana+' mana',mw=g.measureText(ms).width;tf(rx-mw/2-7,y0+B.h*.3,fs*.95,()=>manaDrop());g.fillStyle='#2c5ea4';g.textAlign='left';g.fillText(ms,rx-mw/2+3,y0+B.h*.3+1);
+  const rx=(B.cx+x1)/2,pw=B.w/2-26*z,fs=Math.round(clamp(B.h*.1,15,40));g.textAlign='center';g.textBaseline='middle';g.fillStyle=INK;g.font=`700 ${fs+2}px ${FONT}`;g.fillText(S.n,rx,y0+B.h*.15);
+  g.font=`700 ${fs-2}px ${FONT}`;const ms=S.mana+' mana',mw=g.measureText(ms).width;tf(rx-mw/2-fs*.38,y0+B.h*.3,fs*.95,()=>manaDrop());g.fillStyle='#2c5ea4';g.textAlign='left';g.fillText(ms,rx-mw/2+fs*.28,y0+B.h*.3+1);
   g.font=`italic 600 ${fs-3}px ${FONT}`;g.fillStyle='#4a3424';g.textAlign='center';const ws=S.pg.split(' '),ln=[];let l='';ws.forEach(w=>{const t2=l?l+' '+w:w;if(g.measureText(t2).width>pw&&l){ln.push(l);l=w}else l=t2});ln.push(l);
   ln.forEach((s,i)=>g.fillText(s,rx,y0+B.h*.47+i*(fs-1)));
   const sy=y1-B.h*.17;
-  if(!own){const pr=splPrice(k),ok=M.coins>=pr,cf=V.cf===k;tf(rx-pw*.42,sy,1,()=>{K=1;const sp=SP([-13,-2,-11,-9,-4,-13,4,-13,11,-9,13,-2,12,6,6,12,-3,13,-10,9]);cel(sp,cf?'#c0503a':'#a8402c',{sd:2.5,dx:-.5,lw:1});stk(CIR(0,0,7),.8,'#7e2a1e');tf(0,0,8,()=>spellArt(k))});
+  if(!own){const pr=splPrice(k),ok=M.coins>=pr,cf=V.cf===k;tf(rx-pw*.42,sy,z,()=>{const sp=SP([-13,-2,-11,-9,-4,-13,4,-13,11,-9,13,-2,12,6,6,12,-3,13,-10,9]);cel(sp,cf?'#c0503a':'#a8402c',{sd:2.5,dx:-.5,lw:1});stk(CIR(0,0,7),.8,'#7e2a1e');tf(0,0,8,()=>spellArt(k))});
     priceTagC(rx+pw*.16,sy,pr,ok,fs-3);if(cf){g.font=`700 ${fs-4}px ${FONT}`;g.fillStyle='#8e2a20';g.textAlign='center';g.fillText('Tap again to learn',rx,sy+fs+1)}}
-  else{const c=rd?'#c9a24a':'#7e9a6a',s=rd?'Readied':'Ready it';g.font=`700 ${fs-2}px ${FONT}`;const rw=g.measureText(s).width+26;
-    tf(rx,sy,1,()=>{K=1;const rb=PL([-rw/2,-11,rw/2,-11,rw/2-6,0,rw/2,11,-rw/2,11,-rw/2+6,0]);cel(rb,c,{sd:2,lw:1})});g.fillStyle=rd?'#3e2a1c':'#24301c';g.textAlign='center';g.fillText(s,rx,sy+1)}
+  else{const c=rd?'#c9a24a':'#7e9a6a',s=rd?'Readied':'Ready it';g.font=`700 ${fs-2}px ${FONT}`;const rw=(g.measureText(s).width+26*z)/z;
+    tf(rx,sy,z,()=>{const rb=PL([-rw/2,-11,rw/2,-11,rw/2-6,0,rw/2,11,-rw/2,11,-rw/2+6,0]);cel(rb,c,{sd:2,lw:1})});g.fillStyle=rd?'#3e2a1c':'#24301c';g.textAlign='center';g.fillText(s,rx,sy+1)}
   g.restore();
   // turned-up corners to turn the page, and a dot for every page
-  [-1,1].forEach(d=>{const on=d<0?V.pg>0:V.pg<SPK.length-1,cx=d<0?x0:x1,cy=y1;if(!on)return;tf(0,0,1,()=>{K=1;const p=PL([cx-d*22,cy,cx,cy,cx,cy-22]);cel(p,'#e2d0aa',{sd:2,lw:1})});addHot(d<0?x0-14:x1-40,y1-44,54,58,()=>apFlip(d))});
-  SPK.forEach((q,i)=>fl(CIR((x0+B.cx)/2+(i-1.5)*12,y1-13,i===V.pg?3.6:2.6),i===V.pg?'#6a3a2a':'rgba(106,58,42,.45)'));
-  addHot(B.cx+8,sy-18,B.w/2-30,36,()=>apSeal(k))}
+  [-1,1].forEach(d=>{const on=d<0?V.pg>0:V.pg<SPK.length-1,cx=d<0?x0:x1,cy=y1;if(!on)return;tf(0,0,1,()=>{K=1;const p=PL([cx-d*22*z,cy,cx,cy,cx,cy-22*z]);cel(p,'#e2d0aa',{sd:2,lw:1})});addHot(d<0?x0-14:x1-20-20*z,y1-44*z,34+20*z,14+44*z,()=>apFlip(d))});
+  SPK.forEach((q,i)=>fl(CIR((x0+B.cx)/2+(i-1.5)*12*z,y1-13*z,(i===V.pg?3.6:2.6)*z),i===V.pg?'#6a3a2a':'rgba(106,58,42,.45)'));
+  addHot(B.cx+8,sy-18*z,B.w/2-30*z,36*z,()=>apSeal(k))}
 // a bottle bought flies from the shelf into its pocket; one put back flies home
 function apFly(L,t){const V=room.ap,F=V.fly;if(!F)return;const e=(t-F.t0)/.42;if(e>=1){V.fly=null;return}const s=L.shelf,b=L.belt,ax=s.xs[POTK.indexOf(F.k)],ay=s.y-.38*s.S,bx=b.pk[F.to],by=apSag(b,bx)+3+.44*b.R,
     k=F.dir>0?e:1-e,x=lerp(ax,bx,ease(k)),y=lerp(ay,by,ease(k))-Math.sin(Math.PI*k)*40,sc=lerp(s.S,1.5*b.R,ease(k));tf(x,y,sc,()=>potArt(F.k),Math.sin(Math.PI*k)*.5*F.dir)}
@@ -4321,10 +4329,12 @@ function drawApothRoom(t,u,fy){const L=apothLay(u,fy),V=room.ap||(room.ap={pg:0,
   addHot(0,0,SW,SH,()=>{V.sel=null;V.cf=null;say(apIdle())});
   apShelf(L,tt);apBelt(L,tt);apBook(L,tt);apFly(L,tt);
   const hs=u*.95,hx=L.hx;drawChar(hx,fy,hs,{...NPCS.alch,face:1,seed:8});
-  bubble(hx+.2*u,fy-1.3*hs,room.say,L.bubW,{bottom:fy-1.36*hs,xMax:L.xMax});
+  if(L.side){const px=hx+.52*hs;sideBubble(px,fy-.66*hs,room.say,(SW-8-px-sayPx()*2.35)*19/sayPx(),1)}else bubble(hx+.2*u,fy-1.62*hs,room.say,L.bubW*19/sayPx(),{xMax:L.xMax});
   if(!M.apV){M.apV=1;save()}}
+// in the Forge and the potion shop the camera stands close: people and their things fill the room at any screen size
+function roomCam(k){const land=SW>SH;return k==='forge'||k==='apoth'?land?[clamp(SH/5.5,64,170),Math.round(SH*.86)]:[clamp(Math.min(SW/4.4,SH/8.8),64,170),Math.round(SH*.845)]:[clamp(Math.min(SW/5.2,SH/7),56,120),Math.round(SH*.8)]}
 function renderRoom(t){
-  HOT.length=0;const u=clamp(Math.min(SW/5.2,SH/7),56,120),fy=Math.round(SH*.8);
+  HOT.length=0;const[u,fy]=roomCam(room.k);
   if(room.k==='forge')drawForgeRoom(t,u,fy);else if(room.k==='vault')drawVaultRoom(t,u,fy);else if(room.k==='train')drawTrainRoom(t,u,fy);else if(room.k==='stop')drawStopRoom(t,u,fy);else if(room.k==='result')drawResultRoom(t,u,fy);else if(room.k==='apoth')drawApothRoom(t,u,fy);else drawLiftRoom(t,u,fy);
   finish();if(room.drop){g.fillStyle=`rgba(0,0,0,${Math.min(1,room.drop*1.2)})`;g.fillRect(0,0,SW,SH)}else if(room.rise){g.fillStyle=`rgba(0,0,0,${Math.min(1,room.rise*1.5)})`;g.fillRect(0,0,SW,SH)}
 }
