@@ -81,12 +81,12 @@ let A=null,aLast=0,aFps=.016,aSlowT=0;
 
 /* ---- the floor: a World 1 chamber with three lamp posts, nothing else in it. AH is its height: actSize fits it to the screen ---- */
 let AH=3.2;
-const ACAVE=[[3.69,.7,1.5],[7.31,.74,1.84]],aInCave=(x,y)=>ACAVE.some(([cx,w,h])=>Math.abs(x-cx)<w+.22&&y<h+.95);
+const ACAVE=[[3.69,.7,2.05],[7.31,.74,2.4]];// side tunnels: [x, half width, height]
 function arenaFloor(D){const orig=Math.random;Math.random=mulb(D*7919+5);try{const len=ALEN,A0=-4,A1=ALEN+4;
   return {kind:'mine',len,h:AH,caves:ACAVE,veins:[],cart:{x:-99},lift:{x:-99},gate:{x:-99},beams:[1.9,5.5,9.1].map(x=>({x,lamp:true})),
     blot:Array.from({length:Math.round(len*7)},()=>[rand(0,len),rand(.15,3),rand(.15,.5),Math.random()]),
     stal:(()=>{const a=[];for(let s=A0;s<A1;s+=rand(.35,1))a.push([s,rand(.25,.95),rand(.12,.3)]);return a})(),
-    roots:Array.from({length:Math.round((A1-A0)*.6)},()=>[rand(A0,A1),rand(.4,1.2),rand(0,7)]),gl:Array.from({length:Math.round((A1-A0)*2)},()=>[rand(A0,A1),rand(.6,5),ri(0,3),rand(0,7)]).filter(([x,y])=>y<AH-.4&&!aInCave(x,y)&&![1.9,5.5,9.1].some(b=>Math.abs(Math.abs(b-x)-.75)<.32||Math.abs(b-x)<.3)),
+    roots:Array.from({length:Math.round((A1-A0)*.6)},()=>[rand(A0,A1),rand(.4,1.2),rand(0,7)]),gl:Array.from({length:Math.round((A1-A0)*2)},()=>[rand(A0,A1),rand(.6,5),ri(0,3),rand(0,7)]).filter(([x,y])=>y<AH-.4&&![1.9,5.5,9.1].some(b=>Math.abs(Math.abs(b-x)-.75)<.32||Math.abs(b-x)<.3)),
     motes:Array.from({length:60},()=>[rand(0,len),rand(.2,5),rand(0,7)]),far:farPts(len,.35,.5,1.8,1.1),stones:Array.from({length:Math.round(len*3)},()=>[rand(0,len),rand(.1,.6),rand(.04,.1)]),
     D,quota:1e300,timeMax:1e9,time:1e9,mined:0,done:false}}finally{Math.random=orig}}
 
@@ -404,7 +404,7 @@ function aOver(t){const p=A.p,px0=(p.x-camX)*U;
   if(A.flash>0){g.fillStyle=`rgba(200,40,20,${(A.flash*.35).toFixed(3)})`;g.fillRect(0,0,SW,SH)}}
 function actRender(now){const t=now/1000,w=SW,h=SH;g.setTransform(dpr,0,0,dpr,0,0);K=1;ART.built=0;artCheck();
   if(!F||!A)return;const pl=mpal(F.D);
-  if(ML._F!==F){ML._F=F;['mfar','mwall','mfore'].forEach(k=>ART.strips.delete(k))}
+  if(ML._F!==F){ML._F=F;F.gl=glClear(F);['mfar','mwall','mfore'].forEach(k=>ART.strips.delete(k))}
   const sk=A.shake;if(sk>0)g.setTransform(dpr,0,0,dpr,dpr*(Math.random()-.5)*sk,dpr*(Math.random()-.5)*sk);
   const cam=camX*U;
   ML.far.y0=GY-(F.h+.2)*U;ML.far.h=(F.h+.2)*U;ML.far.maxX=F.len*U*.35+SW+U;ML.wall.y0=0;ML.wall.h=SH;ML.wall.maxX=F.len*U+SW;ML.fore.y0=SH-1.1*U;ML.fore.h=1.1*U;ML.fore.maxX=F.len*1.2*U+SW+U;

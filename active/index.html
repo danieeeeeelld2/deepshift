@@ -2116,7 +2116,8 @@ function drawPowerRing(t){if(!F||FT||cur===null||cur>=100||P.mv)return;const v=F
 function mineSec(){const D=F.D;if(F.sec&&F.sec.D===D)return F.sec;const v=F.veins;let gx=null;
   if(D%5===0)for(let j=0;j<v.length-1;j++){const k=(1+D%3+j)%(v.length-1),x=(v[k].x+v[k+1].x)/2;if(gx===null)gx=x;if(!F.beams.some(b=>Math.abs(b.x-x)<1.15)){gx=x;break}}
   let gc=null;if(Math.ceil(D/5)===1)for(let j=0;j<v.length-1;j++){const k=(D*2+1+j)%(v.length-1),x=(v[k].x+v[k+1].x)/2;if(gx!==null&&Math.abs(x-gx)<.5)continue;if(F.beams.some(b=>Math.abs(Math.abs(b.x-x)-.75)<.4))continue;gc=x;break}
-  return F.sec={D,cx:Math.min(F.len-2,4.6+((D*37)%7)+.5),gx,gc}}
+  let cx=Math.min(F.len-2,4.6+((D*37)%7)+.5);for(let i=0;i<24&&F.beams.some(b=>Math.abs(b.x-cx)<1.2);i++)cx=cx+.3>F.len-2?4.7:cx+.3;// it hangs from the rock, never from a timber beam
+  return F.sec={D,cx,gx,gc}}
 // Glowcap, World 1's ingredient: a patch at the foot of the wall regrows a cap every 2.5 minutes, up to three
 const gcCaps=D=>M.gc[D]===undefined?3:Math.min(3,Math.floor((Date.now()-M.gc[D])/150000));
 function capShroom(x,h,s,t,i){const y=-h;cel(SP([x-.03,0,x-.022,y*.5,x-.016,y,x+.016,y,x+.024,y*.5,x+.032,0]),'#ddd2b4',{sd:.012,lw:.8});
@@ -2817,9 +2818,10 @@ const ORE=[{c:'#dc8c58',s:'#9a5232',h:'#f0c49c'},{c:'#e2e3e4',s:'#8e949c',h:'#f6
 const ML={
   far:{id:'mfar',par:.35,draw(x0,x1){const pl=mpal(F.D),H=F.h||3.2;tf(0,GY,U,()=>{const a=x0/U,b=x1/U;
     const gr=g.createLinearGradient(0,-H-.2,0,0);gr.addColorStop(0,pl.far);gr.addColorStop(1,pl.far2);g.fillStyle=gr;g.fillRect(a-1,-H-.4,b-a+2,H+.6);
-    cells(a,b,1.1,(i,cx)=>{const R=mulb(i*13+F.D*7),h=1+R()*1.6,w=.3+R()*.35;const p=new Path2D();p.moveTo(cx-w,.1);p.quadraticCurveTo(cx-w*.4,-h*.6,cx,-h);p.quadraticCurveTo(cx+w*.4,-h*.6,cx+w,.1);p.closePath();fl(p,tone(pl.far2,.04,0,0));
-      const s=new Path2D();s.moveTo(cx-w*.8,-H-.3);s.quadraticCurveTo(cx-w*.2,-H-.3+h*.4,cx+.1,-H-.3+h*.7);s.quadraticCurveTo(cx+w*.3,-H-.3+h*.3,cx+w*.8,-H-.3);s.closePath();fl(s,tone(pl.far2,.02,0,0));
-      if(R()<.5){const c=pl.n==='ember'?'#d08050':pl.n==='crystal'?'#a8c8cc':['#8fb8b8','#d4b26a','#a890a8'][(R()*3)|0],gx=cx+(R()-.5)*.4*w,gy=-h*(.2+R()*.3);// a few far-off crystals, growing out of the rock
+    const spike=(x,w,y0,h)=>{const p=new Path2D(),q=.08;p.moveTo(x-w,y0);p.bezierCurveTo(x-w*.62,y0-h*.1,x-w*.34,y0-h*.5,x-w*q,y0-h*.96);p.quadraticCurveTo(x,y0-h*1.03,x+w*q,y0-h*.96);p.bezierCurveTo(x+w*.3,y0-h*.5,x+w*.66,y0-h*.12,x+w,y0);p.closePath();return p};
+    cells(a,b,.8,(i,cx)=>{const R=mulb(i*13+F.D*7),h=.4+R()*R()*.95,w=.11+R()*.06+h*.07;fl(spike(cx,w,.1,h+.1),tone(pl.far2,.045,0,0));if(R()<.6)fl(spike(cx+w*1.25,w*.75,.1,h*.45+.1),tone(pl.far2,.03,0,0));
+      const l=.4+R()*1.1;fl(spike(cx+.4,.14+R()*.1,-H-.3,-l-.3),tone(pl.far2,.02,0,0));
+      if(R()<.45){const c=pl.n==='ember'?'#d08050':pl.n==='crystal'?'#a8c8cc':['#8fb8b8','#d4b26a','#a890a8'][(R()*3)|0],gx=cx+w*1.5+.12,gy=-.2-R()*.05;// a few far-off crystals, growing out of the cavern's floor
         rglow(gx,gy-.05,.24,c,.38);[[-.045,.9,-.3],[.04,.75,.35],[0,1.25,0]].forEach(([dx,l,r])=>tf(gx+dx,gy,1,()=>fl(PL([-.022,.03,-.022,-.07*l,0,-.12*l,.022,-.07*l,.022,.03]),c),r))}});
   })}},
   wall:{id:'mwall',par:1,draw(x0,x1){tf(0,GY,U,()=>drawMineWall(x0/U,x1/U))}},
@@ -2834,6 +2836,27 @@ function waveBand(s,q){const p=waveLine(s);if(typeof q==='number'){p.lineTo(s[s.
 function rockStone(x,y,r,c,R,lw){const n=7,a0=R()*TAU,w=1+R()*.22,h=1.02-R()*.16,P=[];for(let k=0;k<n;k++){const an=a0+k/n*TAU,q=r*(.88+R()*.22);P.push(x+Math.cos(an)*q*w,y+Math.sin(an)*q*h)}
   const p=SP(P);cel(p,c,{sd:r*.3,dx:.5,hl:EL(x-r*.34,y-r*.4,r*.4,r*.2,-.35),ha:.3,lw:lw||.6})}
 // the tunnel is 3.2 units high. A taller chamber (F.h) gets more wall and longer posts, never a stretched drawing
+// a timber frame: two squared props, each on a flat stone, a beam lashed across them and knees let in between. A prop for a tall chamber is
+// thicker, and made of two timbers: a slanting joint held by iron straps
+function pitFrame(x,cy,up,wc,pl){const w=.2+.022*up,ln=sh(wc,.24),R=mulb(Math.round(x*31)+7);
+  [-1,1].forEach(d=>plank(x+d*.76,cy+.68,x+d*.14,cy+.06,.11,tone(wc,-.035,0,0),{lw:.8}));
+  [-1,1].forEach(d=>{const px=x+d*.75,l=-px*0+px-w/2,joint=up>.5?cy*(.5+d*.03):null;
+    cel(RPB([px-.21,-.05,px-.14,-.1,px+.15,-.1,px+.22,-.04,px+.2,.06,px-.2,.06],.03,.02,px*9),pl.rock,{sd:.035,lw:.7});
+    plank(px,-.07,px+d*.01,cy-.02,w,wc,{lw:1});
+    // the grain bends round a knot
+    const kn=(ky,o)=>{const kx=l+w*o;fl(ELL(kx,ky,.02,.03),ln);[-1,1].forEach(e=>{const q=kx+e*.042,m=clamp(kx+e*.03,l+.035,l+w-.035);stk(SO([m,ky+.34+R()*.2,m,ky+.13,clamp(q,l+.03,l+w-.03),ky,m,ky-.13,m,ky-.36-R()*.25]),.4,ln)})};
+    const ks=joint?[joint*.42,joint+(cy-joint)*.42]:[cy*(d<0?.36:.6)];ks.forEach((y,i)=>kn(y,(i+(d>0))%2?.62:.4));
+    if(joint){stk(SO([px-w/2,joint+.15,px+w/2,joint-.15]),.7);
+      [.23,-.23].forEach(o=>{const y=joint+o;cel(RPB([px-w/2-.02,y-.045,px+w/2+.02,y-.05,px+w/2+.02,y+.045,px-w/2-.02,y+.05],.012,.01,y*5),IRON_S,{sd:.02,hl:rectP(px-w/2,y-.04,w,.022),ha:.25,lw:.7});[-.28,.28].forEach(b=>fl(CIR(px+b*w,y,.014),sh(IRON_S,.4)))})}});
+  plank(x-.97,cy,x+.97,cy,.25,wc,{lw:1});
+  stk(SO([x-.52,cy-.03,x-.2,cy-.045,x+.12,cy-.035]),.4,ln);stk(SO([x-.1,cy+.05,x+.24,cy+.04,x+.5,cy+.055]),.4,ln);
+  [[x-.75,1],[x+.75,-1]].forEach(([px,d])=>{ropeWrap(px,cy,.25,.75*d,2);ropeWrap(px,cy,.25,-.75*d,2)})}
+// side tunnels [x, half width, height]: between two veins, where no post of a timber frame would cut across them, three to a floor at most
+function mouths(F){if(F.caves)return F.caves;const v=F.veins||[],posts=F.beams.flatMap(b=>[b.x-.75,b.x+.75]),R=mulb(F.D*61+9),out=[],gx=F.kind==='mine'&&v.length>1?mineSec().gx:null;
+  for(let j=0;j<v.length-1&&out.length<3;j++){const w=.52+R()*.08,H=1.5+R()*.35,m=(v[j].x+v[j+1].x)/2;if(m===gx)continue;let x=null;for(const o of [0,.08,-.08,.16,-.16,.22,-.22])if(posts.every(p=>Math.abs(p-m-o)>w+.27)){x=m+o;break}if(x!==null)out.push([x,w,H])}
+  // creatures need two places at least to break out of the wall: give up a side tunnel if they have only one
+  F.caves=out;for(let i=0;i<out.length&&F.kind==='mine'&&v.length&&wallFree(1.15).filter(([p,q])=>q-p>.1).length<2;i++)F.caves=out.filter((_,j)=>j!==i);return F.caves}
+const glClear=F=>F.gl.filter(([x,y])=>!mouths(F).some(([cx,w,H])=>Math.abs(x-cx)<w+.22&&y<H+.25));
 function drawMineWall(a,b){const pl=mpal(F.D),H=F.h||3.2,up=H-3.2,top=-H,bot=(SH-GY)/U+.3,sky=-GY/U-.3;
   // back wall with strata
   const wg=g.createLinearGradient(0,top,0,0);wg.addColorStop(0,pl.wall2);wg.addColorStop(1,pl.wall);g.fillStyle=wg;g.fillRect(a-1,top-.6,b-a+2,H+.7);
@@ -2851,12 +2874,21 @@ function drawMineWall(a,b){const pl=mpal(F.D),H=F.h||3.2,up=H-3.2,top=-H,bot=(SH
     if(k<.45){const r=.07+R()*.16+(y>-.8?.06:0);cel(SP([x-r*1.3,y+r*.6,x-r*1.2,y-r*.5,x-r*.2,y-r,x+r*1.1,y-r*.7,x+r*1.3,y+r*.4,x,y+r*.8]),R()<.5?pl.rock:pl.rock2,{sd:r*.35,dx:.4,hl:EL(x-r*.4,y-r*.5,r*.45,r*.2),ha:.45,lw:.6})}
     else if(k<.58){stk(SO([x,y,x+.1,y+.12,x+.06,y+.25,x+.14,y+.36]),.45)}
     else if(k<.64&&pl.acc){const c=pl.acc;for(let j=0;j<3;j++)fl(EL(x+j*.07,y+.02*(j%2),.05,.035),rgba(c,.55))}});
-  // cave openings onto the deep cavern (cut out; the far layer shows through)
-  const mouth=(x,w,h)=>{const y=-.55;
-    const op=new Path2D();op.moveTo(x-w,y);op.bezierCurveTo(x-w*1.05,y-h*.8,x-w*.4,y-h*1.1,x+.05,y-h*1.08);op.bezierCurveTo(x+w*.6,y-h*1.05,x+w*1.05,y-h*.7,x+w,y);op.quadraticCurveTo(x,y+.12,x-w,y);op.closePath();
-    g.save();g.globalCompositeOperation='destination-out';fl(op,'#000');g.restore();stk(op,2.4,pl.rock2);stk(op,1.1);
-    const lip=new Path2D();lip.moveTo(x-w*1.1,y+.02);lip.quadraticCurveTo(x,y-.18,x+w*1.1,y+.02);lip.quadraticCurveTo(x,y+.16,x-w*1.1,y+.02);lip.closePath();cel(lip,pl.rock,{sd:.05,lw:.8})};
-  if(F.caves)F.caves.forEach(([x,w,h])=>{if(x>a-3&&x<b+3)mouth(x,w,h)});else cells(a,b,5.2,(i,cx)=>{const R=mulb(i*53+F.D*11);if(i<1||R()<.25)return;mouth(cx+R()*1.5,.7+R()*.5,1.3+R()*.6)});
+  // side tunnels hewn into the rock: a broken edge as thick as the wall, open onto the deep cavern (cut out, so the far layer shows through). The floor runs back into the dark
+  const mouth=(x,w,H)=>{const R=mulb(Math.round(x*97)+F.D*13),yb=.06,n=8,lean=(R()-.5)*.34*w,O=[],I=[],q=()=>R()-.5,flat=a=>a.flat();
+    for(let k=0;k<=n;k++){const an=Math.PI*(1-k/n),c=Math.cos(an),s=Math.sin(an),e=k===0||k===n,px=x+Math.sign(c)*Math.pow(Math.abs(c),.7)*w*(e?1.05:1+q()*.13)+lean*s,py=e?yb:yb-Math.pow(s,.75)*H*(1+q()*.07);
+      const dx=x+lean*s-px,dy=yb-H*.42-py,L=Math.hypot(dx,dy)||1,t=e?.14:.1+R()*.11;O.push([px,py]);I.push(e?[px+Math.sign(dx)*t,yb]:[px+dx/L*t,py+dy/L*t])}
+    const op=RPB(flat(O),.07,.02,x*7),ip=RPB(flat(I),.06,.02,x*5);
+    // each face of the broken edge takes its own light: the right side faces the lamps, the roof and the left side are in shade
+    g.save();g.clip(op);for(let k=0;k<n;k++){const [a0,a1,b1,b0]=[O[k],O[k+1],I[k+1],I[k]],mx=(b0[0]+b1[0]-a0[0]-a1[0]),my=(b0[1]+b1[1]-a0[1]-a1[1]),L=Math.hypot(mx,my)||1,lt=clamp(.5+.5*(-.75*mx-.55*my)/L+q()*.16,0,1),o=1.25,ex=(p_,r)=>[r[0]+(p_[0]-r[0])*o,r[1]+(p_[1]-r[1])*o];
+        fl(PL(flat([ex(a0,b0),ex(a1,b1),ex(b1,a1),ex(b0,a0)])),mix(sh(pl.rock2,.26),hi(pl.rock,.05),lt));
+        if(k&&k<n)stk(SO(flat([O[k],[(O[k][0]+I[k][0])/2+q()*.05,(O[k][1]+I[k][1])/2+q()*.04],I[k]])),.4)}g.restore();
+    g.save();g.globalCompositeOperation='destination-out';fl(ip,'#000');g.restore();
+    g.save();g.clip(ip);{const fg=g.createLinearGradient(0,yb,0,-.4);fg.addColorStop(0,pl.floor);fg.addColorStop(.35,rgba(sh(pl.floor,.12),.85));fg.addColorStop(1,rgba(sh(pl.floor,.3),0));fl(rectP(x-w*1.2,-.4,x+w*1.2,yb),fg)}g.restore();
+    stk(ip);stk(op);
+    // stones that broke off, at its feet
+    [[-1,.14],[-1,.09],[1,.12],[1,.08]].forEach(([d,r],i)=>rockStone(x+d*(w*1.03+(i%2?.2:-.02)+q()*.05),-r*.62+.02,r*(1+q()*.2),i%2?pl.rock:pl.rock2,R))};
+  mouths(F).forEach(([x,w,H])=>{if(x>a-2&&x<b+2)mouth(x,w,H)});
   // wall crystals
   F.gl.forEach(([x,y,k,p])=>{if(x<a-1||x>b+1)return;const R=mulb((x*100|0)+k),cy=-y;cel(SP([x-.14,cy+.05,x-.11,cy-.03,x,cy-.06,x+.12,cy-.03,x+.15,cy+.05,x,cy+.08]),pl.rock2,{sd:.025,lw:.55});
     [[-.05,-.02,.055,-.4],[.05,-.03,.065,.35],[0,-.05,.05,0]].forEach(([dx,dy,s,r])=>oreChip(k,{cx:x+dx,cy:cy+dy,s:s*(.9+R()*.3),r},false,R))});
@@ -2888,15 +2920,9 @@ function drawMineWall(a,b){const pl=mpal(F.D),H=F.h||3.2,up=H-3.2,top=-H,bot=(SH
       if(k<.3){if(k<.1){stk(SO([x,y-.22,x+.07,y-.06,x+.01,y+.08,x+.1,y+.26]),.45);stk(SO([x+.01,y+.08,x-.08,y+.18]),.4)}return}
       const r=.12+R()*.1,c=tone(pl.ceil,.05+R()*.03,-.015,0),d=R()<.5?1:-1;if(R()<.6)rockStone(x+d*r*1.25,y+r*(.2+R()*.35),r*(.55+R()*.15),sh(c,.05),R);rockStone(x,y,r,c,R);if(R()<.35)rockStone(x-d*r*(1.9+R()*.5),y-r*(R()*.9),r*.4,c,R)})}
   g.restore();
-  // wooden supports with iron brackets
-  F.beams.forEach(bm=>{const x=bm.x;if(x<a-2||x>b+2)return;const wc='#a86b3a';
-    const cy=-3.06-up;
-    plank(x-.75,0,x-.76,cy-.02,.2,wc,{lw:1});plank(x+.75,0,x+.76,cy-.02,.2,wc,{lw:1});
-    plank(x-.95,cy,x+.95,cy,.24,wc,{lw:1});
-    plank(x-.75,cy+.56,x-.3,cy+.11,.1,wc,{lw:.8});plank(x+.75,cy+.56,x+.3,cy+.11,.1,wc,{lw:.8});
-    [[x-.75,cy,1],[x+.75,cy,-1]].forEach(([px,py,d])=>{ropeWrap(px,py,.24,.75*d,2);ropeWrap(px,py,.24,-.75*d,2);cel(EL(px+d*.02,py+.13,.045,.04),'#5e4028',{sd:.01,lw:.7})});
-    [-1,1].forEach(sd=>{stk(SO([x+sd*.79,-.4,x+sd*.79,-2.7-up]),.35,sh(wc,.18))});
-    if(bm.lamp){g.save();g.globalCompositeOperation=LITE;const cg=g.createLinearGradient(0,-2.4,0,0);cg.addColorStop(0,'rgba(255,238,210,.4)');cg.addColorStop(1,'rgba(255,238,210,0)');g.fillStyle=cg;const cn=new Path2D();cn.moveTo(x-.1,-2.42);cn.quadraticCurveTo(x-.7,-1.1,x-1.05,.05);cn.lineTo(x+1.05,.05);cn.quadraticCurveTo(x+.7,-1.1,x+.1,-2.42);cn.closePath();g.fill(cn);g.restore();if(up)cord(SO([x,cy+.1,x+.01,-2.8-up/2,x,-2.7]),.022,TWINE);else stk(SO([x,-2.94,x+.01,-2.8,x,-2.66]),.6);lantern(x,-2.66,1.05,true)}});
+  // timber frames
+  F.beams.forEach(bm=>{const x=bm.x;if(x<a-2||x>b+2)return;const wc='#a86b3a',cy=-3.06-up;pitFrame(x,cy,up,wc,pl);
+    if(bm.lamp){g.save();g.globalCompositeOperation=LITE;const cg=g.createLinearGradient(0,-2.4,0,0);cg.addColorStop(0,'rgba(255,238,210,.4)');cg.addColorStop(1,'rgba(255,238,210,0)');g.fillStyle=cg;const cn=new Path2D();cn.moveTo(x-.1,-2.42);cn.quadraticCurveTo(x-.7,-1.1,x-1.05,.05);cn.lineTo(x+1.05,.05);cn.quadraticCurveTo(x+.7,-1.1,x+.1,-2.42);cn.closePath();g.fill(cn);g.restore();cord(SO([x,cy+.06,x+.012,(cy-2.6)/2,x,-2.7]),.022,TWINE);ropeWrap(x,cy,.25,.1,2);lantern(x,-2.66,1.05,true)}});
 }
 /* ---- ore veins ---- */
 function oreChip(t,c,rich,R){const o=ORE[t],s=c.s*(rich?1.4:1.15);
@@ -3024,7 +3050,7 @@ function mineLight(lights,pl,A){const w=SW,h=SH,st=1/LSC,seen=lights.filter(([x,
   g.save();g.globalCompositeOperation=LITE;put(wcv,v0,v1);g.restore()}
 /* ---- render the mine ---- */
 function renderMine(t){const w=SW,h=SH,D=F.D,pl=mpal(D);
-  if(ML._F!==F){ML._F=F;['mfar','mwall','mfore'].forEach(k=>ART.strips.delete(k))}
+  if(ML._F!==F){ML._F=F;F.gl=glClear(F);['mfar','mwall','mfore'].forEach(k=>ART.strips.delete(k))}
   const cam=camX*U,top=GY-3.2*U;
   ML.far.y0=top-.2*U;ML.far.h=3.4*U;ML.far.maxX=F.len*U*.35+SW+U;
   ML.wall.y0=0;ML.wall.h=SH;ML.wall.maxX=F.len*U+SW;
@@ -5264,10 +5290,13 @@ function mkWander(D){M.wn=(M.wn||0)+1;if(!M.tutF)return {k:'rat',c:1,el:0,tut:1,
   if(el&&k==='rat')c=Math.min(c,M.wn===3?1:2);
   if(cursed('restless'))c=Math.max(c,2);
   return {k,c,el:el?1:0,af:el?(M.wn===3?'shield':pick(Object.keys(AFX).filter(a=>!(a==='shield'&&EN[k].armor)))):null,em:0}}
-// the crack sits low on the wall between the veins, clear of the lift, the cart and the shaft
-function placeCrack(wd){const ms_=mineSec(),gx=ms_.gx,busy=[...(ms_.gc!==null?[[ms_.gc,.45]]:[]),...F.veins.map(v=>[v.x,1.15]),[F.cart.x,1.5],[F.gate.x,1.4],...F.beams.map(b=>[b.x,.62]),...(gx!==null?[[gx,.5]]:[])];let x=lerp(4.6,F.len-3.7,wd.r);
-  for(let k=0;k<14;k++){const h=busy.find(([b,r])=>Math.abs(b-x)<r);if(!h)break;x=h[0]+(x<h[0]?-1:1)*(h[1]+.05);if(x>F.len-3.7||x<4.6)x=h[0]+(x<h[0]?1:-1)*(h[1]+.05)}wd.x=clamp(x,4.6,F.len-3.7)}
-const curWd=()=>{if(!F||!M.deep||F.D>M.deep)return null;const wd=wdOf(F.D);if(wd.x===undefined)placeCrack(wd);return wd};
+// free stretches of wall: clear of the veins (by rv), the posts, the side tunnels, the lift, the cart, the shaft and the floor's secrets
+function wallFree(rv){const m=mineSec(),hi_=F.len-3.7,out=[];let x=4.6;
+  [...F.veins.map(v=>[v.x,rv]),...F.beams.flatMap(b=>[[b.x-.75,.3],[b.x+.75,.3]]),...mouths(F).map(([x,w])=>[x,w+.34]),[F.cart.x,1.5],[F.gate.x,1.4],...(m.gc!==null?[[m.gc,.45]]:[]),...(m.gx!==null?[[m.gx,.5]]:[])].sort((a,b)=>a[0]-a[1]-b[0]+b[1])
+    .forEach(([c,r])=>{if(Math.min(c-r,hi_)>x+.02)out.push([x,Math.min(c-r,hi_)]);x=Math.max(x,c+r)});if(x<hi_)out.push([x,hi_]);return out}
+// the crack a creature comes out of sits low in one of them
+function placeCrack(wd){for(const rv of [1.15,1.05,.95,.8]){const free=wallFree(rv),sum=free.reduce((a,[p,q])=>a+q-p,0);if(sum<.12)continue;let d=clamp((wd.r-.15)/.7,0,1)*sum;for(const [p,q] of free){if(d<=q-p+1e-6){wd.x=p+d;return}d-=q-p}}wd.x=lerp(4.6,F.len-3.7,wd.r)}
+const curWd=()=>{if(!F||!M.deep||F.D>M.deep)return null;const wd=wdOf(F.D);if(wd.x===undefined||mouths(F).some(([x,w])=>Math.abs(x-wd.x)<w+.2))placeCrack(wd);return wd};
 const curW=()=>{const wd=curWd();if(!wd||!wd.w)return null;wd.w.x=wd.x;return wd.w};
 // a won fight closes the crack; the next one opens somewhere else. A lost one leaves it waiting
 function wanderGone(D,won){if(!won)return;const wd=wdOf(D);wd.w=null;wd.nz=0;wd.x=undefined;wd.r=rand(.15,.85)}
@@ -6424,12 +6453,12 @@ let A=null,aLast=0,aFps=.016,aSlowT=0;
 
 /* ---- the floor: a World 1 chamber with three lamp posts, nothing else in it. AH is its height: actSize fits it to the screen ---- */
 let AH=3.2;
-const ACAVE=[[3.69,.7,1.5],[7.31,.74,1.84]],aInCave=(x,y)=>ACAVE.some(([cx,w,h])=>Math.abs(x-cx)<w+.22&&y<h+.95);
+const ACAVE=[[3.69,.7,2.05],[7.31,.74,2.4]];// side tunnels: [x, half width, height]
 function arenaFloor(D){const orig=Math.random;Math.random=mulb(D*7919+5);try{const len=ALEN,A0=-4,A1=ALEN+4;
   return {kind:'mine',len,h:AH,caves:ACAVE,veins:[],cart:{x:-99},lift:{x:-99},gate:{x:-99},beams:[1.9,5.5,9.1].map(x=>({x,lamp:true})),
     blot:Array.from({length:Math.round(len*7)},()=>[rand(0,len),rand(.15,3),rand(.15,.5),Math.random()]),
     stal:(()=>{const a=[];for(let s=A0;s<A1;s+=rand(.35,1))a.push([s,rand(.25,.95),rand(.12,.3)]);return a})(),
-    roots:Array.from({length:Math.round((A1-A0)*.6)},()=>[rand(A0,A1),rand(.4,1.2),rand(0,7)]),gl:Array.from({length:Math.round((A1-A0)*2)},()=>[rand(A0,A1),rand(.6,5),ri(0,3),rand(0,7)]).filter(([x,y])=>y<AH-.4&&!aInCave(x,y)&&![1.9,5.5,9.1].some(b=>Math.abs(Math.abs(b-x)-.75)<.32||Math.abs(b-x)<.3)),
+    roots:Array.from({length:Math.round((A1-A0)*.6)},()=>[rand(A0,A1),rand(.4,1.2),rand(0,7)]),gl:Array.from({length:Math.round((A1-A0)*2)},()=>[rand(A0,A1),rand(.6,5),ri(0,3),rand(0,7)]).filter(([x,y])=>y<AH-.4&&![1.9,5.5,9.1].some(b=>Math.abs(Math.abs(b-x)-.75)<.32||Math.abs(b-x)<.3)),
     motes:Array.from({length:60},()=>[rand(0,len),rand(.2,5),rand(0,7)]),far:farPts(len,.35,.5,1.8,1.1),stones:Array.from({length:Math.round(len*3)},()=>[rand(0,len),rand(.1,.6),rand(.04,.1)]),
     D,quota:1e300,timeMax:1e9,time:1e9,mined:0,done:false}}finally{Math.random=orig}}
 
@@ -6747,7 +6776,7 @@ function aOver(t){const p=A.p,px0=(p.x-camX)*U;
   if(A.flash>0){g.fillStyle=`rgba(200,40,20,${(A.flash*.35).toFixed(3)})`;g.fillRect(0,0,SW,SH)}}
 function actRender(now){const t=now/1000,w=SW,h=SH;g.setTransform(dpr,0,0,dpr,0,0);K=1;ART.built=0;artCheck();
   if(!F||!A)return;const pl=mpal(F.D);
-  if(ML._F!==F){ML._F=F;['mfar','mwall','mfore'].forEach(k=>ART.strips.delete(k))}
+  if(ML._F!==F){ML._F=F;F.gl=glClear(F);['mfar','mwall','mfore'].forEach(k=>ART.strips.delete(k))}
   const sk=A.shake;if(sk>0)g.setTransform(dpr,0,0,dpr,dpr*(Math.random()-.5)*sk,dpr*(Math.random()-.5)*sk);
   const cam=camX*U;
   ML.far.y0=GY-(F.h+.2)*U;ML.far.h=(F.h+.2)*U;ML.far.maxX=F.len*U*.35+SW+U;ML.wall.y0=0;ML.wall.h=SH;ML.wall.maxX=F.len*U+SW;ML.fore.y0=SH-1.1*U;ML.fore.h=1.1*U;ML.fore.maxX=F.len*1.2*U+SW+U;
