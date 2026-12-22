@@ -1123,6 +1123,40 @@ This answers §1 and §2 of the playtest notes. Daniel was asleep, so these deci
   - a new **Potions & Spells** section has Learn all spells and Fill pockets.
 - The fight simulator's bot drinks and casts (its rules are in `v2/tools/fightsim.js`). See V2_BALANCE.md §10.
 
+### N5: the active-combat prototype (22 Dec 2026)
+**Where:** `active/index.html`, at .../deepshift/active/. It's v2's page with v2's own game switched off, so it has the same art kit, the same miner, the Tunnel Rat and the Mole Brute, and a World 1 floor. Nothing is saved, and it never touches v2's save. v2's combat is unchanged.
+
+**How it's built:** `python3 active/build.py` (from the repo root) copies `v2/index.html`, switches off v2's boot, autosave and test menu, and inlines `active/act.js`, which holds the prototype. Rebuild after v2's art changes.
+
+**The fight**
+- One short tunnel with three lamp posts. The rat comes out of a burrow on the right, and the Brute out of one on the left.
+- **Controls:** one row at the bottom for one thumb: ◀ ▶, Roll and Strike, with the Fireball above Strike.
+  - A thumb can slide between Walk and Strike. Roll and the Fireball need their own tap, so a slide never fires one by accident.
+  - Keys: A/D or the arrows, J or Space, K or Shift, L or F.
+- **Strike:** a three-hit chain: two quick hits (11 each), then a big one (22) that knocks back. Hold Strike to keep swinging. A swing turns to a creature right behind you if nothing is in front.
+- **Roll:** costs 1 of 3 breath (each refills in 1.2 s). It goes the way you face and passes through creatures, and nothing hits you for its first 0.3 s.
+  - **Perfect:** roll in the last 0.17 s before a blow lands. Time slows for half a second, you get a breath back and 30 mana, and your next hit within 1.8 s crits for double.
+- **Fireball:** 50 of 100 mana. Hits fill mana (+7 each, plus a slow trickle). It flies along the floor, hits for 26, burns for 3 s and stops any wind-up.
+- **Telegraphs:** every blow shows as a red strip on the floor where it will land. The strip fills from the creature's side as the wind-up runs out. A creature off screen shows as a small chevron at the screen's edge, red while it winds up.
+- **Creatures:**
+  - Tunnel Rat: 85 health. It bites with a long lunge (12), then hops back out of reach.
+  - Mole Brute: 280 health. A swipe (18) or a wide pound (30), and blows don't make it flinch. After a pound it's stuck and open for 1.3 s, and takes 1.5× damage.
+  - No flinch-lock: a walking creature flinches from a blow, then shrugs blows off for a second. A wind-up breaks only for a Fireball, or for a crit on the rat.
+  - Their blows never start within 0.55 s of each other, so two creatures make a rhythm to read.
+- **Rounds:** each round won adds 15% to the creatures' health and damage. The card shows the time, the health left and the Perfects.
+
+**Bot check:** a headless bot played 24–30 fights in each style (health left is an average over the wins).
+
+| Style | Round 1 | Round 3 |
+|---|---|---|
+| Good: reacts in 0.16 s, rarely misses a blow | wins all, 98 health left | wins all, 96 |
+| Average: reacts in 0.24 s, misses 18% of blows | wins all, 88 | wins all, 76 |
+| Sloppy: reacts in 0.3 s, misses 35%, no Fireball | wins all, 59 | wins 83%, 50 |
+| Holds Strike and never rolls | wins 62%, 12 left | never wins |
+| Does nothing | loses in about 10 s | loses in about 9 s |
+
+So round 1 is medium-easy, and from round 2 on you have to roll and read the strips.
+
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
 - **Alchemist:** on the Vault's plot, at the left end next to the Forge. Before World 2 it stands boarded up.
