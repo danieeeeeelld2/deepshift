@@ -436,7 +436,7 @@ function actLayout(){const {port,m,S}=aPads(),land=!port,Gd=Math.round(S*.8),dk=
   else{// upright: skills and spells over Strike, the pockets over Walk
     sw=Math.min(56,Math.floor((SW-2*m-(nP?nP*42+18:0)-10)/n-6));const b1=m+S+10;row.forEach((id,i)=>pos(id,m+i*(sw+6),b1,sw));strap(m,b1+(sw-48)/2,nP*42+12,48);
     Object.assign(fp.style,{left:m+'px',right:'auto',width:(SW-2*m)+'px',bottom:'auto',top:Math.round(GY+aFl*U)+'px'})}
-  paintIcon(ensureCv('fst'),()=>icoW(LO.w),Math.round(S*.66));
+  paintIcon(ensureCv('fst'),()=>ICO(LO.w),Math.round(.9*icoPx(S)));
   paintIcon(ensureCv('fgd'),()=>ICO('roll'),icoPx(Gd));
   LO.sk.forEach((k,i)=>{const b=$('sk'+i);paintIcon(ensureCv2(b),()=>skIcon(k),icoPx(sw));costDots(b,ASK[k].st);b.setAttribute('aria-label',SKILL[k].n)});
   LO.sp.forEach((k,i)=>{const b=$('sp'+i);paintIcon(ensureCv2(b),()=>spellArt(k),icoPx(sw));b.setAttribute('aria-label',SPELL[k].n)});
@@ -461,12 +461,11 @@ function actHud(){if(!A)return;const p=A.p;setH($('fph'),Math.ceil(p.hp)+' / '+p
   const rb=$('fgd').querySelector('.rc');rb.classList.toggle('out',A.t-(A.noR??-9)<.32);[...rb.children].forEach((q,i)=>{const v=clamp(p.rc-i,0,1),h=Math.floor(100*v)+'%';if(q.firstChild.style.height!==h)q.firstChild.style.height=h;q.classList.toggle('on',v>=1)});
   $('fgd').classList.toggle('poor',p.rc<1);$('fst').classList.toggle('ch',p.crit>0||!!(p.ch&&p.ch.t>=A.W.hv.ch))}
 /* ---- choosing a build: everything is open. Tap to take or leave; the last thing you tapped is explained at the bottom ---- */
-const icoW=k=>{if(k==='dagger'){tf(-.32,.2,1.15,()=>toolArt('dagger'),-.62);tf(-.1,.36,1.15,()=>toolArt('dagger'),-1.02)}else tf(-.27,.27,k==='hammer'?.86:.98,()=>toolArt(AW[k].tool),-.85)};
 const icoV=k=>{const f=(kk,x,y,s,q)=>tf(x,y,s,()=>{g.scale(-1,1);(kk==='rat'?ratArt:bruteArt)(Object.assign({t:0,br:0,seed:1},q||{}))});
   if(k==='duo'){f('brute',.14,.36,.52);f('rat',-.06,.44,.44)}else if(k==='pack'){f('rat',.06,.1,.4);f('rat',-.04,.27,.42);f('rat',.06,.44,.44)}else if(k==='elite'){g.save();g.globalCompositeOperation='lighter';rglow(0,-.05,.62,'#e8a020',.6);g.restore();f('brute',.09,.42,.58)}else f('brute',.09,.44,.56,{king:1})};
 const ASEC=[
-  {t:'Weapon',row:1,items:()=>Object.keys(AW).map(k=>({k,n:AW[k].n,d:AW[k].d,ic:()=>icoW(k),on:LO.w===k,go(){LO.w=k}}))},
-  {t:'Edge',row:1,items:()=>Object.keys(AEDGE).map(k=>({k,n:AEDGE[k].n,d:AEDGE[k].d,ic:()=>{tf(-.3,.3,1.3,()=>toolArt('dagger'),-.85);if(k==='venom')tf(.24,.2,1,()=>cel(SP([0,-.24,.14,0,.1,.16,-.1,.16,-.14,0]),ELEM.venom.c,{sd:.04,lw:1}))},on:LO.e===k,go(){LO.e=k}}))},
+  {t:'Weapon',row:1,items:()=>Object.keys(AW).map(k=>({k,n:AW[k].n,d:AW[k].d,ic:()=>ICO(k),on:LO.w===k,go(){LO.w=k}}))},
+  {t:'Edge',row:1,items:()=>Object.keys(AEDGE).map(k=>({k,n:AEDGE[k].n,d:AEDGE[k].d,ic:()=>ICO(k),on:LO.e===k,go(){LO.e=k}}))},
   {t:'Skills, up to 2',items:()=>Object.keys(ASK).map(k=>({k,n:SKILL[k].n,d:ASK[k].d,ic:()=>skIcon(k),on:LO.sk.includes(k),go(){aTog(LO.sk,k,2)}}))},
   {t:'Spells, up to 2',items:()=>Object.keys(ASP).map(k=>({k,n:SPELL[k].n,d:ASP[k].d,ic:()=>spellArt(k),on:LO.sp.includes(k),go(){aTog(LO.sp,k,2)}}))},
   {t:'Potions, 3 pockets',items:()=>Object.keys(APT).map(k=>{const c=LO.pk.filter(q=>q===k).length;return {k,n:POT[k].n,d:APT[k].d+(LO.pk.length>=3?' Your pockets are full: tap a chosen potion to empty its pockets.':''),ic:()=>tf(k==='quick'?-.05:0,k==='quick'?.03:-.02,k==='quick'?.8:.92,()=>potArt(k)),on:c>0,c:c>1?'×'+c:'',go(){if(LO.pk.length<3)LO.pk.push(k);else LO.pk=LO.pk.filter(q=>q!==k)}}})},
