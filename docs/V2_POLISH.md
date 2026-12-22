@@ -202,7 +202,7 @@ After each step, push and report as described in §0, with before and after scre
 | Sound effects (the work that was running when this message arrived) | pushed |
 | Daniel's notes on the sounds, and the fonts on the pages | pushed: a mole's and a rat's own voices, a charge before the mole's heavy blow, an old man's low grunt, one soft breath instead of the "No breath" sound, fights 3 to 5 dB quieter |
 | 1a Buttons (§2) | pushed: every frame clean, one even stitched line inside each button, whole round buttons on both pages, HUD plates one height |
-| 1b Combat layout (§4) | in progress |
+| 1b Combat layout (§4) | pushed: a tall chamber centred in the space above the card and the thumb buttons, the whole arena in view on a computer, characters 8% larger on the phone and about a third larger on a computer; both pages keep clear of a phone's notch, and v2's fight no longer hides his boots behind the health plate |
 | 2a Moustache and faces (§5) | not started |
 | 2b Stretched structures (§3) | not started |
 | 3a Icons (§8) | not started |
