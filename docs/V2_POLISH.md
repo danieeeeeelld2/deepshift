@@ -201,6 +201,8 @@ Later the same day, after playing the combat page (typed or spoken in Hebrew):
 - **The roll.** He did not like the single circle that fills up every second or so. He wants three circles under the roll button that show how many rolls are left.
 - **The knock-out screens.** A white rectangle with "Knocked out", Try again and Build. It needs a small entrance animation so that it doesn't just pop up, and a completely new design: a wooden sign with logs around it, in the game's own style, the style of the village. This one doesn't wait for the build screen's approval.
 - **The characters' "vortexes"** (a garbled word; understood as their text bubbles): the outline is far too thick, they are too far from the characters, and their colour doesn't suit the game, as if it came from nowhere.
+- **The mole's charge sound.** He doesn't like it: it sounds as if the mole just blows, breathing in and out fast, fast, fast.
+- **A picture only, not for the game:** the miner with the rat's old eyes (round, black, glossy, a point of light). Sent to him.
 
 ## Progress
 
@@ -213,6 +215,7 @@ Later the same day, after playing the combat page (typed or spoken in Hebrew):
 | 2a Moustache and faces (§5) | pushed: the miner's moustache parts under his nose and thins out to its tips, with a few strands and the nose's shadow; every townsperson has a face of their own (head, nose, brows, mouth, age, hair, skin), all drawn with the miner's eye, light and outline; rat, Brute, King, town mole, birds and hens have his soft brown eyes instead of glossy black ones. The enemies' bodies are unchanged |
 | Combat page: zoom, three rolls, words over the fighters | pushed: the camera stands halfway between the first page and the last one; the roll has three charges of its own (1.5 s each, a Perfect gives one back) under its button; words and health bars sit close to their owner with the drawing's own outline and lantern colours |
 | Knock-out screens as a wooden sign | pushed: planks in a frame of round logs lashed with rope, let down on two ropes from above with a small bounce; it goes back up when the next fight starts. The same sign tells a won round. On a phone held sideways it is low and wide, so the miner stays in view. `active/?go=out` and `?go=won` lead straight to it. v2 has no such screen: there the miner says it himself |
+| The moles' voices without breath | pushed: before a heavy blow the paws come down, the claws scrape the dirt, two short squeaks, then one squeal that climbs until the blow. No mole breathes any more, in fights or in town |
 | Speech bubbles in v2 | in work |
 | 2b Stretched structures (§3) | in work: the mini-games' sign, Pickaxe Strike's bar and boulder, the Training Hall's boulder and the smith's anvil are redrawn. Next: the Vault on a computer, the stones in the mine's rock, the lectern in Potions & Spells |
 | 3a Icons (§8) | not started |

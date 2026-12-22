@@ -51,14 +51,19 @@ chop=lambda i,**k:o('WEAPAxe_WoodCutAxe_OS_01',[1.85,3.19,5.04,4.17,1.40][i%5],*
 P='VSCO 1 Percussion/';Q='Percussion/'
 glock=lambda n,**k:v(Q+f'Glock/glock_medium_{n}',**{**dict(d=1.1,fo=.7),**k})
 mar=lambda n,**k:v(Q+f'Marimba/Marimba_hit_Outrigger_{n}_loud_01',**{**dict(d=.6,fo=.35),**k})
-# creatures: each has the voice of what it is, whatever its strength. A rat squeaks; a mole sniffs, snuffles and squeaks lower
-snort=lambda i,r=1.5,**k:e('3-257858-A-2',[.246,.75,2.775,3.48,4.473][i%5],**{**dict(d=.2,r=r,hp=320,lp=4600,fi=.008,fo=.09),**k})
-sniff=lambda i,r=1.2,**k:e(['5-234335-A-23','5-234335-A-23','3-112557-B-23','3-112557-B-23'][i%4],[2.484,.296,1.469,1.033][i%4],**{**dict(d=.25,r=r,hp=600,lp=6000,fi=.03,fo=.1),**k})
+# creatures: each has the voice of what it is, whatever its strength. A rat squeaks; a mole squeaks lower and scrapes the dirt with its claws.
+# None of them breathes: Daniel heard the old charge as fast blowing, in and out
+paw=lambda q=1,at=0,g=-5:o(N('FEETHmn_ShoeDirtLand',1),d=.34,r=.72*q,lp=2600,g=g,at=at)
+claw=lambda i,q=1,at=0,g=-9,**k:gravel(i,**{**dict(d=.3,r=.9*q,hp=500,lp=3600,fi=.01,fo=.16,at=at,g=g),**k})
 eep=lambda r=1.75,**k:e('4-232495-A-6',1.10,**{**dict(d=.36,r=r,hp=420,lp=5600,fi=.008,fo=.14),**k})
 wee=lambda r=2.1,**k:e('4-133047-C-5',2.9,**{**dict(d=.4,r=r,hp=420,lp=5000,fi=.01,fo=.15),**k})
-def charge(q):
-    """a mole about to charge: it snorts faster and higher while its claws scrape the dirt, then a squeak"""
-    t=[0,.21,.40,.57,.72];return mix(*[sniff(i,(1.0+.12*i)*q,at=t[i]/q,g=-4+i) for i in range(5)],*[snort(i,(1.1+.13*i)*q,at=t[i]/q,g=-11+i) for i in range(5)],*[gravel(i,d=.17,r=1.1*q,hp=700,lp=3600,at=(t[i]+.07)/q,g=-15,fo=.1) for i in (0,1,2,3)],wee(2*q,at=.86/q,g=-1))
+def later(t,y):return np.concatenate([np.zeros(int(t*SR)),y])
+def climb(q,a=1.34,d=.86,r=2.05,g0=.85,g1=1.35,g=0):
+    """one long squeal that climbs"""
+    return gl(e('4-133047-C-5',a,d=d,r=r*q,hp=420,lp=5600,fi=.04,fo=.1,g=g),g0,g1)
+def charge(q,k=0):
+    """a mole about to strike hard: the paws come down, the claws scrape the dirt, two short squeaks, then one long squeal that climbs until the blow"""
+    a,b=((1.55,1.85),(1.7,1.95))[k];return mix(paw(q),claw(0+k,q,.03),eep(a*q,d=.26,at=.1/q,g=-6),eep(b*q,d=.26,at=.31/q,g=-4),claw(2+k,q,.42/q,-12),later(.5/q,climb(q,g1=1.35+.07*k)))
 def S():
     s={}
     # --- feet ---
@@ -103,15 +108,15 @@ def S():
     s['ratH']=[eep(2.5,d=.32),wee(2.9,d=.36),eep(2.25,d=.3)]
     s['ratD']=[gl(wee(2.6,d=.56),1.1,.62),gl(eep(2.2,d=.4),1.1,.6)]
     s['ratC']=[mix(eep(2.3,d=.28),eep(2.45,d=.28,at=.18),wee(2.7,d=.5,at=.36))]
-    s['bruA']=[mix(sniff(0,1.15,g=-5),sniff(1,1.25,g=-4,at=.15),eep(1.75,at=.27)),mix(snort(1,1.35,g=-7),sniff(2,1.2,g=-4),wee(2.1,at=.17)),mix(sniff(3,1.2,g=-5),eep(1.6,d=.2,at=.17),eep(1.95,at=.31))]
-    s['bruC']=[charge(1)]
-    s['bruH']=[eep(1.95,d=.24),wee(2.3,d=.3),mix(eep(1.75,d=.2),sniff(1,1.3,d=.2,g=-8,at=.08))]
-    s['bruD']=[mix(gl(eep(1.7,d=.4),1.12,.6),sniff(0,.95,d=.3,g=-8,at=.4)),mix(gl(wee(2,d=.5),1.1,.62),sniff(1,.9,d=.34,g=-9,at=.4))]
+    s['bruA']=[mix(claw(0),eep(1.75,at=.12)),mix(claw(1),wee(2.1,at=.1)),mix(claw(3),eep(1.6,d=.2,at=.06),eep(1.95,at=.2))]
+    s['bruC']=[charge(1),charge(1,1)]
+    s['bruH']=[eep(1.95,d=.24),wee(2.3,d=.3),eep(1.75,d=.24)]
+    s['bruD']=[mix(gl(eep(1.7,d=.4),1.12,.6),paw(.9,.22,-9)),mix(gl(wee(2,d=.5),1.1,.62),paw(.85,.24,-9))]
     # the Burrow King is the same animal, only bigger, and he calls his rats with three squeaks
-    s['kinA']=[mix(snort(2,1.2,g=-7,hp=240),sniff(0,.95,d=.3,g=-4),wee(1.62,d=.5,at=.24,lp=4000)),mix(sniff(3,.95,d=.3,g=-4),snort(1,1.25,g=-10,hp=240),wee(1.7,d=.28,at=.2,lp=4200),wee(1.85,d=.4,at=.38,lp=4200))]
-    s['kinC']=[charge(.84)]
-    s['kinH']=[mix(wee(1.75,d=.4,lp=4200),sniff(1,1.05,d=.24,g=-6,at=.12)),mix(sniff(2,1,d=.2,g=-5),wee(1.9,d=.34,at=.09,lp=4400)),wee(1.68,d=.36,lp=4000)]
-    s['kinD']=[mix(gl(wee(1.9,d=.5,lp=4200),1.05,.6),gl(eep(1.75,d=.36),1,.6)*.6,sniff(0,.85,d=.34,g=-7,at=.42),sniff(1,.8,d=.34,g=-10,at=.68))]
+    s['kinA']=[mix(claw(2,.8,g=-7),wee(1.62,d=.5,at=.14,lp=4000)),mix(claw(4,.8,g=-7),wee(1.7,d=.28,at=.1,lp=4200),wee(1.85,d=.4,at=.28,lp=4200))]
+    s['kinC']=[charge(.84),charge(.84,1)]
+    s['kinH']=[wee(1.75,d=.4,lp=4200),wee(1.9,d=.34,lp=4400),wee(1.68,d=.36,lp=4000)]
+    s['kinD']=[mix(gl(wee(1.9,d=.5,lp=4200),1.05,.6),gl(eep(1.75,d=.36),1,.6)*.6,paw(.7,.34,-7))]
     s['kinL']=[mix(wee(1.9,d=.36),wee(2,d=.36,at=.24),wee(1.75,d=.6,at=.48))]
     s['stomp']=[mix(o(N('FGHTImpt_Kick',i),d=.3,r=.6),o('WOODImpt_LargeWoodDrop_OS_01',d=.36,r=.8,lp=2200),o(N('FEETHmn_ShoeDirtLand',i),d=.5,r=.6,g=-2),gravel(i,d=.45,r=.75,g=-6,at=.06)) for i in (1,2)]
     # --- blasts, skills, spells ---
@@ -156,7 +161,7 @@ def S():
     s['snap']=[mix(o(N('GOREBone_BonesBreaking',2),d=.5,r=.85),o('VEGELeaf_MovementThroughBushes_OS_01',1.81,d=.6,g=-6,at=.05,fi=.02))]
     s['thud']=[mix(o('OBJBag_CanvasCaseDrop_OS_01',d=.3),o('WOODImpt_LargeWoodDrop_OS_01',d=.24,g=-5,lp=1500)),mix(o('OBJBag_ToolBagDrop_OS_01',d=.32),o(N('FEETHmn_ShoeDirtLand',1),d=.3,g=-6))]
     s['flap']=[mix(*[o(N('CLOTHMvmt_ClothingMovement',1+(i+j)%4),d=.09,r=1.5,hp=300,at=.07*i,g=-i*1.4) for i in range(7)]) for j in (0,1)]
-    s['mole']=[mix(sniff(1,1.5,d=.2,g=-7),eep(2.2,at=.12)),wee(2.5,d=.34),mix(eep(2.1,d=.18),eep(2.4,d=.24,at=.13))]
+    s['mole']=[eep(2.2),wee(2.5,d=.34),mix(eep(2.1,d=.18),eep(2.4,d=.24,at=.13))]
     s['pop']=[mix(o(N('FEETHmn_ShoeDirtRun',i),d=.2,r=1.1),o('UIClick_CasualPopsConfirm_OS_01',d=.14,r=.7,g=-4)) for i in (1,3)]
     s['cluck']=[e('3-187549-A-6',a,d=d,fi=.006,hp=300) for a,d in ((.72,.15),(.94,.19),(.49,.11))]
     s['meow']=[e('5-256452-A-5',d=.82,hp=250),e('2-110010-A-5',d=.55,hp=250),e('5-214759-A-5',d=.75,hp=250)]

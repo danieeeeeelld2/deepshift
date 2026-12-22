@@ -23,11 +23,9 @@
 - `5-156999-A-19.wav`: "Lightening" by chrscrwfrd18, https://freesound.org/people/chrscrwfrd18/sounds/156999/
 - `4-181563-A-12.wav`: "Fire Crackling 01" by kingsrow, https://freesound.org/people/kingsrow/sounds/181563/
 - `5-219044-A-46.wav`: "Church Clock Strikes 12" by JarredGibb, https://freesound.org/people/JarredGibb/sounds/219044/
-- `3-257858-A-2.wav`: "Pig_Grunts_Snorts_Breathing_Hackney_City_Farm.wav" by tompallant, https://freesound.org/people/tompallant/sounds/257858/
 - `4-232495-A-6.wav`: "Polish hen cackling.wav" by eksaa, https://freesound.org/people/eksaa/sounds/232495/
 - `4-133047-C-5.wav`: "MAD CAT !.wav" by temawas, https://freesound.org/people/temawas/sounds/133047/
 - `5-234335-A-23.wav`: "Breath" by mcroce, https://freesound.org/people/mcroce/sounds/234335/
-- `3-112557-B-23.wav`: "Frightened Breathing.aiff" by nickrave, https://freesound.org/people/nickrave/sounds/112557/
 - `5-238492-A-23.wav`: "3_Breath sport.wav" by mariiao2, https://freesound.org/people/mariiao2/sounds/238492/
 - `tw1.wav`, `tw2.wav`: two phrases of "Song thrush (pevchiy drozd)" by urupin, https://freesound.org/people/urupin/sounds/122616/
 
