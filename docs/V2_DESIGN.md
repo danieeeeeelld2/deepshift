@@ -1051,6 +1051,25 @@ This answers §1 and §2 of the playtest notes. Daniel was asleep, so these deci
 - The quench barrel stands just left of the rack in landscape, clear of its posts.
 - In portrait the rack already sits right above the hearth, and the smith's speech bubble needs the space under it, so it can only come lower once the old card row is gone. That happens with the rest of N2, after the ore proposal above is approved.
 
+### N3: Museum, controls and the top bar (22 Dec 2026)
+**Museum hall**
+- The pedestals stand 2.1 units apart instead of 0.76, so the hall is about 30 units long (7 phone screens in portrait, 2 in landscape) and you walk through it.
+- Fewer, longer rows of frames: at most 2 rows in portrait and 1 in landscape and on desktop (it was 3). The columns spread along the longer wall.
+- On a big screen held sideways (desktop, tablet), the hall has its own closer view: the floor-to-top-bar height is 3.7 units, up to U = 165. The hall fills the screen edge to edge with no outer stone walls showing, and it runs on to the right. A phone keeps the town's scale, so its cached art is never rebuilt.
+- A pedestal whose relic you haven't found shows "???" on its plate (it was blank).
+- The cloth over a hidden achievement now drapes to just under its frame; its hem used to cover the top of the brass plate.
+- Plate text always stays on the plate: it may now go below the 6 px minimum used elsewhere. Before, long hints ("Beat the Prism Golem") ran past the plate's edges in landscape.
+- New achievement, **Friend of the Town** (plate "Pet them all"): pet the cat, a chicken, a bird and the mole. Butterflies don't count. Its certificate shows the town cat's face. The pets are saved in `M.pet`.
+
+**Controls (keyboard)**
+- Down arrow or S leaves any building (Forge, Training Hall, lift room, Vault) and the Museum hall. Up, W, E or Enter enters the building you stand in front of (unchanged).
+
+**Top bar on desktop**
+- The whole top bar (coins, Miner Lv card, gems, sound, Test) scales with the screen: ×1 on a phone, up to ×1.75 on a big screen (×1.6 at 1440×900). It uses CSS `zoom` on `#hud`.
+- The Forge's card row now hangs below the top bar, wherever its bottom is, so the bigger bar never covers a card.
+
+**Open question for Daniel:** "the white level circle next to the XP bar". The game has no circle there: the Miner Lv card holds only the title and the bar. Which screen did you mean? A screenshot would settle it.
+
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
 - **Alchemist:** on the Vault's plot, at the left end next to the Forge. Before World 2 it stands boarded up.
