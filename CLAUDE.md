@@ -12,7 +12,7 @@ Daniel writes or speaks in Hebrew, sometimes in English. Reply in the language o
 - **No bolted-on extras.** Never add elements just to fill a gap. Design every visual as one natural, "well rounded" whole, with no copy-pasted look, no glitchy edges and no random extra lines.
 - **Art style:** the muted, hand-drawn look of the original Swords & Souls (`art/swords-and-souls-reference.jpg`). That means:
   - soft earthy colours;
-  - uniform dark outlines of the same width everywhere, based on `OLW`;
+  - uniform dark outlines of the same width everywhere, based on `OLW`, and in `v2/` and `active/` all in the one colour `OUT`: no faded or tinted outlines (Daniel, 2026-12-22). The far distance in town has no outline at all;
   - side-profile characters;
   - one shared body for every character: a short, wide dwarf with a big head and beard.
 - **Round things must be truly round.** For the sun, markers and knobs, use `CIR()` or `Path2D.ellipse`. `EL()` is deliberately wobbly.
@@ -60,6 +60,7 @@ Line numbers are approximate.
 - **Rendering:** dpr goes up to 3 and drops to 2 if frames are slow.
 - **Test-only globals:** `window.__lockDpr=1` disables the dpr drop, `window.__camX=<x>` forces the camera, and `window.__hideP=1` hides the player.
 - **Cached art:** building art is cached as sprites, so a change to a building painter shows after a reload.
+- **Lamp light in `v2/` and `active/`:** use `lglow()` or the blend mode `LITE`, and `mineLight()` for a whole floor. They brighten the paint and leave the ink dark. `'lighter'` and plain warm washes turn the outlines brown, so keep `'lighter'` for sparks and flashes that last a moment.
 
 **Sounds in `v2/`:** real recordings only, never synthesised. The player is `snd()`; the clips are in `v2/sfx.js`, built by `music-src/sfx/mk.py`. Footsteps stay very quiet. A creature sounds like what it is (a mole snuffles and squeaks), never like something scaled to its strength, and a whole fight stays easy on the ear. `sounds/` lets Daniel hear every sound by number.
 
