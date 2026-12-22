@@ -440,7 +440,7 @@ function actLayout(){const {port,m,S}=aPads(),land=!port,Gd=Math.round(S*.8),dk=
   paintIcon(ensureCv('fgd'),()=>ICO('roll'),icoPx(Gd));
   LO.sk.forEach((k,i)=>{const b=$('sk'+i);paintIcon(ensureCv2(b),()=>skIcon(k),icoPx(sw));costDots(b,ASK[k].st);b.setAttribute('aria-label',SKILL[k].n)});
   LO.sp.forEach((k,i)=>{const b=$('sp'+i);paintIcon(ensureCv2(b),()=>spellArt(k),icoPx(sw));b.setAttribute('aria-label',SPELL[k].n)});
-  [0,1,2].forEach(i=>{const b=$('pk'+i),k=LO.pk[i];b.style.display=k?'':'none';if(k){paintIcon(ensureCv2(b),()=>tf(0,-.02,.92,()=>potArt(k)),38);b.setAttribute('aria-label',POT[k].n)}});
+  [0,1,2].forEach(i=>{const b=$('pk'+i),k=LO.pk[i];b.style.display=k?'':'none';if(k){paintIcon(ensureCv2(b),()=>tf(0,.045,.98,()=>potArt(k)),38);b.setAttribute('aria-label',POT[k].n)}});
   $('fgd').setAttribute('aria-label',`Roll, ${AQ.roll.n} charges`);$('fst').setAttribute('aria-label','Strike: tap, hold for a heavy');
   aHang()}
 /* the view: the chamber fills what the player sees. Its ceiling sits just under the top of the screen, its floor and rails just above
@@ -468,7 +468,7 @@ const ASEC=[
   {t:'Edge',row:1,items:()=>Object.keys(AEDGE).map(k=>({k,n:AEDGE[k].n,d:AEDGE[k].d,ic:()=>ICO(k),on:LO.e===k,go(){LO.e=k}}))},
   {t:'Skills, up to 2',items:()=>Object.keys(ASK).map(k=>({k,n:SKILL[k].n,d:ASK[k].d,ic:()=>skIcon(k),on:LO.sk.includes(k),go(){aTog(LO.sk,k,2)}}))},
   {t:'Spells, up to 2',items:()=>Object.keys(ASP).map(k=>({k,n:SPELL[k].n,d:ASP[k].d,ic:()=>spellArt(k),on:LO.sp.includes(k),go(){aTog(LO.sp,k,2)}}))},
-  {t:'Potions, 3 pockets',items:()=>Object.keys(APT).map(k=>{const c=LO.pk.filter(q=>q===k).length;return {k,n:POT[k].n,d:APT[k].d+(LO.pk.length>=3?' Your pockets are full: tap a chosen potion to empty its pockets.':''),ic:()=>tf(k==='quick'?-.05:0,k==='quick'?.03:-.02,k==='quick'?.8:.92,()=>potArt(k)),on:c>0,c:c>1?'×'+c:'',go(){if(LO.pk.length<3)LO.pk.push(k);else LO.pk=LO.pk.filter(q=>q!==k)}}})},
+  {t:'Potions, 3 pockets',items:()=>Object.keys(APT).map(k=>{const c=LO.pk.filter(q=>q===k).length;return {k,n:POT[k].n,d:APT[k].d+(LO.pk.length>=3?' Your pockets are full: tap a chosen potion to empty its pockets.':''),ic:()=>tf(0,.045,1.04,()=>potArt(k)),on:c>0,c:c>1?'×'+c:'',go(){if(LO.pk.length<3)LO.pk.push(k);else LO.pk=LO.pk.filter(q=>q!==k)}}})},
   {t:'Relics, up to 5. Tap again for its cursed version',items:()=>ARK.map(k=>{const i=LO.r.findIndex(q=>q.replace('!','')===k),cu=i>=0&&LO.r[i].endsWith('!'),R=ARL[k];return {k,n:(cu?'Cursed ':'')+RELIC[k].n,d:R.d(R.v[cu?1:0])+(cu?' The curse: every hit on you takes at least 40 health.':''),ic:()=>tf(0,.044,.44,()=>relicCharm(k,cu?'cu':'e',{seed:3,glow:false})),on:i>=0,cu,c:i>=0?String(i+1):'',go(){if(i<0){if(LO.r.length<5)LO.r.push(k)}else if(!cu)LO.r[i]=k+'!';else LO.r.splice(i,1)}}})},
   {t:'Against',items:()=>Object.keys(AVS).map(k=>({k,n:AVS[k].n,d:AVS[k].d,ic:()=>icoV(k),on:LO.vs===k,go(){LO.vs=k}}))}];
 function aTog(a,k,n){const i=a.indexOf(k);if(i>=0)a.splice(i,1);else{if(a.length>=n)a.shift();a.push(k)}}
