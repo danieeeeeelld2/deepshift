@@ -205,7 +205,9 @@ Later the same day, after playing the combat page (typed or spoken in Hebrew):
 - **A picture only, not for the game:** the miner with the rat's old eyes (round, black, glossy, a point of light). Sent to him.
 - **The bubbles' text a tiny bit more faded.** Done: a softer brown instead of near-black.
 - **The rat's old eyes come back** (his own second thought about §5; only the rat, the other creatures keep theirs). Done in both places.
-- **A picture only, not for the game:** the miner with his own eye, coloured in the black of the rat's old one. Sent to him. The miner's eye in the game stays brown until he says otherwise.
+- **A picture only, not for the game:** the miner with his own eye, coloured in the black of the rat's old one. Sent to him. He then picked it: that black is now the colour of every character's eye, in v2 and on the combat page.
+- **The rat's jaw is very weird.** Done: a short lower jaw tucked under the snout; it opens from the cheek for a bite, with a real mouth inside.
+- **All the black outlines in the game must be one colour**, not some faded and some black, a colour that fits everything.
 
 ## Progress
 

@@ -23,7 +23,7 @@ Daniel writes or speaks in Hebrew, sometimes in English. Reply in the language o
 - **Animations must really connect.** For example, the smith's hammer must truly hit the anvil. Verify contact in screenshots, don't assume it.
 - **Check before you claim.** Verify every visual fix at phone size, zoomed in, and measure it where you can. Never say something works without looking.
 - **Reverting:** when he dislikes a change, revert exactly that change and keep the unrelated fixes made with it.
-- **Main character:** the old prospector, with a leather cap, a brass head lamp and a natural warm-brown eye.
+- **Main character:** the old prospector, with a leather cap, a brass head lamp and a natural warm-brown eye. In `v2/` and `active/` his eye, and everyone else's, is the rat's old near-black (`EYEC`), Daniel's pick of 2026-12-22.
 - **Fonts and text:**
   - Crimson Text Bold, except the VAULT and TRAINING HALL signs, which use Cardo Bold.
   - In `v2/` the text font is Mouse Memoirs (hand-lettered, chosen by Daniel; see `v2/CREDITS.md`). The VAULT and TRAINING signs keep Cardo Bold there too. The root game keeps Crimson Text.
