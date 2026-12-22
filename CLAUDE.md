@@ -63,7 +63,7 @@ Line numbers are approximate.
 
 **Sounds in `v2/`:** real recordings only, never synthesised. The player is `snd()`; the clips are in `v2/sfx.js`, built by `music-src/sfx/mk.py`. Footsteps stay very quiet. A creature sounds like what it is (a mole snuffles and squeaks), never like something scaled to its strength, and a whole fight stays easy on the ear. `sounds/` lets Daniel hear every sound by number.
 
-**Links that open right at one thing:** `v2/?go=mole` (more places in `GOTO`) and `active/?go=duo|pack|elite|king`. They play on a throwaway game: nothing is read from or written to the saves.
+**Links that open right at one thing:** `v2/?go=mole|town|forge|vault|potions|training|lift|museum` (all in `GOTO`) and `active/?go=duo|pack|elite|king`. They play on a throwaway game: nothing is read from or written to the saves.
 
 ## Testing
 Install Playwright once:

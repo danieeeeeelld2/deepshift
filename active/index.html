@@ -1114,15 +1114,20 @@ function drawHelm(px,py,s,o,ST){if(o.np)o=Object.assign({},o,{eyeV:2});helmStyle
 function helmFace(ST,x,y,s){helmStyle(ST,()=>tf(x,y,s,()=>helmHead(false,false,false)))}
 // ===== the dwarf body used by EVERY character (the old prospector build): short, wide, big head; only clothes, hair, beard, colours and props differ =====
 const PSM={pa:null,t:0};
-function dwarfEye(ex,ey,st,opt){const EC='#4a3428';
+const EYEC='#4a3428';
+// a creature's eye: the miner's own soft brown eye at the creature's size (k), in fur that softly pales around it so it reads on a dark coat.
+// st: open, blink, squint, happy. o: d -1 mirrors it (a face seen from the front), rd round, c its colour (rage), sk how pale the fur gets
+function beastEye(x,y,k,st,fur,o){o=o||{};const d=o.d||1;tf(x,y,k,()=>{g.scale(d,1);const sk=o.sk===undefined?.75:o.sk;if(sk)rglow(.004,.018,.13,tone(fur,.2,.04,0),sk);dwarfEye(0,0,st,o.rd?4:3,sh(fur,.2),o.c)})}
+function dwarfEye(ex,ey,st,opt,lc,ec,cf){const EC=ec||EYEC,bst=opt>2,rd=opt===4;if(bst)opt=2;
   if(st==='blink'){stk(SO([ex-.042,ey-.004,ex,ey+.018,ex+.04,ey-.006]),1.15,EC)}
-  else if(st==='squint'){stk(SO([ex-.042,ey+.006,ex,ey-.008,ex+.04,ey+.004]),1.25,EC);stk(SO([ex-.05,ey-.02,ex-.08,ey-.036]),.55,'#9a6650');stk(SO([ex-.05,ey+.012,ex-.08,ey+.024]),.55,'#9a6650')}
+  else if(st==='squint'){stk(SO([ex-.042,ey+.006,ex,ey-.008,ex+.04,ey+.004]),1.25,EC);if(!bst){stk(SO([ex-.05,ey-.02,ex-.08,ey-.036]),.55,'#9a6650');stk(SO([ex-.05,ey+.012,ex-.08,ey+.024]),.55,'#9a6650')}}
   else if(st==='happy'){stk(SO([ex-.042,ey+.014,ex,ey-.02,ex+.04,ey+.012]),1.2,EC)}
-  else if(opt===2){fl(EL(ex,ey,.038,.047,.12),EC);stk(SO([ex-.034,ey+.058,ex,ey+.066,ex+.036,ey+.054]),.5,'#9a6650')}
+  else if(opt===2){let e=null;if(rd){e=new Path2D();e.ellipse(ex,ey,.037,.043,0,0,TAU)}fl(e||EL(ex,ey,.038,.047,.12),EC);if(!rd)stk(SO([ex-.034,ey+.058,ex,ey+.066,ex+.036,ey+.054]),.5,lc||'#9a6650')}
   else{const B=SP([ex-.036,ey-.03,ex+.004,ey-.052,ex+.036,ey-.028,ex+.04,ey+.018,ex+.012,ey+.05,ex-.026,ey+.044,ex-.042,ey+.008]);fl(B,EC)}
-  if(st!=='squint'){stk(SO([ex-.048,ey-.012,ex-.078,ey-.026]),.5,'#a06a52');stk(SO([ex-.046,ey+.016,ex-.074,ey+.03]),.5,'#a06a52')}
+  if(st!=='squint'&&!bst){stk(SO([ex-.048,ey-.012,ex-.078,ey-.026]),.5,cf||'#a06a52');stk(SO([ex-.046,ey+.016,ex-.074,ey+.03]),.5,cf||'#a06a52')}
   if(st==='open'&&opt!==2)stk(SO([ex-.03,ey+.068,ex+.005,ey+.078,ex+.04,ey+.064]),.5,'#a06a52')}
 function dwarfHat(o,hx,hy,tm){const hat=o.hat||'leather',hc=o.hatC;
+  if(hat==='none'&&o.fc)return;
   if(hat==='leather'){const cap=SP([hx-.36,hy-.12,hx-.34,hy-.3,hx-.18,hy-.42,hx+.06,hy-.44,hx+.26,hy-.36,hx+.36,hy-.2,hx+.5,hy-.13,hx+.36,hy-.09,hx+.0,hy-.1]);cel(cap,hc||'#6e4e34',{sd:.06,dx:-.7,lw:1.05});
     g.save();g.clip(cap);stitch(SO([hx-.2,hy-.4,hx-.05,hy-.25,hx+.0,hy-.1]),'#d8c39a',.34,.02);g.restore();
     // a miner's head lamp: brass body, flared reflector and an edge-on glass lens facing forward, clipped to a leather strap on the cap front
@@ -1149,13 +1154,85 @@ function dwarfHat(o,hx,hy,tm){const hat=o.hat||'leather',hc=o.hatC;
   else{const hp=SP([hx-.33,hy-.02,hx-.34,hy-.14,hx-.26,hy-.22,hx-.12,hy-.2,hx-.16,hy-.1,hx-.24,hy+.02]);cel(hp,o.hairC||'#a8462e',{sd:.03,lw:.9});stk(SO([hx-.28,hy-.15,hx-.24,hy-.05]),.5,sh(o.hairC||'#a8462e',.2));
     stk(SO([hx-.12,hy-.3,hx+.0,hy-.33,hx+.12,hy-.3]),.5,'rgba(255,240,220,.35)')}}
 function dwarfBeard(o,hx,fy,bc){const st=o.beardS||'tuck';
-  if(st==='none'){[[.02,.24],[.1,.27],[.18,.26],[-.06,.2],[.25,.22]].forEach(([a,b])=>fl(EL(hx+a,fy+b,.01),'rgba(90,55,40,.45)'));return}
+  if(st==='none'){[[.02,.24],[.1,.27],[.18,.26],[-.06,.2],[.25,.22]].forEach(([a,b])=>fl(EL(hx+a,fy+b,.01),'rgba(90,55,40,.45)'));return null}
   const L=st==='short'?.3:st==='braid'?.44:.58,j=k=>(sfr((o.seed||0)*3.7+k*1.3)-.5)*.03;
   const BD=SP([hx-.26,fy+.02,hx+.02,fy+.1,hx+.3,fy+.04,hx+.43,fy+.15,hx+.41,fy+L*.5,hx+.37+j(1),fy+L*.8,hx+.3,fy+L*.94+j(2),hx+.23,fy+L*.83,hx+.15+j(3),fy+L+j(4),hx+.07,fy+L*.86,hx-.01,fy+L*.97+j(5),hx-.08,fy+L*.82,hx-.16+j(6),fy+L*.88,hx-.23,fy+L*.68,hx-.28,fy+L*.42]);cel(BD,bc,{sd:.06,dx:-.6,lw:1.05});
-  g.save();g.clip(BD);fl(EL(hx+.26,fy+.17,.17,.06),rgba(sh(bc,.3),.28));g.restore();
   [[-.1,.16,-.12,.5,-.09,.8],[.06,.2,.09,.55,.07,.9],[.22,.2,.25,.55,.21,.82]].forEach(([a,b2,c2,d2,e2,f2])=>stk(SO([hx+a,fy+b2,hx+c2,fy+d2*L,hx+e2,fy+f2*L]),.5,sh(bc,.22)));
   if(st==='braid')[[.06,1],[.24,-1]].forEach(([bx,d])=>{for(let i=0;i<3;i++){const y=fy+L+i*.07-.05,x=hx+bx+d*.01*Math.sin(i*1.7);cel(SP([x-.045,y-.03,x+.04,y-.035,x+.05,y+.035,x-.04,y+.04]),i%2?sh(bc,.05):bc,{sd:.015,lw:.75})}
     cel(SP([hx+bx-.05,fy+L+.17,hx+bx+.05,fy+L+.17,hx+bx+.045,fy+L+.22,hx+bx-.045,fy+L+.22]),'#8e8a84',{sd:0,lw:.6})})}
+// a piece of face hair: soft shading, a shadow on whatever it lies on (on), a touch of light (li) and of shade (sd), and a few strands
+function hairPiece(M,c,st,o){o=o||{};if(o.on){g.save();g.clip(o.on);tf(-.004,.026,1,()=>fl(M,rgba(sh(c,.3),.3)));g.restore()}
+  cel(M,c,{sd:o.d||.04,dx:-.5,dy:.8,lw:.95});g.save();g.clip(M);if(o.li)rglow(o.li[0],o.li[1],o.li[2],tone(c,.08,0,0),.5);if(o.sd)rglow(o.sd[0],o.sd[1],o.sd[2],sh(c,.24),.7);
+  st.forEach(a=>stk(SO(a),.5,sh(c,.2)));g.restore();ink(M,.95)}
+// the miner's moustache grows from under the nose (the nose is drawn over its roots): two soft wings that part in the middle and thin out to their tips
+function dwarfMust(hx,fy,mc,BD){const P=a=>a.map((v,i)=>v+(i%2?fy:hx));
+  hairPiece(SP(P([.36,.1,.44,.125,.48,.16,.507,.206,.522,.25,.512,.262,.482,.257,.446,.263,.403,.252,.366,.218,.328,.252,.275,.268,.215,.27,.17,.26,.125,.268,.082,.264,.075,.25,.108,.214,.143,.16,.19,.117,.26,.092])),mc,
+    [[.232,.132,.17,.17,.112,.24],[.268,.166,.215,.2,.168,.246],[.312,.19,.282,.224,.24,.252],[.43,.16,.462,.192,.488,.238]].map(P),{on:BD,li:[hx+.19,fy+.17,.1],sd:[hx+.355,fy+.16,.12]})}
+/* ---- a face of his own for everyone in town. Units from the centre of the head (hy); the eye, the light, the shading and the outline are the miner's ----
+   sk skin and its shade · H the head · ear x,y,size · eye x,y,size · lid how far the upper lid hangs · nose, tip its blush · brow · lines wrinkles */
+const FACE={
+  // broad and square, a nose broken long ago, one heavy brow over a hard stare; soot from the fire
+  smith:{sk:['#dba582','#b67c5e'],H:[-.3,.06,-.335,-.12,-.27,-.25,-.07,-.31,.15,-.295,.31,-.205,.368,-.07,.375,.1,.34,.22,.08,.29,-.2,.24],ear:[-.215,.04,.95],eye:[.15,.014,.92],
+    nose:[.265,-.045,.33,-.075,.395,-.045,.412,.015,.485,.055,.513,.125,.465,.19,.36,.197,.27,.175,.235,.11,.245,.03],tip:[.42,.13],brow:[-.06,-.065,.04,-.12,.18,-.125,.315,-.075,.34,-.03,.245,-.018,.1,-.048,-.03,-.028],
+    lines:[[.335,-.12,.345,-.095]]},
+  // long and thin, a sharp nose, white whiskers along the jaw and a bare chin; always checking his list
+  keeper:{sk:['#e6bd9b','#c69274'],H:[-.28,.05,-.31,-.13,-.22,-.28,-.02,-.33,.18,-.29,.3,-.15,.322,.02,.318,.14,.345,.25,.335,.34,.23,.388,.06,.365,-.08,.29,-.21,.19],ear:[-.215,.04,1.05],eye:[.145,.0,.95],
+    nose:[.26,-.02,.33,-.035,.41,.015,.5,.08,.552,.132,.532,.172,.45,.178,.35,.187,.27,.158,.245,.075],tip:[.49,.135,.8],brow:[.02,-.045,.1,-.085,.2,-.08,.265,-.045,.2,-.042,.1,-.048,.045,-.022],lines:[]},
+  // young and square-jawed: a snub nose, a strap of beard along the jaw and a big grin
+  coach:{sk:['#dba883','#b98062'],H:[-.29,.05,-.32,-.13,-.22,-.28,-.02,-.33,.2,-.29,.325,-.15,.335,.0,.345,.13,.375,.24,.35,.34,.2,.39,.02,.37,-.14,.3,-.25,.19],ear:[-.215,.03,.95],eye:[.145,-.004,1.04],
+    nose:[.28,.0,.34,-.02,.41,.0,.467,.045,.478,.095,.43,.137,.35,.142,.285,.122,.262,.06],tip:[.405,.085,.85],brow:[-.01,-.05,.09,-.09,.21,-.078,.29,-.035,.25,-.012,.16,-.032,.07,-.042,.0,-.018],lines:[[.085,.13,.065,.18,.085,.235]]},
+  // gaunt and wary: a hooked nose, a heavy lid, a long hanging moustache over a stubbled chin
+  warden:{sk:['#d9a988','#b38066'],H:[-.29,.05,-.32,-.13,-.22,-.28,-.02,-.33,.2,-.29,.32,-.15,.33,-.02,.3,.1,.315,.2,.335,.29,.24,.35,.08,.34,-.08,.28,-.2,.18],ear:[-.215,.04,1],eye:[.145,.012,.95],lid:.5,
+    nose:[.255,-.045,.33,-.08,.42,-.05,.485,.02,.52,.11,.517,.2,.477,.215,.44,.172,.36,.178,.28,.15,.245,.06],tip:[.462,.115,.8],brow:[-.03,-.055,.08,-.082,.22,-.055,.318,.004,.28,.018,.17,-.018,.06,-.038,-.01,-.026],lines:[[.12,.1,.09,.16,.1,.215]]},
+  // a tall bald dome, thin raised brows, pince-nez, a neat thin moustache and a pointed goatee
+  curator:{sk:['#e9c3a2','#c99a7c'],H:[-.26,.07,-.3,-.09,-.27,-.26,-.15,-.385,.03,-.425,.19,-.37,.295,-.24,.325,-.08,.318,.06,.3,.17,.31,.27,.24,.34,.1,.345,-.04,.29,-.18,.2],ear:[-.2,.05,.95],eye:[.15,.004,.95],
+    nose:[.262,-.03,.32,-.05,.39,-.005,.46,.06,.51,.12,.495,.17,.43,.182,.35,.172,.28,.15,.25,.07],tip:[.455,.125,.75],brow:[.02,-.085,.09,-.137,.19,-.145,.272,-.1,.2,-.118,.1,-.11,.045,-.066],lines:[[.05,-.225,.14,-.243,.235,-.222],[.08,-.275,.145,-.288,.215,-.272]]},
+  // a lad with round cheeks, freckles, jug ears and a gap-toothed smile
+  sweeper:{sk:['#e4b48c','#c48c68'],H:[-.3,.08,-.33,-.12,-.22,-.28,-.02,-.33,.2,-.29,.335,-.14,.36,.03,.368,.16,.3,.285,.1,.347,-.1,.31,-.24,.21],ear:[-.225,.05,1.35],eye:[.15,.012,1.16],
+    nose:[.29,.03,.35,.0,.43,.022,.475,.07,.455,.125,.39,.15,.31,.14,.27,.088],tip:[.4,.095,.9],brow:[.085,-.05,.13,-.088,.21,-.082,.262,-.045,.2,-.05,.14,-.05],lines:[]},
+  // very old: a long crooked nose, hollow cheeks and brows that reach past his face
+  alch:{sk:['#e0b896','#bd8c6e'],H:[-.28,.05,-.31,-.13,-.22,-.28,-.02,-.33,.2,-.29,.31,-.15,.32,-.02,.285,.08,.3,.2,.2,.3,.0,.3,-.18,.2],ear:[-.215,.04,1.1],eye:[.14,.016,1.08],
+    nose:[.255,-.03,.32,-.055,.39,-.03,.43,.02,.5,.045,.57,.09,.597,.145,.56,.19,.48,.177,.39,.192,.29,.17,.245,.08],tip:[.52,.13,.75],brow:[-.01,-.05,.05,-.11,.2,-.11,.31,-.058,.4,-.05,.49,-.005,.55,.05,.47,.04,.38,.008,.3,.004,.2,-.028,.09,-.042],lines:[[.2,.115,.17,.15,.165,.185]]}};
+function npcFace(o,hx,hy,est,effort,tm){const F=FACE[o.fc],[sk,ss]=F.sk,P=a=>a.map((v,i)=>v+(i%2?hy:hx)),k=o.fc,bc=o.beard||'#b4aa9c',hc=o.hairC||bc,mc=o.must||sh(bc,.07),ln=sh(ss,.1),ex=hx+F.eye[0],ey=hy+F.eye[1],ek=F.eye[2];
+  // hair behind the head
+  if(k==='sweeper')hairPiece(SP(P([-.2,-.14,-.34,-.13,-.385,-.05,-.335,-.03,-.35,.045,-.28,.05,-.2,.0])),hc,[P([-.25,-.09,-.31,-.06,-.335,-.05])]);
+  // head and ear
+  const H=SP(P(F.H));cel(H,sk,{sd:.08,dx:-.7,sc:ss,lw:1.1});
+  // the two bald ones: a shine on the dome, and hair round the back of the head (the ear sits in it)
+  if(k==='smith'){stk(SO(P([-.02,-.262,.06,-.272,.15,-.26])),.55,'rgba(255,240,220,.4)');hairPiece(SP(P([-.105,-.13,-.165,-.2,-.25,-.24,-.325,-.2,-.362,-.09,-.35,.04,-.3,.15,-.2,.15,-.11,.1,-.092,-.02])),hc,[P([-.18,-.17,-.225,-.12,-.245,-.06]),P([-.27,-.2,-.31,-.1,-.31,.03]),P([-.135,-.1,-.13,-.02,-.135,.05])],{d:.05})}
+  if(k==='curator'){stk(SO(P([-.06,-.36,.03,-.375,.12,-.355])),.55,'rgba(255,245,230,.45)');hairPiece(SP(P([-.1,-.1,-.155,-.185,-.25,-.225,-.345,-.215,-.35,-.15,-.425,-.115,-.392,-.045,-.452,.02,-.385,.055,-.405,.135,-.32,.142,-.285,.205,-.2,.165,-.115,.1,-.09,.0])),hc,[P([-.17,-.13,-.25,-.15,-.32,-.15]),P([-.25,-.07,-.32,-.07,-.38,-.06]),P([-.26,.05,-.32,.06,-.365,.05]),P([-.24,.13,-.28,.14,-.31,.12])],{d:.05})}
+  tf(hx+F.ear[0],hy+F.ear[1],F.ear[2],()=>{cel(SP([-.055,-.04,.015,-.09,.055,-.01,.035,.07,-.035,.08]),sk,{sd:.02,sc:ss,lw:.85});stk(SO([-.03,-.04,.005,.0,-.025,.04]),.5,ln)});
+  // colour in the cheek, freckles, wrinkles
+  fl(EL(hx+.23,hy+.105,.065,.038),'rgba(196,96,86,.28)');F.lines.forEach(a=>stk(SO(P(a)),.5,ln));
+  if(k==='sweeper')[[.07,.1],[.115,.125],[.165,.1],[.21,.13],[.15,.15],[.095,.155]].forEach(([a,b])=>fl(EL(hx+a,hy+b,.0095),'rgba(158,92,56,.55)'));
+  if(o.beardS==='none')[[.2,.312],[.265,.325],[.315,.3],[.13,.31],[.07,.285],[.02,.25],[-.05,.225],[.24,.29]].forEach(([a,b])=>fl(EL(hx+a,hy+b,.0085),'rgba(84,62,52,.42)'));
+  // the eye, and a lid that hangs over it
+  tf(ex,ey,ek,()=>{dwarfEye(0,0,est,2,ln,null,ln);if(F.lid&&est==='open'){fl(SP([-.056,-.06,.0,-.07,.056,-.055,.05,-.012,.0,-.018,-.05,-.008]),sk);stk(SO([-.05,-.006,.0,-.017,.05,-.01]),.8,EYEC)}});
+  if(o.spec){const lx=k==='keeper'?ex+.035:ex,ly=k==='keeper'?ey+.028:ey,r=k==='alch'?.092:.076,l=CIR(lx,ly,r);fl(l,'rgba(228,236,226,.2)');stk(l,.95,'#9a7a3e');
+    if(k==='curator')stk(SO(P([.085,.045,.03,.16,-.02,.3,-.03,.44])),.6,'#9a7a3e');else stk(SO([lx-r,ly-.005,hx-.06,hy-.005,hx-.19,hy+.005]),.6,'#9a7a3e')}
+  // mouth, beard and moustache
+  let BD=null;const L=(a)=>a.map(P);
+  if(k==='smith'){BD=SP(P([-.15,.04,-.07,.115,.04,.158,.28,.12,.44,.2,.448,.34,.42,.48,.36,.555,.29,.525,.21,.572,.13,.535,.04,.568,-.05,.525,-.15,.54,-.23,.45,-.29,.3,-.285,.175,-.215,.135]));hairPiece(BD,bc,L([[-.17,.2,-.19,.33,-.14,.47],[-.03,.23,-.05,.38,-.02,.5],[.33,.36,.35,.44,.33,.51]]),{d:.06});braids(hx,hy+.455,bc);
+    if(effort)stk(SO(P([.29,.325,.34,.332,.39,.322])),1);
+    hairPiece(SP(P([.36,.15,.45,.185,.507,.245,.528,.325,.51,.4,.468,.412,.44,.345,.42,.295,.376,.268,.32,.292,.25,.312,.2,.362,.158,.43,.1,.432,.082,.36,.11,.27,.17,.195,.255,.15])),mc,L([[.25,.19,.17,.25,.125,.37],[.3,.225,.22,.275,.17,.35],[.45,.225,.482,.28,.49,.36]]),{on:BD,li:[hx+.17,hy+.25,.1],sd:[hx+.36,hy+.2,.12]})}
+  else if(k==='keeper'){stk(SO(P([.255,.302,.3,.318,.35,.3])),.9);
+    hairPiece(SP(P([-.145,-.09,-.085,-.09,-.062,.03,-.01,.14,.09,.2,.2,.2,.235,.24,.17,.3,.1,.292,.05,.34,-.02,.312,-.075,.335,-.13,.268,-.195,.262,-.23,.185,-.17,.14,-.15,.05])),bc,L([[-.11,.0,-.1,.12,-.06,.22],[-.03,.17,.02,.24,.06,.28],[-.17,.18,-.14,.22,-.1,.25]]),{d:.05});
+    hairPiece(SP(P([.34,.15,.43,.165,.49,.2,.523,.243,.5,.262,.455,.254,.41,.258,.363,.224,.31,.258,.24,.268,.18,.258,.12,.268,.088,.248,.14,.198,.22,.155])),mc,L([[.24,.185,.19,.205,.14,.245],[.3,.2,.26,.226,.21,.248],[.43,.2,.465,.218,.488,.242]]),{sd:[hx+.35,hy+.18,.1]})}
+  else if(k==='coach'){const m=SP(P([.125,.185,.23,.206,.36,.178,.352,.23,.285,.274,.19,.262]));fl(m,'#5e2a22');g.save();g.clip(m);fl(SP(P([.1,.17,.24,.2,.38,.16,.37,.208,.24,.237,.12,.216])),'#efe4cc');g.restore();ink(m,.85);
+    BD=SP(P([-.14,-.09,-.08,-.09,-.07,.04,-.02,.18,.08,.285,.22,.31,.335,.285,.395,.235,.422,.32,.39,.415,.31,.405,.22,.452,.12,.42,.03,.44,-.05,.375,-.14,.36,-.205,.27,-.25,.17,-.19,.135,-.15,.05]));hairPiece(BD,bc,L([[-.11,.0,-.11,.13,-.06,.26],[-.02,.29,.04,.35,.08,.39],[.24,.34,.25,.38,.24,.42],[-.19,.19,-.16,.25,-.12,.3]]),{d:.05})}
+  else if(k==='warden')hairPiece(SP(P([.35,.16,.25,.165,.17,.205,.125,.275,.1,.37,.068,.47,.085,.492,.128,.455,.165,.375,.215,.302,.29,.262,.352,.228,.4,.262,.428,.33,.438,.41,.462,.452,.485,.41,.495,.31,.48,.23,.43,.18])),mc,L([[.24,.205,.17,.27,.125,.39],[.44,.23,.462,.3,.462,.4]]),{sd:[hx+.36,hy+.19,.11]});
+  else if(k==='curator'){hairPiece(SP(P([.15,.3,.24,.312,.335,.29,.368,.34,.345,.44,.3,.54,.265,.592,.235,.52,.18,.415])),bc,L([[.24,.34,.25,.42,.262,.52],[.31,.34,.31,.42,.285,.5]]),{d:.03});stk(SO(P([.25,.275,.3,.283,.35,.272])),.8);
+    hairPiece(SP(P([.35,.17,.43,.195,.505,.18,.558,.13,.556,.185,.49,.238,.42,.24,.362,.212,.3,.244,.21,.25,.115,.218,.055,.155,.125,.185,.21,.19,.28,.168])),mc,L([[.27,.2,.2,.218,.13,.202],[.43,.218,.48,.21,.52,.18]]),{sd:[hx+.355,hy+.18,.09]})}
+  else if(k==='sweeper'){stk(SO(P([.12,.205,.18,.25,.27,.262,.36,.215])),1);{const T=RPB(P([.232,.254,.272,.259,.27,.297,.236,.293]),.008,.002,3);cel(T,'#efe4cc',{sd:0,lw:.6})}stk(SO(P([.105,.19,.115,.21])),.6,ln);
+    hairPiece(SP(P([-.16,-.13,-.06,-.14,.05,-.13,.035,-.075,-.01,-.085,-.035,-.035,-.075,-.07,-.115,-.025,-.15,-.07])),hc,[])}
+  else if(k==='alch'){BD=SP(P([-.265,.05,.02,.15,.28,.12,.395,.2,.43,.33,.405,.46,.432,.58,.385,.7,.35,.62,.29,.575,.22,.62,.2,.735,.14,.655,.09,.565,.01,.585,-.06,.64,-.1,.545,-.2,.5,-.215,.4,-.285,.26]));hairPiece(BD,bc,L([[-.17,.2,-.2,.32,-.14,.45],[-.05,.24,-.02,.38,-.06,.54],[.12,.36,.17,.48,.17,.62],[.32,.38,.33,.5,.375,.61]]),{d:.06});
+    hairPiece(SP(P([.35,.165,.25,.165,.15,.2,.07,.28,.015,.38,-.035,.455,-.02,.485,.055,.452,.12,.37,.2,.3,.29,.255,.36,.222,.42,.255,.455,.33,.478,.44,.51,.468,.53,.4,.528,.3,.495,.22,.44,.182])),mc,L([[.24,.205,.14,.26,.05,.39],[.3,.225,.21,.27,.14,.33],[.45,.225,.488,.29,.505,.4]]),{on:BD,li:[hx+.15,hy+.24,.1],sd:[hx+.36,hy+.19,.12]})}
+  // nose over the moustache's roots, and the brow over the top of the eye
+  const N=SP(P(F.nose));cel(N,sk,{sd:.04,dx:-.4,sc:ss,lw:1});g.save();g.clip(N);{const[a,b,c]=F.tip;fl(EL(hx+a,hy+b,.06*(c||1),.04*(c||1)),'rgba(190,96,86,.36)')}g.restore();ink(N,1);
+  if(k==='smith')stk(SO(P([.318,-.02,.35,.0,.352,.03])),.5,ln);
+  const bd=effort?.02:0;tf(0,bd,1,()=>cel(SP(P(F.brow)),o.brow||(k==='coach'||k==='sweeper'?sh(hc,.05):k==='smith'?bc:bc),{sd:.02,lw:.9}))}
+function braids(hx,y0,bc){[[.06,1],[.24,-1]].forEach(([bx,d])=>{for(let i=0;i<3;i++){const y=y0+i*.07,x=hx+bx+d*.01*Math.sin(i*1.7);cel(SP([x-.045,y-.03,x+.04,y-.035,x+.05,y+.035,x-.04,y+.04]),i%2?sh(bc,.05):bc,{sd:.015,lw:.75})}
+    cel(SP([hx+bx-.05,y0+.22,hx+bx+.05,y0+.22,hx+bx+.045,y0+.27,hx+bx-.045,y0+.27]),'#8e8a84',{sd:0,lw:.6})})}
 function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,pa:pa0,q,effort:ef0}=P_,SM=o.hold==='hammer'&&o.smh!==undefined?smPose(o.smh):null,effort=ef0||!!o.effort||!!(SM&&(SM.imp>.3||SM.u>1)),blink=o.blinkNow||(o.nb?false:P_.blink),mw=o.mw!==undefined?o.mw:(o.mv?1:0);
   let pa=pa0;if(o.sm&&pa!==null){const n=performance.now(),dt=Math.min(.05,(n-(PSM.t||n))/1000);PSM.t=n;if(PSM.pa===null||Math.abs(pa-PSM.pa)<1.5)PSM.pa=pa;else PSM.pa+=(pa-PSM.pa)*Math.min(1,dt*14);pa=PSM.pa}else if(o.sm)PSM.pa=null;
   const coat=o.coat||'#82483a',pants=o.pants||'#4e3e30',boots=o.boots||'#4a3426',glove=o.glove||'#8a6040',bc=o.beard||'#b4aa9c';
@@ -1198,6 +1275,7 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   toolHands();
   // head
   const hx=0,hy=-.78+(mw?-.012*Math.sin(ph*2+1)*mw:0)+br*.006*(1-mw),fy=hy+.045;
+  if(o.fc)npcFace(o,hx,hy,effort?'squint':o.happy?'happy':blink?'blink':'open',effort,tm);else{
   const H=SP([hx-.3,hy+.05,hx-.32,hy-.14,hx-.22,hy-.29,hx-.02,hy-.33,hx+.2,hy-.29,hx+.33,hy-.14,hx+.36,hy+.06,hx+.3,hy+.2,hx+.05,hy+.25,hx-.2,hy+.2]);cel(H,SKIN,{sd:.08,dx:-.7,sc:SKSH,lw:1.1});
   cel(SP([hx-.27,hy+.0,hx-.2,hy-.05,hx-.16,hy+.03,hx-.18,hy+.11,hx-.25,hy+.12]),SKIN,{sd:.02,sc:SKSH,lw:.85});stk(SO([hx-.245,hy+.0,hx-.21,hy+.04,hx-.24,hy+.08]),.5,'#94604a');
   fl(EL(hx+.24,fy+.06,.07,.04),'rgba(196,96,86,.3)');
@@ -1208,12 +1286,13 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
      // the charms he carries hang off this belt, either side of the buckle, in belt order
      if(o.charms&&o.charms.length){const XS=[-.28,-.19,-.1,.25,.33];let j=0;o.charms.forEach((c,i)=>{const n=c.g?2:1,x=n>1?(XS[j]+XS[j+1])/2:XS[j],R=n>1?.052:.042,sw=Math.sin(tm*2.2+i*1.7)*.08+(mw?Math.sin(ph*2+i)*.2:0);j+=n;
        tf(x,fy+.55+(x>0?.01:0),1,()=>{g.rotate(sw);const p=new Path2D();p.moveTo(0,-.02);p.lineTo(0,.03);g.lineCap='round';g.lineWidth=.028;g.strokeStyle=OUT;g.stroke(p);tf(0,.03+R,R,()=>miniCharm(c.k,c.lb,i))})})}}
-  dwarfBeard(o,hx,fy,bc);
+  const BRD=dwarfBeard(o,hx,fy,bc);
   if(o.whistle){stk(SO([hx+.1,fy+.22,hx+.16,fy+.36,hx+.2,fy+.42]),.5,'#3a2a20');tf(hx+.21,fy+.45,1,()=>{cel(RPB([-.04,-.03,.07,-.035,.075,.03,-.04,.032],.015,.02,4),'#b8923e',{sd:.01,lw:.75});fl(EL(-.01,0,.014),'#5a4020')},.3)}
+  const mc=o.must||sh(bc,.07);dwarfMust(hx,fy,mc,BRD);
   const nx=hx+.34,ny=fy+.04;cel(SP([nx-.1,ny-.06,nx+.0,ny-.12,nx+.12,ny-.06,nx+.15,ny+.05,nx+.08,ny+.13,nx-.04,ny+.13,nx-.11,ny+.05]),SKIN,{sd:.04,dx:-.4,sc:SKSH,lw:1});fl(EL(nx+.05,ny+.04,.06,.04),'rgba(190,96,86,.38)');
-  const mc=o.must||sh(bc,.07);cel(SP([hx+.12,fy+.1,hx+.28,fy+.08,hx+.44,fy+.14,hx+.5,fy+.22,hx+.4,fy+.24,hx+.3,fy+.2,hx+.2,fy+.24,hx+.1,fy+.2]),mc,{sd:.03,lw:.95});
-  if(effort)stk(SO([hx+.22,fy+.27,hx+.3,fy+.28]),1);
+  if(effort)stk(SO([hx+.25,fy+.3,hx+.33,fy+.308]),1);
   const bcol=o.brow||(o.beardS==='none'?sh(o.hairC||bc,.05):bc),bd=effort?.02:0;cel(SP([hx-.05,hy-.085+bd,hx+.06,hy-.135+bd,hx+.2,hy-.115+bd,hx+.27,hy-.055+bd,hx+.17,hy-.035+bd,hx+.08,hy-.055+bd,hx-.03,hy-.04+bd]),bcol,{sd:.02,lw:.9});
+  }
   dwarfHat(o,hx,hy,tm);
   if(o.lampA&&(o.hat||'leather')==='leather'&&o.candle!==false){const a=o.lampA,lx=hx+.45,ly=hy-.33,L=1.2+2.4*Math.min(1,a),an=.2,c=Math.cos(an),s_=Math.sin(an),p=new Path2D();
     p.moveTo(lx,ly-.07);p.lineTo(lx+c*L+s_*L*.42,ly+s_*L-c*L*.42);p.quadraticCurveTo(lx+c*L*1.08,ly+s_*L*1.08,lx+c*L-s_*L*.42,ly+s_*L+c*L*.42);p.lineTo(lx,ly+.07);p.closePath();
@@ -1225,13 +1304,13 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
     else if(o.hold==='broom'){const a=-2.74+Math.sin(tm*3+sd)*.1;tf(nhx,nhy,1,()=>{const hp=SO([-.3,0,.3,0,.75,.01]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.06+OLW*1.2/K;g.stroke(hp);g.strokeStyle='#97683e';g.lineWidth=.06;g.stroke(hp);cel(SP([-.34,-.12,-.3,.12,-.58,.17,-.62,-.17]),'#b49a64',{sd:.03,lw:.9})},a);fist(nhx,nhy,.12,aN,glove,0)}
     else fist(nhx,nhy,.12,aN,glove,0)}
   K=k0;g.restore()}
-const NPCS={smith:{np:1,coat:'#7a5a40',apron:'#5a3a22',hat:'none',hairC:'#a8462e',beard:'#a8462e',beardS:'braid',hold:'hammer'},
-  keeper:{np:1,coat:'#4e5e72',hat:'helmet',hatC:'#8e8a76',beard:'#d8d0c2',beardS:'tuck',spec:1,scarf:'#6e7a5a',hold:'clip'},
-  coach:{np:1,coat:'#a5584a',pants:'#4e4034',hat:'cap',hatC:'#6e4a32',hairC:'#5a3e2a',beard:'#7a5236',beardS:'short',whistle:1},
-  warden:{np:1,coat:'#4e5a46',pants:'#3e3a34',hat:'cap',hatC:'#5a4a3a',hairC:'#8a8478',beard:'#9a948a',beardS:'braid',must:'#9a948a'},
-  curator:{np:1,coat:'#5e4e6a',hat:'none',hairC:'#cfc6b8',beard:'#cfc6b8',beardS:'tuck',spec:1,scarf:'#a8845a'},
-  sweeper:{np:1,coat:'#7a6a4e',apron:'#9a8a66',hat:'cap',hatC:'#6e6650',hairC:'#7e5e40',beard:'#7e5e40',beardS:'none',must:'#7e5e40',eyeOpt:1,hold:'broom'},
-  alch:{np:1,coat:'#4f6a5e',apron:'#8a7a5a',hat:'point',hatC:'#4e4a6e',hairC:'#d8d0c2',beard:'#d8d0c2',beardS:'braid',spec:1,scarf:'#b08a3e'}};
+const NPCS={smith:{np:1,fc:'smith',coat:'#7a5a40',apron:'#5a3a22',hat:'none',hairC:'#a8462e',beard:'#a8462e',beardS:'braid',hold:'hammer'},
+  keeper:{np:1,fc:'keeper',coat:'#4e5e72',hat:'helmet',hatC:'#8e8a76',beard:'#d8d0c2',beardS:'chops',spec:1,scarf:'#6e7a5a',hold:'clip'},
+  coach:{np:1,fc:'coach',coat:'#a5584a',pants:'#4e4034',hat:'cap',hatC:'#6e4a32',hairC:'#5a3e2a',beard:'#7a5236',beardS:'short',whistle:1},
+  warden:{np:1,fc:'warden',coat:'#4e5a46',pants:'#3e3a34',hat:'cap',hatC:'#5a4a3a',hairC:'#8a8478',beard:'#9a948a',beardS:'none',must:'#9a948a'},
+  curator:{np:1,fc:'curator',coat:'#5e4e6a',hat:'none',hairC:'#cfc6b8',beard:'#cfc6b8',beardS:'goat',spec:1,scarf:'#a8845a'},
+  sweeper:{np:1,fc:'sweeper',coat:'#7a6a4e',apron:'#9a8a66',hat:'cap',hatC:'#6e6650',hairC:'#9a6238',beard:'#9a6238',beardS:'lad',hold:'broom'},
+  alch:{np:1,fc:'alch',coat:'#4f6a5e',apron:'#8a7a5a',hat:'point',hatC:'#4e4a6e',hairC:'#d8d0c2',beard:'#d8d0c2',beardS:'braid',spec:1,scarf:'#b08a3e'}};
 function drawMiner(px,py,s,o,V){const ST=V>20?V-20:0;if(V>20)V=2;const PZ=PROS[ST]||PROS[0],P_=charPose(o),D=MD[V],f=o.face<0?-1:1,{tm,sd,mv,ph,br,bob,lean,sqx,sqy,pa,q,effort,blink}=P_;
   g.save();g.translate(px,py);g.scale(s,s);const k0=K;K=s;
   shadowE(0,0,D.shR+.02-bob*.8,.08,o.shA||.32,o.shc||'#2a1810');g.scale(f,1);if(ST===3)g.scale(1.07,1);
@@ -1510,7 +1589,7 @@ function headHero(hx,hy,fy,o,skin,effort,blink,tm,sd,mv){
   if(effort){const m=SP([hx+.16,fy+.2,hx+.3,fy+.19,hx+.28,fy+.28,hx+.18,fy+.29]);fl(m,'#5e2a22');ink(m,.8)}
   else if(!o.must)stk(SO([hx+.15,fy+.21,hx+.22,fy+.235,hx+.3,fy+.2]),1);
   if(o.hat==='helmet')helmetDome(hx+.02,hy-.06,.92,o);else if(o.hat==='band')bandHat(hx,hy-.04,tm,sd,mv)}
-// the mole, waist up (0,0 is the edge he leans on): plump and dark, a big pink nose, beady eyes, and a tin helmet with a candle stuck on it.
+// the mole, waist up (0,0 is the edge he leans on): plump and dark, a big pink nose, soft brown eyes, and a tin helmet with a candle stuck on it.
 // o: lk where he looks (-1..1) · bl blink · gg giggling · sn a sniff · tk talking · car a carrot in his mouth
 function drawMole(o){const lk=(o.lk||0)*.04,y=o.br||0,ga=o.gg?Math.sin(o.gg*34)*.035:0;tf(0,0,1,()=>{
   const bd=SP([-.2,.14,-.262,-.08,-.25,-.3+y,-.16,-.45+y,0,-.5+y,.16,-.45+y,.25,-.3+y,.262,-.08,.2,.14]);cel(bd,'#6e5a52',{sd:.055,dx:-.5,sc:'#54433d',hl:EL(-.13,-.33+y,.05,.022,-.7),hc:'#8a746a',ha:.8,lw:1});
@@ -1523,7 +1602,7 @@ function drawMole(o){const lk=(o.lk||0)*.04,y=o.br||0,ga=o.gg?Math.sin(o.gg*34)*
   [-1,1].forEach(d=>[[-.205,-.018],[-.18,.012]].forEach(([yy,q])=>stk(SO([mx+d*.085,yy+y,mx+d*.18,yy+q+y]),.35,'rgba(48,34,28,.75)')));
   const n=EL(mx,-.236+y+(o.sn||0),.056,.044);cel(n,'#e39c98',{sd:.018,sc:'#c67c7a',lw:.9});fl(EL(mx-.018,-.252+y+(o.sn||0),.016,.01,-.4),'rgba(255,240,236,.85)');
   if(o.car)tf(mx+.01,my+.004,1,()=>{carrot(1);},1.95);
-  [-1,1].forEach(d=>{const x=d*.088+lk*1.4,ey=-.302+y;if(o.gg)stk(SO([x-.028,ey+.012,x,ey-.018,x+.028,ey+.012]),1.05);else if(o.bl)stk(SO([x-.026,ey,x,ey+.01,x+.026,ey]),.9);else{fl(CIR(x,ey,.029),OUT);fl(CIR(x-.009+lk*.12,ey-.01,.0095),'#fff8ea')}});
+  [-1,1].forEach(d=>beastEye(d*.088+lk*1.4,-.302+y,.74,o.gg?'happy':o.bl?'blink':'open','#6e5a52',{d:-d,sk:0,rd:1}));
   // the helmet and its candle
   const hy=-.4+y,hm=new Path2D();hm.moveTo(-.185,hy);hm.bezierCurveTo(-.18,hy-.17,.18,hy-.17,.185,hy);hm.quadraticCurveTo(0,hy+.035,-.185,hy);hm.closePath();hm._bb=[-.185,hy-.13,.185,hy+.03];
   cel(hm,'#a59c90',{sd:.045,dx:-.5,sc:'#7e766c',hl:EL(-.08,hy-.08,.045,.014,-.4),hc:'#cfc8bc',ha:.8,lw:.95});cel(SP([-.21,hy-.012,-.1,hy+.012,0,hy+.02,.1,hy+.012,.21,hy-.012,.2,hy+.02,.1,hy+.043,0,hy+.05,-.1,hy+.043,-.2,hy+.02]),'#8e857a',{sd:0,lw:.85});
@@ -1942,7 +2021,7 @@ function roofCat(x,y,s,t,sl,mw=0,me=9){tf(x,y,s,()=>{const fur='#7c7269',dk='#56
     const hd=SP([-.155,.0,-.14,-.085,-.07,-.135,0,-.142,.075,-.135,.145,-.085,.155,0,.105,.082,0,.1,-.105,.082]);cel(hd,fur,{sd:.03,dx:-.4,lw:.95});
     g.save();g.clip(hd);[-.04,0,.04].forEach(a=>stk(SO([a,-.145,a*.8,-.1]),.45,dk));g.restore();
     fl(SP([-.085,.035,-.04,-.005,0,.02,.04,-.005,.085,.035,.05,.085,0,.095,-.05,.085]),wh);
-    [-1,1].forEach(d=>{const ex=d*.058,ey=-.018;if(c>.8&&mw<.12){stk(SO([ex-.032,ey,ex,ey+.014,ex+.032,ey]),.55,OUT)}else{const h=.024*(1-c);fl(EL(ex,ey,.031,Math.max(.004,h)),'#c9b04e');fl(EL(ex+d*.004,ey,.008,Math.max(.003,h*.9)),'#2a1c14');stk(SO([ex-.034,ey-h*.85,ex,ey-h*1.1,ex+.034,ey-h*.85]),.5,OUT)}});
+    [-1,1].forEach(d=>{const ex=d*.058,ey=-.018;if(c>.8&&mw<.12){stk(SO([ex-.032,ey,ex,ey+.014,ex+.032,ey]),.55,OUT)}else{const h=.024*(1-c);fl(EL(ex,ey,.031,Math.max(.004,h)),'#c9b04e');fl(EL(ex+d*.004,ey,.008,Math.max(.003,h*.9)),EYEC);stk(SO([ex-.034,ey-h*.85,ex,ey-h*1.1,ex+.034,ey-h*.85]),.5,OUT)}});
     fl(PL([-.018,.022,.018,.022,0,.042]),'#c07a72');stk(SO([0,.042,0,.05]),.3,'#6e4a40');if(mw>.12){const mh=.012+.034*mw,mo=EL(0,.058+mh*.5,.022+.012*mw,mh);cel(mo,'#5a2a2a',{sd:0,lw:.55});g.save();g.clip(mo);fl(EL(0,.06+mh*1.1,.02,mh*.55),'#c46a6a');g.restore()}else stk(SO([-.028,.062,-.014,.07,0,.056,.014,.07,.028,.062]),.32,'#6e4a40');
     [[-1,-.01],[-1,.015],[1,-.01],[1,.015]].forEach(([d,o])=>stk(SO([d*.05,.045+o,d*.12,.04+o*1.6,d*.19,.03+o*2.4]),.22,'rgba(240,232,214,.85)'))},-sl*.85-.32*mw)},sl)}
 /* ===== round 8 features: power swing (G1), gold rush (G5), mine secrets (G6), rig fanfare (G10), welcome-back cart (G2), growing town (G7) ===== */
@@ -2595,12 +2674,12 @@ function dust(t,n,y0,y1,c,a){g.save();g.globalCompositeOperation='lighter';for(l
   g.fillStyle=c+al.toFixed(2)+')';g.beginPath();g.ellipse(x,y,r,r*.9,0,0,TAU);g.fill()}g.restore()}
 function perchBird(x,y,s,t,ph){const pk=Math.max(0,Math.sin(t*1.3+ph))**8,hop=Math.max(0,Math.sin(t*.7+ph*2))**30*.12;tf(x,y-hop,s,()=>{
   stk(SO([-.02,0,-.03,.08]),.6,'#6a5040');stk(SO([.04,0,.05,.08]),.6,'#6a5040');cel(SP([-.2,-.12,-.12,-.22,.06,-.24,.17,-.16,.16,-.05,.02,.0,-.12,-.02]),'#6e6458',{sd:.03,lw:.85});cel(SP([-.2,-.12,-.36,-.2,-.34,-.1]),'#5e554a',{sd:0,lw:.7});
-  tf(.13,-.22,1,()=>{cel(EL(0,0,.08,.075),'#6e6458',{sd:.02,lw:.8});fl(EL(.03,-.01,.014),OUT);cel(SP([.06,-.01,.15,.02,.06,.03]),'#c09a52',{sd:0,lw:.55})},pk*.9)})}
+  tf(.13,-.22,1,()=>{cel(EL(0,0,.08,.075),'#6e6458',{sd:.02,lw:.8});fl(EL(.03,-.01,.015,.018),EYEC);cel(SP([.06,-.01,.15,.02,.06,.03]),'#c09a52',{sd:0,lw:.55})},pk*.9)})}
 const BIRDS=[[8.6-.615,-4.005,0],[8.6+.35,-3.0,2.1],[14.4-1.05+.18,-3.1,4.3],[23.8-.72,-3.56,1.2],[23.8+2.98,-3.1,3.3]],CATX=8.6+2.72;
 function flyBird(x,y,s,t,dir,open){const w=Math.sin(t*26)*open;tf(x,y,s,()=>{g.scale(dir,1);
   const wing=sgn=>tf(-.02,-.17,1,()=>cel(SP([0,0,-.05,-.12*sgn-.05,-.2,-.26*sgn-.04,-.3,-.22*sgn+.02,-.18,.03]),sgn>0?'#5e554a':'#4e463e',{sd:0,lw:.7}),-.15);
   wing(-w*.8);cel(SP([-.22,-.12,-.1,-.2,.06,-.22,.17,-.16,.15,-.08,.02,-.06,-.12,-.07]),'#6e6458',{sd:.03,lw:.85});cel(SP([-.22,-.12,-.38,-.16,-.36,-.08]),'#5e554a',{sd:0,lw:.7});
-  tf(.15,-.19,1,()=>{cel(EL(0,0,.075,.07),'#6e6458',{sd:.02,lw:.8});fl(EL(.03,-.01,.013),OUT);cel(SP([.06,-.01,.15,.02,.06,.03]),'#c09a52',{sd:0,lw:.55})});wing(w)})}
+  tf(.15,-.19,1,()=>{cel(EL(0,0,.075,.07),'#6e6458',{sd:.02,lw:.8});fl(EL(.03,-.01,.014,.017),EYEC);cel(SP([.06,-.01,.15,.02,.06,.03]),'#c09a52',{sd:0,lw:.55})});wing(w)})}
 function townLife(t,vis){const W=(x,y)=>[(x-camX)*U,GY+y*U];
   const now=TI.now();BIRDS.forEach(([x,y,ph],i)=>{const st=TI.bird[i];if(!st||now<st.t0){if(vis(x,1)){const[px,py]=W(x,y);perchBird(px,py,U*.5,t,ph)}return}
     const el=now-st.t0,OUTT=2.4,BACK=17,RET=2.6;if(el>BACK+RET){delete TI.bird[i];if(vis(x,1)){const[px,py]=W(x,y);perchBird(px,py,U*.5,t,ph)}return}
@@ -2637,7 +2716,7 @@ function chicken(px,py,s,t,f,ce=9){const ca=ce<1,pk=ca?0:Math.max(0,Math.sin(t*2
     if(fla>.05)tf(.04,-.47,1,()=>{g.scale(1+.2*fla,1);cel(SP([-.02,0,-.2,-.05,-.32,-.1,-.24,.02,-.08,.06]),'#d4c6ac',{sd:0,lw:.75})},fla*.95);cel(bd,'#e8dcc4',{sd:.05,sc:'#c9b9a0',lw:1});
     tf(.03,-.47,1,()=>{g.scale(1+.22*fla,1);cel(SP([-.15,.03,.05,.05,.09,.15,-.07,.19]),'#ddd0b8',{sd:.02,sc:'#c0af96',lw:.8})},fla);
     tf(.25+.035*jk,-.5-.02*jk,1,()=>{g.rotate(pk*1.1-.18*jk);const hd=EL(0,-.12,.13,.13);cel(hd,'#e8dcc4',{sd:.025,sc:'#c9b9a0',lw:.95});cel(SP([-.04,-.22,.0,-.31,.05,-.24,.09,-.3,.12,-.2]),'#a8503e',{sd:.015,lw:.8});
-      cel(PL([.1,-.14,.24,-.1,.1,-.06]),'#c99a4a',{sd:0,lw:.75});fl(EL(.05,-.15,.022,.028),OUT);cel(EL(.08,-.03,.03,.045),'#a8503e',{sd:0,lw:.6})})})})}
+      cel(PL([.1,-.14,.24,-.1,.1,-.06]),'#c99a4a',{sd:0,lw:.75});fl(EL(.05,-.15,.022,.028),EYEC);cel(EL(.08,-.03,.03,.045),'#a8503e',{sd:0,lw:.6})})})})}
 
 /* =========================== MINE =========================== */
 const MPAL=[
@@ -5584,8 +5663,8 @@ function ratArt(P){const fur='#7c6a5c',fur2='#68584c',belly='#b49c84',pink='#c89
     cel(SP([.3,.055,.34,.055,.335,.1,.305,.1]),'#e6d6b4',{sd:0,lw:.6});
     // ear: round, pink inside
     cel(EL(.03,-.17,.075,.085,-.3),fur,{sd:.02,lw:.9});fl(EL(.035,-.165,.045,.055,-.3),pink);
-    // eye: a bead (squeezed shut when hurt or stunned)
-    if(hu>.35||P.stun||dd)stk(SO([.18,-.075,.21,-.06,.24,-.075]),.9,'#2a1a14');else{fl(EL(.21,-.075,.028,.03),'#2a1a14');fl(EL(.202,-.087,.009),'rgba(255,240,220,.85)')}
+    // eye (squeezed shut when hurt or stunned)
+    beastEye(.21,-.078,.78,hu>.35||P.stun||dd?'blink':'open',fur);
     // whiskers
     [[.38,-.01,.55,-.06],[.38,.01,.56,.02],[.37,.0,.5,.08]].forEach(([a,b,c,d])=>stk(SO([a,b,(a+c)/2,(b+d)/2-.01,c,d]),.35,'#3a2a20'));
     // a squeak for help: rings of sound roll out of its open mouth
@@ -5628,7 +5707,7 @@ function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#4638
     const Hd=SP([.12,-1.02,.3,-1.1,.5,-1.03,.66,-.92,.72,-.85,.64,-.79,.48,-.77,.3,-.8,.16,-.86]);cel(Hd,fur,{sd:.06,dx:-.5,sc:fur2,lw:1});
     g.save();g.clip(Hd);fl(SP([.4,-.79,.56,-.8,.68,-.84,.66,-.78,.5,-.76]),sh(belly,.05));if(kg)fl(SP([.56,-.79,.6,-.93,.7,-.91,.77,-.84,.7,-.78]),'#8e847c');g.restore();if(kg)ink(Hd,1);
     const nx=.75,ny=-.855;for(let i=0;i<8;i++){const a=i/8*TAU+t*.3;cel(EL(nx+Math.cos(a)*.05,ny+Math.sin(a)*.055,.026,.02,a),'#c88a86',{sd:0,lw:.55})}cel(EL(nx,ny,.04,.042),'#cf948c',{sd:.01,lw:.7});
-    if(hu>.35||P.stun||dd)stk(SO([.43,-.955,.46,-.94,.49,-.955]),.85,'#2a1a14');else if(P.rage){g.save();g.globalAlpha=.35+.15*Math.sin(t*9);fl(CIR(.46,-.95,.07),'#ff7a40');g.restore();fl(EL(.46,-.95,.03,.026),'#d8402a');fl(EL(.452,-.959,.009),'rgba(255,240,210,.95)')}else{fl(EL(.46,-.95,.019,.017),'#2a1a14');fl(EL(.455,-.957,.006),'rgba(255,240,220,.8)')}
+    {const st=hu>.35||P.stun||dd?'blink':'open',rg=P.rage&&st==='open';if(rg)rglow(.46,-.945,.13,'#e88a50',.6+.2*Math.sin(t*9));beastEye(.46,-.945,rg?.74:.64,st,fur,rg?{c:'#a5432c',sk:0}:null)}
     if(P.rage)stk(SO([.38,-1.035,.46,-.995,.535,-.972]),1,fur2);else stk(SO([.38,-1.0+.025*w,.46,-1.02-.02*w,.53,-1.0]),1,fur2);
     // in a rage it snorts dust out of the star nose
     if(P.rage&&!dd){for(let i=0;i<2;i++){const q=(t*1.1+i*.5)%1;g.globalAlpha=.55*(1-q)*Math.min(1,q*6);cel(CIR(.86+.26*q,-.84-.04*q+.05*i,.025+.045*q),'#d9d0c2',{sd:0,lw:.55})}g.globalAlpha=1}
@@ -5657,7 +5736,7 @@ function kingNap(t){const fur='#5c4a42',fur2='#463830',paw='#c09a80',claw='#efe7
   g.save();g.clip(Hd);fl(SP([.62,-.04,.64,-.3,.78,-.27,.92,-.15,.8,-.04]),'#8e847c');g.restore();ink(Hd,1);
   const nx=.93,ny=-.14;for(let i=0;i<8;i++){const a=i/8*TAU;cel(EL(nx+Math.cos(a)*.05,ny+Math.sin(a)*.055,.026,.02,a),'#c88a86',{sd:0,lw:.55})}cel(EL(nx,ny,.04,.042),'#cf948c',{sd:.01,lw:.7});
   // eye shut tight
-  stk(SO([.43,-.35,.48,-.32,.535,-.35]),.85,'#2a1a14');
+  beastEye(.485,-.345,.85,'blink',fur,{sk:.4});
   // the near paw under his chin
   spade(.4,-.05,.03,0);
   // the crown has slid forward on his brow
@@ -5963,7 +6042,7 @@ function tBuild(b){tUnlock();M.wpn=b.w;M.skE=b.sk.slice();const used=[];
   mSay(`${b.n}: ${WEAP[b.w].n}; ${b.sk.map(k=>SKILL[k].n).join(' and ')}; ${b.c.map(([k,lb,cu])=>(cu?'cursed ':'')+RELIC[k].n).join(', ')}.`,6)}
 function tMine(D){if(room)leaveRoom();if(scene==='hall')leaveHall();if(mg)return;M.deep=Math.max(M.deep,D);startRun(D)}
 // where a ?go= link lands
-const GOTO={
+const GOTO={town(){},forge(){enterRoom('forge')},vault(){enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},lift(){enterRoom('lift')},museum(){enterHall()},
   mole(){tMine(4);setTimeout(()=>{const w=mkWander(4);Object.assign(w,{k:'brute',c:1,el:0,tut:0,x:P.x+2});wdOf(4).w=w;startFight(w)},900)}};
 function goTo(k){if(!GOTO[k])return;tUnlock();GOTO[k]()}
 function tWake(k,c,el){if(scene!=='mine'||!F||FT){mSay('Go down to a floor first.',3);return}const wd=wdOf(F.D);wake(F.D);wd.w=Object.assign(wd.w,{k,c,el,af:el?pick(Object.keys(AFX)):null});rDirty=true}
