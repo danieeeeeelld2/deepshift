@@ -1904,7 +1904,7 @@ function drawTownGround(a,b){
   const bot=(SH-GY)/U;const gs=g.createLinearGradient(0,.85,0,bot);gs.addColorStop(0,'#af704b');gs.addColorStop(.45,'#93583d');gs.addColorStop(1,'#5c3626');fl(soil,gs);
   g.save();g.clip(soil);
   // strata lines
-  [1.45,2.05,2.65].forEach((sy,k)=>{const st=new Path2D();st.moveTo(a-1,sy);cells(a,b,.9,(i,cx)=>{const R=mulb(i*7+k*99);st.quadraticCurveTo(cx,sy-.1+R()*.2,cx+.45,sy)});st.lineTo(b+1,sy);st.lineTo(b+1,sy+.5);st.lineTo(a-1,sy+.5);st.closePath();fl(st,k===1?'rgba(120,110,120,.25)':'rgba(70,30,15,.2)')});
+  {const W=[1.45,2.05,2.65].map((sy,k)=>earthWave(a,b,.9,sy,k*99,.2,0,.45));fl(waveBand(W[0],W[1]),'rgba(70,30,15,.2)');fl(waveBand(W[1],W[2]),'rgba(120,110,120,.25)');fl(waveBand(W[2],bot+1),'rgba(70,30,15,.2)')}
   // buried stones, roots, gems and a fossil
   // roots hanging from the grass
   cells(a,b,.45,(i,cx)=>{const R=mulb(i*43+5);if(R()<.62)return;const x=cx+R()*.2,l=.25+R()*.45,c='#6a3a1c';const r=SO([x,.88,x+.05,.88+l*.4,x-.06,.88+l*.75,x+.02,.88+l]);stk(r,1.2);stk(r,.5,'#8a6040');if(R()<.6){const r2=SO([x+.03,.88+l*.45,x+.14,.88+l*.6,x+.1,.88+l*.8]);stk(r2,1.1);stk(r2,.4,'#9a6a40')}});
@@ -2749,23 +2749,30 @@ const ML={
   fore:{id:'mfore',par:1.2,draw(x0,x1){const pl=mpal(F.D);tf(0,SH,U,()=>{const a=x0/U,b=x1/U;
     cells(a,b,1.3,(i,cx)=>{const R=mulb(i*41+F.D*3);if(R()<.3)return;const s=.35+R()*.4;const p=SP([cx-s*1.3,.1,cx-s*1.1,-s*.6,cx-s*.2,-s*1.1,cx+s*.8,-s*.8,cx+s*1.3,.1]);fl(p,'#0d0907');g.save();g.clip(p);fl(EL(cx-s*.4,-s*1.1,s*.5,s*.2),'#241914');g.restore()})})}}
 };
+// layers of earth: waves[k] is the wavy line above layer k. Each layer is the area between two such lines, so no layer ends in a ruler-straight edge
+function earthWave(a,b,w,y,seed,am,jm,dx){const s=[[a-1,y]];cells(a,b,w,(i,cx)=>{const R=mulb(i*7+seed);s.push([cx,y-am/2+R()*am,cx+dx,y+(R()-.5)*jm])});s.push([b+1,y,b+1,y]);return s}
+function waveLine(s,p){p=p||new Path2D();p.moveTo(...s[0]);for(let i=1;i<s.length;i++)p.quadraticCurveTo(...s[i]);return p}
+function waveBand(s,q){const p=waveLine(s);if(typeof q==='number'){p.lineTo(s[s.length-1][2],q);p.lineTo(s[0][0],q)}else{const e=q[q.length-1];p.lineTo(e[2],e[3]);for(let i=q.length-1;i>0;i--){const v=q[i-1];p.quadraticCurveTo(q[i][0],q[i][1],v[v.length-2],v[v.length-1])}}p.closePath();return p}
+// a stone set in the rock: as tall as it is wide, give or take, and no two alike
+function rockStone(x,y,r,c,R,lw){const n=7,a0=R()*TAU,w=1+R()*.22,h=1.02-R()*.16,P=[];for(let k=0;k<n;k++){const an=a0+k/n*TAU,q=r*(.88+R()*.22);P.push(x+Math.cos(an)*q*w,y+Math.sin(an)*q*h)}
+  const p=SP(P);cel(p,c,{sd:r*.3,dx:.5,hl:EL(x-r*.34,y-r*.4,r*.4,r*.2,-.35),ha:.3,lw:lw||.6})}
 // the tunnel is 3.2 units high. A taller chamber (F.h) gets more wall and longer posts, never a stretched drawing
 function drawMineWall(a,b){const pl=mpal(F.D),H=F.h||3.2,up=H-3.2,top=-H,bot=(SH-GY)/U+.3,sky=-GY/U-.3;
   // back wall with strata
   const wg=g.createLinearGradient(0,top,0,0);wg.addColorStop(0,pl.wall2);wg.addColorStop(1,pl.wall);g.fillStyle=wg;g.fillRect(a-1,top-.6,b-a+2,H+.7);
-  [...Array.from({length:Math.max(0,Math.ceil((up-.1)/.5))},(_,i)=>[-3.02-.5*(i+1),6+i]).reverse(),...[-3.02,-2.55,-2.05,-1.55,-1.05,-.5].map((y,k)=>[y,k])].forEach(([sy,k])=>{const st=new Path2D();st.moveTo(a-1,sy+.6);st.lineTo(a-1,sy);cells(a,b,.85,(i,cx)=>{const R=mulb(i*7+k*131+F.D);st.quadraticCurveTo(cx,sy-.12+R()*.24,cx+.42,sy+(R()-.5)*.1)});st.lineTo(b+1,sy);st.lineTo(b+1,sy+.6);st.closePath();
-    fl(st,k%2?rgba(pl.band,.6):k%3===0?rgba('#6e5a4c',.35):rgba('#c09a72',.22));stk(st,.45,rgba('#2b1d16',.42))});
+  {const Y=[...Array.from({length:Math.max(0,Math.ceil((up-.1)/.5))},(_,i)=>[-3.02-.5*(i+1),6+i]).reverse(),...[-3.02,-2.55,-2.05,-1.55,-1.05,-.5].map((y,k)=>[y,k])],W=Y.map(([y,k])=>earthWave(a,b,.85,y,k*131+F.D,.24,.1,.42));
+    W.forEach((w,i)=>{const k=Y[i][1];fl(waveBand(w,W[i+1]||.2),k%2?rgba(pl.band,.6):k%3===0?rgba('#6e5a4c',.35):rgba('#c09a72',.22))});W.forEach(w=>stk(waveLine(w),.45,sh(pl.wall,.13)))}
   // cobbles under the ceiling and in clusters, ore nodules and crystal clusters
   const cobC=[pl.rock,pl.rock2,tone(pl.rock,-.04,-.08,0),tone(pl.rock2,.05,-.1,0)];
   cells(a,b,.3,(i,cx)=>{const R=mulb(i*41+F.D*9),x=cx+R()*.12,y=-2.98-up+R()*.3,r=.08+R()*.07;cel(SP([x-r*1.3,y+r*.5,x-r*1.1,y-r*.6,x,y-r,x+r*1.2,y-r*.6,x+r*1.3,y+r*.5,x,y+r*.8]),cobC[(R()*4)|0],{sd:r*.35,dx:.4,hl:EL(x-r*.4,y-r*.45,r*.45,r*.2),ha:.45,lw:.6})});
   cells(a,b,1.15,(i,cx)=>{const R=mulb(i*59+F.D*17);if(R()<.35)return;const x0=cx+R()*.5,y0=-.9-R()*(1.5+up),n=3+((R()*3)|0);for(let k=0;k<n;k++){const x=x0+(R()-.5)*.36,y=y0+(R()-.5)*.24,r=.06+R()*.06;cel(SP([x-r*1.3,y+r*.5,x-r,y-r*.7,x+r*1.1,y-r*.6,x+r*1.3,y+r*.5,x,y+r*.8]),cobC[(R()*4)|0],{sd:r*.35,dx:.4,lw:.55})}});
   cells(a,b,.85,(i,cx)=>{const R=mulb(i*73+F.D*23);if(R()<.55)return;const x=cx+R()*.4,y=-.7-R()*(2+up),tp=Math.min(3,(R()*(1.5+F.D*.25))|0);cel(EL(x,y,.1,.065),pl.rock2,{sd:.02,lw:.5});oreChip(tp,{cx:x,cy:y-.01,s:.05+R()*.025,r:R()-.5},false,R)});
-  cells(a,b,2.1,(i,cx)=>{const R=mulb(i*83+F.D*29);if(R()<.35)return;const x=cx+R()*1.2,y=-2.92-up,cc=R()<.6?3:1;cel(EL(x,y,.2,.08),pl.rock2,{sd:.02,lw:.55});
-    for(let k=0;k<4;k++){const ang=Math.PI/2+(k-1.5)*.38,l=.16+R()*.14,ch={cx:x+(k-1.5)*.07,cy:y+.02,s:.055+R()*.02,r:0};tf(ch.cx,ch.cy,1,()=>{g.rotate(ang+Math.PI/2);const pp=PL([-.045,0,-.045,-l*.6,0,-l,.045,-l*.6,.045,0]);cel(pp,cc===3?'#62e6f6':'#c8a2ff',{sd:.02,dx:-1,dy:0,sc:cc===3?'#2a9cd0':'#7e5a72',lw:.6})})}});
+  cells(a,b,2.1,(i,cx)=>{const R=mulb(i*83+F.D*29);if(R()<.35)return;const x=cx+R()*1.2,y=top-.04,cc=R()<.6?3:1;if(F.beams.some(q=>Math.abs(q.x-x)<1.2)||F.stal.some(([q,l,wd])=>Math.abs(q-x)<wd+.14))return;
+    [-1.5,1.4,-.45,.5].forEach(k=>{const l=.34+R()*.12-Math.abs(k)*.05;tf(x+k*.075,y,1,()=>{const w=.05+R()*.012;cel(PL([-w,0,-w,l-.1,0,l,w,l-.1,w,0]),cc===3?'#8fd0d6':'#c9a8dc',{sd:.02,dx:1,dy:0,sc:cc===3?'#4e8f9c':'#7e6390',lw:.6});fl(PL([-w*.5,0,-w*.5,l-.12,-w*.1,l-.07,-w*.1,0]),'rgba(255,255,255,.35)')},-k*.2)})});
   // embedded boulders and cracks
   cells(a,b,.55,(i,cx)=>{const R=mulb(i*23+F.D*5),k=R();const x=cx+R()*.3,y=-.25-R()*(2.7+up);
     if(k<.45){const r=.07+R()*.16+(y>-.8?.06:0);cel(SP([x-r*1.3,y+r*.6,x-r*1.2,y-r*.5,x-r*.2,y-r,x+r*1.1,y-r*.7,x+r*1.3,y+r*.4,x,y+r*.8]),R()<.5?pl.rock:pl.rock2,{sd:r*.35,dx:.4,hl:EL(x-r*.4,y-r*.5,r*.45,r*.2),ha:.45,lw:.6})}
-    else if(k<.58){stk(SO([x,y,x+.1,y+.12,x+.06,y+.25,x+.14,y+.36]),.45,rgba('#1c120b',.55))}
+    else if(k<.58){stk(SO([x,y,x+.1,y+.12,x+.06,y+.25,x+.14,y+.36]),.45)}
     else if(k<.64&&pl.acc){const c=pl.acc;for(let j=0;j<3;j++)fl(EL(x+j*.07,y+.02*(j%2),.05,.035),rgba(c,.55))}});
   // cave openings onto the deep cavern (cut out; the far layer shows through)
   const mouth=(x,w,h)=>{const y=-.55;
@@ -2781,22 +2788,29 @@ function drawMineWall(a,b){const pl=mpal(F.D),H=F.h||3.2,up=H-3.2,top=-H,bot=(SH
   const fg=g.createLinearGradient(0,0,0,bot);fg.addColorStop(0,pl.floor);fg.addColorStop(.25,sh(pl.floor,.06));fg.addColorStop(1,pl.deep);fl(fl0,fg);
   g.save();g.clip(fl0);
   cells(a,b,.26,(i,cx)=>{const R=mulb(i*17+F.D*3);if(R()<.35)return;const x=cx+R()*.2,y=.04+R()*.3,r=.025+R()*.045;cel(EL(x,y,r*1.5,r),R()<.5?pl.rock:pl.rock2,{sd:r*.4,lw:.45})});
-  [1.2,1.9,2.6].forEach((sy,k)=>{const st=new Path2D();st.moveTo(a-1,sy);cells(a,b,1.1,(i,cx)=>{const R=mulb(i*5+k*77+F.D);st.quadraticCurveTo(cx,sy-.12+R()*.24,cx+.55,sy)});st.lineTo(b+1,sy);st.lineTo(b+1,sy+.8);st.lineTo(a-1,sy+.8);st.closePath();fl(st,'rgba(10,5,10,.16)')});
+  {const W=[1.2,1.9,2.6].map((sy,k)=>earthWave(a,b,1.1,sy,k*77+F.D,.24,.06,.55));fl(waveBand(W[0],W[1]),'rgba(10,5,10,.13)');fl(waveBand(W[1],W[2]),'rgba(10,5,10,.24)');fl(waveBand(W[2],bot),'rgba(10,5,10,.36)')}
   cells(a,b,.7,(i,cx)=>{const R=mulb(i*29+F.D*13),k=R(),x=cx+R()*.3,y=1.0+R()*1.8;if(k<.4){const r=.08+R()*.12;cel(SP([x-r*1.3,y,x-r,y-r*.8,x+r,y-r*.7,x+r*1.3,y,x,y+r*.7]),pl.rock2,{sd:r*.3,lw:.55})}
     else if(k<.48){const o=ORE[(R()*4)|0];cel(PL([x-.06,y,x,y-.08,x+.06,y,x,y+.07]),o.c,{sd:.02,lw:.5})}});
   g.restore();stk(fl0,.8);
   // rails: sleepers + two steel rails
   cells(a,b,.62,(i,cx)=>{cel(RP([cx-.2,.4,cx+.2,.4,cx+.22,.66,cx-.22,.66],.03),'#8a5a34',{sd:.03,lw:.55});fl(EL(cx-.12,.47,.018),'#4d5566');fl(EL(cx+.12,.6,.018),'#4d5566')});
   [.47,.6].forEach((ry,k)=>{const x0=Math.floor((a-1)/.7)*.7,top=[],bot=[];for(let x=x0;x<=b+1.7;x+=.7){const j1=(sfr(x*3.1+k*7)-.5)*.014,j2=(sfr(x*5.7+k*3)-.5)*.012;top.push(x,ry-.032+j1);bot.push(x,ry+.03+j2)}const rl=new Path2D();rl.moveTo(top[0],top[1]);for(let i=2;i<top.length;i+=2)rl.lineTo(top[i],top[i+1]);for(let i=bot.length-2;i>=0;i-=2)rl.lineTo(bot[i],bot[i+1]);rl.closePath();inkSil(rl,.6);fl(rl,'#8f8c88');const hl=new Path2D();hl.moveTo(top[0],top[1]+.012);for(let i=2;i<top.length;i+=2)hl.lineTo(top[i],top[i+1]+.012);g.lineWidth=.014;g.strokeStyle='#cfc6b4';g.stroke(hl);g.lineWidth=OLW*.4/K;g.strokeStyle=OUT;g.stroke(rl)});
-  // ceiling mass with a rocky edge
+  // the ceiling: one mass of rock. Its stalactites grow out of it, so ceiling and stalactites share one outline
   const ce=new Path2D();ce.moveTo(a-1,sky);ce.lineTo(a-1,top);cells(a,b,.5,(i,cx)=>{const R=mulb(i*19+F.D*2);ce.quadraticCurveTo(cx,top+.12+R()*.12,cx+.25,top+(R()-.5)*.08)});ce.lineTo(b+1,top);ce.lineTo(b+1,sky);ce.closePath();
-  const cg=g.createLinearGradient(0,sky,0,top);cg.addColorStop(0,sh(pl.ceil,.06));cg.addColorStop(1,pl.ceil);fl(ce,cg);
-  g.save();g.clip(ce);[[top-1.5,.07,.5],[top-2.7,.1,.45],[top-3.9,.06,.4],[top-5.1,.12,.4]].forEach(([sy,dl,al],k)=>{if(sy<sky-.5)return;const st=new Path2D();st.moveTo(a-1,sy+.55);st.lineTo(a-1,sy);cells(a,b,.9,(i,cx)=>{const R=mulb(i*11+k*53+F.D);st.quadraticCurveTo(cx,sy-.1+R()*.2,cx+.45,sy+(R()-.5)*.08)});st.lineTo(b+1,sy);st.lineTo(b+1,sy+.55);st.closePath();fl(st,rgba(tone(pl.ceil,dl,-.02,0),al));stk(st,.4,rgba('#1a110c',.4))});
-  cells(a,b,1.7,(i,cx)=>{const R=mulb(i*29+F.D*3),y=top-1.9-R()*(Math.max(.5,top-sky-2.4));if(y<sky+.2)return;const x=cx+R()*.6;if(R()<.5){const r=.08+R()*.1;cel(SP([x-r*1.4,y,x-r,y-r*.8,x+r,y-r*.7,x+r*1.4,y,x,y+r*.8]),tone(pl.ceil,.12,-.05,0),{sd:r*.3,lw:.5})}else{const p=SO([x,y-.4,x+.06,y-.1,x-.04,y+.2,x+.03,y+.42]);stk(p,.9,rgba('#2a1a10',.7));stk(p,.4,rgba(tone(pl.ceil,.14,0,0),.8))}});cells(a,b,.62,(i,cx)=>{const R=mulb(i*37+F.D*7),x=cx+R()*.3,y=top-.3-R()*1.1,r=.12+R()*.14;cel(SP([x-r*1.8,y+r*.25,x-r*1.2,y-r*.4,x+r*.3,y-r*.5,x+r*1.7,y-r*.25,x+r*1.9,y+r*.25,x,y+r*.45]),tone(pl.ceil,.015+R()*.03,0,0),{sd:r*.22,lw:.3})});[top-.55,top-1.3,top-2.2].forEach((sy,k)=>{const st=new Path2D();st.moveTo(a-1,sy);cells(a,b,1.0,(i,cx)=>{const R=mulb(i*13+k*71+F.D);st.quadraticCurveTo(cx,sy-.12+R()*.24,cx+.5,sy)});stk(st,.45,rgba('#000000',.35))});g.restore();stk(ce,1.1);
-  // roots and stalactites
+  const ST=F.stal.filter(([x])=>x>a-1&&x<b+1).map(([x,l,wd])=>{const p=new Path2D(),y=top-.1;p.moveTo(x-wd*1.5,y);p.bezierCurveTo(x-wd*1.05,top+l*.12,x-wd*.5,top+l*.62,x-wd*.2,top+l*.93);p.quadraticCurveTo(x+wd*.02,top+l*1.07,x+wd*.2,top+l*.92);p.bezierCurveTo(x+wd*.42,top+l*.6,x+wd*.95,top+l*.14,x+wd*1.45,y);p.closePath();return {p,x,l,wd}});
   F.roots.forEach(([x,l,p])=>{if(x<a-1||x>b+1)return;const r=SO([x,top+.05,x+.08,top+l*.35,x-.06+Math.sin(p)*.05,top+l*.7,x+Math.sin(p)*.06,top+l]);stk(r,1.5);stk(r,.6,'#7a4a2a')});
-  F.stal.forEach(([x,l,wd])=>{if(x<a-1||x>b+1)return;const p=new Path2D();p.moveTo(x-wd,top+.06);p.bezierCurveTo(x-wd*.75,top+l*.45,x-wd*.28,top+l*.8,x-wd*.12,top+l*.95);p.quadraticCurveTo(x+wd*.05,top+l*1.04,x+wd*.16,top+l*.93);p.bezierCurveTo(x+wd*.35,top+l*.7,x+wd*.7,top+l*.4,x+wd,top+.06);p.closePath();
-    cel(p,tone(pl.ceil,.1,0,0),{sd:wd*.35,dx:-.9,dy:0,hl:EL(x-wd*.35,top+l*.3,wd*.12,l*.2),ha:.35,lw:.85})});
+  g.lineWidth=OLW*1.42/K;g.strokeStyle=OUT;g.lineJoin='round';[ce,...ST.map(q=>q.p)].forEach(p=>g.stroke(p));
+  const cg=g.createLinearGradient(0,sky,0,top);cg.addColorStop(0,sh(pl.ceil,.06));cg.addColorStop(1,pl.ceil);fl(ce,cg);
+  ST.forEach(({p,x,l,wd})=>{fl(p,tone(pl.ceil,.085,0,0));g.save();g.clip(p);const box=c=>{g.fillStyle=c;g.fillRect(x-wd*2,top-.12,wd*4,l*1.1+.2)},sg=g.createLinearGradient(x-wd*.5,0,x+wd*.75,0),up=g.createLinearGradient(0,top+.05,0,top+.05+Math.max(.26,l*.62));
+    sg.addColorStop(0,rgba(sh(pl.ceil,.2),0));sg.addColorStop(1,rgba(sh(pl.ceil,.2),.75));box(sg);up.addColorStop(0,pl.ceil);up.addColorStop(1,rgba(pl.ceil,0));box(up);
+    stk(SO([x-wd*.42,top+l*.24,x-wd*.3,top+l*.47,x-wd*.12,top+l*.72]),.45,tone(pl.ceil,.17,0,0));g.restore()});
+  g.save();g.clip(ce);
+  {const W=[1.05,2.35,3.6,4.9].map(d=>top-d).filter(y=>y>sky-.4).map((y,k)=>earthWave(a,b,.9,y,k*53+F.D*3,.22,.08,.45));W.forEach((w,k)=>fl(waveBand(w,sky-1),k%2?sh(pl.ceil,.05):tone(pl.ceil,.02,-.01,0)))}
+  // stones in the rock, in loose handfuls, and here and there a crack
+  for(let j=0;top-.62-j*1.02>sky-.3;j++){const y0=top-.62-j*1.02;cells(a,b,1.45,(i,cx)=>{const R=mulb(i*37+j*211+F.D*7),x=cx+(j%2?.72:0)+(R()-.5)*.6,y=y0+(R()-.5)*.36,k=R();
+      if(k<.3){if(k<.1){stk(SO([x,y-.22,x+.07,y-.06,x+.01,y+.08,x+.1,y+.26]),.45);stk(SO([x+.01,y+.08,x-.08,y+.18]),.4)}return}
+      const r=.12+R()*.1,c=tone(pl.ceil,.05+R()*.03,-.015,0),d=R()<.5?1:-1;if(R()<.6)rockStone(x+d*r*1.25,y+r*(.2+R()*.35),r*(.55+R()*.15),sh(c,.05),R);rockStone(x,y,r,c,R);if(R()<.35)rockStone(x-d*r*(1.9+R()*.5),y-r*(R()*.9),r*.4,c,R)})}
+  g.restore();
   // wooden supports with iron brackets
   F.beams.forEach(bm=>{const x=bm.x;if(x<a-2||x>b+2)return;const wc='#a86b3a';
     const cy=-3.06-up;
@@ -4485,10 +4499,10 @@ function manaDrop(){cel(SP([0,-.5,.3,-.02,.32,.22,.14,.44,-.14,.44,-.32,.22,-.3,
    with three pockets and two scroll loops; the spell book open on a lectern. Tap a bottle to read it and again to pocket it, a pocket to put
    its bottle back, a corner of the book to turn the page, and the seal to learn the spell or ready it ---------- */
 function apothLay(u,fy){const land=SW>SH,top=Math.round(hudBot())+10,hs=u*.95,m=k=>[0,1,2].map(k);let L;
-  if(!land){const S=Math.min(u*1.12,104),q=S/86,sy=Math.max(top+.95*S+12,($('snd').getBoundingClientRect().bottom||0)+.95*S),by=sy+78*q,x0=12,x1=SW-12,R=24*q,y0=by+16*q+2.12*R+12,y1=fy-1.46*hs,bh=Math.min((SW-44)*.56,y1-y0),bw=bh/.56;
+  if(!land){const S=Math.min(u*1.12,104),q=S/86,sy=Math.max(top+.95*S+12,($('snd').getBoundingClientRect().bottom||0)+.95*S),by=sy+78*q,x0=12,x1=SW-12,R=24*q,y0=by+16*q+2.12*R+12,y1=fy-1.46*hs,bh=Math.min((SW-16)*.58,y1-y0),bw=bh/.58;
     L={shelf:{x0,x1,y:sy,xs:[0,1,2,3].map(i=>lerp(x0+.5*S,x1-.5*S,i/3)),S},belt:{x0:16,x1:SW-16,y:by,pk:m(i=>66*q+i*58*q),sc:[SW-98*q,SW-50*q],R,q},
       book:{cx:SW/2,cy:y0+(y1-y0)/2,w:bw,h:bh},hx:.72*u,side:1}}
-  else{const ws=Math.max(2.15*u,SW*.24),gp=.2*u,W=SW-ws-2.4*gp,wm=W*.5,bw=Math.min(W*.5,(fy-top)*.86/.56*.8),bh=bw*.56,S=Math.min(wm/3.7,(fy-top)*.36),q=S/70,x0=ws,x1=x0+wm,R=17*q,gh=.95*S+66*q+16*q+2.12*R,sy=top+.95*S+Math.max(4,(fy-.72*u-top-gh)*.5),by=sy+66*q,cx=(x1+gp+SW-gp)/2;
+  else{const ws=Math.max(2.15*u,SW*.24),gp=.24*u,gr=.38*u,W=SW-ws-gp-gr,wm=W*.5,bw=Math.min(W*.5,(fy-top)*.7/.58),bh=bw*.58,S=Math.min(wm/3.7,(fy-top)*.36),q=S/70,x0=ws,x1=x0+wm,R=17*q,gh=.95*S+66*q+16*q+2.12*R,sy=top+.95*S+Math.max(4,(fy-.72*u-top-gh)*.5),by=sy+66*q,cx=(x1+gp+SW-gr)/2;
     L={shelf:{x0,x1,y:sy,xs:[0,1,2,3].map(i=>lerp(x0+.5*S,x1-.5*S,i/3)),S},belt:{x0,x1,y:by,pk:m(i=>x0+52*q+i*45*q),sc:[x1-72*q,x1-32*q],R,q},
       book:{cx,cy:Math.min(fy-.5*u-bh/2,Math.max(sndBot()+10+bh/2,(top+fy)/2-.1*u)),w:bw,h:bh},hx:Math.max(.8*u,ws*.3),bubW:ws-34,xMax:x0-6}}
   L.land=land;L.top=top;L.q=L.belt.q;return L}
@@ -4506,11 +4520,11 @@ function priceTagC(x,y,n,ok,fs){const s=fmt(n);g.font=`700 ${fs}px ${FONT}`;cons
   tf(0,0,1,()=>{K=1;const p=RPB([x-w/2+6,y-h/2,x+w/2,y-h/2,x+w/2,y+h/2,x-w/2+6,y+h/2,x-w/2,y],1.5,.5,n%7+2);cel(p,ok?'#f4e6c4':'#d8c8a6',{sd:2,lw:.9});stk(CIR(x-w/2+7,y,1.6),.6,'#8a7558')});
   tf(x-w/2+8+fs*.55,y,fs*.95,()=>coinIco());g.fillStyle=ok?INK:'#8a7558';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(s,x-w/2+10+fs*1.22,y+fs*capR());return w}
 function apShelf(L,t){const s=L.shelf,S=s.S,V=room.ap,q=L.q;
-  tf(0,0,1,()=>{K=1;[[s.x0+20*q,1],[s.x1-20*q,-1]].forEach(([x,d])=>cel(PL([x-4*q*d,s.y+8*q,x+4*q*d,s.y+8*q,x+4*q*d,s.y+30*q]),'#5c5854',{sd:1,lw:.9}));plank(s.x0,s.y+4*q,s.x1,s.y+4*q,9*q,'#7a5236',{lw:1})});
+  tf(0,0,1,()=>{K=1;[(s.xs[0]+s.xs[1])/2,(s.xs[2]+s.xs[3])/2].forEach(x=>cel(SP([x-7*q,s.y+5*q,x+7*q,s.y+5*q,x+6.6*q,s.y+13*q,x+4*q,s.y+19*q,x-4*q,s.y+19*q,x-6.6*q,s.y+13*q],.6),'#6a452c',{sd:2*q,dx:-.6,lw:1}));plank(s.x0,s.y+4*q,s.x1,s.y+4*q,9*q,'#7a5236',{lw:1})});
   POTK.forEach((k,i)=>{const x=s.xs[i],pr=potPrice(k),ok=M.coins>=pr&&pkN()<3,sel=V.sel===k,b=V.bump[k]?Math.max(0,1-(t-V.bump[k])*4):0;
     if(sel){lglow(x,s.y-.42*S,S*.62,'#ffe8a0',.3)}
     tf(x,s.y-.38*S-b*6,S*(1+b*.06),()=>potArt(k));
-    const ty=s.y+28*q;stk(SO([x-6*q,s.y+9*q,x-6*q,ty-8*q]),.8,'#8a7a62');priceTagC(x,ty,pr,ok,Math.round(14*q));
+    const ty=s.y+33*q;stk(SO([x-6*q,s.y+9*q,x-6*q,ty-8*q]),.8,'#8a7a62');priceTagC(x,ty,pr,ok,Math.round(14*q));
     addHot(x-.36*S,s.y-.9*S,.72*S,.9*S+ty-s.y+14*q,()=>apTapPot(k))})}
 function apPouch(x,y,R,k){// a leather pouch on the strap: an empty one has its flap shut; a full one shows its bottle's neck and cork
   if(k)tf(x,y-.1*R,2.1*R,()=>potArt(k));
@@ -4527,33 +4541,46 @@ function apBelt(L,t){const b=L.belt,q0=b.q,sg=20*q0,p=new Path2D();p.moveTo(b.x0
   tf(b.x0+19*q0,apSag(b,b.x0+19*q0),q0,()=>{const q=new Path2D();q.rect(-8,-10,16,20);q._bb=[-8,-10,8,10];g.save();g.lineWidth=4.5+OLW*.84/K;g.strokeStyle=OUT;g.stroke(q);g.lineWidth=4.5;g.strokeStyle='#c9a24a';g.stroke(q);g.restore();cord(SO([0,-8,0,8]),2,'#c9a24a')});
   const V=room.ap;b.pk.forEach((x,i)=>{const it=M.pk[i],y=apSag(b,x)+3,fly=V.fly&&V.fly.to===i&&V.fly.dir>0;apPouch(x,y,b.R,it&&!fly?it.k:null);addHot(x-b.R*1.05,y-b.R*.8,b.R*2.1,b.R*3,()=>apTapPocket(i))});
   b.sc.forEach((x,j)=>{const k=M.spE[j],y=apSag(b,x)+1;apScroll(x,y,b.R*.9,k);addHot(x-b.R,y-b.R*.6,b.R*2,b.R*2.8,()=>apTapScroll(j))})}
-function apBook(L,t){const B=L.book,V=room.ap,k=SPK[V.pg],S=SPELL[k],own=!!M.spl[k],rd=M.spE.includes(k),x0=B.cx-B.w/2,x1=B.cx+B.w/2,y0=B.cy-B.h/2,y1=B.cy+B.h/2,fl2=V.flip?Math.max(0,1-(t-V.flip)*5):0,z=B.h/160;
-  // the lectern: a slanted board on a turned post with a three-footed base
-  tf(0,0,1,()=>{K=1;const px=B.cx,pb=room.fy;plank(px,y1+6,px,pb-6*z,12*z,'#6e4a32',{lw:1});cel(RPB([px-34*z,pb-12*z,px+34*z,pb-12*z,px+28*z,pb+2,px-28*z,pb+2],3,1,3),'#6e4a32',{sd:2,lw:1});
-    cel(RPB([x0-6*z,y1-2,x1+6*z,y1-2,x1-2,y1+14*z,x0+2,y1+14*z],3,1,5),'#7a5236',{sd:2,lw:1})});
-  // the cover, then the two pages, which bow toward the spine
-  tf(0,0,1,()=>{K=1;cel(RPB([x0-10*z,y0-4*z,x1+10*z,y0-4*z,x1+10*z,y1+8*z,x0-10*z,y1+8*z],5,1,7),'#6a3a2a',{sd:3,lw:1.1});
-    [-1,1].forEach(d=>{const ox=d<0?x0:x1,p=new Path2D();p.moveTo(B.cx,y0+7);p.quadraticCurveTo((B.cx+ox)/2,y0-5,ox,y0);p.lineTo(ox,y1);p.quadraticCurveTo((B.cx+ox)/2,y1-6,B.cx,y1+3);p.closePath();p._bb=[Math.min(B.cx,ox),y0-5,Math.max(B.cx,ox),y1+3];
-      cel(p,'#f1e4c6',{sd:5,dx:-d,lw:1});[3,6].forEach(o=>stk(SO([ox-d*2,y1+o*.5,(B.cx+ox)/2,y1-6+o*.5,B.cx,y1+3+o*.3]),.4,'rgba(120,90,50,.45)'))});
-    const sg=g.createLinearGradient(B.cx-18,0,B.cx+18,0);sg.addColorStop(0,'rgba(90,60,30,0)');sg.addColorStop(.5,'rgba(90,60,30,.32)');sg.addColorStop(1,'rgba(90,60,30,0)');g.fillStyle=sg;g.fillRect(B.cx-18,y0+2,36,B.h-2);
-    cel(RPB([B.cx-4*z,y1,B.cx+4*z,y1,B.cx+5*z,y1+22*z,B.cx,y1+17*z,B.cx-5*z,y1+22*z],1,.5,9),'#a8402c',{sd:1,lw:.8})});
+// the lectern: a turned post on three carved feet, with two brackets under the desk. Every part keeps its own size; only the plain shaft is longer or shorter
+function apLectern(cx,y,yb,z){const W='#7a5236',D='#6e4a32',h=(yb-y)/z;tf(cx,yb,z,()=>{
+  [-1,1].forEach(d=>{const p=new Path2D();p.moveTo(d*5,-27);p.bezierCurveTo(d*20,-27,d*27,-15,d*37,-9.5);p.bezierCurveTo(d*42,-7,d*50,-8,d*50,-2);p.quadraticCurveTo(d*50,2.5,d*44,2.5);p.lineTo(d*36,2.5);p.bezierCurveTo(d*28,1.5,d*21,-7,d*5,-9);p.closePath();p._bb=[Math.min(d*5,d*50),-27,Math.max(d*5,d*50),2.5];cel(p,W,{sd:2,dx:.3,lw:1})});
+  if(h>58){const b=-h,p=new Path2D();p.moveTo(-6,-30);p.lineTo(-5.4,b+24);p.lineTo(5.4,b+24);p.lineTo(6,-30);p.closePath();p._bb=[-6,b+24,6,-30];cel(p,W,{sd:2,dx:-.7,dy:0,lw:1});
+    if(h>92)cel(SP([-6,-39,-10.5,-47,-10,-54,-6,-64,6,-64,10,-54,10.5,-47,6,-39]),W,{sd:2.4,dx:-.7,dy:.2,lw:1});
+    [-1,1].forEach(d=>{const q=new Path2D();q.moveTo(d*4,b);q.lineTo(d*44,b);q.bezierCurveTo(d*43,b+9,d*30,b+7,d*24,b+14);q.bezierCurveTo(d*19,b+20,d*15,b+27,d*4,b+29);q.closePath();q._bb=[Math.min(d*4,d*44),b,Math.max(d*4,d*44),b+29];cel(q,D,{sd:2,dx:-.5,lw:1})});
+    cel(RPB([-9,b,9,b,8,b+33,-8,b+33],2,.5,4),W,{sd:2,dx:-.6,lw:1})}
+  cel(RPB([-10,-33,10,-33,11,-8,-11,-8],2.5,.5,6),W,{sd:2.4,dx:-.7,lw:1});
+  cel(SP([-7.5,-12,0,-14,7.5,-12,10,-5,8.5,3.5,-8.5,3.5,-10,-5]),W,{sd:2.4,dx:-.6,lw:1})})}
+// an old spell book lying open: leather boards with brass corners, a thick block of pages that sinks into the spine, a ribbon
+function bookOpen(X0,Y0,X1,Y1,z){const cx=(X0+X1)/2,r=7*z,cv=new Path2D(),e=[Y0,Y1];cv.moveTo(cx,Y0+4*z);cv.quadraticCurveTo(cx-6*z,Y0,cx-15*z,Y0);cv.lineTo(X0+r,Y0);cv.quadraticCurveTo(X0,Y0,X0,Y0+r);cv.lineTo(X0,Y1-r);cv.quadraticCurveTo(X0,Y1,X0+r,Y1);cv.lineTo(X1-r,Y1);cv.quadraticCurveTo(X1,Y1,X1,Y1-r);cv.lineTo(X1,Y0+r);cv.quadraticCurveTo(X1,Y0,X1-r,Y0);cv.lineTo(cx+15*z,Y0);cv.quadraticCurveTo(cx+6*z,Y0,cx,Y0+4*z);cv.closePath();cv._bb=[X0,Y0,X1,Y1];cel(cv,'#7a4030',{sd:3,lw:1});
+  [[X0,1],[X1,-1]].forEach(([x,sx])=>[[Y0,1],[Y1,-1]].forEach(([y,sy])=>{const p=new Path2D(),q=24*z;p.moveTo(x,y+sy*q);p.lineTo(x,y+sy*r);p.quadraticCurveTo(x,y,x+sx*r,y);p.lineTo(x+sx*q,y);p.quadraticCurveTo(x+sx*17*z,y+sy*17*z,x,y+sy*q);p.closePath();p._bb=[Math.min(x,x+sx*q),Math.min(y,y+sy*q),Math.max(x,x+sx*q),Math.max(y,y+sy*q)];cel(p,'#c29a4a',{sd:2,lw:1})}));
+  const leaf=(d,o)=>{const w=(X1-X0)/2-9*z+o,ox=cx+d*w,yt=Y0+8*z,yb=Y1-15*z+o,p=new Path2D();p.moveTo(cx,yt+7*z);p.bezierCurveTo(cx+d*w*.14,yt-6*z,cx+d*w*.5,yt-4*z,ox,yt);p.lineTo(ox,yb);p.bezierCurveTo(cx+d*w*.5,yb-4*z,cx+d*w*.14,yb-6*z,cx,yb+7*z);p.closePath();p._bb=[Math.min(cx,ox),yt-4*z,Math.max(cx,ox),yb+7*z];return p};
+  [-1,1].forEach(d=>{const bk=leaf(d,3.6*z);cel(bk,'#dcc9a0',{sd:0,lw:1});g.save();g.clip(bk);[2.4,1.2].forEach(o=>stk(leaf(d,o*z),.4,'#a88e62'));const p=leaf(d,0);cel(p,'#f1e4c6',{sd:5,dx:-d,dy:.4,lw:0});stk(p,.4,'#a88e62');g.restore()});
+  const sg=g.createLinearGradient(cx-24*z,0,cx+24*z,0);[[0,0],[.3,.1],[.5,.42],[.7,.1],[1,0]].forEach(([a,b])=>sg.addColorStop(a,`rgba(90,60,30,${b})`));g.fillStyle=sg;g.fillRect(cx-24*z,Y0+12*z,48*z,Y1-Y0-24*z);
+  stk(SO([cx,Y0+15*z,cx,Y1-8*z]),1)}
+function apBook(L,t){const B=L.book,V=room.ap,k=SPK[V.pg],S=SPELL[k],own=!!M.spl[k],rd=M.spE.includes(k),z=B.h/176,X0=B.cx-B.w/2,X1=B.cx+B.w/2,Y0=B.cy-B.h/2,Y1=B.cy+B.h/2,x0=X0+9*z,x1=X1-9*z,y0=Y0+8*z,y1=Y1-15*z,H=y1-y0,fl2=V.flip?Math.max(0,1-(t-V.flip)*5):0;
+  tf(0,0,1,()=>{K=1;apLectern(B.cx,Y1+3*z,room.fy,z);bookOpen(X0,Y0,X1,Y1,z);
+    // the lip that holds the book, and the ribbon that hangs over it
+    plank(B.cx-.35*B.w,Y1+2*z,B.cx+.35*B.w,Y1+2*z,12*z,'#7a5236',{lw:1});
+    cel(RPB([B.cx-4.5*z,Y1-8*z,B.cx+4.5*z,Y1-8*z,B.cx+5.5*z,Y1+22*z,B.cx,Y1+16*z,B.cx-5.5*z,Y1+22*z],1,.5,9),'#a8402c',{sd:1,lw:1})});
   g.save();if(fl2>0){g.globalAlpha=1-fl2*.8}
   // the left page: the spell, painted
-  tf((x0+B.cx)/2,B.cy-8*z,B.h*.6,()=>spellArt(k));
+  tf((x0+B.cx)/2,y0+H*.44,H*.68,()=>spellArt(k));
   // the right page: its name, its mana, one line on what it does; at the foot the seal (learn) or a ribbon (ready)
-  const rx=(B.cx+x1)/2,pw=B.w/2-26*z,fs=Math.round(clamp(B.h*.1,15,40)),cr=capR();g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=INK;g.font=`700 ${fs+2}px ${FONT}`;g.fillText(S.n,rx,y0+B.h*.15+(fs+2)*cr);
-  g.font=`700 ${fs-2}px ${FONT}`;const ms=S.mana+' mana',mw=g.measureText(ms).width;tf(rx-mw/2-fs*.38,y0+B.h*.3,fs*.95,()=>manaDrop());g.fillStyle='#2c5ea4';g.textAlign='left';g.fillText(ms,rx-mw/2+fs*.28,y0+B.h*.3+(fs-2)*cr);
-  g.font=`italic 600 ${fs-3}px ${FONT}`;g.fillStyle='#4a3424';g.textAlign='center';const ws=S.pg.split(' '),ln=[];let l='';ws.forEach(w=>{const t2=l?l+' '+w:w;if(g.measureText(t2).width>pw&&l){ln.push(l);l=w}else l=t2});ln.push(l);
-  ln.forEach((s,i)=>g.fillText(s,rx,y0+B.h*.47+i*(fs-1)+(fs-3)*cr));
-  const sy=y1-B.h*.17;
+  const rx=(B.cx+x1)/2+1.5*z,pw=x1-B.cx-18*z,fs=Math.round(clamp(H*.125,15,40)),cr=capR();let f2=Math.round(fs*.86);g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=INK;g.font=`700 ${fs+2}px ${FONT}`;g.fillText(S.n,rx,y0+H*.15+(fs+2)*cr);
+  g.font=`700 ${fs-2}px ${FONT}`;const ms=S.mana+' mana',mw=g.measureText(ms).width;tf(rx-mw/2-fs*.38,y0+H*.32,fs*.95,()=>manaDrop());g.fillStyle='#2c5ea4';g.textAlign='left';g.fillText(ms,rx-mw/2+fs*.28,y0+H*.32+(fs-2)*cr);
+  // two lines at most: a longer text is set a little smaller
+  let ln;const wrap=()=>{g.font=`italic 600 ${f2}px ${FONT}`;ln=[];let l='';S.pg.split(' ').forEach(w=>{const q=l?l+' '+w:w;if(g.measureText(q).width>pw&&l){ln.push(l);l=w}else l=q});ln.push(l)};for(wrap();ln.length>2&&f2>12;wrap())f2--;
+  g.fillStyle='#4a3424';g.textAlign='center';ln.forEach((s,i)=>g.fillText(s,rx,y0+H*.5+i*f2*1.14+f2*cr));
+  const sy=y1-H*.17;
   if(!own){const pr=splPrice(k),ok=M.coins>=pr,cf=V.cf===k;tf(rx-pw*.42,sy,z,()=>{const sp=SP([-13,-2,-11,-9,-4,-13,4,-13,11,-9,13,-2,12,6,6,12,-3,13,-10,9]);cel(sp,cf?'#c0503a':'#a8402c',{sd:2.5,dx:-.5,lw:1});stk(CIR(0,0,7),.8,'#7e2a1e');tf(0,0,8,()=>spellArt(k))});
-    priceTagC(rx+pw*.16,sy,pr,ok,fs-3);if(cf){g.font=`700 ${fs-4}px ${FONT}`;g.fillStyle='#8e2a20';g.textAlign='center';g.textBaseline='alphabetic';g.fillText('Tap again to learn',rx,sy+fs+1+(fs-4)*cr)}}
+    priceTagC(rx+pw*.16-9*z,sy,pr,ok,fs-3);if(cf){g.font=`700 ${fs-4}px ${FONT}`;g.fillStyle='#8e2a20';g.textAlign='center';g.textBaseline='alphabetic';g.fillText('Tap again to learn',rx,sy+fs+1+(fs-4)*cr)}}
   else{const c=rd?'#c9a24a':'#7e9a6a',s=rd?'Readied':'Ready it';g.font=`700 ${fs-2}px ${FONT}`;const rw=(g.measureText(s).width+26*z)/z;
     tf(rx,sy,z,()=>{const rb=PL([-rw/2,-11,rw/2,-11,rw/2-6,0,rw/2,11,-rw/2,11,-rw/2+6,0]);cel(rb,c,{sd:2,lw:1})});g.fillStyle=rd?'#3e2a1c':'#24301c';g.textAlign='center';g.fillText(s,rx,sy+(fs-2)*cr)}
   g.restore();
   // turned-up corners to turn the page, and a dot for every page
-  [-1,1].forEach(d=>{const on=d<0?V.pg>0:V.pg<SPK.length-1,cx=d<0?x0:x1,cy=y1;if(!on)return;tf(0,0,1,()=>{K=1;const p=PL([cx-d*22*z,cy,cx,cy,cx,cy-22*z]);cel(p,'#e2d0aa',{sd:2,lw:1})});addHot(d<0?x0-14:x1-20-20*z,y1-44*z,34+20*z,14+44*z,()=>apFlip(d))});
-  SPK.forEach((q,i)=>fl(CIR((x0+B.cx)/2+(i-1.5)*12*z,y1-13*z,(i===V.pg?3.6:2.6)*z),i===V.pg?'#6a3a2a':'rgba(106,58,42,.45)'));
+  [-1,1].forEach(d=>{const on=d<0?V.pg>0:V.pg<SPK.length-1,ox=d<0?x0:x1;if(!on)return;tf(0,0,1,()=>{K=1;fl(PL([ox-d*24*z,y1-.6*z,ox,y1,ox,y1-24*z]),'#cbb588');
+    const p=new Path2D();p.moveTo(ox-d*24*z,y1-.6*z);p.quadraticCurveTo(ox-d*17*z,y1-10*z,ox-d*19*z,y1-19*z);p.quadraticCurveTo(ox-d*9*z,y1-17*z,ox,y1-24*z);p.closePath();p._bb=[Math.min(ox,ox-d*24*z),y1-24*z,Math.max(ox,ox-d*24*z),y1];cel(p,'#e8d8b4',{sd:2,dx:d,lw:1})});addHot(d<0?X0-6:x1-20-20*z,y1-44*z,40+20*z,24+44*z,()=>apFlip(d))});
+  SPK.forEach((q,i)=>fl(CIR((x0+B.cx)/2+(i-1.5)*12*z,y1-15*z,(i===V.pg?3.6:2.6)*z),i===V.pg?'#6a3a2a':'rgba(106,58,42,.45)'));
   addHot(B.cx+8,sy-18*z,B.w/2-30*z,36*z,()=>apSeal(k))}
 // a bottle bought flies from the shelf into its pocket; one put back flies home
 function apFly(L,t){const V=room.ap,F=V.fly;if(!F)return;const e=(t-F.t0)/.42;if(e>=1){V.fly=null;return}const s=L.shelf,b=L.belt,ax=s.xs[POTK.indexOf(F.k)],ay=s.y-.38*s.S,bx=b.pk[F.to],by=apSag(b,bx)+3+.44*b.R,
