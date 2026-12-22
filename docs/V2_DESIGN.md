@@ -1179,6 +1179,22 @@ Still only in `active/`; v2's own combat is unchanged until Daniel says so. He l
 
 **Tools:** `active/tools/balance.js` runs the bots. Results in V2_BALANCE.md.
 
+### N6: Daniel's town and general fixes (22 Dec 2026)
+
+From his playtest notes. These are in `v2/` only. The combat page (`active/`) and the root game are unchanged.
+
+- **Font.** Mouse Memoirs (OFL), the closest free match to the hand lettering in Swords & Souls. Licences are in `v2/CREDITS.md`.
+- **Speech bubbles.** They come from the character who speaks (smith, lift man, coach, mole, alchemist), never from a building. The text size follows the screen (`sayPx`), a line pops in with a sound, and a bubble keeps clear of the sound button.
+- **Rooms.** The Forge and Potions & Spells have a closer camera (`roomCam`), and their layouts (`forgeLay`, `apothLay`) are sized from the wall that is really there. On a wide screen the four Forge upgrades hang 2 by 2 beside the smith. The Training Hall's stations grow with the screen.
+- **Museum hall.** A soft light falls on every exhibit, empty pedestals too (`hallLight`). A Legendary or better has a taller, brighter light in its own colour. The journal's glass case is now a whole showcase, clear of the pilaster. A framed achievement opens where the miner stands: a tap opens it and a second tap closes it, or a mouse rests on it for half a second (`hallHover`).
+- **Mole Den.** Redrawn as one hill in which every piece has its own place (`bMole`, layout in `MDN`). The mole (`moleNow` is his state, `drawMole` his art) looks at the miner, waves and stays up while he talks. Tapped, he giggles, ducks and pops up elsewhere: burrow, carrot bed, window. Found three times running, he gives in.
+- **Sweeper.** He walks in front of the lamp post.
+- **Hanging signs.** The hammer sign and the flask sign hang from a thicker iron bracket (`signArm`).
+- **Lift cart.** Empty by default. It fills with gems as away-time coins build up. The old look is the full cart: one hour of income (`cartFill`).
+- **Birds.** A tapped bird sings one time in three (a real CC0 recording).
+
+Still open: the Museum's outside. Daniel sees a sketch before anything is built.
+
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
 - **Alchemist:** on the Vault's plot, at the left end next to the Forge. Before World 2 it stands boarded up.
