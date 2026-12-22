@@ -32,6 +32,7 @@ Daniel writes or speaks in Hebrew, sometimes in English. Reply in the language o
   - In `v2/` the MUSEUM sign has its own fancier face (Cinzel Decorative).
   - Every sign, plate, button and HUD plaque needs clear, equal space between its text and the outline above and below. Measure it in a zoomed screenshot.
   - Text is dark, carved or painted, never white on black.
+- **Keepers are big in their rooms** (Daniel, 2026-12-22): in `v2/` the character who runs a building stands in front, about a quarter of a phone's height. The layouts are `forgeLay`, `apothLay`, `vaultLay`, `hallLayout` and `liftLay`; check short screens too (390x664, 750x342).
 - **Minimal text:** no menu-heavy popups. Tapping a building drops you into an interactive scene.
 - **Core feeling:** constant tension and bragging-rights moments, with huge comparable numbers and rare finds ("one more run, beat my record").
 
