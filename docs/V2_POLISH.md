@@ -195,6 +195,13 @@ After each step, push and report as described in §0, with before and after scre
 - **Fonts.** Remember to change the font on things, also on the pages he is given.
 - **For the design review (§1).** Look in the whole game for places where two lines sit too close to each other and look cramped, or where things almost run over one another, and fix them. His example: on the new Museum front, the door's outline is tight against the outlines of the pillars on both sides.
 
+Later the same day, after playing the combat page (typed or spoken in Hebrew):
+
+- **The fight's zoom.** Now it is a little too zoomed in; before it was far too little. Some empty tunnel and earth may stay, but not half the screen.
+- **The roll.** He did not like the single circle that fills up every second or so. He wants three circles under the roll button that show how many rolls are left.
+- **The knock-out screens.** A white rectangle with "Knocked out", Try again and Build. It needs a small entrance animation so that it doesn't just pop up, and a completely new design: a wooden sign with logs around it, in the game's own style, the style of the village. This one doesn't wait for the build screen's approval.
+- **The characters' "vortexes"** (a garbled word; understood as their text bubbles): the outline is far too thick, they are too far from the characters, and their colour doesn't suit the game, as if it came from nowhere.
+
 ## Progress
 
 | Step | State |
@@ -204,7 +211,10 @@ After each step, push and report as described in §0, with before and after scre
 | 1a Buttons (§2) | pushed: every frame clean, one even stitched line inside each button, whole round buttons on both pages, HUD plates one height |
 | 1b Combat layout (§4) | pushed: a tall chamber centred in the space above the card and the thumb buttons, the whole arena in view on a computer, characters 8% larger on the phone and about a third larger on a computer; both pages keep clear of a phone's notch, and v2's fight no longer hides his boots behind the health plate |
 | 2a Moustache and faces (§5) | pushed: the miner's moustache parts under his nose and thins out to its tips, with a few strands and the nose's shadow; every townsperson has a face of their own (head, nose, brows, mouth, age, hair, skin), all drawn with the miner's eye, light and outline; rat, Brute, King, town mole, birds and hens have his soft brown eyes instead of glossy black ones. The enemies' bodies are unchanged |
-| 2b Stretched structures (§3) | not started |
+| Combat page: zoom, three rolls, words over the fighters | pushed: the camera stands halfway between the first page and the last one; the roll has three charges of its own (1.5 s each, a Perfect gives one back) under its button; words and health bars sit close to their owner with the drawing's own outline and lantern colours |
+| Knock-out screens as a wooden sign | in work |
+| Speech bubbles in v2 | in work |
+| 2b Stretched structures (§3) | in work: the mini-games' sign, Pickaxe Strike's bar and boulder, the Training Hall's boulder and the smith's anvil are redrawn. Next: the Vault on a computer, the stones in the mine's rock, the lectern in Potions & Spells |
 | 3a Icons (§8) | not started |
 | 3b Build screen (§9) | not started; the other screens wait for approval |
 | 4 Grumpy design review (§1) | not started |

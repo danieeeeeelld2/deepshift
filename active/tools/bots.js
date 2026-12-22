@@ -17,7 +17,7 @@ window.fight=(bn,lo,round)=>{const B=BOT[bn],LO=__a.LO;Object.assign(LO,JSON.par
     if(th&&tl<th.pl.th&&!busy){// dodge: through the creature or away, whichever ends out of reach
       if(st){__a.rel('strike');st=0;hold=0}
       const smk=LO.sk.indexOf('smoke');if(smk>=0&&p.cd[smk]<=0&&Math.random()<B.use*.5){P('s'+smk);sk++}
-      else if(p.sta>=1){const ok=d=>{const x=p.x+d*Q.roll.dist;return x>.4&&x<10.6&&!__a.zone(x,th)};const a=dirTo(th.x),d=ok(a)?a:ok(-a)?-a:a;mv(d);P('roll');rolls++}}
+      else if(p.rc>=1){const ok=d=>{const x=p.x+d*Q.roll.dist;return x>.4&&x<10.6&&!__a.zone(x,th)};const a=dirTo(th.x),d=ok(a)?a:ok(-a)?-a:a;mv(d);P('roll');rolls++}}
     else if(!busy&&near){const r=__a.r(near),reach=W.sw[0].reach+r-.04,face=dirTo(near.x);
       const use=k=>{let q=decide.get(k);if(!q||A.t>q.t){q={t:A.t+.5,v:Math.random()<B.use};decide.set(k,q)}return q.v};
       // potions, skills, spells
@@ -25,11 +25,11 @@ window.fight=(bn,lo,round)=>{const B=BOT[bn],LO=__a.LO;Object.assign(LO,JSON.par
         const pi=k=>p.pk.indexOf(k);
         if(p.hp<55&&pi('tonic')>=0&&p.potCd<=0&&use('pt'))P('p'+pi('tonic'));
         else if(nd<2&&A.t>2.5&&p.potCd<=0&&use('pb'))for(const k of ['bers','quick','skin'])if(pi(k)>=0&&!p[k]&&(k!=='skin'||p.hp<75)){P('p'+pi(k));break}
-        if(!th||tl>.5){LO.sk.forEach((k,j)=>{if(p.cd[j]>0||p.sta<1.9||!use(k))return;if(k==='slam'&&nd<2.2){P('s'+j);sk++}else if(k==='shield'&&nd<2){P('s'+j);sk++}else if(k==='det'&&nd<1.9&&near.hp>30&&(near.ven+near.cut>=8||(LO.w!=='dagger'&&LO.e!=='venom'))){if(face!==p.face)return;P('s'+j);sk++}});
+        if(!th||tl>.5){LO.sk.forEach((k,j)=>{if(p.cd[j]>0||p.sta<1||!use(k))return;if(k==='slam'&&nd<2.2){P('s'+j);sk++}else if(k==='shield'&&nd<2){P('s'+j);sk++}else if(k==='det'&&nd<1.9&&near.hp>30&&(near.ven+near.cut>=8||(LO.w!=='dagger'&&LO.e!=='venom'))){if(face!==p.face)return;P('s'+j);sk++}});
           if(!(p.slam>0))LO.sp.forEach((k,j)=>{const c={fire:50,wall:40,cloud:45,bolt:75}[k];if(p.mana<c||p.cast||!use(k))return;if(k==='fire'&&(face!==p.face||nd>5||near.hp<15))return;if(k==='wall'&&nd>2.5)return;P('m'+j);sp++})}}
       const dead=th&&tl<th.pl.th+.12;
       // the heavy, by weapon
-      let want=0;if(p.sta>=1.95&&!B.mash&&near.st!=='under'){const wl=near.st==='wind'?near.windT-near.t:0,T=W.hv.ch+W.hv.wu+.08;
+      let want=0;if(p.sta>=1&&!B.mash&&near.st!=='under'){const wl=near.st==='wind'?near.windT-near.t:0,T=W.hv.ch+W.hv.wu+.08;
         if(LO.w==='pick')want=(near.stun>.35||near.open>.6)||(wl>T+.05&&wl<T+.6&&near.k!=='king');
         else if(LO.w==='hammer')want=near.stg>=.95||(near.stg>.55&&wl>T&&near.k!=='king');
         else want=near.cut*2.5+near.ven*2.1>=Math.min(near.hp,LO.e==='venom'?70:42);

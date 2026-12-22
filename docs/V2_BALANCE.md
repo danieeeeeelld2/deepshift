@@ -338,3 +338,13 @@ How many rounds in a row before the first loss (24 climbs a cell; the first six 
 - For a good player the weakest and strongest weapon rows are within about 15% of each other. Twin Daggers ask the most (the shortest reach), so weak players get about 2 rounds less from them.
 - Only mashing Strike wins round 1 and never round 3.
 - Bell Wall is the safe build and Martyr the risky, very strong one: a cursed relic makes every hit that gets through take 40, but bots rarely get hit, so it looks safer here than it is.
+
+**After the roll got three charges of its own (22 Dec 2026).** Rolls no longer cost breath (3 rolls, 1.5 s each; breath 4, 1.9 s each). Rounds won in a row, sharp edge, 12 climbs a cell, before and after:
+
+| Weapon | good | average | weak |
+|---|---|---|---|
+| Pickaxe | 17.5, 17.8 | 11.3, 12.6 | 9.9, 9.1 |
+| Warhammer | 17.8, 16.6 | 13.8, 13.1 | 10.6, 10 |
+| Twin Daggers | 15.7, 16.7 | 11.3, 11.8 | 7.7, 8.3 |
+
+The differences are within the noise of 12 climbs, so the fights are as hard as they were.

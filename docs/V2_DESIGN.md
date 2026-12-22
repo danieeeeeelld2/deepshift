@@ -1177,6 +1177,8 @@ Still only in `active/`; v2's own combat is unchanged until Daniel says so. He l
 - One curse for now: whatever gets through to you takes at least 40 health.
 - Numbers differ from v2: Tuning Fork 50%, Bell 70%, Shackle 25%, Toad 3 venom, Rock Shield 25, Stone Wall 50 mana, venom up to 45.
 
+**The roll has its own three charges (22 Dec 2026, Daniel's wish).** Three circles under the roll button: full is a roll you have, an empty one fills up again from the bottom, one after the other, 1.5 s each. A Perfect gives its roll back at once. With none left the circles shake red and there is one soft sigh, no word. Breath (the four circles beside "You") is now only for heavy blows and skills, so it returns more slowly, 1.9 s each instead of 1.2.
+
 **Tools:** `active/tools/balance.js` runs the bots. Results in V2_BALANCE.md.
 
 ### N6: Daniel's town and general fixes (22 Dec 2026)
