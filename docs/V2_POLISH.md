@@ -1,0 +1,213 @@
+# Deepshift v2: design polish, ore roles and relic depth
+
+> Daniel's message of 2026-12-22, saved word for word. Where it disagrees with earlier messages, this one wins.
+> Progress is tracked at the end of this file.
+
+Daniel loves the active combat, and the dodge most of all. **Keep how it feels.**
+
+**First, finish and deliver what you're working on right now.** You're in the middle of something. Don't drop it, and don't mix this message into it. The moment it's done, push it and send Daniel the link, a few lines about what changed, and screenshots. He must be able to play it right away, without waiting for anything in this message.
+
+**Only then start on this message.** You don't need to wait for his reply to begin.
+
+Where this message disagrees with earlier ones, this one wins.
+
+## 0. Where the work goes, and how big it is (READ THIS FIRST)
+
+**There are two separate places. Don't mix them up.**
+
+| Place | What goes there now |
+|---|---|
+| **Deepshift v2, the game itself** | All the design and polish work: buttons, faces, stretched structures, icons, selection screens, and the grumpy design review's fixes. Also the content changes inside the buildings (§10). Change the real v2 files, not a copy or a demo. |
+| **The separate combat page** | Only the current combat: its screen layout (§4), its clipped round buttons (§2), and small fixes. The visual fixes here apply to it too, so it matches v2. |
+
+If something appears in both places, such as the build screen or an icon, draw it once and use the same art in both.
+
+**Don't build the full combat game now.** That means:
+- No new floors, stages, waves, enemies, weapons, spells or progression on the combat page. Not 200 levels, and not a complete game from start to finish.
+- Don't merge the active combat into v2, and don't change v2's own fights. Daniel will say when.
+- Daniel wants to polish the current combat in small rounds: a small change, he plays it, he answers, then the next one.
+
+**Work in small steps.** Daniel once waited 6 hours for one big, mediocre result, and that must not happen again. After every step: push, write a report of a few lines, and send phone and desktop screenshots with the link. If a step grows large, split it and push the part that's ready. Don't add anything that isn't asked for here.
+
+**Links that open right at the change.** When a step changes something Daniel can play or feel, such as a fight, a building or a new screen, send a link that opens **directly there**, ready to try, without walking through the whole game.
+- For example: straight into the fight, inside the Forge with enough coins and ores to try everything, or on the new build screen.
+- **It must never touch his real save.** Direct links use their own temporary test save.
+- It must work with one tap on his iPhone and on desktop. Open each link yourself, on the live site, before sending it.
+- Put the link at the top of the report, with one line on what to try.
+- Tiny visual fixes don't need their own link; screenshots are enough.
+
+## 1. The grumpy first-timer review (design only)
+
+Start a fresh agent that has never seen the game, its code or these messages. Its role is **a bitter Redditor who has never played this game** and is looking for reasons to tear its visuals apart. It reviews design only, not gameplay.
+
+- Give it screenshots of every screen, room, floor, fight, popup and menu, at phone size and at desktop size. Include close-up crops, because many problems only show when you stare at one detail.
+- For every single object it asks: What is this? Why is it here? What holds it up? Does it belong to this place?
+- Examples of what Daniel means:
+  - A rock that looks fine at a glance, but look longer and it's floating in the air with nothing holding it.
+  - A thing on a wall that you can't identify, because it's just filler.
+- It writes a list: screen, object, what's wrong, and a crop.
+- Fix every valid item. **Everything should look like it's meant to be there.** Redraw the object, support it properly, or remove it. Never cover a problem by adding more decoration.
+- Then run a second fresh agent on the result, and fix what it finds.
+
+## 2. Buttons
+
+The dashed line around the text inside buttons (for example the yellow "Try again" button) **stays**. Daniel likes having it, but it's drawn badly in places. Check every button in the game:
+
+- **The dashed line stays fully inside the button.** On some buttons it crosses the edge, which looks like a mistake.
+- **The dashed line has the same shape as the button's frame,** with an even gap all the way around, and it looks good.
+- **Buttons are clean and perfect.** The natural asymmetry Daniel asked for belongs to the world, not to buttons. Remove the wobble and uneven corners from every button.
+- **No cut-off buttons.** On the combat page, the round buttons (dodge roll, strike and fireball) are clipped at their edges, as if something sliced them. Find the cause and fix it, then check every other button for the same problem.
+
+Check them in every state (normal, pressed, disabled, cooldown), with the longest text, at phone and desktop size.
+
+## 3. Stretched structures
+
+Some structures look like another drawing that was squashed and stretched sideways. Find every one. **Don't rescale them: redesign them** at their real proportions, so each looks like an original drawing made for that spot. Outlines keep the same width everywhere, and details such as bricks, planks and bolts keep their natural size.
+
+## 4. The combat screen's layout
+
+Today the bottom half of the screen holds the miner, the tunnel and all the action, while the top half is just plain earth. On desktop it looks especially odd, and the tunnel isn't even centred.
+
+- Centre the tunnel in the space the player sees, and use the screen well: a larger, better framed fight instead of half a screen of dirt.
+- Make it look natural and beautiful on desktop and phone. Don't fill the empty area with random decoration.
+- On the phone, keep the thumb buttons clear of the fight.
+
+## 5. Faces: one family, different people
+
+Characters have different bodies now, but their faces are all copies of the miner's face.
+
+- **Keep the miner's style, and give each character a face of their own:** a different face shape, nose, brows, mouth, age, hair and expression.
+- **The style must be identical across all characters, townspeople and enemies alike.** An eye can be bigger or smaller, but it's drawn the same way. The miner's eyes are a soft, faded brown, so an enemy can't have jet-black, glossy eyes. That looks like two characters from different games.
+- **The same goes for colour:** not the same colours, but the same kind of palette, softness and shading.
+- **Don't redesign the enemies themselves yet.** Daniel wants to go over them one by one later. For now, only bring their eyes and colour style into the family.
+
+**The miner's moustache: a small upgrade, not a new one.** Today it looks like a slice of pepperoni stuck on his face.
+- Keep its size, colour, position and overall character. He must still look like the same miner at a glance.
+- Make it look like hair that grows from under his nose: a slight parting in the middle, softly tapered ends, a hint of strands, and shading that follows his face.
+- **Don't** make it big, long, curly or a fancy Italian style. If the first thing you notice is "he has a new moustache", it's too much.
+- Check that it sits right when he walks, mines and fights, and in every place he's drawn.
+- Send Daniel a close-up before/after of the face.
+
+## 6. Ores (HUGE EMPHASIS)
+
+**The ores are not a ladder.** You must never climb from one to the next while the previous one stops being useful.
+
+The model is Minecraft's iron. Even in full Netherite armour you still need iron for a great many things. Not one recipe: a whole range of uses across the game. Every material has its own dynamic, and none is simply better or worse than another.
+
+- **Every ore gets a broad role of its own,** with several uses in different parts of the game that fit its character, from the first hour to the endgame.
+- **No ore replaces another.** If a player could stop caring about an ore at some point, the design has failed.
+- **All ores matter equally,** each in its own way. A rarer ore is not a better version of a common one.
+- Today there are four: Copper, Silver, Gold and Crystal. Diamond is a candidate fifth, as the rare one that's exciting to find, but only if it has a role of its own and isn't just "the most expensive".
+
+**Design first, don't build yet.** Send Daniel a short proposal: each ore's character, at least 4 uses in different systems, and why a late-game player still needs it. Wait for his approval.
+
+## 7. Relic depth: builds the players discover (HUGE EMPHASIS)
+
+**This is one of the most important things in the game to Daniel.** Over time, players should discover very specific synergies by themselves. Out of all the relics, someone finds that these particular five work incredibly well together, and it becomes "the Snake build". Someone else finds another. If Deepshift had a community, people would name builds, share them and argue about them, and now and then one would turn out to be broken.
+
+- **Builds are never part of the game.** No build names, set bonuses, tags, recommended combinations or hints. The names belong to the players.
+- **The best builds are not obvious.** "Five Venom relics" is the obvious build, and it should be decent, not the best. The great builds join relics that look unrelated, and make you say "wait, those work together?"
+- **Some builds come out broken, and that's good.** Don't flatten a combination because it's strong. Fix only what crashes the game, loops forever, or makes every other build pointless.
+- **One relic can belong to many builds,** with a different job in each. A relic that looks weak alone may be the missing piece of something great.
+
+**The problem to solve.** Slay the Spire's relics work because there are hundreds of cards for them to act on. Active combat has only a few verbs, so relics would soon run out of things to change. **Our "cards" are everything the player can do and everything that can happen:**
+
+- **Combat actions:** strike, charged strike, dodge, perfect dodge, spells, potions, weapon moves and Forge traits. Every new spell, potion, weapon or trait is a new card, so build up this pool on purpose. It's what makes about 400 relics possible.
+- **Combat events and states:** a kill, a hit taken, low HP, position and distance, elements on an enemy, enemies hitting each other, mana spent, a cooldown ending.
+- **Outside combat:** mining, ores, rigs, coins, potions, curses, the town. Relics can hook into these too, and can link them to combat.
+
+**Daniel's best example: Overwatch's Stadium mode.** It proves this works in active combat, with no cards. A hero has only a handful of abilities, but between rounds you pick Powers that change how those abilities behave, plus items that support them. The same hero can end up playing in completely different ways, and the community finds, names and shares the builds. Take that lesson: a few actions that feel great, and many relics that transform them. Don't copy its actual powers, names or look.
+
+**How to design relics for this:**
+- **A relic changes what an action does, not just a number.** For example, a perfect dodge leaves a trail of fire. Now you have a reason to dodge *through* enemies, and a new play style.
+- **Let relics feed each other.** What one relic produces, another can use, copy, convert or repeat. Effects made by relics count as real events that can trigger other relics, with a safe limit on endless loops.
+- **Rework the 20 relics for active combat.** Several were written for the old timing ring and guard. Keep the object, name and look, and rewrite any ability that no longer fits.
+
+**Test it.** Simulate many random groups of five relics and look for combinations far stronger than the sum of their parts. If the only strong ones are obvious, the pool isn't deep enough. Then have a fresh agent, given only the relic texts, try to find the best builds. The best ones should take it real effort to find.
+
+**Design first, don't build yet.** Send Daniel the list of actions and events, the reworked 20 relics, and a private list of at least 5 non-obvious five-relic builds you found. That list is for Daniel only and never appears in the game.
+
+## 8. Icons: bring them up to the valley's level
+
+The icons on the build screen (Weapon, Edge, Spells, Skills, Relics) are far below the rest of the game. **The spell and skill icons are the worst:** next to the rich, detailed valley they look like a small child's game.
+
+- **The quality bar is the valley.** Put each icon next to a crop of the town. If it looks like it comes from a cheaper game, it isn't done.
+- **Redraw them from scratch, don't touch them up.** Each is a small finished illustration in the house style: a clear silhouette, real volume, cel shading and highlights, rich colour, material texture, and one or two details that give it character.
+- **Each icon shows what the thing does.** A fireball should look hot and in motion, a dodge should feel quick, and Ground Slam should look heavy. No generic symbols, flat shapes or emoji-like drawings.
+- **One family:** the same light direction, outline, level of detail and palette style across all icons, yet no two can be confused.
+- **They must read at their real size** on the phone, including on the round combat buttons. Draw them for that size, with no tiny detail that turns to mush.
+- Do the spells and skills first, then Weapon, Edge and Relics, then every other icon that fails the valley test.
+
+## 9. Selection screens: replace the pale beige panel everywhere
+
+The same selection screen keeps coming back throughout the game: a washed-out, off-white beige panel with plain buttons on it. Daniel finds it ugly, empty, boring and dead. It looks AI-made, and it kills the excitement of choosing something.
+
+**Design a new selection screen that belongs to Deepshift's world:** mining, medieval, wood and iron, warm and charming. The screen itself must be lovely, not just the icons on it.
+
+- **It's a real place or object, not a panel with a texture.** For example, the build screen could be the miner's workbench by lantern light, with his weapon lying on it, spell scrolls pinned to the wood, and relics set in carved hollows. You pick up things, not press rows of buttons.
+- **Each screen fits where you are.** They share one family of materials (timber, forged iron, leather, rope, stone, lantern light), but the Forge, the Vault and the build screen each have their own character. Don't paste one background everywhere.
+- **Rich, but clear.** Warm depth, light and shadow, and worn details that make sense. What you can choose must stand out at once, and text must be easy to read. No random props as filler.
+- **It feels alive:** a flickering lantern, a small reaction when you pick something, a satisfying moment when you equip it. Keep it quick, and never make the player wait.
+- **Keep it easy to use:** thumb-sized targets, clear selected, locked and empty states, and a layout designed for both phone and desktop. Real buttons follow §2.
+
+**Work in this order:** list every screen that uses the beige panel. Fully design **one** of them, the build screen with its new spell and skill icons, and send Daniel phone and desktop screenshots. **Wait for his approval,** then bring the rest into the same family.
+
+## 10. The grumpy content review: what's inside the buildings (v2)
+
+This is a second review, separate from §1. Start another fresh agent as the same bitter Redditor who has never played. **This time it ignores the visuals and judges only the content:** what you can actually do in each building, and whether it means anything.
+
+**Scope:** every town building you can enter (the Forge, Training Hall, Vault, Museum and the rest), **except the Mine**, which stays as it is.
+
+For everything inside, such as each upgrade, item, button and choice, it questions the thing's very essence:
+- What is this really for? What changes in how I play after I get it?
+- **Is it the same thing as its neighbour in a different costume?** The old Forge upgrades are the perfect example: Pickaxe, Drill, Fund and Lamp looked like four upgrades, but all four had one purpose, more coins. The way each got there seemed different but wasn't. That's one upgrade with four names.
+- Is there a real choice here, or do I just buy everything in order of price?
+- If this vanished, would anyone notice?
+- Does this building have a purpose no other building has?
+
+It writes a list per building: each thing, its true purpose in one short sentence, and what it's parallel to. **Things that share the same sentence are duplicates.**
+
+**Then change the content based on that list:**
+- Merge duplicates into one, remove them, or redesign them so each has a purpose of its own that changes how you play. A new name, a new icon or different numbers don't count as a fix.
+- Don't add things just to fill the space a duplicate leaves. Fewer meaningful choices beat many empty ones.
+- Every building ends with its own clear reason to visit.
+- Respect Daniel's earlier decisions, such as endless training, relics at risk, and the Forge's weapon tiers and reforging. Anything that depends on the ores or relics waits for his approval of §6 and §7.
+- Existing saves must keep working. If a removed upgrade was already bought, give the player fair value for it.
+
+**One building at a time, starting with the Forge.** Push each one with a short report: what was parallel, what you changed, and why each remaining thing deserves to exist. Then have a fresh agent repeat the review on the result.
+
+## Order of work and reporting
+
+1. Buttons (§2) and the combat layout (§4).
+2. The moustache and faces (§5), and stretched structures (§3).
+3. The new icons (§8) and the build screen (§9). Stop for Daniel's approval before redoing the other screens, and carry on with the next steps meanwhile.
+4. The grumpy review (§1), after the design work, so it judges the improved version.
+5. The grumpy content review (§10), one building at a time.
+6. The ore proposal (§6) and the relic proposal (§7) in writing. Build neither before Daniel approves.
+
+After each step, push and report as described in §0, with before and after screenshots. Steps that wait for Daniel's approval don't block the others.
+
+---
+
+## Added by Daniel while the work was running (2026-12-22, typed in Hebrew)
+
+- **Sounds.** A sound must fit who makes it, not how strong they are: the mole had an orc's or a troll's voice. It should sound like a mole, and the strong one may get a twist, for example a sound as it charges. A fight as a whole must never overwhelm the ear. The miner's hurt sound was a young knight's; it should fit the old miner and be gentler. The "No breath" sound was loud and annoying when the roll button is tapped again and again: remove it, or make it something very gentle (Claude chooses what sits most naturally).
+- **Fonts.** Remember to change the font on things, also on the pages he is given.
+- **For the design review (§1).** Look in the whole game for places where two lines sit too close to each other and look cramped, or where things almost run over one another, and fix them. His example: on the new Museum front, the door's outline is tight against the outlines of the pillars on both sides.
+
+## Progress
+
+| Step | State |
+|---|---|
+| Sound effects (the work that was running when this message arrived) | pushed |
+| Daniel's notes on the sounds, and the fonts on the pages | pushed: a mole's and a rat's own voices, a charge before the mole's heavy blow, an old man's low grunt, one soft breath instead of the "No breath" sound, fights 3 to 5 dB quieter |
+| 1a Buttons (§2) | in progress |
+| 1b Combat layout (§4) | not started |
+| 2a Moustache and faces (§5) | not started |
+| 2b Stretched structures (§3) | not started |
+| 3a Icons (§8) | not started |
+| 3b Build screen (§9) | not started; the other screens wait for approval |
+| 4 Grumpy design review (§1) | not started |
+| 5 Grumpy content review (§10) | not started |
+| 6a Ore proposal (§6) | not started; build only after approval |
+| 6b Relic proposal (§7) | not started; build only after approval |

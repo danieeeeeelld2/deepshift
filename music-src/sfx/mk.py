@@ -25,6 +25,9 @@ def L(n,a=None,d=9,g=0,r=1,hp=0,lp=0,at=0,fi=.001,fo=None):
     if hp:y=sosfilt(butter(2,hp,'hp',fs=SR,output='sos'),y)
     if lp:y=sosfilt(butter(2,lp,'lp',fs=SR,output='sos'),y)
     y=y/(np.abs(y).max()+1e-9)*10**(g/20);return np.concatenate([np.zeros(int(at*SR)),y])
+def gl(y,a,b):
+    """the pitch slides from a to b across the sound"""
+    n=len(y);p=np.cumsum(np.linspace(a,b,int(n/((a+b)/2))+1));p=p[p<n-1];return np.interp(p,np.arange(n),y)
 def mix(*ls):
     n=max(len(x) for x in ls);y=np.zeros(n)
     for x in ls:y[:len(x)]+=x
@@ -48,6 +51,14 @@ chop=lambda i,**k:o('WEAPAxe_WoodCutAxe_OS_01',[1.85,3.19,5.04,4.17,1.40][i%5],*
 P='VSCO 1 Percussion/';Q='Percussion/'
 glock=lambda n,**k:v(Q+f'Glock/glock_medium_{n}',**{**dict(d=1.1,fo=.7),**k})
 mar=lambda n,**k:v(Q+f'Marimba/Marimba_hit_Outrigger_{n}_loud_01',**{**dict(d=.6,fo=.35),**k})
+# creatures: each has the voice of what it is, whatever its strength. A rat squeaks; a mole sniffs, snuffles and squeaks lower
+snort=lambda i,r=1.5,**k:e('3-257858-A-2',[.246,.75,2.775,3.48,4.473][i%5],**{**dict(d=.2,r=r,hp=320,lp=4600,fi=.008,fo=.09),**k})
+sniff=lambda i,r=1.2,**k:e(['5-234335-A-23','5-234335-A-23','3-112557-B-23','3-112557-B-23'][i%4],[2.484,.296,1.469,1.033][i%4],**{**dict(d=.25,r=r,hp=600,lp=6000,fi=.03,fo=.1),**k})
+eep=lambda r=1.75,**k:e('4-232495-A-6',1.10,**{**dict(d=.36,r=r,hp=420,lp=5600,fi=.008,fo=.14),**k})
+wee=lambda r=2.1,**k:e('4-133047-C-5',2.9,**{**dict(d=.4,r=r,hp=420,lp=5000,fi=.01,fo=.15),**k})
+def charge(q):
+    """a mole about to charge: it snorts faster and higher while its claws scrape the dirt, then a squeak"""
+    t=[0,.21,.40,.57,.72];return mix(*[sniff(i,(1.0+.12*i)*q,at=t[i]/q,g=-4+i) for i in range(5)],*[snort(i,(1.1+.13*i)*q,at=t[i]/q,g=-11+i) for i in range(5)],*[gravel(i,d=.17,r=1.1*q,hp=700,lp=3600,at=(t[i]+.07)/q,g=-15,fo=.1) for i in (0,1,2,3)],wee(2*q,at=.86/q,g=-1))
 def S():
     s={}
     # --- feet ---
@@ -73,8 +84,8 @@ def S():
     slap=lambda i,**k:o(['OBJBag_CanvasCaseDrop_OS_01','FGHTImpt_PunchHarder_OS_01'][i%2],**{**dict(d=.13,lp=4200),**k})
     s['hit']=[mix(o(N('FGHTImpt_PunchRegular',i),d=.22,g=-1),slap(i,r=[1,1.12,.94,1.06,1.18,.9][i-1],g=-4),v(P+f'varWood/slapstick_quiet{1+i%2}',d=.07,r=.7,lp=3200,g=-10)) for i in range(1,7)]
     s['hitH']=[mix(o(N('FGHTImpt_PunchHarder',i),d=.3),o(N('FGHTImpt_Kick',i),d=.24,r=.82,g=-2),slap(1,r=.8,g=-3,d=.2),o('WOODImpt_LargeWoodDrop_OS_01',d=.2,r=1.1,lp=1800,g=-7)) for i in range(1,5)]
-    s['hitC']=[mix(o('FGHTImpt_PunchHardest_OS_01',d=.36),slap(1,r=.86,g=-3,d=.2),o(N('WEAPSwrd_Sword',1+i%2),d=.4,r=q,g=-9,fo=.25),o(N('GOREBone_BonesBreaking',2),.08,d=.12,r=.9,g=-11)) for i,q in ((0,.92),(1,1.05),(0,1.1))]
-    s['cut']=[mix(o(N('WEAPSwrd_Sword',a),d=.2,r=q,hp=600,g=-3),o(N('WHSH_WhooshSmall',b),d=.16,r=1.2,g=-5),o(N('FGHTImpt_PunchRegular',c),d=.12,g=-4),slap(1,d=.08,r=1.3,g=-8)) for a,b,c,q in ((1,1,1,1.05),(1,2,3,1.18),(2,3,4,1.25),(1,1,5,.95))]
+    s['hitC']=[mix(o('FGHTImpt_PunchHardest_OS_01',d=.32,lp=2600),slap(1,r=.86,g=-3,d=.2,lp=3400),o(N('FGHTImpt_Kick',1+i),d=.22,r=.8,g=-4),o(N('WEAPSwrd_Sword',1+i%2),d=.34,r=q,g=-19,lp=4200,fo=.24)) for i,q in ((0,.92),(1,1.05),(2,1.1))]
+    s['cut']=[mix(o(N('WHSH_WhooshSmall',b),d=.18,r=1.12,g=-3,fi=.006),slap(1,d=.09,r=q,g=-3,lp=3600,at=.015),o(N('FGHTImpt_PunchRegular',c),d=.12,g=-4,lp=1800,at=.015),o(N('WEAPSwrd_Sword',a),d=.12,r=q,hp=600,lp=4400,g=-17)) for a,b,c,q in ((1,1,1,1.05),(1,2,3,1.18),(2,3,4,1.25),(1,1,5,.95))]
     s['ham']=[mix(o(N('FGHTImpt_PunchHarder',i),d=.32,r=.85),o(N('FGHTImpt_Kick',i),d=.3,r=.66),o('METLImpt_BucketDrop_OS_01',d=.3,r=.8+.06*i,lp=2600,g=-6),slap(1,d=.2,r=.7,g=-3)) for i in (1,2,3)]
     s['block']=[mix(o(N('METLImpt_MetalHitSurface',a),d=.36,r=q,g=-2,fo=.22),chop(b,r=.8,g=-3),o(N('FGHTImpt_Kick',c),d=.16,g=-4)) for a,b,c,q in ((2,0,1,.9),(4,1,2,.82),(5,2,3,.88))]
     s['parry']=[mix(o('WEAPSwrd_SwordClash_OS_01',d=.75,r=q,fo=.5),o(N('METLImpt_MetalHitSurface',2),d=.5,r=1.1,g=-7,fo=.35),o(N('FGHTImpt_PunchHarder',2),d=.12,g=-7)) for q in (1.02,1.12)]
@@ -83,22 +94,25 @@ def S():
     s['chg']=[mix(o('WEAPSwrd_SwordScrape_OS_02',.12,d=.4,r=1.1,fi=.02),v(Q+'Triangle6-Hit_v1_rr1_Sum',d=.5,r=.8,g=-11,fo=.4,at=.05))]
     s['stag']=[mix(v(Q+'gongHit_p',d=.8,r=1.5,g=-2,fo=.6),o(N('GOREBone_SkullCracking',1),.13,d=.3,r=.9,g=-5))]
     s['perf']=[mix(o(N('WHSH_WhooshMedium',2),d=.24,r=1.1,g=-4,fi=.008),glock('G6',g=-3,at=.02,d=.9),glock('C7',g=-7,at=.09,d=.9),v(Q+'Triangle6-Hit_v2_rr1_Sum',d=.8,g=-11,fo=.6,at=.02))]
-    # --- the miner's voice, an old man's ---
-    s['hurt']=[mix(o(q,d=.45,r=r,g=-1),o(N('FGHTImpt_PunchHarder',2+i),d=.22,g=-3)) for i,(q,r) in enumerate((('VOXMale_Male01Hurt_OS_03',.84),('VOXMale_Male02Hurt_OS_02',.82),('VOXMale_Male02Hurt_OS_01',.8)))]
-    s['eff']=[o('VOXEfrt_Male01Effort_OS_01',d=.32,r=.84),o('VOXEfrt_Male02Effort_OS_01',d=.27,r=.8)]
-    s['puff']=[o('HMNBrth_MaleBreathing_OS_01',2.69,d=.5,r=.95,fi=.02),o('HMNBrth_MaleBreathing_OS_01',1.59,d=.5,r=.92,fi=.02)]
+    # --- the miner's voice: an old man's low grunt, into his beard ---
+    s['hurt']=[mix(o('VOXMale_'+q,a,d=.29,r=.8,lp=1800,fi=.018,fo=.15),o('OBJBag_CanvasCaseDrop_OS_01',d=.13,r=.8,lp=900,g=-9)) for q,a in (('Male01Death_OS_02',.05),('Male02Death_OS_03',.38),('Male01Death_OS_03',.04))]
+    s['eff']=[o('VOXMale_Male02Hurt_OS_03',.03,d=.2,r=.74,lp=1900,fi=.014,fo=.1),o('VOXMale_Male02Hurt_OS_03',.03,d=.24,r=.68,lp=1700,fi=.02,fo=.13)]
+    s['puff']=[e('5-238492-A-23',0,d=.6,r=.9,hp=250,lp=3000,fi=.09,fo=.3),e('5-234335-A-23',.29,d=.42,r=.85,hp=250,lp=3000,fi=.09,fo=.22)]
     # --- creatures ---
-    s['ratA']=[o('ANMLFarm_PigSqueal_OS_01',d=.34,r=1.75,hp=700),o('ANMLFarm_PigSqueal_OS_02',d=.36,r=1.85,hp=700),o('CREAHmn_TrollHurt_OS_01',d=.3,r=1.9,hp=600)]
-    s['ratH']=[o(N('CREAHmn_TrollHurt',i),d=.24,r=1.8+.1*i,hp=600) for i in (1,2,3)]
-    s['ratD']=[o('CREAHmn_TrollDeath_OS_01',d=.8,r=1.75,hp=500),o('ANMLFarm_PigSqueal_OS_02',d=.5,r=1.35,hp=500)]
-    s['ratC']=[mix(*[o('ANMLFarm_PigSqueal_OS_01',d=.26,r=1.95+.07*i,hp=700,at=.24*i) for i in range(3)])]
-    s['bruA']=[o('CREAHmn_OgreEffort_OS_01',d=.6,r=.88),o('CREAHmn_TrollEffort_OS_01',d=.4,r=.58),o('CREAHmn_OgreHurt_OS_03',d=.55,r=.76)]
-    s['bruH']=[o(N('CREAHmn_OgreHurt',i),d=.5,r=.95) for i in (1,2,3)]
-    s['bruD']=[o('CREAHmn_OgreDeath_OS_02',d=1,r=.86),o('CREAHmn_OgreDeath_OS_01',d=1.3,r=.9)]
-    s['kinA']=[mix(o('CREAHmn_GiantEffort_OS_01',d=1.2),o('CREAHmn_OgreEffort_OS_01',d=.55,r=.6,g=-3)),mix(o('CREAHmn_GiantHurt_OS_03',d=.9,r=1.05),o('CREAHmn_OgreHurt_OS_01',d=.6,r=.58,g=-3))]
-    s['kinH']=[mix(o(N('CREAHmn_GiantHurt',i),d=.9,r=1.1),o(N('CREAHmn_OgreHurt',i),d=.5,r=.66,g=-2)) for i in (1,2,3)]
-    s['kinD']=[mix(o('CREAHmn_GiantDeath_OS_03',d=2.4),o('CREAHmn_OgreDeathScream_OS_01',d=1.8,r=.72,g=-4))]
-    s['kinL']=[mix(o('CREAHmn_GiantLaugh_OS_02',.05,d=2.1,r=1.05,fo=.4))]
+    s['ratA']=[wee(2.7,d=.42),eep(2.35),mix(eep(2.3,d=.24),wee(2.8,d=.36,at=.12))]
+    s['ratH']=[eep(2.5,d=.32),wee(2.9,d=.36),eep(2.25,d=.3)]
+    s['ratD']=[gl(wee(2.6,d=.56),1.1,.62),gl(eep(2.2,d=.4),1.1,.6)]
+    s['ratC']=[mix(eep(2.3,d=.28),eep(2.45,d=.28,at=.18),wee(2.7,d=.5,at=.36))]
+    s['bruA']=[mix(sniff(0,1.15,g=-5),sniff(1,1.25,g=-4,at=.15),eep(1.75,at=.27)),mix(snort(1,1.35,g=-7),sniff(2,1.2,g=-4),wee(2.1,at=.17)),mix(sniff(3,1.2,g=-5),eep(1.6,d=.2,at=.17),eep(1.95,at=.31))]
+    s['bruC']=[charge(1)]
+    s['bruH']=[eep(1.95,d=.24),wee(2.3,d=.3),mix(eep(1.75,d=.2),sniff(1,1.3,d=.2,g=-8,at=.08))]
+    s['bruD']=[mix(gl(eep(1.7,d=.4),1.12,.6),sniff(0,.95,d=.3,g=-8,at=.4)),mix(gl(wee(2,d=.5),1.1,.62),sniff(1,.9,d=.34,g=-9,at=.4))]
+    # the Burrow King is the same animal, only bigger, and he calls his rats with three squeaks
+    s['kinA']=[mix(snort(2,1.2,g=-7,hp=240),sniff(0,.95,d=.3,g=-4),wee(1.62,d=.5,at=.24,lp=4000)),mix(sniff(3,.95,d=.3,g=-4),snort(1,1.25,g=-10,hp=240),wee(1.7,d=.28,at=.2,lp=4200),wee(1.85,d=.4,at=.38,lp=4200))]
+    s['kinC']=[charge(.84)]
+    s['kinH']=[mix(wee(1.75,d=.4,lp=4200),sniff(1,1.05,d=.24,g=-6,at=.12)),mix(sniff(2,1,d=.2,g=-5),wee(1.9,d=.34,at=.09,lp=4400)),wee(1.68,d=.36,lp=4000)]
+    s['kinD']=[mix(gl(wee(1.9,d=.5,lp=4200),1.05,.6),gl(eep(1.75,d=.36),1,.6)*.6,sniff(0,.85,d=.34,g=-7,at=.42),sniff(1,.8,d=.34,g=-10,at=.68))]
+    s['kinL']=[mix(wee(1.9,d=.36),wee(2,d=.36,at=.24),wee(1.75,d=.6,at=.48))]
     s['stomp']=[mix(o(N('FGHTImpt_Kick',i),d=.3,r=.6),o('WOODImpt_LargeWoodDrop_OS_01',d=.36,r=.8,lp=2200),o(N('FEETHmn_ShoeDirtLand',i),d=.5,r=.6,g=-2),gravel(i,d=.45,r=.75,g=-6,at=.06)) for i in (1,2)]
     # --- blasts, skills, spells ---
     s['boom']=[mix(o('FGHTImpt_PunchHardest_OS_01',d=.4,r=.6),e('5-156999-A-19',1.18,d=1,r=q,g=-1,fi=.004,fo=.8),o(N('FGHTImpt_Kick',1),d=.3,r=.5),gravel(1,d=.5,r=.7,g=-8,at=.14)) for q in (1.15,1.35)]
@@ -142,7 +156,7 @@ def S():
     s['snap']=[mix(o(N('GOREBone_BonesBreaking',2),d=.5,r=.85),o('VEGELeaf_MovementThroughBushes_OS_01',1.81,d=.6,g=-6,at=.05,fi=.02))]
     s['thud']=[mix(o('OBJBag_CanvasCaseDrop_OS_01',d=.3),o('WOODImpt_LargeWoodDrop_OS_01',d=.24,g=-5,lp=1500)),mix(o('OBJBag_ToolBagDrop_OS_01',d=.32),o(N('FEETHmn_ShoeDirtLand',1),d=.3,g=-6))]
     s['flap']=[mix(*[o(N('CLOTHMvmt_ClothingMovement',1+(i+j)%4),d=.09,r=1.5,hp=300,at=.07*i,g=-i*1.4) for i in range(7)]) for j in (0,1)]
-    s['mole']=[o('CREAHmn_TrollHurt_OS_01',d=.24,r=2.05,hp=500),o('CREAHmn_TrollEffort_OS_01',d=.36,r=2.15,hp=500),o('CREAHmn_TrollHurt_OS_02',d=.3,r=2.2,hp=500)]
+    s['mole']=[mix(sniff(1,1.5,d=.2,g=-7),eep(2.2,at=.12)),wee(2.5,d=.34),mix(eep(2.1,d=.18),eep(2.4,d=.24,at=.13))]
     s['pop']=[mix(o(N('FEETHmn_ShoeDirtRun',i),d=.2,r=1.1),o('UIClick_CasualPopsConfirm_OS_01',d=.14,r=.7,g=-4)) for i in (1,3)]
     s['cluck']=[e('3-187549-A-6',a,d=d,fi=.006,hp=300) for a,d in ((.72,.15),(.94,.19),(.49,.11))]
     s['meow']=[e('5-256452-A-5',d=.82,hp=250),e('2-110010-A-5',d=.55,hp=250),e('5-214759-A-5',d=.75,hp=250)]
@@ -165,11 +179,11 @@ def enc(y):
     r=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-ar','32000','-c:a','libmp3lame','-q:a','6','-write_xing','0','-id3v2_version','0','-f','mp3','-'],input=y.astype('<f4').tobytes(),capture_output=True,check=True);return r.stdout
 if __name__=='__main__':
     out=sys.argv[1];only=set(sys.argv[2:]);s=S();T=[(k,i,fin(y)) for k,l in s.items() if not only or k in only for i,y in enumerate(l)]
-    os.makedirs(HERE+'/out',exist_ok=True)
+    wav=os.environ.get('WAV');wav and os.makedirs(wav,exist_ok=True)
     with ThreadPoolExecutor(8) as X:B=list(X.map(lambda t:enc(t[2]),T))
     d={}
     for (k,i,y),b in zip(T,B):
-        d.setdefault(k,[]).append(base64.b64encode(b).decode());sf.write(f'{HERE}/out/{k}_{i+1}.wav',y,SR)
+        d.setdefault(k,[]).append(base64.b64encode(b).decode());wav and sf.write(f'{wav}/{k}_{i+1}.wav',y,SR)
         m=np.abs(y).max();print(f'{k}_{i+1:<2d} {len(y)/SR:5.2f}s peak {m:.2f} weight {W(y):.3f} {len(b)/1024:5.1f} KB')
     head='// Deepshift sound effects: small MP3s made from real recordings (see CREDITS.md). Built by music-src/sfx/mk.py: do not edit by hand.\n'
     open(out,'w').write(head+'window.SFXD='+json.dumps(d,separators=(',',':'))+';\n');print(len(d),'sounds',len(T),'takes %.1f s'%sum(len(t[2])/SR for t in T),'%.0f KB'%(os.path.getsize(out)/1024))

@@ -55,9 +55,9 @@ const ABLD=[
   {n:'Last Stand',w:'pick',e:'sharp',sk:['slam','smoke'],sp:['fire','bolt'],pk:['bers','quick','bers'],r:['hglass','tooth','fork!','bell']}];
 const AVS={duo:{n:'Rat and Brute',d:'A Tunnel Rat, then a Mole Brute.'},pack:{n:'Rat pack',d:'Four rats from both sides. They take turns to bite.'},elite:{n:'Elite Brute',d:'Tougher, and it swipes twice.'},king:{n:'Burrow King',d:'The guardian of World 1. He digs under you and calls rats.'}};
 const LDEF={w:'pick',e:'sharp',sk:['slam','shield'],sp:['fire','bolt'],pk:['tonic','bers','skin'],r:[],vs:'duo'};
-let LO=JSON.parse(JSON.stringify(LDEF));
-try{const q=JSON.parse(localStorage.getItem('deepshift-active-build')||'null');if(q&&AW[q.w]&&AEDGE[q.e]&&AVS[q.vs])LO={w:q.w,e:q.e,vs:q.vs,sk:(q.sk||[]).filter(k=>ASK[k]).slice(0,2),sp:(q.sp||[]).filter(k=>ASP[k]).slice(0,2),pk:(q.pk||[]).filter(k=>APT[k]).slice(0,3),r:(q.r||[]).filter(k=>ARL[k.replace('!','')]).slice(0,5)}}catch(e){}
-const aSave=()=>{try{localStorage.setItem('deepshift-active-build',JSON.stringify(LO))}catch(e){}};
+let LO=JSON.parse(JSON.stringify(LDEF));// a ?go= link (duo, pack, elite, king) starts its fight at once, with this build, and leaves the saved one alone
+if(GO)LO.vs=AVS[GO]?GO:'duo';else try{const q=JSON.parse(localStorage.getItem('deepshift-active-build')||'null');if(q&&AW[q.w]&&AEDGE[q.e]&&AVS[q.vs])LO={w:q.w,e:q.e,vs:q.vs,sk:(q.sk||[]).filter(k=>ASK[k]).slice(0,2),sp:(q.sp||[]).filter(k=>ASP[k]).slice(0,2),pk:(q.pk||[]).filter(k=>APT[k]).slice(0,3),r:(q.r||[]).filter(k=>ARL[k.replace('!','')]).slice(0,5)}}catch(e){}
+const aSave=()=>{if(!GO)try{localStorage.setItem('deepshift-active-build',JSON.stringify(LO))}catch(e){}};
 const AEN={
   // darts in, bites with a long lunge, then hops back out of reach. From round 2 it also pounces from afar
   rat:{n:'Tunnel Rat',hp:145,spd:2.6,r:.34,want:1.3,bar:1.12,h:1.12,sp:.76,stag:.34,
@@ -140,13 +140,15 @@ const aLock=()=>{const p=A.p;return !!(p.sw&&p.sw.t>=p.sw.W.wu&&p.sw.t<p.sw.W.wu
 function aStrike(){const p=A.p;if(aBusy()||p.cast||p.hop)return;if(p.roll||p.sw){p.swQ=1;return}aSwing(A.t-p.swEnd<A.W.chain?p.swN:0)}
 function aAim(){const p=A.p,I=A.in,d=I.L&&I.R?I.last:I.R?1:I.L?-1:0;
   if(d)p.face=d;else{const f=aNear();if(f&&Math.sign(f.x-p.x)!==p.face&&Math.abs(f.x-p.x)<1.9&&!A.foes.some(o=>aSolid(o)&&(o.x-p.x)*p.face>0&&Math.abs(o.x-p.x)<1.5))p.face=-p.face}}
-function aSwing(i){const p=A.p,L=A.W.sw;i%=L.length;aAim();p.sw={i,W:L[i],t:0,q0:p.lq||.42,hit:new Set()};p.ch=null;p.swQ=0;p.swN=(i+1)%L.length;snd(LO.w==='hammer'||L[i].big?'swH':LO.w==='dagger'?'swL':'swM');if(L[i].big)snd('eff',.7)}
+function aSwing(i){const p=A.p,L=A.W.sw;i%=L.length;aAim();p.sw={i,W:L[i],t:0,q0:p.lq||.42,hit:new Set()};p.ch=null;p.swQ=0;p.swN=(i+1)%L.length;snd(LO.w==='hammer'||L[i].big?'swH':LO.w==='dagger'?'swL':'swM');if(L[i].big)grunt(.8)}
 // letting go of Strike: a full charge swings the heavy, anything less just lowers the arm
-function aLoose(){const p=A.p,c=p.ch;if(!c)return;p.ch=null;if(aBusy()||p.roll||c.t<A.W.hv.ch)return;aAim();p.sta-=AQ.heavyCost;p.sw={i:9,W:A.W.hv,t:0,q0:p.lq||.42,hit:new Set()};p.swN=0;p.swQ=0;snd('swH');snd('eff')}
+function aLoose(){const p=A.p,c=p.ch;if(!c)return;p.ch=null;if(aBusy()||p.roll||c.t<A.W.hv.ch)return;aAim();p.sta-=AQ.heavyCost;p.sw={i:9,W:A.W.hv,t:0,q0:p.lq||.42,hit:new Set()};p.swN=0;p.swQ=0;snd('swH');grunt()}
 const aHold=()=>A.in.st&&A.t-A.in.stT>AQ.hold;
 function aCharge(){const p=A.p;if(p.ch||p.sta<AQ.heavyCost)return;p.ch={t:0,q0:Math.min(.72,p.lq||.42)}}
+// a tap he has no breath or mana for: the word once, and for breath one soft sigh. Then it stays quiet however often he taps, until he stops for a moment
+function aNo(w,c){const q=A.noW!==w||A.t-A.noT>1.6;A.noW=w;A.noT=A.t;if(w==='No breath')A.noB=A.t;if(!q)return;aPop(A.p.x,1.9,w,c,.26,1);if(w==='No breath')snd('puff')}
 function aRoll(){const p=A.p,I=A.in;if(aBusy()||p.roll||p.cast||p.hop)return;if(aLock())return;// not out of the blow itself
-  if(p.sta<AQ.roll.cost){snd('puff');aPop(p.x,1.9,'No breath','#e8d6a8',.26,1);return}
+  if(p.sta<AQ.roll.cost){aNo('No breath','#e8d6a8');return}
   const held=I.L&&I.R?I.last:I.R?1:I.L?-1:0,dir=held||(A.t-I.lastT<.3&&I.last?I.last:p.face);
   p.sta-=AQ.roll.cost;p.sw=null;p.ch=null;p.swQ=0;p.roll={t:0,dir,x0:p.x,perf:0};p.face=dir;aBurst(p.x,.05,'#a89070',5);snd('roll')}
 function aPlayer(dt){const p=A.p,I=A.in,W0=A.W;
@@ -200,15 +202,15 @@ function aStun(f,T){if(f.dead)return;aCancel(f);f.stun=Math.max(f.stun,T)}
 
 /* ---- skills: two slots with cooldowns ---- */
 function aSkill(i,free,pw){const p=A.p,k=free||LO.sk[i];if(!k||A.end)return;
-  if(!free){if(aBusy()||p.roll||p.cast||p.hop||p.cd[i]>0||aLock())return;if(p.sta<ASK[k].st){snd('puff');aPop(p.x,1.9,'No breath','#e8d6a8',.26,1);return}p.sta-=ASK[k].st;p.cd[i]=ASK[k].cd;p.sw=null;p.ch=null;A.lastSk=k}
+  if(!free){if(aBusy()||p.roll||p.cast||p.hop||p.cd[i]>0||aLock())return;if(p.sta<ASK[k].st){aNo('No breath','#e8d6a8');return}p.sta-=ASK[k].st;p.cd[i]=ASK[k].cd;p.sw=null;p.ch=null;A.lastSk=k}
   const crit=!!free&&aRl('trumpet').length>0,m=(pw||1)*(crit?aMul('trumpet')*aCritK():1)*aPow();
-  if(k==='slam'){A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-p.x)>2.5+aR(f)*.5)return;aStag(f,LO.w==='hammer'?.4:0);aDmg(f,25*m,{skill:1,crit,big:1,stopw:1,kb:.6*(Math.sign(f.x-p.x)||1)})});A.shake=Math.max(A.shake,8);A.fx.push({k:'slam',x:p.x,t:0});aBurst(p.x,.1,'#b89a78',14);snd('slam');if(!free){p.slam=.22;snd('eff')}}
+  if(k==='slam'){A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-p.x)>2.5+aR(f)*.5)return;aStag(f,LO.w==='hammer'?.4:0);aDmg(f,25*m,{skill:1,crit,big:1,stopw:1,kb:.6*(Math.sign(f.x-p.x)||1)})});A.shake=Math.max(A.shake,8);A.fx.push({k:'slam',x:p.x,t:0});aBurst(p.x,.1,'#b89a78',14);snd('slam');if(!free){p.slam=.22;grunt()}}
   else if(k==='smoke'){p.smoke=.85;p.smx=p.x;p.smD=0;p.inv=Math.max(p.inv,.45);if(!free){const room=d=>{const x=p.x+d*2.1;return x<.6||x>ALEN-.6?-1:Math.min(5,...A.foes.filter(aSolid).map(f=>Math.abs(f.x-x)))};const d=room(-p.face)>=room(p.face)?-p.face:p.face;p.hop={t:0,d:d*2.1}}aBurst(p.x,.6,'#a8a098',10);snd('smoke')}
   else if(k==='shield'){p.sh=p.shM=Math.round(25*(pw||1)*(crit?aMul('trumpet'):1));p.shT=6;snd('stoneUp');aBurst(p.x+p.face*.3,.8,'#a8a090',8)}
   else if(k==='det'){const x=p.x+p.face*1.15;A.fx.push({k:'boom',x,t:0});A.shake=Math.max(A.shake,8);snd('boom');aBurst(x,.5,'#f4a050',12);A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-x)>1.35+aR(f)*.6)return;aDmg(f,22*m,{skill:1,crit,big:1,stopw:1,kb:.5*(Math.sign(f.x-p.x)||1)});if(!f.dead)aRupture(f,1.15*(pw||1))})}
   if(free){aPop(p.x,2.25,SKILL[k].n+'!','#ffe08a',.3,1);snd('note',.6,.5)}}
 /* ---- spells: the arm goes up for a moment, then the spell goes off ---- */
-function aCast(i){const p=A.p,k=LO.sp[i];if(!k||aBusy()||p.roll||p.cast||p.hop)return;if(p.mana<ASP[k].m){snd('no',.8);aPop(p.x,1.9,'No mana','#a8d4f0',.26,1);return}
+function aCast(i){const p=A.p,k=LO.sp[i];if(!k||aBusy()||p.roll||p.cast||p.hop)return;if(p.mana<ASP[k].m){aNo('No mana','#a8d4f0');return}
   if(p.sw&&p.sw.t<p.sw.W.wu+p.sw.W.act)return;p.sw=null;p.ch=null;p.mana-=ASP[k].m;p.cast={t:0,k};p.swQ=0;snd('page')}
 function aSpell(k){const p=A.p;
   if(k==='fire'){A.shots.push({x:p.x+p.face*.55,y:.95,dir:p.face,t:0});snd('fire')}
@@ -236,7 +238,7 @@ function aDmg(f,d,o){if(f.dead||f.und)return;const e=AEN[f.k],bar=aBarY(f),tick=
 function aCancel(f){if(f.st==='wind'||f.st==='act'){f.st='walk';f.t=0;f.zone=null;f.atk=null;f.hn=0}}
 // does a blow reach him? Only in front of the creature: its back is always safe, however close he stands. An eruption reaches both ways
 const aInZone=(x,f)=>{const z=f.zone;return !!z&&(f.atk&&f.atk.round?x>=z[0]&&x<=z[1]:(x-z[0])*f.face>=0&&(x-z[0])*f.face<=z[1]+.12)};
-function aWind(f,a){f.st='wind';f.t=0;f.atk=a;f.hit=0;f.hn=0;A.lastWind=A.t;f.windT=a.wind*A.R.w;aZone(f);if(!a.round)foeSnd(f,'A');if(a.dig||a.round)snd('dig',1,1,f.x)}
+function aWind(f,a){f.st='wind';f.t=0;f.atk=a;f.hit=0;f.hn=0;A.lastWind=A.t;f.windT=a.wind*A.R.w;aZone(f);if(!a.round)foeSnd(f,a.k==='pound'?'C':'A');if(a.dig||a.round)snd('dig',1,1,f.x)}
 // where the blow will land is fixed as the wind-up starts: [from, length ahead], or both edges for an eruption
 function aZone(f){const a=f.atk;f.zone=a.round?[f.x+a.z[0],f.x+a.z[1]]:[f.x+f.face*a.z[0],(a.z[1]-a.z[0])*(f.el?1.1:1)]}
 function aPerfect(f){const p=A.p,R=p.roll;if(!R||R.perf||R.t>aPerfT())return;if(!(aInZone(R.x0,f)||aInZone(p.x,f)))return;R.perf=1;aPerf(f)}
@@ -439,7 +441,7 @@ function actSize(){resize();const port=SH>SW*1.2;
   if(port){U=clamp(SW/5.6,56,90);GY=Math.round(SH*.6)}else{U=clamp(Math.min(SH/5.2,SW/9),48,100);GY=Math.round(SH*.68)}
   VW=SW/U;if(A)camX=clamp(camX,0,Math.max(0,ALEN-VW));actLayout()}
 function actHud(){if(!A)return;const p=A.p;setH($('fph'),Math.ceil(p.hp)+' / '+p.max);$('fpf').style.width=(100*p.hp/p.max).toFixed(1)+'%';$('fp').classList.toggle('low',p.hp<p.max*.3);
-  const sb=$('fsta');if(sb.childElementCount!==AQ.sta)sb.innerHTML='<i><b></b></i>'.repeat(AQ.sta);[...sb.children].forEach((q,i)=>{const h=(100*clamp(p.sta-i,0,1)).toFixed(0)+'%';if(q.firstChild.style.height!==h)q.firstChild.style.height=h});
+  const sb=$('fsta');sb.classList.toggle('out',A.t-(A.noB??-9)<.32);if(sb.childElementCount!==AQ.sta)sb.innerHTML='<i><b></b></i>'.repeat(AQ.sta);[...sb.children].forEach((q,i)=>{const h=(100*clamp(p.sta-i,0,1)).toFixed(0)+'%';if(q.firstChild.style.height!==h)q.firstChild.style.height=h});
   $('fmb').style.display=LO.sp.length?'':'none';$('fmf').style.width=p.mana.toFixed(1)+'%';LO.sp.forEach((k,i)=>{const b=$('sp'+i),q=clamp(p.mana/ASP[k].m,0,1);b.querySelector('.mf').style.height=(100*q).toFixed(1)+'%';b.classList.toggle('rdy',q>=1)});
   LO.sk.forEach((k,i)=>{const b=$('sk'+i),q=p.cd[i]/ASK[k].cd;b.querySelector('.cd').style.setProperty('--p',(100*q).toFixed(1)+'%');b.classList.toggle('cool',q>0);b.classList.toggle('poor',p.sta<ASK[k].st)});
   LO.pk.forEach((k,i)=>{$('pk'+i).disabled=!p.pk[i]});
@@ -494,7 +496,7 @@ function actStart(){M=freshMeta();M.snd=1;M.wpn='pick';M.tutF=1;
 #aset .tile.on{background:linear-gradient(#ffe9a6,#eeb24a);box-shadow:0 0 0 2px #fff3cf inset}#aset .tile.cu{background:linear-gradient(#c9a5ae,#8d5f70)}#aset .tile i{position:absolute;right:-5px;top:-6px;min-width:20px;height:20px;border-radius:10px;border:2px solid var(--ink);background:#f8ebcd;font:700 14px/16px var(--tf);color:var(--ink);text-align:center}
 #aset .chip{border:2.5px solid var(--ink);border-radius:12px;background:#d9c08e;color:var(--ink);font:700 16px var(--tf);padding:0 10px;height:44px;touch-action:manipulation}#aset .chip.on{background:linear-gradient(#ffe9a6,#eeb24a)}
 #aset .ft{display:flex;align-items:center;gap:10px;padding:8px 12px 10px;border-top:2.5px solid var(--ink);background:#f3dfb2}#aset .dsc{flex:1;margin:0;min-height:62px;font-size:16.5px;line-height:1.25}#aset .ft .btn{min-width:92px;font-size:20px}`;st.textContent+='@media (max-height:500px){#aset .dsc{min-height:42px}#aset .ft{padding:5px 12px 7px}#aset section{flex:0 1 auto}}@media (min-height:740px){#aset button.tile{width:58px;height:58px}#aset .bd{row-gap:8px}#aset .chip{padding:0 9px}}';document.head.appendChild(st);
-  addEventListener('resize',actSize);actNew(1);actSize();aStart(1);
+  addEventListener('resize',actSize);actNew(1);actSize();aStart(1,!!GO);
   window.__a={get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)actStep(dt||1/60)},press:aPress,rel:aRel,start:aStart,set:aSet,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
   requestAnimationFrame(t=>{aLast=t;actLoop(t)})}
 actStart();

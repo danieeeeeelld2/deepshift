@@ -528,6 +528,8 @@ const CURSES=[
 
 /* ---------- state ---------- */
 const KEY='deepshift-active';// v2's own key: the root game imports 'deepshift-v2' as its old save, so v2 never reads or writes that key
+// a link such as ?go=mole opens right at one thing, ready to try. It plays on a throwaway game: nothing is read from the browser's saves and nothing is written to them
+const GO=(/[?&]go=(\w+)/.exec(location.search)||[])[1]||'';
 // the head lamp takes the colour of the element worked into the weapon in hand: lens, glow, beam
 const ELC={venom:['#a4ec5e','#5cd02e','105,215,70'],shock:['#d4f2ff','#8fd6f4','160,220,250']};
 const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},lo:[null,null,null],pk:[{k:'tonic',p:0},null,null],spl:{},spE:[null,null],apV:0,gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0,ach:{},achD:{},hseen:{},ssrc:{},achC:{},born:Date.now(),elN:0,hallV:0,fseen:{},wv:{},elF:{}});
@@ -2976,17 +2978,18 @@ function genFloor(D){
 }
 
 /* ---------- sound: real recordings (CREDITS.md). The clips sit in sfx.js, which loads by itself after the first frame ---------- */
-// how loud each sound is in the mix. The clips themselves are all levelled alike; footsteps and small life stay far back
-const SV={stD:.085,stS:.085,stM:.1,stB:.2,stR:.1,land:.3,roll:.62,swL:.3,swM:.34,swH:.42,pick:.42,pickP:.62,glance:.42,crack:.62,rubble:.6,dig:.55,
-  hit:.72,hitH:.9,hitC:.95,cut:.7,ham:.9,block:.7,parry:.85,guard:.32,shbrk:.8,chg:.4,stag:.5,perf:.75,hurt:.8,eff:.34,puff:.3,
-  ratA:.4,ratH:.32,ratD:.5,ratC:.5,bruA:.5,bruH:.4,bruD:.7,kinA:.6,kinH:.46,kinD:.85,kinL:.62,stomp:.7,
-  boom:.95,fuse:.24,slam:.95,smoke:.55,stoneUp:.6,fire:.62,fireL:.75,cloud:.5,bolt:.9,zap:.55,heal:.5,drink:.6,glass:.4,
-  ui:.3,no:.42,coin:.36,buy:.5,pay:.6,equip:.4,charm:.42,page:.38,unlock:.6,doorO:.42,doorC:.42,lever:.5,lift:.5,liftL:.6,anv:.34,forge1:.62,rig:.6,rigUp:.42,
-  bubble:.2,rustle:.4,creak:.36,tock:.36,snap:.55,thud:.45,flap:.34,mole:.4,pop:.4,cluck:.42,meow:.42,bell:.6,tweet:.5,
+// how loud each sound is in the mix. The clips themselves are all levelled alike; footsteps and small life stay far back,
+// and the sounds of a fight stay low, so that many of them at once never weigh on the ear
+const SV={stD:.085,stS:.085,stM:.1,stB:.15,stR:.07,land:.3,roll:.42,swL:.2,swM:.24,swH:.3,pick:.42,pickP:.62,glance:.34,crack:.5,rubble:.6,dig:.38,
+  hit:.5,hitH:.6,hitC:.62,cut:.46,ham:.6,block:.5,parry:.6,guard:.24,shbrk:.55,chg:.26,stag:.34,perf:.5,hurt:.36,eff:.18,puff:.12,
+  ratA:.2,ratH:.15,ratD:.24,ratC:.26,bruA:.28,bruC:.3,bruH:.2,bruD:.32,kinA:.32,kinC:.34,kinH:.22,kinD:.4,kinL:.34,stomp:.45,
+  boom:.62,fuse:.18,slam:.62,smoke:.4,stoneUp:.42,fire:.44,fireL:.5,cloud:.36,bolt:.56,zap:.36,heal:.4,drink:.42,glass:.3,
+  ui:.3,no:.26,coin:.36,buy:.5,pay:.6,equip:.4,charm:.42,page:.38,unlock:.6,doorO:.42,doorC:.42,lever:.5,lift:.5,liftL:.6,anv:.34,forge1:.62,rig:.6,rigUp:.42,
+  bubble:.2,rustle:.4,creak:.36,tock:.36,snap:.55,thud:.45,flap:.34,mole:.26,pop:.4,cluck:.42,meow:.42,bell:.6,tweet:.5,
   tic:.3,note:.5,good:.42,go:.5,gem:.5,joy:.55,lvl:.62,won:.7,lost:.62,relic:.7,rail:.4,nail:.5};
 const STUNE=new Set(['note','good','go','gem','joy','lvl','won','lost','relic','bell','perf']);// tuned sounds keep their pitch; the rest vary a little, so no two blows are alike
 let SB=null,SBUS=null,SLIVE=0,SACT=0;const SLT={},STK={};
-function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='../v2/sfx.js?v=1';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
+function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='../v2/sfx.js?v=2';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
 // decoding needs no tap, so the very first tap can already be heard
 function sndDec(){if(SB||!window.SFXD)return;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc;try{dc=OC?new OC(1,64,44100):ac}catch(e){dc=ac}if(!dc)return;
   SB={};const D=window.SFXD,q=[];for(const k in D)D[k].forEach((b,i)=>q.push([k,i,b]));window.SFXD=null;
@@ -3009,8 +3012,10 @@ const PENT=[0,2,4,7,9,12,14,16,19],pent=n=>.5*2**(PENT[clamp(n|0,0,8)]/12);
 const tweet=()=>snd('tweet',1,1);
 // a foot comes down each time the stride is at its widest
 const footDown=(a,b)=>Math.floor(b/Math.PI-.5)>Math.floor(a/Math.PI-.5);
-// a creature's voice: A as it winds up, H when it's hurt (not at every blow), D as it falls
-function foeSnd(f,w){const p=f.k==='rat'?'rat':f.k==='king'?'kin':'bru',n=performance.now();if(w==='H'){if(n-(f.vcT||0)<420||Math.random()<.35)return;f.vcT=n}snd(p+w,1,(f.el?.88:1)*(f.kid?1.25:1),f.x)}
+// a creature's voice: A as it winds up, C before its heavy blow (a mole snorts and scrapes its claws), H when it's hurt (now and then, not at every blow), D as it falls
+function foeSnd(f,w){const p=f.k==='rat'?'rat':f.k==='king'?'kin':'bru',n=performance.now();if(w==='H'){if(n-(f.vcT||0)<1100||Math.random()<.4)return;f.vcT=n}if(w==='C'&&p==='rat')w='A';snd(p+w,1,(f.el?.92:1)*(f.kid?1.25:1),f.x)}
+// his own grunt as he swings hard: not every time
+function grunt(v=1){const n=performance.now();if(n-(grunt.t||-9e9)<2200)return;grunt.t=n;snd('eff',v)}
 // in town the smith's hammer rings when you stand near his forge, as it touches the bar
 let SMB=null;function smithBeat(){const b=Math.floor(performance.now()/1000*.8-.78);if(b===SMB)return;SMB=b;const d=Math.abs(P.x-(TOWN.B[1].x+SMX0));if(d<4.5)snd('anv',.5*(1-d/4.5),1,TOWN.B[1].x+SMX0)}
 // the training games: each has its own tools, and a run of perfects sings over them
@@ -5090,7 +5095,7 @@ const target=()=>{if(FT.tgt&&!FT.tgt.dead&&!FT.tgt.und)return FT.tgt;let b=null;
 function ready(at){return at-FT.sw>=pCyc()*.62}
 function strikeJudge(at){const c=pCyc(),s=at-FT.sw;return Math.abs(s-c)<=(.085+.002*lvB('agi'))/slowK()?'perfect':'hit'}
 function fStrike(kind,perfect,f0){const f=f0&&!f0.dead&&!f0.und?f0:target();if(!f||FT.end)return;const cnt=FT.t<=FT.ctr;FT.ctr=-9;
-  if(!wpn().bomb)snd(kind==='heavy'||wpn().tool==='hammer'?'swH':wpn().tool==='dagger'?'swL':'swM');if(kind==='heavy')snd('eff');
+  if(!wpn().bomb)snd(kind==='heavy'||wpn().tool==='hammer'?'swH':wpn().tool==='dagger'?'swL':'swM');if(kind==='heavy')grunt();
   FT.sw=FT.t;FT.swk=kind;FT.hitAt=FT.t+.07;FT.hitF={f,kind,perfect,cnt,fin:kind==='heavy'&&FT.chain>=3,ch:FT.chain};FT.taps++;
   if(kind==='heavy'){FT.shake=Math.max(FT.shake,3);FT.chain=0}}
 function landHit(){const h=FT.hitF;FT.hitF=null;const f=h.f;if(f.dead)return;const W=wpn(),ar_=f.arm>0&&!(f.stun>0);
@@ -5142,7 +5147,7 @@ function cashIn(f,fin){const c=f.cut||0,v=f.ven||0;if(!c&&!v)return;f.cut=0;f.ve
 function callHelp(f){if(FT.end)return;const r=mkFoe(f.k,FT.D,false,FT.foes.length);r.max=r.hp=Math.round(r.max*PACK[3]);r.x=FT.w.x;r.rise=-.3;r.add=1;FT.foes.push(r);FT.calls++;layFoes(false);pop(f,'Help came!','#e8c890',.32);burst(FT.w.x,.3,'#8a6f58',10);snd('dig',.7);snd('ratA')}
 // breath: spend n pips, or puff and fail
 function spend(n){const ft=FT;if(!ft||n<=0)return true;if(ft.sta+1e-6<n){puff();return false}ft.sta-=n;ft.staT=.45;rEv('stam',{n});return true}
-function puff(){const ft=FT;ft.staX=1;if(ft.t-(ft.puffT||-9)>1.4){ft.puffT=ft.t;snd('puff');fnum(P.x,1.75,'Out of breath!','#e8c890',.3);if(!M.tipSta){M.tipSta=1;ft.hint='Out of breath! Guards and heavy swings cost breath. It comes back.'}}}
+function puff(){const ft=FT;ft.staX=1;const q=ft.t-(ft.puffT??-9)>1.6;ft.puffT=ft.t;/* one soft breath, then quiet however often it's tapped */if(q){snd('puff');fnum(P.x,1.75,'Out of breath!','#e8c890',.3);if(!M.tipSta){M.tipSta=1;ft.hint='Out of breath! Guards and heavy swings cost breath. It comes back.'}}}
 const staGain=a=>{const ft=FT;if(ft)ft.sta=Math.min(ft.staMax,ft.sta+a)};
 // something that happens a moment later in fight time (so the fight never leans on real-time timers)
 function later(s,fn){if(FT)FT.lt.push({at:FT.t+s,fn})}
@@ -5197,7 +5202,7 @@ function foeAI(f,dt){const e=EN[f.k];f.t+=dt;f.hurt=Math.max(0,f.hurt-dt*3);f.fl
     if(f.t>=f.gap&&!FT.tok&&FT.t>=(FT.nextAtk||.9)&&Math.abs(f.x-P.x)<=e.range+1.25){const a=f.nx||pickMove(f);f.nx=null;f.atk=a;f.lk=a.k;f.t=0;FT.tok=f;
       if(a.brace){f.st='brace';f.bT=a.brace;if(!M.tipBr){M.tipBr=1;FT.hint="It's bracing. Poke it and it swipes back; a heavy breaks through."}}
       else if(a.call){f.st='call';f.cT=a.call;f.cDmg=0;snd('ratC');if(!M.tipCall){M.tipCall=1;FT.hint="It's calling for help! Hit it hard to shut it up."}}
-      else{f.n=a.n||1;f.st='wind';f.windT=a.wind*wk;FT.ring={f,t:0,T:f.windT};foeSnd(f,'A');if(FT.tut&&!FT.tipW){FT.tipW=1;FT.saidH=null;FT.hint="It's going to bite! Tap guard as the red ring closes."}}}}
+      else{f.n=a.n||1;f.st='wind';f.windT=a.wind*wk;FT.ring={f,t:0,T:f.windT};foeSnd(f,a.heavy?'C':'A');if(FT.tut&&!FT.tipW){FT.tipW=1;FT.saidH=null;FT.hint="It's going to bite! Tap guard as the red ring closes."}}}}
   else if(f.st==='wind'){if(FT.ring&&FT.ring.f===f)FT.ring.t=f.t;if(f.t>=f.windT){foeHit(f);if(f.st==='stun'||f.dead){f.n=0}else{f.n--;if(f.n>0){f.st='wind';f.t=0;f.windT=f.atk.gn;FT.ring={f,t:0,T:f.windT,fast:1}}
       else if(f.atk.open){stunFoe(f,f.atk.open,'Open!');if(!M.tipOpen){M.tipOpen=1;FT.hint="It's stuck! Hit it while it's open."}}else{f.st='rec';f.t=0;FT.ring=null;if(FT.tok===f)FT.tok=null}}}}
   else if(f.st==='rec'){if(f.t>=f.atk.rec){f.st='idle';f.t=0;f.gap=rand(e.gap[0],e.gap[1])*(f.el?.85:1)*(f.af==='swift'?.7:1)*(f.rage?.6:1)}}
@@ -5904,7 +5909,7 @@ addEventListener('keyup',e=>{const k=kn(e);keys[k]=0;if(FT&&(k===' '||k==='Enter
 function snap(){if(!document.hidden)M.lastT=Date.now();return {M,scene,fD:F?F.D:0,px:P.x}}// while hidden, lastT stays at the moment the app went away
 // time away (closed, or in the background without a reload): rigs fill the ore cart at 50% for up to 2 h
 function offPay(){if(!M.lastT)return '';const ea=(Date.now()-M.lastT)/1000;if(ea>5)noiseTick(ea);const el=Math.min(7200,ea);if(el>30){const gg=allRate()*el*.5*rMul('away');for(let i=0;i<4;i++)M.ore[i]+=ORC[i]*el*.5;if(gg>=1){M.cartC=(M.cartC||0)+gg;return `The rigs filled the ore cart by the lift while I was away: ${fmt(gg)} coins!`}}return ''}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({v2:1,d:snap()}))}catch(e){}}
+function save(){if(!GO)try{localStorage.setItem(KEY,JSON.stringify({v2:1,d:snap()}))}catch(e){}}
 let dprCap=3,slowT=0,fpsAvg=.016;
 function resize(){dpr=Math.min(dprCap,devicePixelRatio||1);SW=innerWidth;SH=innerHeight;cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);lcv.width=cv.width;lcv.height=cv.height;
   U=clamp(Math.min(SH/8.6,SW/4.4),58,112);GY=Math.round(SH*(SH>SW*1.2?.64:.7));if(SH<700&&SH>SW)U=Math.max(56,Math.min(U,(GY-74)/5.3));document.documentElement.style.setProperty('--hz',hudZ());HB.t=-1e9;if(scene==='hall'&&hallZ())U=Math.max(U,Math.min(165,(GY-hudBot()-8)/3.7));VW=SW/U;npat=null;if(mg)sizeMg();const mv=$('mv');if(mv)mv.style.top=Math.round(Math.min(GY+.58*U,SH-150))+'px';artResize()}
@@ -5924,7 +5929,7 @@ function loop(now){
 }
 function start(d){
   let s=d&&d.M?d:null,migr=false,off='';
-  if(!s){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.v2&&o.d)s=o.d}catch(e){}}// v2 reads only its own key; no import from any older key
+  if(!s&&!GO){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.v2&&o.d)s=o.d}catch(e){}}// v2 reads only its own key; no import from any older key
   if(s&&s.M){const f=freshMeta();M=Object.assign(f,s.M);M.forge=Object.assign(f.forge,s.M.forge);M.unl=Object.assign(f.unl,s.M.unl);M.rec=Object.assign(f.rec,s.M.rec);
     M.ups=Object.assign({pick:0,drill:0,pros:0},s.M.ups);M.mgBest=Object.assign({},s.M.mgBest);M.mx=Object.assign({lv:0,xp:0},s.M.mx);if(!M.fl||typeof M.fl!=='object')M.fl={};
     for(const k in f.st)M.st[k]=Object.assign({lv:0,xp:0},(s.M.st||{})[k]);
@@ -5943,6 +5948,7 @@ function start(d){
   resize();camX=clamp(P.x-VW/2,0,Math.max(0,worldLen()-VW));
   if(!M.intro){M.intro=1;save()}
   if(off)setTimeout(()=>mSay(off,5),900);
+  if(GO)goTo(GO);
   requestAnimationFrame(t=>{last=t;loop(t)});
 }
 const hot=window.claude?.hot;
@@ -5967,6 +5973,10 @@ function tBuild(b){tUnlock();M.wpn=b.w;M.skE=b.sk.slice();const used=[];
   RA=null;rDirty=true;save();hud();if(typeof skBtn==='function'){skBtn(0);skBtn(1)}
   mSay(`${b.n}: ${WEAP[b.w].n}; ${b.sk.map(k=>SKILL[k].n).join(' and ')}; ${b.c.map(([k,lb,cu])=>(cu?'cursed ':'')+RELIC[k].n).join(', ')}.`,6)}
 function tMine(D){if(room)leaveRoom();if(scene==='hall')leaveHall();if(mg)return;M.deep=Math.max(M.deep,D);startRun(D)}
+// where a ?go= link lands
+const GOTO={
+  mole(){tMine(4);setTimeout(()=>{const w=mkWander(4);Object.assign(w,{k:'brute',c:1,el:0,tut:0,x:P.x+2});wdOf(4).w=w;startFight(w)},900)}};
+function goTo(k){if(!GOTO[k])return;tUnlock();GOTO[k]()}
 function tWake(k,c,el){if(scene!=='mine'||!F||FT){mSay('Go down to a floor first.',3);return}const wd=wdOf(F.D);wake(F.D);wd.w=Object.assign(wd.w,{k,c,el,af:el?pick(Object.keys(AFX)):null});rDirty=true}
 function tMenu(){const box=document.createElement('div');box.id='tmenu';box.className='card';box.style.display='none';
   const sec=(t)=>{const h=document.createElement('div');h.className='tmh';h.textContent=t;box.appendChild(h)},
@@ -5982,7 +5992,7 @@ function tMenu(){const box=document.createElement('div');box.id='tmenu';box.clas
   const close=document.createElement('button');close.className='btn dark';close.textContent='Close';close.onclick=()=>box.style.display='none';box.appendChild(close);
   document.body.appendChild(box);
   const t=document.createElement('button');t.id='tst';t.className='card';t.textContent='Test';t.onclick=()=>{box.style.display=box.style.display==='none'?'grid':'none'};$('hr').appendChild(t);
-  const st=document.createElement('style');st.textContent='#tst{pointer-events:auto;font:700 14px "Crimson Text",serif;padding:4px 10px;min-height:40px}#tmenu{position:fixed;z-index:9;left:10px;top:calc(env(safe-area-inset-top) + 70px);width:min(340px,calc(100% - 86px));max-height:calc(100% - 150px);overflow:auto;padding:26px 22px 20px;gap:6px;grid-template-columns:1fr 1fr}@media (orientation:landscape){#tmenu{left:50%;transform:translateX(-50%);width:min(600px,calc(100% - 24px));max-height:calc(100% - 100px);top:calc(env(safe-area-inset-top) + 60px);grid-template-columns:1fr 1fr 1fr}}#tmenu .btn{min-height:42px;font-size:14px;padding:6px 8px}#tmenu .tmh{grid-column:1/-1;font:700 15px "Crimson Text",serif;margin-top:4px}';document.head.appendChild(st)}
+  const st=document.createElement('style');st.textContent='#tst{pointer-events:auto;font:700 17px/1 var(--tf);padding:4px 10px;min-height:40px}#tmenu{position:fixed;z-index:9;left:10px;top:calc(env(safe-area-inset-top) + 70px);width:min(340px,calc(100% - 86px));max-height:calc(100% - 150px);overflow:auto;padding:26px 22px 20px;gap:6px;grid-template-columns:1fr 1fr}@media (orientation:landscape){#tmenu{left:50%;transform:translateX(-50%);width:min(600px,calc(100% - 24px));max-height:calc(100% - 100px);top:calc(env(safe-area-inset-top) + 60px);grid-template-columns:1fr 1fr 1fr}}#tmenu .btn{min-height:44px;font-size:17px;line-height:1.05;padding:6px 8px}#tmenu .tmh{grid-column:1/-1;font:700 19px/1.1 var(--tf);margin-top:4px}';document.head.appendChild(st)}
 if(location.search.includes('test'))window.__t={tUnlock,tBuild,TBUILDS,tWake,tMine,get M(){return M},get R(){return R},get F(){return F},get P(){return P},startRun,endFloor,nextFloor,goUp,enterHall,leaveHall,hallFill,hallEmpty,hallLay,get HALL(){return HALL},get HC(){return HC},get JPG(){return JPG},floorCost,sealed,gdSkulls,wakeGd,canBuy,exitMini,act,enterRoom,openMini,get allRate(){return allRate()},handYield,floorRate,dirty(){rDirty=true},get TI(){return TI},get APL(){return APL},get room(){return room},get mg(){return mg},setCash:v=>{R.cash=v},tapWorld,get cur(){return cur},get scene(){return scene},get camX(){return camX},get GY(){return GY},get U(){return U},leaveRoom,X:c=>eval(c),get FT(){return FT},startFight,curW,noiseTick,addNoise,fStrike,fGuard,EN,snapCam(){const l=worldLen();camX=l<=VW?(l-VW)/2:clamp(P.x-VW/2,0,l-VW)}};
 /* =====================================================================================
    ACTIVE COMBAT (deepshift/active/): only the fights, so they can be tuned before they go into v2.
@@ -6041,9 +6051,9 @@ const ABLD=[
   {n:'Last Stand',w:'pick',e:'sharp',sk:['slam','smoke'],sp:['fire','bolt'],pk:['bers','quick','bers'],r:['hglass','tooth','fork!','bell']}];
 const AVS={duo:{n:'Rat and Brute',d:'A Tunnel Rat, then a Mole Brute.'},pack:{n:'Rat pack',d:'Four rats from both sides. They take turns to bite.'},elite:{n:'Elite Brute',d:'Tougher, and it swipes twice.'},king:{n:'Burrow King',d:'The guardian of World 1. He digs under you and calls rats.'}};
 const LDEF={w:'pick',e:'sharp',sk:['slam','shield'],sp:['fire','bolt'],pk:['tonic','bers','skin'],r:[],vs:'duo'};
-let LO=JSON.parse(JSON.stringify(LDEF));
-try{const q=JSON.parse(localStorage.getItem('deepshift-active-build')||'null');if(q&&AW[q.w]&&AEDGE[q.e]&&AVS[q.vs])LO={w:q.w,e:q.e,vs:q.vs,sk:(q.sk||[]).filter(k=>ASK[k]).slice(0,2),sp:(q.sp||[]).filter(k=>ASP[k]).slice(0,2),pk:(q.pk||[]).filter(k=>APT[k]).slice(0,3),r:(q.r||[]).filter(k=>ARL[k.replace('!','')]).slice(0,5)}}catch(e){}
-const aSave=()=>{try{localStorage.setItem('deepshift-active-build',JSON.stringify(LO))}catch(e){}};
+let LO=JSON.parse(JSON.stringify(LDEF));// a ?go= link (duo, pack, elite, king) starts its fight at once, with this build, and leaves the saved one alone
+if(GO)LO.vs=AVS[GO]?GO:'duo';else try{const q=JSON.parse(localStorage.getItem('deepshift-active-build')||'null');if(q&&AW[q.w]&&AEDGE[q.e]&&AVS[q.vs])LO={w:q.w,e:q.e,vs:q.vs,sk:(q.sk||[]).filter(k=>ASK[k]).slice(0,2),sp:(q.sp||[]).filter(k=>ASP[k]).slice(0,2),pk:(q.pk||[]).filter(k=>APT[k]).slice(0,3),r:(q.r||[]).filter(k=>ARL[k.replace('!','')]).slice(0,5)}}catch(e){}
+const aSave=()=>{if(!GO)try{localStorage.setItem('deepshift-active-build',JSON.stringify(LO))}catch(e){}};
 const AEN={
   // darts in, bites with a long lunge, then hops back out of reach. From round 2 it also pounces from afar
   rat:{n:'Tunnel Rat',hp:145,spd:2.6,r:.34,want:1.3,bar:1.12,h:1.12,sp:.76,stag:.34,
@@ -6126,13 +6136,15 @@ const aLock=()=>{const p=A.p;return !!(p.sw&&p.sw.t>=p.sw.W.wu&&p.sw.t<p.sw.W.wu
 function aStrike(){const p=A.p;if(aBusy()||p.cast||p.hop)return;if(p.roll||p.sw){p.swQ=1;return}aSwing(A.t-p.swEnd<A.W.chain?p.swN:0)}
 function aAim(){const p=A.p,I=A.in,d=I.L&&I.R?I.last:I.R?1:I.L?-1:0;
   if(d)p.face=d;else{const f=aNear();if(f&&Math.sign(f.x-p.x)!==p.face&&Math.abs(f.x-p.x)<1.9&&!A.foes.some(o=>aSolid(o)&&(o.x-p.x)*p.face>0&&Math.abs(o.x-p.x)<1.5))p.face=-p.face}}
-function aSwing(i){const p=A.p,L=A.W.sw;i%=L.length;aAim();p.sw={i,W:L[i],t:0,q0:p.lq||.42,hit:new Set()};p.ch=null;p.swQ=0;p.swN=(i+1)%L.length;snd(LO.w==='hammer'||L[i].big?'swH':LO.w==='dagger'?'swL':'swM');if(L[i].big)snd('eff',.7)}
+function aSwing(i){const p=A.p,L=A.W.sw;i%=L.length;aAim();p.sw={i,W:L[i],t:0,q0:p.lq||.42,hit:new Set()};p.ch=null;p.swQ=0;p.swN=(i+1)%L.length;snd(LO.w==='hammer'||L[i].big?'swH':LO.w==='dagger'?'swL':'swM');if(L[i].big)grunt(.8)}
 // letting go of Strike: a full charge swings the heavy, anything less just lowers the arm
-function aLoose(){const p=A.p,c=p.ch;if(!c)return;p.ch=null;if(aBusy()||p.roll||c.t<A.W.hv.ch)return;aAim();p.sta-=AQ.heavyCost;p.sw={i:9,W:A.W.hv,t:0,q0:p.lq||.42,hit:new Set()};p.swN=0;p.swQ=0;snd('swH');snd('eff')}
+function aLoose(){const p=A.p,c=p.ch;if(!c)return;p.ch=null;if(aBusy()||p.roll||c.t<A.W.hv.ch)return;aAim();p.sta-=AQ.heavyCost;p.sw={i:9,W:A.W.hv,t:0,q0:p.lq||.42,hit:new Set()};p.swN=0;p.swQ=0;snd('swH');grunt()}
 const aHold=()=>A.in.st&&A.t-A.in.stT>AQ.hold;
 function aCharge(){const p=A.p;if(p.ch||p.sta<AQ.heavyCost)return;p.ch={t:0,q0:Math.min(.72,p.lq||.42)}}
+// a tap he has no breath or mana for: the word once, and for breath one soft sigh. Then it stays quiet however often he taps, until he stops for a moment
+function aNo(w,c){const q=A.noW!==w||A.t-A.noT>1.6;A.noW=w;A.noT=A.t;if(w==='No breath')A.noB=A.t;if(!q)return;aPop(A.p.x,1.9,w,c,.26,1);if(w==='No breath')snd('puff')}
 function aRoll(){const p=A.p,I=A.in;if(aBusy()||p.roll||p.cast||p.hop)return;if(aLock())return;// not out of the blow itself
-  if(p.sta<AQ.roll.cost){snd('puff');aPop(p.x,1.9,'No breath','#e8d6a8',.26,1);return}
+  if(p.sta<AQ.roll.cost){aNo('No breath','#e8d6a8');return}
   const held=I.L&&I.R?I.last:I.R?1:I.L?-1:0,dir=held||(A.t-I.lastT<.3&&I.last?I.last:p.face);
   p.sta-=AQ.roll.cost;p.sw=null;p.ch=null;p.swQ=0;p.roll={t:0,dir,x0:p.x,perf:0};p.face=dir;aBurst(p.x,.05,'#a89070',5);snd('roll')}
 function aPlayer(dt){const p=A.p,I=A.in,W0=A.W;
@@ -6186,15 +6198,15 @@ function aStun(f,T){if(f.dead)return;aCancel(f);f.stun=Math.max(f.stun,T)}
 
 /* ---- skills: two slots with cooldowns ---- */
 function aSkill(i,free,pw){const p=A.p,k=free||LO.sk[i];if(!k||A.end)return;
-  if(!free){if(aBusy()||p.roll||p.cast||p.hop||p.cd[i]>0||aLock())return;if(p.sta<ASK[k].st){snd('puff');aPop(p.x,1.9,'No breath','#e8d6a8',.26,1);return}p.sta-=ASK[k].st;p.cd[i]=ASK[k].cd;p.sw=null;p.ch=null;A.lastSk=k}
+  if(!free){if(aBusy()||p.roll||p.cast||p.hop||p.cd[i]>0||aLock())return;if(p.sta<ASK[k].st){aNo('No breath','#e8d6a8');return}p.sta-=ASK[k].st;p.cd[i]=ASK[k].cd;p.sw=null;p.ch=null;A.lastSk=k}
   const crit=!!free&&aRl('trumpet').length>0,m=(pw||1)*(crit?aMul('trumpet')*aCritK():1)*aPow();
-  if(k==='slam'){A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-p.x)>2.5+aR(f)*.5)return;aStag(f,LO.w==='hammer'?.4:0);aDmg(f,25*m,{skill:1,crit,big:1,stopw:1,kb:.6*(Math.sign(f.x-p.x)||1)})});A.shake=Math.max(A.shake,8);A.fx.push({k:'slam',x:p.x,t:0});aBurst(p.x,.1,'#b89a78',14);snd('slam');if(!free){p.slam=.22;snd('eff')}}
+  if(k==='slam'){A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-p.x)>2.5+aR(f)*.5)return;aStag(f,LO.w==='hammer'?.4:0);aDmg(f,25*m,{skill:1,crit,big:1,stopw:1,kb:.6*(Math.sign(f.x-p.x)||1)})});A.shake=Math.max(A.shake,8);A.fx.push({k:'slam',x:p.x,t:0});aBurst(p.x,.1,'#b89a78',14);snd('slam');if(!free){p.slam=.22;grunt()}}
   else if(k==='smoke'){p.smoke=.85;p.smx=p.x;p.smD=0;p.inv=Math.max(p.inv,.45);if(!free){const room=d=>{const x=p.x+d*2.1;return x<.6||x>ALEN-.6?-1:Math.min(5,...A.foes.filter(aSolid).map(f=>Math.abs(f.x-x)))};const d=room(-p.face)>=room(p.face)?-p.face:p.face;p.hop={t:0,d:d*2.1}}aBurst(p.x,.6,'#a8a098',10);snd('smoke')}
   else if(k==='shield'){p.sh=p.shM=Math.round(25*(pw||1)*(crit?aMul('trumpet'):1));p.shT=6;snd('stoneUp');aBurst(p.x+p.face*.3,.8,'#a8a090',8)}
   else if(k==='det'){const x=p.x+p.face*1.15;A.fx.push({k:'boom',x,t:0});A.shake=Math.max(A.shake,8);snd('boom');aBurst(x,.5,'#f4a050',12);A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-x)>1.35+aR(f)*.6)return;aDmg(f,22*m,{skill:1,crit,big:1,stopw:1,kb:.5*(Math.sign(f.x-p.x)||1)});if(!f.dead)aRupture(f,1.15*(pw||1))})}
   if(free){aPop(p.x,2.25,SKILL[k].n+'!','#ffe08a',.3,1);snd('note',.6,.5)}}
 /* ---- spells: the arm goes up for a moment, then the spell goes off ---- */
-function aCast(i){const p=A.p,k=LO.sp[i];if(!k||aBusy()||p.roll||p.cast||p.hop)return;if(p.mana<ASP[k].m){snd('no',.8);aPop(p.x,1.9,'No mana','#a8d4f0',.26,1);return}
+function aCast(i){const p=A.p,k=LO.sp[i];if(!k||aBusy()||p.roll||p.cast||p.hop)return;if(p.mana<ASP[k].m){aNo('No mana','#a8d4f0');return}
   if(p.sw&&p.sw.t<p.sw.W.wu+p.sw.W.act)return;p.sw=null;p.ch=null;p.mana-=ASP[k].m;p.cast={t:0,k};p.swQ=0;snd('page')}
 function aSpell(k){const p=A.p;
   if(k==='fire'){A.shots.push({x:p.x+p.face*.55,y:.95,dir:p.face,t:0});snd('fire')}
@@ -6222,7 +6234,7 @@ function aDmg(f,d,o){if(f.dead||f.und)return;const e=AEN[f.k],bar=aBarY(f),tick=
 function aCancel(f){if(f.st==='wind'||f.st==='act'){f.st='walk';f.t=0;f.zone=null;f.atk=null;f.hn=0}}
 // does a blow reach him? Only in front of the creature: its back is always safe, however close he stands. An eruption reaches both ways
 const aInZone=(x,f)=>{const z=f.zone;return !!z&&(f.atk&&f.atk.round?x>=z[0]&&x<=z[1]:(x-z[0])*f.face>=0&&(x-z[0])*f.face<=z[1]+.12)};
-function aWind(f,a){f.st='wind';f.t=0;f.atk=a;f.hit=0;f.hn=0;A.lastWind=A.t;f.windT=a.wind*A.R.w;aZone(f);if(!a.round)foeSnd(f,'A');if(a.dig||a.round)snd('dig',1,1,f.x)}
+function aWind(f,a){f.st='wind';f.t=0;f.atk=a;f.hit=0;f.hn=0;A.lastWind=A.t;f.windT=a.wind*A.R.w;aZone(f);if(!a.round)foeSnd(f,a.k==='pound'?'C':'A');if(a.dig||a.round)snd('dig',1,1,f.x)}
 // where the blow will land is fixed as the wind-up starts: [from, length ahead], or both edges for an eruption
 function aZone(f){const a=f.atk;f.zone=a.round?[f.x+a.z[0],f.x+a.z[1]]:[f.x+f.face*a.z[0],(a.z[1]-a.z[0])*(f.el?1.1:1)]}
 function aPerfect(f){const p=A.p,R=p.roll;if(!R||R.perf||R.t>aPerfT())return;if(!(aInZone(R.x0,f)||aInZone(p.x,f)))return;R.perf=1;aPerf(f)}
@@ -6425,7 +6437,7 @@ function actSize(){resize();const port=SH>SW*1.2;
   if(port){U=clamp(SW/5.6,56,90);GY=Math.round(SH*.6)}else{U=clamp(Math.min(SH/5.2,SW/9),48,100);GY=Math.round(SH*.68)}
   VW=SW/U;if(A)camX=clamp(camX,0,Math.max(0,ALEN-VW));actLayout()}
 function actHud(){if(!A)return;const p=A.p;setH($('fph'),Math.ceil(p.hp)+' / '+p.max);$('fpf').style.width=(100*p.hp/p.max).toFixed(1)+'%';$('fp').classList.toggle('low',p.hp<p.max*.3);
-  const sb=$('fsta');if(sb.childElementCount!==AQ.sta)sb.innerHTML='<i><b></b></i>'.repeat(AQ.sta);[...sb.children].forEach((q,i)=>{const h=(100*clamp(p.sta-i,0,1)).toFixed(0)+'%';if(q.firstChild.style.height!==h)q.firstChild.style.height=h});
+  const sb=$('fsta');sb.classList.toggle('out',A.t-(A.noB??-9)<.32);if(sb.childElementCount!==AQ.sta)sb.innerHTML='<i><b></b></i>'.repeat(AQ.sta);[...sb.children].forEach((q,i)=>{const h=(100*clamp(p.sta-i,0,1)).toFixed(0)+'%';if(q.firstChild.style.height!==h)q.firstChild.style.height=h});
   $('fmb').style.display=LO.sp.length?'':'none';$('fmf').style.width=p.mana.toFixed(1)+'%';LO.sp.forEach((k,i)=>{const b=$('sp'+i),q=clamp(p.mana/ASP[k].m,0,1);b.querySelector('.mf').style.height=(100*q).toFixed(1)+'%';b.classList.toggle('rdy',q>=1)});
   LO.sk.forEach((k,i)=>{const b=$('sk'+i),q=p.cd[i]/ASK[k].cd;b.querySelector('.cd').style.setProperty('--p',(100*q).toFixed(1)+'%');b.classList.toggle('cool',q>0);b.classList.toggle('poor',p.sta<ASK[k].st)});
   LO.pk.forEach((k,i)=>{$('pk'+i).disabled=!p.pk[i]});
@@ -6480,7 +6492,7 @@ function actStart(){M=freshMeta();M.snd=1;M.wpn='pick';M.tutF=1;
 #aset .tile.on{background:linear-gradient(#ffe9a6,#eeb24a);box-shadow:0 0 0 2px #fff3cf inset}#aset .tile.cu{background:linear-gradient(#c9a5ae,#8d5f70)}#aset .tile i{position:absolute;right:-5px;top:-6px;min-width:20px;height:20px;border-radius:10px;border:2px solid var(--ink);background:#f8ebcd;font:700 14px/16px var(--tf);color:var(--ink);text-align:center}
 #aset .chip{border:2.5px solid var(--ink);border-radius:12px;background:#d9c08e;color:var(--ink);font:700 16px var(--tf);padding:0 10px;height:44px;touch-action:manipulation}#aset .chip.on{background:linear-gradient(#ffe9a6,#eeb24a)}
 #aset .ft{display:flex;align-items:center;gap:10px;padding:8px 12px 10px;border-top:2.5px solid var(--ink);background:#f3dfb2}#aset .dsc{flex:1;margin:0;min-height:62px;font-size:16.5px;line-height:1.25}#aset .ft .btn{min-width:92px;font-size:20px}`;st.textContent+='@media (max-height:500px){#aset .dsc{min-height:42px}#aset .ft{padding:5px 12px 7px}#aset section{flex:0 1 auto}}@media (min-height:740px){#aset button.tile{width:58px;height:58px}#aset .bd{row-gap:8px}#aset .chip{padding:0 9px}}';document.head.appendChild(st);
-  addEventListener('resize',actSize);actNew(1);actSize();aStart(1);
+  addEventListener('resize',actSize);actNew(1);actSize();aStart(1,!!GO);
   window.__a={get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)actStep(dt||1/60)},press:aPress,rel:aRel,start:aStart,set:aSet,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
   requestAnimationFrame(t=>{aLast=t;actLoop(t)})}
 actStart();
