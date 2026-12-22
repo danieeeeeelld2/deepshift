@@ -748,15 +748,16 @@ function mkSprite(bb,fn,sc){let s;sc=sc||1;
   try{fn()}finally{g=sg;K=sk;PAINT=sp}
   s={c,ox:-bb[0]*kd+pad,oy:-bb[1]*kd+pad,sc};return s}
 // blit a sprite with its anchor at css px (x,y), snapped to device pixels (crisp + fast)
-function blit(s,x,y){const m=g.getTransform();g.setTransform(1,0,0,1,0,0);g.drawImage(s.c,Math.round(m.a*x+m.e-s.ox),Math.round(m.d*y+m.f-s.oy));g.setTransform(m)}
+// (ZM: the camera moves in on a fight, and every kept picture grows with it)
+function blit(s,x,y){const m=g.getTransform(),z=ZM?ZM.zf:1;g.setTransform(1,0,0,1,0,0);if(z===1)g.drawImage(s.c,Math.round(m.a*x+m.e-s.ox),Math.round(m.d*y+m.f-s.oy));else g.drawImage(s.c,m.a*x+m.e-s.ox*z,m.d*y+m.f-s.oy*z,s.c.width*z,s.c.height*z);g.setTransform(m)}
 // blit with transform (for swaying things): anchor at (x,y) css px, rotation r around anchor
 function blitR(s,x,y,r,kx){g.save();g.translate(x,y);if(r)g.rotate(r);if(kx)g.transform(1,0,kx,1,0,0);g.drawImage(s.c,-s.ox/dpr,-s.oy/dpr,s.c.width/dpr,s.c.height/dpr);g.restore()}
 // strip layer L={id,par,y0,h,draw(x0,x1)}: tiles in layer-css-px space, drawn at screen x = layerX - cam*par
 const TWD=1024;
 function strip(L,camPx){let st=ART.strips.get(L.id);if(!st){st=new Map();ART.strips.set(L.id,st)}
   const TWc=TWD/dpr,off=camPx*L.par,i0=Math.floor(off/TWc),i1=Math.floor((off+SW-.01)/TWc),base=Math.round(off*dpr),yd=Math.round(L.y0*dpr);
-  const m=g.getTransform();g.setTransform(1,0,0,1,0,0);
-  for(let i=i0;i<=i1;i++){let c=st.get(i);if(!c){c=stripTile(L,i);st.set(i,c)}g.drawImage(c,i*TWD-base,yd)}
+  const m=g.getTransform(),z=ZM?ZM.zf:1,X=i=>Math.round((i*TWD-base)*z+m.e);g.setTransform(1,0,0,1,0,0);
+  for(let i=i0;i<=i1;i++){let c=st.get(i);if(!c){c=stripTile(L,i);st.set(i,c)}if(z===1)g.drawImage(c,i*TWD-base,yd);else g.drawImage(c,X(i),yd*z+m.f,X(i+1)-X(i),c.height*z)}
   g.setTransform(m);
   // prefetch one neighbour tile per frame (spreads the cost while walking)
   if(!ART.built)for(const i of [i1+1,i0-1,i1+2]){if(!st.has(i)&&i*TWc<L.maxX){st.set(i,stripTile(L,i));break}}}
@@ -2171,11 +2172,18 @@ function drawPowerRing(t){if(!F||FT||cur===null||cur>=100||P.mv)return;const v=F
     g.save();g.globalAlpha=Math.min(1,(1-ms)*3);txt(PW.miss.s,0,gr+.3-ms*.08,.21,PW.miss.lost?'#f2a07e':'#efe2c4');g.restore()}})}
 // mine secrets: one loose ceiling crystal per floor (+1 gem), one hidden geode on every 7th floor of each ten (+15 gems)
 // the geode sits in the wall between two veins on the last floor of each world, and holds a page of Brannoc's journal
-function mineSec(){const D=F.D;if(F.sec&&F.sec.D===D)return F.sec;const v=F.veins;let gx=null;
-  if(D%5===0)for(let j=0;j<v.length-1;j++){const k=(1+D%3+j)%(v.length-1),x=(v[k].x+v[k+1].x)/2;if(gx===null)gx=x;if(!F.beams.some(b=>Math.abs(b.x-x)<1.15)){gx=x;break}}
-  let gc=null;if(Math.ceil(D/5)===1)for(let j=0;j<v.length-1;j++){const k=(D*2+1+j)%(v.length-1),x=(v[k].x+v[k+1].x)/2;if(gx!==null&&Math.abs(x-gx)<.5)continue;if(F.beams.some(b=>Math.abs(Math.abs(b.x-x)-.75)<.4))continue;gc=x;break}
-  let cx=Math.min(F.len-2,4.6+((D*37)%7)+.5);for(let i=0;i<24&&F.beams.some(b=>Math.abs(b.x-cx)<1.2);i++)cx=cx+.3>F.len-2?4.7:cx+.3;// it hangs from the rock, never from a timber beam
+const postsOf=F=>F.beams.flatMap(b=>[b.x-(b.w||.75),b.x+(b.w||.75)]);
+// one plan for the gaps between the veins, so that nothing shares a place: the posts of the timber frames first (genFloor), then the geode, the side tunnels [x, half width, height],
+// and one gap left free for whatever breaks out of the wall. Glowcaps grow in the damp dark of a tunnel's mouth
+function minePlan(F){const D=F.D;if(F.sec&&F.sec.D===D)return F.sec;const v=F.veins||[],posts=postsOf(F),R=mulb(D*61+9),mid=[];
+  for(let j=0;j<v.length-1;j++){const m=(v[j].x+v[j+1].x)/2;if(posts.every(p=>Math.abs(p-m)>.8))mid.push(m)}
+  for(let k=mid.length?D%mid.length:0;k>0;k--)mid.push(mid.shift());
+  let gx=null,gc=null;if(D%5===0&&v.length>1)gx=mid.length?mid.shift():(v[0].x+v[1].x)/2;
+  if(!F.caves)F.caves=mid.slice(0,Math.max(Math.min(1,mid.length),mid.length-1)).map(m=>[m,.52+R()*.08,1.5+R()*.35]).sort((a,b)=>a[0]-b[0]);
+  if(Math.ceil(D/5)===1&&F.caves.length&&v.length){const q=F.caves[D%F.caves.length];gc=q[0]+(D%2?-.16:.16)}
+  let cx=Math.min(F.len-2,5.1+((D*37)%7));for(let i=0;i<40&&F.beams.some(b=>Math.abs(b.x-cx)<(b.w||.75)+.45);i++)cx=cx+.3>F.len-2?5.6:cx+.3;// it hangs from the rock, never from a timber beam
   return F.sec={D,cx,gx,gc}}
+const mineSec=()=>minePlan(F),mouths=F=>(F.caves||minePlan(F),F.caves);
 // Glowcap, World 1's ingredient: a patch at the foot of the wall regrows a cap every 2.5 minutes, up to three
 const gcCaps=D=>M.gc[D]===undefined?3:Math.min(3,Math.floor((Date.now()-M.gc[D])/150000));
 function capShroom(x,h,s,t,i){const y=-h;cel(SP([x-.03,0,x-.022,y*.5,x-.016,y,x+.016,y,x+.024,y*.5,x+.032,0]),'#ddd2b4',{sd:.012,lw:.8});
@@ -2197,12 +2205,11 @@ function tapMineSecret(wx,above){const D=F.D,s=mineSec();
   if(s.gx!==null&&!(M.geo||{})[D]&&Math.abs(wx-s.gx)<.4&&Math.abs(above-1.05)<.4){(M.geo=M.geo||{})[D]=1;M.gems+=15;MSFX={k:'geo',x:s.gx,y:1.05,t0:performance.now()};float(s.gx,1.7,'Geode! +15 gems','#bdeef5',1);snd('crack');snd('gem',1,1,undefined,.14);
     const w=WORLD(D);if(JOURNAL[w]&&!(M.jp||{})[w]){(M.jp=M.jp||{})[w]=1;M.jpNew=w;setTimeout(()=>mSay('A page from an old journal, folded inside! It belongs in the Museum.',4.2),900)}save();return true}
   return false}
-// rig milestone fanfare: old parts drop, the new frame bolts on with a steam puff and a stamp
-function fanfare(v,t,draw){const e=v.fan?(performance.now()-v.fan)/600:9;if(e>=2.2){v.fan=0;v.fanS=null;draw();return}
+// a rig's milestone: the old timbers fall away and the new frame lands in their place, with dust at its feet
+function fanfare(v,t,draw){const e=v.fan?(performance.now()-v.fan)/600:9;if(e>=1.6){v.fan=0;v.fanS=null;draw();return}
   const k=Math.min(1,e),s=k<1?.82+.18*k+.12*Math.sin(k*Math.PI)*(1-k):1;g.save();g.scale(1,s);draw();g.restore();
-  if(e<1)for(let i=0;i<3;i++){const x=-.35+i*.35,y=-1.2+e*e*1.4;tf(x,y,1,()=>plank(-.12,0,.12,.02,.05,'#8a5530',{sd:0,lw:.6}),e*3+i)}
-  if(e<1.2){g.globalAlpha=Math.max(0,1-e/1.2);fl(EL(.2,-1.9-e*.4,.3+e*.3,.18+e*.15),'#efe6d4');g.globalAlpha=1}
-  if(e>.35){g.globalAlpha=Math.min(1,(2.2-e)/.5);tf(.75,-1.85,1,()=>{const st=RPB([-.42,-.13,.42,-.14,.41,.13,-.42,.14],.04,.02,7);g.lineWidth=.035;g.strokeStyle='#9a3a2a';g.stroke(st);txt(v.fanS||'Speed ×2',0,.01,.15,'#9a3a2a',{st:false,w:700})},-.16);g.globalAlpha=1}}
+  if(e<1&&!v.fanS)for(let i=0;i<3;i++){const x=-.35+i*.35,y=-1.2+e*e*1.4;tf(x,y,1,()=>plank(-.12,0,.12,.02,.05,sh(rigCol(Math.max(0,ms(v.lv)-1)),.08),{sd:0,lw:.8}),e*3+i)}
+  const q=(e-.12)/1.3;if(q>0&&q<1)[-1,1].forEach(d=>{const r=.15*Math.sin(Math.PI*Math.sqrt(q)),x=d*(.8+.22*q);if(r>.03)silU(PUFF([x,-r*.7,r,x-d*r*1.1,-r*.45,r*.7,x+d*r*1.05,-r*.4,r*.62]),'#d6c3a2')})}
 // welcome-back cart: what the rigs dug while you were away waits in the ore cart beside the Mine Lift. It stands empty, and fills
 // with ore and gems against your own income: an hour's worth (the most the rigs dig without you) heaps it full
 const CARTX=14.4+1.75;let CSH=null;
@@ -2894,9 +2901,9 @@ function rockStone(x,y,r,c,R,lw){const n=7,a0=R()*TAU,w=1+R()*.22,h=1.02-R()*.16
 // the tunnel is 3.2 units high. A taller chamber (F.h) gets more wall and longer posts, never a stretched drawing
 // a timber frame: two squared props, each on a flat stone, a beam lashed across them and knees let in between. A prop for a tall chamber is
 // thicker, and made of two timbers: a slanting joint held by iron straps
-function pitFrame(x,cy,up,wc,pl){const w=.2+.022*up,ln=sh(wc,.24),R=mulb(Math.round(x*31)+7);
-  [-1,1].forEach(d=>plank(x+d*.76,cy+.68,x+d*.14,cy+.06,.11,tone(wc,-.035,0,0),{lw:.8}));
-  [-1,1].forEach(d=>{const px=x+d*.75,l=-px*0+px-w/2,joint=up>.5?cy*(.5+d*.03):null;
+function pitFrame(x,cy,up,wc,pl,hw=.75){const w=.2+.022*up,wd=hw>.9,ln=sh(wc,.24),R=mulb(Math.round(x*31)+7);
+  [-1,1].forEach(d=>plank(x+d*(hw+.01),cy+.68,x+d*(hw-.61),cy+.06,.11,tone(wc,-.035,0,0),{lw:.8}));
+  [-1,1].forEach(d=>{const px=x+d*hw,l=px-w/2,joint=up>.5?cy*(.5+d*.03):null;
     cel(RPB([px-.21,-.05,px-.14,-.1,px+.15,-.1,px+.22,-.04,px+.2,.06,px-.2,.06],.03,.02,px*9),pl.rock,{sd:.035,lw:.7});
     plank(px,-.07,px+d*.01,cy-.02,w,wc,{lw:1});
     // the grain bends round a knot
@@ -2904,14 +2911,9 @@ function pitFrame(x,cy,up,wc,pl){const w=.2+.022*up,ln=sh(wc,.24),R=mulb(Math.ro
     const ks=joint?[joint*.42,joint+(cy-joint)*.42]:[cy*(d<0?.36:.6)];ks.forEach((y,i)=>kn(y,(i+(d>0))%2?.62:.4));
     if(joint){stk(SO([px-w/2,joint+.15,px+w/2,joint-.15]),.7);
       [.23,-.23].forEach(o=>{const y=joint+o;cel(RPB([px-w/2-.02,y-.045,px+w/2+.02,y-.05,px+w/2+.02,y+.045,px-w/2-.02,y+.05],.012,.01,y*5),IRON_S,{sd:.02,hl:rectP(px-w/2-.03,y-.05,px+w/2+.03,y-.018),ha:.25,lw:.7});[-.28,.28].forEach(b=>fl(CIR(px+b*w,y,.014),sh(IRON_S,.4)))})}});
-  plank(x-.97,cy,x+.97,cy,.25,wc,{lw:1});
-  stk(SO([x-.52,cy-.03,x-.2,cy-.045,x+.12,cy-.035]),.4,ln);stk(SO([x-.1,cy+.05,x+.24,cy+.04,x+.5,cy+.055]),.4,ln);
-  [[x-.75,1],[x+.75,-1]].forEach(([px,d])=>{ropeWrap(px,cy,.25,.75*d,2);ropeWrap(px,cy,.25,-.75*d,2)})}
-// side tunnels [x, half width, height]: between two veins, where no post of a timber frame would cut across them, three to a floor at most
-function mouths(F){if(F.caves)return F.caves;const v=F.veins||[],posts=F.beams.flatMap(b=>[b.x-.75,b.x+.75]),R=mulb(F.D*61+9),out=[],gx=F.kind==='mine'&&v.length>1?mineSec().gx:null;
-  for(let j=0;j<v.length-1&&out.length<3;j++){const w=.52+R()*.08,H=1.5+R()*.35,m=(v[j].x+v[j+1].x)/2;if(m===gx)continue;let x=null;for(const o of [0,.08,-.08,.16,-.16,.22,-.22])if(posts.every(p=>Math.abs(p-m-o)>w+.27)){x=m+o;break}if(x!==null)out.push([x,w,H])}
-  // creatures need two places at least to break out of the wall: give up a side tunnel if they have only one
-  F.caves=out;for(let i=0;i<out.length&&F.kind==='mine'&&v.length&&wallFree(1.15).filter(([p,q])=>q-p>.1).length<2;i++)F.caves=out.filter((_,j)=>j!==i);return F.caves}
+  plank(x-hw-.22,cy,x+hw+.22,cy,.25,wc,{lw:1});
+  for(let q=x-hw+.23;q<x+hw-.5;q+=.95){stk(SO([q,cy-.03,q+.32,cy-.045,q+.6,cy-.035]),.4,ln);stk(SO([q+.36,cy+.05,q+.66,cy+.04,q+.9,cy+.055]),.4,ln)}
+  [[x-hw,1],[x+hw,-1]].forEach(([px,d])=>{ropeWrap(px,cy,.25,.75*d,2);ropeWrap(px,cy,.25,-.75*d,2)})}
 const glClear=F=>F.gl.filter(([x,y])=>!mouths(F).some(([cx,w,H])=>Math.abs(x-cx)<w+.22&&y<H+.25));
 function drawMineWall(a,b){const pl=mpal(F.D),H=F.h||3.2,up=H-3.2,top=-H,bot=(SH-GY)/U+.3,sky=-GY/U-.3;
   // back wall with strata
@@ -2923,7 +2925,7 @@ function drawMineWall(a,b){const pl=mpal(F.D),H=F.h||3.2,up=H-3.2,top=-H,bot=(SH
   cells(a,b,.3,(i,cx)=>{const R=mulb(i*41+F.D*9),x=cx+R()*.12,y=-2.98-up+R()*.3,r=.08+R()*.07;cel(SP([x-r*1.3,y+r*.5,x-r*1.1,y-r*.6,x,y-r,x+r*1.2,y-r*.6,x+r*1.3,y+r*.5,x,y+r*.8]),cobC[(R()*4)|0],{sd:r*.35,dx:.4,hl:EL(x-r*.4,y-r*.45,r*.45,r*.2),ha:.45,lw:.6})});
   cells(a,b,1.15,(i,cx)=>{const R=mulb(i*59+F.D*17);if(R()<.35)return;const x0=cx+R()*.5,y0=-.9-R()*(1.5+up),n=3+((R()*3)|0);for(let k=0;k<n;k++){const x=x0+(R()-.5)*.36,y=y0+(R()-.5)*.24,r=.06+R()*.06;cel(SP([x-r*1.3,y+r*.5,x-r,y-r*.7,x+r*1.1,y-r*.6,x+r*1.3,y+r*.5,x,y+r*.8]),cobC[(R()*4)|0],{sd:r*.35,dx:.4,lw:.55})}});
   cells(a,b,.85,(i,cx)=>{const R=mulb(i*73+F.D*23);if(R()<.55)return;const x=cx+R()*.4,y=-.7-R()*(2+up),tp=Math.min(3,(R()*(1.5+F.D*.25))|0);cel(EL(x,y,.1,.065),pl.rock2,{sd:.02,lw:.5});oreChip(tp,{cx:x,cy:y-.01,s:.05+R()*.025,r:R()-.5},false,R)});
-  cells(a,b,2.1,(i,cx)=>{const R=mulb(i*83+F.D*29);if(R()<.35)return;const x=cx+R()*1.2,y=top-.04,cc=R()<.6?3:1;if(F.beams.some(q=>Math.abs(q.x-x)<1.2)||F.stal.some(([q,l,wd])=>Math.abs(q-x)<wd+.14))return;
+  cells(a,b,2.1,(i,cx)=>{const R=mulb(i*83+F.D*29);if(R()<.35)return;const x=cx+R()*1.2,y=top-.04,cc=R()<.6?3:1;if(F.beams.some(q=>Math.abs(q.x-x)<(q.w||.75)+.45)||F.stal.some(([q,l,wd])=>Math.abs(q-x)<wd+.14))return;
     [-1.5,1.4,-.45,.5].forEach(k=>{const l=.34+R()*.12-Math.abs(k)*.05;tf(x+k*.075,y,1,()=>{const w=.05+R()*.012;cel(PL([-w,0,-w,l-.1,0,l,w,l-.1,w,0]),cc===3?'#8fd0d6':'#c9a8dc',{sd:.02,dx:1,dy:0,sc:cc===3?'#4e8f9c':'#7e6390',lw:.6});fl(PL([-w*.5,0,-w*.5,l-.12,-w*.1,l-.07,-w*.1,0]),'rgba(255,255,255,.35)')},-k*.2)})});
   // embedded boulders and cracks
   cells(a,b,.55,(i,cx)=>{const R=mulb(i*23+F.D*5),k=R();const x=cx+R()*.3,y=-.25-R()*(2.7+up);
@@ -2977,8 +2979,8 @@ function drawMineWall(a,b){const pl=mpal(F.D),H=F.h||3.2,up=H-3.2,top=-H,bot=(SH
       const r=.12+R()*.1,c=tone(pl.ceil,.05+R()*.03,-.015,0),d=R()<.5?1:-1;if(R()<.6)rockStone(x+d*r*1.25,y+r*(.2+R()*.35),r*(.55+R()*.15),sh(c,.05),R);rockStone(x,y,r,c,R);if(R()<.35)rockStone(x-d*r*(1.9+R()*.5),y-r*(R()*.9),r*.4,c,R)})}
   g.restore();
   // timber frames
-  F.beams.forEach(bm=>{const x=bm.x;if(x<a-2||x>b+2)return;const wc='#a86b3a',cy=-3.06-up;pitFrame(x,cy,up,wc,pl);
-    if(bm.lamp){g.save();g.globalCompositeOperation=LITE;const cg=g.createLinearGradient(0,-2.4,0,0);cg.addColorStop(0,'rgba(255,238,210,.4)');cg.addColorStop(1,'rgba(255,238,210,0)');g.fillStyle=cg;const cn=new Path2D();cn.moveTo(x-.1,-2.42);cn.quadraticCurveTo(x-.7,-1.1,x-1.05,.05);cn.lineTo(x+1.05,.05);cn.quadraticCurveTo(x+.7,-1.1,x+.1,-2.42);cn.closePath();g.fill(cn);g.restore();cord(SO([x,cy+.06,x+.012,(cy-2.6)/2,x,-2.7]),.022,TWINE);ropeWrap(x,cy,.25,.1,2);lantern(x,-2.66,1.05,true)}});
+  F.beams.forEach(bm=>{const x=bm.x,hw=bm.w||.75,lx=bm.lx??x;if(x<a-hw-1||x>b+hw+1)return;const wc='#a86b3a',cy=-3.06-up;pitFrame(x,cy,up,wc,pl,hw);
+    if(bm.lamp){lglow(lx,-2.3,1.5,'#ffe6c0',.24);cord(SO([lx,cy+.06,lx+.012,(cy-2.6)/2,lx,-2.7]),.022,TWINE);ropeWrap(lx,cy,.25,.1,2);lantern(lx,-2.66,1.05,true)}});
 }
 /* ---- ore veins ---- */
 function oreChip(t,c,rich,R){const o=ORE[t],s=c.s*(rich?1.4:1.15);
@@ -2988,70 +2990,94 @@ function oreChip(t,c,rich,R){const o=ORE[t],s=c.s*(rich?1.4:1.15);
     else{const p=SP([-s,0,-s*.7,-s*.75,s*.15,-s*.95,s*.9,-s*.45,s*.85,s*.4,-s*.2,s*.65]);cel(p,o.c,{sd:s*.32,dx:.6,sc:o.s,hl:EL(-s*.25,-s*.45,s*.32,s*.18,-.4),hc:o.h,ha:.95,lw:.75});
       if(t===0){fl(EL(s*.45,s*.15,s*.18,s*.12),'#5fd0a8');fl(EL(-s*.5,s*.3,s*.12,s*.09),'#5fd0a8')}}
   },c.r*(t===3?.5:1))}
+/* ---- an outcrop of ore: one block of rock whose faces share their edges (the same hand as the boulder in the training room), with the ore set in hollows of it.
+   s: its outline, r: the lower edge of its lit top, a and b: the two edges that run down its front from r[1] and r[2], n: where ore sits, f: the rubble at its foot.
+   Under a rig (VRIG) the crest is worn down where the drill and the bucket go in ---- */
+const VROCK=['#8f7260','#77737f','#87744f','#5d6a80'];
+const VFORM=[
+  {s:[-.8,.03,-.87,-.2,-.75,-.52,-.57,-.8,-.28,-1.02,.08,-1.05,.36,-.89,.52,-.7,.75,-.55,.87,-.22,.8,.03],r:[[-.62,-.7],[-.26,-.7],[.16,-.65],[.56,-.66]],a:[[-.4,-.33],[-.5,.03]],b:[[.31,-.29],[.2,.03]],
+    n:[[-.03,-.46,.13],[-.58,-.43,.095],[-.17,-.16,.1],[.52,-.4,.11],[-.68,-.14,.07],[.6,-.14,.085]],f:[[-.93,.075],[.7,.09],[.92,.055]]},
+  {s:[-.82,.03,-.87,-.24,-.76,-.5,-.52,-.63,-.36,-.88,-.04,-1.04,.32,-1.02,.6,-.8,.77,-.5,.86,-.2,.81,.03],r:[[-.62,-.5],[-.1,-.68],[.28,-.62],[.68,-.66]],a:[[-.22,-.32],[-.34,.03]],b:[[.42,-.28],[.34,.03]],
+    n:[[.1,-.42,.13],[-.42,-.33,.11],[.06,-.13,.09],[.6,-.42,.1],[-.64,-.16,.08],[.62,-.14,.075]],f:[[-.72,.09],[-.92,.05],[.94,.07]]},
+  {s:[-.83,.03,-.86,-.3,-.7,-.68,-.4,-.93,-.06,-.96,.24,-1.03,.55,-.88,.76,-.58,.87,-.24,.81,.03],r:[[-.66,-.58],[-.34,-.63],[.08,-.68],[.66,-.62]],a:[[-.46,-.27],[-.42,.03]],b:[[.26,-.32],[.16,.03]],
+    n:[[-.14,-.42,.13],[-.64,-.35,.09],[-.14,-.13,.095],[.48,-.38,.12],[.24,-.1,.07],[.58,-.12,.08]],f:[[-.9,.07],[.52,.075],[.88,.09]]}];
+const VRIG=[
+  {s:[-.72,.03,-.715,-.2,-.675,-.5,-.57,-.74,-.44,-.9,-.36,-.93,-.32,-.79,-.295,-.71,-.185,-.7,-.155,-.81,-.11,-.95,.0,-1.02,.085,-.96,.14,-.83,.2,-.77,.32,-.765,.37,-.84,.42,-.91,.56,-.78,.675,-.52,.715,-.22,.72,.03],r:[[-.62,-.62],[-.29,-.56],[.13,-.54],[.62,-.61]],a:[[-.4,-.26],[-.46,.03]],b:[[.29,-.25],[.2,.03]],
+    n:[[-.05,-.32,.13],[-.49,-.4,.09],[-.2,-.1,.085],[.46,-.36,.11],[.47,-.1,.08],[.06,-.09,.065]],f:[[-.4,.065],[.33,.055]]},
+  {s:[-.72,.03,-.71,-.24,-.665,-.54,-.54,-.79,-.42,-.87,-.355,-.88,-.325,-.78,-.29,-.7,-.18,-.71,-.15,-.83,-.12,-.99,-.02,-1.05,.09,-.94,.13,-.83,.19,-.77,.33,-.77,.36,-.83,.41,-.88,.57,-.76,.68,-.48,.715,-.2,.72,.03],r:[[-.62,-.57],[-.22,-.55],[.2,-.53],[.63,-.57]],a:[[-.28,-.23],[-.34,.03]],b:[[.37,-.26],[.31,.03]],
+    n:[[.05,-.3,.13],[-.46,-.36,.11],[-.03,-.09,.07],[.51,-.36,.095],[-.5,-.1,.08],[.5,-.1,.07]],f:[[-.17,.055],[.27,.065]]}];
+function outcrop(f,c,kd,rich,sd){const sil=RPB(f.s,.055,.026,sd),[A,B,C,D]=f.r,[E,F_]=f.a,[G,H]=f.b,face=(a,q)=>{const p=OPL(a.flat());p.closePath();fl(p,q)};
+  shadowE(.02,.01,1.02,.1,.5,'#0a0503');cel(sil,c,{sd:.1,dx:-.5,lw:1.05});
+  g.save();g.clip(sil);
+  face([A,B,C,D,[1.2,D[1]-.1],[1.2,-1.4],[-1.2,-1.4],[-1.2,A[1]-.1]],'rgba(240,226,202,.3)');face([A,B,E,F_,[-1.2,.1],[-1.2,A[1]-.1]],'rgba(240,226,202,.11)');face([D,C,G,H,[1.2,.1],[1.2,D[1]-.1]],'rgba(44,30,24,.27)');
+  const dk=g.createLinearGradient(0,-.3,0,.03);dk.addColorStop(0,'rgba(24,14,10,0)');dk.addColorStop(1,'rgba(24,14,10,.34)');fl(rectP(-1.2,-.3,1.2,.1),dk);
+  const e=rgba(sh(c,.34),.75);stk(SO([-1.2,A[1]-.1,...A,...B,...C,...D,1.2,D[1]-.1],0),.55,e);stk(SO([...B,...E,...F_],0),.5,e);stk(SO([...C,...G,...H],0),.55,e);
+  stk(SO([-.78,-.3,-.7,-.27,-.66,-.2]),.4,e);stk(SO([.7,-.42,.76,-.34,.73,-.24]),.4,e);g.restore();
+  // each piece sits in a hollow of the rock. A rich outcrop shows more and bigger pieces
+  const N=f.n.map(([x,y,r])=>[x,y,rich?r*1.16:r]);
+  const R=mulb(sd*17+3);N.forEach(([x,y,r],i)=>{const a0=R(),p=RPB(Array.from({length:7},(_,k)=>{const an=(k+a0)/7*TAU,q=r*(1.24+R()*.26);return [x+r*.13+Math.cos(an)*q*1.1,y+r*.13+Math.sin(an)*q*.92]}).flat(),r*.25,.02,i+3);fl(p,sh(c,.27));nugget(x,y,r,kd,sd*7+i)});
+  f.f.forEach(([x,r])=>rockStone(x,-r*.5,r,R()<.5?c:sh(c,.07),R,.8))}
 const VSPR=new WeakMap();
-function veinSprite(v){const key=v.t+'|'+(v.rich?1:0)+'|'+ART.key;let e=VSPR.get(v);if(!e||e.key!==key){
-  const pl=mpal(F.D);
-  const s=mkSprite([-1.2,-1.75,1.2,.3],()=>{const R=mulb((v.x*100)|0);
-    shadowE(0,.02,1.0,.14,.45,'#0a0503');
-    const rc=['#8e5e44','#5e5a68','#7e6444','#4a5266'][v.t],oc=VT[v.t].c;
-    const body=SP(v.shape.flat());cel(body,rc,{sd:.13,dx:-.5,dy:.9,hl:EL(-.28,-.82*v.hs,.26,.09,-.25),ha:.4,lw:1.15});
-    g.save();g.clip(body);fl(EL(0,.02,1.1,.22),'rgba(20,12,8,.35)');for(let i=0;i<3;i++){const y0=-.2-i*.28*v.hs-R()*.1,p=SO([-1,y0+.1,-.4,y0-.06+R()*.1,.2,y0+.04,.9,y0-.1]);stk(p,1.3,rgba(sh(oc,.25),.8));stk(p,.6,rgba(oc,.85))}
-    {const hp=new Path2D();hp.rect(-1.3,-2,1.6,2);g.save();g.clip(hp);g.lineWidth=.035;g.strokeStyle=rgba(hi(rc,.2),.7);g.stroke(body);g.restore()}for(let i=0;i<4;i++){const x=-.55+i*.35+R()*.1,y=-.25-R()*.6;stk(SO([x,y,x+.08,y+.1,x+.05,y+.22]),.45,rgba('#1c120b',.6))}
-    if(v.t===0)for(let i=0;i<4;i++)fl(EL(-.5+R()*1,-.2-R()*.7,.06,.04),'rgba(95,208,168,.45)');g.restore();
-    const chips=v.chips.slice();if(v.rich)chips.push({cx:-.1,cy:-.95*v.hs,s:.15,r:.3},{cx:.42,cy:-.4*v.hs,s:.13,r:-.4});
-    chips.forEach((ch,i)=>nugget(ch.cx,ch.cy,(ch.s||.12)*.95,['cu','ag','au','gem'][v.t],((v.x*10)|0)+i));
-    for(let i=0;i<5;i++){const x=-.9+R()*1.8,r=.04+R()*.05;cel(EL(x,-.01,r*1.4,r),sh(rc,.06),{sd:r*.3,lw:.5})}
-  });e={key,s};VSPR.set(v,e)}return e.s}
-/* drill rigs: each speed milestone (10/25/50/100/200) is a visibly fancier machine */
-const rigH=tier=>1.9+tier*.1;
-function rigTop(v){return rigH(ms(v.lv))+.78}
-function drawRig(v,t){const tier=ms(v.lv),sp=Math.min(9,1+Math.log10(1+rate(v)/ds(F.D))*1.6),a=t*sp,H=rigH(tier);
-  const wood='#c07a40',steel='#8a9cc0',brass='#f0b43a',gold='#ffd23a';
-  const leg=tier>=5?gold:tier>=2?steel:wood,trim=tier>=5?'#fff0a0':tier>=4?brass:null;
-  // Lv50+: boiler with pressure gauge and steam
-  if(tier>=3){tf(1.08,0,1,()=>{const bc=tier>=5?gold:'#d9823a';
-    plank(-.1,-.78,-.62,-H+.35,.09,tier>=4?brass:'#b8652e',{sd:.02,lw:.8});
-    const tank=RP([-.3,0,.3,0,.32,-.72,.2,-.9,-.2,-.9,-.32,-.72],.12);cel(tank,bc,{sd:.08,dx:-.6,hl:EL(-.12,-.6,.06,.2),ha:.55,lw:1});
-    [-.25,-.62].forEach(y=>{plank(-.31,y,.31,y,.06,'#6d7486',{sd:0,lw:.55});[-.2,0,.2].forEach(x=>fl(EL(x,y,.018),'#c9d2e0'))});
-    cel(EL(0,-.44,.15),'#fff8e6',{sd:.02,lw:.85});const nd=-2.2+Math.sin(t*3.1)*.5+Math.sin(t*7.3)*.12;stk(SO([0,-.44,Math.cos(nd)*.11,-.44+Math.sin(nd)*.11]),.6,'#e8432f');fl(EL(0,-.44,.025),OUT);
-    plank(.1,-.9,.1,-1.08,.07,'#6d7486',{sd:0,lw:.7});cel(RR(.0,-1.14,.2,.08,.03),'#4d5566',{sd:0,lw:.6});smoke(.1,-1.18,t*1.4,4,.1)})}
-  // legs
-  plank(-.82,0,-.22,-H,.14,leg,{lw:1});plank(.82,0,.22,-H,.14,leg,{lw:1});
-  if(tier===0){plank(-.56,-.85,.56,-.85,.08,wood,{lw:.85})}
-  else{plank(-.62,-.66,.62,-.66,.09,leg,{lw:.85});plank(-.42,-1.32,.42,-1.32,.08,leg,{lw:.8})}
-  if(tier>=2){plank(-.62,-.66,.42,-1.32,.06,leg,{lw:.7});plank(.62,-.66,-.42,-1.32,.06,leg,{lw:.7})}
-  if(tier===1)[[-.68,-.4],[-.47,-1.1],[.68,-.4],[.47,-1.1]].forEach(([x,y])=>{const sd=Math.sign(x);cel(RP([x-.1,y-.05,x+.1,y-.05+sd*.03,x+.1,y+.05+sd*.03,x-.1,y+.05],.02),'#5d6577',{sd:0,lw:.6})});
-  if(tier>=2)[[-.72,-.25],[-.6,-.6],[-.46,-1.0],[-.33,-1.45],[.72,-.25],[.6,-.6],[.46,-1.0],[.33,-1.45]].forEach(([x,y])=>fl(EL(x,y,.025),trim||'#dde4ee'));
-  if(trim){stk(SO([-.79,-.04,-.25,-H+.05]),.45,trim);stk(SO([.79,-.04,.25,-H+.05]),.45,trim);[-.82,.82].forEach(x=>cel(RP([x-.13,0,x+.13,0,x+.1,-.1,x-.1,-.1],.03),trim===brass?brass:gold,{sd:.02,lw:.7}))}
-  if(tier>=5)[[-.6,-.5,'#ff5a8a'],[.55,-.7,'#62e6f6'],[-.38,-1.25,'#62e6f6'],[.35,-1.4,'#c77dff']].forEach(([x,y,c])=>cel(PL([x-.07,y,x,y-.09,x+.07,y,x,y+.08]),c,{sd:.02,lw:.6}));
-  // Lv10+: bucket chain carrying ore up
-  if(tier>=1){const x1=.3,x2=.44,y1=-H+.2,y2=-.42;stk(SO([x1,y1,x1,y2]),.5,'#4d5566');stk(SO([x2,y1,x2,y2]),.5,'#4d5566');
-    for(let k=0;k<4;k++){const p=((a*.08+k/4)%1),L=(y2-y1);let x,y,up;if(p<.5){x=x1;y=y1+L*p*2;up=0}else{x=x2;y=y2-L*(p-.5)*2;up=1}
-      cel(RP([x-.06,y-.04,x+.06,y-.04,x+.045,y+.06,x-.045,y+.06],.02),'#9a5a30',{sd:0,lw:.55});if(up)fl(EL(x,y-.04,.035,.022),ORE[v.t].c)}}
-  // drill shaft and bit
-  const by=-.6+Math.sin(t*sp*.9+v.x)*.12;plank(0,-H+.05,0,by,tier>=2?.08:.06,tier>=2?'#9aa3b4':'#8a5530',{sd:.02,lw:.7});
-  const hot=tier>=4;if(hot){lglow(0,by+.18,.32,tier>=5?'#62e6f6':'#ff9a30',.55)}
-  {const fl=(M.dfit||{})[F.D]||0,nc=fl>=6?3:fl>=3?2:fl>=1?1:0;for(let i=0;i<nc;i++){const yy=by-.1-i*.12;cel(RR(-.075,yy-.035,.15,.07,.02),'#e0a83a',{sd:.015,lw:.6})}}
-  tf(0,by,1,()=>{const bit=PL([-.12,0,.12,0,0,.3]);cel(bit,hot?(tier>=5?'#8ff4ff':'#ffc44a'):tier>=2?'#c9d4e3':'#9aa3b4',{sd:.03,lw:.8});if(tier>=2){stk(SO([-.08,.06,.06,.1]),.4,'#5d6577');stk(SO([-.05,.15,.04,.18]),.4,'#5d6577')}
-    if(hot&&((t*3+v.x)%1)<.5)for(let k=0;k<3;k++){const an=Math.PI*.3+k*.4+Math.sin(t*20+k)*.2;twinkle(Math.cos(an)*.25,.3+Math.sin(an)*.12,.045,'#fff3b0')}});
-  // housing + wheel (wood) or gear (steel / brass / gold)
-  cel(RP([-.3,-H+.08,.3,-H+.08,.26,-H-.08,-.26,-H-.08],.03),tier>=4?(tier>=5?gold:brass):tier>=2?'#5d6577':'#8a5530',{sd:.03,lw:.85});
-  tf(0,-H-.04,1,()=>{const r=.27+tier*.012;
-    if(tier<2){cel(CIR(0,0,r),wood,{sd:.04,lw:1});spokes(6,.04,r*.7,.045,a,sh(wood,.08));stk(CIR(0,0,r*.7),.55);cel(CIR(0,0,.06),'#5d6577',{sd:0,lw:.6})}
-    else{const gc=tier>=5?gold:tier>=4?brass:'#a8b4c8',gp=new Path2D();for(let k=0;k<20;k++){const q=a+k/20*TAU,rr=k%2?r:r*.8;k?gp.lineTo(Math.cos(q)*rr,Math.sin(q)*rr):gp.moveTo(Math.cos(q)*rr,Math.sin(q)*rr)}gp.closePath();
-      cel(gp,gc,{sd:.04,hl:EL(-.08,-.1,.08,.04,-.5),hc:'#ffffff',ha:.6,lw:.95});stk(CIR(0,0,r*.5),.55);for(let k=0;k<4;k++){const q=a+k*Math.PI/2;fl(CIR(Math.cos(q)*r*.5,Math.sin(q)*r*.5,.035),sh(gc,.15))}cel(CIR(0,0,.07),tier>=5?'#62e6f6':'#4d5566',{sd:0,lw:.6})}});
-  // Lv10+: lantern
-  if(tier>=1)tf(-.4,-1.66,1,()=>{stk(SO([0,0,0,-.1]),.5);lantern(0,0,.7,true)});
-  // Lv200: legendary crown jewel, pennants and sparkles
-  if(tier>=5){const p=.5+.5*Math.sin(t*4+v.x);lglow(0,-.9,1.2,'#ffe27a',.12+.08*p);
-    [[-1,0],[1,1.4]].forEach(([d,ph])=>{const x=d*.32,wv=Math.sin(t*4+ph)*.04;plank(x,-H,x,-H-.55,.03,gold,{sd:0,lw:.5});cel(PL([x,-H-.55,x+d*.32,-H-.49+wv,x,-H-.41]),d<0?'#e8432f':'#3d7ee0',{sd:.02,lw:.65})});
-    for(let k=0;k<4;k++){const q=(t*.7+k*.25+v.x)%1,an=k*1.6+v.x;twinkle(Math.cos(an)*.7,-.4-q*1.6,.08*Math.sin(q*Math.PI),'#fffbe0')}}
-  // level plate (coin popups spawn above it)
-  const lab='Lv '+v.lv,w=Math.max(.62,txtW(lab,.22)+.26),py=-H-.56;
-  board(0,py,w,.34,lab,.21,{c:tier>=5?gold:tier>=4?brass:'#e2a35a',tc:tier>=4?'#4a2208':'#fff6dc',nails:false});
-  if(tier>=5)cel(PL([-.1,py-.17,0,py-.32,.1,py-.17,0,py-.1]),'#62e6f6',{sd:.02,lw:.65});
+function veinSprite(v){const L=v.lv?1:0,key=v.t+'|'+(v.rich?1:0)+'|'+L+'|'+ART.key;let e=VSPR.get(v);if(!e||e.key!==key){const n=(v.x*10)|0,F_=L?VRIG:VFORM;
+  const s=mkSprite([-1.15,-1.3,1.15,.2],()=>{const k=L?1:v.hs;g.save();g.scale(1,k);outcrop(F_[n%F_.length],VROCK[v.t],['cu','ag','au','gem'][v.t],v.rich,n%23+1);g.restore()});
+  e={key,s};VSPR.set(v,e)}return e.s}
+/* drill rigs. One rope runs over the wheel: the drill hangs on its left end and drops into the rock, and the bucket on its right end brings up the ore at that same moment,
+   which is when the rig pays. Each speed milestone (10/25/50/100/200) is a visibly finer machine. H is the height of the beam on its two posts */
+const RIGT=1.2,RIGN=[1,1,2,2,3,3],RIGW=.24,rigH=T=>2.2+T*.04,rigTop=v=>rigH(ms(v.lv))+.2,postX=(y,H)=>.44+.3*(1+y/H);
+const rigCol=T=>T>=5?'#e2bd55':T>=2?'#8b95aa':'#b97a48',RIGB='#d3a046',RIGI='#5f6470';
+// how high the drill hangs, 0 on the rock to 1. It rises with the rope, waits a moment and drops
+function rigLift(v,t){const n=RIGN[ms(v.lv)],q=(FT?t/RIGT*n+v.x:v.ft/RIGT*n)%1;return [q<.1?0:q<.76?ease((q-.1)/.66):q<.84?1:1-((q-.84)/.16)**2,q]}
+const RIGX=1.25,rigRod=(H,d)=>Math.atan2(.5-H+.98,d*(-RIGX+.08));// the boiler beside it (d: on which side), and the way its piston rod points
+const ibar=(x1,y1,x2,y2,w,c,o)=>{const l=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/l*w/2,ny=(x2-x1)/l*w/2,p=OPL([x1+nx,y1+ny,x2+nx,y2+ny,x2-nx,y2-ny,x1-nx,y1-ny]);p.closePath();p._bb=[Math.min(x1,x2)-w/2,Math.min(y1,y2)-w/2,Math.max(x1,x2)+w/2,Math.max(y1,y2)+w/2];cel(p,c,Object.assign({sd:.02,lw:.8},o||{}));return p};
+// what moves behind the rock's front: wheel, rope, drill and bucket
+function rigWorks(v,t){const T=ms(v.lv),H=rigH(T),wy=.5-H,r=RIGW,[h,q]=rigLift(v,t),up=h*.28,a=up/r,by=-.66-up,ky=-1.18+up,wc=T>=5?'#e2bd55':T>=4?RIGB:T>=2?'#7b828f':'#a86c3e',hot=T>=4,fit=(M.dfit||{})[F.D]||0;
+  tf(0,wy,1,()=>{spokes(6,.04,r-.04,.045,a,T>=2?sh(wc,.1):'#8d5832');cel(RING(r,r-.068),wc,{sd:.03,lw:.95})});
+  const rp=new Path2D();rp.moveTo(-r,by-.5);rp.lineTo(-r,wy);rp.arc(0,wy,r,Math.PI,TAU);rp.lineTo(r,ky-.13);cord(rp,.03,T>=2?'#8d929b':TWINE);
+  // the drill: an iron rod with a wedge on its end
+  if(hot)lglow(-r,by-.1,.3,T>=5?'#62e6f6':'#ff9a30',.55);
+  tf(-r,by,1,()=>{cel(RRc(-.036,-.47,.036,-.14,.012),'#8b929f',{sd:.015,lw:.8});tf(0,-.5,1,()=>cel(RING(.045,.016),'#8b929f',{sd:0,lw:.8}));
+    const p=OPL([-.068,-.2,.068,-.2,.084,-.085,0,.01,-.084,-.085]);p.closePath();p._bb=[-.084,-.2,.084,.01];cel(p,hot?(T>=5?'#8ff4ff':'#ffc44a'):T>=2?'#c3ccd8':'#a5acb8',{sd:.03,lw:.85});
+    for(let i=0,n=fit>=6?3:fit>=3?2:fit>=1?1:0;i<n;i++)cel(RRc(-.055,-.27-i*.075,.055,-.225-i*.075,.01),RIGB,{sd:0,lw:.6})});
+  // the bucket, heaped with ore
+  tf(r,ky,1,()=>{const hd=new Path2D();hd.moveTo(-.09,.03);hd.quadraticCurveTo(-.07,-.13,0,-.13);hd.quadraticCurveTo(.07,-.13,.09,.03);cord(hd,.014,'#8b929f');nugget(-.045,-.01,.06,['cu','ag','au','gem'][v.t],3);nugget(.05,-.015,.055,['cu','ag','au','gem'][v.t],8);
+    const p=OPL([-.112,0,.112,0,.088,.19,-.088,.19]);p.closePath();p._bb=[-.112,0,.112,.19];cel(p,T>=2?'#7b828f':'#9a6238',{sd:.03,lw:.85});g.save();g.clip(p);fl(rectP(-.12,.05,.12,.085),T>=2?'#5f6470':RIGI);g.restore();ink(p,.85)});
+  return q}
+// what stands still in front of it: posts, beam, the iron strap that holds the wheel, the board and, later, the lantern and the boiler
+function rigFrame(v){const T=ms(v.lv),sd=v.sd||1,H=rigH(T),c=rigCol(T),wood=T<2,trim=T>=4?(T>=5?'#fff0b4':RIGB):null,wy=.5-H,bar=wood?plank:ibar;
+  [-1,1].forEach(d=>{const p=RRc(d*.75-.125,-.045,d*.75+.125,.06,.035);cel(p,wood?'#8d7a68':RIGI,{sd:.03,lw:.85});
+    const k=H-.46;bar(d*postX(-k,H),-k,d*.15,-H+.05,.085,wood?tone(c,-.04,0,0):sh(c,.07),{lw:.85});bar(d*.74,0,d*.44,-H,.145,c,{lw:1});
+    if(wood)[.32,.72].forEach(f=>{const y=-H*f,x=d*postX(y,H);stk(SO([x-.03,y-.13,x-.012,y,x-.03,y+.12]),.35,sh(c,.2))});
+    if(T===1)[.1,.52].forEach(f=>{const y=-H*f,x=d*postX(y,H);tf(x,y,1,()=>{cel(RRc(-.092,-.045,.092,.045,.012),RIGI,{sd:.015,lw:.75});[-.05,.05].forEach(q=>fl(CIR(q,0,.013),'#aeb4be'))},d*.135)});
+    if(!wood)for(let i=1;i<8;i++){const y=-H*i/8.4;fl(CIR(d*postX(y,H),y,.02),trim||'#c9d0da')}
+    if(T>=5)[[.3,'#e0607e'],[.62,'#6fdbe8']].forEach(([f,q],i)=>{const y=-H*f,x=d*postX(y,H),p=OPL([x-.06,y,x,y-.08,x+.06,y,x,y+.08]);p.closePath();p._bb=[x-.06,y-.08,x+.06,y+.08];cel(p,(i+(d>0))%2?'#6fdbe8':'#e0607e',{sd:.02,lw:.7})})});
+  bar(T&&sd>0?-.92:-.66,-H,T&&sd<0?.92:.66,-H,.17,c,{lw:1});
+  if(wood&&!T)[-.45,.45].forEach(x=>{ropeWrap(x,-H,.24,.72,2);ropeWrap(x,-H,.24,-.72,2)});
+  else[-.5,.5].forEach(x=>{cel(RRc(x-.05,-H-.105,x+.05,-H+.105,.015),trim||RIGI,{sd:.02,lw:.75});[-.055,.055].forEach(q=>fl(CIR(x,-H+q,.014),wood||!trim?'#aeb4be':'#8a6420'))});
+  ibar(0,-H+.04,0,wy+.045,.075,trim||RIGI,{lw:.8});cel(CIR(0,wy,.05),trim||'#8b929f',{sd:.015,lw:.8});
+  const lab='Lv '+v.lv,w=Math.max(.62,txtW(lab,.22)+.26);board(0,-H,w,.34,lab,.21,{c:T>=5?'#ecc964':T>=4?'#dcae52':'#d9a062',nails:false});
+  if(T){const x=-.8*sd;cord(OPL([x,-H+.06,x,-H+.17]),.022,'#7d838c');lantern(x,-H+.2,.8,true)}
+  if(T>=5){const y=-H-.215,p=OPL([-.085,y,0,y-.12,.085,y,0,y+.085]);p.closePath();p._bb=[-.085,y-.12,.085,y+.085];cel(p,'#6fdbe8',{sd:.03,lw:.85})}
+  if(T>=3)tf(RIGX*sd,0,1,()=>{const bc=T>=5?'#e2bd55':T>=4?RIGB:'#b9704a';
+    tf(-.08*sd,-.86,1,()=>cel(RRc(.02,-.07,.3,.07,.02),T>=4?sh(bc,.08):RIGB,{sd:.03,lw:.85}),rigRod(H,sd));
+    tf(.05*sd,0,1,()=>{cel(RRc(-.06,-1.22,.06,-.8,.015),RIGI,{sd:.02,lw:.85});cel(RRc(-.095,-1.28,.095,-1.19,.02),'#4d525c',{sd:.015,lw:.8})});
+    const b=new Path2D();b.moveTo(-.23,-.04);b.lineTo(-.23,-.7);b.bezierCurveTo(-.23,-.98,.23,-.98,.23,-.7);b.lineTo(.23,-.04);b.closePath();b._bb=[-.23,-.91,.23,-.04];cel(b,bc,{sd:.07,dx:-.6,lw:1});
+    [-.2,-.68].forEach(y=>{cel(RRc(-.245,y-.032,.245,y+.032,.012),'#6b717d',{sd:.012,lw:.75});[-.17,0,.17].forEach(x=>fl(CIR(x,y,.014),'#c9d0da'))});
+    cel(CIR(0,-.44,.125),'#f2e8d2',{sd:.02,lw:.9});[-2.4,-1.57,-.74].forEach(q=>stk(OPL([Math.cos(q)*.08,-.44+Math.sin(q)*.08,Math.cos(q)*.105,-.44+Math.sin(q)*.105]),.4));
+    cel(RRc(-.27,-.05,.27,.05,.02),RIGI,{sd:.02,lw:.85})})}
+const RGSPR=new WeakMap();
+function rigSprite(v){const key=v.lv+'|'+ART.key;let e=RGSPR.get(v);if(!e||e.key!==key){const T=ms(v.lv);const w=T>=3?1.6:1.05;e={key,s:mkSprite([v.sd<0?-w:-1.05,-rigH(T)-.42,v.sd<0?1.05:w,.14],()=>rigFrame(v))};RGSPR.set(v,e)}return e.s}
+function drawRig(v,t,q,fan){const T=ms(v.lv),sd=v.sd||1,H=rigH(T),wy=.5-H,s=rigSprite(v);
+  if(fan){g.save();g.scale(1/U,1/U);blitR(s,0,0);g.restore()}else blit(s,0,0);
+  // chips and dust as the drill lands
+  if(q<.3){const e=q/.3*.42/Math.sqrt(RIGN[T]);[[-.62,1.3],[-.15,1.75],[.5,1.4]].forEach(([vx,vy],i)=>{const x=-RIGW+vx*e,y=-.8-vy*e+3.6*e*e;g.globalAlpha=Math.min(1,(.3-q)*9);tf(x,y,.04+.008*i,()=>cel(CHIP[i],i===1?ORE[v.t].c:VROCK[v.t],{sd:0,lw:.6}),e*6+i);g.globalAlpha=1})}
+  if(T>=3){const [h]=rigLift(v,t),a=h*.28/RIGW-2.3,px=Math.cos(a)*.13,py=wy+Math.sin(a)*.13,ra=rigRod(H,sd),bx=RIGX*sd,cx=bx-.08*sd+Math.cos(ra)*.3,cy=-.86+Math.sin(ra)*.3;
+    ibar(px,py,cx,cy,.05,T>=5?'#fff0b4':'#aab1bc',{lw:.8});cel(CIR(px,py,.04),'#6b717d',{sd:0,lw:.75});
+    const nd=-2.2+Math.sin(t*3.1)*.5+Math.sin(t*7.3)*.12;stk(OPL([bx,-.44,bx+Math.cos(nd)*.085,-.44+Math.sin(nd)*.085]),.7,'#b8402e');fl(CIR(bx,-.44,.02),OUT);smoke(bx+.05*sd,-1.3,t*1.4,4,.1)}
+  if(T>=1)lglow(-.8*sd,-H+.35,.34,'#ffc862',.3+.05*Math.sin(t*6+v.x));
+  if(T>=5){const p=.5+.5*Math.sin(t*4+v.x);lglow(0,-.9,1.2,'#ffe27a',.12+.08*p);for(let k=0;k<4;k++){const u=(t*.7+k*.25+v.x)%1,an=k*1.6+v.x;twinkle(Math.cos(an)*.7,-.4-u*1.6,.08*Math.sin(u*Math.PI),'#fffbe0')}}
 }
 function drawVein(v,t){const px=(v.x-camX)*U;
+  let q=1;const fan=!!v.fan;if(v.lv&&!fan)tf(px,GY+.04*U,U,()=>{q=rigWorks(v,t)});
   const s=veinSprite(v);blit(s,px,GY+.04*U);
   tf(px,GY+.04*U,U,()=>{
     if(v.t===3||v.rich){const p=(Math.sin(t*3+v.x)+1)/2;lglow(0,-.6,v.rich?1.2:.85,v.rich?'#ffe27a':'#62e6f6',(v.rich?.22:.16)+.1*p)}
@@ -3061,7 +3087,7 @@ function drawVein(v,t){const px=(v.x-camX)*U;
     if(F.crk&&F.veins[F.crk.i]===v){const k=F.crk.t/.9,sd=P.x<v.x?1:-1,a=1-k*k,gw=clamp(k*5,0,1),h=v.hs;g.save();g.globalAlpha=a;   // the Warhammer's perfect tap splits the vein, from its crown down the far side
       [[-.05,-.98,.1,-.8,.06,-.6,.24,-.42,.3,-.2],[.08,-.72,.32,-.68,.5,-.52],[.2,-.38,.46,-.34,.62,-.18],[-.04,-.9,-.22,-.74]].forEach(c=>{const q=c.map((z,j)=>j%2?z*h:z*sd);
         stk(SO(q),.95);g.globalAlpha=a*gw*.9;stk(SO(q),.35,'#ffd890');g.globalAlpha=a});g.restore()}
-    if(v.lv){if(v.fan)fanfare(v,t,()=>drawRig(v,t));else drawRig(v,t)}
+    if(v.lv){if(fan)fanfare(v,t,()=>{rigWorks(v,t);drawRig(v,t,1,1)});else drawRig(v,t,q)}
     if(false){const bx=v.lv?.98:.62,byy=v.lv?-.42:-.95*v.hs,bb=1+.06*Math.sin(t*5+v.x);tf(bx,byy,bb,()=>{cel(SP([-.22,-.04,-.14,-.17,.06,-.2,.21,-.12,.23,.05,.13,.17,-.06,.19,-.2,.11]),'#efe2c2',{sd:.04,lw:1.2});stitch(SP([-.16,-.03,-.1,-.12,.05,-.14,.16,-.08,.17,.04,.1,.12,-.05,.13,-.15,.08]),'rgba(110,60,40,.6)',.4,.025);txt('x4',0,.005,.17,'#8e3324',{st:false})})}});
 }
 /* ---- supply cart, lift ---- */
@@ -3114,19 +3140,20 @@ function renderMine(t){const w=SW,h=SH,D=F.D,pl=mpal(D);
   g.fillStyle=pl.far;g.fillRect(0,0,w,h);
   strip(ML.far,cam);strip(ML.wall,cam);
   // lantern flames on the supports
-  F.beams.forEach((bm,i)=>{if(!bm.lamp)return;const px=(bm.x-camX)*U;if(px<-U*2||px>w+U*2)return;tf(px,GY,U,()=>{lglow(0,-2.42,.5,'#ffd070',.5+.1*Math.sin(t*7+i))})});
+  F.beams.forEach((bm,i)=>{if(!bm.lamp)return;const px=((bm.lx??bm.x)-camX)*U;if(px<-U*2||px>w+U*2)return;tf(px,GY,U,()=>{lglow(0,-2.42,.5,'#ffd070',.5+.1*Math.sin(t*7+i))})});
   // wall crystal twinkles
   F.gl.forEach(([x,y,k,p])=>{const px=(x-camX)*U;if(px<-20||px>w+20)return;const tw=Math.sin(t*2+p);if(tw>.85)tf(px,GY,U,()=>twinkle(x-x,-y-.12,.07*(tw-.85)/.15*1.4,'#fffbe0'))});
+  mineLife(t);
   blit(liftSprite(),(F.lift.x-camX)*U,GY);
   drawCart(t);drawGate(t);drawLiftCue(t);
   F.veins.forEach(v=>{const px=(v.x-camX)*U;if(px>-1.6*U&&px<w+1.6*U)drawVein(v,t)});
   if(cur!==null&&cur<100){const v=F.veins[cur];tf((v.x-camX)*U,GY,U,()=>{g.save();g.scale(1,.16);rglow(0,.6,1.05,'#fff2a0',.28+.07*Math.sin(t*2.2));g.restore()})}
   drawCrack(t);drawChunk(t);if(FT){drawFight(t);drawFightMine(t)}
-  drawMineSecrets(t);mineLife(t);drawPowerRing(t);
+  drawMineSecrets(t);drawPowerRing(t);
   drawPlayer(true);
   // lantern light: cool shadows, warm pools
   const A=Math.min(.7,.52+D*.01)*(FT?1-.42*ease(FT.zk):1);
-  const lights=[];F.beams.forEach(b=>{if(b.lamp)lights.push([(b.x-camX)*U,GY-2.45*U,2.9*U,1,1])});
+  const lights=[];F.beams.forEach(b=>{if(b.lamp)lights.push([((b.lx??b.x)-camX)*U,GY-2.45*U,2.9*U,1,1])});
   if(gdOf(F.D)&&sealed(F.D)&&!(FT&&FT.w.g))lights.push([(F.gate.x-camX+.35)*U,GY-.7*U,1.7*U,.62,.3]);
   lights.push([(P.x-camX+.22*P.face)*U,GY-1.25*U,2.1*U,.9,.6],[(F.cart.x-camX+.9)*U,GY-1.3*U,1.7*U,.85,1],[(F.lift.x-camX)*U,GY-1.5*U,1.5*U,.6,.4]);
   F.veins.forEach(v=>{if(v.lv||v.rich||v.t===3)lights.push([(v.x-camX)*U,GY-.95*U,(v.lv?1.7:1.25)*U,.8,v.t===3?0:.5])});
@@ -3134,7 +3161,7 @@ function renderMine(t){const w=SW,h=SH,D=F.D,pl=mpal(D);
   mineLight(lights,pl,A);
   // dust motes in the lamp light
   g.save();g.globalCompositeOperation='lighter';F.motes.forEach(([x,y,p])=>{const px=(x-camX+Math.sin(t*.3+p)*.3)*U,py=GY-((y+t*.05+p)%3.2)*U;if(px<0||px>w)return;
-    const near=F.beams.some(b=>b.lamp&&Math.abs(b.x-x)<1.6)||Math.abs(x-P.x)<1.8;if(!near)return;g.fillStyle=`rgba(255,220,160,${.25+.2*Math.sin(t*3+p)})`;g.beginPath();g.arc(px,py,1.6,0,7);g.fill()});g.restore();
+    const near=F.beams.some(b=>b.lamp&&Math.abs((b.lx??b.x)-x)<1.6)||Math.abs(x-P.x)<1.8;if(!near)return;g.fillStyle=`rgba(255,226,180,${.17+.13*Math.sin(t*3+p)})`;g.beginPath();g.arc(px,py,1.1,0,7);g.fill()});g.restore();
   // the near rocks slide out of the picture as the camera moves in on a fight: the pads need clear ground behind them
   {const a=FT?1-ease(Math.min(1,FT.zk)):1;if(a>.01){g.globalAlpha=a;strip(ML.fore,cam);g.globalAlpha=1}}
   drawEyes(t);if(FT)drawFightUI(t);
@@ -3164,8 +3191,8 @@ const CHIP=[PL([-1,0,-.2,-.9,.85,-.45,.7,.6,-.35,.75]),PL([-.9,.2,0,-1,1,-.1,.2,
 function render(now){
   {const fv=fontV();if(_fv!==fv){_fv=fv;applyFontV();ART.fontGen++;if(typeof MGB!=='undefined')MGB.k=''}}
   const t=now/1000;g.setTransform(dpr,0,0,dpr,0,0);K=1;ART.built=0;artCheck();
-  if(room){renderRoom(t);return}
-  ZM=null;const zf=FT&&scene==='mine'?1+((FT.zf||1.3)-1)*ease(FT.zk):1;if(zf!==1||(FT&&FT.shake)){const fx=FT.cx?clamp((FT.cx-camX)*U,SW*.25,SW*.75):SW/2,zz=FT.zf||1.3,fy=SW>SH?GY-.9*U:(GY*zz-Math.min(GY+.06*U,(fuiLayout.top||SH)-9))/(zz-1),sk=FT.shake,sx=sk?(Math.random()-.5)*sk:0,sy=sk?(Math.random()-.5)*sk:0;g.setTransform(dpr*zf,0,0,dpr*zf,dpr*(fx*(1-zf)+sx),dpr*(fy*(1-zf)+sy));ZM={zf,fx,fy}}
+  ZM=null;if(room){renderRoom(t);return}
+  const zf=FT&&scene==='mine'?1+((FT.zf||1.3)-1)*ease(FT.zk):1;if(zf!==1||(FT&&FT.shake)){const fx=FT.cx?clamp((FT.cx-camX)*U,SW*.25,SW*.75):SW/2,zz=FT.zf||1.3,fy=SW>SH?GY-.9*U:(GY*zz-Math.min(GY+.06*U,(fuiLayout.top||SH)-9))/(zz-1),sk=FT.shake,sx=sk?(Math.random()-.5)*sk:0,sy=sk?(Math.random()-.5)*sk:0;g.setTransform(dpr*zf,0,0,dpr*zf,dpr*(fx*(1-zf)+sx),dpr*(fy*(1-zf)+sy));ZM={zf,fx,fy}}
   if(!FT&&HSHK>0){const k=HSHK*12;g.setTransform(dpr,0,0,dpr,dpr*(Math.random()-.5)*k,dpr*(Math.random()-.5)*k)}
   if(scene==='town')renderTown(t);else if(scene==='hall')renderHall(t);else renderMine(t);
   if(!FT&&HSHK>0)g.setTransform(dpr,0,0,dpr,0,0);
@@ -3176,7 +3203,9 @@ function render(now){
   parts.forEach((p,i)=>{const a=1-p.t/.8;if(a<=0)return;g.globalAlpha=Math.min(1,a*1.6);tf((p.x-camX)*U,GY-p.y*U,U*p.r*1.3,()=>{g.rotate(p.t*9+i);cel(CHIP[i%3],p.c,{sd:0,lw:.7})});g.globalAlpha=1});
   // floating numbers: pop in, rise, fade
   floats.forEach(f=>{const pop=f.t<.14?1+.45*(1-f.t/.14):f.t>.95?Math.max(0,1-(f.t-.95)/.15):1;if(pop<=0)return;
-    tf((f.x-camX)*U,GY-(Math.min(f.y,(GY-84)/U-.77)+f.t*.7)*U,U*pop,()=>{const sz=f.big?.36:.29,num=f.s[0]==='+'&&/\d/.test(f.s[1]),sw=Math.max(3.4,sz*K*.24);if(num){const w=txtW(f.s,sz);tf(-w/2-.1,0,1,()=>{cel(EL(0,.015,.13,.13),'#e2901a',{sd:0,lw:1});cel(EL(0,0,.12,.12),'#ffd23a',{sd:0,hl:EL(-.04,-.05,.05,.025,-.5),hc:'#fff6c0',ha:1,lw:.9});stk(EL(0,0,.075,.075),.5,'#d9941c')});txt(f.s,.08,0,sz,f.c,{st:true,stw:sw})}else txt(f.s,0,0,sz,f.c,{st:true,stw:sw})})});
+    const fx=(f.x-camX)*U;let fy=GY-Math.min(f.y+f.u+f.t*.7,(GY-84)/U)*U;
+    if(SAYR){const [z,ox,oy]=ZM?[ZM.zf,ZM.fx*(1-ZM.zf),ZM.fy*(1-ZM.zf)]:[1,0,0],X=ox+fx*z,Y=oy+fy*z,q=.62*U*z,h=.2*U*z;if(X+q>SAYR[0]&&X-q<SAYR[2]&&Y+h>SAYR[1]&&Y-h<SAYR[3]){if(!f.big)return;fy=(SAYR[1]-h-6-oy)/z}}
+    tf(fx,fy,U*pop,()=>{const sz=f.big?.36:.29,num=/^\+\d\S*$/.test(f.s),sw=Math.max(3.4,sz*K*.24);if(num){const w=txtW(f.s,sz);const m=sprite('popcoin',[-.17,-.17,.17,.17],()=>tf(0,0,.29,()=>ICO.mini('coin')));tf(-w/2-.13,0,1/U,()=>blitR(m,0,0));txt(f.s,.1,0,sz,f.c,{st:true,stw:sw})}else txt(f.s,0,0,sz,f.c,{st:true,stw:sw})})});
   if(FT)g.setTransform(dpr,0,0,dpr,0,0);
   drawTownSay();drawSay();
   finish();
@@ -3207,14 +3236,22 @@ function mkVein(x,D){
 }
 function genFloor(D){
   const st=M.fl[D],n=st?st.length:Math.min(10,5+M.ups.pros+Math.floor((D-1)/5)),veins=[];let x=6.3;const orig=Math.random;Math.random=mulb(D*9973+17);try{
-  for(let i=0;i<n;i++){if(i)x+=rand(2.4,3.1);veins.push(mkVein(x,D))}
-  const len=x+4.1,beams=[];for(let b=4.9;b<len-1;b+=rand(4.2,5.6))beams.push({x:b,lamp:Math.random()<.7});
+  for(let i=0;i<n;i++){if(i)x+=rand(2.6,3.1);veins.push(mkVein(x,D))}
+  const len=x+4.75,beams=[{x:4.45,w:.62,lamp:1}];
+  // the timber frames: a narrow one before the first vein, then a wide one around every third. Their posts stand in the middle of the gaps, and the lantern hangs beside the rig
+  for(let i=2;i<n-1;i+=3){const v=veins[i].x,l=(veins[i-1].x+v)/2,r=(v+veins[i+1].x)/2;beams.push({x:(l+r)/2,w:(r-l)/2,v:i,lamp:1})}
   const out={kind:'mine',len,veins,cart:{x:len-2.05},lift:{x:.6},gate:{x:2.6},beams,
     blot:Array.from({length:Math.round(len*7)},()=>[rand(0,len),rand(.15,3),rand(.15,.5),Math.random()]),
     stal:(()=>{const a=[];for(let s=0;s<len;s+=rand(.35,1))a.push([s,rand(.25,.95),rand(.12,.3)]);return a})(),
     roots:Array.from({length:Math.round(len*.6)},()=>[rand(0,len),rand(.4,1.2),rand(0,7)]),gl:Array.from({length:Math.round(len*1.2)},()=>[rand(0,len),rand(.6,2.8),ri(0,3),rand(0,7)]),motes:Array.from({length:40},()=>[rand(0,len),rand(.2,3),rand(0,7)]),
     far:farPts(len,.35,.5,1.8,1.1),stones:Array.from({length:Math.round(len*3)},()=>[rand(0,len),rand(.1,.6),rand(.04,.1)]),
     D,quota:1e300,timeMax:1e9,time:1e9,mined:0,done:false};
+  // no stalactite behind a timber beam, and none long enough to touch a rig
+  out.stal=out.stal.filter(([x])=>beams.every(b=>Math.abs(b.x-x)>b.w+.3)).map(([x,l,w])=>[x,veins.some(v=>Math.abs(v.x-x)<1.1)?Math.min(l,.56):l,w]);
+  out.roots=out.roots.filter(([x])=>veins.every(v=>Math.abs(v.x-x)>1.15)&&beams.every(b=>Math.abs(b.x-x)>b.w+.35));// a root over a rig would look like its rope
+  // a rig's boiler stands on the side away from the nearest tunnel, its own lantern hangs on the other side, and the frame's lantern keeps clear of both
+  minePlan(out);const tn=out.caves.length?out.caves[0][0]:1e9;veins.forEach(v=>v.sd=v.x<tn&&tn<1e9?-1:1);
+  beams.forEach(b=>{const v=veins[b.v];b.lx=v?v.x+v.sd*(.66+Math.abs(b.x+v.sd*b.w-v.x)-.1)/2:b.x});
   if(!st)M.fl[D]=veins.map(v=>[v.t,v.rich?1:0,0]);else veins.forEach((v,i)=>{const q=st[i];if(q){v.t=q[0];v.rich=!!q[1];v.lv=q[2]}});
   return out}finally{Math.random=orig}
 }
@@ -3325,7 +3362,9 @@ function arrive(){
   else if(k<100){P.face=F.veins[k].x>P.x?1:-1}else if(k===200)P.face=-1;else if(k===300){P.face=F.gate.x>P.x?1:-1;if(sealed(F.D))gdSay();else if(F.D<M.deep)nextFloor()}else if(k===400)startFight();else P.face=F.cart.x>P.x?1:-1;
 }
 function mvPlace(){const mv=$('mv');if(!mv||!SH)return;let top=Math.round(Math.min(GY+.58*U,SH-150));if(!panel.classList.contains('hide')){const pr=panel.getBoundingClientRect(),bh=($('mvR')&&$('mvR').offsetHeight)||68;if(pr.width&&pr.left<$('mvL').getBoundingClientRect().right+8)top=Math.min(top,Math.round(pr.top-bh-8));else if(pr.width&&pr.left>SW/2){const mh=Math.max(90,top-8-pr.top);if(panel._mh!==mh){panel._mh=mh;panel.style.maxHeight=mh+'px'}}}else if(hint.style.display!=='none'){const hr=hint.getBoundingClientRect(),bh=($('mvR')&&$('mvR').offsetHeight)||68;if(hr.width&&hr.left<SW-110)top=Math.min(top,Math.round(hr.top-bh-6))}top=Math.max(top,Math.round(GY-1.3*U));if(mv._t!==top){mv._t=top;mv.style.top=top+'px'}}
-let FLN=0;function float(x,y,s,c,big){FLN++;x+=(FLN%2?.15:-.15);floats.push({x,y,s,c:c||'#ffe08a',t:FLN%2?-.06:0,big});if(floats.length>60)floats.shift()}
+function float(x,y,s,c,big){const f={x,y,s,c:c||'#ffe08a',t:0,big,u:0,up:0},near=floats.filter(q=>Math.abs(q.x-x)<.95).map(q=>[q,q.y+q.up+q.t*.7]).sort((a,b)=>a[1]-b[1]);
+  near.filter(([q])=>!q.big&&!big&&q.t<.95).slice(1).forEach(([q])=>q.t=.95);// the third one down leaves
+  let y0=y+(big?.52:.4);for(const [q,h] of near){if(h<y-.2)continue;const d=q.big?.52:.4;if(q.big&&!big)y0+=.12;if(h<y0){q.up+=y0-h;y0+=d}else y0=h+d}floats.push(f);if(floats.length>60)floats.shift()}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=rand(Math.PI*.15,Math.PI*.85),v=rand(1.5,3.5);parts.push({x,y,vx:Math.cos(a)*v*(Math.random()<.5?-1:1),vy:Math.sin(a)*v,t:0,c,r:rand(.035,.07)})}if(parts.length>160)parts.splice(0,parts.length-160)}
 
 /* ---------- floors: bought once, kept forever ---------- */
@@ -3355,7 +3394,7 @@ function startRun(D){D=clamp(Math.round(D||M.deep),1,M.deep);{const c=carried().
 function enterFloor(D,byLift){if(room)leaveRoom(1);snd(byLift?'liftL':'land');
   M.at=D;F=R.F=genFloor(D);WD=F;P.x=4.35;P.face=1;P.target=null;P.goal=null;camX=0;pk=null;rDirty=true;
   // new drill blueprints from the Forge: the smith's parts are fitted on this floor's rigs when you arrive, with the milestone fanfare
-  {const fd=M.forge.drill,df=M.dfit||(M.dfit={});if((df[D]||0)<fd&&F.veins.some(v=>v.lv)){const nw=performance.now();F.veins.forEach(v=>{if(v.lv){v.fan=nw;v.fanS='Fitted!'}});setTimeout(()=>mSay("The smith's new drill bits, fitted on every rig.",3.6),900)}df[D]=fd}
+  {const fd=M.forge.drill,df=M.dfit||(M.dfit={});if((df[D]||0)<fd&&F.veins.some(v=>v.lv)){const nw=performance.now();F.veins.forEach(v=>{if(v.lv){v.fan=nw;v.fanS=1;float(v.x,rigTop(v)+.5,'New bit!','#c6f08a',1)}});setTimeout(()=>mSay("The smith's new drill bits, fitted on every rig.",3.6),900)}df[D]=fd}
   {const wv=byLift||M.wv[D]==null?(M.wv[D]|0):null,v=wv!=null&&F.veins[wv];if(v){P.x=clamp(v.x-VSIDE,.5,F.len-.5);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW))}}
   // the first creature: floor 2 is already restless when you first reach it, so it wakes after a minute or so of work
   if(!M.tutF&&D===2){const wd=wdOf(2);if(!wd.w)wd.nz=Math.max(wd.nz,.62)}
@@ -4913,7 +4952,7 @@ function act(a){
   const v=cur!==null&&cur<100?F.veins[cur]:null;
   if(a==='build'&&v&&!v.lv){const c=buildCost(v);if(R.cash<c)return;R.cash-=c;v.lv=1;M.fl[F.D][cur][2]=1;rDirty=true;minerXp(3);burst(v.x,1,'#e8c27e',12);float(v.x,rigTop(v)+.5,'Rig built!','#c6f08a',1);snd('rig')}
   else if(a==='up'&&v&&v.lv){const n=upN(v),c=upCost(v,n);if(R.cash<c)return;const m0=ms(v.lv);R.cash-=c;v.lv+=n;M.fl[F.D][cur][2]=v.lv;rDirty=true;
-    if(ms(v.lv)>m0){v.fan=performance.now();burst(v.x,1.5,'#c6f08a',16);snd('rig');snd('joy',.8,1,undefined,.2)}else{float(v.x,rigTop(v)+.5,'Lv '+v.lv,'#fff6dc');snd('rigUp')}}
+    if(ms(v.lv)>m0){v.fan=performance.now();float(v.x,rigTop(v)+.5,'Speed ×2','#c6f08a',1);burst(v.x,1.5,'#c6f08a',16);snd('rig');snd('joy',.8,1,undefined,.2)}else{float(v.x,rigTop(v)+.5,'Lv '+v.lv,'#fff6dc');snd('rigUp')}}
   else if(/^r\d$/.test(a)){const u=RUPS[+a[1]],l=u.k==='over'?R.over:R.ups[u.k];if(u.max&&l>=u.max)return;const c=rupCost(u);if(R.cash<c)return;R.cash-=c;
     M.ups[u.k]++;rDirty=true;toast(`${u.n} ${M.ups[u.k]}`);snd('buy');burst(F.cart.x,1.5,'#ffe08a',10)}
   updPanel();
@@ -4942,7 +4981,7 @@ function hud(){
 
 /* ---------- update ---------- */
 let wT=0;
-function fxTick(dt){for(let i=floats.length-1;i>=0;i--){floats[i].t+=dt;if(floats[i].t>1.1)floats.splice(i,1)}
+function fxTick(dt){for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.u+=(f.up-f.u)*Math.min(1,dt*16);if(f.t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=9*dt;if(p.t>.8||p.y<-.2)parts.splice(i,1)}}
 function update(dt){
   mvUpd();rushUpd();rT+=dt;M.coins+=allRate()*dt;for(let i=0;i<4;i++)M.ore[i]+=ORC[i]*dt;
@@ -4967,7 +5006,7 @@ function update(dt){
     F.veins.forEach(v=>{if(!v.lv)return;const a=rate(v)*dt;F.mined+=a;v.acc+=a;v.ft+=dt;if(v.ft>=1.2){v.ft=0;if(v.acc>0)float(v.x+.3,rigTop(v)+.28,'+'+fmt(v.acc),'#ffe9a0');v.acc=0}});
     if(cur!==null&&cur<100&&!P.mv){
       const v=F.veins[cur];P.swingT+=dt;P.face=v.x>P.x?1:-1;PW.ph=(PW.ph+dt/PWT())%1;if(!M.pwTold&&F.D===1&&PW.ph>.35&&!SAY){M.pwTold=1;mSay('Tap when the ring meets the circle.',5)}
-      if(P.swingT>=swingT()){P.swingT=0;P.swing=1;M.wv[F.D]=cur;rushHit(v);addNoise(F.D,NZ.swing);achGet('coin');rEv('swing');const y=handYield(v)*rushMul(v);F.mined+=y;R.cash+=y;handPay(y);if(M.hard){M.hard=0;hardHit(v)}minerXp(1+v.t+Math.floor(F.D/10));float(v.x-P.face*.2,1.3,'+'+fmt(y));burst(v.x-P.face*.1,.4+Math.random()*.3,VT[v.t].c,5);snd('pick')}
+      if(P.swingT>=swingT()){P.swingT=0;P.swing=1;M.wv[F.D]=cur;rushHit(v);addNoise(F.D,NZ.swing);achGet('coin');rEv('swing');const y=handYield(v)*rushMul(v);F.mined+=y;R.cash+=y;handPay(y);if(M.hard){M.hard=0;hardHit(v)}minerXp(1+v.t+Math.floor(F.D/10));float(v.x+(P.face>0?-.65:.85),1.4,'+'+fmt(y));burst(v.x-P.face*.1,.4+Math.random()*.3,VT[v.t].c,5);snd('pick')}
     }else if(cur===500&&!P.mv&&F.chunk){const c=F.chunk;P.swingT+=dt;P.face=c.x>P.x?1:-1;if(P.swingT>=swingT()*.8){P.swingT=0;P.swing=1;mineChunk(c)}}
     else{P.swingT=Math.min(P.swingT,swingT()*.6);PW.ph=0;PW.streak=0}
   }
@@ -5336,12 +5375,12 @@ function mkWander(D){M.wn=(M.wn||0)+1;if(!M.tutF)return {k:'rat',c:1,el:0,tut:1,
   if(cursed('restless'))c=Math.max(c,2);
   return {k,c,el:el?1:0,af:el?(M.wn===3?'shield':pick(Object.keys(AFX).filter(a=>!(a==='shield'&&EN[k].armor)))):null,em:0}}
 // free stretches of wall: clear of the veins (by rv), the posts, the side tunnels, the lift, the cart, the shaft and the floor's secrets
-function wallFree(rv){const m=mineSec(),hi_=F.len-3.7,out=[];let x=4.6;
-  [...F.veins.map(v=>[v.x,rv]),...F.beams.flatMap(b=>[[b.x-.75,.3],[b.x+.75,.3]]),...mouths(F).map(([x,w])=>[x,w+.34]),[F.cart.x,1.5],[F.gate.x,1.4],...(m.gc!==null?[[m.gc,.45]]:[]),...(m.gx!==null?[[m.gx,.5]]:[])].sort((a,b)=>a[0]-a[1]-b[0]+b[1])
+function wallFree(rv){const m=mineSec(),hi_=F.len-3.7,out=[];let x=4.2;
+  [...F.veins.map(v=>[v.x,rv]),...F.veins.filter(v=>ms(v.lv)>2).map(v=>[v.x+v.sd*RIGX,.42]),...postsOf(F).map(p=>[p,.3]),...mouths(F).map(([x,w])=>[x,w+.34]),[F.cart.x,1.5],[F.gate.x,1.4],...(m.gx!==null?[[m.gx,.5]]:[])].sort((a,b)=>a[0]-a[1]-b[0]+b[1])
     .forEach(([c,r])=>{if(Math.min(c-r,hi_)>x+.02)out.push([x,Math.min(c-r,hi_)]);x=Math.max(x,c+r)});if(x<hi_)out.push([x,hi_]);return out}
 // the crack a creature comes out of sits low in one of them
 function placeCrack(wd){for(const rv of [1.15,1.05,.95,.8]){const free=wallFree(rv),sum=free.reduce((a,[p,q])=>a+q-p,0);if(sum<.12)continue;let d=clamp((wd.r-.15)/.7,0,1)*sum;for(const [p,q] of free){if(d<=q-p+1e-6){wd.x=p+d;return}d-=q-p}}wd.x=lerp(4.6,F.len-3.7,wd.r)}
-const curWd=()=>{if(!F||!M.deep||F.D>M.deep)return null;const wd=wdOf(F.D);if(wd.x===undefined||mouths(F).some(([x,w])=>Math.abs(x-wd.x)<w+.2))placeCrack(wd);return wd};
+const curWd=()=>{if(!F||!M.deep||F.D>M.deep)return null;const wd=wdOf(F.D);if(wd.x===undefined||wd.fl!==F.len){placeCrack(wd);wd.fl=F.len}return wd};
 const curW=()=>{const wd=curWd();if(!wd||!wd.w)return null;wd.w.x=wd.x;return wd.w};
 // a won fight closes the crack; the next one opens somewhere else. A lost one leaves it waiting
 function wanderGone(D,won){if(!won)return;const wd=wdOf(D);wd.w=null;wd.nz=0;wd.x=undefined;wd.r=rand(.15,.85)}
@@ -6282,7 +6321,7 @@ function fightMine(w){const ft=FT,D=ft.D,fl=M.fl[D]||[];ft.rigs=[];ft.ore=[];ft.
   ft.rigs.sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x));if(two)ft.rigs=ft.rigs.concat(ft.rigs.map(r=>({...r})));ft.rigs.forEach((r,j)=>r.at=3+j*2.6+rand(0,1));
   // the loose rock: a cracked overhang in the wall right above where the creatures stand
   // (it keeps clear of the timber posts, which stand in front of the wall at each beam's ends)
-  const posts=F?F.beams.flatMap(b=>[b.x-.75,b.x+.75]):[],clear=x=>posts.every(p=>Math.abs(p-x)>.62);const fx=FT.foes.length?FT.foes.reduce((a,f)=>a+(f.tx??f.x),0)/FT.foes.length:w.x;let rx=fx;for(const o of [0,.3,.6,-.25,.9,1.2]){if(clear(fx+ft.side*o)){rx=fx+ft.side*o;break}}
+  const posts=F?postsOf(F):[],clear=x=>posts.every(p=>Math.abs(p-x)>.62);const fx=FT.foes.length?FT.foes.reduce((a,f)=>a+(f.tx??f.x),0)/FT.foes.length:w.x;let rx=fx;for(const o of [0,.3,.6,-.25,.9,1.2]){if(clear(fx+ft.side*o)){rx=fx+ft.side*o;break}}
   ft.rock={x:rx,used:0,t:0}}
 function fightMineUpd(dt){const ft=FT;if(!ft.rigs)return;ft.lampCd=Math.max(0,ft.lampCd-dt);ft.lampF=Math.max(0,ft.lampF-dt*1.5);
   // the miner mentions each trick once, when it would help
@@ -6933,7 +6972,7 @@ function tBuild(b){tUnlock();M.wpn=b.w;M.skE=b.sk.slice();const used=[];
   mSay(`${b.n}: ${WEAP[b.w].n}; ${b.sk.map(k=>SKILL[k].n).join(' and ')}; ${b.c.map(([k,lb,cu])=>(cu?'cursed ':'')+RELIC[k].n).join(', ')}.`,6)}
 function tMine(D){if(room)leaveRoom();if(scene==='hall')leaveHall();if(mg)return;M.deep=Math.max(M.deep,D);startRun(D)}
 // where a ?go= link lands
-const GOTO={town(){const b=TOWN.B.find(b=>b.k===new URLSearchParams(location.search).get('at'));if(!b)return;P.x=Math.max(.6,b.x-1.08);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));M.askNx=Date.now()+6e4},forge(){enterRoom('forge')},vault(){hallFill();M.carry=M.inv.slice(0,3).map(r=>r.id);RA=null;enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},lift(){enterRoom('lift')},museum(){hallFill();enterHall()},
+const GOTO={mine(){M.deep=5;M.fl[3]=[[0,0,0],[1,0,1],[0,1,12],[2,0,30],[3,0,60],[1,1,120],[2,0,250]];M.wv[3]=0;tMine(3);R.cash=1e9;rDirty=true},town(){const b=TOWN.B.find(b=>b.k===new URLSearchParams(location.search).get('at'));if(!b)return;P.x=Math.max(.6,b.x-1.08);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));M.askNx=Date.now()+6e4},forge(){enterRoom('forge')},vault(){hallFill();M.carry=M.inv.slice(0,3).map(r=>r.id);RA=null;enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},lift(){enterRoom('lift')},museum(){hallFill();enterHall()},
   mole(){tMine(4);setTimeout(()=>{const w=mkWander(4);Object.assign(w,{k:'brute',c:1,el:0,tut:0,x:P.x+2});wdOf(4).w=w;startFight(w)},900)}};
 function goTo(k){if(!GOTO[k])return;tUnlock();GOTO[k]()}
 function tWake(k,c,el){if(scene!=='mine'||!F||FT){mSay('Go down to a floor first.',3);return}const wd=wdOf(F.D);wake(F.D);wd.w=Object.assign(wd.w,{k,c,el,af:el?pick(Object.keys(AFX)):null});rDirty=true}
