@@ -2073,16 +2073,19 @@ function RING(r1,r0){const p=new Path2D();p.arc(0,0,r1,0,TAU);p.closePath();p.mo
 function spokes(n,r0,r1,w,a,c){g.lineJoin='round';for(let i=0;i<n;i++){const q=a+i*TAU/n,cs=Math.cos(q),sn=Math.sin(q),h=w/2,p=new Path2D();p.moveTo(cs*r0-sn*h,sn*r0+cs*h);p.lineTo(cs*r1-sn*h,sn*r1+cs*h);p.lineTo(cs*r1+sn*h,sn*r1-cs*h);p.lineTo(cs*r0+sn*h,sn*r0-cs*h);p.closePath();g.lineWidth=OLW*.85/K;g.strokeStyle=OUT;g.stroke(p);fl(p,c)}}
 // faceted ore nuggets: base, shadow and light tones per ore
 const NUGC={rock:['#7e6c5c','#4a3c32','#b8a48e'],cu:['#c27248','#7e3e22','#f2b487'],au:['#d4a94c','#8c6420','#fbe6a2'],ag:['#c3c7cc','#7c8188','#f6f8fa'],fe:['#968e84','#5a524a','#d0c8bc'],coal:['#4a4642','#221f1c','#8e8a84'],gem:['#86bcc2','#3e7880','#e4fbff']};
-function nugget(x,y,r,kind,seed){const C=NUGC[kind]||NUGC.cu,R=mulb(((seed||0)*977+13)|0);
+function nugget(x,y,r,kind,seed,lay){const C=NUGC[kind]||NUGC.cu,R=mulb(((seed||0)*977+13)|0);
   if(kind==='cu'||kind==='au'){// rounded, buttery nuggets; copper carries green patina flecks, gold one warm glint
     const n=8,P=[];for(let i=0;i<n;i++){const a=i/n*TAU+R()*.3,rr=r*(.78+R()*.3);P.push(x+Math.cos(a)*rr*1.12,y+Math.sin(a)*rr*.88)}
     const sil=SP(P);cel(sil,C[0],{sd:r*.3,dx:-.5,lw:.62});g.save();g.clip(sil);fl(EL(x-r*.3,y-r*.32,r*.45,r*.26,-.4),rgba(C[2],.45));fl(EL(x+r*.35,y+r*.4,r*.6,r*.3),rgba(C[1],.35));
     if(kind==='cu')for(let k=0;k<3;k++)fl(EL(x+(R()-.5)*r*1.2,y+(R()-.3)*r*.8,r*.09,r*.065),'rgba(98,150,118,.85)');
     else fl(EL(x-r*.32,y-r*.36,r*.13,r*.08,-.5),'rgba(255,250,225,.95)');g.restore();return}
-  if(kind==='ag'){// angular wire-silver with a cold white streak
-    const n=6,P=[],a0=R()*TAU;for(let i=0;i<n;i++){const a=a0+i/n*TAU+(R()-.5)*.35,rr=r*(i%2?.72:1.08);P.push(x+Math.cos(a)*rr*1.12,y+Math.sin(a)*rr*.9)}
-    const sil=PL(P);cel(sil,C[0],{sd:r*.25,dx:-.4,lw:.62});g.save();g.clip(sil);stk(SO([x-r*.8,y-r*.1,x-r*.1,y-r*.3,x+r*.7,y-r*.05]),.5,'rgba(248,252,255,.9)');stk(SO([x-r*.5,y+r*.35,x+r*.4,y+r*.2]),.35,rgba(C[1],.7));g.restore();return}
-  if(kind==='gem'){// a translucent prism with an inner light edge
+  if(kind==='ag'){// a cut stone: bright faces to the light, dark ones away from it
+    const n=6,P=[],a0=R()*TAU;for(let i=0;i<n;i++){const a=a0+i/n*TAU+(R()-.5)*.42,rr=r*(.88+R()*.22);P.push([x+Math.cos(a)*rr*1.1,y+Math.sin(a)*rr*.9])}
+    const sil=PL(P.flat()),cx=x-r*.14,cy=y-r*.18,I=P.map(([a,b])=>[cx+(a-cx)*.46,cy+(b-cy)*.46]);cel(sil,C[0],{sd:0,lw:.62});g.save();g.clip(sil);
+    for(let i=0;i<n;i++){const j=(i+1)%n,b=Math.cos(Math.atan2((P[i][1]+P[j][1])/2-y,(P[i][0]+P[j][0])/2-x)+2.36),f=OPL2([...P[i],...P[j],...I[j],...I[i]]);fl(f,b>0?rgba(C[2],.55*b):rgba(C[1],-.6*b));g.lineWidth=OLW*.3/K;g.strokeStyle=rgba(C[1],.45);g.stroke(f)}
+    fl(OPL2(I.flat()),rgba(C[2],.5));g.restore();ink(sil,.62);return}
+  if(kind==='gem'){// a translucent prism with an inner light edge, lying as it fell
+    if(!lay){tf(x,y,1,()=>nugget(0,0,r,kind,seed,1),(R()-.5)*1.5);return}
     const h_=r*1.35,w_=r*.62,pr=PL([x-w_,y+h_*.3,x-w_,y-h_*.35,x,y-h_*.62,x+w_,y-h_*.35,x+w_,y+h_*.3,x,y+h_*.55]);cel(pr,'rgba(150,205,212,.85)',{sd:0,lw:.7});
     fl(PL([x-w_*.7,y-h_*.3,x,y-h_*.52,x+w_*.1,y-h_*.2,x-w_*.6,y+h_*.2]),'rgba(235,252,255,.55)');stk(SO([x+w_*.55,y-h_*.25,x+w_*.55,y+h_*.22]),.4,'rgba(255,255,255,.75)');stk(SO([x,y-h_*.6,x,y+h_*.5]),.3,'rgba(60,120,128,.5)');return}
   const n=6+((R()*2)|0),a0=R()*TAU,P=[];
@@ -3930,7 +3933,7 @@ function stockpile(L,t,u){const land=L.land,y=L.floorY,s=L.cs,items=[];[0,1,2,3]
     if(k==='glow'){basket(x,y,s,n,t);const can=!M.inf[M.wpn]&&canPay(IREC.venom);if(can&&Math.sin(t*2.6)>.6)twinkle(x+s*.16,y-s*.5,s*.11,'#eaffd8');addHot(x-s*.3,y-s*.62,s*.6,s*.7,basketTap);return}
     // the heap lies inside: the bin's front boards stand before it
     const R=mulb(17+k),m=Math.min(9,n<=0?0:Math.ceil(Math.log2(n+1)*1.3));
-    for(let q=0;q<m;q++){const row=q<4?0:q<7?1:2,col=row===0?q:row===1?q-4:q-7,cnt=row===0?4:row===1?3:2;nugget(x+(col-(cnt-1)/2)*s*.112+(R()-.5)*s*.02,y-s*(.44+row*.077+R()*.01),s*.062,OKND[k],q+k*9)}
+    for(let q=0;q<m;q++){const row=q<4?0:q<7?1:2,col=row===0?q:row===1?q-4:q-7,cnt=row===0?4:row===1?3:2;nugget(x+(col-(cnt-1)/2)*s*(k===3?.105:.112)+(R()-.5)*s*.02,y-s*(.44+row*(k===3?.07:.077)+R()*.01),s*(k===3?.082:.062),OKND[k],q+k*9)}
     tf(x,y,s,()=>oreBin());binTag(x,y-s*.2,s,fmt(n));
     addHot(x-s*.28,y-s*.62,s*.56,s*.66,()=>say(n?`${fmt(n)} ${ONAME[k]}. Your rigs keep sending it up.`:`${ONAME[k]} comes up from your rigs. Build some and this crate fills.`))})}
 // an open bin: a wide board nailed to two corner posts
@@ -5137,7 +5140,7 @@ function trainRock(o){shadowE(.05,.005,.8,.085,.42,'#1a0e08');
   (o.nug||[]).forEach(([x,y,r,k,sd])=>{fl(EL(x+r*.08,y+r*.1,r*1.38,r*1.12),'rgba(40,24,14,.42)');nugget(x,y,r,k,sd)})}
 function mgXp(n){const m=mg,st=M.st[m.k],cap=capLv(m.k);if(st.lv>=cap&&st.xp>=xpNeed(st.lv)){if(!m.capT){m.capT=1;mgNews(`Bar full: ${MEDN[medals(m.k)]} opens Lv ${cap}+`,'#ffe08a',22)}return}
   m.xp+=n;m.rxp+=n;st.xp+=n;let up=0;while(st.xp>=xpNeed(st.lv)){if(st.lv>=cap){st.xp=xpNeed(st.lv);break}st.xp-=xpNeed(st.lv);st.lv++;up++}if(up){mgNews(m.st.n+' Lv '+st.lv+'!','#c6f08a',34);snd('lvl',.9);rDirty=true;save()}}
-function exitMini(){if(!mg)return;const k=mg.k,up=M.st[k].lv-mg.lv0,nm=medals(k)>mg.med0;mg=null;$('mg').classList.add('hide');$('mgres').classList.add('hide');$('mgx').style.display='none';if(up>0)M.hard=1;enterRoom('train');save();
+function exitMini(){if(!mg)return;if(RUNG.c){RUNG.c.forEach(c=>{c.width=c.height=0});RUNG.k='';RUNG.c=null}const k=mg.k,up=M.st[k].lv-mg.lv0,nm=medals(k)>mg.med0;mg=null;$('mg').classList.add('hide');$('mgres').classList.add('hide');$('mgx').style.display='none';if(up>0)M.hard=1;enterRoom('train');save();
   if(trainTeach())return;const l=trainLine(k,up,nm);if(l)say(l)}
 // what the trainer says after a session: what changed, and where to go and feel it
 const TRLN={str:'Your hits land harder now. Go try them on a Mole Brute.',agi:'Quicker swings, and more time to parry. Try it on a rat pack.',app:'Sharper eye: your ore sells higher, and you\'ll find the soft spots. Watch for crits.',end:'You can take more knocks now, and your rigs run harder. Go dig.'};
@@ -5257,18 +5260,61 @@ function strGauge(L,z){const W=L.gw,X=p=>12+(W-24)*p;still('gauge'+Math.round(W)
   {const s1=g.createLinearGradient(0,0,0,7);s1.addColorStop(0,'rgba(40,24,12,.3)');s1.addColorStop(1,'rgba(40,24,12,0)');g.fillStyle=s1;g.fillRect(0,0,W,7)}
   g.restore();ink(sc,1.1)})}
 function strPointer(x,y){still('gaugeP',x,y,1,[-16,-32,16,44],()=>{cel(RRc(-2.6,-9,2.6,33,2.6),'#c9ced4',{sd:1,lw:1});const p=OPL([-11,-27,11,-27,0,-6]);p.closePath();p._bb=[-11,-27,11,-6];g.lineJoin='round';cel(p,'#8f979f',{sd:3,lw:1.1})})}
-function agiBg(w,h){const R=mulb(43),lw=Math.min(w*.26,150),u=lw;
-  g.fillStyle='#2a1d15';g.fillRect(0,0,w,h);
-  const tg=g.createLinearGradient(w/2-lw*1.6,0,w/2+lw*1.6,0);tg.addColorStop(0,'#4e3828');tg.addColorStop(.5,'#715237');tg.addColorStop(1,'#4e3828');g.fillStyle=tg;g.fillRect(w/2-lw*1.6,0,lw*3.2,h);wallBrush(w/2-lw*1.6,0,lw*3.2,h,.5);
-  tf(0,0,u,()=>{const W=w/u,H=h/u,c0=W/2;for(let i=0;i<60;i++){const x=c0-1.55+R()*3.1,y=R()*H,r=.02+R()*.04;fl(EL(x,y,r*1.4,r),R()<.5?'rgba(40,26,16,.35)':'rgba(220,180,140,.12)')}
-    [-1,1].forEach(d=>{const e=new Path2D();e.moveTo(c0+d*1.6,-.2);for(let y=0;y<=H+.4;y+=.5)e.quadraticCurveTo(c0+d*(1.62+R()*.12),y+.25,c0+d*(1.58+R()*.06),y+.5);e.lineTo(c0+d*(W),H+.4);e.lineTo(c0+d*W,-.2);e.closePath();fl(e,'#2e2118');stk(e,.9)});
-    caveRocks(R,26,-.2,0,c0-1.6,H,['#4a382c','#54402f','#3e2e24'],.12,.3);caveRocks(R,26,c0+1.65,0,W-c0-1.5,H,['#4a382c','#54402f','#3e2e24'],.12,.3);
-    for(let y=.6,k=0;y<H;y+=1.15,k++){const d=k%2?1:-1,x=c0+d*1.62;const kind=k%4;
-      if(kind===0){lglow(x,y,.9,'#e8a050',.35);cel(EL(x,y,.13,.12),'#4a3a2e',{sd:.03,lw:.9});cel(EL(x,y,.08,.075),'#efd59a',{sd:0,lw:.6})}
-      else if(kind===1){const sk=SP([x-.2,y-.12,x-.05,y-.2,x+.18,y-.14,x+.2,y+.12,x-.02,y+.2,x-.2,y+.1]);cel(sk,'#a89070',{sd:.05,lw:.9});stk(SO([x-.05,y-.02,x+.04,y+.02]),.8,'#6e5434');stitch(SO([x-.14,y-.1,x-.16,y+.08]),'#5a4430',.35,.025)}
-      else if(kind===2){const cr=RPB([x-.2,y-.2,x+.2,y-.21,x+.21,y+.2,x-.2,y+.21],.04,.02,k);cel(cr,'#8a6440',{sd:.05,lw:.9});stk(SO([x-.17,y-.17,x+.17,y+.17]),.8,'#5e4028');stk(SO([x+.17,y-.17,x-.17,y+.17]),.8,'#5e4028')}
-      else{[.17,.11,.05].forEach(r=>{const e=EL(x,y,r,r*.9);g.strokeStyle=OUT;g.lineWidth=.05;g.stroke(e);g.strokeStyle='#c2a674';g.lineWidth=.03;g.stroke(e)})}}});
-  const vg=g.createRadialGradient(w/2,h*.6,lw,w/2,h*.6,Math.max(w,h)*.8);vg.addColorStop(0,'rgba(20,10,6,0)');vg.addColorStop(1,'rgba(20,10,6,.55)');g.fillStyle=vg;g.fillRect(0,0,w,h)}
+// Cart Run is seen from above, from behind the cart: the ground rolls down the screen, and whatever stands on it shows its front and its top.
+// lw: the way from track to track in css px (the unit of everything here), e: half the tunnel's width, n: sleepers to a screen
+// cy: where the cart's wheels stand, y0: the line its front reaches, as a part of the screen; px, ps: how far out the lantern posts stand and how big they are
+function runLay(w,h){const lw=Math.round(clamp(Math.min(w*.24,h*(h<520?.21:.17)),60,150)),cy=Math.min(h*.86+.5*lw,h-(h<520?.12*lw:52));const e=Math.min(2.25,w/2/lw-.17),nar=e<2;return {lw,cy,y0:(cy-1.1*lw)/h,e,px:e-(nar?.11:.15),ps:nar?.88:1,n:Math.max(5,Math.round(h/lw/.62)),q:3.3*lw}}
+// a block of rock seen from above and in front: a bright top, one side in the shade. y: where it stands
+function crag(x,y,r,c,seed){const R=mulb(seed),j=()=>(R()-.5)*.2,f=R()<.5?-1:1,V=[[-1,.05],[-.9,-.5],[-.45,-.88],[.2,-.95],[.76,-.66],[1,-.05],[.8,.36],[.15,.46],[-.62,.4]].map(([a,b])=>[x+f*(a+j())*r,y+(b+j()*.7)*r]),m=[x+f*(.34+j())*r,y+(-.4+j())*r],n=[x+f*(-.3+j())*r,y+(-.36+j())*r],p=RPB(V.flat(),r*.16,.02,seed);
+  cel(p,c,{sd:0});g.save();g.clip(p);const F=(a,k)=>{const q=OPL2(a.flat());fl(q,k);g.lineWidth=OLW*.4/K;g.strokeStyle=sh(c,.3);g.stroke(q)};F([V[1],V[2],V[3],V[4],m,n],hi(c,.09));F([V[4],V[5],V[6],V[7],m],sh(c,.12));g.restore();ink(p,1)}
+// the ground of two screens, painted once: the tunnel's floor between its two walls of rock, whose roof is taken off. It closes on itself, so it can roll on for ever
+const RUNG={k:''};
+function runGround(w,h){const key=w+'|'+h+'|'+dpr;if(RUNG.k===key)return RUNG.c;const L=runLay(w,h),pl=mpal(1),P=2*h/L.lw,X=w/2/L.lw+.1,cs=[0,1].map(()=>{const c=document.createElement('canvas');c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);return c}),sv=[g,K,PAINT];
+  // the rock behind a wavy line along the tunnel. The line meets itself again after two screens
+  const mass=(d,seed,x,am)=>{const R=mulb(seed),a=[],p=new Path2D();let y=.1;while(y<P-.5){a.push([x+(R()-.5)*2*am,y]);y+=.7+R()*.9}const n=a.length,v=k=>{const q=Math.floor(k/n),[u,z]=a[k-q*n];return [d*u,z+q*P]};
+    p.moveTo(...v(-2));for(let k=-1;k<n+2;k++){const [u,z]=v(k),[u2,z2]=v(k+1);p.quadraticCurveTo(u,z,(u+u2)/2,(z+z2)/2)}p.lineTo(d*(X+3),P+3);p.lineTo(d*(X+3),-3);p.closePath();return p};
+  const paint=i=>{const see=y=>y>i*P/2-.7&&y<(i+1)*P/2+.7,W=(c,a)=>{g.save();g.globalAlpha=a;g.fillStyle=c;g.fillRect(-X,-.1,2*X,P+.2);g.restore()};
+    fl(rectP(-X,-.1,X,P+.1),mix(pl.floor,pl.wall,.45));W(brushPat(),.32);
+    // trodden earth between the rails
+    [-1,0,1].forEach(l=>{const gr=g.createLinearGradient(l-.5,0,l+.5,0);[[0,0],[.16,.3],[.5,.42],[.84,.3],[1,0]].forEach(([p,a])=>gr.addColorStop(p,rgba(pl.deep,a)));g.fillStyle=gr;g.fillRect(l-.5,-.1,1,P+.2)});
+    const sp=P/(2*L.n);
+    for(let i=0;i<2*L.n;i++){const y=(i+.5)*sp;if(see(y))[-1,0,1].forEach(l=>{const q=mulb(i*31+l*7+5),a=l-.4-q()*.035,b=l+.4+q()*.035,t=(q()-.5)*.03,k=(q()-.5)*.014,dp=.105+q()*.025,c=['#8a5a34','#7f5230','#93633b'][q()*3|0],bd=(y0,y1)=>RPB([a,y+t+y0-k,b,y+t+y0+k,b,y+t+y1+k,a,y+t+y1-k],.022,0,3);
+        shadowE((a+b)/2+.02,y+.1,.5,.07,.4,'#20120a');cel(bd(-.07,dp-.015),sh(c,.2),{sd:0});cel(bd(-.07,dp-.07),c,{sd:.02,dx:0});
+        const gr=(u,v,z)=>stk(OPL([l+u,y+t+z,l+v,y+t+z+(q()-.5)*.012]),.45,sh(c,.32)),z=-.05+q()*.05,u=-.2+q()*.2;gr(u,u+.12+q()*.14,z);if(q()<.5)gr(u+.1+q()*.12,Math.min(.25,u+.32),z+(z<-.02?.03:-.028));})}
+    [-1,0,1].forEach(l=>[-.3,.3].forEach(o=>{const x=l+o,q=(a,b,c)=>{g.fillStyle=c;g.fillRect(x+a,-.1,b-a,P+.2)};q(.02,.075,'rgba(26,14,8,.34)');q(-.028,.028,'#8b8884');q(-.028,-.006,'#c3bbab');q(.016,.028,'#6c6966');[-.028,.028].forEach(v=>stk(OPL([x+v,-.1,x+v,P+.1]),1))}));
+    // the walls: the rough rock the tunnel was cut through, block over block, and behind it the dark, layer by layer
+    [-1,1].forEach(d=>{const s=d>0?61:83,q=mulb(s),bl=[];
+      [[.15,.24],[1.1,.14],[1.9,.05],[3,0]].forEach(([o,k],i)=>fl(mass(d,s+4+i,L.e+o,.03+i*.06),mix(pl.ceil,pl.wall2,k)));
+      // [how far in, sizes from, to, how lit]: every block covers the foot of the one behind it
+      [[.72,.2,.36,.2],[.36,.2,.36,.5],[0,.13,.29,.9]].forEach(([o,r0,r1,k])=>{for(let y=0;y<P-.02;){const r=r0+q()*(r1-r0),z=Math.min(P-y,r*(1.02+q()*.34));bl.push([d*(L.e+o+(o?(q()-.4)*.3:0)+r*(1.02+q()*.12)),y,r,mix(pl.ceil,[pl.rock2,mix(pl.rock,pl.rock2,.5),pl.wall][q()*3|0],k),q()*999|0]);y+=z}});
+      const all=[];bl.forEach(b=>[-P,0,P].forEach(o=>{const y=b[1]+o;if(see(y))all.push([b[0],y,...b.slice(2)])}));all.sort((a,b)=>a[1]-b[1]);
+      all.forEach(([x,y,r])=>shadowE(x-d*r*.3,y+r*.36,r*1.35,r*.6,.34,'#1c0f08'));all.forEach(b=>crag(...b))})};
+  try{cs.forEach((c,i)=>{g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);K=1;PAINT=true;tf(w/2,-i*h,L.lw,()=>paint(i))})}finally{[g,K,PAINT]=sv}
+  RUNG.k=key;return RUNG.c=cs}
+// what stands beside the tracks, in units of lw with its foot at 0,0
+const RUNP={
+  post(){shadowE(.05,.0,.2,.07,.45,'#20120a');cel(RPB([-.1,-.03,-.05,-.09,.07,-.085,.11,-.02,.08,.05,-.08,.05],.03,.02,3),mpal(1).rock,{sd:.02,lw:.8});
+    cel(RRc(-.045,-1.02,.045,-.03,.015),'#8a5e38',{sd:.03});cel(OPL2([.0,-.6,.0,-.7,.17,-.95,.24,-.95]),'#7a5030',{sd:.012});cel(RRc(-.09,-1.02,.33,-.93,.015),'#93663e',{sd:.02});
+    stk(OPL([-.01,-.9,-.012,-.62]),.45,'#5e3e24');stk(OPL([.05,-.985,.2,-.982]),.45,'#5e3e24');lash(0,-.975,0,.075,.125,2);
+    cord(OPL([.25,-.93,.25,-.86]),.022,IRON_S);lantern(.25,-.83,.92,true)},
+  crates(one){shadowE(one?.03:.04,.02,one?.3:.4,.12,.45,'#20120a');const box=(x,y,s,c)=>tf(x,y,s,()=>{cel(RRc(-.2,-.5,.2,0,.018),c,{sd:.03});cel(RRc(-.2,-.5,.2,-.3,.018),hi(c,.12),{sd:0});[-.434,-.366].forEach(v=>stk(OPL([-.185,v,.185,v]),.6));
+      [-.2,-.1].forEach(v=>stk(OPL([-.2,v,.2,v]),.6));[-1,1].forEach(d=>{cel(RRc(d*.165-.035,-.3,d*.165+.035,0,.01),sh(c,.08),{sd:0});[-.25,-.05].forEach(v=>fl(CIR(d*.165,v,.012),OUT))})});
+    if(one){box(0,.02,1,'#a0744a');return}box(.13,-.2,.92,'#94683f');box(-.1,.02,1,'#a0744a')},
+  sacks(one){shadowE(.02,0,one?.3:.4,.12,.45,'#20120a');const sk=(x,y,s,f)=>tf(x,y,s,()=>{g.scale(f,1);const c='#b0966c';cel(SP([-.06,-.4,-.1,-.5,-.03,-.47,.02,-.52,.06,-.47,.12,-.49,.07,-.4]),c,{sd:.02});cel(SP([-.19,0,-.235,-.14,-.19,-.29,-.07,-.395,.07,-.395,.19,-.28,.235,-.13,.18,0,0,.018]),c,{sd:.05});stk(SO([-.12,-.3,-.16,-.18,-.15,-.08]),.5,'#77603e');stk(SO([.09,-.33,.13,-.22]),.5,'#77603e');cel(RPB([-.075,-.42,.075,-.42,.08,-.37,-.08,-.37],.02,.01,3),TWINE,{sd:0,lw:.8})});
+    if(one){sk(0,.02,1,-1);return}sk(.15,-.1,.9,1);sk(-.1,.03,1,-1)},
+  barrel(){shadowE(.04,0,.27,.1,.45,'#20120a');const c='#8d6038',p=new Path2D();p.moveTo(-.16,-.03);p.quadraticCurveTo(-.235,-.24,-.165,-.46);p.lineTo(.165,-.46);p.quadraticCurveTo(.235,-.24,.16,-.03);p.quadraticCurveTo(0,.05,-.16,-.03);p.closePath();p._bb=[-.21,-.46,.21,.01];
+    cel(p,c,{sd:.05,dx:.9});g.save();g.clip(p);[-.075,.03,.12].forEach(x=>stk(SO([x,-.44,x*1.24,-.22,x,.02]),.6));[-.36,-.12].forEach(y=>{const q=y<-.2?.19:.196,b=new Path2D();b.moveTo(-.25,y-.03);b.quadraticCurveTo(0,y+.05,.25,y-.03);b.lineTo(.25,y+.03);b.quadraticCurveTo(0,y+.11,-.25,y+.03);b.closePath();b._bb=[-.25,y-.03,.25,y+.08];cel(b,IRON_S,{sd:0})});g.restore();ink(p,1);cel(ELL(0,-.46,.17,.075),'#a87a4c',{sd:0});stk(OPL([-.05,-.525,-.05,-.395]),.6);stk(OPL([.06,-.525,.06,-.395]),.6)}};
+// the slots along the way: a lantern on every post, left and right in turn, and across from it now and then something of the miners'
+const runSlot=n=>{const d=n&1?1:-1,v=sfr(n*12.7+3.1);return {d,p:v<.3?'crates':v<.56?'sacks':v<.76?'barrel':null}};
+// the cart from behind: its tail board, the load of ore over the rim, two wheels on the rails
+function runCart(){const c='#85684f',ir='#6a6f76',riv=(x,y)=>{fl(CIR(x,y,.019),'#34373c');fl(CIR(x-.006,y-.006,.008),'#a0a6ae')};
+  [-1,1].forEach(d=>{const q=(a,b)=>[Math.min(d*a,d*b),Math.max(d*a,d*b)],[a,b]=q(.225,.29),[c,e]=q(.265,.375);cel(RRc(a,-.2,b,.05,.03),'#4c5056',{sd:.012});cel(RRc(c,-.2,e,.025,.035),'#6e737a',{sd:.02})});cel(RRc(-.24,-.13,.24,-.075,.02),'#4c5056',{sd:0});
+  cel(RRc(-.44,-1.04,.44,-.47,.075),ir,{sd:.03});cel(RRc(-.375,-.975,.375,-.53,.045),'#2a1a12',{sd:0});
+  g.save();g.beginPath();g.rect(-.375,-2,.75,1.5);g.clip();cel(SP([-.4,-.46,-.37,-.76,-.27,-.95,-.1,-1.05,.1,-1.07,.28,-.96,.37,-.76,.4,-.46,0,-.36]),'#5a4a3e',{sd:.05});g.restore();
+  [[-.09,-.99,.11,'cu',50],[.11,-.99,.115,'au',51],[-.25,-.87,.11,'ag',52],[.27,-.86,.11,'cu',53],[.01,-.85,.13,'gem',54],[-.14,-.73,.12,'au',55],[.17,-.72,.12,'ag',56],[-.28,-.61,.1,'cu',57],[-.02,-.61,.125,'cu',58],[.27,-.6,.105,'au',59]].forEach(q=>nugget(...q));
+  const tb=OPL2([-.415,-.5,.415,-.5,.345,-.115,-.345,-.115]);cel(tb,c,{sd:.05,dx:-.4});g.save();g.clip(tb);[-.37,-.24].forEach(y=>stk(OPL([-.42,y,.42,y]),.8));[[-.17,-.31,.04],[.06,-.3,.18],[-.12,-.175,.1],[-.17,-.42,.02]].forEach(([a,y,b])=>stk(OPL([a,y,b,y+.006]),.45,sh(c,.26)));
+  [-1,1].forEach(d=>{cel(OPL2([d*.335,-.52,d*.25,-.52,d*.215,-.1,d*.3,-.1]),ir,{sd:0});[-.31,-.17].forEach(y=>riv(d*(.247+(-y-.1)*.085),y))});g.restore();ink(tb,1);
+  cel(RRc(-.45,-.54,.45,-.44,.03),ir,{sd:.02});[-.38,0,.38].forEach(x=>riv(x,-.49))}
 function appBg(w,h){const R=mulb(47);
   const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#8a6244');bg.addColorStop(1,'#5e412c');g.fillStyle=bg;g.fillRect(0,0,w,h);
   tf(0,0,46,()=>{const W=w/46,H=h/46;planks(-.2,0,W+.2,H,'#8f6646',17,false,1)});
@@ -5313,35 +5359,34 @@ const MINI={
       drawChar(L.mx,gy+.05*u,u*.98,Object.assign(playerLook(),{face:1,tool:1,lampA:.8,sm:this.bp,clip:'rock',q:this.ht<.045?lerp(.86,.999,this.ht/.045):Math.min(.66,(this.ht-.045)/.26*.66)}))},
     light(w,h,m){const L=strLay(w,h);mineLight([...L.beams.map(b=>[w/2+(b.lx??b.x)*L.u,L.gy-2.45*L.u,2.9*L.u,1,1]),[L.mx+.22*L.u,L.gy-1.33*L.u,2.1*L.u,.9,.6],[L.rx,L.gy-.7*L.u,1.5*L.u,.8,.3]],mpal(1),.52)},
     ui(c,w,h,m){const L=strLay(w,h);strGauge(L,this.zone());strPointer(strAt(L,this.pos),L.by)}}),
-  agi:()=>({dist:1,lane:1,lx:1,objs:[],spawn:.4,v:.45,stun:0,scroll:0,
+  agi:()=>({dist:1,lane:1,lx:1,objs:[],spawn:.4,v:.45,stun:0,way:.2,
     // speed eases up over minutes: v = v0 + (vMax - v0)(1 - e^(-t/150)), vMax = 5.5 x v0; a crash resets the run (and the speed)
-    update(dt,m){const e=1-Math.exp(-m.t/150);this.v=.45+(2.48-.45)*e;m.run+=this.v*dt*12;this.scroll=(this.scroll+dt*this.v)%1;this.lx+=(this.lane-this.lx)*Math.min(1,dt*18);this.stun=Math.max(0,this.stun-dt);
+    update(dt,m){const e=1-Math.exp(-m.t/150);this.v=.45+(2.48-.45)*e;m.run+=this.v*dt*12;this.way+=dt*this.v;this.lx+=(this.lane-this.lx)*Math.min(1,dt*18);this.stun=Math.max(0,this.stun-dt);
       this.spawn-=dt;if(this.spawn<=0){const gap=.22+.12*Math.exp(-m.t/120);this.spawn=Math.max(.1,gap/this.v);const lane=ri(0,2);this.objs.push({lane,y:-.08,type:m.t>2.5&&Math.random()<.45?'rock':'gold',s:Math.random()});
         if(m.t>2.5&&Math.random()<.2+.32*e){let l2=ri(0,2);if(l2===lane)l2=(lane+1)%3;this.objs.push({lane:l2,y:-.08,type:'rock',s:Math.random()})}}
-      const lw=Math.min(MW*.26,150),dy=dt*this.v;
-      for(const o of this.objs){o.y+=dy;if(!o.hit&&o.y>.79&&o.y-dy<.9&&o.lane===this.lane){o.hit=1;const x=MW/2+(o.lane-1)*lw,y=MH*.8;
+      const {lw,y0}=runLay(MW,MH),dy=dt*this.v;
+      for(const o of this.objs){o.y+=dy;if(!o.hit&&o.y>y0&&o.y-dy<y0+.11&&o.lane===this.lane){o.hit=1;if(o.y-dy<=y0)o.y=y0;const x=MW/2+(o.lane-1)*lw,y=MH*y0-.1*lw;
         if(o.type==='gold'){mgHit(m.combo%8===7?'perfect':'good',x,y,1+Math.floor(m.combo/5))}else if(this.stun<=0){this.stun=.6;mgHit('miss',x,y);return}}}
       this.objs=this.objs.filter(o=>o.y<1.1&&!(o.hit&&o.type==='gold'))},
     tap(m,x){if(x<MW/2)this.lane=Math.max(0,this.lane-1);else this.lane=Math.min(2,this.lane+1);snd('rail')},
     key(k,m){if(k==='ArrowLeft'||k==='a')this.tap(m,0);if(k==='ArrowRight'||k==='d')this.tap(m,MW)},
-    track(w,h,lw){const key=w+'|'+h+'|'+dpr;if(this.tk&&this.tk.key===key)return this.tk;const n=13,sp=h/n,cc=document.createElement('canvas');cc.width=Math.ceil(w*dpr);cc.height=Math.ceil(h*dpr);const x=cc.getContext('2d'),sg=g,sk=K,spt=PAINT;g=x;K=1;PAINT=true;x.setTransform(dpr,0,0,dpr,0,0);
-      try{for(let i=0;i<n;i++)for(let l=0;l<3;l++){const cx=w/2+(l-1)*lw,y=(i+.5)*sp;plank(cx-.4*lw,y,cx+.4*lw,y+(sfr(i*3.1+l)-.5)*2,Math.max(6,.1*lw),'#7a4e2e',{lw:1})}
-        x.lineCap='round';for(let l=0;l<3;l++){const cxl=w/2+(l-1)*lw;[-.3,.3].forEach((o,k)=>{const p=new Path2D();for(let i=0;i<=n;i++){const yy=i*sp,xx=cxl+o*lw+(i===0||i===n?0:(sfr(l*9+k*5+i*1.7)-.5)*2.4);i?p.lineTo(xx,yy):p.moveTo(xx,yy)}
-          x.strokeStyle='#2b1d16';x.lineWidth=8;x.stroke(p);x.strokeStyle='#8a8580';x.lineWidth=5;x.stroke(p);x.save();x.translate(-1.2,0);x.strokeStyle='rgba(240,225,200,.35)';x.lineWidth=1.6;x.stroke(p);x.restore()})}}finally{g=sg;K=sk;PAINT=spt}
-      this.tk={key,c:cc,h};return this.tk},
-    draw(c,w,h,m){mgBg(c,w,h,'agi',agiBg);const lw=Math.min(w*.26,150),T=this.track(w,h,lw),off=(this.scroll*h)%h;
-      c.drawImage(T.c,0,off-h,w,h);c.drawImage(T.c,0,off,w,h);
+    draw(c,w,h,m){const L=runLay(w,h),{lw,e,cy}=L,G=runGround(w,h),D=this.way*h,o=D%(2*h),mid=w/2,put=(s,x,y)=>c.drawImage(s,x-s.width/dpr/2,y-s.height/dpr/2,s.width/dpr,s.height/dpr);
+      for(let i=0,y=o-2*h;y<h;i++,y+=h)if(y>-h)c.drawImage(G[i&1],0,Math.round(y*dpr)/dpr,w,h);
+      const one=e<2;
+      this.slots(w,h,L,(n,S,y)=>{const x=mid-S.d*(1.45+e)/2*lw,yy=y+L.q/2;if(S.p&&yy<h+lw)put(mgSprite('run-'+S.p+one,2.4*lw,()=>tf(0,.3,one?.78:1,()=>RUNP[S.p](one))),x,yy-.3*lw);
+        put(mgSprite('run-post'+S.d+one,2.4*lw,()=>{g.scale(-S.d,1);tf(0,.5,L.ps,RUNP.post)}),mid+S.d*L.px*lw,y-.5*lw);
+        withG(c,()=>{const sk=K;K=1;tf(mid+S.d*(L.px-.25*L.ps)*lw,y-.65*L.ps*lw,lw,()=>lglow(0,0,.42,'#ffd070',.5+.1*Math.sin(m.t*7+n)));K=sk})});
       const os=lw*.62;
-      for(const o of this.objs){const x=w/2+(o.lane-1)*lw,y=o.y*h,v=(o.s*4)|0,sp=o.type==='rock'?mgSprite('rock'+v,os*1.15,()=>{shadowE(.04,.66,.95,.18,.42,'#140a06');facetRock(.92,v,NUGC.rock);if(v%2)tf(.6,.48,1,()=>facetRock(.3,v+9,NUGC.rock))}):mgSprite('gold'+(v%3),os,()=>{shadowE(.04,.6,.85,.16,.35,'#140a06');tf(-.12,.06,1,()=>facetRock(.7,v+20,NUGC.au));nugget(.52,.36,.3,'au',v+9);nugget(-.55,.42,.22,'au',v+4);fl(EL(-.38,-.32,.12,.06,-.5),'rgba(255,250,225,.9)')});
-        c.drawImage(sp,x-sp.width/dpr/2,y-sp.height/dpr/2,sp.width/dpr,sp.height/dpr);if(o.type==='gold'){const k=((m.t*.9+o.s*3)%1.3);if(k<.25)withG(c,()=>{const sk=K;K=1;twinkle(x+os*.25,y-os*.3,os*.22*Math.sin(k/.25*Math.PI),'#fff6c0');K=sk})}}
-      const cx=w/2+(this.lx-1)*lw,cy=h*.86,cs=lw*.7,cart=mgSprite('cart',cs*2.2,()=>{const k_=2.4/2.2;tf(0,0,k_,()=>{shadowE(.04,.08,.62,.55,.38,'#140a06');
-        [[-.48,-.29],[.48,-.29],[-.48,.29],[.48,.29]].forEach(([a,b2],i)=>cel(RPB([a-.075,b2-.14,a+.075,b2-.135,a+.07,b2+.14,a-.07,b2+.135],.035,.02,i+1),'#3a302a',{sd:.02,lw:.8}));
-        const tub=RPB([-.45,-.47,.45,-.48,.43,.47,-.44,.48],.09,.02,3);cel(tub,'#8a603c',{sd:.09,lw:1.1});[-.16,.16].forEach(x=>stk(SO([x,-.45,x+.012,0,x,.45]),.5,'rgba(50,30,15,.55)'));
-        const ins=RPB([-.31,-.34,.31,-.35,.3,.34,-.3,.35],.07,.02,5);cel(ins,'#3c281a',{sd:0,lw:.7});
-        [[-.13,-.13,'cu'],[.1,-.08,'au'],[0,.12,'ag'],[-.15,.14,'au'],[.14,.15,'cu'],[.02,-.2,'gem']].forEach(([x,y,k],i)=>nugget(x,y,.1,k,i+50));
-        [[-.39,-.41],[.39,-.41],[-.39,.41],[.39,.41]].forEach(([a,b2])=>{fl(EL(a,b2,.035),'#2a2420');fl(EL(a-.008,b2-.01,.012),'#8a8680')});stk(SO([-.2,-.49,0,-.62,.2,-.49]),1.4,'#a88e62')})});
-      c.drawImage(cart,cx-cart.width/dpr/2,cy-cart.height/dpr/2,cart.width/dpr,cart.height/dpr);
-    },
+      for(const o of [...this.objs].sort((a,b)=>a.y-b.y)){const x=mid+(o.lane-1)*lw,y=o.y*h,v=(o.s*4)|0;
+        put(o.type==='rock'?mgSprite('rock'+v,os*1.2,()=>{shadowE(.06,.62,1.1,.28,.5,'#140a06');const c=['#968c80','#5a5048','#d2c8b9'];facetRock(.92,v,c);if(v%2)tf(.66,.5,1,()=>facetRock(.36,v+9,c))}):mgSprite('gold'+(v%3),os*1.12,()=>{shadowE(.05,.56,1.05,.26,.45,'#140a06');tf(-.12,.02,1,()=>facetRock(.72,v+20,NUGC.au));nugget(.54,.36,.34,'au',v+9);nugget(-.52,.44,.3,'au',v+4)}),x,y);
+        if(o.type==='gold'){const k=((m.t*.9+o.s*3)%1.3);if(k<.25)withG(c,()=>{const sk=K;K=1;twinkle(x+os*.25,y-os*.3,os*.22*Math.sin(k/.25*Math.PI),'#fff6c0');K=sk})}}
+      // the cart hops from rail to rail while its shadow stays on the ground, and it rattles a little on the way
+      const f=this.lx-Math.floor(this.lx),hop=4*f*(1-f)*.2*lw,run=m.phase==='play'?Math.sin(this.way*95)*.5:0,x=mid+(this.lx-1)*lw;put(mgSprite('run-shade',2.4*lw,()=>shadowE(.04,.35,.6,.44,.5,'#20120a')),x,cy-.55*lw);put(mgSprite('run-cart',2.4*lw,()=>tf(0,.55,1,runCart)),x,cy-.55*lw-hop+run)},
+    // every post and what stands across from it, from the far end to the near one: fn(number, slot, y of the post's foot)
+    slots(w,h,L,fn){const D=this.way*h;for(let n=Math.floor((D+h+1.5*L.lw)/L.q);n*L.q>D-.6*L.q-L.lw;n--)fn(n,runSlot(n),h+D-n*L.q)},
+    light(w,h,m){const L=runLay(w,h),a=[];this.slots(w,h,L,(n,S,y)=>{const t=m.t*1.7+n*2.1;a.push([w/2+S.d*(L.px-.25*L.ps)*L.lw,y-.6*L.lw,3.2*L.lw*(1+.012*Math.sin(t*3.1)),1,1])});mineLight(a,mpal(1),.5)},
+    ui(){},
+    rdy(w,h){return h<430?[w/2,(124+runLay(w,h).y0*h)/2,50]:[w/2,h*.45,70]},
     tagY(w,h){return h<430?112:h-24}}),
   app:()=>({sw:1,ores:[],spawn:.3,kd:sortPair(),
     update(dt,m){const sp=.2+m.tc*.012;this.spawn-=dt;if(this.spawn<=0){this.spawn=Math.max(.42,1.25-m.tc*.034);this.ores.push({t:Math.random()<.5?0:1,y:-.05,x:.5,vx:0,fly:0,r:rand(0,6)})}
