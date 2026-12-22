@@ -1155,7 +1155,7 @@ function dwarfHat(o,hx,hy,tm){const hat=o.hat||'leather',hc=o.hatC;
   else if(hat==='point'){const hc2=hc||'#4e4a6e',ww=Math.sin(tm*1.6)*.02;
     const cn=SP([hx-.3,hy-.15,hx-.26,hy-.4,hx-.2,hy-.58,hx-.25+ww*.5,hy-.68,hx-.36+ww,hy-.69,hx-.47+ww,hy-.61,hx-.55+ww*1.3,hy-.64,hx-.52+ww*1.3,hy-.75,hx-.39+ww,hy-.85,hx-.2+ww*.6,hy-.87,hx-.04,hy-.76,hx+.08,hy-.54,hx+.18,hy-.36,hx+.3,hy-.16]);cel(cn,hc2,{sd:.06,dx:-.7,lw:1.05});
     g.save();g.clip(cn);stk(SO([hx-.03,hy-.62,hx+.0,hy-.44,hx+.04,hy-.27]),.5,sh(hc2,.18));stk(SO([hx-.2,hy-.58,hx-.13,hy-.66,hx-.1,hy-.74]),.5,sh(hc2,.18));g.restore();
-    cel(SP([hx-.31,hy-.21,hx,hy-.25,hx+.3,hy-.21,hx+.31,hy-.14,hx,hy-.18,hx-.31,hy-.14]),'#b08a3e',{sd:.02,lw:.9});
+    cel(SP([hx-.31,hy-.21,hx,hy-.25,hx+.3,hy-.21,hx+.31,hy-.12,hx,hy-.12,hx-.31,hy-.12]),'#b08a3e',{sd:.02,lw:.9});
     cel(SP([hx-.5,hy-.1,hx-.2,hy-.16,hx+.2,hy-.17,hx+.56,hy-.12,hx+.6,hy-.06,hx+.2,hy-.09,hx-.2,hy-.08,hx-.48,hy-.05]),sh(hc2,.08),{sd:.02,lw:1})}
   else{const hp=SP([hx-.33,hy-.02,hx-.34,hy-.14,hx-.26,hy-.22,hx-.12,hy-.2,hx-.16,hy-.1,hx-.24,hy+.02]);cel(hp,o.hairC||'#a8462e',{sd:.03,lw:.9});stk(SO([hx-.28,hy-.15,hx-.24,hy-.05]),.5,sh(o.hairC||'#a8462e',.2));
     stk(SO([hx-.12,hy-.3,hx+.0,hy-.33,hx+.12,hy-.3]),.5,'rgba(255,240,220,.35)')}}
@@ -3483,7 +3483,9 @@ function sayPath(bx,by,w,h,S,tx,ty,side){const p=new Path2D(),x1=bx+w,y1=by+h,r=
 function sayPathT(bx,by,w,h,S,tx,ty){const p=new Path2D(),m=2*by+h;p.addPath(sayPath(bx,by,w,h,S,tx,m-ty,'b'),new DOMMatrix([1,0,0,-1,0,m]));return p}
 // parchment, shaded and outlined like everything else in the valley; the ink on it has faded a little
 const SAYINK='#4c392d';
-function sayDraw(B,bx,by,tx,ty,side,str){const{S,lh,L,w,h}=B,k=sayAge(str),e=k-1,sc=k<1?Math.max(.02,1+2.4*e*e*e+1.4*e*e):1,K0=K;
+function sayDraw(B,bx,by,tx,ty,side,str){const{S,lh,L,w,h}=B;
+  if(side==='t'){const e=Math.min(S*.8,h*.48)+S*.3,a=clamp(tx+clamp(bx+w/2-tx,-S*.42,S*.42),bx+e,bx+w-e),f=Math.min(1,1.6*S/Math.hypot(tx-a,ty-by));tx=a+(tx-a)*f;ty=by+(ty-by)*f}
+  const k=sayAge(str),e=k-1,sc=k<1?Math.max(.02,1+2.4*e*e*e+1.4*e*e):1,K0=K;
   g.save();if(k<.3)g.globalAlpha*=k/.3;g.translate(tx,ty);g.scale(sc,sc);g.translate(-tx,-ty);K=1;cel(side==='t'?sayPathT(bx,by,w,h,S,tx,ty):sayPath(bx,by,w,h,S,tx,ty,side),'#ffefc9',{sd:S*.15,dx:.15,sc:'#e9cf9c'});K=K0;
   g.font=`700 ${S}px "DSBook",Georgia,serif`;g.textAlign='left';g.textBaseline='alphabetic';L.forEach((x,i)=>{g.fillStyle=x.col||(x.red?'#97392d':SAYINK);g.fillText(x.t,bx+B.px,by+B.py+(i+.5)*lh+S*.36)});g.restore()}
 // how high each speaker's head reaches, in his own units
@@ -3678,9 +3680,9 @@ function forgeLay(u,fy){const land=SW>SH,hud=Math.round(hudBot()),rk={},hy=bkBox
   rk.plq=[0,1,2].map(i=>({x:lerp(split,ix1,(i+.5)/3),y:bm,w:Math.min((ix1-split)/3-(rk.W<3.2?6:10)*rk.k,58*rk.k),h:Math.min(bh*.6,34*rk.k)}));
   rk.lb=[0,1].map(i=>({x:lerp(ix0+4*rk.k,split-1*rk.k,(i+.5)/2),y:bm,w:(split-ix0-5*rk.k)/2-9*rk.k,h:Math.min(bh*.66,38*rk.k)}));
   return {land,cu,cards,tag:tag(cu),rk,floorY:land?fy+(SH-fy)*.8:SH-9,cs:land?1.1*u:Math.min(.92*u,82),fy,hx,hy,hs,hr,sayW}}
-// a tag on a string: its text line is at cy, and the string goes up to y
+// a tag on a string: its text line is at cy, and the string goes up to y; without y it is nailed through its hole
 function hangTag(cx,cy,tw,ph,fs,c,y){const t0=cy-ph/2-fs*.62,ht=t0+fs*.36,b=cy+ph/2,q=fs*.5;
-  const pt=[cx-tw/2+q,t0,cx+tw/2-q,t0,cx+tw/2,t0+q*.9,cx+tw/2,b,cx-tw/2,b,cx-tw/2,t0+q*.9],tp=OPL(pt);tp.closePath();tp._bb=bbOf(pt);cel(tp,c,{sd:2,hl:rectP(cx-tw/2,t0,cx+tw/2,t0+1.8),ha:.4});fl(CIR(cx,ht,fs*.17),OUT);cord(OPL([cx,ht,cx,y]),fs*.1,TWINE)}
+  const pt=[cx-tw/2+q,t0,cx+tw/2-q,t0,cx+tw/2,t0+q*.9,cx+tw/2,b,cx-tw/2,b,cx-tw/2,t0+q*.9],tp=OPL(pt);tp.closePath();tp._bb=bbOf(pt);cel(tp,c,{sd:2,hl:rectP(cx-tw/2,t0,cx+tw/2,t0+1.8),ha:.4});fl(CIR(cx,ht,fs*.17),OUT);if(y!==undefined)cord(OPL([cx,ht,cx,y]),fs*.1,TWINE)}
 // what something costs: ore nuggets, Glowcap and gems with their counts, on a parchment pill, or (tag) on a paper tag hung by its string from tag.x, tag.y
 function costPill(cx,cy,r,fs,tag){const it=[];r.ore.forEach((n,i)=>{if(n)it.push({k:OKND[i],n,ok:ownO(i)>=n})});if(r.glow)it.push({k:'glow',n:r.glow,ok:(M.ing.glow||0)>=r.glow});if(r.gems)it.push({k:'gem',n:r.gems,ok:M.gems>=r.gems});
   g.font=`700 ${fs}px "DSBook",Georgia,serif`;const ic=fs*1.05,ws=it.map(o=>ic+3+g.measureText(fmt(o.n)).width),tw=ws.reduce((a,b)=>a+b,0)+(it.length-1)*8+16,ph=fs+9,c=it.every(o=>o.ok)?'#ffe7a6':'#d9c7a4';
@@ -4586,49 +4588,84 @@ function manaDrop(){ICO('mana')}
    with three pockets and two scroll loops; the spell book open on a lectern. Tap a bottle to read it and again to pocket it, a pocket to put
    its bottle back, a corner of the book to turn the page, and the seal to learn the spell or ready it ---------- */
 // The alchemist stands in front: beside the shelf on a wide screen, under the book and turned to it on a tall one
-function apothLay(u,fy){const land=SW>SH,top=Math.round(hudBot())+10,m=k=>[0,1,2].map(k);let L;
-  if(!land){const S=Math.min(u*1.12,104,SH<664?SH*.1:66.4+(SH-664)*.25),q=S/86,tiny=SH<600,sy=tiny?top+.95*S+12:Math.max(top+.95*S+12,($('snd').getBoundingClientRect().bottom||0)+.95*S),by=sy+78*q,x0=12,x1=tiny?Math.min(SW-12,($('snd').getBoundingClientRect().left||SW)-10):SW-12,R=24*q,y0=by+16*q+2.12*R+12,hs=Math.min(SH*.168,SW*.365),hy=SH-10,hx=SW-.6*hs-6,y1=hy-1.66*hs-15,y2=Math.min(bkBox().top-16-sayN(tiny?3:4),hy-1.17*hs-10);let bh=Math.min((SW-16)*.58,y1-y0),bcx=SW/2;if(bh<165){bh=Math.min((hx-8)*.58,y2-y0);bcx=8+bh/1.16}const bw=bh/.58;
-    L={shelf:{x0,x1,y:sy,xs:[0,1,2,3].map(i=>lerp(x0+.5*S,x1-.5*S,i/3)),S},belt:{x0:16,x1:SW-16,y:by,pk:m(i=>66*q+i*58*q),sc:[SW-98*q,SW-50*q],R,q},
-      book:{cx:bcx,cy:y0+((bcx===SW/2?y1:y2)-y0)/2,w:bw,h:bh},hs,hx,hy,face:-1}}
-  else{const ws=Math.max(2.15*u,SW*.24),hs=Math.min(SH*.31,ws*.74),gp=.24*u,gr=.38*u,W=SW-ws-gp-gr,wm=W*.5,bw=Math.min(W*.5,(fy-top)*.7/.58),bh=bw*.58,S=Math.min(wm/3.7,(fy-top)*.36),q=S/70,x0=ws,x1=x0+wm,R=17*q,gh=.95*S+66*q+16*q+2.12*R,sy=top+.95*S+Math.max(4,(fy-.72*u-top-gh)*.5),by=sy+66*q,cx=(x1+gp+SW-gr)/2;
-    L={shelf:{x0,x1,y:sy,xs:[0,1,2,3].map(i=>lerp(x0+.5*S,x1-.5*S,i/3)),S},belt:{x0,x1,y:by,pk:m(i=>x0+52*q+i*45*q),sc:[x1-72*q,x1-32*q],R,q},
-      book:{cx,cy:Math.min(fy-.5*u-bh/2,Math.max(sndBot()+10+bh/2,(top+fy)/2-.1*u)),w:bw,h:bh},hs,hx:.6*hs+8,hy:bkBox().top-12,face:1,sayY:by+20*q*.25+3+2.12*R+10}}
+function apothLay(u,fy){const land=SW>SH,top=Math.round(hudBot())+10,sb=$('snd').getBoundingClientRect();let L;
+  // the belt: the buckle on its peg, three pockets, two scroll loops, and the strap's end with its holes, with the same gap between them all
+  const belt=(x0,x1,y,R,q)=>{const a=x0+28*q,b=x1-36*q,wp=1.92*R,ws=1.1*R,gp=(b-a-3*wp-2*ws)/6;return {x0,x1,y,R,q,pk:[0,1,2].map(i=>a+gp+wp/2+i*(wp+gp)),sc:[0,1].map(i=>a+4*gp+3*wp+ws/2+i*(ws+gp))}};
+  // the shelf: a bracket under each end, and between them four price tags of one width
+  const shelf=(x0,x1,y,S,q)=>{const m=18.5*q,s4=POTK.map(k=>fmt(potPrice(k)));let fs=Math.round(clamp(14*q,12,27)),tw,d;for(;;fs--){g.font=`700 ${fs}px "DSBook",Georgia,serif`;tw=Math.max(...s4.map(s=>g.measureText(s).width))+fs*1.05+3+Math.max(12,fs*.95);d=(x1-x0-2*m-tw)/3;if(d-tw>=Math.max(6.5,tw*.11)||fs<=10)break}
+    const t0=y+5*q;return {x0,x1,y,S,bd:13*q,xs:[0,1,2,3].map(i=>x0+m+tw/2+i*d),fs,tw,t0,tb:t0+fs*1.62+9}};
+  if(!land){const S=Math.min(u*1.12,104,SH<664?SH*.1:66.4+(SH-664)*.25),q=S/86,tiny=SH<600,sy=tiny?top+.95*S+12:Math.max(top+.95*S+12,(sb.bottom||0)+.95*S+2),R=24*q,sh=shelf(10,tiny?Math.min(SW-10,(sb.left||SW)-10):SW-10,sy,S,q),by=Math.max(sh.tb+9+1.15*R-3,sy+64*q),y0=by+5*q+3+2.08*R+13,hs=Math.min(SH*.168,SW*.365),hy=SH-10,hx=SW-.6*hs-6,y1=hy-1.66*hs-17,y2=Math.min(bkBox().top-16-sayN(tiny?3:4),hy-1.17*hs-10);
+    let bh=Math.min((SW-42)*.58,y1-y0),bcx=SW/2;if(bh<165){bh=Math.min((hx-8)*.58,y2-y0);bcx=8+bh/1.16}
+    L={shelf:sh,belt:belt(10,SW-10,by,R,q),book:{cx:bcx,cy:y0+((bcx===SW/2?y1:y2)-y0)/2,w:bh/.58,h:bh},hs,hx,hy,face:-1}}
+  else{// on a low screen the book stands beside the sound button, not under it
+    const ws=Math.max(2.15*u,SW*.24),hs=Math.min(SH*.31,ws*.74),gp=.24*u,xr=SW-.38*u,Hm=(fy-top)*.7;let bh=Math.min((xr-ws-gp)*.29,Hm),x1b=xr,mid=(top+fy)/2-.1*u;
+    if(mid-bh/2<sndBot()+10){x1b=Math.min(xr,sb.left-12);bh=Math.min((x1b-ws-gp)*.46*.58,Hm)}
+    const bw=bh/.58,x0=ws,x1=x1b-bw-gp,wm=x1-x0,S=Math.min(wm/3.7,(fy-top)*.36),q=S/70,R=17*q,gb=Math.max(shelf(x0,x1,0,S,q).tb+9+1.15*R-3,64*q),gh=.95*S+gb+5*q+3+2.08*R,sy=top+.95*S+Math.max(4,(fy-.97*u-top-gh)*.5),sh=shelf(x0,x1,sy,S,q),by=sy+gb,z=bh/176,rail=fy-.96*u;
+    let cy=x1b<xr?Math.max(top+6+bh/2,mid):Math.max(sndBot()+10+bh/2,mid);const lip=cy+bh/2+8*z;if(lip>rail-.1*u&&lip<rail+.13*u)cy-=lip-rail+.1*u;
+    L={shelf:sh,belt:belt(x0,x1,by,R,q),book:{cx:x1b-bw/2,cy,w:bw,h:bh},hs,hx:.6*hs+.2*u+10,hy:bkBox().top-12,face:1,sayY:by+5*q+3+2.08*R+9}}
+  // a whole lectern where there is room for its turned column, else a carved console on the wall under the book
+  {const B=L.book;B.z=B.h/176;B.y1=B.cy+B.h/2;B.col=land&&(fy-B.y1-3*B.z)/B.z>92}
   L.land=land;L.top=top;L.q=L.belt.q;return L}
-function apothBg(u,fy,L){const w=SW,h=SH,R=mulb(57);
-  // warm plaster in a dark timber frame, a wainscot in the shopfront's teal, an oak floor; light comes in from the shop window on the left
+function apothBg(u,fy,L){const w=SW,h=SH,R=mulb(57),W=w/u,B=L.book,z=B.z,wy=fy-.9*u;
+  // warm plaster, a wainscot in the shopfront's teal, a floor of broad boards; light comes in from the shop window on the left
   g.fillStyle='#d8c49c';g.fillRect(0,0,w,fy);blotches(R,9,-u,-u,w+2*u,fy+u,.9*u,2.2*u,['rgba(70,44,24,','rgba(250,236,200,']);wallBrush(0,0,w,fy,.1);
-  const wy=fy-.9*u;tf(0,wy,u,()=>{const W=w/u,H=(fy-wy)/u,bx=PL([-.1,0,W+.1,0,W+.1,H,-.1,H]);fl(bx,'#4f6a5e');g.save();g.clip(bx);planks(-.1,-.05,W+.1,H+.05,'#53705f',41,false,.3);g.restore();plank(-.1,0,W+.1,0,.12,'#3e5248',{lw:.9})});
-  tf(0,0,u,()=>{const W=w/u,F=fy/u;[.1,W-.1].forEach((x,i)=>plank(x,-.1,x+(i?-.01:.01),F,.2,PAL.timber,{lw:1}))});
-  g.fillStyle='#7a5236';g.fillRect(0,fy,w,h-fy);tf(0,fy,u,()=>{const W=w/u,H=(h-fy)/u,bx=PL([-.1,0,W+.1,0,W+.1,H,-.1,H]);g.save();g.clip(bx);planks(-.1,0,W+.1,H+.1,'#7e5538',43,true,.3);g.restore();stk(SO([0,0,W,0]),1.2)});
+  {const n=Math.max(6,Math.round(W/.44)),px=L.land?.21:-1,ed=[px,W-px,...[-10.5,-6,6,10.5].map(k=>(B.cx+k*z)/u)];let sd=31,bq=0;for(let i=31;i<331;i++){const J=plankJoints(-.1,W+.1,i,n).slice(0,-1),q=Math.min(...ed.map(e=>Math.min(...J.map(j=>Math.abs(j-e)))));if(q>bq){bq=q;sd=i}}
+    g.save();g.clip(rectP(0,wy,w,fy));tf(0,0,u,()=>planksFit(-.1,wy/u,W+.1,fy/u,'#53705f',sd,n));g.restore()}
+  cel(rectP2(-4,wy-.06*u,w+4,wy+.06*u),'#3e5248',{sd:.02*u,dx:0});cel(rectP2(-4,fy-.09*u,w+4,fy+4),'#3e5248',{sd:.02*u,dx:0});
+  if(L.land)[[-6,.2*u],[w-.2*u,w+6]].forEach(([a,b])=>cel(rectP2(a,-6,b,fy+4),PAL.timber,{sd:.035*u,dy:0}));
+  boardFloor(fy,u,'#7e5538',43);
   const lg=g.createRadialGradient(w*.06,fy*.5,u*.2,w*.06,fy*.5,w*.85);lg.addColorStop(0,'rgba(255,236,204,.5)');lg.addColorStop(1,'rgba(255,236,204,0)');g.globalCompositeOperation=LITE;g.fillStyle=lg;g.fillRect(0,0,w,fy);g.globalCompositeOperation='source-over';
-  const vg=g.createRadialGradient(w*.5,fy*.5,u,w*.5,fy*.5,w);vg.addColorStop(0,'rgba(20,14,10,0)');vg.addColorStop(1,'rgba(20,14,10,.36)');g.fillStyle=vg;g.fillRect(0,0,w,h)}
+  const vg=g.createRadialGradient(w*.5,fy*.5,u,w*.5,fy*.5,w);vg.addColorStop(0,'rgba(20,14,10,0)');vg.addColorStop(1,'rgba(20,14,10,.36)');g.fillStyle=vg;g.fillRect(0,0,w,h);
+  apBoard(L.shelf,L.q);apStrap(L.belt);
+  // the book on its stand, the lip that holds it, and the ribbon that hangs over the lip
+  const X0=B.cx-B.w/2,X1=B.cx+B.w/2,Y1=B.y1,lip=Y1+8*z;if(B.col)apLectern(B.cx,Y1+3*z,fy,z);else{const H=wy-.06*u-lip+1,on=!L.land&&H>26*z&&H<48*z;apConsole(B.cx,lip-1,on?H:(L.land?34:27)*z,z,on)}
+  g.save();g.fillStyle='rgba(60,34,16,.16)';g.fill(RRc(X0+5*z,Y1-B.h+8*z,X1+5*z,Y1+6*z,7*z));g.restore();
+  bookOpen(X0,Y1-B.h,X1,Y1,z);cel(RRc(B.cx-.35*B.w,Y1-4*z,B.cx+.35*B.w,lip,2*z),'#7a5236',{sd:2*z,dx:0});
+  {const pt=[B.cx-4.6*z,Y1-8*z,B.cx+4.6*z,Y1-8*z,B.cx+5.2*z,Y1+23*z,B.cx,Y1+17*z,B.cx-5.2*z,Y1+23*z],p=OPL(pt);p.closePath();p._bb=bbOf(pt);cel(p,'#a8402c',{sd:1.2*z,dx:-.7})}}
+// a floor of broad boards that lie across the room: each row nearer to us is wider, and no two ends stand in one line
+function boardFloor(y0,u,c,seed){const W=SW/u,D=(SH-y0)/u+.05,R=mulb(seed);tf(0,y0,u,()=>{let y=0,h=.2,e0=[];const J=new Path2D();
+  while(y<D){const b=y+h,E=[];let x=-R()*1.9;while(x<W+.1){let l=1.7+R()*1.4,t=0;while(t++<9&&e0.some(e=>Math.abs(e-x-l)<.34))l+=.21;const col=R()<.5?c:tone(c,-.03,0,0),n=Math.round(l/.75);fl(rectP(x,y,x+l,b),col);
+      for(let k=0;k<n;k++){if(R()<.3)continue;const L=.16+R()*.3,gx=x+l*(k+.15+R()*.4)/n,gy=y+h*(.28+R()*.46),q=OLW*.32/K,o=new Path2D();o.moveTo(gx,gy);o.quadraticCurveTo(gx+L*.5,gy+q*2,gx+L,gy);o.quadraticCurveTo(gx+L*.5,gy-q*2,gx,gy);fl(o,sh(col,.1))}
+      x+=l;E.push(x);J.moveTo(x,y);J.lineTo(x,b)}
+    const q=g.createLinearGradient(0,y,0,b);q.addColorStop(0,'rgba(255,226,186,.09)');q.addColorStop(.35,'rgba(255,226,186,0)');q.addColorStop(.6,'rgba(24,12,6,0)');q.addColorStop(1,'rgba(24,12,6,.16)');g.fillStyle=q;g.fillRect(-.1,y,W+.2,h);
+    J.moveTo(-.1,y);J.lineTo(W+.1,y);e0=E;y=b;h*=1.3}
+  stk(J,1)})}
+// the potion shelf: one thick board on two turned brackets, seen from the front
+function apBoard(s,q){const y=s.y,b=y+s.bd;fl(rectP(s.x0+3,b,s.x1-1,b+4.5*q),'rgba(60,34,16,.16)');
+  [s.x0+7.5*q,s.x1-7.5*q].forEach(x=>tf(x,b-1,q,()=>{const p=new Path2D();p.moveTo(-5,0);p.lineTo(5,0);p.lineTo(5,15);p.bezierCurveTo(5,19,3,18.5,3,21.5);p.bezierCurveTo(5.4,24,4,29.5,0,29.5);p.bezierCurveTo(-4,29.5,-5.4,24,-3,21.5);p.bezierCurveTo(-3,18.5,-5,19,-5,15);p.closePath();p._bb=[-5,0,5,29.5];cel(p,'#6e4a32',{sd:1.6,dx:-.7,dy:.1});fl(CIR(0,8.5,1.2),OUT)}));
+  cel(RRc(s.x0,y,s.x1,b,2.4),'#7a5236',{sd:2.4*q,dx:0})}
+// the belt: its buckle hangs on one peg, and a hole near the tip of the strap on the other
+function apStrap(b){const q=b.q,w=7.5*q,Y=x=>apSag(b,x),xa=b.x0+18*q,xe=b.x1-9*q,m=(xa+xe)/2,c=2*Y(m)-(Y(xa)+Y(xe))/2,yt=Y(b.x1),ln=(d,x0,x1,p)=>{const k=(x0+x1)/2;p.moveTo(x0,Y(x0)+d);p.quadraticCurveTo(k,2*Y(k)-(Y(x0)+Y(x1))/2+d,x1,Y(x1)+d);return p};
+  const body=o=>{const p=new Path2D();p.moveTo(xa,Y(xa)-w+o);p.quadraticCurveTo(m,c-w+o,xe,Y(xe)-w+o);p.quadraticCurveTo(b.x1-1.5*q,yt-w*.86+o,b.x1,yt+o);p.quadraticCurveTo(b.x1-1.5*q,yt+w*.86+o,xe,Y(xe)+w+o);p.quadraticCurveTo(m,c+w+o,xa,Y(xa)+w+o);p.closePath();p._bb=[xa,b.y-w+o,b.x1,b.y+5*q+w+o];return p};
+  const yb=Y(b.x0+12*q);{const X0=b.x0,X1=X0+24*q,Y0=yb-13.6*q,Y1=yb+13.6*q,e=4.6*q,p=RRc(X0,Y0,X1,Y1,5*q);p.addPath(RRc(X0+e,Y0+e,X1-e,Y1-e,1.8*q),new DOMMatrix([-1,0,0,1,X0+X1,0]));cel(p,'#c29a4a',{sd:1.4*q})}ironPeg(b.x0+9*q,yb,3.9*q);
+  fl(body(4*q),'rgba(60,34,16,.16)');cel(body(0),'#7a5236',{sd:1.8*q,dx:0});
+  g.save();g.lineCap='round';g.setLineDash([3.6*q,3*q]);g.lineWidth=1.1;g.strokeStyle='rgba(240,214,170,.55)';[-5*q,5*q].forEach(d=>g.stroke(ln(d,xa+4*q,xe+q,new Path2D())));g.restore();
+  [-3,3].forEach(d=>cel(CIR(xa+8*q,Y(xa+8*q)+d*q,1.5*q),'#c29a4a',{sd:.4,lw:.7}));
+  [24,34].forEach(k=>fl(CIR(b.x1-k*q,Y(b.x1-k*q),1.5*q),OUT));ironPeg(b.x1-13.5*q,Y(b.x1-13.5*q),3.9*q)}
+// where there is no room for the lectern: a carved console on the wall under the book's lip, H long; on a tall screen it stands on the wainscot's rail
+function apConsole(cx,y,H,z,rail){const h=H/z,p=new Path2D(),q=Math.min(1,h/34);tf(cx,y,z,()=>{const f=rail?h+1:h-2;p.moveTo(-46,0);p.lineTo(46,0);p.lineTo(46,4);p.bezierCurveTo(44,13*q,27,9*q,21,17*q);p.bezierCurveTo(16,24*q,19,f-6*q,10,f);
+  if(rail)p.lineTo(-10,f);else p.quadraticCurveTo(0,f+4,-10,f);p.bezierCurveTo(-19,f-6*q,-16,24*q,-21,17*q);p.bezierCurveTo(-27,9*q,-44,13*q,-46,4);p.closePath();p._bb=[-46,0,46,f];cel(p,'#6e4a32',{sd:2.4,dx:-.5,dy:.4})})}
 const apSag=(b,x)=>{const k=clamp((x-b.x0)/(b.x1-b.x0),0,1);return b.y+20*b.q*k*(1-k)};
 // a small paper label: a coin and the price. mw: the widest it may be, a long price is written smaller
 function priceTagC(x,y,n,ok,fs,mw){const s=fmt(n),ww=()=>{g.font=`700 ${fs}px ${FONT}`;return g.measureText(s).width};let tw=ww();while(mw&&fs>10&&tw+fs*2.35>mw){fs--;tw=ww()}const cw=fs*.95,gp=fs*.3,w=tw+cw+gp+fs*1.1,h=fs+9,x0=x-(tw+cw+gp)/2;
-  tf(0,0,1,()=>{K=1;cel(RPB([x-w/2,y-h/2,x+w/2,y-h/2,x+w/2,y+h/2,x-w/2,y+h/2],1.5,.5,n%7+2),ok?'#f4e6c4':'#d8c8a6',{sd:2,lw:.9})});
+  tf(0,0,1,()=>{K=1;cel(RRc(x-w/2,y-h/2,x+w/2,y+h/2,3),ok?'#f4e6c4':'#d8c8a6',{sd:2})});
   tf(x0+cw/2,y,cw,()=>coinIco());g.fillStyle=ok?INK:'#8a7558';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(s,x0+cw+gp,y+fs*capR());return w}
-function apShelf(L,t){const s=L.shelf,S=s.S,V=room.ap,q=L.q;
-  tf(0,0,1,()=>{K=1;[(s.xs[0]+s.xs[1])/2,(s.xs[2]+s.xs[3])/2].forEach(x=>cel(SP([x-7*q,s.y+5*q,x+7*q,s.y+5*q,x+6.6*q,s.y+13*q,x+4*q,s.y+19*q,x-4*q,s.y+19*q,x-6.6*q,s.y+13*q],.6),'#6a452c',{sd:2*q,dx:-.6,lw:1}));plank(s.x0,s.y+4*q,s.x1,s.y+4*q,9*q,'#7a5236',{lw:1})});
+function apTag(x,t0,n,ok,fs,tw){const ph=fs+9,cy=t0+fs*.62+ph/2,ic=fs*1.05,s=fmt(n);K=1;hangTag(x,cy,tw,ph,fs,ok?'#ffe7a6':'#d9c7a4');g.font=`700 ${fs}px "DSBook",Georgia,serif`;const x0=x-(ic+3+g.measureText(s).width)/2;tf(x0+ic/2,cy,ic,()=>coinIco());at(0,0,1,()=>text(s,x0+ic+3,cy+.5,fs,ok?INK:'#8a7558',{al:'left'}))}
+function apShelf(L,t){const s=L.shelf,S=s.S,V=room.ap;
   POTK.forEach((k,i)=>{const x=s.xs[i],pr=potPrice(k),ok=M.coins>=pr&&pkN()<3,sel=V.sel===k,b=V.bump[k]?Math.max(0,1-(t-V.bump[k])*4):0;
     if(sel){lglow(x,s.y-.42*S,S*.62,'#ffe8a0',.3)}
-    pic(k,x,s.y-.38*S-b*6,S,()=>potArt(k),1+b*.06);
-    const ty=s.y+33*q;[-20,20].forEach(d=>stk(SO([x+d*q,s.y+8*q,x+d*q,ty-6*q]),.8,'#8a7a62'));priceTagC(x,ty,pr,ok,Math.round(14*q));
-    addHot(x-.36*S,s.y-.9*S,.72*S,.9*S+ty-s.y+14*q,()=>apTapPot(k))})}
+    pic(k,x,s.y-.38*S-b*6,S,()=>potArt(k),1+b*.06);tf(0,0,1,()=>apTag(x,s.t0,pr,ok,s.fs,s.tw));
+    addHot(x-.36*S,s.y-.9*S,.72*S,.9*S+s.tb+4-s.y,()=>apTapPot(k))})}
 function apPouch(x,y,R,k){// a leather pouch on the strap: an empty one has its flap shut; a full one shows its bottle's neck and cork
   if(k)pic(k,x,y-.1*R,2.1*R,()=>potArt(k));
   tf(x,y,R,()=>{const bd=SP([-.88,.22,-.92,1.2,-.72,1.9,0,2.08,.72,1.9,.92,1.2,.88,.22,0,.3]);cel(bd,'#8a5a36',{sd:.16,dx:-.6,lw:1.1});g.save();g.clip(bd);stitch(SO([-.72,.5,-.76,1.3,-.55,1.8,0,1.92,.55,1.8,.76,1.3,.72,.5]),'rgba(240,214,170,.6)',.5,.12);g.restore();
-    if(!k){const fp=SP([-.94,.16,0,.06,.94,.16,.82,.86,0,1.06,-.82,.86]);cel(fp,'#7a4e2e',{sd:.08,lw:1});cel(CIR(0,.9,.13),'#c6a25a',{sd:.03,lw:.8})}
+    if(!k){const fp=SP([-.94,.16,0,.06,.94,.16,.82,.86,0,1.06,-.82,.86]);cel(fp,'#7a4e2e',{sd:.08,lw:1});cel(CIR(0,.72,.13),'#c6a25a',{sd:.03,lw:.8})}
     else cel(RPB([-.92,.12,.92,.12,.9,.32,-.9,.32],.05,.02,4),'#7a4e2e',{sd:.03,lw:.9})})}
-function apScroll(x,y,R,k){// a leather loop on the strap; a readied spell's scroll hangs in it, sealed in the spell's colour
-  if(k)tf(x,y,R,()=>{cel(RR(-.44,.12,.88,1.44,.08),'#efe2c4',{sd:.08,dx:-.6,lw:1});[[.02],[1.44]].forEach(([yy])=>cel(RR(-.54,yy,1.08,.26,.13),'#e0cca4',{sd:.06,dy:-1,lw:1}));tf(0,1.03,.7,()=>ICO.mini(k))});
-  tf(x,y,R,()=>{const lp=RPB([-.36,-.62,.36,-.62,.34,.62,-.34,.62],.08,.02,3);cel(lp,'#6e4428',{sd:.08,dx:-.6,lw:1});stitch(SO([-.26,-.5,.26,-.5]),'rgba(240,214,170,.55)',.5,.1);stitch(SO([-.26,.5,.26,.5]),'rgba(240,214,170,.55)',.5,.1)})}
-function apBelt(L,t){const b=L.belt,q0=b.q,sg=20*q0,p=new Path2D();p.moveTo(b.x0,b.y);p.quadraticCurveTo((b.x0+b.x1)/2,b.y+sg,b.x1,b.y);
-  g.save();g.lineCap='butt';g.lineWidth=15*q0+OLW*.84;g.strokeStyle=OUT;g.stroke(p);g.lineWidth=15*q0;g.strokeStyle='#7a5236';g.stroke(p);
-  g.setLineDash([4,4]);g.lineWidth=1.2;g.strokeStyle='rgba(240,214,170,.55)';[-4.5*q0,4.5*q0].forEach(d=>{const q=new Path2D();q.moveTo(b.x0+6,b.y+d);q.quadraticCurveTo((b.x0+b.x1)/2,b.y+sg+d,b.x1-6,b.y+d);g.stroke(q)});g.restore();
-  [b.x0+2,b.x1-2].forEach(x=>{cel(CIR(x,b.y-1,6.5*q0),'#7a5a3a',{sd:1.5,lw:.9});fl(CIR(x-1.2*q0,b.y-1-1.2*q0,2.4*q0),'#a07a50')});
-  tf(b.x0+19*q0,apSag(b,b.x0+19*q0),q0,()=>{const q=new Path2D();q.rect(-8,-10,16,20);q._bb=[-8,-10,8,10];g.save();g.lineWidth=4.5+OLW*.84/K;g.strokeStyle=OUT;g.stroke(q);g.lineWidth=4.5;g.strokeStyle='#c9a24a';g.stroke(q);g.restore();cord(SO([0,-8,0,8]),2,'#c9a24a')});
-  const V=room.ap;b.pk.forEach((x,i)=>{const it=M.pk[i],y=apSag(b,x)+3,fly=V.fly&&V.fly.to===i&&V.fly.dir>0;apPouch(x,y,b.R,it&&!fly?it.k:null);addHot(x-b.R*1.05,y-b.R*.8,b.R*2.1,b.R*3,()=>apTapPocket(i))});
-  b.sc.forEach((x,j)=>{const k=M.spE[j],y=apSag(b,x)+1;apScroll(x,y,b.R*.9,k);addHot(x-b.R,y-b.R*.6,b.R*2,b.R*2.8,()=>apTapScroll(j))})}
+function apScroll(x,y,R,k){// a leather loop on the strap; a readied spell's scroll hangs in it, signed with the spell's own picture
+  if(k)tf(x,y,R,()=>{cel(RRc(-.5,.1,.5,1.74,.04),'#efe2c4',{sd:.08,dx:-.6});cel(RRc(-.61,1.72,.61,2,.13),'#e0cca4',{sd:.06,dy:-1});cel(RRc(-.61,.02,.61,.3,.13),'#e0cca4',{sd:.06,dy:-1});tf(0,1.14,.64,()=>ICO.mini(k))});
+  tf(x,y,R,()=>{cel(RRc(-.37,-.62,.37,.54,.1),'#6e4428',{sd:.08,dx:-.6});[-.48,.4].forEach(d=>stitch(OPL([-.24,d,.24,d]),'rgba(240,214,170,.55)',.5,.1))})}
+function apBelt(L,t){const b=L.belt,V=room.ap;b.pk.forEach((x,i)=>{const it=M.pk[i],y=apSag(b,x)+3,fly=V.fly&&V.fly.to===i&&V.fly.dir>0;apPouch(x,y,b.R,it&&!fly?it.k:null);addHot(x-b.R*1.05,y-b.R*.8,b.R*2.1,b.R*3,()=>apTapPocket(i))});
+  b.sc.forEach((x,j)=>{const k=M.spE[j],y=apSag(b,x)+1;apScroll(x,y,b.R*.9,k);addHot(x-b.R*.9,y-b.R*.6,b.R*1.8,b.R*2.6,()=>apTapScroll(j))})}
 // the lectern: a turned post on three carved feet, with two brackets under the desk. Every part keeps its own size; only the plain shaft is longer or shorter
 function apLectern(cx,y,yb,z){const W='#7a5236',D='#6e4a32',h=(yb-y)/z;tf(cx,yb,z,()=>{
   [-1,1].forEach(d=>{const p=new Path2D();p.moveTo(d*5,-27);p.bezierCurveTo(d*20,-27,d*27,-15,d*37,-9.5);p.bezierCurveTo(d*42,-7,d*50,-8,d*50,-2);p.quadraticCurveTo(d*50,2.5,d*44,2.5);p.lineTo(d*36,2.5);p.bezierCurveTo(d*28,1.5,d*21,-7,d*5,-9);p.closePath();p._bb=[Math.min(d*5,d*50),-27,Math.max(d*5,d*50),2.5];cel(p,W,{sd:2,dx:.3,lw:1})});
@@ -4642,14 +4679,11 @@ function apLectern(cx,y,yb,z){const W='#7a5236',D='#6e4a32',h=(yb-y)/z;tf(cx,yb,
 function bookOpen(X0,Y0,X1,Y1,z){const cx=(X0+X1)/2,r=7*z,cv=new Path2D(),e=[Y0,Y1];cv.moveTo(cx,Y0+4*z);cv.quadraticCurveTo(cx-6*z,Y0,cx-15*z,Y0);cv.lineTo(X0+r,Y0);cv.quadraticCurveTo(X0,Y0,X0,Y0+r);cv.lineTo(X0,Y1-r);cv.quadraticCurveTo(X0,Y1,X0+r,Y1);cv.lineTo(X1-r,Y1);cv.quadraticCurveTo(X1,Y1,X1,Y1-r);cv.lineTo(X1,Y0+r);cv.quadraticCurveTo(X1,Y0,X1-r,Y0);cv.lineTo(cx+15*z,Y0);cv.quadraticCurveTo(cx+6*z,Y0,cx,Y0+4*z);cv.closePath();cv._bb=[X0,Y0,X1,Y1];cel(cv,'#7a4030',{sd:3,lw:1});
   [[X0,1],[X1,-1]].forEach(([x,sx])=>[[Y0,1],[Y1,-1]].forEach(([y,sy])=>{const p=new Path2D(),q=24*z;p.moveTo(x,y+sy*q);p.lineTo(x,y+sy*r);p.quadraticCurveTo(x,y,x+sx*r,y);p.lineTo(x+sx*q,y);p.quadraticCurveTo(x+sx*17*z,y+sy*17*z,x,y+sy*q);p.closePath();p._bb=[Math.min(x,x+sx*q),Math.min(y,y+sy*q),Math.max(x,x+sx*q),Math.max(y,y+sy*q)];cel(p,'#c29a4a',{sd:2,lw:1})}));
   const leaf=(d,o)=>{const w=(X1-X0)/2-9*z+o,ox=cx+d*w,yt=Y0+8*z,yb=Y1-15*z+o,p=new Path2D();p.moveTo(cx,yt+7*z);p.bezierCurveTo(cx+d*w*.14,yt-6*z,cx+d*w*.5,yt-4*z,ox,yt);p.lineTo(ox,yb);p.bezierCurveTo(cx+d*w*.5,yb-4*z,cx+d*w*.14,yb-6*z,cx,yb+7*z);p.closePath();p._bb=[Math.min(cx,ox),yt-4*z,Math.max(cx,ox),yb+7*z];return p};
-  [-1,1].forEach(d=>{const bk=leaf(d,3.6*z);cel(bk,'#dcc9a0',{sd:0,lw:1});g.save();g.clip(bk);[2.4,1.2].forEach(o=>stk(leaf(d,o*z),.4,'#a88e62'));const p=leaf(d,0);cel(p,'#f1e4c6',{sd:5,dx:-d,dy:.4,lw:0});stk(p,.4,'#a88e62');g.restore()});
-  const sg=g.createLinearGradient(cx-24*z,0,cx+24*z,0);[[0,0],[.3,.1],[.5,.42],[.7,.1],[1,0]].forEach(([a,b])=>sg.addColorStop(a,`rgba(90,60,30,${b})`));g.fillStyle=sg;g.fillRect(cx-24*z,Y0+12*z,48*z,Y1-Y0-24*z);
+  // the paper is smooth, without the brush marks of wood and leather
+  const sp=PAINT;PAINT=false;[-1,1].forEach(d=>{const bk=leaf(d,3.6*z);cel(bk,'#dcc9a0',{sd:0,lw:1});g.save();g.clip(bk);[2.4,1.2].forEach(o=>stk(leaf(d,o*z),.4,'#a88e62'));const p=leaf(d,0);cel(p,'#f1e4c6',{sd:5,dx:-d,dy:.4,lw:0});stk(p,.4,'#a88e62');g.restore()});PAINT=sp;
+  const sg=g.createLinearGradient(cx-24*z,0,cx+24*z,0);[[0,0],[.3,.1],[.5,.42],[.7,.1],[1,0]].forEach(([a,b])=>sg.addColorStop(a,`rgba(90,60,30,${b})`));[-1,1].forEach(d=>{g.save();g.clip(leaf(d,0));g.fillStyle=sg;g.fillRect(cx-24*z,Y0,48*z,Y1-Y0);g.restore()});
   stk(SO([cx,Y0+15*z,cx,Y1-8*z]),1)}
 function apBook(L,t){const B=L.book,V=room.ap,k=SPK[V.pg],S=SPELL[k],own=!!M.spl[k],rd=M.spE.includes(k),z=B.h/176,X0=B.cx-B.w/2,X1=B.cx+B.w/2,Y0=B.cy-B.h/2,Y1=B.cy+B.h/2,x0=X0+9*z,x1=X1-9*z,y0=Y0+8*z,y1=Y1-15*z,H=y1-y0,fl2=V.flip?Math.max(0,1-(t-V.flip)*5):0;
-  tf(0,0,1,()=>{K=1;apLectern(B.cx,Y1+3*z,room.fy,z);bookOpen(X0,Y0,X1,Y1,z);
-    // the lip that holds the book, and the ribbon that hangs over it
-    plank(B.cx-.35*B.w,Y1+2*z,B.cx+.35*B.w,Y1+2*z,12*z,'#7a5236',{lw:1});
-    cel(RPB([B.cx-4.5*z,Y1-8*z,B.cx+4.5*z,Y1-8*z,B.cx+5.5*z,Y1+22*z,B.cx,Y1+16*z,B.cx-5.5*z,Y1+22*z],1,.5,9),'#a8402c',{sd:1,lw:1})});
   g.save();if(fl2>0){g.globalAlpha=1-fl2*.8}
   // the left page: the spell, painted
   tf((x0+B.cx)/2,y0+H*.44,H*.68,()=>spellArt(k));
@@ -4660,8 +4694,8 @@ function apBook(L,t){const B=L.book,V=room.ap,k=SPK[V.pg],S=SPELL[k],own=!!M.spl
   let ln;const wrap=()=>{g.font=`italic 600 ${f2}px ${FONT}`;ln=[];let l='';S.pg.split(' ').forEach(w=>{const q=l?l+' '+w:w;if(g.measureText(q).width>pw&&l){ln.push(l);l=w}else l=q});ln.push(l)};for(wrap();ln.length>2&&f2>12;wrap())f2--;
   g.fillStyle='#4a3424';g.textAlign='center';ln.forEach((s,i)=>g.fillText(s,rx,y0+H*.5+i*f2*1.14+f2*cr));
   const sy=y1-H*.17;
-  if(!own){const pr=splPrice(k),ok=M.coins>=pr,cf=V.cf===k;tf(rx-pw*.42,sy,z,()=>{const sp=SP([-13,-2,-11,-9,-4,-13,4,-13,11,-9,13,-2,12,6,6,12,-3,13,-10,9]);cel(sp,cf?'#c0503a':'#a8402c',{sd:2.5,dx:-.5,lw:1});stk(CIR(0,0,7),.8,'#7e2a1e');tf(0,0,8,()=>spellArt(k))});
-    {const l=rx-pw*.42+21*z,r=x1-29*z;priceTagC((l+r)/2,sy,pr,ok,fs-3,r-l)}if(cf){g.font=`700 ${fs-4}px ${FONT}`;g.fillStyle='#8e2a20';g.textAlign='center';g.textBaseline='alphabetic';g.fillText('Tap again to learn',rx,sy+fs+1+(fs-4)*cr)}}
+  if(!own){const pr=splPrice(k),ok=M.coins>=pr,cf=V.cf===k;tf(rx-pw*.42,sy,z,()=>{if(cf)lglow(0,0,26,'#ffd890',.55);const sp=SP([-13,-2,-11,-9,-4,-13,4,-13,11,-9,13,-2,12,6,6,12,-3,13,-10,9]);cel(sp,cf?'#c0503a':'#a8402c',{sd:2.5,dx:-.5});fl(CIR(0,0,8.2),'#8c3222');fl(CIR(.5,.6,7.7),'#9c3a28');const d=new Path2D();d.moveTo(0,-5.4);d.bezierCurveTo(1.4,-2.6,3.6,-.6,3.6,1.7);d.bezierCurveTo(3.6,5.4,-3.6,5.4,-3.6,1.7);d.bezierCurveTo(-3.6,-.6,-1.4,-2.6,0,-5.4);d.closePath();fl(d,'#7a2a1c')});
+    {const l=rx-pw*.42+21*z,r=x1-29*z;priceTagC((l+r)/2,sy,pr,ok,fs-3,r-l)}}
   else{const c=rd?'#c9a24a':'#7e9a6a',s=rd?'Readied':'Ready it';g.font=`700 ${fs-2}px ${FONT}`;const rw=(g.measureText(s).width+26*z)/z;
     tf(rx,sy,z,()=>{const rb=PL([-rw/2,-11,rw/2,-11,rw/2-6,0,rw/2,11,-rw/2,11,-rw/2+6,0]);cel(rb,c,{sd:2,lw:1})});g.fillStyle=rd?'#3e2a1c':'#24301c';g.textAlign='center';g.fillText(s,rx,sy+(fs-2)*cr)}
   g.restore();
@@ -4693,12 +4727,12 @@ function apSeal(k){const V=room.ap,S=SPELL[k];
   const j=M.spE.indexOf(k);if(j>=0){M.spE[j]=null;snd('page',.7);save();say(`${S.n}, put away.`);return}
   let e=M.spE.indexOf(null);let out=null;if(e<0){e=1;out=M.spE[1]}M.spE[e]=k;snd('page');save();say(out?`${S.n} readied. ${SPELL[out].n} goes back in the book.`:`${S.n} readied.`)}
 function drawApothRoom(t,u,fy){const L=apothLay(u,fy),V=room.ap||(room.ap={pg:0,sel:null,cf:null,fly:null,bump:{},flip:0});room.fy=fy;const tt=performance.now()/1000;
-  roomBg('apoth|'+SW+'x'+SH,fy,()=>apothBg(u,fy,L));
+  {const s=L.shelf,b=L.belt,B=L.book;roomBg('apoth|'+[SW,SH,s.x0,s.x1,s.y,b.y,b.q,B.cx,B.cy,B.h].map(v=>Math.round(v*4)).join(),fy,()=>apothBg(u,fy,L))}
   addHot(0,0,SW,SH,()=>{V.sel=null;V.cf=null;say(apIdle())});
   apShelf(L,tt);apBelt(L,tt);apBook(L,tt);apFly(L,tt);
   const {hx,hy,hs}=L;drawChar(hx,hy,hs,{...NPCS.alch,face:L.face,seed:8});
-  if(!L.land){const px=hx-.6*hs,mw=(px-8-sayPx()*2.35)*19/sayPx();sideBubble(px,Math.min(hy-.62*hs,bkBox().top-8-.3*(room.say?sayH(room.say,mw):0)),room.say,mw,-1)}else if(room.say){// between the belt and the floor boards, left of the lectern
-    const S=sayPx(),px=hx+.6*hs,py=hy-.59*hs,bx=px+S*.75,xr=L.book.cx-56*L.book.h/176-S*.6,B=sayBox(room.say,Math.min(xr-bx-1.6*S,S*21)*19/S),by=Math.min(Math.max(L.sayY,py-B.h*.5),SH-B.h-8);sayDraw(B,bx,by,px,py,by>py-S*1.2?'t':'l',room.say)}
+  if(!L.land){const px=hx-.6*hs,mw=(px-8-sayPx()*2.35)*19/sayPx();sideBubble(px,Math.min(hy-.62*hs,bkBox().top-8-.3*(room.say?sayH(room.say,mw):0)),room.say,mw,-1,0,Math.max(sayN(3),bkBox().top-14-L.book.y1-(8+36)*L.book.z))}else if(room.say){// between the belt and the floor boards, left of the lectern
+    const S=sayPx(),px=hx+.6*hs,py=hy-.59*hs,bx=px+S*.75,xr=L.book.cx-(L.book.col?56:30)*L.book.z-S*.6,B=sayBox(room.say,Math.min(xr-bx-1.6*S,S*21)*19/S),by=Math.min(Math.max(L.sayY,py-B.h*.5),SH-B.h-8);sayDraw(B,bx,by,px,py,by>py-S*1.2?'t':'l',room.say)}
   if(!M.apV){M.apV=1;save()}}
 // in the Forge and the potion shop the camera stands close: people and their things fill the room at any screen size
 function roomCam(k){const land=SW>SH;return k==='forge'||k==='apoth'?land?[clamp(Math.min(SH/5.5,SW/9.6),64,170),Math.round(Math.min(SH*.86,bkBox().top-14))]:[clamp(Math.min(SW/4.4,SH/8.8),64,170),Math.round(SH*.845)]:[clamp(Math.min(SW/5.2,SH/7),56,120),Math.round(SH*.8)]}
@@ -5292,7 +5326,7 @@ function drawSay(){SAYR=null;if(!SAY||room||JPG)return;if(SAY.ft&&(!FT||FT.end))
   let w=mw,o=null;if(FT){const n=FT.foes.filter(f=>!f.dead&&!f.und).map(f=>(f.x-P.x)*FT.side).filter(d=>d>.5),S=sayPx();if(n.length){const lim=hx+FT.side*(Math.min(...n)-.52)*U*z,rm=FT.side>0?lim-8:SW-8-lim;if(rm>7*S){w=Math.min(mw,(rm-1.7*S)*19/S);o=FT.side>0?{xMax:lim}:{xMin:lim}}else if(FT.tagY<1e8)o={bottom:(ZM?ZM.fy+(FT.tagY-ZM.fy)*z:FT.tagY)-5}}}
   if(top&&y-sayH(SAY.s,w)-12<top)sideBubble(hx-FT.side*.5*U*z,hy,SAY.s,Math.min(mw,SW*.4),-FT.side);else bubble(x,y,SAY.s,w,o);g.restore()}
 // a bubble beside the speaker, its tail pointing sideways at (px,py); dir -1 puts it on the left
-function sideBubble(px,py,str,maxW,dir,up){let B=sayBox(str,maxW);const gp=B.S*.75,rm=(dir<0?px-8:SW-8-px)-gp;if(B.w>rm)B=sayBox(str,Math.max(5*B.S,rm-2*B.px)*19/B.S);const bx=clamp(dir<0?px-gp-B.w:px+gp,8,Math.max(8,SW-8-B.w)),by=clamp(py-(up?B.h-2:B.h*.7),8,SH-B.h-8);sayDraw(B,bx,by,px,py,dir<0?'r':'l',str)}
+function sideBubble(px,py,str,maxW,dir,up,hMax){let B=hMax?sayFit(str,maxW,hMax):sayBox(str,maxW);const gp=B.S*.75,rm=(dir<0?px-8:SW-8-px)-gp;if(B.w>rm)B=sayBox(str,Math.max(5*B.S,rm-2*B.px)*19/B.S,B.S);const bx=clamp(dir<0?px-gp-B.w:px+gp,8,Math.max(8,SW-8-B.w)),by=clamp(py-(up?B.h-2:B.h*.7),8,SH-B.h-8);sayDraw(B,bx,by,px,py,dir<0?'r':'l',str)}
 
 /* ---- fight state ---- */
 function mkFoe(k,D,el,i){const e=EN[k],hm=e.fixed?1:hpS(D)*(el?e.elHp||1.5:1);
