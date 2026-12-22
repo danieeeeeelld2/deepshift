@@ -46,7 +46,7 @@ Line numbers are approximate.
 | Drawing helpers: `cel`, `ink`, `inkSil`, `stk`, `fl`, `plank`, `tf`, `SP`, `SO`, `RPB`, `RP`, `EL`, `CIR` (~1748). `K` is px per unit and `OLW` is the outline width. | ~530–1750 |
 | Smith at the forge: `smAnvil`, `smMetal`, `smSparks`, pose `smh` (tongs and a hot bar) | ~766 |
 | Characters: `drawChar`, NPC looks in `NPCS` | ~1233 |
-| Buildings: `bldSprite` (cached, `LEAN` skew), painters `bForge`, `bLift`, `bTrain`, `bSoon`, … | ~1877 |
+| Buildings: `bldSprite` (cached, `LEAN` skew), painters `bForge`, `bLift`, `bTrain`, `bSoon`, … (in `v2/` also `bMuseum`, `bVault`) | ~1877 |
 | Live building layer `bldAnim`: swinging signs (`SIGNT`, `sgSw`), the mole's burrow and peek, forge fire | ~2069 |
 | Town render: `renderTown` with cached strips `TL`, ground `drawTownGround` | ~2123 |
 | Mine render `renderMine`, the lift sprite `liftSprite`, `drawLiftCue` (the Up sign hanging from the shaft beam) | ~2376, ~2621 |
@@ -66,7 +66,7 @@ Line numbers are approximate.
 
 **Sounds in `v2/`:** real recordings only, never synthesised. The player is `snd()`; the clips are in `v2/sfx.js`, built by `music-src/sfx/mk.py`. Footsteps stay very quiet. A creature sounds like what it is (a mole snuffles and squeaks), never like something scaled to its strength, and a whole fight stays easy on the ear. `sounds/` lets Daniel hear every sound by number.
 
-**Links that open right at one thing:** `v2/?go=mole|town|forge|vault|potions|training|lift|museum` (all in `GOTO`) and `active/?go=duo|pack|elite|king` (add `&w=hammer` or `&w=dagger` for another weapon). They play on a throwaway game: nothing is read from or written to the saves.
+**Links that open right at one thing:** `v2/?go=mole|town|forge|vault|potions|training|lift|museum` (all in `GOTO`; `v2/?go=town&at=<building key>` stands the miner in the valley beside that building, e.g. `at=vault`) and `active/?go=duo|pack|elite|king` (add `&w=hammer` or `&w=dagger` for another weapon). They play on a throwaway game: nothing is read from or written to the saves.
 
 ## Testing
 Install Playwright once:

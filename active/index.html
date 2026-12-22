@@ -2200,7 +2200,7 @@ function doorStone(cx,y,w,c,seed,o){o=o||{};const hw=w/2,dp=o.dish||.014,t=y-.00
   fl(EL(cx+hw*.1,t+dp+.012,hw*.45,.012),rgba(sh(c,.2),.35));stk(SO([cx-hw+.02,y+.037,cx,y+.048+dp*.4,cx+hw-.02,y+.035]),.5,sh(c,.3));
   if(o.crack)stk(SO([cx+o.crack,y+.04,cx+o.crack+.02,y+.065,cx+o.crack-.01,fy-.01]),.4,sh(c,.3));g.restore();ink(p,.85)}
 /* ---- buildings ---- */
-const LEAN={forge:-.018,lift:.008,train:.014,vault:-.02,museum:0,altar:-.016,mole:0,apoth:-.014};
+const LEAN={forge:-.018,lift:.008,train:.014,vault:0,museum:0,altar:-.016,mole:0,apoth:-.014};
 function bldSprite(b){return sprite('b_'+b.k+(b.k==='train'&&maxStat()>=10?'3':''),[-b.w/2-1.6,-Math.max(b.h,3)-1.1,b.w/2+1.6,.35],()=>{if(b.k==='lift')shadowE(0,-.02,b.w*.62,.2,.32,'#1d3a12');else shadowE(0,.04,b.w*.6,.15,.2,'#3a2214');g.transform(1,0,LEAN[b.k]||0,1,0,0);
   if(b.sm)bSoon(b);else if(b.k==='forge')bForge(b);else if(b.k==='lift')bLift(b);else if(b.k==='train')bTrain(b);else if(b.k==='apoth')bApoth(b)})}
 // hand-made repairs: rope bindings, nailed board patches, stitched cloth patches
@@ -2365,17 +2365,72 @@ function ribbon(x,y,s,size,c){const w=Math.max(1.1,letterW(s,size*1.08)+.6),h=si
   const p=new Path2D();p.moveTo(x-w/2,y-h/2);p.quadraticCurveTo(x,y-h/2-.1,x+w/2,y-h/2);p.lineTo(x+w/2,y+h/2);p.quadraticCurveTo(x,y+h/2-.1,x-w/2,y+h/2);p.closePath();
   cel(p,c,{sd:.05,dx:0,dy:1,hl:EL(x,y-h*.3,w*.38,h*.09),ha:.4,lw:1});stk(SO([x-w/2+.08,y-h/2+.07,x,y-h/2-.03,x+w/2-.08,y-h/2+.07]),.35,hi(c,.2));
   letterHand(s,x,y-.03,size*1.08,'#3e2a1c')}
-// VAULT footing: a dressed granite plinth of four big blocks with a lit chamfer, set down into the path; earth heaped at the corners,
-// a worn doorstone below the round door. Old stone: a chipped corner and a hairline crack.
-function footVault(vx,st){
-  if(st==='pre'){cShad(vx-1.1,vx+1.32,.035,.065,.42);cShad(vx+.88,vx+1.56,.012,.04,.4);return}
-  if(st==='plinth'){const J=[-1.0,-.5,.1,.58,1.0],C=['#958d80','#8c8477','#9a9285','#90887b'];
-    for(let i=0;i<4;i++){const a=vx+J[i]+.007,b2=vx+J[i+1]-.007,c=C[i],p=RPB([a,.06,a-.004,-.2,b2+.004,-.205,b2,.06],.035,.012,i*7+3);
-      cel(p,c,{sd:.05,dx:.5,lw:.95});g.save();g.clip(p);fl(PL([a-.02,-.23,b2+.02,-.23,b2+.02,-.148,a-.02,-.152]),hi(c,.1));stk(SO([a+.025,-.15,(a+b2)/2,-.147,b2-.025,-.151]),.35,sh(c,.18));
-      if(i===2)stk(SO([a+.12,-.148,a+.15,-.09,a+.11,-.04,a+.14,.0]),.4,sh(c,.3));g.restore()}
-    {const a=vx-1.0,ch=SP([a+.01,-.196,a+.1,-.199,a+.066,-.162,a+.013,-.14]);fl(ch,hi(C[0],.13));stk(SO([a+.1,-.197,a+.066,-.16,a+.014,-.14]),.45,sh(C[0],.3))}return}
-  doorStone(vx+.02,.01,1.0,'#a29a8d',11,{dish:.016,th:.1});dirtFringe(vx-.46,vx+.5,.118,45,.022);
-  dirtLap(vx-1.24,vx-.48,.05,.11,41,{pk:.33});dirtLap(vx+.52,vx+1.22,.05,.08,42,{pk:.6})}
+/* ---------- the VAULT: a stout round keep bound in iron. Two worn steps lead to a forged round door in a ring of cut stones; a row of small
+   arches carries the parapet with the name cut into it, and behind its merlons rises a low dome of weathered copper with a brass key for a
+   weathervane. The drum is really round: vY bends every level line (up above the eye, down below it) and the blocks narrow toward its edges ---------- */
+const VLT={y:-.93,R:.63,Q:.83,b:-.41,t:-2.09,W:['#aea691','#a39b88','#b7af9b'],L:['#c8bfa9','#beb59e','#d1c9b4'],P:['#968c7a','#8d8371','#9e9482'],iron:'#575c60',rivet:'#a4a9a8',brass:'#c9a24c'};
+const vY=(y,a)=>y-(VLT.y-y)*.048*Math.cos(a),vW=y=>lerp(1.15,1.07,(y-VLT.b)/(VLT.t-VLT.b)),H90=Math.PI/2;
+// a band round the drum from height y0 up to y1, half as wide as w0 (below) and w1 (above), between two angles
+function vBand(y0,y1,w0,w1,a0,a1){const p=new Path2D();a0=a0===undefined?-H90:a0;a1=a1===undefined?H90:a1;const n=Math.max(3,Math.ceil((a1-a0)*7)),B=[9,9,-9,-9],pt=(x,y,f)=>{f?p.moveTo(x,y):p.lineTo(x,y);B[0]=Math.min(B[0],x);B[1]=Math.min(B[1],y);B[2]=Math.max(B[2],x);B[3]=Math.max(B[3],y)};
+  for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);pt(Math.sin(a)*w1,vY(y1,a),!i)}for(let i=n;i>=0;i--){const a=lerp(a0,a1,i/n);pt(Math.sin(a)*w0,vY(y0,a))}p.closePath();p._bb=B;return p}
+// the light on a round wall: a bright strip left of the middle, shade toward the right
+function vLight(p,w,k){k=k||1;const gr=g.createLinearGradient(-w,0,w,0);[[0,'58,46,38',.3],[.1,'58,46,38',.06],[.2,'255,246,222',.16],[.34,'255,246,222',.26],[.5,'255,246,222',.02],[.52,'52,41,35',.02],[.74,'52,41,35',.2],[.9,'52,41,35',.42],[1,'52,41,35',.5]].forEach(([o,c,a])=>gr.addColorStop(o,`rgba(${c},${a*k})`));fl(p,gr)}
+// a band that is painted, lit and inked in one go
+function vPart(p,c,w,o){o=o||{};cel(p,c,{sd:o.sd===undefined?.02:o.sd,dx:.5});g.save();g.clip(p);if(o.in)o.in();vLight(p,w,o.k||.8);g.restore();ink(p)}
+// one course of blocks: joints at equal angles, so they close up toward the edges; the last joint before an edge is left out
+function vCourse(y0,y1,n,off,cols,R,w){const st=Math.PI/n,A=[-H90];w=w||vW;for(let i=0;i<=n;i++){const a=-H90+(i+off)*st;if(Math.abs(a)<1.2)A.push(a)}A.push(H90);for(let i=0;i<A.length-1;i++)cel(vBand(y0,y1,w(y0),w(y1),A[i],A[i+1]),cols[(R()*cols.length)|0],{sd:.028,dx:.5})}
+// an iron hoop with its rivets
+function vHoop(y,h){const w=vW(y)+.022,p=vBand(y,y-h,w,w-.004);fl(vBand(y+.055,y,w-.02,w-.02),'rgba(44,32,26,.28)');vPart(p,VLT.iron,w,{sd:0,in(){fl(vBand(y-h*.62,y-h*1.1,w,w),'rgba(230,236,234,.16)')}});for(let i=-4;i<=4;i++){const a=i*.34;fl(CIR(Math.sin(a)*w,vY(y-h/2,a),.019),VLT.rivet)}}
+function bVault(){const C=VLT,R=mulb(83);cShad(-1.42,1.42,.075,.075,.42);
+  // the dome: sheets of copper gone green, and the key that turns with the wind
+  const DY=-2.66,rx=1.13,ry=.72,dm=new Path2D(),SE=[-1.2,-.72,-.24,.24,.72,1.2],dp=(a,t)=>[Math.sin(a)*rx*Math.sin(t),DY-ry*Math.cos(t)];dm.ellipse(0,DY,rx,ry,0,Math.PI,TAU);dm.closePath();dm._bb=[-rx,DY-ry,rx,DY];
+  cel(dm,'#7c9c8c',{sd:.09,dx:-.5});g.save();g.clip(dm);
+  [0,2,4].forEach(k=>{const q=[];for(let i=0;i<=12;i++)q.push(dp(SE[k],i/12*H90));for(let i=12;i>=0;i--)q.push(dp(SE[k+1],i/12*H90));const p=new Path2D();q.forEach((c,i)=>i?p.lineTo(...c):p.moveTo(...c));p.closePath();fl(p,'rgba(255,250,230,.1)')});
+  {const gr=g.createLinearGradient(-rx,0,rx,0);gr.addColorStop(0,'rgba(30,48,44,.18)');gr.addColorStop(.3,'rgba(255,255,236,.2)');gr.addColorStop(.52,'rgba(30,48,44,0)');gr.addColorStop(1,'rgba(30,48,44,.46)');fl(dm,gr)}
+  SE.forEach(a=>stk(SO([0,.25,.5,.75,1].flatMap(u=>dp(a,u*H90))),.6,'#587668'));g.restore();ink(dm);vaultVane(0,DY-ry);
+  // the drum, six courses high; a hoop lies over two of the joints
+  const n=6,h=(C.b-C.t)/n,wall=vBand(C.b+.05,C.t-.1,vW(C.b),vW(C.t));fl(wall,C.W[0]);g.save();g.clip(wall);for(let r=0;r<n;r++){const y=C.b-r*h;vCourse(y,r===n-1?C.t-.12:y-h,7,r%2?0:.5,C.W,R)}vLight(wall,1.15);
+  {const gr=g.createLinearGradient(0,-2.2,0,-1.72);gr.addColorStop(0,'rgba(44,32,26,.62)');gr.addColorStop(.35,'rgba(44,32,26,.5)');gr.addColorStop(1,'rgba(44,32,26,0)');fl(wall,gr)}g.restore();ink(wall);
+  vHoop(C.b-h+.05,.1);vHoop(C.b-h*4+.05,.1);
+  // the plinth: big blocks that lean in, a rounded course on top
+  const pw=y=>lerp(1.35,1.21,(.06-y)/.4),pl=vBand(.06,-.34,1.35,1.21);fl(pl,C.P[0]);g.save();g.clip(pl);vCourse(.06,-.34,6,.5,C.P,R,pw);vLight(pl,1.35,.9);g.restore();ink(pl);vPart(vBand(-.33,-.42,1.24,1.2),C.L[1],1.24);
+  // the ring of cut stones and the door in it
+  fl(CIR(.03,C.y+.045,C.Q+.02),'rgba(44,32,26,.3)');const m=16,P0=a=>[Math.cos(a),Math.sin(a)],wd=(a0,a1,r0,r1)=>{const p=new Path2D();p.arc(0,C.y,r1,a0,a1);p.arc(0,C.y,r0,a1,a0,true);p.closePath();p._bb=[-r1,C.y-r1,r1,C.y+r1];return p};
+  {const rg=CIR(0,C.y,C.Q);inkSil(rg,1);for(let i=0;i<m;i++){const a=-H90+(i-.5)/m*TAU;fl(wd(a,a+TAU/m,C.R-.02,C.Q),C.L[(i*7+(i>>2))%3])}g.save();g.clip(rg);const gr=g.createLinearGradient(-.7,C.y-.7,.7,C.y+.7);gr.addColorStop(0,'rgba(255,248,228,.3)');gr.addColorStop(.45,'rgba(255,248,228,0)');gr.addColorStop(1,'rgba(52,41,35,.36)');fl(rg,gr);
+    for(let i=0;i<m;i++){const [c,s]=P0(-H90+(i+.5)/m*TAU);stk(SO([c*(C.R-.01),C.y+s*(C.R-.01),c*C.Q,C.y+s*C.Q]),1)}g.restore();ink(rg)}
+  {const a=.185,ky=vY(C.b-h*5,0),p=new Path2D();p.arc(0,C.y,C.R,-H90-a,-H90+a);p.lineTo(.17,ky);p.lineTo(-.17,ky);p.closePath();p._bb=[-.17,ky,.17,C.y-C.R];cel(p,C.L[2],{sd:.025})}
+  vaultDoor(0,C.y,C.R);
+  // two steps, dished where feet wore them
+  [[.99,.085,-.115],[.76,-.105,-.29]].forEach(([w,y0,y1],i)=>{const c=C.L[i?2:0],p=RPB([-w,y0,-w+.012,y1,w-.012,y1,w,y0],.03,.006,31+i);cel(p,c,{sd:.035,dx:.4});g.save();g.clip(p);fl(PL([-w-.02,y1-.03,w+.02,y1-.03,w+.02,y1+.06,-w-.02,y1+.06]),hi(c,.12));stk(SO([-w+.02,y1+.062,0,y1+.068,w-.02,y1+.062]),.4,sh(c,.24));
+    const wr=g.createRadialGradient(0,y1+.02,.04,0,y1+.02,.42);wr.addColorStop(0,'rgba(110,88,58,.24)');wr.addColorStop(1,'rgba(110,88,58,0)');fl(rectP(-.5,y1-.03,.5,y0),wr);g.restore();ink(p)});
+  // the row of small arches under the parapet
+  {const D=Math.PI/180,yb=-1.99,ys=-2.07,yt=-2.165,X=d=>Math.sin(d*D)*1.2,Y=(y,d)=>vY(y,d*D),q=16.2,o=4.9,p=new Path2D();p.moveTo(-1.27,Y(-2.27,-90));p.lineTo(-1.27,Y(-2.17,-90));p.bezierCurveTo(-1.26,-2.07,-1.17,-2.1,-1.13,Y(yb,-75));p.lineTo(X(-3*q-o-.5),Y(yb,-54));
+    for(let i=-3;i<=3;i++){const a=i*q-o,b=i*q+o;p.lineTo(X(a),Y(ys,a));p.bezierCurveTo(X(a),Y(yt+.02,a),X(a+2),Y(yt,a),X(i*q),Y(yt,i*q));p.bezierCurveTo(X(b-2),Y(yt,b),X(b),Y(yt+.02,b),X(b),Y(ys,b));if(i<3){p.lineTo(X(b+.5),Y(yb,b));p.lineTo(X(b+q-2*o-.5),Y(yb,b+q-2*o))}}
+    p.lineTo(X(3*q+o+.5),Y(yb,54));p.lineTo(1.13,Y(yb,75));p.bezierCurveTo(1.17,-2.1,1.26,-2.07,1.27,Y(-2.17,90));p.lineTo(1.27,Y(-2.27,90));p.closePath();p._bb=[-1.27,-2.34,1.27,yb];
+    g.save();g.clip(wall);g.translate(0,.05);fl(p,'rgba(44,32,26,.3)');g.restore();vPart(p,C.L[1],1.27)}
+  // the merlons, the parapet with the name, and its two mouldings
+  [[-66,-1],[-22,0],[22,1],[66,2]].forEach(([d,i])=>{const a=d*Math.PI/180,a0=a-.245,a1=a+.245;vPart(vBand(-2.64,-2.97,1.3,1.29,a0,a1),C.W[(i+4)%3],1.3,{sd:.03});vPart(vBand(-2.945,-3.02,1.33,1.33,a0-.028,a1+.028),C.L[2],1.33)});
+  vPart(vBand(-2.24,-2.68,1.3,1.3),C.L[0],1.3,{sd:.03});vPart(vBand(-2.225,-2.295,1.33,1.33),C.L[2],1.33);vPart(vBand(-2.63,-2.7,1.33,1.33),C.L[2],1.33);
+  letterHand('VAULT',0,(vY(-2.295,0)+vY(-2.63,0))/2,.25,'#4a3a2c');
+  // earth against the foot
+  dirtFringe(-1.04,1.04,.092,57,.024);dirtLap(-1.52,-.9,.085,.1,51,{pk:.4,pn:0});dirtLap(.9,1.44,.085,.09,52,{pk:.56,pn:0})}
+// the door: a forged plate in an iron frame. Hinged on the left, three bolts run out on the right, a brass wheel in the middle
+function vaultDoor(x,y,R){const I=VLT.iron,V=VLT.rivet,D=Math.PI/180,arcL=(r,a,b,w,c)=>{const q=new Path2D();q.arc(x,y,r,Math.PI*a,Math.PI*b);g.save();g.lineCap='round';g.lineWidth=w;g.strokeStyle=c;g.stroke(q);g.restore()};
+  cel(CIR(x,y,R),'#4b5054',{sd:.05,dx:-.5});for(let i=0;i<20;i++){const d=i*18+9,q=((d+180)%360)-180;if([0,36,-36].some(k=>Math.abs(q-k)<12)||Math.abs(Math.abs(q)-157)<13)continue;fl(CIR(x+Math.cos(d*D)*R*.915,y+Math.sin(d*D)*R*.915,.017),V)}
+  cel(CIR(x,y,R*.83),'#697075',{sd:.09,dx:-.5});
+  g.save();g.clip(CIR(x,y,R));[-36,0,36].forEach(d=>tf(x,y,1,()=>{cel(RR(R*.5,-.047,R*.6,.094,.01),'#a8adab',{sd:.03,dx:0});cel(RR(R*.7,-.072,.075,.144,.018),I,{sd:.015})},d*D));g.restore();
+  cel(CIR(x,y,R*.6),'#7b8387',{sd:.06,dx:-.5});arcL(R*.51,1.06,1.46,.036,'rgba(240,244,240,.24)');
+  // the shade of the stone ring on the door's upper edge
+  {const c=CIR(x,y,R),q=new Path2D();q.arc(x,y,R+.01,0,TAU);q.arc(x+.015,y+.06,R,0,TAU,true);g.save();g.clip(c);g.fillStyle='rgba(28,18,12,.34)';g.fill(q,'evenodd');g.restore();ink(c)}
+  [-1,1].forEach(k=>{const hy=y+k*.24,hx=x-Math.sqrt(R*R-.24*.24);cel(RR(hx-.15,hy-.056,.16,.112,.02),I,{sd:.025});cel(RR(hx,hy-.056,.19,.112,.03),I,{sd:.025});[-.1,.09,.15].forEach(q=>fl(CIR(hx+q,hy,.015),V));cel(RR(hx-.045,hy-.105,.09,.21,.028),'#6d7478',{sd:.03,dx:.8});stk(SO([hx-.04,hy-.035,hx+.04,hy-.035]));stk(SO([hx-.04,hy+.035,hx+.04,hy+.035]))});
+  const B=VLT.brass;for(let i=0;i<5;i++){const a=i*72*D-H90,c=Math.cos(a),s=Math.sin(a);cord(SO([x+c*.05,y+s*.05,x+c*.235,y+s*.235]),.042,B)}
+  cord(CIR(x,y,.235),.062,B);arcL(.243,1.04,1.56,.016,'rgba(255,244,210,.75)');
+  cel(CIR(x,y,.094),B,{sd:.025});fl(CIR(x,y-.015,.023),'#2a1c14');fl(PL([x-.01,y-.005,x+.01,y-.005,x+.02,y+.047,x-.02,y+.047]),'#2a1c14')}
+// a brass key for a weathervane, balanced on its rod
+function vaultVane(x,y){const B=VLT.brass;cel(RPB([x-.12,y+.045,x+.12,y+.045,x+.045,y-.06,x-.045,y-.06],.02,.004,3),'#6a8a7a',{sd:.02});cord(SO([x,y-.05,x,y-.44]),.026,'#5a5650');cel(CIR(x,y-.1,.052),B,{sd:.018});
+  const ky=y-.31,sf=new Path2D();sf.rect(x-.24,ky-.024,.62,.048);sf._bb=[x-.24,ky-.024,x+.38,ky+.024];
+  cel(PL([x+.2,ky,x+.2,ky+.13,x+.255,ky+.13,x+.255,ky+.075,x+.295,ky+.075,x+.295,ky+.13,x+.35,ky+.13,x+.35,ky]),B,{sd:.015});cel(sf,B,{sd:.012});cel(RR(x-.2,ky-.044,.04,.088,.012),B,{sd:.01});
+  cord(CIR(x-.315,ky,.082),.05,B);cel(CIR(x,ky,.035),B,{sd:.01})}
 /* ---------- the MUSEUM: a small limestone temple. Three worn steps, four fluted columns, a paneled oak door under a fanlight, two show
    windows, the name cut into the frieze, and a clock in the gable between two carved laurel branches. The clock's hands are drawn live and
    show the player's own time (museumClock) ---------- */
@@ -2586,7 +2641,7 @@ function bApoth(b){footApoth('pre');
   footApoth('corners');
 }
 function bSoon(b){const w=b.w,k=b.k,R=mulb(k.length*97+w*10);
-  if(k==='vault')footVault(.28,'pre');else if(k==='altar')footAltar('pre');else if(k==='mole')footMole('pre');
+  if(k==='vault'){bVault();return}if(k==='altar')footAltar('pre');else if(k==='mole')footMole('pre');
   if(k==='mole')bMole();else if(k==='museum')bMuseum();else{
     const pl='#b89466',L=-w/2+.22,Rx=w/2-.3,sv=k.length;
     if(k==='altar'){rglow(0,-.95,1.1,'#b08a9a',.35);footAltar('skid');
@@ -2597,22 +2652,6 @@ function bSoon(b){const w=b.w,k=b.k,R=mulb(k.length*97+w*10);
       cel(dr,'#7e5a72',{sd:.09,dx:-.5,lw:1.05});g.save();g.clip(dr);[[-.75,-.9,-.55,-.2],[-.45,-1.4,-.35,-.1],[-.1,-1.5,-.2,-.5],[.25,-1.45,.1,-.7]].forEach(([a,b2,c2,d2])=>stk(SO([a,b2,(a+c2)/2+.05,(b2+d2)/2,c2,d2]),.45,'#5a3e52'));g.restore();
       footAltar('hem');stk(SO([-.95,-1.0,-.4,-1.35,.2,-1.3,.55,-.9]),.9,'#c2a674');
       }
-    if(k==='vault'){const vx=.28,R2=(x0,y0,x1,y1)=>{const p=new Path2D();p.rect(x0,y0,x1-x0,y1-y0);p._bb=[x0,y0,x1,y1];return p};
-      footVault(vx,'plinth');
-      const wl=R2(vx-.84,-1.72,vx+.84,-.18);fl(wl,'#9c9488');g.save();g.clip(wl);stones(vx-.9,-1.75,vx+.9,-.18,61,{rh:.26,w:.42,cols:['#aaa294','#9e968a','#b2aa9c'],nohl:1});g.restore();ink(wl,1);
-      [-1,1].forEach(d=>{const p=R2(vx+d*.84-(d>0?.22:0),-1.72,vx+d*.84+(d<0?.22:0),-.18);cel(p,'#b8b0a2',{sd:.04,lw:.95});[-1.5,-1.0,-.5].forEach(y=>stk(SO([vx+d*.84-(d>0?.21:-.01),y,vx+d*.84+(d<0?.21:-.01),y]),.45,'rgba(60,50,40,.45)'))});
-      const cr=R2(vx-1.0,-1.98,vx+1.0,-1.7);cel(cr,'#b0a89a',{sd:.04,lw:1});const tp2=R2(vx-.7,-2.16,vx+.7,-1.98);cel(tp2,'#a8a092',{sd:.04,lw:1});letterHand('VAULT',vx,-1.84,.17,'#4a3e34');
-      // the round iron door, perfectly symmetric
-      const C=(r)=>{const p=new Path2D();p.arc(vx,-.86,r,0,TAU);p._bb=[vx-r,-.86-r,vx+r,-.86+r];return p};
-      cel(C(.56),'#8e877c',{sd:.05,lw:1.05});cel(C(.47),'#6e7276',{sd:.07,dx:-.6,lw:1.1});stk(C(.38),.6,'#4e5256');
-      for(let n=0;n<12;n++){const q=n/12*TAU;fl(EL(vx+Math.cos(q)*.425,-.86+Math.sin(q)*.425,.018),'#a8a49c')}
-      [-1,1].forEach(d=>{const hb=R2(vx-.62,-.86+d*.3-.04,vx-.36,-.86+d*.3+.04);cel(hb,'#4e5256',{sd:0,lw:.7})});
-      const wh=new Path2D();for(let n=0;n<3;n++){const q=n*Math.PI/3;wh.moveTo(vx+Math.cos(q)*.24,-.86+Math.sin(q)*.24);wh.lineTo(vx-Math.cos(q)*.24,-.86-Math.sin(q)*.24)}g.lineCap='round';g.lineWidth=.06;g.strokeStyle=OUT;g.stroke(wh);g.lineWidth=.035;g.strokeStyle='#a8864a';g.stroke(wh);cel(C(.07),'#a8864a',{sd:0,lw:.8});
-      // props: coin sacks and a little heap of coins on the right, weathering
-      {const ch=new Path2D();ch.moveTo(vx-.5,-1.2);ch.quadraticCurveTo(vx,-.98,vx+.5,-1.2);ch.moveTo(vx-.5,-.52);ch.quadraticCurveTo(vx,-.74,vx+.5,-.52);g.save();g.setLineDash([.06,.025]);g.lineCap='round';g.lineWidth=.06;g.strokeStyle=OUT;g.stroke(ch);g.lineWidth=.035;g.strokeStyle='#8a8378';g.stroke(ch);g.restore();
-        tf(vx,-.86,1,()=>{const sk_=new Path2D();sk_.moveTo(-.06,-.02);sk_.lineTo(-.06,-.1);sk_.bezierCurveTo(-.06,-.19,.06,-.19,.06,-.1);sk_.lineTo(.06,-.02);g.lineWidth=.05;g.strokeStyle=OUT;g.stroke(sk_);g.lineWidth=.03;g.strokeStyle='#8a8378';g.stroke(sk_);cel(RPB([-.11,-.04,.11,-.04,.1,.15,-.1,.15],.03,.02,9),'#a8863e',{sd:.03,lw:.85});fl(EL(0,.05,.02,.022),'#3a2a20')})}
-      
-      footVault(vx,'ground');sack(vx+1.06,0,.75,'#b49a6e');[[.86,-.04],[.98,-.04],[.92,-.11],[1.2,-.04]].forEach(([x,y])=>cel(EL(vx+x,y,.065,.035),'#c6a25a',{sd:.01,lw:.6}));stain(vx+.5,-1.7,.3,.5)}
     const tp=new Path2D();tp.moveTo(-w/2+.3,-2.1);tp.quadraticCurveTo(-w*.05,-2.02,w*.12,-2.1);tp.quadraticCurveTo(w*.16,-1.4,w*.05,-.9);tp.quadraticCurveTo(-w*.1,-1.05,-w/2+.3,-.95);tp.quadraticCurveTo(-w/2+.2,-1.5,-w/2+.3,-2.1);tp.closePath();
     if(false){const tc=k==='altar'?'#7e5a72':'#e9d4a6';cel(tp,tc,{sd:.08,dx:-.5,hl:EL(-w*.25,-1.7,.2,.07,-.2),ha:.35,lw:1});g.save();g.clip(tp);for(let n=0;n<3;n++){const x=-w/2+.5+n*.3;stk(SO([x,-2.05,x+.04,-1.5,x-.03,-1.0]),.4,sh(tc,.12))}g.restore();stk(SO([-w/2+.3,-1.9,-w/2+.38,-1.55,-w/2+.3,-1.2]),.55,'#7a5a3a')}
     
@@ -3067,7 +3106,7 @@ function render(now){
 /* ---------- worlds ---------- */
 function farPts(len,par,lo,hi,step){const a=[];for(let x=-3;x<len*par+30;x+=rand(step*.6,step*1.4))a.push([x,rand(lo,hi)]);return a}
 const TOWN={kind:'town',len:38.4,B:[
-  {k:'vault',n:'Vault',x:3.6,w:2.6,h:2.6,sm:1,d:'Your relics, safe. Pick what you carry down.'},
+  {k:'vault',n:'Vault',x:3.6,w:2.7,h:3.7,sm:1,d:'Your relics, safe. Pick what you carry down.'},
   {k:'forge',n:'Forge',x:8.6,w:3.9,h:4,d:'Spend gems on upgrades that last forever.'},
   {k:'lift',n:'Mine Lift',x:14.4,w:3.4,h:4.6,d:'Ride down to your floors.'},
   {k:'apoth',n:'Potions & Spells',x:18.3,w:2.6,h:3.8,d:'Potions for your pockets, spells for good.'},
@@ -6282,7 +6321,7 @@ function tBuild(b){tUnlock();M.wpn=b.w;M.skE=b.sk.slice();const used=[];
   mSay(`${b.n}: ${WEAP[b.w].n}; ${b.sk.map(k=>SKILL[k].n).join(' and ')}; ${b.c.map(([k,lb,cu])=>(cu?'cursed ':'')+RELIC[k].n).join(', ')}.`,6)}
 function tMine(D){if(room)leaveRoom();if(scene==='hall')leaveHall();if(mg)return;M.deep=Math.max(M.deep,D);startRun(D)}
 // where a ?go= link lands
-const GOTO={town(){},forge(){enterRoom('forge')},vault(){enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},lift(){enterRoom('lift')},museum(){enterHall()},
+const GOTO={town(){const b=TOWN.B.find(b=>b.k===new URLSearchParams(location.search).get('at'));if(!b)return;P.x=Math.max(.6,b.x-1.08);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));M.askNx=Date.now()+6e4},forge(){enterRoom('forge')},vault(){enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},lift(){enterRoom('lift')},museum(){enterHall()},
   mole(){tMine(4);setTimeout(()=>{const w=mkWander(4);Object.assign(w,{k:'brute',c:1,el:0,tut:0,x:P.x+2});wdOf(4).w=w;startFight(w)},900)}};
 function goTo(k){if(!GOTO[k])return;tUnlock();GOTO[k]()}
 function tWake(k,c,el){if(scene!=='mine'||!F||FT){mSay('Go down to a floor first.',3);return}const wd=wdOf(F.D);wake(F.D);wd.w=Object.assign(wd.w,{k,c,el,af:el?pick(Object.keys(AFX)):null});rDirty=true}
