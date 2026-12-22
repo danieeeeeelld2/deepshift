@@ -28,6 +28,8 @@ Daniel writes or speaks in Hebrew, sometimes in English. Reply in the language o
   - Crimson Text Bold, except the VAULT and TRAINING HALL signs, which use Cardo Bold.
   - In `v2/` the text font is Mouse Memoirs (hand-lettered, chosen by Daniel; see `v2/CREDITS.md`). The VAULT and TRAINING signs keep Cardo Bold there too. The root game keeps Crimson Text.
   - In `v2/` a speech bubble always comes from the character who speaks, never from a building.
+  - In `v2/` the MUSEUM sign has its own fancier face (Cinzel Decorative).
+  - Every sign, plate, button and HUD plaque needs clear, equal space between its text and the outline above and below. Measure it in a zoomed screenshot.
   - Text is dark, carved or painted, never white on black.
 - **Minimal text:** no menu-heavy popups. Tapping a building drops you into an interactive scene.
 - **Core feeling:** constant tension and bragging-rights moments, with huge comparable numbers and rare finds ("one more run, beat my record").
