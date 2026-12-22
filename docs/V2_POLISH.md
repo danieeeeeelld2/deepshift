@@ -212,6 +212,7 @@ Later the same day, after playing the combat page (typed or spoken in Hebrew):
 - **The hammer's blow** (2026-12-22): it looks like pulling the cord of a train's whistle. The hand is pulled up instead of swinging. It needs a real hammer movement, a swing.
 - **The keepers inside the buildings** (2026-12-22): on entering any building, the character who runs it looks very small for the room. Fix it in every building.
 - **The Vault seen from the valley** (2026-12-22): it looks terrible now. Redesign its outside completely.
+- **The moles' nose** (2026-12-22): it looks like a flower. Only the pink circle stays.
 
 ## Progress
 
@@ -229,7 +230,8 @@ Later the same day, after playing the combat page (typed or spoken in Hebrew):
 | 2b Stretched structures (§3) | in work: the mini-games' sign, Pickaxe Strike's bar and boulder, the Training Hall's boulder and the smith's anvil are redrawn. the Vault's relic rack is built from parts that keep their size on every screen. The rock above the mine tunnel has real stones instead of flattened ovals, its layers are wavy, and the stalactites and crystals grow out of the ceiling. Potions & Spells has a turned lectern on three carved feet and a thick old spell book with brass corners; both keep their proportions on every screen. Still to look at: the Forge's weapon rack, the shed beside the Mine, the beams of the combat chamber |
 | One-piece arms and real blows (the moles and the King) | pushed: each arm is one drawn shape that grows out of the shoulder, and every blow has key poses: weight back, paw behind the head, over the top in an arc, claws raking down to the floor, a short recovery. The heavy blow rears up with both paws overhead and slams them into the ground, where they stay while the mole is open. The arm that strikes passes in front of the miner. No timing or damage changed |
 | The hammer's blow | pushed: a real two-handed swing. He leans back with the hammer behind his head, the hips go first, the head of the hammer lags, whips over the top and lands on the floor with his weight on it, then he brings it back to his shoulder. The same for the Pickaxe (short quick strikes, a big third one), stabs with either hand for the Daggers, steady work at a vein, the Pickaxe Strike game, and the smith, who now swings from behind his head onto the bar. Timings, reach and damage are unchanged. `active/?go=elite&w=hammer` opens a fight with the hammer in hand |
-| Bigger keepers in every room | not started |
+| The moles' nose | pushed: the eight petals are gone; the Mole Brute and the King, awake and asleep, have one round pink nose |
+| Bigger keepers in every room | in work |
 | The Vault's outside | not started |
 | 3a Icons (§8) | not started |
 | 3b Build screen (§9) | not started; the other screens wait for approval |
