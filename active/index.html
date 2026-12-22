@@ -734,7 +734,7 @@ function artResize(){
   [lcv,wcv].forEach(c=>{c.width=Math.max(8,Math.ceil(SW*LSC));c.height=Math.max(8,Math.ceil(SH*LSC))});
 }
 const LSC=.4;
-function artCheck(){const k=U+'|'+dpr+'|'+GY+'|'+SW+'|'+SH+'|'+ART.fontGen;if(k!==ART.key){ART.key=k;ART.spr.clear();ART.strips.clear()}}
+function artCheck(){const k=U+'|'+dpr+'|'+GY+'|'+SW+'|'+SH+'|'+ART.fontGen;if(k===ART.key)return;ART.key=k;if(k===ART.last)return;const o=ART.kept;if(ART.last)ART.kept={k:ART.last,spr:ART.spr,strips:ART.strips};ART.last=k;ART.spr=o&&o.k===k?o.spr:new Map();ART.strips=o&&o.k===k?o.strips:new Map()}
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{ART.fontGen++;FONT_OK=null});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ART.fontGen++;FONT_OK=null;if(typeof MGB!=='undefined')MGB.k=''});
 if(document.fonts&&document.fonts.load)['600 20px DSBook','700 20px DSBook','700 20px DSCardo','700 20px DSMuseum'].forEach(f=>document.fonts.load(f).then(()=>{ART.fontGen++;FONT_OK=null}).catch(()=>{}));
@@ -1671,7 +1671,7 @@ function molePaw(x,y,r,up){tf(x,y,1,()=>{const f=up?-1:1;[-.034,-.012,.012,.034]
 // a carrot, crown up at (0,0), its point down; the crown's leaves
 function carrot(leaf){if(leaf)[[-.055,-.13,-.35],[.05,-.14,.3],[0,-.17,0]].forEach(([x,y,k])=>cel(SP([0,.0,x*.55-.022,y*.55,x,y,x*.6+.026,y*.5]),'#7f9a4c',{sd:.012,dx:-.4,lw:.75}));
   cel(SP([-.046,.0,0,-.018,.046,.0,.038,.07,.012,.165,-.012,.165,-.038,.07]),'#d98842',{sd:.02,dx:-.5,sc:'#b86a30',lw:.8});stk(SO([-.03,.045,-.004,.05]),.4,'#a85e2a');stk(SO([.004,.09,.024,.086]),.4,'#a85e2a')}
-function playerLook(){const c=M.charV|0,pv=(c>=31&&c<=34)||(c>=21&&c<=24)||(c>=1&&c<=4)?c:2;return pv===2?{pv:2,eyeOpt:M.eyeOpt||2,lampC:scene==='town'?null:ELC[M.inf[M.wpn]],charms:M.carry.length?carried().map(r=>({k:r.k,lb:r.lb,g:r.cu==='glutton'})):null}:{pv,eyeV:clamp(M.eyeV|0,1,3)||2}}
+function playerLook(){const c=M.charV|0,pv=(c>=31&&c<=34)||(c>=21&&c<=24)||(c>=1&&c<=4)?c:2;return pv===2?{pv:2,eyeOpt:M.eyeOpt||2,lampC:scene==='town'||scene==='hall'?null:ELC[M.inf[M.wpn]],charms:M.carry.length?carried().map(r=>({k:r.k,lb:r.lb,g:r.cu==='glutton'})):null}:{pv,eyeV:clamp(M.eyeV|0,1,3)||2}}
 let _mwT=0;
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
   if(FT&&mine){g.globalAlpha=FT.smoke>0?.45:1;drawChar((P.x-camX)*U,GY+.1*U-(FT.hop?Math.sin(Math.PI*FT.hop.t)*.2*U:0),U*.98,Object.assign(playerLook(),fightPose(),{fr:P.fr,mv:false,mw:0,sm:1}));g.globalAlpha=1;return}
@@ -2528,9 +2528,9 @@ function museumArch(x,y,w,h,t,ks){const cy=y-h+w/2,r=w/2;cel(archP(x-r-t,y,w+2*t
   for(let k=1,n=Math.round((h-r)/.21);k<n;k++)[-1,1].forEach(d=>stk(SO([x+d*r,y-(h-r)*k/n,x+d*(r+t),y-(h-r)*k/n]),.4,MSC.ink));
   if(ks)cel(PL([x-t*.36,y-h+.01,x+t*.36,y-h+.01,x+t*.56,y-h-t*1.36,x-t*.56,y-h-t*1.36]),MSC.L[2],{sd:.014,lw:.75})}
 // the door: two oak leaves with raised panels, brass handles and kick plates, and a fanlight over them
-function museumDoor(x,y,w,h){museumArch(x,y,w,h,.085,1);const op=archP(x-w/2,y,w,h),r=w/2,cy=y-h+r,gg=g.createLinearGradient(0,y-h,0,cy);gg.addColorStop(0,'#f4d793');gg.addColorStop(1,'#dda559');fl(op,gg);g.save();g.clip(op);
+function museumDoor(x,y,w,h,day){museumArch(x,y,w,h,.085,1);const op=archP(x-w/2,y,w,h),r=w/2,cy=y-h+r,gg=g.createLinearGradient(0,y-h,0,cy);gg.addColorStop(0,day?'#cfe0de':'#f4d793');gg.addColorStop(1,day?'#f4ead2':'#dda559');fl(op,gg);g.save();g.clip(op);
   stk(archP(x-r*.42,cy+.01,r*.84,r*.42),1.15,'#5a3a26');[-56,-19,19,56].forEach(d=>{const s=Math.sin(d*Math.PI/180),c=Math.cos(d*Math.PI/180);stk(SO([x+s*r*.42,cy-c*r*.42,x+s*r*1.1,cy-c*r*1.1]),1.15,'#5a3a26')});
-  const dw=rectP(x-r,cy,x+r,y+.03);fl(dw,'#8f5a38');[-1,1].forEach(d=>{const a=x+(d<0?-r+.03:.022),b=x+(d<0?-.022:r-.03),pw=b-a;[[cy+.09,cy+.35],[cy+.535,y-.17]].forEach(([q0,q1])=>{fl(RR(a+.018,q0,pw-.036,q1-q0,.012),'#744529');cel(RR(a+.05,q0+.034,pw-.1,q1-q0-.068,.01),'#a56b43',{sd:.02,dx:-.5});stk(SO([a+pw*.45,q0+.06,a+pw*.55,(q0+q1)/2,a+pw*.45,q1-.06]),.3,'#83502f')});
+  const dw=rectP(x-r-.05,cy,x+r+.05,y+.03);fl(dw,'#8f5a38');[-1,1].forEach(d=>{const a=x+(d<0?-r+.03:.022),b=x+(d<0?-.022:r-.03),pw=b-a;[[cy+.09,cy+.35],[cy+.535,y-.17]].forEach(([q0,q1])=>{fl(RR(a+.018,q0,pw-.036,q1-q0,.012),'#744529');cel(RR(a+.05,q0+.034,pw-.1,q1-q0-.068,.01),'#a56b43',{sd:.02,dx:-.5});stk(SO([a+pw*.45,q0+.06,a+pw*.55,(q0+q1)/2,a+pw*.45,q1-.06]),.3,'#83502f')});
     cel(RR(a+.012,y-.128,pw-.024,.09,.01),'#c49a44',{sd:.016,lw:.55});[.03,pw-.03].forEach(q=>fl(CIR(a+q,y-.083,.009),'#6b4f1c'))});
   cel(RR(x-r-.02,cy-.004,w+.04,.066,.01),'#7a4a2d',{sd:.014,lw:.75});stk(SO([x,cy+.06,x+.002,y]),1.05);g.restore();
   [-1,1].forEach(d=>{const hx=x+d*.062,hy=cy+.425;cel(RR(hx-.021,hy-.055,.042,.085,.012),'#c49a44',{sd:.01,lw:.5});g.lineWidth=.017+OLW*1.1/K;g.strokeStyle=OUT;g.stroke(CIR(hx,hy+.028,.033));g.lineWidth=.017;g.strokeStyle='#dcb65a';g.stroke(CIR(hx,hy+.028,.033))});ink(op,.9)}
@@ -3496,7 +3496,7 @@ function bubble(px,py,str,maxW,o){if(!str)return;const x1=o&&o.xMax||SW-8;let B,
   for(let k=1;k<2;k+=.15){B=o&&o.hMax?sayFit(str,maxW*k,o.hMax):sayBox(str,maxW*k);by=Math.min(py-B.h-B.S*.55,o&&o.bottom!==undefined?o.bottom-B.h:1e9);if(!room||by>=HB.v+4||B.w+8>=x1)break}
   // beside the sound button a bubble keeps to its left
   let xr=x1;if(by<sndBot()+6){const r=$('snd').getBoundingClientRect();if(px<r.left-20)xr=Math.min(xr,Math.max(B.w+8,r.left-8))}
-  const x0=o&&o.xMin||8;sayDraw(B,clamp(px-B.w*.25,x0,Math.max(x0,xr-B.w)),by,px,py,'b',str)}
+  const x0=o&&o.xMin||8,bx=clamp(px-B.w*.25,x0,Math.max(x0,xr-B.w));sayDraw(B,bx,by,px,py,'b',str);return [bx,by,bx+B.w,by+B.h]}
 // a relic's label as ink on parchment: the label's own colour, deep enough to read
 function lbInk(k){return k==='x'?`hsl(${(performance.now()/25)%360},48%,36%)`:({c:'#68645c',r:'#2c5ea4',e:'#6a38a4',l:'#94660e',m:'#a3281f',cu:'#8e2a20',br:'#6e5a44'})[k]||INK}
 function grid(n,cw,ch,top,bottom){const cols=SW/(cw*1.12)>=n?n:2,rows=Math.ceil(n/cols),gx=cw*.12,gy=ch*.08,tw=cols*cw+(cols-1)*gx,th=rows*ch+(rows-1)*gy;
@@ -4053,14 +4053,16 @@ const TWINE='#c2a874',IRON_S='#5e6268';
 const ELL=(x,y,rx,ry,a)=>{const p=new Path2D();p.ellipse(x,y,rx,ry,a||0,0,TAU);p._bb=[x-rx,y-ry,x+rx,y+ry];return p};
 // a relic's object, drawn once into a canvas at S css px per charm unit (the object fills about ±1). Cursed ones are darkened; Broken ones are a jagged part of it
 const RSPR=new Map();
-function rArtLayer(k,S,E){const px=Math.ceil(2*E*S*dpr),c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d'),sg=g,sk=K,sp=PAINT;g=x;K=S;PAINT=true;x.setTransform(S*dpr,0,0,S*dpr,E*S*dpr,E*S*dpr);
-  try{tf(0,0,2,()=>ICO.relic(k))}finally{g=sg;K=sk;PAINT=sp}return c}
+// RST: the relic stands on a pedestal, so it is drawn without the loop it hangs from on the belt
+let RST=0;
+function rArtLayer(k,S,E,st){const px=Math.ceil(2*E*S*dpr),c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d'),sg=g,sk=K,sp=PAINT;g=x;K=S;PAINT=true;x.setTransform(S*dpr,0,0,S*dpr,E*S*dpr,E*S*dpr);
+  RST=st||0;try{tf(0,0,2,()=>ICO.relic(k))}finally{RST=0;g=sg;K=sk;PAINT=sp}return c}
 // Broken: three jagged thirds, cut from the middle out
 const FRAGC=[-90,30,150].map((d,i)=>{const a=d*Math.PI/180,c=Math.cos(a),q=Math.sin(a),w=[.07,-.06,.05][i];return [.03,.02,c*.36-q*w,q*.36+c*w,c*.66+q*w,q*.66-c*w,c*1.4,q*1.4]});
 function fragSector(i){const cr=FRAGC,poly=(a,p)=>{for(let j=0;j<a.length;j+=2)p.lineTo(a[j],a[j+1]);return p},a=cr[i],b=cr[(i+1)%3],p=new Path2D();p.moveTo(a[0],a[1]);poly(a.slice(2),p);
   const a0=Math.atan2(a[7],a[6]),a1=Math.atan2(b[7],b[6]);p.arc(0,0,1.4,a0,a1+(a1<a0?TAU:0));poly(b.slice(0,-2).reverse().reduce((o,v,j,A)=>j%2?o:o.concat([A[j+1],v]),[]),p);p.closePath();return p}
-function relicSpr(k,lb,S,fr){S=Math.max(S,11);const q=Math.round(Math.log(S)/Math.log(1.12)),Sq=1.12**q,E=1.3,key=k+'|'+(lb||'')+'|'+q+'|'+dpr+'|'+(fr||0);let s=RSPR.get(key);if(s)return s;if(RSPR.size>400)RSPR.clear();
-  const a=rArtLayer(k,Sq,E),W=a.width;let c=a;
+function relicSpr(k,lb,S,fr,st){S=Math.max(S,11);const q=Math.round(Math.log(S)/Math.log(1.12)),Sq=1.12**q,E=1.3,key=k+'|'+(lb||'')+'|'+q+'|'+dpr+'|'+(fr||0)+(st?'s':'');let s=RSPR.get(key);if(s)return s;if(RSPR.size>400)RSPR.clear();
+  const a=rArtLayer(k,Sq,E,st?(lb==='pl'?2:1):0),W=a.width;let c=a;
   if(lb==='cu'){const x=a.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(44,16,42,.34)';x.fillRect(0,0,W,W);x.restore()}
   if(lb==='pl'){const x=a.getContext('2d'),im=x.getImageData(0,0,W,W),d=im.data;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const y=.3*d[i]+.59*d[i+1]+.11*d[i+2],v=118+y*.56,m=clamp((y-48)/34,0,1);d[i]=lerp(d[i],Math.min(255,v+6),m);d[i+1]=lerp(d[i+1],Math.min(255,v+2),m);d[i+2]=lerp(d[i+2],Math.max(0,v-10),m)}x.putImageData(im,0,0)}
   if(fr){c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d'),sg=g,sk=K;g=x;K=Sq;x.setTransform(Sq*dpr,0,0,Sq*dpr,E*Sq*dpr,E*Sq*dpr);
@@ -4083,11 +4085,13 @@ function celestDraw(s,t){const w=s.c.width;if(CELB.width!==w){CELB.width=CELB.he
   x.fillStyle=gr;x.fillRect(0,0,w,w);x.globalCompositeOperation='destination-in';x.drawImage(inkFree(s),0,0);
   g.drawImage(s.c,-s.E,-s.E,2*s.E,2*s.E);g.save();g.globalCompositeOperation='color';g.drawImage(CELB,-s.E,-s.E,2*s.E,2*s.E);g.restore()}
 // Cursed: dark smoke curls off it
-function curseSmoke(t,sd){for(let i=0;i<6;i++){const ph=(t*.26+i/6+sd*.137)%1,x=Math.sin(ph*4.4+i*2.1+sd)*.3*ph+((i%3)-1)*.2,y=.1-ph*1.55,r=.2+ph*.34;rglow(x,y,r,'#26122a',.5*Math.sin(Math.PI*ph)**1.4)}}
+function curseSmoke(t,sd){const n=16;[[-.34,1.25,.115],[.04,1.6,.14],[.36,1.1,.1]].forEach(([x0,H,w0],i)=>{const a=t*1.5+i*2.3+sd*1.7,P=k=>[x0+Math.sin(k*5.4-a)*.17*k+Math.sin(k*2.3-a*.6)*.1*k,-.42-k*H],br=.82+.18*Math.sin(t*.9+i*2.1+sd);
+  [[1.5,.13],[1,.2],[.5,.26]].forEach(([m,al])=>{const l=[],r=[];for(let j=0;j<=n;j++){const k=j/n,[x,y]=P(k),w=w0*m*Math.sin(Math.PI*Math.min(1,k*.86+.14))**.8*(.55+k*.75)*.5;l.push([x-w,y]);r.push([x+w,y])}
+    const p=new Path2D();p.moveTo(...l[0]);for(let j=1;j<=n;j++)p.lineTo(...l[j]);for(let j=n;j>=0;j--)p.lineTo(...r[j]);p.closePath();const gr=g.createLinearGradient(0,-.42,0,-.42-H);gr.addColorStop(0,rgba('#2c1a30',0));gr.addColorStop(.18,rgba('#2c1a30',al*1.5*br));gr.addColorStop(.6,rgba('#3a2640',al*1.15*br));gr.addColorStop(1,rgba('#4a3650',0));fl(p,gr)})})}
 /* a relic, drawn where its loop meets (0,-1.08). Its label shows as light (Legendary and up), a rainbow (Celestial), smoke (Cursed) or a broken part (o.frag: n of 3) */
 function relicCharm(k,lb,o){o=o||{};const t=performance.now()/1000,hot=lb==='l'||lb==='m'||lb==='x',m=g.getTransform(),S=Math.hypot(m.a,m.b)/dpr,sd=o.seed||0;
   if(hot&&!o.frag&&o.glow!==false){g.save();g.globalCompositeOperation='lighter';rglow(0,.05,1.6,lb==='x'?lbCol('x'):LB[LBI[lb]].c,.28+.08*Math.sin(t*2.6+sd));g.restore()}
-  const s=relicSpr(k,o.frag?null:lb,S,o.frag||0);
+  const s=relicSpr(k,o.frag?null:lb,S,o.frag||0,o.st);
   if(lb==='x'&&!o.frag)celestDraw(s,t);else g.drawImage(s.c,-s.E,-s.E,2*s.E,2*s.E);
   if(lb==='cu'&&!o.frag&&o.glow!==false)curseSmoke(t,sd);
   if(hot&&!o.frag&&o.glow!==false&&Math.sin(t*2.2+sd)>.6)twinkle(.52,-.48,.16,'#fffbe0')}
@@ -4206,18 +4210,18 @@ const ACH=[
  {k:'gold1',o:'medal',n:'First Gold Medal',pl:'Gold medal',h:'A Gold medal',took:'Earned a Gold medal in training.',say:'Gold! The trainer nearly smiled.'},
  {k:'deep',o:'gauge',n:'Deepest Floor',pl:'Deepest floor',h:'Reach floor 3',took:'Your deepest floor. The needle follows you down.',say:'Deeper every time I look at it.'},
  {k:'allrig',o:'cert',em:'cart',seal:'#d2a63c',n:'A Full Floor',pl:'Full floor',h:'Every rig Lv 10',took:'Brought every rig on one floor to Lv 10.',say:'A whole floor humming like a choir.'},
- {k:'king',o:'trophy',tr:'crown',n:'The Burrow King',pl:'Burrow King',h:'Beat the Burrow King',took:'Beat the Burrow King on floor 5.',say:'His crown. He can dig himself a new one.'},
- {k:'golem',o:'trophy',tr:'prism',n:'The Prism Golem',pl:'Prism Golem',h:'Beat the Prism Golem',took:'Beat the Prism Golem on floor 10.',say:'A shard of the Golem. It still hums.'},
+ {k:'king',o:'trophy',tr:'crown',n:'The Burrow King',pl:'Burrow King',h:'Beat the King',todo:'Beat the Burrow King',took:'Beat the Burrow King on floor 5.',say:'His crown. He can dig himself a new one.'},
+ {k:'golem',o:'trophy',tr:'prism',n:'The Prism Golem',pl:'Prism Golem',h:'Beat the Golem',todo:'Beat the Prism Golem',took:'Beat the Prism Golem on floor 10.',say:'A shard of the Golem. It still hums.'},
  {k:'gold4',o:'medals',n:'Four Gold Medals',pl:'Four golds',h:'Gold in all four',took:'Earned a Gold medal in every training game.',say:'Four golds. Not bad for a short fellow.'},
  {k:'rare',o:'paint',lb:'r',n:'First Rare',pl:'First Rare',h:'Find a Rare',took:'Found your first Rare relic.',say:'My first Rare. I had it painted.'},
  {k:'epic',o:'paint',lb:'e',n:'First Epic',pl:'First Epic',h:'Find an Epic',took:'Found your first Epic relic.',say:'An Epic. The painter charged double.'},
  {k:'leg',o:'paint',lb:'l',n:'First Legendary',pl:'First Legendary',h:'Find a Legendary',took:'Found your first Legendary relic.',say:'My first Legendary. It glows even in paint.'},
  {k:'myth',o:'paint',lb:'m',n:'First Mythic',pl:'First Mythic',h:'Find a Mythic',took:'Found your first Mythic relic.',say:'A Mythic. My hands still shake.'},
  {k:'cel',o:'paint',lb:'x',n:'First Celestial',pl:'First Celestial',h:'Find a Celestial',took:'Found your first Celestial relic.',say:'The painter cried. So did I.'},
- {k:'cdown',o:'paint',lb:'cu',n:'Into the Dark',pl:'Cursed, carried',h:'Carry a curse down',took:'Carried a Cursed relic down the mine for the first time.',say:'My first curse on the belt. Never again. Well...'},
- {k:'forged',o:'cert',em:'anvil',n:'Whole Again',pl:'Forged whole',h:'Forge a relic whole',took:'Had the smith forge a Broken relic whole.',say:'Three pieces, one relic. The smith earned his ale.'},
+ {k:'cdown',o:'paint',lb:'cu',n:'Into the Dark',pl:'Cursed, carried',h:'Carry a curse',todo:'Carry a Cursed relic down the mine',took:'Carried a Cursed relic down the mine for the first time.',say:'My first curse on the belt. Never again. Well...'},
+ {k:'forged',o:'cert',em:'anvil',n:'Whole Again',pl:'Forged whole',h:'Forge a relic',todo:'Have the smith forge a Broken relic whole',took:'Had the smith forge a Broken relic whole.',say:'Three pieces, one relic. The smith earned his ale.'},
  {k:'ten',o:'cert',em:'stand',n:'Ten Relics',pl:'Ten relics',h:'Find ten relics',took:'Found ten different relics.',say:'Ten pedestals full. The hall is filling up.'},
- {k:'full5',o:'cert',em:'belt',seal:'#d2a63c',n:'All In',pl:'All in',h:'Guardian, full belt',todo:'Beat a guardian with all five slots full',took:'Beat a guardian with five relics on your belt.',say:'Five charms on my belt and a guardian in my face.'},
+ {k:'full5',o:'cert',em:'belt',seal:'#d2a63c',n:'All In',pl:'All in',h:'Full belt win',todo:'Beat a guardian with all five slots full',took:'Beat a guardian with five relics on your belt.',say:'Five charms on my belt and a guardian in my face.'},
  {k:'trag',o:'tragedy',n:'A Tragedy',pl:'In memory',h:'Lose a Mythic',took:'Lost a Mythic or better in a fight.',say:'I still dream about that one.'},
  {k:'pets',o:'cert',em:'pets',n:'Friend of the Town',pl:'Pet them all',h:'Pet every animal',took:'Petted the cat, a chicken, a bird and the mole.',say:'The cat let me. The mole nearly did.'},
  {k:'tally',o:'slate',n:'Guardians Beaten',pl:'Guardians',h:'Beat a guardian',took:'Every guardian you have beaten, one chalk mark each.',say:'One mark for every guardian. Room for more.'},
@@ -4245,28 +4249,28 @@ function achPoll(){if(!M.ach)return;const fl=Object.values(M.fl||{}),gold=k=>(M.
   // the first of each label is caught as the relic drops, with that relic; this catches anything else
   for(const [a,lb] of [['rare','r'],['epic','e'],['leg','l'],['myth','m'],['cel','x']])if(!M.ach[a]){const r=M.inv.find(r=>r.lb===lb),k=r?r.k:POOL.find(k=>M.seen[k]===lb);if(k)achGet(a,{k,lb})}
   HN=hallNew()}
-// the hall's layout: the door, the journal case, a pedestal for every relic type, a stand for every relic in pieces; frames in bays between pilasters
-const HALL={len:12,ex:[],aw:[],pil:[],k:'',fw:.7,fh:.56,ph:.15,rows:3,top:4};
-const HPB=-.14,HPT=-1.29,HRR=.25,HWB=-.32,HPW=.4,HPS=2.1,HP0=3.72;   // ... and HPS: the room between two pedestals   // the pedestals' base line, their top, the relic's size, where the wall meets the floor, pilaster width
+// the hall's layout: the door and the journal's case, then equal bays between columns. A bay holds two pedestals and four frames: two over each pedestal on a phone held upright,
+// one on each side of it on a wide screen. Relics in pieces have their own bays at the far end
+const HALL={len:12,ex:[],aw:[],pil:[],pn:[],k:'',fw:.7,fh:.56,ph:.15,top:4,band:4,P:4.4,X0:3.6,sp:.34,ly:3};
+const HPB=-.14,HPT=-1.16,HRR=.28,HWB=-.32,HLM=1.9;   // a pedestal's foot and top, a relic's size, where the wall meets the floor, the height of a lamp's mouth
 const HB={t:-1e9,v:96};
 // the Back button's place: a room's keeper stands right above it, or beside it
 const bkBox=()=>{const r=$('back').getBoundingClientRect();return r.height?r:{left:10,top:SH-58,right:132,bottom:SH-10,height:48}};
 const sndBot=()=>{const e=$('snd');return e&&e.offsetParent!==null?e.getBoundingClientRect().bottom:0};
 function hudBot(){const n=performance.now();if(n-HB.t>1000){HB.t=n;let b=0;for(const id of ['hq','hr1']){const e=$(id);if(e&&e.offsetParent)b=Math.max(b,e.getBoundingClientRect().bottom)}HB.v=b||96}return HB.v}
-function hallLay(){const fr=POOL.filter(k=>(M.frag[k]||0)>0),hb=Math.round(hudBot()),key=[POOL.length,fr.join(','),U,GY,SW,SH,hb].join('|');if(HALL.k===key)return HALL;
-  const L=HALL;L.k=key;L.top=(GY-hb-8)/U;const n=ACH.length,np=POOL.length+fr.length,w0=1.82;
-  // a long, low gallery: one row of frames on a wide screen, at most two on a phone held upright; smaller frames before fewer rows
-  const R0=SW>SH?1:2;let rows=R0,fw=.7,fh,ph,y1,step;
-  const fit=(r,w)=>{const h=w*.8,p=w>.62?.165:.145,yy=1.94+.04+p+h/2,st=h+p+.04+.15+.085;return yy+(r-1)*st+h/2+.15<=L.top?{fh:h,ph:p,y1:yy,step:st}:null};
-  let f=null;for(rows=R0;rows>=1&&!f;rows--)for(const w of [.7,.6,.54]){f=fit(rows,w);if(f){fw=w;break}}rows++;if(!f){rows=1;fw=.54;f={fh:.43,ph:.145,y1:2.345,step:.86}}
-  ({fh,ph,y1,step}=f);const cols=Math.ceil(n/rows),bays=Math.ceil(cols/3),bs=Array.from({length:bays},(_,i)=>Math.floor(cols/bays)+(i<cols%bays?1:0));
-  const wallNeed=w0+cols*(fw/.76)+(bays-1)*HPW+HPW/2+.4,floorNeed=HP0+(np-1)*HPS+1.2,len=Math.max(wallNeed,floorNeed);
-  const ps=np>1?(len-1.2-HP0)/(np-1):HPS,cs=(len-.4-HPW/2-w0-(bays-1)*HPW)/cols;
-  const ex=[{t:'door',x:.85},{t:'case',x:2.52}];POOL.forEach((k,i)=>ex.push({t:'ped',k,x:HP0+i*ps}));fr.forEach((k,i)=>ex.push({t:'frag',k,x:HP0+(POOL.length+i)*ps}));
+function hallLay(){const fr=POOL.filter(k=>(M.frag[k]||0)>0),hb=Math.round(hudBot()),key=[POOL.map(k=>topLb(k)||'-').join(''),fr.join(','),U,GY,SW,SH,hb].join('|');if(HALL.k===key)return HALL;
+  const L=HALL,wide=SW>SH,n=ACH.length,P=wide?5:4.4,dx=wide?1.1:1.08,ox=wide&&SH<450?1.3:0,X0=(wide?4.42:3.92)+ox,xc=(wide?3.02:2.8)+ox;L.k=key;L.wide=wide;L.top=(GY-hb-8)/U;
+  // the stone band under the ceiling runs right below the plaques, the frames hang over the lamps. On a low screen they hang between the lamps, and on a very low one the band goes behind the plaques
+  const rows=wide?1:2,ph=wide?U<75?.4:.17:U<70?.27:.17,row=w=>ph+.07+w*.8+.13;let fw=0,y0=0,lim=0;
+  for(const [bd,lm,y,ws] of wide?[[L.top-.34,L.top-.44,2.25,[.76,.72,.68,.64,.6]],[L.top-.34,L.top-.44,1.84,[.62,.6,.58]],[(GY-hb*.6)/U,L.top,1.84,[.62,.6,.58,.55,.52,.49,.46,.42]]]:[[L.top-.34,L.top-.44,2.26,[1,.95,.9,.85,.8,.75,.7,.64]]]){
+    L.band=bd;lim=lm;y0=y;fw=ws.find(w=>y+rows*row(w)+(rows-1)*.1<=lm)||0;if(fw)break;fw=ws[ws.length-1]}
+  const fh=fw*.8,step=row(fw)+.1;y0+=clamp((lim-y0-rows*step+.1)*.5,0,y0<2?.4:.24);const y1=y0+ph+.07+fh/2;
+  const bn=Math.max(Math.ceil(POOL.length/2),Math.ceil((n-2)/4)),bays=bn+Math.ceil(fr.length/2),len=X0+bays*P+.62+ox,cx=b=>X0+(b+.5)*P;
+  const ex=[{t:'door',x:.88+ox},{t:'case',x:xc}];POOL.forEach((k,i)=>ex.push({t:'ped',k,x:cx(i>>1)+(i%2?dx:-dx)}));fr.forEach((k,i)=>ex.push({t:'frag',k,x:cx(bn+(i>>1))+(i%2?dx:-dx)}));
   ex.forEach((e,i)=>{e.i=i;e.id=e.t==='ped'?'r:'+e.k:e.t==='frag'?'f:'+e.k:e.t});
-  const xs=[],pil=[w0-HPW/2];let x=w0;bs.forEach((m,b)=>{for(let j=0;j<m;j++)xs.push(x+(j+.5)*cs);x+=m*cs;pil.push(x+HPW/2);x+=HPW});
-  const aw=ACH.map((a,j)=>({a,j,x:xs[j%cols],y:y1+Math.floor(j/cols)*step}));
-  Object.assign(L,{len,ex,aw,pil,fw,fh,ph,rows,cols,ps,cs,y1,step});
+  const aw=ACH.map((a,j)=>{if(j<2)return {a,j,x:wide?xc+(j?.55:-.55):xc,y:wide?y1:y1+(1-j)*step};const b=(j-2)>>2,q=(j-2)&3;return wide?{a,j,x:cx(b)+(q-1.5)*1.1,y:y1}:{a,j,x:cx(b)+(q%2?dx:-dx),y:y1+(q<2?step:0)}});
+  const pil=Array.from({length:bays+1},(_,b)=>X0+b*P),pn=[[-1.4,.88+ox],[.88+ox,xc],[xc,X0]];for(let b=0;b<bays;b++){const c=cx(b);if(b<bn)pn.push([c-P/2,c-dx],[c-dx,c],[c,c+dx],[c+dx,c+P/2]);else pn.push([c-P/2,c],[c,c+P/2])}pn.push([X0+bays*P,X0+bays*P+2.4+ox]);
+  Object.assign(L,{len,ex,aw,pil,pn,fw,fh,ph,P,X0,y1,step,sp:P/(wide?15:13),ly:(.32+L.band)/2+.45});
   for(const id of [...ART.strips.keys()])if(id.startsWith('mus|'))ART.strips.delete(id);
   return L}
 // where the miner stands to look at an exhibit, and what is new since he last looked
@@ -4279,17 +4283,17 @@ let JPG=0,HC=null,HOLD=null,HCL={};
 const hallZ=()=>SW>SH&&SH>=560;
 // the top bar grows on a big screen: x1 on a phone, up to x1.75 on a desktop
 const hudZ=()=>+clamp(Math.min(SW/760,SH/560),1,1.75).toFixed(3);
-function enterHall(){FADE=.18;scene='hall';if(hallZ())resize();const L=hallLay();WD=L;P.x=L.ex[0].x+.75;P.face=1;P.target=null;P.goal=null;HC=null;JPG=0;camX=0;pk=null;panel.classList.add('hide');hint.style.display='none';snd('doorO',1,.84);
+function enterHall(){FADE=.18;scene='hall';if(SW>SH)resize();const L=hallLay();WD=L;P.x=L.ex[0].x+.75;P.face=1;HCL={};P.target=null;P.goal=null;HC=null;JPG=0;camX=0;pk=null;panel.classList.add('hide');hint.style.display='none';snd('doorO',1,.84);
   if(!M.hallV){M.hallV=1;setTimeout(()=>{if(scene==='hall')mSay('So this is where they keep it all.',3.4)},500)}}
-function leaveHall(){snd('doorC',1,.84);FADE=.18;scene='town';if(hallZ())resize();WD=TOWN;HC=null;JPG=0;HOLD=null;const b=TOWN.B.find(b=>b.k==='museum');P.x=b.x;P.face=1;P.target=null;P.goal=null;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));pk=null;save()}
+function leaveHall(){snd('doorC',1,.84);FADE=.18;scene='town';if(SW>SH)resize();WD=TOWN;HC=null;JPG=0;HOLD=null;const b=TOWN.B.find(b=>b.k==='museum');P.x=b.x;P.face=1;P.target=null;P.goal=null;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));pk=null;save()}
 // tap an arrow: walk to the next exhibit that way. Hold it: walk freely
-function hallStep(d){const L=hallLay(),fx=HC?HC.x:P.x;let best=null;
+function hallStep(d){const L=hallLay(),to=P.target===null||!P.goal?null:P.goal==='door'?L.ex[0]:L.ex[+P.goal.slice(1)],fx=to?to.x:HC?HC.x:P.x;let best=null;
   for(const e of L.ex){if((e.x-fx)*d<=.05)continue;if(!best||Math.abs(e.x-fx)<Math.abs(best.x-fx))best=e}
   if(!best)return;hallGo(best)}
 function hallGo(e){const L=hallLay();if(e.t==='door'){P.target=clamp(e.x,.5,L.len-.5);P.goal='door';return}
-  const sd=P.x<e.x?-1:1,dd=Math.abs(e.x-P.x),sx=dd<=.46&&dd>=.3?P.x:e.x+sd*.42;P.target=clamp(sx,.5,L.len-.5);P.goal='e'+e.i;if(HC&&HC.k!=='e'+e.i)HC=null}
+  const st=e.t==='case'?1.12:.92,sd=P.x<e.x?-1:1,dd=Math.abs(e.x-P.x),sx=dd<=st+.08&&dd>=st-.12?P.x:e.x+sd*st;P.target=clamp(sx,.5,L.len-.5);P.goal='e'+e.i;if(HC&&HC.k!=='e'+e.i)HC=null}
 // the frame on the wall at a point, if any
-const hallFrame=(wx,above)=>{const L=hallLay();return above>1.95?L.aw.find(w=>Math.abs(wx-w.x)<L.fw/2+.06&&above>w.y-L.fh/2-L.ph-.08&&above<w.y+L.fh/2+.16)||null:null};
+const hallFrame=(wx,above)=>{const L=hallLay();return L.aw.find(w=>Math.abs(wx-w.x)<L.fw/2+.06&&above>w.y-L.fh/2-L.ph-.1&&above<w.y+L.fh/2+.15)||null};
 // a mouse that rests on a frame for half a second opens its card, and moving off closes it (a finger just taps)
 let HMP=null,HOV=null;
 function hallHover(t){const w=HMP&&!P.mv&&!JPG?hallFrame(camX+HMP.x/U,(GY-HMP.y)/U):null;
@@ -4300,11 +4304,11 @@ function hallTap(wx,above){const L=hallLay();
   if(JPG){JPG=0;snd('page',.8);return}
   // the frames on the wall: the card opens where he stands, he needn't walk there. A second tap closes it
   {const w=hallFrame(wx,above);if(w){const k='a'+w.j;P.target=null;P.goal=null;if(HC&&HC.k===k){if(HC.hov)HC.hov=0;else{HC=null;if(HOV)HOV.off=1}}else hallArrive(k);return}}
-  for(const e of L.ex){const hw=e.t==='door'?.48:e.t==='case'?.56:.32,ht=e.t==='door'?2.2:e.t==='case'?1.8:1.95;
+  for(const e of L.ex){const hw=e.t==='door'?.58:e.t==='case'?.64:.42,ht=e.t==='door'?2.4:1.8;
     if(Math.abs(wx-e.x)<hw&&above>-.5&&above<ht){
       if(e.t==='case'&&HC&&HC.k==='e'+e.i&&!P.mv){const pg=jPages();if(pg.length){SAY=null;JPG=pg.find(w=>!(M.jpR||{})[w])||pg[((HALL.pgI=(HALL.pgI||0)+1))%pg.length];(M.jpR=M.jpR||{})[JPG]=1;save();snd('page')}return}
       if(HC&&HC.k==='e'+e.i&&!P.mv)return;hallGo(e);return}}
-  P.target=clamp(wx,.5,L.len-.5);P.goal=null}
+  P.target=clamp(wx,L.ex[0].x-.3,L.len-.5);P.goal=null}
 function hallArrive(k,hov){const L=hallLay(),now=performance.now()/1000;if(k==='door'){leaveHall();return}
   let x,id,sig,line;
   if(k[0]==='e'){const e=L.ex[+k.slice(1)];if(!e)return;x=e.x;id=e.id;sig=exSig(e);line=exSay(e)}else{const w=L.aw[+k.slice(1)];if(!w)return;x=w.x;id='a:'+w.a.k;sig=aSig(w.a);line=w.a.say}
@@ -4326,16 +4330,19 @@ function hcLines(k){const L=hallLay();
   const s=M.seen[e.k];if(!s||s==='br')return [{t:'An empty pedestal',b:1},{t:'Elites carry relics. Look for the ones that glow.'}];
   const r={k:e.k,lb:s},x=[{t:RELIC[e.k].n,b:1},{t:LB[LBI[s]].n+(s==='cu'?' (the best you have found)':''),lb:s},{t:relLines(r)[0]},{t:relWhere(e.k),s:1}];return x}
 function hcExRect(k){const L=hallLay();if(k[0]==='a'){const w=L.aw[+k.slice(1)];return {x:w.x,t:w.y+L.fh/2+.14,b:w.y-L.fh/2-L.ph-.04,hw:L.fw/2+.04,m:w.y}}
-  const e=L.ex[+k.slice(1)];return e.t==='case'?{x:e.x,t:1.76,b:0,hw:.58,m:1.3}:{x:e.x,t:-HPT+2*HRR+.08,b:0,hw:.3,m:-HPT+HRR}}
+  const e=L.ex[+k.slice(1)];return e.t==='case'?{x:e.x,t:1.76,b:0,hw:.62,m:1.15}:{x:e.x,t:-HPT+2*HRR+.06,b:0,hw:.4,m:-HPT+HRR}}
 let HCR=null;
-function drawHallCard(t){HCR=null;if(!HC||JPG)return;const ls=HC.lines,z=sayPx()/19,fz=l=>Math.round((l.b?16:l.s?13:14)*z),mw=Math.min(250*z,SW-28);g.save();g.textBaseline='top';g.textAlign='left';
-  const rows=[];ls.forEach(l=>{g.font=`700 ${fz(l)}px "DSBook",Georgia,serif`;let cur='';for(const wd of l.t.split(' ')){const t2=cur?cur+' '+wd:wd;if(g.measureText(t2).width>mw&&cur){rows.push({...l,t:cur});cur=wd}else cur=t2}rows.push({...l,t:cur})});
-  const lh=l=>(l.b?21:l.s?17:18)*z,w=Math.min(mw,Math.max(...rows.map(l=>{g.font=`700 ${fz(l)}px "DSBook",Georgia,serif`;return g.measureText(l.t).width})))+24,h=rows.reduce((s,l)=>s+lh(l),0)+16;
-  const R=hcExRect(HC.k),ax=(R.x-camX)*U,top=GY-R.t*U,bot=GY-R.b*U,hb=hudBot()+4,mx=(P.x-camX)*U,mr=[mx-.36*U,GY-1.22*U,mx+.36*U,GY+.2*U],sr=SAYR;
-  // where it goes: above the exhibit, else below it, else beside it (away from him first), its tail always on the exhibit
-  const ov=(x,y,r)=>r&&!(x+w<r[0]||x>r[2]||y+h<r[1]||y>r[3]),ok=c=>c.x>=8&&c.x+w<=SW-8&&c.y>=hb&&c.y+h<=SH-8&&!ov(c.x,c.y,mr)&&!ov(c.x,c.y,sr),xc=clamp(ax-w/2,8,SW-8-w),ys=clamp(GY-R.m*U-h*.4,hb,SH-8-h),fs=P.x<R.x?1:-1;
-  const C=[{x:xc,y:top-12-h,s:'d'},{x:xc,y:bot+12,s:'u'},...[fs,-fs].map(d=>({x:d>0?ax+R.hw*U+12:ax-R.hw*U-12-w,y:ys,s:d>0?'l':'r'}))];
-  let c=C.find(ok);if(!c){c={x:xc,y:Math.max(hb,top-12-h),s:'d'};if(ov(c.x,c.y,sr)&&sr[1]-10-h>=hb)c.y=sr[1]-10-h}
+function drawHallCard(t){HCR=null;if(!HC||JPG)return;const ls=HC.lines,z=sayPx()/19,fz=l=>Math.round((l.b?16:l.s?13:14)*z),lh=l=>(l.b?21:l.s?17:18)*z;g.save();g.textBaseline='top';g.textAlign='left';
+  const lay=m=>{const mw=Math.min(m*z,SW-28),rows=[];let W=0;ls.forEach(l=>{g.font=`700 ${fz(l)}px "DSBook",Georgia,serif`;const add=t=>{rows.push({...l,t});W=Math.max(W,g.measureText(t).width)};let cur='';for(const wd of l.t.split(' ')){const t2=cur?cur+' '+wd:wd;if(g.measureText(t2).width>mw&&cur){add(cur);cur=wd}else cur=t2}add(cur)});
+    return {rows,w:Math.min(mw,W)+24,h:rows.reduce((s,l)=>s+lh(l),0)+16}},Q=[250,205,165].map(lay);
+  const R=hcExRect(HC.k),ax=(R.x-camX)*U,top=GY-R.t*U,bot=GY-R.b*U,hb=hudBot()+4,mx=(P.x-camX)*U,mr=[mx-.36*U,GY-1.22*U,mx+.36*U,GY+.2*U],sr=SAYR&&[SAYR[0]-8,SAYR[1]-8,SAYR[2]+8,SAYR[3]+8];
+  const ov=(q,c,r)=>r&&!(c.x+q.w<r[0]||c.x>r[2]||c.y+q.h<r[1]||c.y>r[3]),on=(q,c)=>c.s==='l'||c.s==='r'||ax>c.x+15&&ax<c.x+q.w-15,ok=(q,c)=>c.x>=8&&c.x+q.w<=SW-8&&c.y>=hb&&c.y+q.h<=SH-8&&on(q,c)&&!ov(q,c,mr)&&!ov(q,c,sr);
+  let q=null,c=null;const keep=HC.pos;if(keep){q=Q[keep.i];c={x:clamp(ax+keep.dx,8,Math.max(8,SW-8-q.w)),y:top+keep.dy,s:keep.s};if(!ok(q,c))c=null}
+  // above the exhibit if it can be, else raised over his bubble, below it, or beside it (away from him first); its tail is always on the exhibit
+  if(!c)for(let i=0;i<3&&!c;i++){q=Q[i];const x0=clamp(ax-q.w/2,8,SW-8-q.w),xs=[x0];if(sr)xs.push(sr[2]<ax?Math.max(x0,sr[2]+1):Math.min(x0,sr[0]-1-q.w));c=xs.map(x=>({x,y:top-12-q.h,s:'d'})).find(c=>ok(q,c))||null}
+  if(!c){q=Q[0];const xc=clamp(ax-q.w/2,8,SW-8-q.w),ys=clamp(GY-R.m*U-q.h*.4,hb,SH-8-q.h),fs=P.x<R.x?1:-1,C=[{x:xc,y:bot+12,s:'u'},...[fs,-fs].map(d=>({x:d>0?ax+R.hw*U+12:ax-R.hw*U-12-q.w,y:ys,s:d>0?'l':'r'}))];if(sr)C.unshift({x:xc,y:sr[1]-2-q.h,s:'d'});
+    c=C.find(c=>ok(q,c))||{x:xc,y:Math.max(hb,Math.min(top-12,sr&&!(xc>sr[2]||xc+q.w<sr[0])?sr[1]-2:1e9)-q.h),s:'d'}}
+  HC.pos={i:Q.indexOf(q),dx:c.x-ax,dy:c.y-top,s:c.s};const {rows,w,h}=q;
   const x=c.x,y=c.y,vt=c.s==='d'||c.s==='u',tx=vt?clamp(ax,x+16,x+w-16):c.s==='l'?x:x+w,ty=vt?(c.s==='d'?y+h:y):clamp(GY-R.m*U,y+16,y+h-16);
   const pop=Math.min(1,(performance.now()/1000-HC.t0)/.15);g.translate(tx,ty);g.scale(.86+.14*pop,.86+.14*pop);g.translate(-tx,-ty);
   HCR=[x,y,x+w,y+h];g.fillStyle='#f1e3c0';g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.roundRect(x,y,w,h,10);g.fill();g.stroke();
@@ -4343,166 +4350,166 @@ function drawHallCard(t){HCR=null;if(!HC||JPG)return;const ls=HC.lines,z=sayPx()
     g.beginPath();g.moveTo(...P3(-7,-1.5));g.lineTo(...P3(0,7));g.lineTo(...P3(7,-1.5));g.fill();g.beginPath();g.moveTo(...P3(-7,0));g.lineTo(...P3(0,7));g.lineTo(...P3(7,0));g.stroke()}
   let yy=y+9;rows.forEach(l=>{g.font=`700 ${fz(l)}px "DSBook",Georgia,serif`;g.fillStyle=l.lb?lbInk(l.lb):l.s?'#6a5640':l.b?INK:'#3e2c1e';g.fillText(l.t,x+12,yy);yy+=lh(l)});g.restore()}
 /* ---- the hall's art ---- */
-const HCOL={pap:'#c9b38b',pap2:'#c0a880',pale:'#d9c8a4',wain:'#7a5236',wain2:'#6a4630',rail:'#8c6444',sk:'#5a3a26',stone:'#ddd0b0',stoneS:'#bba886',cap:'#cfbe98',floor:'#a8977a',floor2:'#9c8b6e',carpet:'#7c3a2b',brass:'#c9a45a',brassS:'#a07e3a',plateInk:'#3a2814'};
-const HL={id:'mus',par:1,y0:0,h:0,maxX:0,draw(x0,x1){wallBrush(x0,0,x1-x0,GY+HWB*U,.14);tf(0,GY,U,()=>musBg(x0/U,x1/U))}};
+const HCOL={pap:'#cbb58d',pap2:'#bfa77c',fresh:'#d8c59c',fresh2:'#ccb585',wain:'#7a5236',wain2:'#6a4630',rail:'#8c6444',sk:'#5e3e29',stone:'#ddd0b0',stoneS:'#bba886',cap:'#d3c39c',floor:'#a99879',floor2:'#9c8a6b',carpet:'#7c3a2b',thread:'#c4924a',brass:'#c9a45a',brassS:'#9c7834',plateInk:'#3a2814'};
+// the wall and the runner are one strip that is painted once; the floor under them is live, so that it can lie in true perspective
+const HL={id:'mus',par:1,y0:0,h:0,maxX:0,draw(x0,x1){const a=x0/U,b=x1/U;tf(0,GY,U,()=>{fl(rectP(a,-GY/U-.05,b,HWB),HCOL.pap);fl(hallStripes(a,b,-GY/U-.05,HWB),HCOL.pap2)});wallBrush(x0,0,x1-x0,GY+HWB*U,.16);tf(0,GY,U,()=>musBg(a,b))}};
+// the paper's stripes lie the same way in every bay, so a patch of fresh paper can match them. o: where the first column stands, if not in the hall's own measure
+function hallStripes(a,b,y0,y1,o){const L=HALL,p=new Path2D(),s=L.sp,x0=o===undefined?L.X0:o;for(let i=Math.floor((a-x0)/s)-1;x0+i*s<b;i++){const u=Math.max(a,x0+(i+.25)*s),v=Math.min(b,x0+(i+.75)*s);if(v>u)p.rect(u,y0,v-u,y1-y0)}return p}
 function rectP(x0,y0,x1,y1){const p=new Path2D();p.rect(x0,y0,x1-x0,y1-y0);return p}
-function musBg(a,b){const L=HALL,top=-GY/U-.05,bot=(SH-GY)/U+.05,len=L.len,in0=Math.max(a,0),in1=Math.min(b,len);
-  // the floor: big polished slabs, a runner down the middle
-  fl(rectP(a,HWB,b,bot),HCOL.floor);
-  {const gr=g.createLinearGradient(0,HWB,0,HWB+.5);gr.addColorStop(0,'rgba(50,32,18,.32)');gr.addColorStop(1,'rgba(50,32,18,0)');fl(rectP(a,HWB,b,HWB+.5),gr)}
-  const rowsY=[HWB,HWB+.2,.62,1.3,2.25,3.6,5.4];for(let r=1;r<rowsY.length;r++){const y=rowsY[r];if(y<bot)stk(SO([a,y,b,y]),.45,'rgba(60,42,26,.38)');const y0=rowsY[r-1],sp=.9+r*.45;cells(a,b,sp,(i,cx)=>{const x=cx+(r%2)*sp/2;if(x>a-1&&x<b+1&&y0<bot)stk(SO([x,y0+.01,x+(x-len/2)*.02*r,Math.min(y,bot)-.01]),.4,'rgba(60,42,26,.3)')})}
-  cells(a,b,2.2,(i,cx)=>{fl(EL(cx+.6,1.0,.9,.05,0),'rgba(255,246,222,.16)');fl(EL(cx+1.5,1.9,1.2,.06,0),'rgba(255,246,222,.12)')});
-  {const y0=-.05,y1=.38;fl(rectP(a,y0,b,y1),HCOL.carpet);cells(a,b,.5,(i,cx)=>fl(rectP(cx,y0+.07,cx+.25,y1-.07),'rgba(40,14,8,.08)'));[y0+.045,y1-.045].forEach(y=>stk(SO([a,y,b,y]),.55,'#c4924a'));stk(SO([a,y0,b,y0]),1,OUT);stk(SO([a,y1,b,y1]),1,OUT)}
-  // the back wall: painted paper above a panelled wainscot
-  fl(rectP(a,top,b,HWB-.9),HCOL.pap);cells(a,b,.34,(i,cx)=>{if(i%2)fl(rectP(cx,top,cx+.17,HWB-.9),'rgba(150,118,72,.10)')});
-  cells(a,b,1.6,(i,cx)=>{const R=mulb(i*53+9);fl(EL(cx+R()*1.6,top+R()*(HWB-top),.6+R()*.8,.4+R()*.5,0),R()<.5?'rgba(120,88,50,.06)':'rgba(245,230,200,.07)')});
-  fl(rectP(a,HWB-.9,b,HWB),HCOL.wain);cells(a,b,.8,(i,cx)=>{const p=RPB([cx+.08,HWB-.78,cx+.72,HWB-.78,cx+.72,HWB-.14,cx+.08,HWB-.14],.01,.004,i);fl(p,HCOL.wain2);stk(p,.6);stk(SO([cx+.1,HWB-.16,cx+.7,HWB-.16]),.4,'rgba(200,150,100,.25)')});
-  plank(a-.5,HWB-.9,b+.5,HWB-.9,.07,HCOL.rail,{sd:.02,lw:.9});fl(rectP(a,HWB-.08,b,HWB),HCOL.sk);stk(SO([a,HWB-.08,b,HWB-.08]),.7,OUT);stk(SO([a,HWB,b,HWB]),1,OUT);
-  // the cornice along the top
-  {const y=top+.05;fl(rectP(a,top,b,y+.26),'#d8caa6');fl(rectP(a,y+.26,b,y+.34),'#bfae88');stk(SO([a,y+.34,b,y+.34]),.9,OUT);fl(rectP(a,y+.34,b,y+.5),'rgba(60,40,20,.12)');cells(a,b,.22,(i,cx)=>fl(rectP(cx,y+.27,cx+.09,y+.33),'rgba(80,60,30,.35)'))}
-  // the door: an arched opening onto the street, light spilling in
-  {const x=L.ex[0].x,hw=.43,h=1.86,yb=HWB,ys=yb-h+hw;if(x>a-1.5&&x<b+1.5){
-    const op=new Path2D();op.moveTo(x-hw,yb);op.lineTo(x-hw,ys);op.arc(x,ys,hw,Math.PI,0);op.lineTo(x+hw,yb);op.closePath();
-    const sky=g.createLinearGradient(0,yb-h,0,yb);sky.addColorStop(0,'#f4ead0');sky.addColorStop(.7,'#efe0b8');sky.addColorStop(1,'#e6d29e');fl(op,sky);
-    g.save();g.clip(op);fl(rectP(x-hw,yb-.42,x+hw,yb),'#a6ad6a');fl(EL(x-.2,yb-.42,.5,.1,0),'#b8be7a');fl(rectP(x-hw,yb-.16,x+hw,yb),'#c9b48a');
-      fl(rectP(x-hw,yb-.98,x-.08,yb-.42),'#d9c49c');fl(PL([x-hw-.05,yb-.98,x-.29,yb-1.18,x-.03,yb-.98]),'#b4805c');g.restore();
-    const ring=new Path2D();ring.moveTo(x-hw-.14,yb);ring.lineTo(x-hw-.14,ys);ring.arc(x,ys,hw+.14,Math.PI,0);ring.lineTo(x+hw+.14,yb);ring.lineTo(x+hw,yb);ring.lineTo(x+hw,ys);ring.arc(x,ys,hw,0,Math.PI,true);ring.lineTo(x-hw,yb);ring.closePath();
-    cel(ring,HCOL.stone,{sd:.04,dx:-.6,sc:HCOL.stoneS,lw:1});for(let i=1;i<6;i++){const an=Math.PI+i/6*Math.PI;stk(SO([x+Math.cos(an)*hw,ys+Math.sin(an)*hw,x+Math.cos(an)*(hw+.14),ys+Math.sin(an)*(hw+.14)]),.5,HCOL.stoneS)}
-    [ys+.4,ys+.85,ys+1.3].forEach(y=>{if(y<yb-.05)[-1,1].forEach(s=>stk(SO([x+s*hw,y,x+s*(hw+.14),y]),.5,HCOL.stoneS))});
-    cel(RPB([x-.07,ys-hw-.17,x+.07,ys-hw-.17,x+.06,ys-hw+.03,x-.06,ys-hw+.03],.01,.005,3),'#e4d8bc',{sd:.03,lw:.9});
-    plank(x-hw-.06,yb+.01,x+hw+.06,yb+.01,.06,'#7a5236',{sd:.02,lw:.9});
-    g.save();g.scale(1,.3);rglow(x,(yb+.5)/.3,1.4,'#fff2c8',.38);g.restore()}}
-  // pilasters between the bays, each with a lamp on a bracket
-  L.pil.forEach((x,i)=>{if(x<a-1||x>b+1)return;const h0=top+.4,yb=HWB;
-    cel(RPB([x-.25,yb-.24,x+.25,yb-.24,x+.25,yb+.005,x-.25,yb+.005],.01,.005,i+3),HCOL.cap,{sd:.03,lw:.9});
-    cel(RPB([x-HPW/2,h0+.18,x+HPW/2,h0+.18,x+HPW/2,yb-.24,x-HPW/2,yb-.24],.008,.004,i+7),HCOL.stone,{sd:.1,dx:-.6,sc:HCOL.stoneS,lw:1});
-    for(let n=-1;n<=1;n++)stk(SO([x+n*.1,h0+.3,x+n*.1,yb-.36]),.45,HCOL.stoneS);
-    cel(RPB([x-.26,h0,x+.26,h0,x+.26,h0+.18,x-.26,h0+.18],.01,.005,i+11),HCOL.cap,{sd:.03,lw:.9});
-    if(i>0&&i<L.pil.length-1){const ly=-L.y1;plank(x,ly+.16,x,ly+.3,.05,HCOL.brassS,{sd:0,lw:.7});cel(SP([x-.09,ly+.12,x+.09,ly+.12,x+.06,ly+.2,x-.06,ly+.2]),HCOL.brass,{sd:.02,lw:.85});
-      const gl=SP([x-.055,ly+.12,x-.07,ly-.02,x-.045,ly-.16,x+.045,ly-.16,x+.07,ly-.02,x+.055,ly+.12]);fl(gl,'rgba(255,244,214,.35)');stk(gl,.8,OUT);cel(RPB([x-.05,ly-.2,x+.05,ly-.2,x+.05,ly-.16,x-.05,ly-.16],.005,.002,i),HCOL.brass,{sd:0,lw:.7})}});
-  // the hall ends: plain stone walls
-  [[a,0,-1],[len,b,1]].forEach(([u0,u1,s])=>{if(u1<=u0)return;const p=rectP(u0,top,u1,bot);fl(p,'#b9a684');cells(u0,u1,.6,(i,cx)=>{for(let r=0;r<12;r++){const y=top+r*.42;stk(SO([u0,y,u1,y]),.45,'rgba(70,50,30,.35)');const xx=cx+(r%2)*.3;if(xx>u0&&xx<u1)stk(SO([xx,y,xx,y+.42]),.45,'rgba(70,50,30,.3)')}});
-    const ex=s<0?u1:u0,gr=g.createLinearGradient(ex,0,ex-s*.5,0);gr.addColorStop(0,'rgba(40,26,14,.4)');gr.addColorStop(1,'rgba(40,26,14,0)');fl(rectP(Math.min(ex,ex-s*.5),top,Math.max(ex,ex-s*.5),bot),gr);stk(SO([ex,top,ex,bot]),1,OUT)})}
-// a pedestal: a fluted limestone plinth with a velvet cushion on top and a brass name plate on its face
-function pedSpr(k){const nm=k&&M.seen[k]&&M.seen[k]!=='br'?RELIC[k].n:'???';return sprite('hped|'+nm,[-.36,HPT-.12,.36,HPB+.06],()=>{
-  cel(RPB([-.3,HPB-.13,.3,HPB-.13,.31,HPB+.005,-.31,HPB+.005],.01,.005,2),HCOL.cap,{sd:.03,lw:.9});
-  cel(RPB([-.25,HPT+.15,.25,HPT+.15,.25,HPB-.13,-.25,HPB-.13],.008,.004,4),HCOL.stone,{sd:.09,dx:-.6,sc:HCOL.stoneS,lw:1});
-  [-.17,.17].forEach(x=>stk(SO([x,HPT+.24,x,HPB-.2]),.45,HCOL.stoneS));
-  cel(RPB([-.3,HPT+.04,.3,HPT+.04,.3,HPT+.15,-.3,HPT+.15],.01,.005,6),HCOL.cap,{sd:.03,lw:.9});
-  cel(RPB([-.27,HPT,.27,HPT,.27,HPT+.04,-.27,HPT+.04],.005,.003,8),'#e2d6ba',{sd:0,lw:.8});
-  const cu=SP([-.19,HPT+.005,-.2,HPT-.04,-.12,HPT-.07,0,HPT-.06,.12,HPT-.07,.2,HPT-.04,.19,HPT+.005]);cel(cu,'#6e2a2a',{sd:.02,hl:EL(-.04,HPT-.055,.08,.012),hc:'#9a4a44',ha:.8,lw:.85});
-  [-.19,.19].forEach(x=>cel(CIR(x,HPT-.01,.022),'#c9a24a',{sd:0,lw:.6}));
-  const py=(HPT+HPB)/2-.02;cel(RPB([-.215,py-.15,.215,py-.15,.215,py+.15,-.215,py+.15],.006,.003,9),HCOL.brass,{sd:.03,hl:EL(-.05,py-.11,.12,.015),hc:'#ecd49a',ha:.7,lw:.85});
-  [-.18,.18].forEach(x=>fl(CIR(x,py-.115,.012),HCOL.brassS));[-.18,.18].forEach(x=>fl(CIR(x,py+.115,.012),HCOL.brassS));
-  if(nm)plateText(nm,0,py,.37,.25)})}
-// engraved text on a brass plate: up to two lines, as large as fits
-function plateText(s,x,y,w,h,c){const ws=s.split(' ');let best=null;
+const hLine=(a,b,y)=>{const p=new Path2D();p.moveTo(a-1,y);p.lineTo(b+1,y);stk(p,1)};
+function musBg(a,b){const L=HALL,top=-GY/U-.05,yb=HWB,ye=-L.band,r0=-.89,r1=-.8,ys=yb-.09,M1=MSC,see=(x,m)=>x>a-m&&x<b+m;
+  // the wall lies in the band's shade at the top
+  {const gr=g.createLinearGradient(0,ye,0,ye+.5);gr.addColorStop(0,'rgba(58,38,20,.36)');gr.addColorStop(1,'rgba(58,38,20,0)');fl(rectP(a,ye,b,ye+.5),gr)}
+  // the panelled lower wall. Its panels end behind the columns and the pedestals, so none of their edges runs beside one
+  fl(rectP(a,r1,b,ys),HCOL.wain);L.pn.forEach(([u,v])=>{if(v<a||u>b)return;const p=RRc(u+.075,r1+.085,v-.075,ys-.075,.014);fl(p,HCOL.wain2);g.save();g.clip(p);fl(rectP(u,r1,v,r1+.13),'rgba(34,18,8,.24)');fl(rectP(u,ys-.1,v,ys),'rgba(226,172,116,.16)');g.restore();ink(p)});
+  fl(rectP(a,r0,b,r1),HCOL.rail);fl(rectP(a,r0+.012,b,r0+.034),hi(HCOL.rail,.1));hLine(a,b,r0);hLine(a,b,r1);fl(rectP(a,ys,b,yb),HCOL.sk);hLine(a,b,ys);hLine(a,b,yb);
+  // the runner, with a gold thread along each side
+  {const p0=-.05,p1=.38;fl(rectP(a,p0,b,p1),HCOL.carpet);const gr=g.createLinearGradient(0,p0,0,p1);gr.addColorStop(0,'rgba(30,8,4,.2)');gr.addColorStop(.4,'rgba(30,8,4,0)');fl(rectP(a,p0,b,p1),gr);[p0+.09,p1-.09].forEach(y=>fl(rectP(a,y-.012,b,y+.012),HCOL.thread));hLine(a,b,p0);hLine(a,b,p1)}
+  // the band under the ceiling: the same moulding and dentils as over the front columns
+  fl(rectP(a,top,b,ye),'#d8caa6');{const d0=ye-.25,d1=ye-.14;fl(rectP(a,d0,b,d1),M1.S[1]);cells(a,b,.15,(i,x)=>cel(rectP2(x+.03,d0-.02,x+.12,d1-.022),M1.L[2],{sd:.012}));fl(rectP(a,top,b,d0),'#dccfae');hLine(a,b,d0);hLine(a,b,d1);fl(rectP(a,ye-.078,b,ye-.062),M1.ink);hLine(a,b,ye)}
+  // the way out: the same oak door as outside, with daylight in its fanlight
+  {const x=L.ex[0].x;if(see(x,1.2))tf(x,yb,1.5,()=>museumDoor(0,0,.58,1.3,1))}
+  // the columns, each with a lantern
+  L.pil.forEach((x,i)=>{if(!see(x,1.6))return;tf(x,0,1.8,()=>museumCol(0,yb/1.8,ye/1.8,.112,i));tf(x,-L.ly,1.7,()=>museumLamp(0,0))});
+  // a lamp on the wall over every exhibit and its light on the wall. A Legendary or better colours it
+  L.ex.forEach(e=>{if((e.t==='ped'||e.t==='frag')&&see(e.x,.8)){hallLight(e.x,e.t==='ped'?topLb(e.k):'');hallLamp(e.x,-HLM)}})}
+// the floor: square slabs of two polished limestones, laid in true perspective. The row the pedestals stand on moves with the wall, nearer rows faster
+function hallFloor(){const L=HALL,y0=GY+HWB*U,k=L.wide?clamp(2.6/VW,.16,.3):.3,mid=camX+VW/2,cx=SW/2,D=.17,W=.86,s=h=>1+k*(-HPB-h),yh=h=>GY-h*U,X=(x,h)=>cx+(x-mid)*s(h)*U,hs=[-HWB],end=(GY-SH)/U-.05;
+  // each colour carries the wall's shade at the top, and the dark near the feet of whoever looks
+  const shd=muteC('#301e10'),lit=c=>{const gr=g.createLinearGradient(0,y0,0,SH);[[0,.34],[.16,.04],[.5,.02],[1,.3]].forEach(([o,a])=>gr.addColorStop(o,'!'+mix(muteC(c),shd,a)));return gr};
+  g.fillStyle=lit(HCOL.floor);g.fillRect(0,y0,SW,SH-y0);
+  let z=1/s(-HWB);for(let i=0;i<9&&hs[hs.length-1]>end;i++){z-=D*W;if(z<.14)break;hs.push(-HPB-(1/z-1)/k)}hs.push(end);
+  const i0=Math.floor((mid-VW/2/s(-HWB)-.5)/W)-1,i1=Math.ceil((mid+VW/2/s(-HWB)+.5)/W)+1,dk=new Path2D(),jo=new Path2D();
+  for(let r=1;r<hs.length;r++){const a=hs[r-1],b=hs[r];for(let i=i0;i<i1;i++)if((i+r)&1){dk.moveTo(X(i*W,a),yh(a));dk.lineTo(X((i+1)*W,a),yh(a));dk.lineTo(X((i+1)*W,b),yh(b));dk.lineTo(X(i*W,b),yh(b));dk.closePath()}if(r<hs.length-1){jo.moveTo(0,yh(b));jo.lineTo(SW,yh(b))}}
+  for(let i=i0;i<=i1;i++){jo.moveTo(X(i*W,-HWB),y0);jo.lineTo(X(i*W,end),yh(end))}
+  g.fillStyle=lit(HCOL.floor2);g.fill(dk);g.lineWidth=OLW*.5;g.strokeStyle='rgba(66,46,28,.42)';g.stroke(jo);}
+// a small brass lamp on the wall: a round plate, a short arm, a hood that throws its light down. (x,y) is the middle of its mouth
+function hallLamp(x,y){tf(x,y,1,()=>{cel(CIR(0,-.225,.06),HCOL.brass,{sd:.016,sc:HCOL.brassS});cord(OPL([0,-.225,0,-.12]),.034,HCOL.brass);
+  const p=new Path2D();p.moveTo(-.04,-.14);p.quadraticCurveTo(0,-.158,.04,-.14);p.bezierCurveTo(.056,-.085,.1,-.05,.132,-.018);p.lineTo(.132,.004);p.lineTo(-.132,.004);p.lineTo(-.132,-.018);p.bezierCurveTo(-.1,-.05,-.056,-.085,-.04,-.14);p.closePath();p._bb=[-.132,-.158,.132,.004];
+  cel(p,HCOL.brass,{sd:.03,sc:HCOL.brassS});cel(ELL(0,.004,.12,.021),'!#ffe7a6',{sd:0})})}
+// a pedestal: a block of limestone on a stepped foot, a velvet cushion on top and a brass name plate on its face
+function pedSpr(k){const nm=k&&M.seen[k]&&M.seen[k]!=='br'?RELIC[k].n:'???';return sprite('hped3|'+nm,[-.56,HPT-.16,.56,HPB+.1],()=>{const b=HPB,t=HPT,S=HCOL;cShad(-.38,.38,b+.012,.04,.42);
+  cel(RRc(-.4,b-.075,.4,b,.014),S.cap,{sd:.02});cel(RRc(-.365,b-.13,.365,b-.07,.028),S.stone,{sd:.018});
+  cel(rectP2(-.33,t+.14,.33,b-.125),S.stone,{sd:.07,dx:1,dy:.2,sc:S.stoneS});
+  {const p=PL([-.335,t+.155,.335,t+.155,.4,t+.065,-.4,t+.065],1);p.closePath();p._bb=[-.4,t+.065,.4,t+.155];cel(p,S.stone,{sd:.02,sc:S.stoneS})}cel(RRc(-.42,t,.42,t+.075,.014),S.cap,{sd:.02});
+  cel(cushP(),'#7c2f2c',{sd:.035,sc:'#5e2222'});[-1,1].forEach(d=>cel(CIR(d*.305,t-.022,.026),'#cfa84e',{sd:.008}));
+  const py=(t+.14+b-.125)/2;cel(RRc(-.265,py-.17,.265,py+.17,.012),S.brass,{sd:.035,sc:S.brassS});[-1,1].forEach(d=>[-1,1].forEach(e=>fl(CIR(d*.236,py+e*.141,.011),'#6b4c1a')));
+  if(nm==='???')txt(nm,0,py,.2,S.plateInk,{sh:false,stc:S.plateInk,stw:OLW*.7});else plateText(nm,0,py,.405,.24)})}
+// the cushion, and its front lip: a relic sinks into it, so the lip is drawn over the relic's foot
+const cushP=()=>{const t=HPT,p=new Path2D();p.moveTo(-.29,t+.004);p.bezierCurveTo(-.34,t-.02,-.335,t-.075,-.27,t-.098);p.bezierCurveTo(-.17,t-.118,-.09,t-.092,0,t-.09);p.bezierCurveTo(.09,t-.092,.17,t-.118,.27,t-.098);p.bezierCurveTo(.335,t-.075,.34,t-.02,.29,t+.004);p.closePath();p._bb=[-.32,t-.112,.32,t+.004];return p};
+const cushLip=()=>sprite('hlip',[-.36,HPT-.12,.36,HPT+.03],()=>cushLipD());
+function cushLipD(gr){const t=HPT,p=new Path2D();p.moveTo(-.262,t+.004);p.bezierCurveTo(-.29,t-.02,-.27,t-.05,-.2,t-.058);p.bezierCurveTo(-.1,t-.068,-.06,t-.046,0,t-.046);p.bezierCurveTo(.06,t-.046,.1,t-.068,.2,t-.058);p.bezierCurveTo(.27,t-.05,.29,t-.02,.262,t+.004);p.closePath();p._bb=[-.28,t-.066,.28,t+.004];cel(p,gr?'#766e66':'#8a3632',{sd:.02,sc:gr?'#564f4a':'#6a2826'})}
+// engraved text on a brass plate: up to three lines, as large as fits
+function plateText(s,x,y,w,h,c,mx){const ws=s.split(' '),m=mx||.13;let best=null;
   const opts=[];for(let cut=1;cut<=ws.length;cut++)opts.push(cut===ws.length?[s]:[ws.slice(0,cut).join(' '),ws.slice(cut).join(' ')]);for(let a=1;a<ws.length-1;a++)for(let b=a+1;b<ws.length;b++)opts.push([ws.slice(0,a).join(' '),ws.slice(a,b).join(' '),ws.slice(b).join(' ')]);
-  for(const l of opts){let sz=Math.min(.13,h/(l.length*1.08));for(const t of l)sz=Math.min(sz,.13*w/Math.max(.01,txtW(t,.13)));const sc=sz-(l.length-1)*.004;if(!best||sc>best.sc)best={l,sz,sc}}
+  for(const l of opts){let sz=Math.min(m,h/(l.length*1.08));for(const t of l)sz=Math.min(sz,.13*w/Math.max(.01,txtW(t,.13)));const sc=sz-(l.length-1)*.004;if(!best||sc>best.sc)best={l,sz,sc}}
   const {l,sz}=best;l.forEach((t,i)=>txt(t,x,y+(i-(l.length-1)/2)*sz*1.08,sz,c||HCOL.plateInk,{st:false,sh:false,min:3}))}
-// a cone of light falling on an exhibit's top (at height h), soft at its edges and fading out upward
-function hallLight(lb,h){const c=lb?LB[LBI[lb]].c:'#fff0c8',H=lb?2.3:1.15,W=h>1.5?.5:.29,A=lb?.62:.4;return sprite('hlt|'+lb+'|'+h,[-W-.05,-h-H,W+.05,-h+.02],()=>{const n=9;
-  for(let i=0;i<n;i++){const k=(i+1)/n,gr=g.createLinearGradient(0,-h-H,0,-h);gr.addColorStop(0,rgba(c,0));gr.addColorStop(.45,rgba(c,A/n*.28));gr.addColorStop(1,rgba(c,A/n));fl(PL([-.04-W*.42*k,-h-H,.04+W*.42*k,-h-H,W*(.3+.7*k),-h,-W*(.3+.7*k),-h]),gr)}
-  if(lb)for(let i=0;i<n;i++){const k=(i+1)/n,gr=g.createLinearGradient(0,-h-H,0,-h);gr.addColorStop(0,'rgba(255,244,214,0)');gr.addColorStop(1,`rgba(255,244,214,${.3/n})`);fl(PL([-.03-W*.2*k,-h-H,.03+W*.2*k,-h-H,W*.72*k,-h,-W*.72*k,-h]),gr)}})}
-// the journal's showcase: a panelled cabinet, and on it a glass case in a wooden frame. The old miner's pages are pinned on its green baize;
-// a page still missing leaves a paler patch, like the empty nails on the wall
-function caseSpr(pg){return sprite('hcase2|'+pg.join(','),[-.62,-1.84,.62,HPB+.06],()=>{const yb=HPB;
-  cel(RPB([-.49,yb-.66,.49,yb-.66,.49,yb-.06,-.49,yb-.06],.008,.004,3),'#7a5236',{sd:.07,dx:-.6,sc:'#5e3c28',lw:1});
-  [[-.42,-.05],[.05,.42]].forEach(([a,b],i)=>{const p=RPB([a,yb-.57,b,yb-.57,b,yb-.17,a,yb-.17],.008,.004,5+i);fl(p,'#6a4630');stk(p,.6);stk(SO([a+.02,yb-.185,b-.02,yb-.185]),.4,'rgba(200,150,100,.3)')});
-  cel(RPB([-.54,yb-.11,.54,yb-.11,.55,yb+.005,-.55,yb+.005],.008,.004,8),'#6a4630',{sd:.03,lw:.95});
-  // inside: baize at the back, the pages, a strip of shadow under the top
-  const bx=RPB([-.47,yb-1.5,.47,yb-1.5,.47,yb-.72,-.47,yb-.72],.006,.003,9);fl(bx,'#4c6a4c');g.save();g.clip(bx);
-  JOURNAL.forEach((_,w)=>{if(!w)return;const n=JOURNAL.length-1,x=(w-(n+1)/2)*.42,has=pg.includes(w);tf(x,yb-1.1,1,()=>{
-    if(!has){fl(RPB([-.15,-.21,.15,-.21,.15,.21,-.15,.21],.01,.005,w),'rgba(226,238,200,.16)');fl(CIR(0,-.17,.012),'rgba(20,30,20,.45)');return}
-    fl(RPB([-.14,-.19,.17,-.2,.17,.23,-.14,.23],.01,.005,w),'rgba(16,26,16,.35)');
-    cel(SP([-.155,-.21,-.03,-.215,.1,-.208,.155,-.212,.15,-.05,.157,.1,.13,.2,.05,.214,-.06,.205,-.155,.212,-.15,.05]),'#ecdcb4',{sd:.03,dx:-.5,sc:'#d6c08e',lw:.85});
-    if(w===1)tf(.0,-.09,.2,()=>cel(PL([-.3,.2,-.36,-.16,-.16,.02,0,-.26,.16,.02,.36,-.16,.3,.2]),'#c9a45a',{sd:0,lw:.5}));else tf(0,-.09,.2,()=>cel(PL([-.14,.26,-.2,-.04,-.02,-.34,.16,-.1,.16,.2]),'#a68ee0',{sd:0,lw:.5}));
-    for(let i=0;i<5;i++)stk(SO([-.11,.0+i*.036,-.02,-.004+i*.036,i===4?.03:.11,.002+i*.036]),.35,'rgba(70,48,28,.7)');
-    cel(CIR(0,-.18,.018),HCOL.brass,{sd:0,lw:.55})},(w%2?-1:1)*.045)});
-  {const gr=g.createLinearGradient(0,yb-1.5,0,yb-1.34);gr.addColorStop(0,'rgba(14,20,12,.42)');gr.addColorStop(1,'rgba(14,20,12,0)');fl(bx,gr)}
-  // the glass
-  fl(bx,'rgba(220,238,240,.1)');fl(PL([-.4,yb-.72,-.12,yb-1.5,.02,yb-1.5,-.26,yb-.72]),'rgba(255,255,255,.15)');fl(PL([-.2,yb-.72,.08,yb-1.5,.12,yb-1.5,-.16,yb-.72]),'rgba(255,255,255,.12)');g.restore();
-  // its frame, the lock, the top
-  plank(-.47,yb-.7,-.47,yb-1.52,.07,'#7a5236',{sd:.015,lw:.9});plank(.47,yb-.7,.47,yb-1.52,.07,'#7a5236',{sd:.015,lw:.9});
-  cel(RPB([-.54,yb-.76,.54,yb-.76,.54,yb-.65,-.54,yb-.65],.007,.003,11),'#8c6444',{sd:.025,lw:.95});cel(RPB([-.045,yb-.79,.045,yb-.79,.045,yb-.69,-.045,yb-.69],.006,.003,12),HCOL.brass,{sd:.01,lw:.75});fl(CIR(0,yb-.75,.013),'#3a2a14');
-  cel(RPB([-.52,yb-1.55,.52,yb-1.55,.51,yb-1.48,-.51,yb-1.48],.006,.003,13),'#7a5236',{sd:.02,lw:.9});cel(RPB([-.56,yb-1.62,.56,yb-1.62,.55,yb-1.54,-.55,yb-1.54],.007,.004,14),'#8c6444',{sd:.02,lw:.95})})}
-// a stand for a relic in pieces: a slanted board of dark baize on two legs, the pieces laid on it
-function fragStandSpr(){return sprite('hfst2',[-.38,HPB-1.8,.38,HPB+.06],()=>{const yb=HPB;
-  plank(-.2,yb,-.1,yb-1.12,.07,'#6a4630',{sd:.02,lw:.9});plank(.2,yb,.1,yb-1.12,.07,'#6a4630',{sd:.02,lw:.9});plank(-.16,yb-.4,.16,yb-.4,.05,'#7a5236',{sd:.01,lw:.8});
-  const bd=RPB([-.32,yb-1.72,.32,yb-1.72,.34,yb-1.1,-.34,yb-1.1],.01,.005,4);cel(bd,'#7a5236',{sd:.04,lw:1});const ln=RPB([-.27,yb-1.67,.27,yb-1.67,.29,yb-1.15,-.29,yb-1.15],.006,.003,5);fl(ln,'#ddd0b2');stk(ln,.6);
-  cel(RPB([-.34,yb-1.12,.34,yb-1.12,.34,yb-1.06,-.34,yb-1.06],.005,.003,6),'#8c6444',{sd:.01,lw:.8})})}
+// a lamp's light on the wall and the exhibit under it, soft at its edges. A Legendary or better colours it
+const topLb=k=>{const lb=M.seen&&M.seen[k];return ['l','m','x'].includes(lb)?lb:''};
+function hallLight(x,lb){const c=lb?LB[LBI[lb]].c:'#fff0c8',A=lb?.76:.5,n=12,y0=-HLM,y1=-.72;g.save();g.globalCompositeOperation=LITE;
+  for(let i=0;i<n;i++){const k=(i+1)/n,gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,rgba(c,A/n*1.5));gr.addColorStop(.55,rgba(c,A/n));gr.addColorStop(1,rgba(c,0));const q=new Path2D();q.moveTo(x-.03-.08*k,y0);q.lineTo(x+.03+.08*k,y0);q.lineTo(x+.24+.44*k,y1);q.lineTo(x-.24-.44*k,y1);q.closePath();fl(q,gr)}
+  g.beginPath();g.rect(x-.4,y0,.8,.4);g.clip();rglow(x,y0,.24,c,A*.6);g.restore()}
+// the journal's showcase: a low chest with one drawer, and on it a glass case. The old miner's pages are pinned on its green baize
+function caseSpr(pg){return sprite('hcase6|'+pg.join(','),[-.78,-1.84,.78,HPB+.1],()=>{const b=HPB,wd='#7a5236',wl='#8c6444',ws='#5e3c28',S=HCOL;cShad(-.58,.58,b+.012,.045,.44);
+  cel(RRc(-.56,b-.44,.56,b-.07,.012),wd,{sd:.05,sc:ws});cel(RRc(-.6,b-.095,.6,b,.014),'#6a4630',{sd:.02});
+  {const d=RRc(-.47,b-.365,.47,b-.165,.014);cel(d,wl,{sd:.03,sc:wd});[-1,1].forEach(q=>cel(CIR(q*.355,b-.265,.03),S.brass,{sd:.012,sc:S.brassS}));cel(RRc(-.235,b-.332,.235,b-.198,.01),S.brass,{sd:.02,sc:S.brassS});if(pg.length)plateText('Old journal',0,b-.269,.4,.105);else txt('???',0,b-.265,.115,S.plateInk,{sh:false,stc:S.plateInk,stw:OLW*.5})}
+  // inside: baize at the back, the pages, the top's shade
+  const bx=rectP2(-.5,b-1.49,.5,b-.5);fl(bx,'#4c6a4c');g.save();g.clip(bx);const n=pg.length;
+  pg.forEach((w,i)=>{const z=Math.min(1,2.1/n),x=(i-(n-1)/2)*.45*z;tf(x,b-1.0,z,()=>{const q=SP([-.175,-.27,-.03,-.276,.1,-.268,.178,-.272,.172,-.08,.18,.12,.15,.24,.06,.26,-.06,.25,-.178,.258,-.17,.06]);tf(.012,.018,1,()=>fl(q,'rgba(14,24,14,.4)'));cel(q,'#ecdcb4',{sd:.03,dx:-.5,sc:'#d6c08e'});
+    if(w===1)tf(0,-.052,.27,()=>ICO('crown'));else tf(0,-.052,.27,()=>ICO('shard'));
+    for(let j=0;j<4;j++)stk(OPL([-.12,.105+j*.038,j===3?.02:.12,.105+j*.038]),.5,'#8a6a48');cel(CIR(0,-.232,.02),S.brass,{sd:.006})},(w%2?-1:1)*.04)});
+  {const gr=g.createLinearGradient(0,b-1.49,0,b-1.26);gr.addColorStop(0,'rgba(14,20,12,.5)');gr.addColorStop(1,'rgba(14,20,12,0)');fl(bx,gr)}
+  fl(PL([-.38,b-.5,-.04,b-1.49,.1,b-1.49,-.24,b-.5],1),'rgba(255,255,255,.13)');fl(PL([-.18,b-.5,.16,b-1.49,.21,b-1.49,-.13,b-.5],1),'rgba(255,255,255,.1)');g.restore();ink(bx);
+  // the frame round the glass, the ledge it stands on, the top
+  [-1,1].forEach(d=>cel(rectP2(d*.525-.045,b-1.5,d*.525+.045,b-.49),wd,{sd:.02,sc:ws}));cel(RRc(-.61,b-.53,.61,b-.43,.014),wl,{sd:.022,sc:wd});
+  cel(RRc(-.59,b-1.55,.59,b-1.46,.012),wd,{sd:.02,sc:ws});cel(RRc(-.64,b-1.63,.64,b-1.535,.014),wl,{sd:.022,sc:wd})})}
+// an easel for a relic in pieces: a drawing board on two legs and a prop, the pieces laid out on its paper, the relic's name on the bar
+function fragStandSpr(k){return sprite('hfst5|'+k,[-.56,-1.8,.56,HPB+.1],()=>{const b=HPB,wd='#7a5236',wl='#8c6444',ws='#5e3c28',S=HCOL,leg=(x0,y0,x1,y1,w)=>{const p=PL([x0-w,y0,x0+w,y0,x1+w,y1,x1-w,y1],1);p.closePath();p._bb=[Math.min(x0,x1)-w,y0,Math.max(x0,x1)+w,y1];cel(p,wd,{sd:.02,dx:1,dy:0,sc:ws})};
+  cShad(-.36,.36,b+.012,.035,.36);leg(0,-1.1,0,b-.06,.032);leg(-.13,-1.68,-.33,b,.04);leg(.13,-1.68,.33,b,.04);
+  cel(RRc(-.34,b-.53,.34,b-.25,.012),wd,{sd:.02,sc:ws});cel(RRc(-.27,b-.5,.27,b-.28,.01),S.brass,{sd:.02,sc:S.brassS});plateText(RELIC[k].n,0,b-.39,.45,.185,null,.11);
+  cel(RRc(-.36,-1.62,.36,-1.0,.012),wl,{sd:.04,sc:wd});const p=rectP2(-.3,-1.565,.3,-1.045);fl(p,'#ecdcb8');ink(p);cel(RRc(-.42,-1.06,.42,-.965,.014),wl,{sd:.022,sc:wd});cel(RRc(-.07,-1.68,.07,-1.575,.012),wd,{sd:.014,sc:ws})})}
 // how far below its centre each relic's drawing reaches, so it rests on the cushion
-const RBOT={};function relBot(k){if(RBOT[k]!==undefined)return RBOT[k];const s=relicSpr(k,'c',24),c=s.c,W=c.width,d=c.getContext('2d').getImageData(0,0,W,W).data;let rb=W-1;
+const RBOT={};function relBot(k){if(RBOT[k]!==undefined)return RBOT[k];const s=relicSpr(k,'c',24,0,1),c=s.c,W=c.width,d=c.getContext('2d').getImageData(0,0,W,W).data;let rb=W-1;
   outer:for(let y=W-1;y>=0;y--)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>60){rb=y;break outer}return RBOT[k]=(rb+.5)/W*2*s.E-s.E}
-// a frame on the wall, by what it holds: the nail and wire above it, the brass plate below
-function achSpr(w){const L=HALL,a=w.a,t=M.ach[a.k],d=M.achD[a.k]||{},fw=L.fw,fh=L.fh,ph=L.ph,o=a.o;
+// a frame on the wall, by what it holds: the nail and wire above it, the brass plate below. The plate is as wide as the frame
+function achSpr(w){const L=HALL,a=w.a,t=M.ach[a.k],d=M.achD[a.k]||{},fw=L.fw,fh=L.fh,ph=L.ph,o=a.o,off=((w.x-L.X0)/L.sp%1+1)%1;
   let st=t?'1':'0';if(t){if(o==='gauge')st+=M.deep;if(o==='slate')st+=gdWins();if(o==='paint'||o==='tragedy')st+=hallRel(a).k+hallRel(a).lb;if(o==='medal'||o==='medals')st+=STC.map(k=>(M.mgBest[k]||0)>=MEDAL[k][2]?1:0).join('')}
-  return sprite('ha|'+a.k+'|'+st+'|'+fw+'|'+L.cs.toFixed(2),[-fw/2-.12,-fh/2-.2,fw/2+.12,fh/2+.06+ph],()=>{
-    const pt=t?a.pl:(a.hid?'':a.h);
-    if(!t&&!a.hid){fl(RPB([-fw/2-.02,-fh/2-.02,fw/2+.02,-fh/2-.02,fw/2+.02,fh/2+.02,-fw/2-.02,fh/2+.02],.015,.01,a.k.length),'rgba(232,216,184,.55)');nail(0,-fh/2-.1)}
-    else if(!t)clothOver(fw,fh);
-    else achObj(a,t,d,fw,fh);
-    if(pt){const pw=Math.min(L.cs*.9,fw+.18),py=fh/2+.04+ph/2;cel(RPB([-pw/2,py-ph/2,pw/2,py-ph/2,pw/2,py+ph/2,-pw/2,py+ph/2],.005,.003,3),HCOL.brass,{sd:.02,lw:.8});[-pw/2+.035,pw/2-.035].forEach(x=>fl(CIR(x,py,.011),HCOL.brassS));plateText(pt,0,py-(/[gjpqy]/.test(pt)?.007:0),pw-.13,ph*.76)}})}
+  return sprite('ha3|'+a.k+'|'+st+'|'+fw+'|'+ph+'|'+(t?'':off.toFixed(2)),[-fw/2-.14,-fh/2-.22,fw/2+.14,fh/2+.1+ph],()=>{
+    if(!t&&!a.hid)freshPaper(fw,fh,L.X0-w.x);else if(!t)clothOver(fw,fh);else achObj(a,t,d,fw,fh);
+    const pt=t?a.pl:a.hid?'???':a.h,py=fh/2+.07+ph/2;cel(RRc(-fw/2,py-ph/2,fw/2,py+ph/2,.01),HCOL.brass,{sd:.022,sc:HCOL.brassS});[-1,1].forEach(q=>fl(CIR(q*(fw/2-.045),py,.012),'#6b4c1a'));
+    if(pt==='???')txt(pt,0,py,.13,HCOL.plateInk,{sh:false,stc:HCOL.plateInk,stw:OLW*.5});else plateText(pt,0,py-(/[gjpqy]/.test(pt)?.006:0),fw-.21,ph*.8,null,.14)})}
+// where a frame will hang: the paper kept its colour there, so its stripes run on, only fresher; dust has settled along the old edge
+function freshPaper(fw,fh,o){const X=fw/2,Y=fh/2,p=RRc(-X,-Y,X,Y,.012);for(let i=3;i;i--){g.lineWidth=.016*i;g.strokeStyle='rgba(92,66,38,.1)';g.stroke(p)}
+  g.save();g.clip(p);fl(p,HCOL.fresh);fl(hallStripes(-X,X,-Y,Y,o),HCOL.fresh2);g.restore();nail(0,-Y-.12)}
 // the relic a painting or a tragedy shows
 function hallRel(a){const d=M.achD[a.k]||{};if(d.k&&RELIC[d.k])return {k:d.k,lb:d.lb||a.lb||'c'};const lb=a.lb||'l';const r=M.inv.find(r=>r.lb===lb);return {k:r?r.k:POOL.find(k=>M.seen[k]===lb)||POOL[0],lb}}
-function nail(x,y){fl(CIR(x+.01,y+.012,.026),'rgba(40,26,14,.35)');cel(CIR(x,y,.022),'#8a8478',{sd:0,lw:.7})}
-function wire(fw,fh,y0){const p=new Path2D();p.moveTo(-fw*.3,-fh/2+.04);p.lineTo(0,y0);p.lineTo(fw*.3,-fh/2+.04);g.save();g.lineJoin='round';g.lineWidth=OLW*.55/K;g.strokeStyle=OUT;g.stroke(p);g.restore()}
-function frameBox(fw,fh,c,b,inner,seed){const o=RPB([-fw/2,-fh/2,fw/2,-fh/2,fw/2,fh/2,-fw/2,fh/2],.008,.004,seed);cel(o,c,{sd:.03,dx:-.5,lw:1});const i=RPB([-fw/2+b,-fh/2+b,fw/2-b,-fh/2+b,fw/2-b,fh/2-b,-fw/2+b,fh/2-b],.006,.003,seed+1);fl(i,inner);stk(i,.7,OUT);return i}
+function nail(x,y){fl(CIR(x+.012,y+.016,.028),'rgba(40,26,14,.32)');cel(CIR(x,y,.024),'#8a8478',{sd:0})}
+function wire(fw,fh,y0){const p=new Path2D();p.moveTo(-fw*.3,-fh/2+.04);p.lineTo(0,y0);p.lineTo(fw*.3,-fh/2+.04);g.save();g.lineJoin='round';g.lineWidth=OLW*.75/K;g.strokeStyle=OUT;g.stroke(p);g.restore()}
+// a frame with mitred corners round its opening; a gilt one has a bead along the middle of its moulding
+function frameBox(fw,fh,c,b,inner,gilt){const X=fw/2,Y=fh/2,o=RRc(-X,-Y,X,Y,.012);cel(o,c,{sd:.045,sc:sh(c,.15)});
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([p,q])=>stk(OPL([p*(X-.008),q*(Y-.008),p*(X-b),q*(Y-b)]),.5,sh(c,.3)));
+  if(gilt){const m=b*.46,q=rectP(-X+m,-Y+m,X-m,Y-m);g.save();g.lineJoin='miter';g.lineWidth=b*.2;g.strokeStyle=hi(c,.16);g.stroke(q);g.restore()}
+  const i=rectP2(-X+b,-Y+b,X-b,Y-b);fl(i,inner);ink(i);return i}
+const GILT='#c79c47',WALN='#6b452e';
 function achObj(a,t,d,fw,fh){const o=a.o,ny=-fh/2-.12;
-  if(o==='cert'){wire(fw,fh,ny);nail(0,ny);frameBox(fw,fh,'#5e3c28',.055,'#efe0bc',2);
-    const pw=fw-.11,ph=fh-.11,c=a.seal||'#9a3428';tf(a.em==='belt'?0:-pw*.1,a.em==='belt'?-ph*.06:0,ph*.81,()=>ICO(a.em));
-    cel(CIR(pw/2-.085,ph/2-.085,.053),c,{sd:.012,lw:1});stk(CIR(pw/2-.085,ph/2-.085,.028),.4,hi(c,.24))}
-  else if(o==='paint'||o==='tragedy'){const r=hallRel(a),tr=o==='tragedy';wire(fw,fh,ny);nail(0,ny);
-    const ip=frameBox(fw,fh,tr?'#2e2826':'#c49a4a',tr?.07:.075,tr?'#4c4642':'#3a2c22',6);
-    if(!tr){stk(RPB([-fw/2+.035,-fh/2+.035,fw/2-.035,-fh/2+.035,fw/2-.035,fh/2-.035,-fw/2+.035,fh/2-.035],.004,.002,7),.45,'#e6c27a')}
-    g.save();g.clip(ip);const gr=g.createRadialGradient(0,0,.02,0,0,fw*.5);gr.addColorStop(0,tr?'#6a625c':'#6a5038');gr.addColorStop(1,tr?'#4c4642':'#3a2c22');g.fillStyle=gr;g.fillRect(-fw/2,-fh/2,fw,fh);
-      fl(rectP(-fw/2,fh*.18,fw/2,fh/2),tr?'rgba(30,26,24,.4)':'rgba(30,18,10,.35)');tf(0,fh*.027,fh*.27,()=>relicCharm(r.k,tr?'pl':r.lb,{seed:3,glow:!tr}));g.restore();
-    if(tr){fl(PL([-fw/2,-fh/2+.16,-fw/2+.16,-fh/2,-fw/2+.25,-fh/2,-fw/2,-fh/2+.25]),'#1c1816');stk(PL([-fw/2,-fh/2+.16,-fw/2+.16,-fh/2,-fw/2+.25,-fh/2,-fw/2,-fh/2+.25]),.6,OUT)}}
-  else if(o==='trophy'){nail(0,ny+.04);const sh=SP([-fw*.36,-fh*.42,fw*.36,-fh*.42,fw*.34,fh*.1,0,fh*.46,-fw*.34,fh*.1]);cel(sh,'#7a5236',{sd:.05,dx:-.6,sc:'#5e3c28',lw:1});
-    stk(SP([-fw*.28,-fh*.34,fw*.28,-fh*.34,fw*.26,fh*.07,0,fh*.36,-fw*.26,fh*.07]),.5,'rgba(220,170,110,.35)');
-    tf(0,-fh*(a.tr==='crown'?.07:.03),fh*(a.tr==='crown'?.6:.66),()=>ICO(a.tr==='crown'?'crown':'shard'))}
-  else if(o==='medal'||o==='medals'){wire(fw,fh,ny);nail(0,ny);const ip=frameBox(fw,fh,'#5e3c28',.05,'#3c5a42',10);g.save();g.clip(ip);fl(rectP(-fw/2,-fh/2,fw/2,-fh*.05),'rgba(255,255,255,.04)');g.restore();
-    const ks=o==='medal'?[STC.find(k=>(M.mgBest[k]||0)>=MEDAL[k][2])||'str']:STC,n=ks.length,iw=fw-.1;ks.forEach((k,i)=>tf(n>1?(-1.5+i)*iw*.19:0,0,n>1?iw*.52:(fh-.1)*.88,()=>ICO('medal',3,k,n>1)))}
-  else if(o==='slate'){const n=gdWins(),sy=-fh/2+.02;const p=new Path2D();p.moveTo(-fw*.28,sy);p.lineTo(0,ny);p.lineTo(fw*.28,sy);g.save();g.lineWidth=OLW*.5/K;g.strokeStyle='#a08a68';g.stroke(p);g.restore();nail(0,ny);
-    const ip=frameBox(fw,fh,'#9a7048',.05,'#3c4242',12);g.save();g.clip(ip);fl(EL(-fw*.15,-fh*.15,fw*.3,fh*.2,0),'rgba(255,255,255,.04)');
-      const m=Math.min(n,15),gx=fw*.2;for(let i=0;i<m;i++){const grp=(i/5)|0,j=i%5,x0=-fw/2+.1+grp*gx*1.15;if(j<4){const x=x0+j*gx*.22;stk(SO([x,-fh*.22,x+.008,fh*.2]),.5,'#e6e2d6')}else stk(SO([x0-.03,fh*.12,x0+gx*.8,-fh*.14]),.5,'#e6e2d6')}
-      if(n>15)txt('+'+(n-15),fw*.32,fh*.24,.1,'#e6e2d6',{st:false,sh:false});g.restore()}
-  else if(o==='gauge'){nail(0,ny);const R=Math.min(fw,fh)*.46,cy=.02;stk(SO([0,ny,0,cy-R]),.55);
-    cel(CIR(0,cy,R),HCOL.brass,{sd:.04,dx:-.6,sc:HCOL.brassS,lw:1});cel(CIR(0,cy,R*.8),'#efe2c0',{sd:0,lw:.7});
-    for(let i=0;i<=10;i++){const an=Math.PI*(.75+i*.15),r0=R*(i%5?.66:.58);stk(SO([Math.cos(an)*r0,cy+Math.sin(an)*r0,Math.cos(an)*R*.74,cy+Math.sin(an)*R*.74]),.35,'#4a3828')}
-    const f=clamp((M.deep-1)/19,0,1),an=Math.PI*(.75+f*1.5);plank(0,cy,Math.cos(an)*R*.64,cy+Math.sin(an)*R*.64,.03,'#8a2a20',{sd:0,lw:.6});cel(CIR(0,cy,R*.1),HCOL.brassS,{sd:0,lw:.6});
-    txt(String(M.deep),0,cy+R*.42,R*.36,'#3a2814',{st:false,sh:false})}}
-// the dust sheet over a frame that only luck uncovers
-// the cloth drapes to just under the frame; its hem stays clear of the brass plate below
-function clothOver(fw,fh){const ny=-fh/2-.12;nail(0,ny);const p=new Path2D();p.moveTo(0,ny-.01);p.quadraticCurveTo(-fw*.3,ny+.02,-fw/2-.06,-fh/2+.08);p.lineTo(-fw/2-.04,fh/2+.005);p.quadraticCurveTo(-fw*.3,fh/2+.035,-fw*.12,fh/2+.01);p.quadraticCurveTo(0,fh/2+.04,fw*.15,fh/2+.012);p.quadraticCurveTo(fw*.32,fh/2+.035,fw/2+.04,fh/2+.008);p.lineTo(fw/2+.06,-fh/2+.08);p.quadraticCurveTo(fw*.3,ny+.02,0,ny-.01);p.closePath();
-  cel(p,'#bcae92',{sd:.05,dx:-.5,sc:'#a29478',lw:1});[[-.18,.1],[.05,.2],[.24,.06]].forEach(([x,s])=>stk(SO([x*fw*.5,ny+.06,x*fw*1.3,fh/2-.04-s*.1]),.45,'rgba(90,74,52,.5)'))}
-const clothSpr=()=>sprite('hcloth|'+HALL.fw,[-HALL.fw/2-.12,-HALL.fh/2-.2,HALL.fw/2+.12,HALL.fh/2+.1],()=>clothOver(HALL.fw,HALL.fh));
+  if(o==='cert'){const b=a.seal?.085:.07,pw=fw-b*2,ph=fh-b*2;wire(fw,fh,ny);nail(0,ny);frameBox(fw,fh,a.seal?GILT:WALN,b,'#efe1be',a.seal);const z=a.em==='belt'?pw/1.58:Math.min(ph*.86,pw*.86);tf(0,0,z,()=>a.em==='rat'?ICO('rat',1):ICO(a.em))}
+  else if(o==='paint'||o==='tragedy'){const r=hallRel(a),tr=o==='tragedy',b=.09;wire(fw,fh,ny);nail(0,ny);
+    // the relic stands on a table before a plain backdrop in its label's colour; what was lost is only a grey memory
+    const lc=tr?'#8b857c':({x:'#b9c8e8',cu:'#8a6f8e',c:'#a99c84'})[r.lb]||LB[LBI[r.lb]].c,c0=tr?'#b5aea2':mix(lc,'#f6ead0',.68),c1=tr?'#837b70':mix(lc,'#b79a72',.5),tb=tr?'#5c544c':'#8a5a3c',ip=frameBox(fw,fh,tr?'#38302c':GILT,b,c1,!tr),R=(fh-2*b)*.36,yt=(fh/2-b)*.52;
+    g.save();g.clip(ip);{const gr=g.createRadialGradient(-fw*.08,-fh*.12,.02,0,0,fw*.56);gr.addColorStop(0,c0);gr.addColorStop(1,c1);fl(ip,gr)}fl(rectP(-fw,yt-.012,fw,fh),tb);fl(rectP(-fw,yt,fw,yt+.03),hi(tb,.1));stk(OPL([-fw,yt-.012,fw,yt-.012]),1);
+      const q=R/HRR,cy=yt+.075;shadowE(0,cy+.004,.33*q,.035*q,.5);const cu=fn=>tf(0,cy-HPT*q,q,fn);cu(()=>{cel(cushP(),tr?'#6a625c':'#7c2f2c',{sd:.035,sc:tr?'#4e4844':'#5e2222'});if(!tr)[-1,1].forEach(d=>cel(CIR(d*.305,HPT-.022,.026),'#cfa84e',{sd:.008}))});
+      tf(0,cy-(.018+relBot(r.k)*HRR)*q,R,()=>relicCharm(r.k,tr?'pl':r.lb,{seed:3,glow:false,st:1}));cu(()=>cushLipD(tr));g.restore();ink(ip)}
+  else if(o==='trophy'){// a shield of walnut, hung by its brass ring
+    nail(0,ny);tf(0,ny+.052,1,()=>cel(RING(.056,.03),HCOL.brass,{sd:.008}));const W=fh*.46,H=fh*.49,sd=k=>{const p=new Path2D(),w=W*k,h=H*k;p.moveTo(-w,-h);p.quadraticCurveTo(0,-h*.86,w,-h);p.bezierCurveTo(w*1.06,-h*.1,w*.8,h*.62,0,h);p.bezierCurveTo(-w*.8,h*.62,-w*1.06,-h*.1,-w,-h);p.closePath();p._bb=[-w,-h,w,h];return p},q=sd(1);
+    tf(0,-fh*.035-.034,1,()=>{cel(q,'#7f5637',{sd:.05,sc:'#5e3c28'});const i=sd(.82);fl(i,'#5e3c28');ink(i);tf(0,-fh*.02,fh*(a.tr==='crown'?.6:.62),()=>ICO(a.tr==='crown'?'crown':'shard'))})}
+  else if(o==='medal'||o==='medals'){wire(fw,fh,ny);nail(0,ny);const b=.07,ip=frameBox(fw,fh,WALN,b,'#41614a');
+    const ks=o==='medal'?[STC.find(k=>(M.mgBest[k]||0)>=MEDAL[k][2])||'str']:STC,m=ks.length,iw=fw-2*b,ih=fh-2*b;g.save();g.clip(ip);{const gr=g.createLinearGradient(0,-ih/2,0,ih/2);gr.addColorStop(0,'rgba(16,26,16,.36)');gr.addColorStop(.4,'rgba(16,26,16,0)');fl(ip,gr)}g.restore();
+    ks.forEach((k,i)=>tf(m>1?(-1.5+i)*iw*.235:0,0,m>1?Math.min(ih*.8,iw*.36):ih*.88,()=>ICO('medal',3,k,m>1)))}
+  else if(o==='slate'){const n=gdWins();wire(fw,fh,ny);nail(0,ny);const ip=frameBox(fw,fh,'#9a7048',.065,'#454c4c'),X=fw/2-.065,Y=fh/2-.065;g.save();g.clip(ip);
+      // the marks in fives, two rows of three
+      const m=Math.min(n,30),gw=X*2/3.4,rh=Y*.86;for(let i=0;i<m;i++){const gi=(i/5)|0,j=i%5,col=gi%3,row=(gi/3)|0,x0=-gw*1.5+gw*col+gw*.16,y0=m>15?(row?.04:-Y*.88):-rh*.5,h=m>15?rh*.86:rh,st=gw*.17;stk(j<4?OPL([x0+j*st,y0+.012*(j%2),x0+j*st+.008,y0+h-.012*((j+1)%2)]):OPL([x0-st*.5,y0+h*.78,x0+st*3.5,y0+h*.2]),1,'#e9e4d6')}
+      if(n>30)txt('+'+(n-30),X-.09,Y-.07,.11,'#e9e4d6',{st:false,sh:false});g.restore()}
+  else if(o==='gauge'){// the depth gauge, hung by its ring like a watch
+    nail(0,ny);const R=Math.min(fw,fh)*.47,cy=fh/2-R;tf(0,ny+.052,1,()=>cel(RING(.056,.03),HCOL.brass,{sd:.008}));{const nk=rectP2(-.035,ny+.095,.035,cy-R+.03);if(cy-R>ny+.1)cel(nk,HCOL.brass,{sd:0})}
+    cel(CIR(0,cy,R),HCOL.brass,{sd:.045,sc:HCOL.brassS});cel(CIR(0,cy,R*.8),'#f1e6c9',{sd:0});
+    for(let i=0;i<=10;i++){const an=Math.PI*(.75+i*.15),r0=R*(i%5?.62:.54);stk(OPL([Math.cos(an)*r0,cy+Math.sin(an)*r0,Math.cos(an)*R*.71,cy+Math.sin(an)*R*.71]),i%5?.6:1,'#4a3828')}
+    txt(String(M.deep),0,cy+R*.46,R*.4,'#3a2814',{st:false,sh:false});
+    const f=clamp((M.deep-1)/19,0,1),an=Math.PI*(.75+f*1.5);tf(0,cy,1,()=>{const q=PL([-R*.2,-R*.1,R*.62,-R*.018,R*.62,R*.018,-R*.2,R*.1],1);q.closePath();q._bb=[-R*.2,-R*.1,R*.62,R*.1];cel(q,'#b8432f',{sd:0})},an);cel(CIR(0,cy,R*.13),HCOL.brass,{sd:0})}}
+// a dust sheet over a picture that only luck uncovers: its cord and nail above, the gilt lower edge below the hem
+function sheetP(fw,fh,k){const X=fw/2+.03,Y=fh/2,h=Y-.13+(k||0),p=new Path2D();p.moveTo(-X+.05,-Y-.028);p.quadraticCurveTo(0,-Y-.012,X-.05,-Y-.028);p.quadraticCurveTo(X+.012,-Y-.016,X+.012,-Y+.05);p.bezierCurveTo(X+.03,-Y*.2,X-.005,h*.5,X+.03,h-.01);p.quadraticCurveTo(X-fw*.09,h+.045,X-fw*.2,h);p.quadraticCurveTo(fw*.13,h-.03,fw*.02,h+.028);p.quadraticCurveTo(-fw*.11,h+.06,-fw*.21,h+.006);p.quadraticCurveTo(-fw*.31,h-.026,-fw*.39,h+.026);p.quadraticCurveTo(-X+.03,h+.05,-X-.028,h+.012);p.bezierCurveTo(-X+.006,h*.5,-X-.03,-Y*.2,-X-.012,-Y+.05);p.quadraticCurveTo(-X-.012,-Y-.016,-X+.05,-Y-.028);p.closePath();p._bb=[-X-.03,-Y-.03,X+.03,h+.05];return p}
+function sheet(fw,fh){const X=fw/2+.03,Y=fh/2,h=Y-.13,p=sheetP(fw,fh);cel(p,'#cfc3a8',{sd:.06,sc:'#a89a7c'});g.save();g.clip(p);
+  // folds fall from the two corners it hangs on and from the middle
+  [[-X+.07,-Y+.05,-fw*.36,-.02,-fw*.38,h],[-X+.13,-Y+.03,-fw*.22,0,-fw*.2,h],[-fw*.05,-Y+.1,-fw*.02,.02,fw*.02,h],[X-.13,-Y+.03,fw*.22,-.02,fw*.24,h],[X-.07,-Y+.05,fw*.38,0,fw*.37,h]].forEach(a=>{stk(SO(a),1,'#9b8c6c');g.save();g.translate(.02,0);stk(SO(a),1,'rgba(255,250,232,.5)');g.restore()});g.restore();ink(p)}
+function clothOver(fw,fh){const ny=-fh/2-.12;wire(fw,fh,ny);nail(0,ny);frameBox(fw,fh,GILT,.09,'#5a4632',1);sheet(fw,fh)}
+// the sheet lies at the foot of the wall once it has fallen
+const sheetHeap=z=>sprite('hheap|'+z,[-.5,-.24,.5,.08],()=>tf(0,0,z,()=>{cShad(-.32,.32,.012,.03,.36);const p=new Path2D();p.moveTo(-.4,.01);p.bezierCurveTo(-.43,-.05,-.34,-.08,-.29,-.09);p.bezierCurveTo(-.26,-.17,-.14,-.15,-.1,-.17);p.bezierCurveTo(-.03,-.22,.07,-.19,.11,-.14);p.bezierCurveTo(.18,-.16,.26,-.13,.28,-.08);p.bezierCurveTo(.36,-.08,.43,-.03,.4,.01);p.quadraticCurveTo(.2,.03,0,.02);p.quadraticCurveTo(-.2,.03,-.4,.01);p.closePath();p._bb=[-.42,-.2,.42,.03];cel(p,'#cfc3a8',{sd:.05,sc:'#a89a7c'});g.save();g.clip(p);[[-.3,-.08,-.2,-.03,-.24,.02],[-.1,-.16,-.06,-.07,-.12,.01],[.1,-.13,.04,-.06,.08,.02],[.27,-.08,.2,-.04,.24,.01]].forEach(a=>stk(SO(a),1,'#9b8c6c'));g.restore();ink(p)}));
+const clothSpr=()=>sprite('hcloth2|'+HALL.fw,[-HALL.fw/2-.12,-HALL.fh/2-.1,HALL.fw/2+.12,HALL.fh/2+.1],()=>sheet(HALL.fw,HALL.fh));
 // test menu: fill the Museum (every relic at some rarity, a few lost or in pieces, a mix of achievements), or empty it
 function hallFill(){const LBS=['c','r','e','l','m','x','cu'],SR=['Tunnel Rat','Mole Brute','boss:Burrow King','forge',null];POOL.forEach((k,i)=>{RSRC=SR[i%SR.length];const lb=LBS[i%LBS.length];gainRel(k,lb,lb==='cu'?Object.keys(CURSE)[i%Object.keys(CURSE).length]:null);RSRC=null});
   [POOL[2],POOL[9]].forEach(k=>{M.inv=M.inv.filter(r=>r.k!==k)});RA=null;rDirty=true;M.frag[POOL[1]]=2;M.frag[POOL[6]]=1;M.jp=Object.assign(M.jp||{},{1:1});
+  if(!gdWins())M.gd={...M.gd,5:7};
   ['coin','floor','rig','fight','gold1','deep','king','tally','ten','forged'].forEach(k=>achGet(k));achGet('trag',{k:POOL[2],lb:'m'});achGet('luck1',{k:POOL[4],lb:'l'});achPoll();HALL.k='';save()}
 function hallEmpty(){Object.assign(M,{inv:[],carry:[],seen:{},frag:{},ach:{},achD:{},hseen:{},ssrc:{},achC:{},jp:{},jpR:{},legD:null,elN:0});RA=null;rDirty=true;HALL.k='';HN=0;HC=null;save()}
-function renderHall(t){const L=hallLay();hallHover(performance.now()/1000);HL.y0=0;HL.h=SH;HL.maxX=(L.len+2)*U+SW;HL.id='mus|'+L.k;strip(HL,camX*U);
+function renderHall(t){const L=hallLay();hallHover(performance.now()/1000);hallFloor();HL.y0=0;HL.h=GY+.44*U;HL.maxX=(L.len+2)*U+SW;HL.id='mus|'+L.k;strip(HL,camX*U);
   const vis=(x,m)=>{const px=(x-camX)*U;return px>-m*U&&px<SW+m*U},glint=(x,y,i)=>{const k=((t/2.6+i*.37)%1)/.14;if(k<1)twinkle(x,y,.1*Math.sin(k*Math.PI),'#ffe7a0')};
-  // lamp light on the pilasters, live
-  L.pil.forEach((x,i)=>{if(i===0||i===L.pil.length-1||!vis(x,1.2))return;tf((x-camX)*U,GY-L.y1*U,U,()=>{const fk=Math.sin(t*7+i)*.01+Math.sin(t*11.3+i*2)*.008;lglow(0,-.02,.75,'#ffc860',.18+fk*2);
-    const fp=SP([0,-.11-fk,.025,-.04,.018,.02,-.018,.02,-.025,-.04]);fl(fp,'#ffcf5a');fl(SP([0,-.07-fk,.012,-.02,0,.015,-.012,-.02]),'#fff6d0')})});
-  // a small soft light from above on every exhibit; a Legendary or better stands in a stronger one, in its own colour
-  g.save();g.globalCompositeOperation=LITE;L.ex.forEach(e=>{if(e.t==='door'||!vis(e.x,1.2))return;const lb=e.t==='ped'&&M.seen[e.k],top=['l','m','x'].includes(lb),fk=top?.9+.1*Math.sin(t*1.7+e.i):1;
-    g.globalAlpha=fk;blit(hallLight(top?lb:'',e.t==='case'?1.62:-HPT),(e.x-camX)*U,GY)});g.restore();
-  // the frames
-  L.aw.forEach(w=>{if(!vis(w.x,1))return;const sp=achSpr(w),sx=(w.x-camX)*U,sy=GY-w.y*U;blit(sp,sx,sy);const a=w.a;
-    if(a.hid&&M.ach[a.k]&&!(M.achC||{})[a.k]){if(HCL[a.k]===undefined)HCL[a.k]=t+.4;const p=clamp((t-HCL[a.k])/1.3,0,1);
-      if(p>=1){(M.achC=M.achC||{})[a.k]=1;save()}else{g.save();g.globalAlpha=1-p*p;blit(clothSpr(),sx,sy+p*p*1.6*U);g.restore()}}
+  // the lanterns' light moves a little
+  L.pil.forEach((x,i)=>{if(!vis(x,1.4))return;const fk=Math.sin(t*7+i)*.01+Math.sin(t*11.3+i*2)*.008;tf((x-camX)*U,GY-L.ly*U,U,()=>lglow(0,.2,.95,'#ffc860',.2+fk*2.4))});
+  // the frames. The sheet slips off one that luck has just uncovered, falls beside the pedestal and stays there until he leaves
+  const fall=[];L.aw.forEach(w=>{if(!vis(w.x,1.2))return;const sp=achSpr(w),sx=(w.x-camX)*U,sy=GY-w.y*U;blit(sp,sx,sy);const a=w.a;
+    if(a.hid&&M.ach[a.k]&&(HCL[a.k]!==undefined||!(M.achC||{})[a.k])){if(HCL[a.k]===undefined)HCL[a.k]=t+.6;fall.push([w,sx,sy,(t-HCL[a.k])/1.15])}
     if(aSig(a)&&M.hseen['a:'+a.k]!==aSig(a))tf(sx,sy,U,()=>glint(L.fw/2-.04,-L.fh/2+.02,w.j))});
-  // the door's light and the exhibits on the floor
+  fall.forEach(([w,sx,sy,q])=>{const a=w.a,d=L.wide?0:((w.x-L.X0)/L.P%1<.5?1:-1)*.6,p=clamp(q,0,1),drop=w.y+HWB-.1;
+    if(p>=1){if(!(M.achC||{})[a.k]){(M.achC=M.achC||{})[a.k]=1;save();snd('page',.35,.7)}blit(sheetHeap(L.wide?.8:1),sx+d*U,GY+(HWB+.05)*U);return}
+    // it hangs a moment on one corner, then drops, turning a little as the air takes it
+    const s1=Math.min(1,p/.28),f=clamp((p-.2)/.8,0,1),sq=clamp((p-.86)/.14,0,1);g.save();g.translate(sx+(d*f*f*(3-2*f)+Math.sin(f*7)*.05*(1-f))*U,sy+(s1*.03+f*f*drop)*U);g.rotate(s1*.1*(1-f)+Math.sin(f*6)*.09*(1-f*.5));g.scale(1-.1*sq,1-.62*sq);blit(clothSpr(),0,0);g.restore()});
+  // the exhibits on the floor
   L.ex.forEach(e=>{if(!vis(e.x,1.2))return;const sx=(e.x-camX)*U,s=exSig(e),nw=s&&M.hseen[e.id]!==s;
-    if(e.t==='case'){blit(caseSpr(jPages()),sx,GY);if(nw)tf(sx,GY,U,()=>glint(.3,HPB-1.3,e.i))}
-    else if(e.t==='frag'){blit(fragStandSpr(),sx,GY);const n=M.frag[e.k]||0;tf(sx,GY+(HPB-1.42)*U,U*.24,()=>relicCharm(e.k,null,{frag:Math.min(3,n)}));if(nw)tf(sx,GY,U,()=>glint(.26,HPB-1.7,e.i))}
+    if(e.t==='case'){blit(caseSpr(jPages()),sx,GY);if(nw)tf(sx,GY,U,()=>glint(.3,HPB-1.35,e.i))}
+    else if(e.t==='frag'){blit(fragStandSpr(e.k),sx,GY);tf(sx,GY-(1.31+.026)*U,U*.2,()=>relicCharm(e.k,null,{frag:Math.min(3,M.frag[e.k]||0),st:1}));if(nw)tf(sx,GY,U,()=>glint(.3,-1.56,e.i))}
     else if(e.t==='ped'){const lb=M.seen[e.k],own=lb&&lb!=='br';
       blit(pedSpr(e.k),sx,GY);
-      if(own){const lost=!M.inv.some(r=>r.k===e.k),R=HRR,cy=HPT-.045-relBot(e.k)*R;tf(sx,GY+cy*U,U*R,()=>relicCharm(e.k,lost?'pl':lb,{seed:e.i,glow:!lost}))}
-      if(nw)tf(sx,GY,U,()=>glint(.2,HPT-2*HRR-.05,e.i))}});
+      if(own){const lost=!M.inv.some(r=>r.k===e.k),R=HRR,cy=HPT-.018-relBot(e.k)*R;tf(sx,GY+cy*U,U*R,()=>relicCharm(e.k,lost?'pl':lb,{seed:e.i,glow:!lost,st:1}));blit(cushLip(),sx,GY)}
+      if(nw)tf(sx,GY,U,()=>glint(.24,HPT-2*HRR-.02,e.i))}});
   drawPlayer(false);drawHallCard(t);
   if(JPG)journalPage(clamp(Math.min(SW/5.2,SH/7),56,120))}
 // a journal page, read on parchment over the hall; a tap anywhere puts it back
@@ -4954,7 +4961,7 @@ function update(dt){
   P.swing=Math.max(0,P.swing-dt*4.5);
   cur=nearest();
   if(scene==='mine'&&F&&!ix&&P.target===null&&cur!==null&&cur<100){const v=F.veins[cur],dx=P.x-v.x;if(Math.abs(dx)<VSIDE-.2)P.target=clamp(v.x+(dx>=0?VSIDE:-VSIDE),.5,F.len-.5)}
-  if(scene==='hall'){if(HC&&Math.abs(P.x-HC.px)>.3)HC=null;if(ix<0&&P.x<=.52){leaveHall();return}}
+  if(scene==='hall'){if(HC&&Math.abs(P.x-HC.px)>.3)HC=null;if(ix<0&&P.x<=hallLay().ex[0].x-.36){leaveHall();return}}
   if(scene==='mine'&&F&&!F.done){
     F.veins.forEach(v=>{if(!v.lv)return;const a=rate(v)*dt;F.mined+=a;v.acc+=a;v.ft+=dt;if(v.ft>=1.2){v.ft=0;if(v.acc>0)float(v.x+.3,rigTop(v)+.28,'+'+fmt(v.acc),'#ffe9a0');v.acc=0}});
     if(cur!==null&&cur<100&&!P.mv){
@@ -5251,8 +5258,8 @@ const WNAME=['','Topsoil Tunnels','Crystal Caverns','Magma Veins','Sunken Hold']
 const WLINE=['','',"Crystal Caverns! The walls glitter all the way down. Silver and crystal here."];
 // Brannoc's journal: one page in the geode on the last floor of each world, read at the Museum lectern
 const JOURNAL=['',
-  "Day 41. The copper thins out and the lads grumble, but Hollowmere is below us, I am sure of it. Grandfather swore its halls were lit by stones that never go dark. Tonight we heard snoring through the rock, slow and deep, from the shaft that leads down to the sixth floor. Old Tam crept close with a lamp and came back white. Something down there wears a crown. — Brannoc",
-  "Day 63. We are past the sleeper at last. The caves below glitter like frost and hum when you strike them. Halvard swears the crystals moved while we slept. Beyond the tenth floor a great shape of glass stands across the way and watches us without eyes. The stones that never go dark are close now. Hollowmere is past that glass. — Brannoc"];
+  "Day 41. The copper thins out and the lads grumble, but Hollowmere is below us, I am sure of it. Grandfather swore its halls were lit by stones that never go dark. Tonight we heard snoring through the rock, slow and deep, from the shaft that leads down to the sixth floor. Old Tam crept close with a lamp and came back white. Something down there wears a crown. — Brannoc",
+  "Day 63. We are past the sleeper at last. The caves below glitter like frost and hum when you strike them. Halvard swears the crystals moved while we slept. Beyond the tenth floor a great shape of glass stands across the way and watches us without eyes. The stones that never go dark are close now. Hollowmere is past that glass. — Brannoc"];
 // a creature's moves. Its next move shows over its head (its intent) as soon as it picks it, so you can plan. A move:
 //   k key · ic the intent icon (atk, heavy, brace, call) · wind the wind-up in s (the red ring) · hit × its damage · rec recovery · p weight
 //   n hits, gn s between them · heavy: a block only halves it · open s: after the blow it's stuck, open to punishment
@@ -5358,13 +5365,11 @@ function drawSay(){SAYR=null;if(!SAY||room||JPG)return;if(SAY.ft&&(!FT||FT.end))
   let x=(P.x-camX)*U,y=GY-((HEADT.miner+.05)*.98-.1)*U,hx=(P.x-camX)*U,hy=GY-1.15*U;const z=ZM?ZM.zf:1;if(ZM){x=ZM.fx+(x-ZM.fx)*z;y=ZM.fy+(y-ZM.fy)*z;hx=ZM.fx+(hx-ZM.fx)*z;hy=ZM.fy+(hy-ZM.fy)*z}
   const mw=Math.min(270,SW*.66),fe=FT&&$('fe').getBoundingClientRect(),top=fe&&fe.height?fe.bottom+6:0;
   g.save();g.globalAlpha=now>SAY.end?Math.max(0,1-(now-SAY.end)/250):1;
-  // in the Museum he talks beside himself, on the side with room, so a card above an exhibit stays clear
-  if(scene==='hall'){const rl=hx-.3*U-8,rr=SW-(hx+.3*U)-8;let d=SAY.hs||-P.face;if((d<0?rl:rr)<150)d=-d;
-    // the bubble's box on side d, its tail at height py; if an open card is in the way it drops to his beard, then tries the other side
-    const box=(d,py)=>{const rm=d<0?rl:rr;const fs=sayPx();if(rm<fs*7)return null;const w=Math.min(mw,(rm-fs*2.4)*19/fs),px=hx+d*.3*U,B=sayBox(SAY.s,w),bw=B.w,bh=B.h,gp=B.S*.75,bx=clamp(d<0?px-gp-bw:px+gp,8,Math.max(8,SW-8-bw)),by=clamp(py-bh+2,8,SH-bh-8);return {d,w,px,py,bh,r:[bx,by,bx+bw,by+bh]}},
-      hit=b=>HCR&&!(b.r[2]<HCR[0]-6||b.r[0]>HCR[2]+6||b.r[3]<HCR[1]-6||b.r[1]>HCR[3]+6),fit=d=>{let b=box(d,hy);if(b&&hit(b)){const b2=box(d,HCR[3]+8+b.bh*.7);b=b2&&b2.py<=GY-.5*U&&!hit(b2)?b2:null}return b};
-    const b=fit(d)||fit(-d)||box(d,hy)||box(-d,hy);
-    if(b){SAYR=b.r;sideBubble(b.px,b.py,SAY.s,b.w,b.d,1);g.restore();return}}
+  // in the Museum he talks away from what he looks at: beside himself, or over his cap when he stands close to the wall's end. The card keeps clear of his words by itself
+  if(scene==='hall'){const d=SAY.hs||-P.face,rm=d<0?hx-.3*U-8:SW-hx-.3*U-8,fs=sayPx();
+    if(rm<(SW>SH?190:150)){const lim=hx-d*.5*U;SAYR=bubble(x,y,SAY.s,Math.min(mw,((d<0?lim:SW-lim)-8-fs*1.7)*19/fs),d<0?{xMax:lim}:{xMin:lim})}
+    else{const w=Math.min(mw,(rm-fs*2.4)*19/fs),px=hx+d*.3*U,B=sayBox(SAY.s,w),gp=B.S*.75,bx=clamp(d<0?px-gp-B.w:px+gp,8,Math.max(8,SW-8-B.w)),by=clamp(hy-B.h+2,8,SH-B.h-8);SAYR=[bx,by,bx+B.w,by+B.h];sideBubble(px,hy,SAY.s,w,d,1)}
+    g.restore();return}
   // in a fight his words stay on his own side, so they never cover the creature or what it is about to do
   let w=mw,o=null;if(FT){const n=FT.foes.filter(f=>!f.dead&&!f.und).map(f=>(f.x-P.x)*FT.side).filter(d=>d>.5),S=sayPx();if(n.length){const lim=hx+FT.side*(Math.min(...n)-.52)*U*z,rm=FT.side>0?lim-8:SW-8-lim;if(rm>7*S){w=Math.min(mw,(rm-1.7*S)*19/S);o=FT.side>0?{xMax:lim}:{xMin:lim}}else if(FT.tagY<1e8)o={bottom:(ZM?ZM.fy+(FT.tagY-ZM.fy)*z:FT.tagY)-5}}}
   if(top&&y-sayH(SAY.s,w)-12<top)sideBubble(hx-FT.side*.5*U*z,hy,SAY.s,Math.min(mw,SW*.4),-FT.side);else bubble(x,y,SAY.s,w,o);g.restore()}
@@ -5909,7 +5914,7 @@ A.venom=()=>I100(()=>{const c='#8bb44c',d='#5f8936',l='#bcd97c';
 });
 /* the relics: each one a specific odd object, drawn frameless (100 units tall, standing on y 46), hanging from its own loop: a hook takes it at y -54 */
 const R={},wire=(p,w,c,h)=>{g.save();g.lineCap=g.lineJoin='round';g.lineWidth=w+OLW*1.42/K;g.strokeStyle=OUT;g.stroke(p);g.lineWidth=w;g.strokeStyle=c;g.stroke(p);if(h){g.translate(-w*.14,-w*.18);g.lineWidth=w*.36;g.strokeStyle=h;g.stroke(p)}g.restore()},
-  loop=(yb,c,w,rx)=>{const r=(yb+54)/2;wire(ELL(0,-54+r,rx||Math.max(5.6,r*.74),r),w||3.8,c)},rope=(p,w)=>{wire(p,w,'#c9ab74');g.save();g.lineCap='butt';g.lineWidth=w*.95;g.strokeStyle='rgba(110,78,40,.5)';g.setLineDash([1.1,3.4]);g.stroke(p);g.restore()},
+  loop=(yb,c,w,rx)=>{if(RST)return;const r=(yb+54)/2;wire(ELL(0,-54+r,rx||Math.max(5.6,r*.74),r),w||3.8,c)},rope=(p,w)=>{wire(p,w,'#c9ab74');g.save();g.lineCap='butt';g.lineWidth=w*.95;g.strokeStyle='rgba(110,78,40,.5)';g.setLineDash([1.1,3.4]);g.stroke(p);g.restore()},
   OP=a=>{const p=new Path2D();for(let i=0;i<a.length;i+=2)i?p.lineTo(a[i],a[i+1]):p.moveTo(a[i],a[i+1]);return p},ln=(a,m,c)=>stk(OP(a),m,c),cut=(p,w,c,m)=>{g.save();g.lineCap=g.lineJoin='round';g.lineWidth=Math.max(w,(m||.6)*OLW/K);g.strokeStyle=c||OUT;g.stroke(p);g.restore()},TW='#c9ab74',BRS='#d9a743',BRD='#a06c26',DKB='#b0803a',STL='#87919b',WD='#9c633a';
 // a fat green toad squats in a corked jar; a crack runs down the glass
 R.toad=()=>{loop(-36,TW,3.8,6.6);
@@ -5933,23 +5938,25 @@ R.tally=()=>{loop(-30,'#7a4f30',4.4,7.6);
   const st=V('M-18-39C-10-43 10-43 18-39C20-24 17-8 19 10C19.5 24 18 32 17 40L9 34L3 47L-4 35L-11 45L-17 38C-19 26-18 12-19 0C-20-14-20-28-18-39Z',-20,-43,20,47);C(st,'#74502f',5);
   IN(st,()=>{const f=V('M-12.5-46L12.5-46C14-26 11.5-4 13 12C13.5 26 11 38 11 52L-11 52C-12 36-12 20-13.5 4C-14.5-14-13.5-30-12.5-46Z',-14,-46,14,52);fl(f,'#e2c288');IN(f,()=>{fl(rectP(-20,-50,-8.5,60),'#efd6a4');fl(rectP(8.5,-50,20,60),'#c9a468')});cut(f,1.8,'#4e331c')});ink(st,1);
   const n=y=>{cut(OP([-9.5,y+3,10,y+4]),1.6,'#f6e4ba',.4);cut(OP([-10.5,y,10.5,y+1]),3.6,'#573420',.8)};[-21,-12,-3,6].forEach(n);cut(OP([-12,12,12,-25]),4,'#573420',.9);[18.5,27.5].forEach(n);
-  fl(CIR(1,-33.5,3.6),OUT);{const q=new Path2D();q.moveTo(-5.8,-43.5);q.quadraticCurveTo(-5.6,-36.5,0,-34);wire(q,3.8,'#7a4f30')}};
+  fl(CIR(1,-33.5,3.6),OUT);if(!RST){const q=new Path2D();q.moveTo(-5.8,-43.5);q.quadraticCurveTo(-5.6,-36.5,0,-34);wire(q,3.8,'#7a4f30')}};
 // an old puffball in a twine sling: its skin has split into plates, and spores burst from its torn crown
 R.puff=()=>{loop(-39,TW,3.8,5.8);
   const b=V('M-38 15C-39-6-22-19 0-19C22-19 39-6 38 15C37 34 22 46 0 46C-22 46-37 34-38 15Z',-39,-19,39,46);BL(b,'#dfc995',10,4,.09,.15);
   IN(b,()=>{[[-42,4,-27,8,-20,0,-7,3,0,-6,-3,-22],[-7,3,-3,16,10,19,17,9,30,9,42,15],[-3,16,-14,25,-12,36,-18,50],[10,19,14,32,10,50],[-27,8,-31,22,-42,28],[17,9,14,-4]].forEach(a=>cut(OP(a),2.2,'#86693c',.7))});ink(b,1);
-  [-1,1].forEach(d=>{const p=new Path2D();p.moveTo(d*1.2,-40);p.bezierCurveTo(d*17,-28,d*28,-8,d*28,14);p.bezierCurveTo(d*28,28,d*20,38,d*12,44.5);rope(p,3.6)});
+  if(!RST)[-1,1].forEach(d=>{const p=new Path2D();p.moveTo(d*1.2,-40);p.bezierCurveTo(d*17,-28,d*28,-8,d*28,14);p.bezierCurveTo(d*28,28,d*20,38,d*12,44.5);rope(p,3.6)});
   // 
   BL(ELL(16,-15,12.5,7.5,.42),'#ecd9a6',3,2,.07,.14);{const h=ELL(17,-16,7.2,3.8,.42);fl(h,'#43371f');cut(h,.1,OUT,.7)}
   // the cloud widens as it goes, and its last spores drift off
-  puffs([[20,-18,6,0],[29,-25,8.5],[23,-34,7.5],[39,-35,9.5],[34,-46,7,0]],'#bdb86f',{d:'#949052',l:'#dedaa8'})};
+  if(RST<2)puffs([[20,-18,6,0],[29,-25,8.5],[23,-34,7.5],[39,-35,9.5],[34,-46,7,0]],'#bdb86f',{d:'#949052',l:'#dedaa8'})};
 // a brass tuning fork, still ringing, with a patina spot on its shoulder
-R.fork=()=>{loop(-35,TW,3.8,6);
-  const f=V('M-20 45L-20 3C-20-9-13-15-5-17L-4.5-34L4.5-34L5-17C13-15 20-9 20 3L20 45C20 47 9.5 47 9.5 45L9.5 4C9.5-3.5 5-7 0-7C-5-7-9.5-3.5-9.5 4L-9.5 45C-9.5 47-20 47-20 45Z',-20,-34,20,47);BL(f,'#e3b44a',5,2.8,.2,.18);
-  IN(f,()=>{fl(EL(13,-9,6,3.6,.8),'#7fa58a');fl(EL(17.5,-3,2.2,1.7,.4),'#7fa58a');fl(rectP(-17.8,2,-15.4,40),'#fae9b4');fl(rectP(11.7,8,14,40),'#fae9b4');cut(OP([-8,-20.5,8,-20.5]),1.8,'#8f5f22',.55)});ink(f,1);
-  BL(CIR(0,-38,7.5),'#e3b44a',3,2.2,.2,.18);
+R.fork=()=>{loop(-35,TW,3.8,6);const U2=RST,Y=y=>U2?6-y:y,FL=d=>{let i=0;return U2?d.replace(/-?\d*\.?\d+/g,n=>' '+(i++%2?6-n:n)+' '):d};
+  const ball=()=>BL(CIR(0,Y(-38),7.5),'#e3b44a',3,2.2,.2,.18);if(U2)ball();
+  const f=V(FL('M-20 45L-20 3C-20-9-13-15-5-17L-4.5-34L4.5-34L5-17C13-15 20-9 20 3L20 45C20 47 9.5 47 9.5 45L9.5 4C9.5-3.5 5-7 0-7C-5-7-9.5-3.5-9.5 4L-9.5 45C-9.5 47-20 47-20 45Z'),-20,Math.min(Y(-34),Y(47)),20,Math.max(Y(-34),Y(47)));BL(f,'#e3b44a',5,2.8,.2,.18);
+  const bar=(x0,y0,x1,y1)=>fl(rectP(x0,Math.min(Y(y0),Y(y1)),x1,Math.max(Y(y0),Y(y1))),'#fae9b4');
+  IN(f,()=>{fl(EL(13,Y(-9),6,3.6,U2?-.8:.8),'#7fa58a');fl(EL(17.5,Y(-3),2.2,1.7,.4),'#7fa58a');bar(-17.8,2,-15.4,40);bar(11.7,8,14,40);cut(OP([-8,Y(-20.5),8,Y(-20.5)]),1.8,'#8f5f22',.55)});ink(f,1);
+  if(!U2)ball();
   // it is still ringing
-  [0,Math.PI].forEach(a=>[[31,.5],[40,.34]].forEach(([r,q])=>{const w=new Path2D();w.arc(0,26,r,a-q,a+q);cut(w,3,'#96602a',.8)}))};
+  if(RST<2)[0,Math.PI].forEach(a=>[[31,.5],[40,.34]].forEach(([r,q])=>{const w=new Path2D();w.arc(0,Y(26),r,a-q,a+q);cut(w,3,'#96602a',.8)}))};
 // the foreman's handbell: thick bronze with a dent in its shoulder, the turned handle worn pale where he gripped it
 R.bell=()=>{loop(-45,'#7a4f30',3.8,5);
   const h=V('M-7-20C-8-26-11-30-9-36C-8-39-10-42-8-45.500C-5-50 5-50 8-45.500C10-42 8-39 9-36C11-30 8-26 7-20Z',-11,-50,11,-20);BL(h,WD,4.5,2.6,.12,.13);IN(h,()=>{fl(EL(-1.5,-30.5,4.6,5.5),'#d0a071');cut(OP([-12,-39.5,12,-39.5]),2,'#5e3c22',.6)});ink(h,1);
@@ -5970,8 +5977,8 @@ R.trumpet=()=>{loop(-36,TW,3.8,6);
   tf(-5,28,1,()=>{BL(ELL(0,0,20,10.5),'#e2b554',3,2.4,.15,.16);const m=ELL(.6,.6,14,6.2);fl(m,'#43291a');cut(m,.1,OUT,.8)},2.2)};
 // a rusted iron cuff and what is left of its chain
 R.shackle=()=>{
-  const op=new Path2D();op.ellipse(0,-43,8.6,11,0,-1.150,4.1);wire(op,5,STL,'#b9c2ca');
-  wire(ELL(0,-24,8.6,12.5),5,STL,'#b9c2ca');
+  const op=new Path2D();if(RST)op.ellipse(27.5,-9.5,8,11,2.1,-1.150,4.1);else op.ellipse(0,-43,8.6,11,0,-1.150,4.1);wire(op,5,STL,'#b9c2ca');
+  wire(RST?ELL(12,-18,7.6,12.5,1.25):ELL(0,-24,8.6,12.5),5,STL,'#b9c2ca');
   const ey=V('M-9-10C-9-17-5-19 0-19C5-19 9-17 9-10L9-4L-9-4Z',-9,-19,9,-4);BL(ey,'#6f7983',3,2,.14,.12);
   const o=ELL(0,18,33,28.5),n=ELL(0,18,19.5,15.5),r=new Path2D();r.addPath(o);r.ellipse(0,18,19.5,15.5,0,0,TAU,true);r._bb=[-33,-10.5,33,46.5];
   // the far inside of the cuff
@@ -6022,7 +6029,7 @@ R.oilcan=()=>{
   const b=V('M-31 41C-29 24-22 10-16-3C-13-9-8-12 0-12C8-12 13-9 16-3C22 10 29 24 31 41C31 44 29 45 26 45.500C10 47.5-10 47.5-26 45.500C-29 45-31 44-31 41Z',-31,-12,31,47);BL(b,'#7f95a0',9,4,.13,.15);
   IN(b,()=>{fl(V('M-20 27C-21 14-15 4-10-4L-5-5C-10 6-13 16-13 27Z',0,0,1,1),'#b9cbd2');[[-17,38,12,6,-.2],[14,20,8,5,.6],[21,40,9,4.5,0],[2,2,5,3,0]].forEach(([x,y,a,c,r])=>{fl(EL(x,y,a,c,r),'#bd6a31');fl(EL(x+1,y+1,a*.5,c*.5,r),'#8f4a22')})});ink(b,1);
   const nk=V('M-10-20C-5-22 6-22 11-20L12-11C6-9-6-9-11-11Z',-11,-22,12,-9);BL(nk,'#6d7680',3,2,.14,.12);
-  const l=new Path2D();l.moveTo(-9,-15);l.bezierCurveTo(-14,-34,-9,-54,0,-54);l.bezierCurveTo(9,-54,14,-34,9,-15);wire(l,3.8,TW);wire(SO([-11,-15.5,0,-13.5,12,-15.5]),3.8,TW)};
+  if(RST)return;const l=new Path2D();l.moveTo(-9,-15);l.bezierCurveTo(-14,-34,-9,-54,0,-54);l.bezierCurveTo(9,-54,14,-34,9,-15);wire(l,3.8,TW);wire(SO([-11,-15.5,0,-13.5,12,-15.5]),3.8,TW)};
 // ---- bottles, coin, gem and mana, all in B. A bottle stands on y 38 and its cork ends at y -47 ----
 const B={};
 // how thick the outline is in the picture's own units: small copies leave out what would turn to mush
@@ -6099,16 +6106,15 @@ B.gem=()=>{const o=V('M-25-37L25-37L45-11L0 42L-45-11Z',-45,-37,45,42);cel(o,'#4
 // MANA: a heavy drop of blue light
 B.mana=()=>{const o=V('M5-45C9-26 33-10 33 14C33 33 18 44 0 44C-18 44-33 33-33 14C-33-6-4-20 5-45Z',-33,-45,33,44);cel(o,'#2f82d6',{sd:8,dx:.8,dy:.6,lw:1});bev(o,'#2f82d6',5,.12,.1);IN(o,()=>{rglow(8,26,20,'#a8e0f6',.6);fl(V('M-22 14C-21 4-14-4-7-9C-12 2-14 12-11 22C-17 25-23 22-22 14Z',0,0,1,1),'rgba(240,252,255,.85)')});ink(o,1)};
 /* the small pictures of the Museum's certificates, the medals, the enemy's signs and the horn on the sound button */
-// SHAFT: the timbered way down to a new floor, a ladder in the dark and a lamp on the post
+// SHAFT: the timbered way down to a new floor, and the light of that floor coming up past the ladder
 B.shaft=()=>{
-  const w='#a87446',dk=rectP(-27,-24,27,43);fl(dk,'#2a1c15');IN(dk,()=>rglow(24,2,40,'#d98a3a',.5));
-  const ld=(x)=>{const q=V(`M${x-3.6}-24L${x+3.6}-24L${x+3.6} 44L${x-3.6} 44Z`,x-4,-24,x+4,44);cel(q,'#c39a62',{sd:2,dx:.8,dy:0,lw:1})};
-  [-8,11,30].forEach(y=>cut(OP([-13,y,11,y]),6.4+2*EW()*.5,OUT));[-8,11,30].forEach(y=>cut(OP([-13,y,11,y]),6.4,'#b28a54',.8));ld(-13);ld(11);
+  const w='#a87446',dk=rectP(-29,-22,29,44);fl(dk,'#2a1c15');
+  IN(dk,()=>{rglow(0,48,44,'#e39a48',.8);const rg=[-8,10,28,46],R=y=>OP([-11,y,11,y]);rg.forEach(y=>cut(R(y),6.4+2*EW()*.6,OUT));rg.forEach(y=>cut(R(y),6.4,'#b28a54'));
+    [-11,11].forEach(x=>cel(V(`M${x-4}-24L${x+4}-24L${x+4} 54L${x-4} 54Z`,x-4,-24,x+4,54),'#c39a62',{sd:2.2,dx:.8,dy:0,lw:1}))});
+  cut(OP([-30,44,30,44]),EW()*1.05,OUT);
   const po=(d,...b)=>{const q=V(d,...b);cel(q,w,{sd:4,dx:.8,dy:0,lw:1});bev(q,w,3,.12,.12);ink(q,1)};
-  po('M-40-24L-26-24L-25 45L-42 45Z',-42,-24,-25,45);po('M26-24L40-24L42 45L25 45Z',25,-24,42,45);
-  const li=V('M-47-41L46-43Q48-43 48-41L48-26Q48-24 46-24L-46-22Q-48-22-48-24L-48-39Q-48-41-47-41Z',-48,-43,48,-22);cel(li,'#8f6038',{sd:5,dx:.4,lw:1});bev(li,'#8f6038',3,.14,.12);if(fine())cut(OP([-38,-33,-14,-33.6]),1.6,sh('#8f6038',.2),.5);ink(li,1);
-  // the lamp
-  cut(OP([33,-22,33,-10]),2.4,OUT);rglow(33,4,22,'#ffd27a',.55);const la=V('M27-6L39-6L42 14L24 14Z',24,-6,42,14);cel(la,'!#ffe7a0',{sd:0,lw:1});const cp=V('M25-6L41-6L37-13L29-13Z',25,-13,41,-6);cel(cp,'#5f666e',{sd:2,lw:1});const bs=V('M22 13L44 13L44 19L22 19Z',22,13,44,19);cel(bs,'#5f666e',{sd:2,lw:1});
+  po('M-42-24L-28-24L-28 45L-45 45Z',-45,-24,-28,45);po('M28-24L42-24L45 45L28 45Z',28,-24,45,45);
+  const li=V('M-48-42L48-42L48-22L-48-22Z',-48,-42,48,-22);cel(li,'#8f6038',{sd:5,dx:.4,lw:1});bev(li,'#8f6038',3,.14,.12);ink(li,1);
 };
 // RIG: the wooden drill tower the way it stands in the mine: its wheel, its bit and two spread legs
 B.rig=()=>{
@@ -6863,7 +6869,7 @@ function offPay(){if(!M.lastT)return '';const ea=(Date.now()-M.lastT)/1000;if(ea
 function save(){if(!GO)try{localStorage.setItem(KEY,JSON.stringify({v2:1,d:snap()}))}catch(e){}}
 let dprCap=3,slowT=0,fpsAvg=.016;
 function resize(){dpr=Math.min(dprCap,devicePixelRatio||1);SW=innerWidth;SH=innerHeight;cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);
-  U=clamp(Math.min(SH/8.6,SW/4.4),58,112);GY=Math.round(SH*(SH>SW*1.2?.64:.7));if(SH<700&&SH>SW)U=Math.max(56,Math.min(U,(GY-74)/5.3));document.documentElement.style.setProperty('--hz',hudZ());HB.t=-1e9;if(scene==='hall'&&hallZ())U=Math.max(U,Math.min(165,(GY-hudBot()-8)/3.7));VW=SW/U;npat=null;if(mg)sizeMg();const mv=$('mv');if(mv)mv.style.top=Math.round(Math.min(GY+.58*U,SH-150))+'px';artResize()}
+  U=clamp(Math.min(SH/8.6,SW/4.4),58,112);GY=Math.round(SH*(SH>SW*1.2?.64:.7));if(SH<700&&SH>SW)U=Math.max(56,Math.min(U,(GY-74)/5.3));document.documentElement.style.setProperty('--hz',hudZ());HB.t=-1e9;if(scene==='hall'&&SW>SH){GY=Math.round(SH*(SH<450?.78:.75));if(hallZ())U=Math.max(U,Math.min(165,(GY-hudBot()-8)/3.7))}VW=SW/U;npat=null;if(mg)sizeMg();const mv=$('mv');if(mv)mv.style.top=Math.round(Math.min(GY+.58*U,SH-150))+'px';artResize()}
 addEventListener('resize',resize);
 function prebuild(){const jobs=[...TOWN.B.map(b=>()=>bldSprite(b)),...TD.trees.map(([x,s,v])=>()=>treeSprite(v,s)),()=>lampSprite()];const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),60));const step=d=>{while(jobs.length&&d.timeRemaining()>4){try{jobs.shift()()}catch(e){}}if(jobs.length)ric(step)};ric(step)}
 requestAnimationFrame(()=>setTimeout(sndLoad,60));
