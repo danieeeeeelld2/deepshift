@@ -1193,7 +1193,7 @@ From his playtest notes. These are in `v2/` only. The combat page (`active/`) an
 - **Lift cart.** Empty by default. It fills with gems as away-time coins build up. The old look is the full cart: one hour of income (`cartFill`).
 - **Birds.** A tapped bird sings one time in three (a real CC0 recording).
 
-Still open: the Museum's outside. Daniel sees a sketch before anything is built.
+Still open: the Museum's outside. Three sketches wait for Daniel's pick, and nothing is built in the game yet: `docs/sketches/museum_outside.png` (A small temple, B round hall under a copper dome, C collector's house with two tusks at the door). `docs/sketches/museum_outside.js` holds their painters, written with v2's own art helpers.
 
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
