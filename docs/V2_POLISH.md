@@ -203,6 +203,9 @@ Later the same day, after playing the combat page (typed or spoken in Hebrew):
 - **The characters' "vortexes"** (a garbled word; understood as their text bubbles): the outline is far too thick, they are too far from the characters, and their colour doesn't suit the game, as if it came from nowhere.
 - **The mole's charge sound.** He doesn't like it: it sounds as if the mole just blows, breathing in and out fast, fast, fast.
 - **A picture only, not for the game:** the miner with the rat's old eyes (round, black, glossy, a point of light). Sent to him.
+- **The bubbles' text a tiny bit more faded.** Done: a softer brown instead of near-black.
+- **The rat's old eyes come back** (his own second thought about §5; only the rat, the other creatures keep theirs). Done in both places.
+- **A picture only, not for the game:** the miner with his own eye, coloured in the black of the rat's old one. Sent to him. The miner's eye in the game stays brown until he says otherwise.
 
 ## Progress
 
