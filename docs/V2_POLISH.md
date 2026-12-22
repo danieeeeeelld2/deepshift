@@ -214,6 +214,19 @@ Later the same day, after playing the combat page (typed or spoken in Hebrew):
 - **The Vault seen from the valley** (2026-12-22): it looks terrible now. Redesign its outside completely.
 - **The moles' nose** (2026-12-22): it looks like a flower. Only the pink circle stays.
 
+## Screens that use the beige panel (§9)
+
+1. The combat page's build screen: redesigned as the workbench (row 3b below).
+2. v2, in the mine: the panel over a rig (upgrade it, or choose which rig to build on a bare vein).
+3. v2, at the shaft: buy the next floor, go down, or wake the guardian.
+4. v2, at the supply cart: take what gathered while away.
+5. v2, in the Mine Lift: the floor keys.
+6. v2, in town: "Enter the ..." in front of a building.
+7. v2, in the Training Hall: the results after a game.
+8. v2: Settings.
+
+The HUD plates, the tutorial line, the fight's health cards and the test menu share the same paper but are not places to choose something.
+
 ## Progress
 
 | Step | State |
@@ -234,7 +247,7 @@ Later the same day, after playing the combat page (typed or spoken in Hebrew):
 | Bigger keepers in every room | pushed: in the Forge, the potion shop, the Vault, the Training Hall and the lift the character stands in front, about a quarter of a phone's height and up to two fifths of a wide screen, with his things around him; checked on 16 screen sizes, short ones too. The smith rests his hammer while he talks, so his words never cover the blow |
 | The Vault's outside | pushed: drawn anew as a stout round stone keep bound in iron, with a truly round forged door (hinges, three bolts that run into the stone, a brass handwheel with the keyhole), its name cut into the parapet over a row of small arches, and a weathered copper dome with a brass key for a weathervane. Gone: the flat box, the rope-like chains, the padlock, the sack and the coins. Direct link: `v2/?go=town&at=vault` |
 | 3a Icons (§8) | done, pushed: all ten spells and skills, the roll and the guard are new drawings (`ICO`), used on the round buttons, the build screen, the spell book, the belt, the Forge's rack and for the fireball in flight. A button that can't be used keeps a full drawing in duller colours instead of a see-through one. The three weapons and the two edges are new drawings too, on both strike buttons and the build screen. The 12 relics are redrawn from scratch as well (`ICO.relic`): the same objects and names, now with real volume, wear and one telling detail each, in the Vault, the Museum, the Forge, the fights and the build screen. A lost relic's plaster cast keeps the dark outline, the Vault's hooks are longer so nothing is squeezed against a board, and `?go=vault` and `?go=museum` open filled with relics. The four potions, the coin, the gem and the mana drop are new as well (`ICO`), one drawing each for the shelf, the belt, the fight buttons, the HUD and every price; the shop's price labels hang on two strings. The last round: every framed achievement in the Museum is a small picture of the deed itself (a plastered rat, a shaft with its ladder, a rig, a full ore cart…), medals carry the stamp of their game, the enemy's intent signs, the horn on the sound button, the smith's hanging sign, the training hall's emblem and a floor's price tag are redrawn too. Left on purpose: the Forge's four upgrade pictures (their content changes in §10) and the build screen's Against tiles (they go with §9) |
-| 3b Build screen (§9) | not started; the other screens wait for approval |
+| 3b Build screen (§9) | pushed, waits for Daniel's approval before the other screens: the miner's workbench by lantern light (`active/bench.js`). Boards of gear hang on rollers from an iron rail (Weapon and Edge, Skills, Spells, Potions, Relics, Against); what he takes flies down and lies on the bench: the weapon with its edge on the steel, a belt with two skill tokens, two spell sheets and three bottles, a carved tray with five hollows for relics, and the poster of the opponent. Tap to take or put back, or drag; a relic can be turned to its cursed side. A phone shows one board at a time, a computer all six. The five named quick builds are off the screen (no build names or recommendations in the game); `active/?go=bench&kit=1` to `5` lays one on the bench |
 | 4 Grumpy design review (§1) | not started |
 | 5 Grumpy content review (§10) | not started |
 | 6a Ore proposal (§6) | not started; build only after approval |
