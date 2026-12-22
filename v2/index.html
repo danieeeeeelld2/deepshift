@@ -830,21 +830,20 @@ function toolArt(k,len){if(k==='hammer')hammer(HAML);else if(k==='war')warhammer
 function hammer(len){const hp=SO([-.12,0,len*.5,-.01,len,0]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.07+OLW*1.5/K;g.stroke(hp);g.strokeStyle='#97683e';g.lineWidth=.07;g.stroke(hp);
   const hd=SP([len-.06,-.15,len+.13,-.16,len+.15,.0,len+.13,.15,len-.06,.14,len-.08,0]);cel(hd,'#6f767f',{sd:.045,dx:-1,dy:0,sc:'#50565e',lw:1});stk(SO([len-.02,-.11,len+.09,-.12]),.4,'#b0b4b8')}
 // ---- the smith at his anvil. One layout, in the smith's own units (feet at 0,0, facing +x, drawn at his scale), shared by the town and the forge room:
-// an anvil on a stump (face at his belt), a hot bar on its face held by tongs in his back hand, and a 2-bone arm that brings the hammer face down onto the bar.
+// an anvil on a stump (face at his belt), a hot bar on its face held by tongs in his back hand, and an arm that swings the hammer from behind his head down onto the bar.
 // x: anvil centre, fy: face top, bt: bar thickness, b0/b1: bar ends, sx: strike point (all x relative to the anvil centre); k/hl: hammer scale/length;
-// Lu/Lf: upper arm/forearm (together the reach of his idle arm); sb: back shoulder (hidden under the beard); rv: tongs rivet; tl/ta: rein length/direction
-const SMX0=1.6,SMA={x:.804,fy:-.32,bt:.052,b0:-.28,b1:.07,sx:-.03,k:.62,hl:.46,Lu:.155,Lf:.135,sb:[.22,-.37],rv:-.335,tl:.203,ta:2.764,HR:[.44,-.625],aR:-1.5};
+// Lu/Lf: upper arm/forearm of the arm that holds the tongs; sb: its shoulder (hidden under the beard); rv: tongs rivet; tl/ta: rein length/direction
+const SMX0=1.52,SMA={x:.894,fy:-.32,bt:.052,b0:-.21,b1:.14,sx:.04,k:.62,hl:.46,Lu:.155,Lf:.135,sb:[.22,-.37],rv:-.265,tl:.203,ta:2.764};
 // the lowest point of the crowned striking face of hammer(hl), in hammer units
 const SMHC=(()=>{const L=SMA.hl,P=[[L+.13,.15],[L+.095,.15+.14/6],[L-.025,.14+.15/6],[L-.06,.14]];let b=[0,-1];
   for(let i=0;i<=200;i++){const t=i/200,v=1-t,w=[v*v*v,3*v*v*t,3*v*t*t,t*t*t],x=w.reduce((s,c,j)=>s+c*P[j][0],0),y=w.reduce((s,c,j)=>s+c*P[j][1],0);if(y>b[1])b=[x,y]}return b})();
-// stroke phase h (0..1, impact at .78) -> u: arm raise, w: wrist cock (0 = resting on the work, 1 = wound up), s: cycles since the last blow, body lean and squash
-function smPose(h){h=(h%1+1)%1;let u=0,w=0;
-  if(h>=.12&&h<.5){const k=(h-.12)/.38;u=ease(k);w=ease(k*1.3)}                       // wind-up, the wrist leads
-  else if(h>=.5&&h<.66){const k=Math.sin((h-.5)/.16*Math.PI/2);u=1+.05*k;w=1+.07*k}    // short hold, cocking a touch further
-  else if(h>=.66&&h<.78){const k=(h-.66)/.12;u=1.05*(1-k*k);w=1.07*(1-k**4)}          // fast downstroke, the head lags then whips over
-  else if(h>=.8&&h<.92){const k=(h-.8)/.12,b=Math.sin(k*Math.PI)*(1-k*.5);u=.05*b;w=.09*b} // small rebound, then it rests on the bar
-  const s=h>=.78?h-.78:h+.22,imp=s<.1?1-s/.1:0;
-  return{h,u,w,s,imp,lean:lerp(.05,-.035,Math.min(u,1))+.02*imp,sqx:1+.025*imp,sqy:1-.03*imp}}
+// one stroke, from blow to blow: s 0 the hammer lands at (x,y), it bounces a little and rests on the bar, goes up in front of him and back over his head, waits there, then swings over and down (1).
+// a key: [his fist x, y, the hammer's angle in degrees (0 ahead, -90 up, -180 behind him), body lean, head tilt]
+const SMKEY=(x,y)=>[[0,[x,y,0,.07,.05]],[.055,[x,y-.03,-9,.06,.03]],[.1,[x,y,0,.05,.03]],[.32,[x,y,0,.045,.03]],[.4,[x+.05,y-.14,-24,.04,.01]],[.48,[x+.08,y-.44,-66,.01,-.01]],[.56,[.32,-1.16,-112,-.03,-.03]],[.65,[-.04,-1.24,-152,-.07,-.04]],
+  [.74,[-.27,-1.13,-184,-.1,-.05]],[.82,[-.32,-1.09,-198,-.115,-.05]],[.88,[-.31,-1.12,-202,-.11,-.05]],[.92,[-.17,-1.27,-194,-.06,-.03]],[.95,[.2,-1.31,-164,-.01,-.01]],[.977,[.64,-1.02,-96,.04,.02]],[1,[x,y,0,.07,.05]]];
+// stroke phase h (0..1, impact at .78) -> s: cycles since the last blow, imp: the jolt of it, u > 1: he strains; body lean and squash, head tilt
+function smPose(h){h=(h%1+1)%1;const s=h>=.78?h-.78:h+.22,imp=s<.1?1-s/.1:0,P=clipAt(SMKEY(0,0),s),up=clamp((s-.4)/.3,0,1);
+  return{h,s,u:s>.7?1.05:up,imp,lean:P[3],n:P[4],sqx:1+.025*imp-.012*up,sqy:1-.03*imp+.015*up}}
 // while the hammer is up the tongs feed the bar a touch along the face, and set it back before the blow
 const smFeed=h=>{h=(h%1+1)%1;return h>.14&&h<.62?.018*Math.sin(Math.PI*(h-.14)/.48):0};
 // arm/tool geometry in the torso frame for pose P (bob/lean/sq: the torso transform of drawDwarf, ox: anvil offset in his units)
@@ -852,15 +851,12 @@ function smRig(P,ox,bob,lean,sqx,sqy,shF){const c=Math.cos(lean),s=Math.sin(lean
     toT=(x,y)=>{y+=bob+.14;return[(x*c+y*s)/sqx,(-x*s+y*c)/sqy-.14]},A=(x,y)=>[x*sqx*c-y*sqy*s,x*sqx*s+y*sqy*c],
     ik=(S,H,a,b)=>{let dx=H[0]-S[0],dy=H[1]-S[1],d=Math.hypot(dx,dy)||1e-6;dx/=d;dy/=d;d=clamp(d,Math.abs(a-b)+1e-4,a+b-1e-4);
       const al=(a*a-b*b+d*d)/(2*d),hh=Math.sqrt(Math.max(0,a*a-al*al));return[S[0]+dx*al-dy*hh,S[1]+dy*al+dx*hh]},
-    ang=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0]),X=SMA.x+(ox||0),Lu=SMA.Lu,Lf=SMA.Lf;
-  // impact pose: the hammer level in the world, its face on the bar top at the strike point
-  const a0=Math.atan2(-s/sqy,c/sqx),hc=A(k*(SMHC[0]*Math.cos(a0)-SMHC[1]*Math.sin(a0)),k*(SMHC[0]*Math.sin(a0)+SMHC[1]*Math.cos(a0))),
-    H0=toT(X+SMA.sx-hc[0],SMA.fy-SMA.bt-hc[1]),E0=ik(shF,H0,Lu,Lf),ER=ik(shF,SMA.HR,Lu,Lf);
-  const p0=ang(shF,E0),f0=ang(E0,H0),pR=ang(shF,ER),fR=ang(ER,SMA.HR),pu=lerp(p0,pR,P.u),fu=lerp(f0,fR,P.u),
-    E=[shF[0]+Lu*Math.cos(pu),shF[1]+Lu*Math.sin(pu)],H=[E[0]+Lf*Math.cos(fu),E[1]+Lf*Math.sin(fu)];
+    X=SMA.x+(ox||0),Lu=SMA.Lu,Lf=SMA.Lf;
+  // where the fist is when the hammer lies level in the world with its face on the bar, at the strike point; every other moment is measured from there
+  const a0=Math.atan2(-s/sqy,c/sqx),hc=A(k*(SMHC[0]*Math.cos(a0)-SMHC[1]*Math.sin(a0)),k*(SMHC[0]*Math.sin(a0)+SMHC[1]*Math.cos(a0))),w=clipAt(SMKEY(X+SMA.sx-hc[0],SMA.fy-SMA.bt-hc[1]),P.s),H=toT(w[0],w[1]);
   // back arm: the tongs stay put on the bar, the hand stays on the reins, the elbow follows
   const fd=smFeed(P.h),my=SMA.fy-SMA.bt/2,rv=[X+SMA.rv+fd,my],hb=[rv[0]+SMA.tl*Math.cos(SMA.ta),rv[1]+SMA.tl*Math.sin(SMA.ta)],HB=toT(hb[0],hb[1]),EB=ik(SMA.sb,HB,Lu,Lf);
-  return{S:shF,E,H,a:lerp(a0,SMA.aR,P.w),SB:SMA.sb,EB,HB,toT,X,my,fd}}
+  return{S:shF,H,a:a0+w[2]*Math.PI/180,SB:SMA.sb,EB,HB,toT,X,my,fd}}
 // the tongs (reins from the back hand to the rivet, short jaws clamping the end of the bar), in the torso frame
 function smTongs(R){const t=R.toT,X=R.X,y0=SMA.fy-SMA.bt,y1=SMA.fy,e=X+SMA.b0+R.fd,rv=t(X+SMA.rv+R.fd,R.my),H=R.HB,
     jt=[t(e+.075,y0+.004),t(e+.03,y0-.016)],jb=[t(e+.075,y1-.004),t(e+.03,y1+.016)],dx=rv[0]-H[0],dy=rv[1]-H[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
@@ -1122,7 +1118,6 @@ function drawHelm(px,py,s,o,ST){if(o.np)o=Object.assign({},o,{eyeV:2});helmStyle
   K=k0;g.restore()})}
 function helmFace(ST,x,y,s){helmStyle(ST,()=>tf(x,y,s,()=>helmHead(false,false,false)))}
 // ===== the dwarf body used by EVERY character (the old prospector build): short, wide, big head; only clothes, hair, beard, colours and props differ =====
-const PSM={pa:null,t:0};
 // everyone's eyes: the rat's old near-black (Daniel's pick)
 const EYEC='#2a1a14';
 // a creature's eye: the miner's own eye at the creature's size (k), in fur that softly pales around it so it reads on a dark coat.
@@ -1244,47 +1239,92 @@ function npcFace(o,hx,hy,est,effort,tm){const F=FACE[o.fc],[sk,ss]=F.sk,P=a=>a.m
   const bd=effort?.02:0;tf(0,bd,1,()=>cel(SP(P(F.brow)),o.brow||(k==='coach'||k==='sweeper'?sh(hc,.05):k==='smith'?bc:bc),{sd:.02,lw:.9}))}
 function braids(hx,y0,bc){[[.06,1],[.24,-1]].forEach(([bx,d])=>{for(let i=0;i<3;i++){const y=y0+i*.07,x=hx+bx+d*.01*Math.sin(i*1.7);cel(SP([x-.045,y-.03,x+.04,y-.035,x+.05,y+.035,x-.04,y+.04]),i%2?sh(bc,.05):bc,{sd:.015,lw:.75})}
     cel(SP([hx+bx-.05,y0+.22,hx+bx+.05,y0+.22,hx+bx+.045,y0+.27,hx+bx-.045,y0+.27]),'#8e8a84',{sd:0,lw:.6})})}
-function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,pa:pa0,q,effort:ef0}=P_,SM=o.hold==='hammer'&&o.smh!==undefined?smPose(o.smh):null,effort=ef0||!!o.effort||!!(SM&&(SM.imp>.3||SM.u>1)),blink=o.blinkNow||(o.nb?false:P_.blink),mw=o.mw!==undefined?o.mw:(o.mv?1:0);
-  let pa=pa0;if(o.sm&&pa!==null){const n=performance.now(),dt=Math.min(.05,(n-(PSM.t||n))/1000);PSM.t=n;if(PSM.pa===null||Math.abs(pa-PSM.pa)<1.5)PSM.pa=pa;else PSM.pa+=(pa-PSM.pa)*Math.min(1,dt*14);pa=PSM.pa}else if(o.sm)PSM.pa=null;
+/* ---- the miner's blows: real swings with his whole body. Key poses in his own units (feet at 0,0, facing +x), so a tool truly lands where it says.
+q runs 0..1: 0 the tool lands, .14 it comes loose, QR it rests on his shoulder, QW it is wound up behind his head, 1 it lands again.
+a pose: [lower fist x, y, the tool's angle in degrees (0 ahead, -90 up, -180 behind him), the upper fist's place on the handle, and x, y away from it]
+[lean, squash, hips forward, front foot forward, front foot up, head tilt] [the far hand holds too, he stands to strike]
+the Twin Daggers have a fist, an angle each instead: [front x, y, angle, far x, y, angle] ---- */
+const QR=.42,QW=.7,TW=(x,y,a,g,l=0,s=1,h=0,f=0,u=0,n=0)=>[x,y,a,g,0,0,l,s,h,f,u,n,1,1],DG=(x,y,a,X,Y,A,l=0,s=1,h=0,f=0,u=0,n=0)=>[x,y,a,X,Y,A,l,s,h,f,u,n,1,1],
+  // a full swing: the hands draw back behind his head and the body leans away, the hips go first, the head of the tool lags, whips over and lands with his weight on it
+  swingFull=(x,y,a)=>[[0,TW(x,y,a,.17,.19,.9,.11,.14,0,.05)],[.045,TW(x+.01,y+.03,a+3,.17,.23,.87,.12,.14,0,.07)],[.09,TW(x-.01,y-.01,a-5,.17,.2,.91,.11,.14,0,.05)],[.14,TW(x-.04,y-.05,a-10,.18,.17,.95,.09,.13,0,.03)],
+    [.22,TW(x-.16,y-.36,a-50,.2,.08,1.02,.04,.07,.03,-.02)],[.3,TW(.16,-1,-95,.24,-.02,1.03,0,.02,.02,-.04)],[.36,TW(-.1,-.82,-125,.25)],[QR,TW(-.07,-.42,-142,.24)],
+    [.56,TW(-.3,-.62,-168,.26,-.12,.97,-.03,-.02,0,-.03)],[.66,TW(-.48,-.8,-196,.26,-.19,.98,-.06,-.04,.05,-.05)],[QW,TW(-.5,-.84,-204,.26,-.2,1,-.06,-.03,.06,-.05)],
+    [.8,TW(-.4,-1.12,-204,.24,-.12,1.04,-.02,.02,.07,-.04)],[.87,TW(-.02,-1.36,-178,.2,0,1.07,.03,.08,.06,-.02)],[.925,TW(.46,-1.22,-128,.17,.1,1.06,.06,.12,.03,.01)],[.965,TW(.8,-.86,-66,.16,.16,1.01,.09,.14,0,.02)],[1,TW(x,y,a,.17,.19,.9,.11,.14,0,.05)]],
+  // steady work at a vein: the same arc, shorter behind the head, no rest on the shoulder
+  swingWork=(x,y,a)=>[[0,TW(x,y,a,.16,.17,.93,.06,.1,0,.04)],[.05,TW(x,y+.02,a+2,.16,.19,.92,.06,.1,0,.05)],[.1,TW(x-.01,y-.02,a-5,.16,.16,.95,.06,.1,0,.04)],[.16,TW(x-.06,y-.1,a-16,.17,.1,1,.04,.08)],
+    [.27,TW(x-.12,y-.36,a-55,.2,.04,1.02,.02,.05,0,-.02)],[.39,TW(.22,-1.06,-104,.22,-.02,1.02,0,.03,0,-.03)],[.51,TW(-.12,-1.12,-140,.23,-.06,1.01,-.02,.02,0,-.03)],[.62,TW(-.3,-1.02,-166,.24,-.08,1,-.03,.02,.02,-.04)],
+    [.68,TW(-.32,-1.02,-172,.24,-.08,1.01,-.03,.02,.02,-.04)],[.79,TW(-.2,-1.22,-170,.22,-.02,1.04,0,.05,.02,-.02)],[.87,TW(.22,-1.28,-138,.19,.04,1.05,.03,.08,.01,0)],[.94,TW(.64,-.96,-76,.17,.11,1,.05,.1,0,.02)],[1,TW(x,y,a,.16,.17,.93,.06,.1,0,.04)]],
+  // a quick strike: the short arc, then back to rest on the shoulder
+  swingQuick=(x,y,a)=>[...swingFull(x,y,a).filter(k=>k[0]<=QR),...swingWork(x,y,a).filter(k=>k[0]>=.6)],
+  DREADY=DG(.44,-.36,-38,-.4,-.32,-142),
+  BLOWS={war:swingFull(.76,-.31,0),pick:swingFull(.68,-.37,6),warW:swingWork(.62,-.36,0),pickW:swingWork(.54,-.46,8),warQ:swingQuick(.7,-.34,0),pickQ:swingQuick(.62,-.4,6),
+    // daggers: a stab with the near hand, one with the far hand from behind the beard, and both at once from high
+    dg0:[[0,DG(.92,-.44,-2,-.42,-.34,-150,.17,.97,.12,.16,0,.03)],[.06,DG(.95,-.43,0,-.43,-.34,-152,.19,.96,.13,.16,0,.04)],[.16,DG(.86,-.43,-6,-.42,-.33,-148,.14,.98,.1,.13,0,.02)],[.3,DG(.6,-.4,-26,-.41,-.32,-144,.05,1,.04,.06)],[QR,DREADY],
+      [.6,DG(.24,-.4,-14,-.36,-.36,-140,-.07,1,-.05,0,0,-.03)],[QW,DG(.18,-.42,-8,-.32,-.38,-138,-.1,1,-.07,-.02,.03,-.04)],[.85,DG(.4,-.45,-4,-.37,-.36,-144,.02,1.02,0,.06,.03,-.01)],[1,DG(.92,-.44,-2,-.42,-.34,-150,.17,.97,.12,.16,0,.03)]],
+    dg1:[[0,DG(.34,-.3,-70,.9,-.5,-4,.2,.97,.13,.16,0,.04)],[.06,DG(.34,-.3,-70,.93,-.49,-2,.22,.96,.14,.16,0,.05)],[.16,DG(.36,-.3,-66,.8,-.5,-8,.15,.98,.1,.13,0,.03)],[.3,DG(.42,-.33,-50,.3,-.54,-60,.05,1,.04,.06)],[QR,DREADY],
+      [.6,DG(.46,-.34,-40,-.5,-.46,-118,-.08,1,-.05,0,0,-.03)],[QW,DG(.46,-.34,-42,-.54,-.52,-108,-.12,1,-.07,-.02,.03,-.04)],[.82,DG(.42,-.32,-52,-.28,-.72,-70,0,1.03,.02,.06,.03)],[.92,DG(.37,-.3,-62,.42,-.68,-34,.12,1,.08,.12,0,.02)],[1,DG(.34,-.3,-70,.9,-.5,-4,.2,.97,.13,.16,0,.04)]],
+    dg2:[[0,DG(.92,-.34,14,.8,-.54,4,.24,.9,.13,.18,0,.05)],[.06,DG(.93,-.31,18,.81,-.51,8,.27,.88,.14,.18,0,.06)],[.16,DG(.84,-.36,2,.7,-.5,-10,.18,.95,.1,.15,0,.03)],[.3,DG(.6,-.5,-30,0,-.6,-90,.04,1,.04,.06)],[QR,DREADY],
+      [.58,DG(.5,-.72,-62,-.46,-.7,-116,-.08,1,-.04,0,0,-.03)],[QW,DG(.5,-.98,-86,-.5,-.96,-98,-.14,1.05,-.05,-.02,.04,-.05)],[.84,DG(.66,-.96,-62,-.1,-1.3,-80,0,1.07,.02,.06,.04,-.01)],[.93,DG(.86,-.66,-22,.55,-1,-45,.12,1,.08,.13,0,.02)],[1,DG(.92,-.34,14,.8,-.54,4,.24,.9,.13,.18,0,.05)]]},
+  BGUARD=TW(.36,-.3,-80,.22,-.06,.97),DGUARD=DG(.5,-.5,-104,.38,-.46,-58,-.06,.97);
+const BPS={};
+// the pose of this moment. o.q: where he is in the blow (QR: at rest) · o.q0, o.wk: winding up from q0, 0..1 · o.work steady work, o.quick a quick strike · o.dn which dagger (0 near, 1 far, 2 both) · o.gpa guard.
+// o.sm: his poses ease into each other (1: the player in the world; or a state object of its own)
+function blowPose(o,W){const dg=o.tool==='dagger',now=performance.now()/1000,q=o.q===undefined?null:o.q,S=typeof o.sm==='object'?o.sm:BPS,dt=clamp(now-(S.t||0),0,.1);let P,k;
+  if(o.sm&&q!==null&&S.q!=null){const d=q-S.q;if(S.q>.75&&q<.25)S.w=(S.w||0)+1;else if(d<-.03||d>.06+6*dt)S.n=(S.n||0)+1}
+  if(q!==null){const C=BLOWS[dg?'dg'+(o.dn!==undefined?o.dn:(S.w||0)&1):(o.tool==='war'?'war':'pick')+(o.work?'W':o.quick?'Q':'')];k='q'+S.n;
+    if(o.wk!==undefined){const a=clipAt(C,o.q0),b=clipAt(C,QW);P=a.map((v,i)=>lerp(v,b[i],o.wk))}else P=clipAt(C,clamp(q,0,1));
+    // at rest he breathes, and his feet are free to walk
+    if(q===QR&&!o.wk){k='r';P[1]+=W.br*.006;if(dg)P[4]+=W.br*.006;else P[2]+=W.br;P[6]+=W.lean;P[7]=W.sqy;P[13]=1-W.mw}}
+  else if(o.gpa!==undefined){P=(dg?DGUARD:BGUARD).slice();k='g'}
+  else{P=dg?DREADY.slice():[.003,-.295,-129,.24,0,0,0,1,0,0,0,0,0,0];k='c';if(dg){P[0]-=.1*W.sn*W.mw;P[3]+=.1*W.sn*W.mw}P[6]=W.lean;P[7]=W.sqy;P[13]=0}
+  if(o.tool==='bomb'||o.tool==='bombE')P[12]=0;
+  if(o.sm){k+=o.tool;if(S.k!==k){S.o=S.p&&S.tl===o.tool&&dt<.09?S.p:null;S.k=k;S.t0=now;S.T=q!==null&&q!==QR?.05:.12}
+    const u=S.o?clamp((now-S.t0)/S.T,0,1):1;if(u<1){const e=ease(u);P=P.map((v,i)=>lerp(i===2||dg&&i===5?turnTo(S.o[i],v):S.o[i],v,e))}S.p=P;S.q=q;S.t=now;S.tl=o.tool}
+  return P}
+function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,q}=P_,SM=o.hold==='hammer'&&o.smh!==undefined?smPose(o.smh):null,effort=o.tool&&(q!==null&&(q>.66||q<.1)||q===null&&o.gpa!==undefined)||!!o.effort||!!(SM&&(SM.imp>.3||SM.u>1)),blink=o.blinkNow||(o.nb?false:P_.blink),mw=o.mw!==undefined?o.mw:(o.mv?1:0);
   const coat=o.coat||'#82483a',pants=o.pants||'#4e3e30',boots=o.boots||'#4a3426',glove=o.glove||'#8a6040',bc=o.beard||'#b4aa9c';
   // smooth blend between idle and walk (no popping when starting/stopping)
   const sn=Math.sin(ph),cs=Math.cos(ph),jg=o.jog?1:0,walkBob=(.5-.5*Math.cos(ph*2))*(.055+.035*jg),idleBob=br*.007;
   let bob=lerp(idleBob,walkBob,mw),lean=lerp(0,.07+.05*jg,mw),sqy=lerp(1+br*.018,1+.03*Math.cos(ph*2),mw),sqx=lerp(1-br*.011,1-.025*Math.cos(ph*2),mw);
-  if(o.tool&&q!==null){lean=P_.lean;sqx=P_.sqx;sqy=P_.sqy}else if(o.swing!==undefined&&o.tool){sqx=P_.sqx;sqy=P_.sqy}
+  const BP=o.tool?blowPose(o,{lean,sqy,sn,mw,br}):null;if(BP){lean=BP[6];sqy=BP[7];sqx=1+(1-sqy)*.75}
   if(SM){lean+=SM.lean;sqx*=SM.sqx;sqy*=SM.sqy}
-  if(o.gpa!==undefined&&o.tool){sqx=P_.sqx;sqy=P_.sqy}if(o.lean)lean+=o.lean;
+  if(o.lean)lean+=o.lean;
   g.save();g.translate(px,py);g.scale(s,s);const k0=K;K=s;
   shadowE(0,0,.54-bob*.8,.08,o.shA||.32,o.shc||'#2a1810');g.scale(f,1);
-  let ax=lerp(.14,.03+(.1+.035*jg)*sn,mw),bx=lerp(-.1,.03-(.1+.035*jg)*sn,mw),al=Math.max(0,cs)*.06*mw,bl=Math.max(0,-cs)*.06*mw;if(o.tool&&q!==null){ax=.17;bx=-.13}
-  const hip=-.12-bob;
-  limb([-.08,hip,bx,-bl-.06],.13,pants,sh(pants,.15));tf(bx,-bl,1.08,()=>boot(0,0,boots,1));limb([.08,hip,ax,-al-.06],.13,sh(pants,-.04),sh(pants,.15));tf(ax,-al,1.08,()=>boot(0,0,boots,0));
-  g.translate(0,-bob);g.translate(0,-.14);g.rotate(lean);g.scale(sqx,sqy);g.translate(0,.14);
-  const dy=.09,shB=[-.24,-.42],shF=[.24,-.42];let hand=null,dir=null;
-  if(pa!==null){dir=[Math.cos(pa),Math.sin(pa)];const pr=clamp((-pa-.1)/2.35,0,1);hand=[lerp(.3,-.19,pr),-.42-.2*pr*pr+.06*Math.sin(pr*Math.PI)+dy]}
+  let ax=lerp(.14,.03+(.1+.035*jg)*sn,mw),bx=lerp(-.1,.03-(.1+.035*jg)*sn,mw),al=Math.max(0,cs)*.06*mw,bl=Math.max(0,-cs)*.06*mw;if(BP){const k=BP[13];ax=lerp(ax,.15+BP[9],k);bx=lerp(bx,-.13,k);al=lerp(al,BP[10],k);bl*=1-k}
+  const hip=-.12-bob,hs=BP?BP[8]:0;
+  limb([-.08+hs,hip,bx,-bl-.06],.13,pants,sh(pants,.15));tf(bx,-bl,1.08,()=>boot(0,0,boots,1));limb([.08+hs,hip,ax,-al-.06],.13,sh(pants,-.04),sh(pants,.15));tf(ax,-al,1.08,()=>boot(0,0,boots,0));
+  g.translate(hs,-bob);g.translate(0,-.14);g.rotate(lean);g.scale(sqx,sqy);g.translate(0,.14);
+  const shB=[-.24,-.42],shF=[.24,-.42];
   let fhx=-.36+mw*(.03+(.11+.05*jg)*sn),fhy=-.195+Math.sin(tm*2.3+sd*1.9-1)*.012-mw*.02,nhx=.36+mw*(-.02-(.11+.05*jg)*sn),nhy=-.185+Math.sin(tm*2.3+sd*1.9-.6)*.012-mw*.012;
-  const raised=pa!==null&&pa<-1.0;
   const arm=(S,x,y,back)=>{const ex=(S[0]+x)/2+(back?-.05:.05),ey=(S[1]+y)/2+.05;limb([S[0],S[1],ex,ey,x,y],.15,back?sh(coat,.08):coat,sh(coat,.16));return Math.atan2(y-ey,x-ex)};
-  // sleeves are drawn before the head (the beard hangs over them); the fists and the tool after it
-  const two=hand&&o.tool!=='bomb'&&o.tool!=='bombE'&&(q!==null||o.swing!==undefined||o.gpa!==undefined),dg=o.tool==='dagger',fx=!two?0:dg?.3:hand[0]-dir[0]*.13,fy2=!two?0:dg?-.3+.03*Math.sin(tm*2):hand[1]-dir[1]*.13;let aB=0,aF=0;
-  const toolArms=()=>{if(!hand)return;if(two)aB=arm(shB,fx,fy2,1);aF=arm(shF,hand[0],hand[1],0)};
-  const toolHands=()=>{if(!hand)return;if(two&&dg)tf(fx,fy2,1,()=>dagger(.31),-.55);if(two)fist(fx,fy2,.115,aB,glove,1);tf(hand[0],hand[1],1,()=>toolArt(o.tool),pa);fist(hand[0],hand[1],.12,aF,glove,0)};
+  // an arm in a blow is one tube from the shoulder to the fist: it gives way at the elbow when the fist is close and stretches a little at full reach
+  const reach=(S,x,y,back)=>{const dx=x-S[0],ey_=y-S[1],d=Math.hypot(dx,ey_)||1e-6,L=.4;let nx=-ey_/d,ny=dx/d;if(nx*(back?-.6:.6)+ny*.8<0){nx=-nx;ny=-ny}const b=d<L?Math.sqrt(L*L-d*d)*.42+.03:.03,w=.15*Math.pow(clamp(L*1.15/d,.5,1),.45),
+    ex=(S[0]+x)/2+nx*b,ey=(S[1]+y)/2+ny*b;limb([S[0],S[1],ex,ey,x,y],w,back?sh(coat,.08):coat,sh(coat,.16));return Math.atan2(y-ey,x-ex)};
+  // both arms and the tool, behind his head and beard. The pose stands on the ground, so it is turned into the leaning body's own frame first
+  const blow=()=>{const c=Math.cos(lean),n=Math.sin(lean),toT=(x,y)=>{x-=hs;y+=bob+.14;return[(x*c+y*n)/sqx,(-x*n+y*c)/sqy-.14]},out=(x,y)=>{x*=sqx;y=(y+.14)*sqy;return[x*c-y*n+hs,x*n+y*c-.14-bob]},D=a=>{const r=a*Math.PI/180-lean;return[Math.cos(r),Math.sin(r),r]},one=BP[12]<1,fre=(x,y)=>[lerp(fhx,x,BP[12]),lerp(fhy,y,BP[12])];
+    if(o.tool==='dagger'){const F=toT(BP[0],BP[1]),B=fre(...toT(BP[3],BP[4])),d=D(BP[2]),e=D(BP[5]),aB=reach(shB,B[0],B[1],1);tf(B[0],B[1],1,()=>dagger(.31),e[2]);fist(B[0],B[1],.115,aB,glove,1);const aF=reach(shF,F[0],F[1],0);tf(F[0],F[1],1,()=>toolArt(o.tool),d[2]);fist(F[0],F[1],.12,aF,glove,0);
+      o.tip=[out(F[0]+d[0]*.4,F[1]+d[1]*.4),out(B[0]+e[0]*.35,B[1]+e[1]*.35)];return}
+    const d=D(BP[2]),H=toT(BP[0],BP[1]),B=one?fre(H[0],H[1]):H,F=[H[0]+d[0]*BP[3]+BP[4],H[1]+d[1]*BP[3]+BP[5]],bomb=o.tool==='bomb'||o.tool==='bombE',T=bomb?F:[H[0]+d[0]*.06,H[1]+d[1]*.06],aB=reach(shB,B[0],B[1],1);
+    fist(B[0],B[1],.115,aB,glove,1);tf(T[0],T[1],1,()=>toolArt(o.tool),d[2]);const aF=reach(shF,F[0],F[1],0);fist(F[0],F[1],.12,aF,glove,0);const L=bomb?.14:o.tool==='war'?.6:.48;o.tip=[out(T[0]+d[0]*L,T[1]+d[1]*L)]};
   if(o.pack){tf(-.1,-.25,1,()=>pickaxe(.46),-2.45)}
   if(o.scarf){const w1=Math.sin(tm*5+sd)*.025+mw*.04;cel(SP([-.1,-.55,-.28,-.52-w1,-.42,-.46-w1*1.5,-.38,-.42,-.24,-.47,-.1,-.48]),o.scarf,{sd:.025,lw:.9})}
   if(o.hold==='clip')tf(-.3,-.36,1,()=>{cel(RR(-.12,-.17,.24,.3,.03),'#8a6640',{sd:.03,lw:.9});cel(RR(-.09,-.13,.18,.22,.02),'#e8dcc0',{sd:0,lw:.55})},-.35);
   if(o.tool==='bomb'||o.tool==='bombE')satchelBag();
-  if(!SM&&(!hand||o.tool==='bomb'||o.tool==='bombE'||q===null&&o.swing===undefined&&o.gpa===undefined)){const a_=arm(shB,fhx,fhy,1);fist(fhx,fhy,.115,a_,glove,1)}
+  if(!SM&&!BP){const a_=arm(shB,fhx,fhy,1);fist(fhx,fhy,.115,a_,glove,1)}
   // torso: a short, wide, triangular coat
   const T=SP([-.38,-.05,-.3,-.25,-.24,-.42,-.14,-.55,.02,-.58,.17,-.54,.27,-.4,.36,-.22,.44,-.05,.2,.0,-.1,.0]);cel(T,coat,{sd:.08,dx:-.6,lw:1.05});g.save();g.clip(T);
   const p2=SP([.18,-.25,.32,-.27,.34,-.12,.2,-.1]);fl(p2,o.patchC||'#9c8466');stitch(p2,'#3e2a1c',.34,.016);stitch(SO([-.02,-.56,.0,-.3,.02,0]),'#e0c8a0',.36,.024);if(o.tool==='bomb'||o.tool==='bombE')satchelStrap();
   if(o.apron){const A=SP([-.02,-.5,.22,-.52,.36,-.3,.44,-.02,-.06,.0,-.1,-.3]);fl(A,o.apron);stitch(SP([.01,-.47,.2,-.49,.33,-.3,.4,-.05,-.03,-.03,-.07,-.3]),THREAD,.34,.02);stk(A,.6);fl(EL(-.2,-.3,.06,.035),'rgba(40,30,26,.3)')}
   g.restore();ink(T,1.05);
   if(o.lantern)tf(.36,-.37,1,()=>{stk(SO([0,-.12,.0,-.02]),.6);lantern(0,0,.8,true);lglow(0,.15,.4,'#e8a050',.25)});
-  // the smith: back arm with the tongs over the coat (the beard hangs over it); his hammer arm comes after the head
+  // the smith: both arms over the coat, behind his head and beard: one holds the tongs, the other swings the hammer
   const SR=SM?smRig(SM,o.anv,bob,lean,sqx,sqy,shF):null,nhy2=nhy-(o.hold==='hammer'?.04:0);let aN=0;
-  if(SR){limb([SR.SB[0],SR.SB[1],SR.EB[0],SR.EB[1],SR.HB[0],SR.HB[1]],.15,sh(coat,.08),sh(coat,.16));smTongs(SR);fist(SR.HB[0],SR.HB[1],.115,Math.atan2(SR.HB[1]-SR.EB[1],SR.HB[0]-SR.EB[0]),glove,1)}
-  else if(!hand)aN=arm(shF,nhx,nhy2,0);else toolArms();
-  toolHands();
+  if(SR){limb([SR.SB[0],SR.SB[1],SR.EB[0],SR.EB[1],SR.HB[0],SR.HB[1]],.15,sh(coat,.08),sh(coat,.16));smTongs(SR);fist(SR.HB[0],SR.HB[1],.115,Math.atan2(SR.HB[1]-SR.EB[1],SR.HB[0]-SR.EB[0]),glove,1);
+    const a=reach(shF,SR.H[0],SR.H[1],0);tf(SR.H[0],SR.H[1],SMA.k,()=>hammer(SMA.hl),SR.a);fist(SR.H[0],SR.H[1],.12,a,glove,0)}
+  else if(!BP)aN=arm(shF,nhx,nhy2,0);else blow();
   // head
+  const nod=BP?BP[11]:SM?SM.n:0;if(nod){g.save();g.translate(0,-.5);g.rotate(nod);g.translate(0,.5)}
   const hx=0,hy=-.78+(mw?-.012*Math.sin(ph*2+1)*mw:0)+br*.006*(1-mw),fy=hy+.045;
   if(o.fc)npcFace(o,hx,hy,effort?'squint':o.happy?'happy':blink?'blink':'open',effort,tm);else{
   const H=SP([hx-.3,hy+.05,hx-.32,hy-.14,hx-.22,hy-.29,hx-.02,hy-.33,hx+.2,hy-.29,hx+.33,hy-.14,hx+.36,hy+.06,hx+.3,hy+.2,hx+.05,hy+.25,hx-.2,hy+.2]);cel(H,SKIN,{sd:.08,dx:-.7,sc:SKSH,lw:1.1});
@@ -1301,7 +1341,6 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   if(o.whistle){stk(SO([hx+.1,fy+.22,hx+.16,fy+.36,hx+.2,fy+.42]),.5);tf(hx+.21,fy+.45,1,()=>{cel(RPB([-.04,-.03,.07,-.035,.075,.03,-.04,.032],.015,.02,4),'#b8923e',{sd:.01,lw:.75});fl(EL(-.01,0,.014),'#5a4020')},.3)}
   const mc=o.must||sh(bc,.07);dwarfMust(hx,fy,mc,BRD);
   const nx=hx+.34,ny=fy+.04;cel(SP([nx-.1,ny-.06,nx+.0,ny-.12,nx+.12,ny-.06,nx+.15,ny+.05,nx+.08,ny+.13,nx-.04,ny+.13,nx-.11,ny+.05]),SKIN,{sd:.04,dx:-.4,sc:SKSH,lw:1});fl(EL(nx+.05,ny+.04,.06,.04),'rgba(190,96,86,.38)');
-  if(effort)stk(SO([hx+.25,fy+.3,hx+.33,fy+.308]),1);
   const bcol=o.brow||(o.beardS==='none'?sh(o.hairC||bc,.05):bc),bd=effort?.02:0;cel(SP([hx-.05,hy-.085+bd,hx+.06,hy-.135+bd,hx+.2,hy-.115+bd,hx+.27,hy-.055+bd,hx+.17,hy-.035+bd,hx+.08,hy-.055+bd,hx-.03,hy-.04+bd]),bcol,{sd:.02,lw:.9});
   }
   dwarfHat(o,hx,hy,tm);
@@ -1309,8 +1348,8 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
     p.moveTo(lx,ly-.07);p.lineTo(lx+c*L+s_*L*.42,ly+s_*L-c*L*.42);p.quadraticCurveTo(lx+c*L*1.08,ly+s_*L*1.08,lx+c*L-s_*L*.42,ly+s_*L+c*L*.42);p.lineTo(lx,ly+.07);p.closePath();
     const bc=o.lampC?o.lampC[2]:'255,232,196',gr=g.createLinearGradient(lx,ly,lx+c*L,ly+s_*L);gr.addColorStop(0,'rgba('+bc+','+Math.min(1,.5*a)+')');gr.addColorStop(.55,'rgba('+bc+','+Math.min(1,.2*a)+')');gr.addColorStop(1,'rgba('+bc+',0)');g.save();g.globalCompositeOperation=LITE;g.fillStyle=gr;g.fill(p);g.restore()}
 
-  if(!hand){if(SR){limb([SR.S[0],SR.S[1],SR.E[0],SR.E[1],SR.H[0],SR.H[1]],.15,coat,sh(coat,.16));tf(SR.H[0],SR.H[1],SMA.k,()=>hammer(SMA.hl),SR.a);fist(SR.H[0],SR.H[1],.12,Math.atan2(SR.H[1]-SR.E[1],SR.H[0]-SR.E[0]),glove,0)}
-    else if(o.hold==='hammer'){tf(nhx,nhy2,1,()=>hammer(.46),-.6);fist(nhx,nhy2,.12,aN,glove,0)}
+  if(nod)g.restore();
+  if(!BP&&!SR){if(o.hold==='hammer'){tf(nhx,nhy2,1,()=>hammer(.46),-.6);fist(nhx,nhy2,.12,aN,glove,0)}
     else if(o.hold==='clip')fist(nhx,nhy,.12,aN,glove,0)
     else if(o.hold==='broom'){const a=-2.74+Math.sin(tm*3+sd)*.1;tf(nhx,nhy,1,()=>{const hp=SO([-.3,0,.3,0,.75,.01]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.06+OLW*1.2/K;g.stroke(hp);g.strokeStyle='#97683e';g.lineWidth=.06;g.stroke(hp);cel(SP([-.34,-.12,-.3,.12,-.58,.17,-.62,-.17]),'#b49a64',{sd:.03,lw:.9})},a);fist(nhx,nhy,.12,aN,glove,0)}
     else fist(nhx,nhy,.12,aN,glove,0)}
@@ -1630,7 +1669,7 @@ let _mwT=0;
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
   if(FT&&mine){g.globalAlpha=FT.smoke>0?.45:1;drawChar((P.x-camX)*U,GY+.1*U-(FT.hop?Math.sin(Math.PI*FT.hop.t)*.2*U:0),U*.98,Object.assign(playerLook(),fightPose(),{fr:P.fr,mv:false,mw:0,sm:1}));g.globalAlpha=1;return}
   const mining=mine&&F&&!F.done&&cur!==null&&cur<100&&!P.mv;
-  const px=(P.x-camX)*U;PKF=M.forge.pick|0;drawChar(px,GY+.1*U,U*.98,Object.assign(playerLook(),{face:P.face,fr:P.fr,mv:P.mv,mw:P.mw,jog:scene==='town',sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),q:mining?clamp(P.swingT/swingT(),0,1):null,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3}));
+  const px=(P.x-camX)*U;PKF=M.forge.pick|0;drawChar(px,GY+.1*U,U*.98,Object.assign(playerLook(),{face:P.face,fr:P.fr,mv:P.mv,mw:P.mw,jog:scene==='town',sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),q:mining?clamp(P.swingT/swingT(),0,1):null,work:1,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3}));
 }
 
 /* ---------- shared props & building parts (local units, y up = negative) ---------- */
@@ -4989,12 +5028,12 @@ function endBg(w,h,geo){const R=mulb(53),u=Math.min(w,h)*.12,{cs,gx,gy}=geo;
 function ringP(c,x,y,r){c.beginPath();for(let i=0;i<=24;i++){const q=i/24*TAU,k=1+.035*Math.sin(2*q+.7)+.02*Math.sin(3*q+2.1),px=x+Math.cos(q)*r*k,py=y+Math.sin(q)*r*k;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
 function paperBg(c,w,h,a,b){const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,a);gr.addColorStop(1,b);c.fillStyle=gr;c.fillRect(0,0,w,h)}
 const MINI={
-  str:()=>({pos:0,dir:1,cd:0,crack:0,swing:0,spd:.55,cracks:[],nug:Array.from({length:4},(_,i)=>[-.36+i*.22+rand(-.03,.03),-.24-[.06,.2,.02,.16][i]+rand(-.03,.03),rand(.05,.068),'au',ri(0,60)]),
+  str:()=>({pos:0,dir:1,cd:0,crack:0,ht:9,bp:{},spd:.55,cracks:[],nug:Array.from({length:4},(_,i)=>[-.36+i*.22+rand(-.03,.03),-.24-[.06,.2,.02,.16][i]+rand(-.03,.03),rand(.05,.068),'au',ri(0,60)]),
     zone(){return .15},
     mult(m){return 1+m.combo*.1},
     hud(m){return m.combo?`Streak ${m.combo} · XP x${Math.min(3,this.mult(m)).toFixed(1)}`:''},
-    update(dt,m){this.smash=Math.max(0,(this.smash||0)-dt);this.pos+=this.dir*this.spd*dt;if(this.pos>1){this.pos=1;this.dir=-1}if(this.pos<0){this.pos=0;this.dir=1}this.cd-=dt;this.swing=Math.max(0,this.swing-dt*5)},
-    tap(m){if(this.cd>0)return;this.cd=.045;this.swing=1;const d=Math.abs(this.pos-.5),z=this.zone(),x=MW*.58,y=popY(.3,200);
+    update(dt,m){this.smash=Math.max(0,(this.smash||0)-dt);this.pos+=this.dir*this.spd*dt;if(this.pos>1){this.pos=1;this.dir=-1}if(this.pos<0){this.pos=0;this.dir=1}this.cd-=dt;this.ht+=dt},
+    tap(m){if(this.cd>0)return;this.cd=.045;this.ht=0;const d=Math.abs(this.pos-.5),z=this.zone(),x=MW*.58,y=popY(.3,200);
       if(d<=z){const perfect=d<=z*.35,amt=Math.max(1,Math.round((perfect?2:1)*this.mult(m)));mgHit(perfect?'perfect':'good',x,y,amt);this.spd=Math.min(2.2,this.spd+.03);
         this.crack+=perfect?1:.5;this.cracks.push(strCrack())}
       else{mgHit('miss',x,y)}
@@ -5003,8 +5042,8 @@ const MINI={
     draw(c,w,h,m){mgBg(c,w,h,'str',strBg);const gy=strGY(h);
       const R_=Math.min(w,h)*.19;
       const sm=this.smash||0,ro=sm>0?Math.min(1,sm/.45):0;if(sm>0)for(let i=0;i<3;i++){const e=1-ro,ax=w*.6+(i-1)*R_*(.4+e*1.6),ay=gy-R_*.4+e*e*R_*.6-Math.sin(e*Math.PI)*R_*.5;tf(ax,ay,1,()=>facetRock(R_*(.36-.05*i),i+3,NUGC.rock),e*(i-1)*1.4)}
-      if(ro<.01||sm<=0){const wob=this.swing>.55?(this.swing-.55)*.05*Math.sin(m.t*90):0;tf(w*.6+ro*w*.55+wob*R_*2,gy+3,R_*1.72,()=>trainRock(this))}
-      drawChar(w*.6-R_*1.55,gy+4,R_*1.05,Object.assign(playerLook(),{face:1,tool:1,lampA:.8,swing:1-this.swing}));
+      if(ro<.01||sm<=0){const sw_=1-this.ht*5,wob=sw_>.55?(sw_-.55)*.05*Math.sin(m.t*90):0;tf(w*.6+ro*w*.55+wob*R_*2,gy+3,R_*1.72,()=>trainRock(this))}
+      drawChar(w*.6-R_*1.55,gy+4,R_*1.05,Object.assign(playerLook(),{face:1,tool:1,lampA:.8,sm:this.bp,work:1,q:this.ht<.045?lerp(.86,.999,this.ht/.045):Math.min(.66,(this.ht-.045)/.26*.66)}));
       const bw=Math.min(w*.76,430),bx=(w-bw)/2,by=h*.8,bh=30,z=this.zone();
       c.fillStyle='#7a5638';c.strokeStyle=INK;c.lineWidth=2.4;mrr(c,bx-6,by-6,bw+12,bh+12,12);c.fill(c._p);c.stroke(c._p);
       c.save();mrr(c,bx,by,bw,bh,8);c.fillStyle='#e4d4b0';c.fill(c._p);c.clip(c._p);
@@ -6054,10 +6093,11 @@ function drawDrop(d){const T=d.t,r=d.r,up=ease(clamp(T/.9,0,1)),fly=clamp((d.f||
 function fightPose(){const ft=FT,W=WEAP[ft.wpn]||WEAP.pick,o={tool:W.tool,face:ft.side,lampA:.4+(ft.lampF||0)*1.6,lampC:ELC[M.inf[ft.wpn]],glow:1,shc:'#080402',shA:.5};if(W.bomb&&ft.t-ft.sw<.32&&ft.t>.32)o.tool='bombE';
   if(ft.end==='lost'){o.q=.1;o.lean=-.32;o.blinkNow=1;return o}
   if(ft.gd!==null){o.gpa=-1.15;o.lean=-.06;return o}
-  const s=ft.t-ft.sw,c=pCyc()*.62;
-  if(ft.ch>0){o.q=.62;o.lean=-.12*ft.ch;o.effort=1;return o}
-  if(ft.hitF&&s<.07)o.q=.86+.14*(s/.07);else if(s<.07+.12)o.q=(s-.07)/.12*.16;else if(s<c)o.q=.16+(s-.19)/Math.max(.05,c-.19)*.26;else o.q=.42+.04*Math.sin(ft.t*2);
-  o.q=clamp(o.q,0,.999);if(ft.flinch>0)o.lean=-.18*ft.flinch;return o}
+  // the blow: over his head and down in the .07 s before it lands, then back to rest on the shoulder
+  const s=ft.t-ft.sw,c=Math.max(.24,pCyc()*.62),hv=ft.swk==='heavy';o.dn=hv?2:ft.taps&1;o.quick=!hv&&ft.wpn!=='hammer';
+  if(ft.ch>0){o.q=QW;o.q0=QR;o.wk=ease(Math.min(1,ft.ch*1.6));o.dn=2;o.quick=0;o.effort=1;return o}
+  if(ft.hitF&&s<.07)o.q=lerp(QW,.999,Math.pow(s/.07,1.3));else if(s<c){const r=(s-.07)/(c-.07);o.q=r<.3?.4*r:lerp(.12,QR,(r-.3)/.7)}else o.q=QR;
+  if(ft.flinch>0)o.lean=-.18*ft.flinch;return o}
 // the fight's DOM: enemy plaque, your health, the hint line
 function fuiUpd(){const ft=FT;if(!ft)return;const bs=ft.foes.find(x=>x.boss&&!x.dead),f=bs||target()||ft.foes[ft.foes.length-1],left=liveFoes().length;
   if(f){const e=EN[f.k];setH($('fen'),(f.el?(f.af?AFX[f.af].n+' elite ':'Elite '):'')+e.n+(left>1&&!bs?` <small>×${left}</small>`:''));setH($('feh'),Math.max(0,Math.ceil(f.hp))+' / '+f.max);$('fef').style.width=(100*Math.max(0,f.hp)/f.max).toFixed(1)+'%';$('fe').classList.toggle('el',!!(f.el||f.boss))}$('fe').classList.toggle('gone',ft.end==='won');

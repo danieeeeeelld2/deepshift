@@ -15,7 +15,7 @@ Daniel writes or speaks in Hebrew, sometimes in English. Reply in the language o
   - uniform dark outlines of the same width everywhere, based on `OLW`, and in `v2/` and `active/` all in the one colour `OUT`: no faded or tinted outlines (Daniel, 2026-12-22). The far distance in town has no outline at all;
   - side-profile characters;
   - one shared body for every character: a short, wide dwarf with a big head and beard.
-  - an arm is one drawn shape from shoulder to hand, never two jointed pieces, and a blow is a real animation: wind-up, a swing along an arc, contact, follow-through (Daniel, 2026-12-22). Check it as a strip of frames. The mole's key poses are `BCLIP`, its arm `limbShape`.
+  - an arm is one drawn shape from shoulder to hand, never two jointed pieces, and a blow is a real animation: wind-up, a swing along an arc, contact, follow-through (Daniel, 2026-12-22). Check it as a strip of frames. The mole's key poses are `BCLIP`, its arm `limbShape`; the miner's are `BLOWS` (drawn by `blowPose`), the smith's `SMKEY`.
 - **Round things must be truly round.** For the sun, markers and knobs, use `CIR()` or `Path2D.ellipse`. `EL()` is deliberately wobbly.
 - **Grass:**
   - Never invent new grass, and never redraw the path-edge grass in `drawTownGround`. He hated it when new spiky blades appeared everywhere.
@@ -65,7 +65,7 @@ Line numbers are approximate.
 
 **Sounds in `v2/`:** real recordings only, never synthesised. The player is `snd()`; the clips are in `v2/sfx.js`, built by `music-src/sfx/mk.py`. Footsteps stay very quiet. A creature sounds like what it is (a mole snuffles and squeaks), never like something scaled to its strength, and a whole fight stays easy on the ear. `sounds/` lets Daniel hear every sound by number.
 
-**Links that open right at one thing:** `v2/?go=mole|town|forge|vault|potions|training|lift|museum` (all in `GOTO`) and `active/?go=duo|pack|elite|king`. They play on a throwaway game: nothing is read from or written to the saves.
+**Links that open right at one thing:** `v2/?go=mole|town|forge|vault|potions|training|lift|museum` (all in `GOTO`) and `active/?go=duo|pack|elite|king` (add `&w=hammer` or `&w=dagger` for another weapon). They play on a throwaway game: nothing is read from or written to the saves.
 
 ## Testing
 Install Playwright once:
