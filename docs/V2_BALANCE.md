@@ -304,3 +304,37 @@ A careful player earns about 4 mana a second against the King, so a spell about 
 - Whether breath feels tight in a good way: enough to guard most blows, never enough to guard everything and also spend heavies and skills.
 - Gold medals are where skills come from, and Gold needs a practised hand. A player without a skill relies on relics and hones (the "typical" row).
 - The economy sim has no walking, fights or Forge visits, so real times will be longer than its 14 minutes to floor 5.
+
+## The active-combat page (`active/`), 22 Dec 2026
+Bots play the page's own fights: `good` reacts in 0.18 s and misses 5% of blows, `average` 0.26 s and 17%, `weak` 0.33 s and 33%, `newbie` 0.42 s and 48%, `masher` only runs in and taps Strike. **Bots overrate real players:** they never panic, so read the differences between rows, not the absolute numbers.
+
+Rat and Brute, with Ground Slam, Rock Shield, Fireball, Lightning, 3 potions and no relics. 40 fights a cell: fights won, time, health left.
+
+| Weapon | Round 1, weak | Round 1, newbie | Round 1, masher | Round 3, average | Round 3, newbie | Round 3, masher |
+|---|---|---|---|---|---|---|
+| Pickaxe, sharp | 100%, 14 s, 93 left | 100%, 14 s, 88 left | 100%, 21 s, 25 left | 100%, 13 s, 93 left | 100%, 14 s, 81 left | 0% |
+| Pickaxe, venom | 100%, 14 s, 90 left | 100%, 15 s, 89 left | 100%, 21 s, 29 left | 100%, 13 s, 95 left | 100%, 15 s, 73 left | 0% |
+| Warhammer, sharp | 100%, 14 s, 92 left | 100%, 15 s, 86 left | 100%, 24 s, 18 left | 100%, 13 s, 92 left | 100%, 14 s, 81 left | 0% |
+| Warhammer, venom | 100%, 14 s, 94 left | 100%, 15 s, 89 left | 100%, 23 s, 23 left | 100%, 13 s, 95 left | 100%, 14 s, 79 left | 0% |
+| Twin Daggers, sharp | 100%, 16 s, 89 left | 100%, 17 s, 84 left | 100%, 23 s, 22 left | 100%, 15 s, 90 left | 100%, 18 s, 65 left | 0% |
+| Twin Daggers, venom | 100%, 17 s, 89 left | 100%, 18 s, 83 left | 100%, 21 s, 24 left | 100%, 14 s, 87 left | 100%, 18 s, 69 left | 0% |
+
+How many rounds in a row before the first loss (24 climbs a cell; the first six rows have no relics):
+
+| Build | good | average | weak |
+|---|---|---|---|
+| Pickaxe, sharp | 17.4 | 12 | 9.7 |
+| Pickaxe, venom | 17.2 | 13 | 9.9 |
+| Warhammer, sharp | 18.3 | 12.7 | 10.5 |
+| Warhammer, venom | 19.2 | 13.9 | 11.4 |
+| Twin Daggers, sharp | 16.7 | 11.6 | 8 |
+| Twin Daggers, venom | 17.4 | 11.3 | 8.3 |
+| Plague | 17.3 | 12 | 8.1 |
+| Bell Wall | 20.7 | 17.8 | 13.5 |
+| Greedy Pick | 17.5 | 11.5 | 8.5 |
+| Martyr | 22.1 | 19.1 | 12.4 |
+| Last Stand | 17.7 | 12 | 9 |
+
+- For a good player the weakest and strongest weapon rows are within about 15% of each other. Twin Daggers ask the most (the shortest reach), so weak players get about 2 rounds less from them.
+- Only mashing Strike wins round 1 and never round 3.
+- Bell Wall is the safe build and Martyr the risky, very strong one: a cursed relic makes every hit that gets through take 40, but bots rarely get hit, so it looks safer here than it is.

@@ -1,0 +1,15 @@
+// Balance bots for the active-combat page: plays hundreds of fights through the page's own update, without drawing.
+// NODE_PATH=$(npm root -g) node active/tools/balance.js <wpn|vs|climb|mix> <shard> <shards> <fights per cell>
+//   wpn: every weapon and edge in rounds 1 and 3; vs: every opponent; climb: rounds won in a row before the first loss, per weapon and per build; mix: where the damage comes from
+// Run 4 shards side by side (0 4, 1 4, 2 4, 3 4) to finish in under a minute.
+const {chromium}=require('playwright');const path=require('path');const [mode,sh,ns,N0]=[process.argv[2],+process.argv[3],+process.argv[4],+process.argv[5]||12];
+const base={sk:['slam','shield'],sp:['fire','bolt'],pk:['tonic','bers','skin'],r:[],vs:'duo'};
+(async()=>{const br=await chromium.launch(),p=await (await br.newContext({viewport:{width:390,height:844}})).newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+(process.env.SRC||path.join(__dirname,'../index.html')));await p.waitForFunction(()=>window.__a);const h={ev:(f,a)=>p.evaluate(f,a),errs};await h.ev(()=>{window.__afrz=1});await p.addScriptTag({path:path.join(__dirname,'bots.js')});await h.ev(()=>{window.requestAnimationFrame=()=>0});
+const jobs=[];
+if(mode==='wpn')for(const w of ['pick','hammer','dagger'])for(const e of ['sharp','venom'])for(const r of [1,3])for(const b of (r===1?['average','weak','newbie','masher']:['good','average','weak','newbie','masher']))jobs.push([`${w}/${e} R${r} ${b}`,b,{...base,w,e},r]);
+if(mode==='plain')for(const w of ['pick','hammer','dagger'])for(const r of [3])for(const b of ['good','average'])jobs.push([`${w} bare R${r} ${b}`,b,{...base,w,e:'sharp',sk:[],sp:[],pk:[]},r]);
+if(mode==='vs')for(const vs of ['pack','elite','king'])for(const w of ['pick','hammer','dagger'])for(const r of [1,3])for(const b of ['good','average','weak','newbie'])jobs.push([`${vs} ${w} R${r} ${b}`,b,{...base,w,e:'sharp',vs},r]);
+if(mode==='climb'){const bl=await h.ev(()=>__a.ABLD);const L=[];for(const w of ['pick','hammer','dagger'])for(const e of ['sharp','venom'])L.push([`${w}/${e}`,{...base,w,e}]);bl.forEach(q=>L.push([q.n,{w:q.w,e:q.e,sk:q.sk,sp:q.sp,pk:q.pk,r:q.r,vs:'duo'}]));for(const [n,lo] of L)for(const b of ['good','average','weak'])jobs.push([`${n} ${b}`,b,lo,0])}
+if(mode==='mix'){const bl=await h.ev(()=>__a.ABLD);for(const q of bl)for(const b of ['good','weak'])jobs.push([`${q.n} R6 ${b}`,b,{w:q.w,e:q.e,sk:q.sk,sp:q.sp,pk:q.pk,r:q.r,vs:'duo'},6]);for(const w of ['pick','hammer','dagger'])jobs.push([`${w} R6 good`,'good',{...base,w,e:w==='dagger'?'venom':'sharp'},6])}
+for(let i=sh;i<jobs.length;i+=ns){const [n,b,lo,r]=jobs[i];const t0=Date.now();const o=r?await h.ev(([b,lo,r,N])=>cell(b,lo,r,N),[b,lo,r,N0]):{climb:await h.ev(([b,lo,N])=>climb(b,lo,N,25),[b,lo,N0])};console.log(String(i).padStart(3),n.padEnd(28),JSON.stringify(o),Date.now()-t0)}
+if(h.errs.length)console.log('ERR',h.errs[0]);await br.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,400));process.exit(1)})

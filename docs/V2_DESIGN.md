@@ -1157,6 +1157,28 @@ This answers §1 and §2 of the playtest notes. Daniel was asleep, so these deci
 
 So round 1 is medium-easy, and from round 2 on you have to roll and read the strips.
 
+### N5b: the combat page after Daniel's playtest (22 Dec 2026)
+Still only in `active/`; v2's own combat is unchanged until Daniel says so. He loves the mechanic and its challenge, and asked for:
+
+- **The red strips on the floor are gone.** A blow is read from the creature's body: it winds up, holds there trembling, and its raised claws (or a rat's eye) glint just before it lands. The King digs a mound that follows you, shakes and spits dirt before he bursts out.
+- **The 1-2-3 chain is the Pickaxe's alone.** Holding Strike charges a heavy blow on every weapon (one breath, the tool's head heats up); it stops a wind-up, then the creature braces for 3 seconds so it can't be held for ever.
+  - Pickaxe: 11, 11, 22. Heavy 32.
+  - Warhammer: 17 a blow, slow and wide, no chain. Every hit fills the Stagger bar. A heavy breaks it: up to about three times the damage and a 2.5 s reel at a full bar (Shatter). You choose when.
+  - Twin Daggers: 6.8 a stab, on the move, no chain. Every hit leaves a Cut (or venom). A heavy bursts them all, 2.5 damage a Cut and 2.1 a venom, and a third of it sprays onto whatever stands close. You choose when.
+- **Bug: the Mole Brute hit you behind its back.** Its reach started behind it, so hugging its back was inside the blow. Now every blow reaches only forward (the King's burst from the ground reaches both ways). Checked for every blow of every creature, both sides, at three distances: 66 cases, the back is never hit and the front always is.
+- **A blow now counts when the tool is down on the creature**, not while it is still in the air.
+- **Round 1 is easier:** 70% creature health and damage, wind-ups 25% slower, longer pauses, and the Brute stays out until the rat falls (or 14 s pass). Round 2 is in between, round 3 is full strength, then +20% health and damage a round and slightly faster wind-ups.
+- **Everything is open from the start.** A build screen comes first: 3 weapons, sharp or venom edge, 2 of 4 skills, 2 of 4 spells, 3 potions, up to 5 of the 10 combat relics (tap again for the cursed version), 5 quick builds, and what to fight: Rat and Brute, a pack of four rats, an elite Brute, or the Burrow King. The last build is remembered on the device.
+
+**What had to change for active fights** (v2 has a timing ring and a guard; this page has neither):
+- A Perfect roll stands in for a perfect parry: Tuning Fork widens it, Foreman's Handbell rings on it.
+- Coal-Dust Hourglass: creatures slow, and every strike crits while the dust runs. In v2 slow rings made crits easy; here crits come only from a Perfect.
+- Smoke Step hops back; a blow that lands in the smoke counts as a Perfect and readies both skills.
+- One curse for now: whatever gets through to you takes at least 40 health.
+- Numbers differ from v2: Tuning Fork 50%, Bell 70%, Shackle 25%, Toad 3 venom, Rock Shield 25, Stone Wall 50 mana, venom up to 45.
+
+**Tools:** `active/tools/balance.js` runs the bots. Results in V2_BALANCE.md.
+
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
 - **Alchemist:** on the Vault's plot, at the left end next to the Forge. Before World 2 it stands boarded up.

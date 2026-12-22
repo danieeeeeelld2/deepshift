@@ -1,0 +1,54 @@
+// runs inside the page: one fight played by a bot, through the page's own update (no rendering)
+window.BOT={
+  good:{react:.18,th:.15,sd:.045,miss:.05,use:1,tap:.13},
+  average:{react:.26,th:.21,sd:.09,miss:.17,use:.75,tap:.17},
+  weak:{react:.33,th:.25,sd:.14,miss:.33,use:.4,tap:.22},
+  newbie:{react:.42,th:.3,sd:.2,miss:.48,use:.25,tap:.27},
+  masher:{react:9,th:0,sd:0,miss:1,use:0,tap:.12,mash:1}};
+window.fight=(bn,lo,round)=>{const B=BOT[bn],LO=__a.LO;Object.assign(LO,JSON.parse(JSON.stringify(lo)));__a.start(round,true);const A=__a.A,Q=__a.AQ,W=__a.AW[LO.w];
+  const G=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v)};
+  let held=null,st=0,hold=0,next=0,plan=new Map(),decide=new Map(),n=0,rolls=0,perf=0,heav=0,sk=0,sp=0;const mv=d=>{const w=d<0?'L':d>0?'R':null;if(w!==held){if(held)__a.rel(held);if(w)__a.press(w);held=w}},P=c=>{__a.press(c);__a.rel(c)};
+  const dirTo=x=>Math.sign(x-A.p.x)||1;
+  for(let i=0;i<60*170&&!A.end;i++){const p=A.p,live=A.foes.filter(f=>!f.dead&&f.st!=='hide'&&f.st!=='emerge');
+    let th=null,tl=9;live.forEach(f=>{if(f.st==='wind'&&f.zone&&!f.atk.dig){const key=f.hn||0;let pl=plan.get(f);if(!pl||pl.a!==f.atk||pl.key!==key){pl={a:f.atk,key,react:B.react*(.8+.4*Math.random()),miss:Math.random()<B.miss,th:Math.max(.02,B.th+G()*B.sd)};plan.set(f,pl)}
+      const lf=f.windT-f.t;if(!pl.miss&&f.t>=Math.min(pl.react,f.windT*.8)&&__a.zone(p.x,f)&&lf<tl){tl=lf;th=f;th.pl=pl}}else plan.delete(f)});
+    let near=null,nd=99;live.forEach(f=>{if(f.und)return;const d=Math.abs(f.x-p.x);if(d<nd){nd=d;near=f}});
+    const busy=p.roll||p.cast||p.hop||p.hurt>0;
+    if(th&&tl<th.pl.th&&!busy){// dodge: through the creature or away, whichever ends out of reach
+      if(st){__a.rel('strike');st=0;hold=0}
+      const smk=LO.sk.indexOf('smoke');if(smk>=0&&p.cd[smk]<=0&&Math.random()<B.use*.5){P('s'+smk);sk++}
+      else if(p.sta>=1){const ok=d=>{const x=p.x+d*Q.roll.dist;return x>.4&&x<10.6&&!__a.zone(x,th)};const a=dirTo(th.x),d=ok(a)?a:ok(-a)?-a:a;mv(d);P('roll');rolls++}}
+    else if(!busy&&near){const r=__a.r(near),reach=W.sw[0].reach+r-.04,face=dirTo(near.x);
+      const use=k=>{let q=decide.get(k);if(!q||A.t>q.t){q={t:A.t+.5,v:Math.random()<B.use};decide.set(k,q)}return q.v};
+      // potions, skills, spells
+      const rec=!p.sw||p.sw.t>p.sw.W.wu+p.sw.W.act;if(rec&&!p.ch&&!B.mash){
+        const pi=k=>p.pk.indexOf(k);
+        if(p.hp<55&&pi('tonic')>=0&&p.potCd<=0&&use('pt'))P('p'+pi('tonic'));
+        else if(nd<2&&A.t>2.5&&p.potCd<=0&&use('pb'))for(const k of ['bers','quick','skin'])if(pi(k)>=0&&!p[k]&&(k!=='skin'||p.hp<75)){P('p'+pi(k));break}
+        if(!th||tl>.5){LO.sk.forEach((k,j)=>{if(p.cd[j]>0||p.sta<1.9||!use(k))return;if(k==='slam'&&nd<2.2){P('s'+j);sk++}else if(k==='shield'&&nd<2){P('s'+j);sk++}else if(k==='det'&&nd<1.9&&near.hp>30&&(near.ven+near.cut>=8||(LO.w!=='dagger'&&LO.e!=='venom'))){if(face!==p.face)return;P('s'+j);sk++}});
+          if(!(p.slam>0))LO.sp.forEach((k,j)=>{const c={fire:50,wall:40,cloud:45,bolt:75}[k];if(p.mana<c||p.cast||!use(k))return;if(k==='fire'&&(face!==p.face||nd>5||near.hp<15))return;if(k==='wall'&&nd>2.5)return;P('m'+j);sp++})}}
+      const dead=th&&tl<th.pl.th+.12;
+      // the heavy, by weapon
+      let want=0;if(p.sta>=1.95&&!B.mash&&near.st!=='under'){const wl=near.st==='wind'?near.windT-near.t:0,T=W.hv.ch+W.hv.wu+.08;
+        if(LO.w==='pick')want=(near.stun>.35||near.open>.6)||(wl>T+.05&&wl<T+.6&&near.k!=='king');
+        else if(LO.w==='hammer')want=near.stg>=.95||(near.stg>.55&&wl>T&&near.k!=='king');
+        else want=near.cut*2.5+near.ven*2.1>=Math.min(near.hp,LO.e==='venom'?70:42);
+        if(want&&!use('hv'))want=0}
+      if(p.ch||hold){// charging
+        if(!st){hold=0}else if(p.ch&&p.ch.t>=W.hv.ch){if(nd<W.hv.reach+r-.05){mv(0);__a.rel('strike');st=0;hold=0;heav++}else mv(face)}
+        else if(nd>reach)mv(face);else mv(0);
+        if(hold&&!p.ch&&A.t-hold>1.6){__a.rel('strike');st=0;hold=0}}
+      else if(nd<reach){if(face!==p.face&&!p.sw)mv(face);else mv(0);
+        if(st&&A.t>=st+.05){__a.rel('strike');st=0}
+        if(!st&&want){__a.press('strike');st=1e9;hold=A.t}
+        else if(!st&&A.t>=next){__a.press('strike');st=A.t;next=A.t+B.tap*(.8+.5*Math.random())}}
+      else{if(st){__a.rel('strike');st=0}mv(face)}
+      if(th&&!B.mash&&tl<.45&&Math.random()<.0)mv(-face)}
+    else if(!near)mv(0);
+    __a.step(1,1/60)}
+  if(held)__a.rel(held);if(st)__a.rel('strike');
+  return {won:A.end==='won'?1:0,stall:A.end?0:1,t:A.t,hp:A.p.hp,perf:A.perfN||0,rolls,heav,sk,sp,stat:A.stat,left:A.foes.reduce((s,f)=>s+Math.max(0,f.hp),0)/A.foes.reduce((s,f)=>s+f.max,0)}};
+window.cell=(bn,lo,round,N)=>{const R={won:0,t:0,hp:0,perf:0,rolls:0,heav:0,sk:0,sp:0,stall:0,left:0,stat:{}};for(let i=0;i<N;i++){const r=fight(bn,lo,round);for(const k in R)if(k!=='stat'&&k!=='hp'&&k!=='t')R[k]+=r[k];if(r.won){R.t+=r.t;R.hp+=r.hp}for(const k in r.stat)R.stat[k]=(R.stat[k]||0)+r.stat[k]}
+  const o={win:Math.round(100*R.won/N),t:R.won?+(R.t/R.won).toFixed(0):null,hp:R.won?Math.round(R.hp/R.won):null,perf:+(R.perf/N).toFixed(1),rolls:+(R.rolls/N).toFixed(1),heav:+(R.heav/N).toFixed(1),sk:+(R.sk/N).toFixed(1),sp:+(R.sp/N).toFixed(1),stall:R.stall};const T=Object.values(R.stat).reduce((a,b)=>a+b,0);o.mix=Object.entries(R.stat).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>k+' '+Math.round(100*v/T)).join(', ');return o};
+// how many rounds in a row before the first loss
+window.climb=(bn,lo,N,mx)=>{let s=0;for(let i=0;i<N;i++){let r=1;while(r<=mx&&fight(bn,lo,r).won)r++;s+=r-1}return +(s/N).toFixed(1)};
