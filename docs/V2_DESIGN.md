@@ -954,7 +954,7 @@ Nothing here is built yet: §5 asks to show the ore design first. The one N2 cha
 - **Drill blueprints are fitted on your rigs the next time you reach each floor:** every rig does the milestone fanfare with a "Fitted!" stamp, and the miner says so. Brass collars on every drill shaft show the level (one from Lv 1, two from Lv 3, three from Lv 6).
 - **The Master pickaxe** gets a brass ferrule on its handle at Lv 1 and a second at Lv 3. (A gilded edge for Lv 6 was tried and dropped: it read as a stray line.)
 - **The first swing after training hits visibly harder:** a burst, a shake and "Harder!".
-- **The supply cart** shows its best tool you can afford on top of the load (a pickaxe, a drill bit or a rolled map), with a glint. Tapping the cart or its SUPPLY sign walks you there.
+- **The supply cart** is a peddler's hand cart with the three things it sells on show (a pickaxe, a steam drill, rolled maps). The best one you can afford glints in the lamp light. Tapping the cart or its SUPPLY sign walks you there.
 
 **Town life**
 - **Asks, not quests.** One person at a time asks for one thing, with a reason, in a bubble over their building. It shows each time you come back to town; if the building is off screen, the bubble sits at the screen's edge with its tail pointing the way. In the mine, the miner says once that he has what they wanted. Walking into their room settles it there and then; walking in before you have it, they ask again.

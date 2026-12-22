@@ -328,7 +328,9 @@ svg.tk{width:13px;height:13px;vertical-align:-2px}
 #panel i{font-style:normal;opacity:.8;font-size:.92em}
 .cartg{grid-template-columns:repeat(3,1fr)!important}
 .cartg .btn i{display:block;font-style:normal;font-size:12px;line-height:1.05;margin-top:2px;font-weight:600;opacity:.85}
-.cartg .btn{padding:14px 11px 15px;min-height:92px;font-size:14px}
+.cartg .btn{padding:14px 11px 15px;min-height:92px;font-size:14px;display:flex;flex-direction:column;align-items:center}
+.cartg .pr{margin-top:auto;padding-top:4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+@media (orientation:portrait) and (max-width:520px){.cartg .nm{line-height:1.05}.cartg .nm span{display:block}}
 .btn:disabled,.btn.gold:disabled,.btn.dark:disabled{filter:saturate(.55);opacity:1!important}
 .btn small.need{color:#7a2e1e;font-weight:700}
 /* ---- even air around every text: inside the stitched line, with the same gap above and below ---- */
@@ -337,9 +339,12 @@ svg.tk{width:13px;height:13px;vertical-align:-2px}
 #hud .big{font-size:21px;line-height:19px}
 #hud .sm,#c1s{font-size:12.5px!important;line-height:14px}
 #hud #hq{padding:10px 12px;min-height:64px}
-#hud #tm{font-size:20px;line-height:18px}
-#hud #hq .bar{height:17px;margin-top:4px}
-#hud #qt{left:12px;right:12px;bottom:10px;height:17px;line-height:16.4px!important;font-size:12.5px!important}
+/* the level on the left, the way to the next one on the right, and a clean bar under them */
+#hud #hq .row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:6px}
+#hud #tm{font-size:20px;line-height:18px;text-align:left}
+#hud #qt{position:static;flex:none;height:auto;line-height:18px!important;font-size:13.5px!important;color:#6b4632!important;text-shadow:0 1px 0 rgba(255,246,222,.5)!important}
+#hud #hq .bar{height:15px;margin-top:5px}
+@media (max-width:350px){#hud #qt{display:none}}
 #panel{padding:18px 20px 21px}
 #mgres{padding:26px 26px 28px}#mgres .btns{margin-top:12px}
 .btn{line-height:1.12;padding:12px 16px 13px}
@@ -468,9 +473,9 @@ const VT=[
   {n:'Gold',m:6,c:'#efbd2c',hi:'#fff1a6'},
   {n:'Crystal',m:4,c:'#58c9da',hi:'#dcfcff'}];
 const RUPS=[
-  {k:'pick',n:'Sharper pick',sn:'Sharper pick<i>hand stronger</i>',d:'Hand mining earns more',c:l=>40*3**l},
-  {k:'drill',n:'Steam drills',sn:'Steam drills<i>rigs ×1.5</i>',d:'Every rig mines x1.5',c:l=>60*3**l},
-  {k:'pros',n:'Prospector map',sn:'Prospector map<i>+1 vein on new floors</i>',d:'New floors: +1 vein',c:l=>80*4**l,max:3}];
+  {k:'pick',n:'Sharper pick',sn:'<span class="nm"><span>Sharper</span> pick</span><i>hand stronger</i>',d:'Hand mining earns more',c:l=>40*3**l},
+  {k:'drill',n:'Steam drills',sn:'<span class="nm"><span>Steam</span> drills</span><i>rigs ×1.5</i>',d:'Every rig mines x1.5',c:l=>60*3**l},
+  {k:'pros',n:'Prospector map',sn:'<span class="nm"><span>Prospector</span> map</span><i>+1 vein on new floors</i>',d:'New floors: +1 vein',c:l=>80*4**l,max:3}];
 const FORGE=[
   {k:'pick',n:'Master pickaxe',d:'Hand mining earns more per level',c:l=>Math.round(10*1.8**l),max:30},
   {k:'drill',n:'Drill blueprints',d:'Rigs mine +40% per level',c:l=>Math.round(15*1.9**l),max:30},
@@ -3122,25 +3127,38 @@ function drawVein(v,t){const px=(v.x-camX)*U;
     if(false){const bx=v.lv?.98:.62,byy=v.lv?-.42:-.95*v.hs,bb=1+.06*Math.sin(t*5+v.x);tf(bx,byy,bb,()=>{cel(SP([-.22,-.04,-.14,-.17,.06,-.2,.21,-.12,.23,.05,.13,.17,-.06,.19,-.2,.11]),'#efe2c2',{sd:.04,lw:1.2});stitch(SP([-.16,-.03,-.1,-.12,.05,-.14,.16,-.08,.17,.04,.1,.12,-.05,.13,-.15,.08]),'rgba(110,60,40,.6)',.4,.025);txt('x4',0,.005,.17,'#8e3324',{st:false})})}});
 }
 /* ---- supply cart, lift ---- */
-function cartSprite(){return sprite('cart'+F.D,[-1.3,-2.4,1.5,.3],()=>{shadowE(0,0,1.1,.13,.45,'#0a0503');
-  fl(SP([-.86,-.6,-.7,-.78,-.32,-.92,.08,-.96,.48,-.88,.86,-.62]),'#3e3430');[[-.36,-.87,'gem'],[-.1,-.9,'fe'],[.12,-.92,'au'],[.36,-.86,'ag']].forEach(([x,y,k],i)=>nugget(x,y,.14,k,i+31));[[-.62,-.71,'cu'],[-.36,-.74,'au'],[-.1,-.72,'ag'],[.16,-.75,'cu'],[.42,-.72,'au'],[.64,-.7,'coal']].forEach(([x,y,k],i)=>nugget(x,y,.145,k,i+41));
-  const bd=RP([-.92,-.62,.92,-.62,.78,-.12,-.78,-.12],.06);cel(bd,'#b06e3a',{sd:.07,lw:1.05});g.save();g.clip(bd);planks(-1,-.62,1,-.1,'#b87538',3,true,.17);g.restore();stk(bd,1.05);
-  [-.62,0,.62].forEach(x=>plank(x,-.6,x*.9,-.14,.07,'#6d7486',{sd:.02,lw:.6}));plank(-.92,-.6,.92,-.6,.07,'#6d7486',{sd:.02,lw:.65});
-  [-.48,.48].forEach(x=>{cel(CIR(x,-.12,.17),'#4d5566',{sd:.04,lw:.9});stk(CIR(x,-.12,.1),.5,'#9aa3b4');fl(CIR(x,-.12,.04),'#9aa3b4')});
-  plank(.92,-.6,.92,-1.5,.06,'#4d5566',{sd:0,lw:.7});lantern(.92,-1.5,.9,true);
-  board(0,-1.95,1.2,.4,'SUPPLY',.22,{c:'#e2a35a'});boardPatch(-.42,-.36,.3,.18,.08,'#9a6a44');ropeWrap(-.37,-1.0,.2,0,3);ropeWrap(.385,-1.0,.2,0,3);plank(-.35,-1.75,-.4,-.75,.05,PAL.timber,{sd:0,lw:.55});plank(.35,-1.75,.4,-.75,.05,PAL.timber,{sd:0,lw:.55})})}
-// the newest tool you can afford sits on top of the supply cart's load and glints, so the shop shows from afar
+// the supply cart: a peddler's hand cart. Its corner posts carry the sign, the lantern hangs from the sign, and the three things it sells are always on show
+const CGOOD={pick:[-.1,-1.5],drill:[.4,-1.15],pros:[.87,-1.46]};// where each of them is, for the glint on the best one you can afford
+function mapRoll(x,y,a,l,c){tf(x,y,1,()=>{const w=.058,b=new Path2D();b.moveTo(-w,0);b.lineTo(-w,-l);b.lineTo(w,-l);b.lineTo(w,0);b.closePath();b._bb=[-w,-l,w,0];cel(b,'#e4d2a4',{sd:.03,dx:1,dy:0});
+  g.save();g.clip(b);fl(rectP(-.1,-l*.62,.1,-l*.62+.06),c);g.restore();ink(b);cel(ELL(0,-l,w,.026),'#f0e2ba',{sd:0});const s=new Path2D();s.ellipse(0,-l,w*.45,.011,0,0,Math.PI*1.5);stk(s,.45,'#8a6c40')},a)}
+function steamDrill(x,y){tf(x,y,1,()=>{// a brass drill head and its big steel auger
+  const au=new Path2D();au.moveTo(.02,-.1);au.quadraticCurveTo(.2,-.075,.31,0);au.quadraticCurveTo(.2,.075,.02,.1);au.closePath();au._bb=[.02,-.1,.31,.1];cel(au,'#b4bdc5',{sd:.045,dx:0,dy:1});
+  g.save();g.clip(au);[.075,.15,.22].forEach(q=>{const s=new Path2D();s.moveTo(q-.045,.12);s.quadraticCurveTo(q+.035,.03,q+.03,-.12);stk(s,1)});g.restore();ink(au);
+  cel(RRc(-.24,-.09,-.01,.09,.03),'#d3a244',{sd:.05,dx:0,dy:1});cel(RRc(-.03,-.115,.035,.115,.02),'#8a6a3a',{sd:.02,dx:0,dy:1});cel(CIR(-.128,0,.046),'#efe6cf',{sd:0});stk(OPL([-.128,.004,-.103,-.022]),.7,'#a8402e')})}
+function cartSprite(){return sprite('cart',[-1.35,-2.5,1.5,.2],()=>{const wd='#b0763f',tb='#8a5a33',ir='#7d858e',R=mulb(71),x0=-.47,x1=1.25,xl=-.36,xr=1.14,cx=.39,wr=.385;
+  shadowE(.36,.01,1.1,.1,.45,'#0a0503');
+  // the goods: a pick behind a sack of oats, the drill on its crate, maps in a bucket
+  tf(-.06,-.5,.62,()=>pickaxe(1.62),-Math.PI/2+.02);
+  {const s=SP([-.19,.02,-.25,-.18,-.2,-.38,-.07,-.47,.07,-.47,.2,-.38,.25,-.18,.19,.02]);tf(-.12,-.55,1,()=>{const f=new Path2D();f.moveTo(-.05,-.44);f.quadraticCurveTo(-.06,-.52,-.12,-.565);f.quadraticCurveTo(-.06,-.6,-.03,-.565);f.quadraticCurveTo(.0,-.625,.045,-.57);f.quadraticCurveTo(.08,-.6,.125,-.555);f.quadraticCurveTo(.06,-.51,.05,-.44);f.closePath();f._bb=[-.12,-.62,.125,-.44];cel(f,'#d2b27a',{sd:.03});cel(s,'#d2b27a',{sd:.06,hl:EL(-.09,-.28,.05,.07),ha:.35});lash(0,-.462,0,.15,.05,4)})}
+  steamDrill(.335,-1.1);
+  {const c=rectP2(.18,-1.03,.6,-.5);cel(c,'#8c5832',{sd:.04,dx:1,dy:.2});grainOn(R,.25,-.95,.58,-.95,.09,sh('#8c5832',.18),2);[.215,.565].forEach(q=>fl(CIR(q,-.945,.014),OUT))}
+  [[.815,-.2,.56,'#a8402e'],[.935,.09,.56,'#4d6d7e'],[.873,-.02,.7,'#a8402e']].forEach(([x,a,l,c])=>mapRoll(x,-.86,a,l,c));
+  {const b=OPL2([.69,-1.03,1.045,-1.03,1.0,-.5,.735,-.5]);cel(b,'#9a6a3c',{sd:.05,dx:1,dy:.1});g.save();g.clip(b);[.78,.868,.956].forEach((q,i)=>stk(OPL([q,-1.03,q+(1-i)*.012,-.5])));cel(rectP2(.6,-.975,1.1,-.915),ir,{sd:0});g.restore();ink(b)}
+  // the bed: two boards, and the posts at its corners
+  cel(rectP2(x0,-.86,x1,-.42),wd,{sd:.05,dx:.3,dy:1});stk(OPL([x0,-.665,x1,-.665]));grainOn(R,x0+.25,-.765,x1-.1,-.765,.16,sh(wd,.15),4);grainOn(R,x0+.12,-.565,x1-.2,-.565,.15,sh(wd,.15),4);
+  [xl,xr].forEach((x,i)=>{cel(rectP2(x-.047,-2.31,x+.047,-.4),tb,{sd:.03,dx:1,dy:0});grainOn(R,x,-.95,x,-1.75,.07,sh(tb,.18),3);const a=i?x-.105:x0-.012,b=i?x1+.012:x+.105;[-.765,-.565].forEach(y=>{cel(RRc(a,y-.036,b,y+.036,.012),ir,{sd:.015});[a+.03,b-.03].forEach(q=>fl(CIR(q,y,.012),OUT))})});
+  // the beam it rests on runs out into the shafts; a cross grip joins them, and a leg stands under it
+  cel(OPL2([-.32,-.4,-.235,-.4,-.29,.0,-.39,.0]),tb,{sd:.03,dx:1,dy:0});
+  cel(RP([x1+.1,-.47,-.52,-.47,-1.14,-.65,-1.16,-.565,-.53,-.37,x1+.1,-.37],.05),tb,{sd:.03,dx:.2,dy:1});grainOn(R,-.4,-.42,x1,-.42,.07,sh(tb,.18),5);
+  cel(CIR(-1.13,-.607,.062),'#b98a55',{sd:.015});stk(CIR(-1.13,-.607,.026),.6,sh('#b98a55',.3));
+  // the sign, nailed across the posts, and the lantern on its hook under it
+  cord(OPL([cx,-1.95,cx,-1.75]),.02,'#5e6268');board((xl+xr)/2,-2.03,1.7,.38,'SUPPLY',.25,{c:'#d9a05c',nails:false});[xl,xr].forEach(x=>cel(CIR(x,-2.03,.03),ir,{sd:.01}));lantern(cx,-1.7,.92,true);
+  // the wheel
+  tf(cx,-wr,1,()=>{spokes(8,.05,wr-.07,.045,.2,'#a8763f');cel(RING(wr-.03,wr-.1),'#a8763f',{sd:.03});cel(RING(wr,wr-.035),ir,{sd:.02});cel(CIR(0,0,.085),ir,{sd:.02});cel(CIR(0,0,.035),'#5a6068',{sd:0})})})}
+// the best tool you can afford glints in the lamp light, so the shop shows from afar
 function cartPick(){let b=null;RUPS.forEach(u=>{if(u.max&&M.ups[u.k]>=u.max)return;const c=rupCost(u);if(M.coins>=c&&(!b||c>b.c))b={k:u.k,c}});return b&&b.k}
-function cartTool(k,t){tf(.08,-.86,1,()=>{
-  if(k==='pick')tf(-.28,.02,1,()=>pickaxe(.6),-.12);
-  else if(k==='drill'){tf(0,0,1,()=>{const cone=PL([-.2,-.12,.34,0,-.2,.12]);cel(cone,'#b8c2d0',{sd:.04,dx:-.4,lw:.85});[-.1,.04,.17].forEach((x,i)=>stk(SO([x-.04,-.1+i*.03,x+.04,.1-i*.03]),.45,'#5d6577'));
-    cel(RR(-.36,-.14,.18,.28,.05),'#e0a83a',{sd:.04,dx:-.4,lw:.85});stk(SO([-.29,-.13,-.29,.13]),.4,'rgba(110,70,20,.6)')},-.08)}
-  else{tf(0,0,1,()=>{const sh_=RR(-.34,-.09,.68,.18,.08);cel(sh_,'#e6d2a2',{sd:.04,dx:-.4,lw:.85});cel(EL(.34,0,.06,.09),'#d2bc88',{sd:.02,lw:.7});stk(SO([.32,-.03,.35,.03]),.35,'rgba(110,80,40,.6)');
-    stk(SO([-.06,-.095,-.05,.095]),1.2,'#a8402e');stk(SO([-.02,-.095,-.01,.095]),1.2,'#a8402e')},-.1)}
-  const q=(t*.35)%1;if(q<.09)twinkle(.12,-.1,.09*Math.sin(q/.09*Math.PI),'#fffbe0')})}
-function drawCart(t){const px=(F.cart.x-camX)*U;blit(cartSprite(),px,GY+.04*U);{const k=cartPick();if(k)tf(px,GY+.04*U,U,()=>cartTool(k,t))}
-  tf(px,GY+.04*U,U,()=>{lglow(.92,-1.36,.45,'#ffc060',.3+.05*Math.sin(t*6))});
-  drawMole(px+1.28*U,GY+.04*U,U*.72)}
+function drawCart(t){const px=(F.cart.x-camX)*U;blit(cartSprite(),px,GY+.04*U);tf(px,GY+.04*U,U,()=>{lglow(.39,-1.5,.42,'#ffc060',.26+.05*Math.sin(t*6));
+  const k=cartPick(),q=(t*.42)%1;if(!k)return;const [x,y]=CGOOD[k];lglow(x,y,.26,'#ffe9a8',.34+.1*Math.sin(t*3));if(q<.16)twinkle(x+.05,y-.05,.11*Math.sin(q/.16*Math.PI),'#fffbe0')})}
 // the lift's stop in the mine: the lift of the lift house. The same cage, its gate slid open and its lamp lit, hangs from the same rope in a shaft that climbs out of sight through the rock.
 // The floor's plate is nailed to the crossbeam, and the way up hangs under the plate
 const MLK=.68,MLY=-3.06;// how much smaller the cage is here than in its house; the height of the crossbeam (the timber frames' height)
@@ -3198,7 +3216,7 @@ function renderMine(t){const w=SW,h=SH,D=F.D,pl=mpal(D);
   const A=Math.min(.7,.52+D*.01)*(FT?1-.42*ease(FT.zk):1);
   const lights=[];F.beams.forEach(b=>{if(b.lamp)lights.push([((b.lx??b.x)-camX)*U,GY-2.45*U,2.9*U,1,1])});
   if(gdOf(F.D)&&sealed(F.D)&&!(FT&&FT.w.g))lights.push([(F.gate.x-camX+.35)*U,GY-.7*U,1.7*U,.62,.3]);
-  lights.push([(P.x-camX+.22*P.face)*U,GY-1.25*U,2.1*U,.9,.6],[(F.cart.x-camX+.9)*U,GY-1.3*U,1.7*U,.85,1],[(F.lift.x-camX)*U,GY-1.4*U,1.8*U,.9,.8]);{const o=F.D+1<=M.deep||(!sealed(F.D)&&canBuy(F.D+1));if(o)lights.push([(F.gate.x-camX)*U,GY-.6*U,1.7*U,.85,.7])}
+  lights.push([(P.x-camX+.22*P.face)*U,GY-1.25*U,2.1*U,.9,.6],[(F.cart.x-camX+.39)*U,GY-1.35*U,1.75*U,.8,1],[(F.lift.x-camX)*U,GY-1.4*U,1.8*U,.9,.8]);{const o=F.D+1<=M.deep||(!sealed(F.D)&&canBuy(F.D+1));if(o)lights.push([(F.gate.x-camX)*U,GY-.6*U,1.7*U,.85,.7])}
   F.veins.forEach(v=>{if(v.lv||v.rich||v.t===3)lights.push([(v.x-camX)*U,GY-.95*U,(v.lv?1.7:1.25)*U,.8,v.t===3?0:.5])});
   {const w=curW();if(FT)FT.foes.forEach(f=>{if(!f.dead)lights.push([(f.x-camX)*U,GY-.6*U,1.3*U,.75,f.el?.6:0])});else{const wd=curWd();if(wd&&(wd.w||wd.nz>.3))lights.push([(wd.x-camX)*U,GY-.6*U,(wd.w?1.3:1)*U,wd.w?.62:.4*Math.min(1,(wd.nz-.3)*3),wd.w&&wd.w.el?1:.15])}}
   mineLight(lights,pl,A);
@@ -3342,7 +3360,7 @@ let SMB=null;function smithBeat(){const b=Math.floor(smithClock()-.78);if(b===SM
 function mgSnd(kind,n){const k=mg.k,own={str:'pick',agi:'rail',app:'tock',end:'nail'}[k]||'tock';if(kind==='miss'){snd('no');snd({str:'glance',agi:'thud',app:'thud',end:'creak'}[k]||'thud',.9);return}
   snd(kind==='perfect'&&k==='str'?'pickP':own,kind==='perfect'?1:.8);if(kind==='perfect')snd('note',.8,pent(n));else snd('good',.7)}
 /* ---------- movement and input on the world ---------- */
-const VSIDE=1.2,CSIDE=.7;// CSIDE: where he stands at the supply cart, at its near end, clear of the last vein's working side
+const VSIDE=1.2,CSIDE=.7;// CSIDE: where he stands at the supply cart, by its shafts, so the goods stay in sight
 // where the miner stands to work a vein: beside it, clear of the rock, the pick landing on its flank
 function nearest(){
   if(scene==='hall')return null;
@@ -3389,7 +3407,7 @@ function tapWorld(sx,sy){
       const sd=w.x>=P.x?1:-1;P.target=clamp(w.x-sd*(EN[w.k].range*(w.el?1.14:1)+.5),.5,F.len-.5);P.goal=400;return}}if(cur!==null&&cur<100&&!P.mv){const v=F.veins[cur];if(Math.abs(wx-v.x)<.95&&above>-.6&&above<2.2){powerTap(v);return}}
     for(let i=0;i<F.veins.length;i++){const v=F.veins[i];if(Math.abs(wx-v.x)<.85&&above>-.6&&above<(v.lv?2.8:1.4)){P.target=v.x+(P.x<v.x?-VSIDE:VSIDE);P.goal=i;return}}
     if(Math.abs(wx-F.lift.x)<.9&&above>-.6&&above<3.6){P.target=F.lift.x+.55;P.goal=200;return}
-    if(Math.abs(wx-F.cart.x)<1.6&&above>-.6&&above<2.6){P.target=F.cart.x+(P.x<F.cart.x?-CSIDE:CSIDE);P.goal=100;return}
+    if(Math.abs(wx-F.cart.x)<1.6&&above>-.6&&above<2.6){P.target=F.cart.x-CSIDE;P.goal=100;return}
     {const sl=sealed(F.D),gk=sl&&gdOf(F.D);if(wx>F.gate.x-1.05&&wx<F.gate.x+(gk?1.4:1.05)&&above>-.6&&above<2.8){if(gk&&cur===300&&!P.mv){wakeGd();return}P.target=F.gate.x+(gk?2.05:.85);P.goal=300;return}}
   }
   P.target=clamp(wx,.5,worldLen()-.5);P.goal=null;
@@ -4929,7 +4947,7 @@ function updPanel(){
     setH($('pi'),req.length?req.join('<br>'):`New floor: richer ore, +${gemsFor(D,1)} gems`);
     setH(b,`Buy floor ${D}<small>${fmt(c)} coins${gm?' + '+gm+' gems':''}</small>`);b.disabled=!canBuy(D);return}
   if(key==='cart'){RUPS.forEach((u,i)=>{const b=$('rb'+i),l=u.k==='over'?R.over:R.ups[u.k],mx=u.max&&l>=u.max,c=rupCost(u);
-    setH(b,`${u.sn}${l&&u.k!=='over'?` <span class="lvb">${l}</span>`:''}<small>${mx?'Max':fmt(c)}</small>`);b.disabled=mx||M.coins<c});return}
+    setH(b,`${u.sn}<span class="pr">${l&&u.k!=='over'?`<span class="lvb">${l}</span>`:''}<small>${mx?'Max':fmt(c)}</small></span>`);b.disabled=mx||M.coins<c});return}
   const v=F.veins[t],vt=VT[v.t];
   if(v.lv){const n=upN(v),c=upCost(v,n),nm=nextMs(v.lv);
     $('pt').textContent=`${vt.n} rig · Lv ${v.lv}`;setH($('pm'),(mode==='max'?'Max':'×'+mode)+' <svg class="tk" viewBox="0 0 16 16"><path d="M12.5 6 A5 5 0 1 0 13 10 M12.8 2.6 L12.6 6.2 L9.2 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
@@ -5002,7 +5020,7 @@ function act(a){
   else if(a==='up'&&v&&v.lv){const n=upN(v),c=upCost(v,n);if(R.cash<c)return;const m0=ms(v.lv);R.cash-=c;v.lv+=n;M.fl[F.D][cur][2]=v.lv;rDirty=true;
     if(ms(v.lv)>m0){v.fan=performance.now();float(v.x,rigTop(v)+.5,'Speed ×2','#c6f08a',1);burst(v.x,1.5,'#c6f08a',16);snd('rig');snd('joy',.8,1,undefined,.2)}else{float(v.x,rigTop(v)+.5,'Lv '+v.lv,'#fff6dc');snd('rigUp')}}
   else if(/^r\d$/.test(a)){const u=RUPS[+a[1]],l=u.k==='over'?R.over:R.ups[u.k];if(u.max&&l>=u.max)return;const c=rupCost(u);if(R.cash<c)return;R.cash-=c;
-    M.ups[u.k]++;rDirty=true;toast(`${u.n} ${M.ups[u.k]}`);snd('buy');burst(F.cart.x,1.5,'#ffe08a',10)}
+    M.ups[u.k]++;rDirty=true;toast(`${u.n} ${M.ups[u.k]}`);snd('buy');burst(F.cart.x+CGOOD[u.k][0],-CGOOD[u.k][1],'#ffe08a',10)}
   updPanel();
 }
 panel.addEventListener('pointerdown',e=>{
@@ -6925,11 +6943,11 @@ function endPtr(e,tapIt){if(FT)return;if(room&&room.ptr){const p=room.ptr;room.p
 cv.addEventListener('pointerup',e=>endPtr(e,true));cv.addEventListener('pointercancel',e=>endPtr(e,false));
 // an arrow tap walks to the next stop (a door in town; a vein's near side, the cart, the lift, the shaft or a waiting creature in the mine); holding walks freely
 function stopsAt(d){if(scene==='town')return TOWN.B.map(b=>b.x);if(scene!=='mine'||!F)return [];const s=F.veins.map(v=>v.x-d*VSIDE),w=curW(),gk=sealed(F.D)&&gdOf(F.D);
-  s.push(F.lift.x+.55,F.cart.x-d*CSIDE,F.gate.x+(gk?2.05:.85));if(w)s.push(w.x-d*(EN[w.k].range*(w.el?1.14:1)+.5));if(F.chunk)s.push(F.chunk.x-d*.6);return s}
+  s.push(F.lift.x+.55,F.cart.x-CSIDE,F.gate.x+(gk?2.05:.85));if(w)s.push(w.x-d*(EN[w.k].range*(w.el?1.14:1)+.5));if(F.chunk)s.push(F.chunk.x-d*.6);return s}
 function stepStop(d){const len=worldLen(),fx=P.target!==null&&(P.target-P.x)*d>0?P.target:P.x;let best=null;
   const w=scene==='mine'&&F?curW():null,wx=w?w.x-d*(EN[w.k].range*(w.el?1.14:1)+.5):null;if(wx!==null&&(wx-fx)*d>.3){P.target=clamp(wx,.5,len-.5);P.goal=null;return}
   for(const x of stopsAt(d)){if((x-fx)*d<=.3)continue;if(best===null||Math.abs(x-fx)<Math.abs(best-fx))best=x}
-  P.target=clamp(best===null?(d>0?len:0):best,.5,len-.5);P.goal=null}
+  P.target=clamp(best===null?(d>0?len:0):best,.5,len-.5);P.goal=scene==='mine'&&F&&best===F.cart.x-CSIDE?100:null}
 cv.addEventListener('pointerleave',()=>{HMP=null});
 function bindMv(el,d){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');if(paused()){bdir=d;return}if(scene==='hall'){if(JPG)return;HOLD={d,t0:performance.now()};hallStep(d);return}
   if(scene==='town'||scene==='mine'){HOLD={d,t0:performance.now()};stepStop(d);return}bdir=d});
