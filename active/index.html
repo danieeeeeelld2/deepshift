@@ -2847,7 +2847,7 @@ function pitFrame(x,cy,up,wc,pl){const w=.2+.022*up,ln=sh(wc,.24),R=mulb(Math.ro
     const kn=(ky,o)=>{const kx=l+w*o;fl(ELL(kx,ky,.02,.03),ln);[-1,1].forEach(e=>{const q=kx+e*.042,m=clamp(kx+e*.03,l+.035,l+w-.035);stk(SO([m,ky+.34+R()*.2,m,ky+.13,clamp(q,l+.03,l+w-.03),ky,m,ky-.13,m,ky-.36-R()*.25]),.4,ln)})};
     const ks=joint?[joint*.42,joint+(cy-joint)*.42]:[cy*(d<0?.36:.6)];ks.forEach((y,i)=>kn(y,(i+(d>0))%2?.62:.4));
     if(joint){stk(SO([px-w/2,joint+.15,px+w/2,joint-.15]),.7);
-      [.23,-.23].forEach(o=>{const y=joint+o;cel(RPB([px-w/2-.02,y-.045,px+w/2+.02,y-.05,px+w/2+.02,y+.045,px-w/2-.02,y+.05],.012,.01,y*5),IRON_S,{sd:.02,hl:rectP(px-w/2,y-.04,w,.022),ha:.25,lw:.7});[-.28,.28].forEach(b=>fl(CIR(px+b*w,y,.014),sh(IRON_S,.4)))})}});
+      [.23,-.23].forEach(o=>{const y=joint+o;cel(RPB([px-w/2-.02,y-.045,px+w/2+.02,y-.05,px+w/2+.02,y+.045,px-w/2-.02,y+.05],.012,.01,y*5),IRON_S,{sd:.02,hl:rectP(px-w/2-.03,y-.05,px+w/2+.03,y-.018),ha:.25,lw:.7});[-.28,.28].forEach(b=>fl(CIR(px+b*w,y,.014),sh(IRON_S,.4)))})}});
   plank(x-.97,cy,x+.97,cy,.25,wc,{lw:1});
   stk(SO([x-.52,cy-.03,x-.2,cy-.045,x+.12,cy-.035]),.4,ln);stk(SO([x-.1,cy+.05,x+.24,cy+.04,x+.5,cy+.055]),.4,ln);
   [[x-.75,1],[x+.75,-1]].forEach(([px,d])=>{ropeWrap(px,cy,.25,.75*d,2);ropeWrap(px,cy,.25,-.75*d,2)})}
@@ -3572,11 +3572,13 @@ function drawForgeRoom(t,u,fy){
       if(mx)text('MAX',0,.98,.26,'#ffe08a',{st:1,w:700});else priceTag(0,.98,c,M.gems>=c);
       text(FSHORT[i][1],0,1.36,.19,'#e8d7b8',{w:700})});
     addHot(cx-.82*cu,cy-1.4*cu,1.64*cu,2.95*cu,()=>forgeBuy(i))});
-  armRack(L,t,u);stockpile(L,t,u);rackPegs(L);
+  armRack(L,t,u);stockpile(L,t,u);
   forgeBroken(t,u,fy,L.hr);forgeGive(t,u,fy,L,hx,hs);
-  {const a=Math.min(1,(sayRd(room.say)-room.sayT)/.25);if(a>0){g.save();g.globalAlpha=a;bubble(hx,hy-(HEADT.smith+.05)*hs,room.say,L.sayW*19/sayPx(),{xMax:L.land?L.cards[0][0]-.9*L.cu:SW-8});g.restore()}}
+  {const a=Math.min(1,(sayRd(room.say)-room.sayT)/.25),by=hy-(HEADT.smith+.05)*hs,mw=L.sayW*19/sayPx();if(a>0){g.save();g.globalAlpha=a;
+    if(!L.land&&by-sayH(room.say,mw)-sayPx()*.55<L.rk.y1+3)sideBubble(hx+.5*hs,Math.max(by+.2*hs,L.rk.y1+10+.7*sayH(room.say,(SW-16-hx-.5*hs-sayPx()*2.35)*19/sayPx())),room.say,(SW-16-hx-.5*hs-sayPx()*2.35)*19/sayPx(),1);
+    else bubble(hx,by,room.say,mw,{xMax:L.land?L.cards[0][0]-.9*L.cu:SW-8});g.restore()}}
 }
-/* ---- the Armory: a weapon rack on the forge wall. Weapons stand in it, heads up. Tap one to take it, tap the one in your hand to hone it,
+/* ---- the Armory: a weapon rack on the forge wall. Tap one to take it, tap the one in your hand to hone it,
    tap an empty bay to forge that weapon. The rack's bottom board carries your two move tokens (tap to change the move) and three loadout plaques.
    Ore from your rigs piles up in crates on the floor, and Glowcap in a basket: tap the basket to work Venom into the weapon in hand ---- */
 const OKND=['cu','ag','au','gem'],ONAME=['Copper','Silver','Gold','Crystal'],RACK=['pick','hammer','dagger'],HONEMAX=10;
@@ -3593,67 +3595,96 @@ function needTxt(r){const m=[];r.ore.forEach((n,i)=>{if(ownO(i)<n)m.push(`${n-ow
 // Everything is sized from the wall that is really there, so nothing floats small in an empty room
 // He stands in front, close to the viewer, with his anvil before the fire
 function forgeLay(u,fy){const land=SW>SH,hud=Math.round(hudBot()),rk={},hy=bkBox().top-12;let cu,cards,hx,hs,hr,x0,x1,y0,y1,sayW;
-  if(land){const top=hud+10,H0=fy-top,gap=.2*u;hs=Math.min(SH*.315,SW*.178,(hy-hudBot()-8-sayN(3))/1.13);hx=.56*hs+10;hr=hx+1.36*hs;const ws=hr+.98*u;let c=H0/5.5,h=Math.min(H0*.94,H0-.12*u);
-    const q=Math.min(1,(SW-ws-3*gap)/(3.6*c+1.24*h));c*=q;h*=q;cu=c;const w=1.24*h,fr=(SW-ws-3.6*c-w)/3,cx=ws+fr+1.8*c,cy=(top+fy)/2-.08*u;
-    cards=[0,1,2,3].map(i=>[cx+(i%2-.5)*1.8*cu,cy+((i>>1)-.5)*2.76*cu-.1*cu]);x1=SW-fr;x0=x1-w;y1=Math.min(fy-.3*u,cy+h/2+.12*u);y0=y1-h;sayW=ws-26}
+  if(land){const top=hud+10,H0=fy-top,gap=.2*u;hs=Math.min(SH*.315,SW*.178,(hy-hudBot()-8-sayN(3))/1.13);hx=.56*hs+10;hr=hx+1.36*hs;const ws=hr+.98*u;let c=H0/5.5,h=Math.min(H0*.94,H0-.12*u);const cy=(top+fy)/2-.04*u,sr=$('snd').getBoundingClientRect(),rt=sr.height&&Math.min(fy-.3*u,cy+h/2+.08*u)-h<sr.bottom+4?sr.left:SW;
+    const q=Math.min(1,(rt-ws-3*gap)/(3.6*c+1.24*h));c*=q;h*=q;cu=c;const w=1.24*h,fr=(rt-ws-3.6*c-w)/3,cx=ws+fr+1.8*c;
+    cards=[0,1,2,3].map(i=>[cx+(i%2-.5)*1.8*cu,cy+((i>>1)-.5)*2.76*cu-.1*cu]);x1=rt-fr;x0=x1-w;y1=Math.min(fy-.3*u,cy+h/2+.08*u);y0=y1-h;sayW=ws-26}
   else{const top=Math.max(90,hud+8);cu=Math.min(u*.78,(SW-14)/(4*1.64*1.035));const cy=Math.max(top+1.32*cu,sndBot()+4+1.21*cu);cards=[0,1,2,3].map(i=>[SW/2+(i-1.5)*1.64*1.035*cu,cy]);
     x0=13;x1=SW-13;y0=cy+1.5*cu+12;const rm=clamp(.38*SH-88,118,200);hs=Math.min(SH*.185,SW*.4,(hy-y0-Math.min(rm,165)-7)/1.13);hx=.56*hs+8;hr=SW-.62*u;y1=Math.max(y0+Math.min(rm,hy-1.13*hs-7-y0),Math.min(y0+.72*(x1-x0),hy-1.13*hs-88));sayW=SW-44}
-  const H=y1-y0,bw=(x1-x0)/3;Object.assign(rk,{x0,x1,y0,y1,H,bw,ledge:y0+.56*H,rail:y0+.38*H,price:y0+.635*H,b0:y0+.7*H,b1:y0+.97*H,S:Math.min(bw*.95,.5*H/(1.02)),k:H/222});
-  const bm=(rk.b0+rk.b1)/2,bh=rk.b1-rk.b0,ix0=x0+16*rk.k,ix1=x1-16*rk.k,split=ix0+(ix1-ix0)*.36;
+  const H=y1-y0;Object.assign(rk,{x0,x1,y0,y1,H,v:H/2.22,W:(x1-x0)/(H/2.22),b0:y0+.7*H,b1:y0+.977*H,k:H/222});rk.bx=x0+.18*rk.v;rk.bw=(x1-x0-.36*rk.v)/3;rk.S=Math.min(rk.bw/.78,rk.v);// the three places are between the posts
+ 
+  const bm=(rk.b0+rk.b1)/2,bh=rk.b1-rk.b0,ix0=x0+16*rk.k,ix1=x1-16*rk.k,split=ix0+(ix1-ix0)*(rk.W<3.2?.42:.36);
   rk.disc=[0,1].map(i=>({x:lerp(ix0,split,(i+.5)/2),y:bm,r:Math.min(bh*.36,(split-ix0)/4.6)}));
-  rk.plq=[0,1,2].map(i=>({x:lerp(split,ix1,(i+.5)/3),y:bm,w:Math.min((ix1-split)/3-10*rk.k,58*rk.k),h:Math.min(bh*.6,34*rk.k)}));
+  rk.plq=[0,1,2].map(i=>({x:lerp(split,ix1,(i+.5)/3),y:bm,w:Math.min((ix1-split)/3-(rk.W<3.2?6:10)*rk.k,58*rk.k),h:Math.min(bh*.6,34*rk.k)}));
+  rk.lb=[0,1].map(i=>({x:lerp(ix0+4*rk.k,split-1*rk.k,(i+.5)/2),y:bm,w:(split-ix0-5*rk.k)/2-4*rk.k,h:Math.min(bh*.66,38*rk.k)}));
   return {land,cu,cards,rk,floorY:land?fy+(SH-fy)*.8:SH-9,cs:land?1.15*u:Math.min(1.15*u,102),fy,hx,hy,hs,hr,sayW}}
-// a parchment pill with what something costs: ore nuggets, Glowcap and gems with their counts
-function costPill(cx,cy,r,fs){const it=[];r.ore.forEach((n,i)=>{if(n)it.push({k:OKND[i],n,ok:ownO(i)>=n})});if(r.glow)it.push({k:'glow',n:r.glow,ok:(M.ing.glow||0)>=r.glow});if(r.gems)it.push({k:'gem',n:r.gems,ok:M.gems>=r.gems});
-  g.font=`700 ${fs}px "DSBook",Georgia,serif`;const ic=fs*1.05,ws=it.map(o=>ic+3+g.measureText(String(o.n)).width),tw=ws.reduce((a,b)=>a+b,0)+(it.length-1)*8+16,ph=fs+9,ok=it.every(o=>o.ok);
-  at(cx,cy,1,()=>paint(()=>pRect(-tw/2,-ph/2,tw,ph,ph/2),ok?'#ffe7a6':'#d9c7a4',{off:1.2}));
+// a tag on a string: its text line is at cy, and the string goes up to y
+function hangTag(cx,cy,tw,ph,fs,c,y){const t0=cy-ph/2-fs*.62,ht=t0+fs*.36,b=cy+ph/2,q=fs*.5;[-1,1].forEach(d=>cord(SO([cx+d*fs*.07,ht,cx+d*fs*.2,(ht+y)/2,cx+d*fs*.12,y]),fs*.075,TWINE));
+  cel(RPB([cx-tw/2+q,t0,cx+tw/2-q,t0,cx+tw/2,t0+q*.9,cx+tw/2,b,cx-tw/2,b,cx-tw/2,t0+q*.9],2.2,.5,7),c,{sd:2,hl:rectP(cx-tw/2,t0,cx+tw/2,t0+1.8),ha:.4});cel(CIR(cx,ht,fs*.13),'#6a4a30',{sd:0,lw:.8})}
+// what something costs: ore nuggets, Glowcap and gems with their counts, on a parchment pill, or (tag) on a paper tag hung by its string from tag.x, tag.y
+function costPill(cx,cy,r,fs,tag){const it=[];r.ore.forEach((n,i)=>{if(n)it.push({k:OKND[i],n,ok:ownO(i)>=n})});if(r.glow)it.push({k:'glow',n:r.glow,ok:(M.ing.glow||0)>=r.glow});if(r.gems)it.push({k:'gem',n:r.gems,ok:M.gems>=r.gems});
+  g.font=`700 ${fs}px "DSBook",Georgia,serif`;const ic=fs*1.05,ws=it.map(o=>ic+3+g.measureText(String(o.n)).width),tw=ws.reduce((a,b)=>a+b,0)+(it.length-1)*8+16,ph=fs+9,c=it.every(o=>o.ok)?'#ffe7a6':'#d9c7a4';
+  if(tag)hangTag(cx,cy,tw,ph,fs,c,tag.y);
+  else at(cx,cy,1,()=>paint(()=>pRect(-tw/2,-ph/2,tw,ph,ph/2),c,{off:1.2}));
   let x=cx-tw/2+8;it.forEach((o,j)=>{const ix=x+ic/2;
     if(o.k==='gem')at(0,0,1,()=>gemIcon(ix,cy,ic*.42));else if(o.k==='glow')tf(ix,cy+ic*.42,ic*1.15,()=>capShroom(0,.32,.3,0,0));else nugget(ix,cy,ic*.4,o.k,j+3);
     at(0,0,1,()=>text(String(o.n),x+ic+3,cy+.5,fs,o.ok?INK:'#8a7558',{al:'left'}));x+=ws[j]+8});return tw}
-// a small carved wooden plate with dark lettering (loadout plaques, the Wear and Save pegs)
-function woodPlate(x,y,w,h,c,lbl,fs,o){o=o||{};at(x,y,1,()=>paint(()=>pRect(-w/2,-h/2,w,h,Math.min(6,h*.25)),c,{tex:'wood',off:1.4}));if(o.nails)[-1,1].forEach(d=>fl(CIR(x+d*(w/2-6),y-h/2+6,1.8),'#4e5256'));
-  if(lbl)at(0,0,1,()=>text(lbl,x,y+(o.dy||1),fs,o.tc||'#3a2414',{w:700,f:o.f}))}
-function rackWeapon(k,S,t){if(k==='pick')pickaxe(.86);else if(k==='hammer')warhammer(.78);else{tf(0,-.1,1.3,()=>dagger(.5),-.1);tf(0,.1,1.3,()=>dagger(.5),.1)}}
-function armRack(L,t,u){const R=L.rk,{x0,x1,y0,y1,H,bw,S}=R,wd='#6e4a32',wd2='#7a5236';
-  // the frame: two posts bolted to the wall, a ledge the weapons stand on and a rail that holds them upright
-  tf(0,0,1,()=>{K=1;fl(RPB([x0+6,y0+10,x1+6,y0+10,x1+6,y1+8,x0+6,y1+8],3,.002,4),'rgba(30,16,8,.16)')});
-  tf(x0,y0,u,()=>{const W=(x1-x0)/u,Hu=H/u,ld=(R.ledge-y0)/u;
-    [.09,W-.09].forEach((x,i)=>plank(x,-.06,x+(i?-.01:.01),Hu+.02,.15,wd,{lw:.95}));
-    plank(-.04,ld,W+.04,ld,.11,wd2,{lw:.95});stk(SO([.02,ld+.07,W-.02,ld+.07]),.4,'rgba(30,16,8,.45)')});
-  RACK.forEach((k,i)=>{const cx=x0+bw*(i+.5),own=!!M.wpns[k],hand=M.wpn===k,lv=M.wlv[k]||0,bump=room.wb&&room.wb.i===i?Math.max(0,1-(t-room.wb.t)*3):0;
-    if(hand){lglow(cx,R.ledge-.55*S,S*.7,'#ffd27a',.5+.08*Math.sin(t*2.2))}
-    const by=R.ledge-(k==='dagger'?.0:.15)*S;g.save();if(!own)g.globalAlpha=.34;tf(cx,by-bump*4,S*(1+bump*.05),()=>rackWeapon(k,S,t),-Math.PI/2);g.restore();
+// the game's gold button on the canvas: one even outline, a lit top edge, a darker lip, and a stitched line that follows it at the same distance all the way round
+function cvBtn(x,y,w,h,lbl,fs){const r=Math.min(12,h*.34),q=m=>{const p=new Path2D();p.roundRect(x-w/2+m,y-h/2+m,w-2*m,h-2*m,Math.max(1.5,r-m));return p},p=q(0),n=Math.max(4,h*.13);
+  g.save();const d=new Path2D();d.roundRect(x-w/2,y-h/2+3,w,h,r);fl(d,'rgba(43,29,22,.5)');const G=g.createLinearGradient(0,y-h/2,0,y+h/2);G.addColorStop(0,'#dab974');G.addColorStop(.6,'#c09952');G.addColorStop(1,'#aa8442');g.fillStyle=G;g.fill(p);
+  g.clip(p);fl(rectP(x-w/2,y+h/2-3.6,x+w/2,y+h/2),'rgba(43,29,22,.2)');fl(rectP(x-w/2,y-h/2,x+w/2,y-h/2+2.6),'rgba(255,246,222,.34)');g.restore();
+  g.save();g.lineWidth=2.5;g.strokeStyle=OUT;g.stroke(p);g.setLineDash([4.4,3.2]);g.lineCap='round';g.lineWidth=1.2;g.strokeStyle='rgba(74,46,24,.6)';g.stroke(q(n));g.restore();
+  g.font=`700 ${fs}px "DSBook",Georgia,serif`;fs*=Math.min(1,(w-2*n-7)/g.measureText(lbl).width);at(0,0,1,()=>text(lbl,x,y+.5,fs,'#2f1f14',{w:700}))}
+// a weapon as one flat shape, burnt into wood: centred on its grip, S px to the unit
+const WSIL=new Map();
+function wpnSil(k,x,y,S,rot,c,a){const id=[k,Math.round(S*2),c,dpr].join();let q=WSIL.get(id);
+  if(!q){q=mkSprite([-.3,-.5,1.05,.5],()=>rackWeapon(k,1,0),S/U);const n=q.c.getContext('2d');n.setTransform(1,0,0,1,0,0);n.globalCompositeOperation='source-atop';n.fillStyle=c;n.fillRect(0,0,q.c.width,q.c.height);if(WSIL.size>40)WSIL.clear();WSIL.set(id,q)}
+  g.save();g.globalAlpha*=a;blitR(q,x,y,rot);g.restore()}
+function rackWeapon(k,S,t){if(k==='dag1')dagger(.5);else if(k==='pick')pickaxe(.86);else if(k==='hammer')warhammer(.78);else{tf(0,-.1,1.3,()=>dagger(.5),-.1);tf(0,.1,1.3,()=>dagger(.5),.1)}}
+// a forged peg, seen from the front
+const ironPeg=(x,y,r)=>{cel(CIR(x,y,r),IRON_S,{sd:r*.35,dx:-.5,lw:.8});fl(CIR(x-r*.28,y-r*.3,r*.26),'#b4b9bd')};
+/* the rack: planks in a heavy oak frame. Pickaxe and hammer hang by their heads on two forged pegs, the daggers sit in a leather strap. A brass plate on
+   the beam gives each one's tier; its price hangs from it on a paper tag. The board below holds two turned sockets for the moves and three carved plates.
+   Everything keeps its own proportions: a wider rack gets more planks, never wider ones. Units: R.v px */
+const ARB={};
+function armRackBase(R){const id=[R.W.toFixed(3),R.v.toFixed(2),dpr].join();if(ARB.id!==id){ARB.id=id;ARB.s=mkSprite([-.12,-.06,R.W+.16,2.42],()=>armRackPaint(R.W),R.v/U)}blit(ARB.s,R.x0,R.y0)}
+function armRackPaint(W){const oak='#8a6040',dark='#6d4a33';
+  {fl(RPB([.06,.1,W+.07,.1,W+.07,2.32,.06,2.32],.05,.01,4),'rgba(30,16,8,.2)');
+    const n=Math.round((W-.36)/.36),pw=(W-.36)/n,rn=mulb(61);
+    for(let i=0;i<n;i++){const x=.18+i*pw,c=i%2?dark:tone(dark,-.03,0,0);cel(rectP(x,.06,x+pw,2.1),c,{sd:.035,dx:1,dy:0});
+      const a=.3+rn()*.4;stk(SO([x+pw*a,.3+rn()*.3,x+pw*(a+.08),.8,x+pw*(a-.03),1.2+rn()*.2]),.4,sh(dark,.16));const kx=x+pw*(a<.5?.72:.28),bay=(kx-.18)/((W-.36)/3)%1;if(Math.abs(bay-.5)>.32)tf(kx,.6+rn()*.6,1,()=>{fl(ELL(0,0,.022,.034),sh(dark,.2));stk(ELL(0,0,.036,.056),.4,sh(dark,.16))})}
+    fl(rectP(.1,.16,W-.1,.26),'rgba(24,12,6,.3)');
+    [.09,W-.09].forEach((x,i)=>{plank(x,2.28,x+(i?-.008:.008),.1,.17,oak);stk(SO([x-.03,.5,x-.02,.9,x-.03,1.3]),.4,sh(oak,.2))});
+    plank(-.05,.1,W+.05,.1,.19,oak);stk(SO([.34,.075,W*.5,.06,W-.4,.08]),.4,sh(oak,.2));
+    // the board with the sockets
+    const lo=RPB([-.05,1.56,W+.05,1.56,W+.05,2.17,-.05,2.17],.035,.012,6);cel(lo,oak,{sd:.05});g.save();g.clip(lo);[1.7,2.04].forEach((y,i)=>stk(SO([.02,y,W*.3,y+.012,W*.65,y-.01,W,y+.008]),.4,sh(oak,.2)));g.restore();
+    // iron at the joints
+    [[.09,.1],[W-.09,.1],[.09,1.68],[W-.09,1.68],[.09,2.05],[W-.09,2.05]].forEach(([x,y])=>{cel(RPB([x-.06,y-.05,x+.06,y-.05,x+.06,y+.05,x-.06,y+.05],.018,.006,x*9+y),IRON_S,{sd:.02,hl:rectP(x-.06,y-.05,x+.06,y-.026),ha:.28,lw:.8});fl(CIR(x,y,.017),'#33302e')})}}
+function armRack(L,t,u){const R=L.rk,{x0,y0,v,bw,S}=R,Y=y=>y0+y*v,k1=R.k;armRackBase(R);
+  RACK.forEach((k,i)=>{const cx=R.bx+bw*(i+.5),own=!!M.wpns[k],hand=M.wpn===k,lv=M.wlv[k]||0,bump=room.wb&&room.wb.i===i?Math.max(0,1-(t-room.wb.t)*3):0,dg=k==='dagger',by=Y(dg?.47:1.22);
+    if(hand)lglow(cx,Y(.8),S*.86,'#ffe2ac',.34+.05*Math.sin(t*2.2));
+    const body=()=>{if(dg)[-1,1].forEach(d=>tf(cx+d*.155*S,by-bump*4,S*1.3,()=>dagger(.5),Math.PI/2));else tf(cx,by-bump*4,S*(1+bump*.05),()=>rackWeapon(k,S,t),-Math.PI/2)};
+    // what holds it
+    const hold=()=>tf(cx,by,S,()=>{if(dg){const st=RPB([-.345,.155,.345,.15,.345,.275,-.345,.28],.02,.008,8);cel(st,'#7c4a2e',{sd:.03});g.save();g.setLineDash([.04,.03]);g.lineWidth=.011;g.strokeStyle='#d8bd92';[.177,.255].forEach(y=>{g.beginPath();g.moveTo(-.31,y);g.lineTo(.32,y-.003);g.stroke()});g.restore();[-.3,0,.3].forEach(x=>fl(CIR(x,.215,.021),'#3a3532'))}
+      else{const [px,py]=k==='pick'?[.175,-.785]:[.125,-.61];ironPeg(-px,py,.036);ironPeg(px,py,.036)}});
+    if(own)body();else if(dg)[-1,1].forEach(d=>wpnSil('dag1',cx+d*.155*S,by,S*1.3,Math.PI/2,'#33210f',.62));else wpnSil(k,cx,by,S,-Math.PI/2,'#33210f',.62);// an empty place: the weapon's shape, burnt into the planks
+    hold();
     // Venom: a green sheen on the metal and drops that swell on its lower edge and fall
-    if(own&&M.inf[k]==='venom')tf(cx,by,S,()=>{const hy=k==='pick'?-.78:k==='hammer'?-.65:-.5,dx=k==='pick'?[-.2,.16]:k==='hammer'?[-.13,.1]:[-.08,.08];
-      lglow(0,hy-.12,.32,'#a6e67e',.24);
-      dx.forEach((x,j)=>{const q=(t*.45+j*.5)%1,sw=Math.min(1,q/.55),fall=q>.55?(q-.55)/.45:0,y=hy+fall*fall*.5,r=.022*(.5+.5*sw);g.save();g.globalAlpha=1-fall;
+    if(own&&M.inf[k]==='venom')tf(cx,by,S,()=>{const hy=k==='pick'?-.78:k==='hammer'?-.65:.74,dx=k==='pick'?[-.27,.25]:k==='hammer'?[-.24,.22]:[-.155,.155];
+      lglow(0,dg?.5:hy-.12,.32,'#a6e67e',.24);
+      dx.forEach((x,j)=>{const q=(t*.45+j*.5)%1,sw=Math.min(1,q/.55),fall=q>.55?(q-.55)/.45:0,y=hy+fall*fall*.42,r=.022*(.5+.5*sw);g.save();g.globalAlpha=1-fall;
         cel(SP([x-r,y+r*.4,x,y-r*1.6,x+r,y+r*.4,x,y+r*1.25]),'#8fd06a',{sd:r*.3,lw:.55});g.restore()})});
-    if(own&&lv)at(Math.min(cx+bw*.3,R.x1-31*R.k),R.y0+12*R.k,R.k,()=>{paint(()=>pCirc(0,0,11),'#c23d26',{tex:'cloth',ta:.14,off:1.2});text(String(lv),0,1,13,'#fff',{w:700})});
-    // under the ledge: the price to forge it, or for the one in hand its hone (or a brass "In hand" plate when it can't be honed further)
-    const fs=Math.round(12.5*R.k);
-    if(!own&&WREC[k])costPill(cx,R.price,WREC[k],fs);
-    else if(hand){if(lv<HONEMAX)costPill(cx,R.price,honeC(lv),fs);else woodPlate(cx,R.price,54*R.k,fs+8,'#c9a24a','In hand',fs-1)}
-    addHot(cx-bw/2,y0,bw,R.price+12-y0,()=>rackTap(k,i))});
-  // the rail across the handles, drawn over them so the weapons sit in it
-  tf(x0,y0,u,()=>{const W=(x1-x0)/u,rl=(R.rail-y0)/u;plank(-.04,rl,W+.04,rl,.1,wd2,{lw:.95});[.09,W-.09].forEach(x=>fl(CIR(x,rl,.03),'#3e3a36'));
-    const b0=(R.b0-y0)/u,b1=(R.b1-y0)/u;cel(RPB([-.02,b0,W+.02,b0,W+.02,b1,-.02,b1],.03,.012,6),'#7e573a',{sd:.04,lw:.95});stk(SO([0,(b0+b1)/2,W,(b0+b1)/2+.005]),.4,'rgba(40,24,14,.45)');
-    [[.09,b0+.09],[W-.09,b0+.09],[.09,b1-.09],[W-.09,b1-.09]].forEach(([x,y])=>fl(CIR(x,y,.028),'#3e3a36'))});
-  // move tokens: round wooden discs with the move's mark burnt in
-  R.disc.forEach((d,i)=>{const k=M.skE[i];at(d.x,d.y,1,()=>paint(()=>pCirc(0,0,d.r),k?'#b98a58':'#8a6040',{tex:'wood',off:1.3}));fl(CIR(d.x,d.y-d.r+4,1.6),'#4e5256');
-    if(k)tf(d.x,d.y+1,d.r*1.45,()=>skIcon(k));else stk(CIR(d.x,d.y,d.r*.5),.5,'rgba(40,24,14,.5)');
+    if(own&&lv)tf(cx,Y(.1),v,()=>{const w=lv>9?.19:.15;cel(RPB([-w,-.1,w,-.1,w,.1,-w,.1],.03,.008,i+3),'#cfa552',{sd:.03,hl:rectP(-w,-.1,w,-.072),ha:.35,lw:.85});[-1,1].forEach(d=>fl(CIR(d*(w-.032),0,.013),'#6e5326'));letterHand(String(lv),0,.005,.15,'#3a2414')});
+    // the price to forge it, or for the one in hand its hone (or a brass "In hand" tag when it can't be honed further)
+    const fs=Math.round(Math.max(12,12.5*k1)),py=Y(1.54)-fs*.5-7;
+    if(!own&&WREC[k])costPill(cx,py,WREC[k],fs,{y:dg?Y(.7):Y(1.17)});
+    else if(hand){if(lv<HONEMAX)costPill(cx,py,honeC(lv),fs,{y:dg?Y(.7):Y(1.17)});else{hangTag(cx,py,58*k1,fs+9,fs,'#cfa552',dg?Y(.7):Y(1.17));at(0,0,1,()=>text('In hand',cx,py+.5,fs,'#3a2414',{w:700}))}}
+    addHot(cx-bw/2,y0,bw,Y(1.54)-y0,()=>rackTap(k,i))});
+  // on the board: the two moves, turned wooden medallions in iron rings. While a loadout plate is chosen its Wear and Save buttons take their place
+  const sel=room.lo,picked=sel!==null&&sel!==undefined;
+  if(picked){const has=!!M.lo[sel],B=has?[['Wear',()=>loWear(sel)],['Save',()=>loSave(sel)]]:[['Save',()=>loSave(sel)]];
+    B.forEach(([lb,fn],j)=>{const q=R.lb[has?j:1],x=has?q.x:(R.lb[0].x+R.lb[1].x)/2;cvBtn(x,q.y,q.w,q.h,lb,Math.round(Math.max(14,15*k1)));addHot(x-q.w/2-3,q.y-q.h/2-8,q.w+6,q.h+16,fn)})}
+  else R.disc.forEach((d,i)=>{const k=M.skE[i];tf(d.x,d.y,1,()=>{cel(CIR(0,0,d.r),IRON_S,{sd:2,dx:-.5});cel(CIR(0,0,d.r-3.4*k1),k?'#c29a68':'#4a3226',{sd:k?2.5:0,dx:-.5,lw:.9})});
+    if(k)tf(d.x,d.y+1,d.r*1.35,()=>skIcon(k));
     addHot(d.x-d.r-6,d.y-d.r-6,2*d.r+12,2*d.r+12,()=>skillTok(i))});
-  // loadout plaques I II III; a saved one is light oak with its weapon burnt in, an empty one dark
-  const sel=room.lo;R.plq.forEach((q,i)=>{const sv=M.lo[i],on=sel===i;
-    if(on){lglow(q.x,q.y,q.w*.85,'#ffd27a',.42)}
-    woodPlate(q.x,q.y,q.w,q.h,sv?'#c49a64':'#7a5434',['I','II','III'][i],Math.round(q.h*.5),{nails:1,tc:sv?'#3a2414':'#2a180e',dy:sv?-q.h*.14:1});
-    if(sv)tf(q.x,q.y+q.h*.3,q.h*.34,()=>rackWeapon(sv.w,0,t),0);
+  // loadout plates I II III: a saved one is light oak with its weapon burnt in, an empty one is a dark recess
+  R.plq.forEach((q,i)=>{const sv=M.lo[i],on=sel===i,a=q.w/2,b=q.h/2;
+    if(on)lglow(q.x,q.y,q.w*.8,'#ffe2ac',.5);
+    tf(q.x,q.y,1,()=>{const pl=new Path2D();pl.roundRect(-a,-b,2*a,2*b,5*k1);cel(pl,sv?'#c9a06a':'#74523a',sv?{sd:3,hl:rectP(-a,-b,a,-b+2.4),ha:.35}:{sd:0});
+      if(!sv){g.save();g.clip(pl);fl(rectP(-a,-b,a,-b+3*k1),'rgba(20,10,5,.42)');g.restore();stk(pl)}});
+    if(sv){const z=Math.min(q.h*.84,q.w*.54);wpnSil(sv.w,q.x+q.w*.13-z*(sv.w==='dagger'?.28:.38),q.y+z*(sv.w==='dagger'?.2:.25),z*(sv.w==='dagger'?.88:1),-Math.PI/5,'#54351d',.9)}
+    at(0,0,1,()=>text(['I','II','III'][i],sv?q.x-q.w*.3:q.x,q.y+1.5*k1,Math.round(q.h*.5),sv?'#3a2414':'#2f1b10',{w:700}));
     addHot(q.x-q.w/2-4,q.y-q.h/2-6,q.w+8,q.h+12,()=>loTap(i))});
 }
-// the selected plaque's two pegs, hung under the rack's board and in front of the crates: Wear (if it holds a loadout) and Save
-function rackPegs(L){const R=L.rk,sel=room.lo;
-  if(sel!==null&&sel!==undefined){const q=R.plq[sel],by=R.y1+9*Math.min(R.k,1.6),fs=Math.round(14*Math.min(R.k,1.6)),bw2=58*Math.min(R.k,1.6),bh=fs+12,has=!!M.lo[sel],xs=has?[q.x-bw2/2-4,q.x+bw2/2+4]:[q.x],cl=x=>clamp(x,bw2/2+8,SW-bw2/2-8);
-    const B=has?[['Wear',()=>loWear(sel)],['Save',()=>loSave(sel)]]:[['Save',()=>loSave(sel)]];
-    B.forEach(([lb,fn],j)=>{const x=cl(xs[j]+(has&&q.x+bw2+4>SW-8?SW-8-(q.x+bw2+4):0));woodPlate(x,by,bw2,bh,'#ffe7a6',lb,fs,{tc:INK});addHot(x-bw2/2-4,by-bh/2-6,bw2+8,bh+12,fn)})}}
 // the stockpile on the floor in front: a crate per ore you have, heaped by how much is in it, and the Glowcap basket
 function stockpile(L,t,u){const land=L.land,y=L.floorY,s=L.cs,items=[];[0,1,2,3].forEach(i=>{if(i===0||(M.ore[i]||0)>=1)items.push(i)});items.push('glow');
   const gap=s*.62,x1=land?SW-16-s*.3:SW-16-s*.3;items.forEach((k,j)=>{const x=x1-(items.length-1-j)*gap,n=k==='glow'?(M.ing.glow||0):ownO(k);
@@ -3672,7 +3703,7 @@ function basket(x,y,s,n,t){tf(x,y,s,()=>{const m=Math.min(5,n<=0?0:Math.ceil(Mat
 function forgeIdle(){const fr=fragReady()[0];if(fr)return `Three pieces of the ${RELIC[fr].n}! Tap them and I'll forge it whole.`;
   const nw=RACK.find(k=>!M.wpns[k]&&WREC[k]&&canPay(WREC[k]));if(nw)return `I can forge you ${wA(nw)} now. Tap its place on the rack.`;
   if(!M.inf[M.wpn]&&canPay(IREC.venom))return `Enough Glowcap! Tap the basket and I'll work Venom into your ${WEAP[M.wpn].n}.`;
-  if(!M.armT)return 'Your weapons stand in the rack, your moves sit below. Tap the one in your hand to hone it.';
+  if(!M.armT)return 'Tap a weapon to take it down. Tap it again and I hone it.';
   return M.gems?'Gems in, steel out!':'Bring me ore and gems from the deep.'}
 function rackTap(k,i){M.armT=1;const W=WEAP[k],own=M.wpns[k];room.wb={i,t:performance.now()/1000};
   if(!own){const r=WREC[k];if(!canPay(r)){say(`For ${wA(k)} I need ${needTxt(r)}.`);room.shake=8;snd('no');return}
@@ -3688,10 +3719,10 @@ function skillTok(i){M.armT=1;const o=M.skE[1-i],opts=M.sk.filter(k=>k!==o);if(!
 function basketTap(){M.armT=1;const W=WEAP[M.wpn];if(M.inf[M.wpn]){say(`Your ${W.n} already carries Venom.`);return}const r=IREC.venom;
   if(!canPay(r)){say(M.ing.glow?`Venom for your ${W.n}: I need ${needTxt(r)}.`:'Glowcap grows between the veins on the first floors. Bring me some and I\'ll make your blade poison.');if(M.ing.glow){room.shake=8;snd('no')}return}
   payR(r);M.inf[M.wpn]='venom';room.spark=1;snd('cloud',.9);say(`Venom worked into the edge! Every hit of your ${W.n} poisons now.`);save()}
-const loDesc=i=>{const L=M.lo[i];if(!L)return '';const sk=L.sk.filter(Boolean).map(k=>SKILL[k].s),sp=(L.sp||[]).filter(Boolean).map(k=>SPELL[k].n);return `${WEAP[L.w].n}${M.inf[L.w]?' with Venom':''}${sk.length?', '+sk.join(' and '):''}${sp.length?', '+sp.join(' and ')+' readied':''}, ${L.c.length} charm${L.c.length===1?'':'s'}`};
+const loDesc=i=>{const L=M.lo[i];if(!L)return '';const sk=L.sk.filter(Boolean).map(k=>SKILL[k].s),sp=(L.sp||[]).filter(Boolean).map(k=>SPELL[k].n);const a=[WEAP[L.w].n+(M.inf[L.w]?' with Venom':''),...sk,...sp];if(L.c.length)a.push(`${L.c.length} charm${L.c.length===1?'':'s'}`);return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]};
 const loSame=i=>{const L=M.lo[i];return L&&L.w===M.wpn&&L.sk.join()===M.skE.join()&&L.c.join()===M.carry.join()&&(!L.sp||L.sp.join()===M.spE.join())};
-function loTap(i){M.armT=1;room.lo=i;snd('ui');say(M.lo[i]?(loSame(i)?`Loadout ${['I','II','III'][i]} is what you carry now: ${loDesc(i)}.`:`Loadout ${['I','II','III'][i]}: ${loDesc(i)}.`):`An empty plaque. Save what you carry now on it.`)}
-function loSave(i){M.lo[i]={w:M.wpn,sk:M.skE.slice(),c:M.carry.slice(),sp:M.spE.slice()};snd('charm');snd('ui',.8);room.spark=1;say(`Saved on plaque ${['I','II','III'][i]}: ${loDesc(i)}.`);room.lo=null;save()}
+function loTap(i){M.armT=1;room.lo=i;snd('ui');say(M.lo[i]?(loSame(i)?`What you carry now: ${loDesc(i)}.`:`${loDesc(i)}.`):'An empty plate. Save what you carry now on it.')}
+function loSave(i){M.lo[i]={w:M.wpn,sk:M.skE.slice(),c:M.carry.slice(),sp:M.spE.slice()};snd('charm');snd('ui',.8);room.spark=1;say(`Saved on plate ${['I','II','III'][i]}: ${loDesc(i)}.`);room.lo=null;save()}
 function loWear(i){const L=M.lo[i];if(!L)return;const miss=[];
   if(M.wpns[L.w])M.wpn=L.w;else miss.push(`the ${WEAP[L.w].n}`);
   M.skE=L.sk.map(k=>k&&M.sk.includes(k)?k:null);if(L.sp)M.spE=L.sp.map(k=>k&&M.spl[k]?k:null);
