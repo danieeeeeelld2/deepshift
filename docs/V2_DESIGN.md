@@ -1250,6 +1250,7 @@ A fresh reviewer who had never played wrote down what each thing in each buildin
 - **Redesigned: the old journal's page.** It was only a story. Now a page tells what the old miners learned about the guardian of its world, and the game says it nowhere else. Page 1 is about the Burrow King: while one of his rats still lives he waits below, so you can catch your breath, and a guard raised just as the ground breaks open leaves him stunned (`JOURNAL`, true to `kingAI` and `foeHit`; if those change, the page changes with them).
 - **The way there:** the miner knows what the page is about when he finds it in the geode on floor 5, and after a lost fight with the King he remembers it, as long as he has not read it. Whoever read the old words and still has the King ahead finds the page new again, once (`M.jpv`).
 - **Kept as they are:** the pedestals with their gaps, the plaster copies, the frames on the wall.
+- **Found on the way:** a creature that was stunned while it came out of the ground stayed there: the King after exactly this parry, and rats hit by Lightning while they climbed out. You could not see what you were hitting, and the rats went on biting unseen. Now whatever stops a creature on its way up, it comes all the way out (`f.rise` in `foeAI`), and the parry throws the King back out of his hole.
 - `v2/?go=museum&at=journal` stands him beside the glass case.
 
 **The Mine Lift** is not touched: the Mine stays as it is (Daniel). The Mole Den and the Sacrifice Machine have no inside yet.

@@ -6007,6 +6007,9 @@ function movesOf(f){const e=EN[f.k],L=f.rage&&e.rage?e.rage:e.atk;return L.filte
 function pickMove(f){const e=EN[f.k];if(FT.tut)return e.atk[0];const L=movesOf(f);let r=Math.random()*L.reduce((a,x)=>a+x.p,0);for(const a of L){if((r-=a.p)<0)return a}return L[0]||e.atk[0]}
 function foeAI(f,dt){const e=EN[f.k];f.t+=dt;f.hurt=Math.max(0,f.hurt-dt*3);f.flash=Math.max(0,f.flash-dt);f.lunge=Math.max(0,f.lunge-dt*4);
   if(f.dead){const a=f.dead;f.dead+=dt;if(a<.43&&f.dead>=.43&&e.big){burst(f.x+FT.side*.3*e.big,.06,'#9c7657',f.boss?14:9);FT.shake=Math.max(FT.shake,f.boss?7:3)}return}
+  // whatever stops it on the way out of the ground, it still comes all the way up; and a parry throws the King back out of the hole he burst from
+  if(!f.und&&f.rise<1&&f.st!=='dig'&&f.st!=='enter')f.rise=Math.min(1,f.rise+dt/(e.boss?.18:.45));
+  if(f.thr){if(f.st==='stun'&&Math.abs(f.tx-f.x)>.02)f.x+=(f.tx-f.x)*Math.min(1,dt*8);else f.thr=0}
   if(f.stun>0){f.stun-=dt;if(f.stun<=0){f.st='idle';f.t=0;f.gap=rand(.3,.6)}return}
   if(f.stg>0&&FT.t-(f.stgH||0)>2.5)f.stg=Math.max(0,f.stg-dt*.08);
   if(e.boss&&kingAI(f,dt))return;
@@ -6029,7 +6032,6 @@ function foeAI(f,dt){const e=EN[f.k];f.t+=dt;f.hurt=Math.max(0,f.hurt-dt*3);f.fl
 // the Burrow King: at 55% and 25% health he digs in and two rats climb out of his hole. Under the floor a mound of dirt creeps
 // toward you; when the rats are gone (or after 9 s) he bursts up under your feet: guard as the red ring closes. A parry throws him up stunned
 function kingAI(f,dt){
-  if(!f.und&&f.rise<1&&f.st!=='dig'&&f.st!=='enter')f.rise=Math.min(1,f.rise+dt/.18);
   const q=f.hp/f.max,n=f.digs||0;
   if(!f.und&&f.st!=='dig'&&f.st!=='wind'&&f.st!=='enter'&&f.st!=='brace'&&f.rise>=1&&(n===0&&q<=.55||n===1&&q<=.25)){f.digs=n+1;f.st='dig';f.t=0;f.bx=f.x;f.nx=null;
     if(FT.tgt===f)FT.tgt=null;if(FT.tok===f)FT.tok=null;FT.shake=Math.max(FT.shake,5);snd('dig',1.1,.9);foeSnd(f,'A');pop(f,'He digs in!','#e8c890',.42);return true}
@@ -6041,7 +6043,7 @@ function kingAI(f,dt){
     if((!adds&&f.t>1.2||f.t>9)&&!FT.tok&&FT.t>=(FT.nextAtk||0)){f.x=f.mx=tx;f.tx=tx;f.atk=EN[f.k].erupt;f.n=1;f.st='wind';f.t=0;f.windT=f.atk.wind;f.er=1;FT.ring={f,t:0,T:f.windT};FT.tok=f}
     return true}
   if(f.er&&f.st==='wind'){if(FT.ring)FT.ring.t=f.t;if(f.t<f.windT)return true;
-    f.er=0;f.und=0;f.rise=.1;f.tx=f.x;f.holes.push(f.x);FT.shake=Math.max(FT.shake,7);burst(f.x,.2,'#8a6f58',18);snd('slam',.9);snd('dig');layFoes(false);return false}
+    f.er=0;f.und=0;f.rise=.1;f.thr=1;f.tx=f.x;f.holes.push(f.x);FT.shake=Math.max(FT.shake,7);burst(f.x,.2,'#8a6f58',18);snd('slam',.9);snd('dig');layFoes(false);return false}
   return false}
 // the King digs his way along under the floor: the path itself swells up over him, cracks open and throws its pebbles, more and more until he bursts out.
 // Only its upper edge has a line; its foot runs out into the path. moundUp: how far the ground is lifted at world x (whoever stands there goes up with it)
