@@ -542,9 +542,9 @@ function actStart(){M=freshMeta();M.snd=1;M.wpn='pick';M.tutF=1;
 #acard.out{pointer-events:none;animation:sgout .24s ease-in both}@keyframes sgout{to{transform:translateY(calc(-100% - var(--up,0px) - 20px))}}
 #abld,#fp{transition:opacity .18s}.aend #abld{opacity:0;pointer-events:none}@media (orientation:landscape) and (max-height:500px){.aend #fp{opacity:0}}
 /* the roll's charges */
-#fgd .rc{position:absolute;left:50%;transform:translateX(-50%);display:flex;pointer-events:none}#fgd .rc i{display:block;border-radius:50%;border:2.5px solid var(--ink);background:#6d4c33;position:relative;overflow:hidden}
-#fgd .rc b{position:absolute;left:0;right:0;bottom:0;height:0;background:#cdb88a}#fgd .rc .on b{background:radial-gradient(circle at 38% 30%,#fffbea,#f0e0b2 62%,#dcc68e)}#fgd .rc .on{animation:rcon .22s ease-out}@keyframes rcon{0%{transform:scale(.8)}60%{transform:scale(1.18)}}
-#fgd .rc.out{animation:rcno .3s}#fgd .rc.out i{background:#94432f}@keyframes rcno{25%{margin-left:-3px}75%{margin-left:3px}}
+#fgd .rc{position:absolute;left:50%;transform:translateX(-50%);display:flex;pointer-events:none}#fgd .rc i{display:block;border-radius:50%;border:2.5px solid var(--ink);background:#714b2f;position:relative;overflow:hidden}
+#fgd .rc b{position:absolute;left:0;right:0;bottom:0;height:0;background:#d3ba84}#fgd .rc .on b{background:radial-gradient(circle at 38% 30%,#fffbea,#f4e2ae 62%,#e4c986)}#fgd .rc .on{animation:rcon .22s ease-out}@keyframes rcon{0%{transform:scale(.8)}60%{transform:scale(1.18)}}
+#fgd .rc.out{animation:rcno .3s}#fgd .rc.out i{background:#a03c23}@keyframes rcno{25%{margin-left:-3px}75%{margin-left:3px}}
 #mv{display:block!important;top:0!important;bottom:0!important;height:auto!important}
 #abld{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 10px);min-height:44px;font-size:17px}
 #wbgo{position:fixed;z-index:7;margin:0;padding:0;line-height:1;min-width:0;min-height:0}`;document.head.appendChild(st);

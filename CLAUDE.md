@@ -11,7 +11,7 @@ Daniel writes or speaks in Hebrew, sometimes in English. Reply in the language o
 - **Ask when unclear.** When a request is unclear, ask before building. If he says "spy me", ask every question that would make the result better before you start.
 - **No bolted-on extras.** Never add elements just to fill a gap. Design every visual as one natural, "well rounded" whole, with no copy-pasted look, no glitchy edges and no random extra lines.
 - **Art style:** the muted, hand-drawn look of the original Swords & Souls (`art/swords-and-souls-reference.jpg`). That means:
-  - soft earthy colours;
+  - soft earthy colours; in `v2/` and `active/` a touch livelier since 2026-12-23 (Daniel: "a tiny bit, really not much"). `muteRGB` does it for everything that is painted: leaves, roofs, cloth, sky and gems by about a fifth, earth, wood and skin by half as much, the outline not at all. Never turn it up further without asking;
   - uniform dark outlines of the same width everywhere, based on `OLW`, and in `v2/` and `active/` all in the one colour `OUT`: no faded or tinted outlines (Daniel, 2026-12-22). The far distance in town has no outline at all;
   - side-profile characters;
   - one shared body for every character: a short, wide dwarf with a big head and beard.
