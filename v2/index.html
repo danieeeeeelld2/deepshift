@@ -2250,8 +2250,8 @@ let HSHK=0;
 function powerTap(v){const d=Math.abs(PW.ph-PWG);PW.ph0=PW.ph;PW.ph=0;const p=pwr();
   if(d<=PWW()){PW.streak++;PW.hits++;M.pwN=(M.pwN||0)+1;rushHit(v);addNoise(F.D,NZ.tap*(1+.1*Math.min(PW.streak,10)));rEv('streak',{n:PW.streak});
     const y=(p.rig?floorRate(F.D)*p.rig:handYield(v)*p.x)*(1+.1*lvB('str'))*(1+Math.min(p.st*(PW.streak-1),p.cb))*rushMul(v)*toothMul();F.mined+=y;R.cash+=y;handPay(y);if(p.crack){F.crk={i:F.veins.indexOf(v),t:0};float(v.x+P.face*.35,2.2,'Crack!','#ffd36a')}minerXp(2*(1+v.t+Math.floor(F.D/10)));P.swing=1;P.swingT=0;
-    float(v.x-P.face*.2,1.7,'+'+fmt(y),'#ffe08a',1);burst(v.x-P.face*.1,.6,'#ffd36a',20);burst(v.x-P.face*.1,.5,VT[v.t].c,12);if(PW.streak>1&&p.st)float(v.x+P.face*.3,2.5,'Power x'+PW.streak,'#c6f08a');snd('pickP');snd('note',.55,pent(PW.streak-1));return true}
-  const ph=PW.ph0??0,lost=PW.streak>1;PW.streak=0;PW.miss={t0:performance.now(),s:lost?'Streak lost':ph<PWG?'Too early':'Too late',lost};snd('glance',lost?1:.7);if(lost)snd('no',.7);return false}
+    float(v.x-P.face*.2,1.7,'+'+fmt(y),'#ffe08a',1);burst(v.x-P.face*.1,.6,'#ffd36a',20);burst(v.x-P.face*.1,.5,VT[v.t].c,12);if(PW.streak>1&&p.st)float(v.x+P.face*.3,2.5,'Power x'+PW.streak,'#c6f08a');snd('pickP');pluck(.5,PW.streak-1);return true}
+  const ph=PW.ph0??0,lost=PW.streak>1;PW.streak=0;PW.miss={t0:performance.now(),s:lost?'Streak lost':ph<PWG?'Too early':'Too late',lost};snd('slip',lost?1:.75);return false}
 function drawPowerRing(t){if(!F||FT||cur===null||cur>=100||P.mv)return;const v=F.veins[cur];tf((v.x-camX)*U,GY-.62*U,U,()=>{const r=pwR(PW.ph),hit=Math.abs(PW.ph-PWG)<=PWW(),gr=pwR(PWG);
   g.save();g.setLineDash([.06,.05]);g.lineWidth=pwr().lw;g.strokeStyle=hit?'rgba(255,214,110,.95)':'rgba(214,176,102,.6)';g.beginPath();g.arc(0,0,gr,0,TAU);g.stroke();g.restore();
   g.lineWidth=.06;g.strokeStyle='rgba(43,29,22,.55)';g.beginPath();g.arc(0,0,r,0,TAU);g.stroke();g.lineWidth=.03;g.strokeStyle=hit?'#ffe08a':'rgba(240,226,196,.85)';g.stroke();
@@ -3453,20 +3453,22 @@ function genFloor(D){
 /* ---------- sound: real recordings (CREDITS.md). The clips sit in sfx.js, which loads by itself after the first frame ---------- */
 // how loud each sound is in the mix. The clips themselves are all levelled alike; footsteps and small life stay far back,
 // and the sounds of a fight stay low, so that many of them at once never weigh on the ear
-const SV={stD:.085,stS:.085,stM:.1,stB:.15,stR:.07,land:.3,roll:.42,swL:.2,swM:.24,swH:.3,pick:.42,pickP:.62,glance:.34,crack:.5,rubble:.6,dig:.38,
+const SV={stD:.085,stS:.085,stM:.1,stB:.15,stR:.07,land:.3,roll:.42,swL:.2,swM:.24,swH:.3,pick:.33,pickP:.46,glance:.34,slip:.24,crack:.5,rubble:.6,dig:.38,
   hit:.5,hitH:.6,hitC:.62,cut:.46,ham:.6,block:.5,parry:.6,guard:.24,shbrk:.55,chg:.26,stag:.34,perf:.5,hurt:.36,eff:.18,puff:.12,
   ratA:.2,ratH:.15,ratD:.24,ratC:.26,bruA:.28,bruC:.26,bruH:.2,bruD:.32,kinA:.32,kinC:.3,kinH:.22,kinD:.4,kinL:.34,stomp:.45,
   boom:.62,fuse:.18,slam:.62,smoke:.4,stoneUp:.42,fire:.44,fireL:.5,cloud:.36,bolt:.56,zap:.36,heal:.4,drink:.42,glass:.3,
-  ui:.3,no:.26,coin:.36,buy:.5,pay:.6,equip:.4,charm:.42,page:.38,unlock:.6,doorO:.42,doorC:.42,lever:.5,lift:.5,liftL:.6,anv:.34,forge1:.62,rig:.6,rigUp:.42,
+  ui:.3,no:.26,coin:.3,buy:.42,pay:.5,equip:.4,charm:.42,page:.38,unlock:.6,doorO:.42,doorC:.42,lever:.5,lift:.5,liftL:.6,anv:.34,forge1:.62,rig:.5,rigUp:.38,
   bubble:.2,rustle:.4,creak:.36,tock:.36,snap:.55,thud:.45,flap:.34,mole:.26,pop:.4,cluck:.42,meow:.42,bell:.6,tweet:.5,
-  tic:.3,note:.5,good:.42,go:.5,gem:.5,joy:.55,lvl:.62,won:.7,lost:.62,relic:.7,rail:.4,nail:.5};
+  tic:.3,note:.5,good:.42,go:.5,gem:.42,joy:.45,lvl:.42,won:.7,lost:.62,relic:.7,rail:.4,nail:.5};
+// the pick in the rock, two or three times a second: strong and weak in turn, never twice the same, so that it is a rhythm and not a noise
+let KNK=0;const knock=()=>snd('pick',((KNK^=1)?.86:.56)+Math.random()*.16);
 const STUNE=new Set(['note','good','go','gem','joy','lvl','won','lost','relic','bell','perf']);// tuned sounds keep their pitch; the rest vary a little, so no two blows are alike
 // a beaten miner drops onto his seat, and his tool falls behind him (the times are those of koPose)
 const koSnd=()=>{snd('thud',1,.9,undefined,.38);snd('tock',.6,.85,undefined,.49)};
 // a creature's feet, with the rhythm of its legs
 const paws=(f,w0,w1)=>{if(footDown(w0,w1))snd(f.k==='rat'?'stR':'stB',f.k==='king'?1.4:1,f.k==='king'?.85:1,f.x)};
 let SB=null,SBUS=null,SLIVE=0,SACT=0;const SLT={},STK={};
-function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='sfx.js?v=3';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
+function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='sfx.js?v=4';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
 // decoding needs no tap, so the very first tap can already be heard
 function sndDec(){if(SB||!window.SFXD)return;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc;try{dc=OC?new OC(1,64,44100):ac}catch(e){dc=ac}if(!dc)return;
   SB={};const D=window.SFXD,q=[];for(const k in D)D[k].forEach((b,i)=>q.push([k,i,b]));window.SFXD=null;
@@ -3478,14 +3480,14 @@ function sndDec(){if(SB||!window.SFXD)return;const OC=window.OfflineAudioContext
 function sndOn(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'){ac.resume();SACT=performance.now()}
   if(!SBUS){const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=5;c.attack.value=.003;c.release.value=.16;SBUS=ac.createGain();SBUS.gain.value=1;SBUS.connect(c).connect(ac.destination)}sndLoad()}catch(e){}}
 // k: which sound · v: louder or softer · r: pitch · x: where it happens in the world (it fades and moves aside with distance) · dl: after a moment
-function snd(k,v=1,r=1,x,dl=0){if(!M.snd||!ac||!SB||!SBUS||document.hidden||ac.state!=='running'&&performance.now()-SACT>900)return;const L=SB[k];if(!L||!L.length)return;
+function snd(k,v=1,r=1,x,dl=0,tk){if(!M.snd||!ac||!SB||!SBUS||document.hidden||ac.state!=='running'&&performance.now()-SACT>900)return;const L=SB[k];if(!L||!L.length)return;
   const now=ac.currentTime+dl;if(Math.abs(now-(SLT[k]??-9))<.035||SLIVE>=18)return;let vol=(SV[k]??.4)*v,pan=0;
   if(x!==undefined&&VW){const d=x-(camX+VW/2);pan=clamp(d/VW*.9,-.65,.65);vol*=clamp(1.3-Math.abs(d)/VW,0,1);if(vol<.004)return}
-  SLT[k]=now;let i=Math.random()*L.length|0;if(L.length>1&&i===STK[k])i=(i+1)%L.length;STK[k]=i;
+  SLT[k]=now;let i=tk!==undefined?clamp(tk,0,L.length-1):Math.random()*L.length|0;if(tk===undefined&&L.length>1&&i===STK[k])i=(i+1)%L.length;STK[k]=i;
   try{const s=ac.createBufferSource(),a=ac.createGain();s.buffer=L[i].b;s.playbackRate.value=r*(STUNE.has(k)?1:.95+Math.random()*.1);a.gain.value=vol*(.9+Math.random()*.2);let n=s.connect(a);
     if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;n=n.connect(p)}n.connect(SBUS);SLIVE++;s.onended=()=>{SLIVE--};s.start(dl?now:0,L[i].o)}catch(e){}}
-// a run of perfect hits climbs a five-note scale
-const PENT=[0,2,4,7,9,12,14,16,19],pent=n=>.5*2**(PENT[clamp(n|0,0,8)]/12);
+// a run of perfect hits climbs the strings of a harp, one string at a time; from the ninth on it strolls among the upper ones, so that a long run never repeats one note
+let PLK=0;const pluck=(v,n)=>{if(n<9)PLK=Math.max(0,n|0);else{const d=[-2,-1,1,2][Math.random()*4|0];PLK=PLK+d<3||PLK+d>8?PLK-d:PLK+d}snd('note',v,1,undefined,0,PLK)};
 const tweet=()=>snd('tweet',1,1);
 // a foot comes down each time the stride is at its widest
 const footDown=(a,b)=>Math.floor(b/Math.PI-.5)>Math.floor(a/Math.PI-.5);
@@ -3498,8 +3500,8 @@ function grunt(v=1){const n=performance.now();if(n-(grunt.t||-9e9)<2200)return;g
 let SMW=null;function smithClock(){const n=performance.now()/1000;if(!SMW)SMW={c:n*.8,n};const dt=Math.min(.1,n-SMW.n);SMW.n=n;const T=n*1000;SMW.c=smStep(SMW.c,dt,!!TSAY&&TSAY.k==='forge'&&T<TSAY.end&&!(SAY&&T<SAY.end+250));return SMW.c}
 let SMB=null;function smithBeat(){const b=Math.floor(smithClock()-.78);if(b===SMB)return;SMB=b;const d=Math.abs(P.x-(TOWN.B[1].x+SMX0));if(d<4.5)snd('anv',.5*(1-d/4.5),1,TOWN.B[1].x+SMX0)}
 // the training games: each has its own tools, and a run of perfects sings over them
-function mgSnd(kind,n){const k=mg.k,own={str:'pick',agi:'rail',app:'tock',end:'nail'}[k]||'tock';if(kind==='miss'){snd('no');snd({str:'glance',agi:'thud',app:'thud',end:'creak'}[k]||'thud',.9);return}
-  snd(kind==='perfect'&&k==='str'?'pickP':own,kind==='perfect'?1:.8);if(kind==='perfect')snd('note',.8,pent(n));else snd('good',.7)}
+function mgSnd(kind,n){const k=mg.k,own={str:'pick',agi:'rail',app:'tock',end:'nail'}[k]||'tock';if(kind==='miss'){snd('no');snd({str:'slip',agi:'thud',app:'thud',end:'creak'}[k]||'thud',.9);return}
+  snd(kind==='perfect'&&k==='str'?'pickP':own,kind==='perfect'?1:.8);if(kind==='perfect')pluck(.8,n);else snd('good',.7)}
 /* ---------- movement and input on the world ---------- */
 const VSIDE=1.2,CSIDE=1.85;// CSIDE: where he stands at the supply cart, before the end of its shafts, so that the goods stay in sight and none of them grows out of his cap
 // where the miner stands to work a vein: beside it, clear of the rock, the pick landing on its flank
@@ -5250,7 +5252,7 @@ function update(dt){
     F.veins.forEach(v=>{if(!v.lv)return;const a=rate(v)*dt;F.mined+=a;v.acc+=a;v.ft+=dt;if(v.ft>=1.2){v.ft=0;if(v.acc>0)float(v.x+.3,rigTop(v)+.28,'+'+fmt(v.acc),'#ffe9a0');v.acc=0}});
     if(cur!==null&&cur<100&&!P.mv){
       const v=F.veins[cur];P.swingT+=dt;P.face=v.x>P.x?1:-1;PW.ph=(PW.ph+dt/PWT())%1;if(!M.pwTold&&F.D===1&&PW.ph>.35&&!SAY){M.pwTold=1;mSay('Tap when the ring meets the circle.',5)}
-      if(P.swingT>=swingT()){P.swingT=0;P.swing=1;M.wv[F.D]=cur;rushHit(v);addNoise(F.D,NZ.swing);achGet('coin');rEv('swing');const y=handYield(v)*rushMul(v);F.mined+=y;R.cash+=y;handPay(y);if(M.hard){M.hard=0;hardHit(v)}minerXp(1+v.t+Math.floor(F.D/10));float(v.x+(P.face>0?-.65:.85),1.4,'+'+fmt(y));burst(v.x-P.face*.1,.4+Math.random()*.3,VT[v.t].c,5);snd('pick')}
+      if(P.swingT>=swingT()){P.swingT=0;P.swing=1;M.wv[F.D]=cur;rushHit(v);addNoise(F.D,NZ.swing);achGet('coin');rEv('swing');const y=handYield(v)*rushMul(v);F.mined+=y;R.cash+=y;handPay(y);if(M.hard){M.hard=0;hardHit(v)}minerXp(1+v.t+Math.floor(F.D/10));float(v.x+(P.face>0?-.65:.85),1.4,'+'+fmt(y));burst(v.x-P.face*.1,.4+Math.random()*.3,VT[v.t].c,5);knock()}
     }else if(cur===500&&!P.mv&&F.chunk){const c=F.chunk;P.swingT+=dt;P.face=c.x>P.x?1:-1;if(P.swingT>=swingT()*.8){P.swingT=0;P.swing=1;mineChunk(c)}}
     else{P.swingT=Math.min(P.swingT,swingT()*.6);PW.ph=0;PW.streak=0}
   }
@@ -5922,7 +5924,7 @@ function landHit(){const h=FT.hitF;FT.hitF=null;const f=h.f;if(f.dead)return;con
   if(hv&&W.stag){const o=nearOthers(f,1)[0];if(o&&Math.abs(o.x-f.x)<1.4){strikeFoe(o,d*.35,crit,'heavy');o.hurt=1}}
   if(!hv){FT.chain=Math.min(10,FT.chain+(h.perfect&&W.tool==='pick'?2:1));FT.chT=FT.t;if(FT.chain>=3&&!M.tipFin&&!FT.tut){M.tipFin=1;FT.hint='Three in a row! Hold the strike pad for a heavy: a finisher.'}}
   if(h.perfect&&!h.cnt)staGain(.2*W.cyc/.6);
-  if(crit){snd('hitC',.9);snd('note',.4,pent((FT.perf=(FT.perf||0)+1)-1))}else{FT.perf=0;{snd(W.tool==='dagger'?'cut':W.tool==='hammer'?'ham':'hit');if(ar_)snd('glance',.7)}}
+  if(crit){snd('hitC',.9);pluck(.4,(FT.perf=(FT.perf||0)+1)-1)}else{FT.perf=0;{snd(W.tool==='dagger'?'cut':W.tool==='hammer'?'ham':'hit');if(ar_)snd('glance',.7)}}
   if(hv)snd(W.tool==='hammer'?'ham':'hitH')}
 // one blow on one creature: damage, then what the weapon adds (Stagger now; element stacks and relics hook in here)
 // how hard each kind of blow bites into a stone hide (× its damage, × the weapon's own bite)
@@ -6893,7 +6895,7 @@ function chunkSpot(x0){const m=mineSec(),ps=postsOf(F),big=[F.lift.x,F.gate.x,F.
     cost=x=>Math.abs(x-x0)+F.veins.reduce((a,v)=>a+Math.max(0,1.35-Math.abs(x-v.x))*3.2,0)+(ps.some(p=>Math.abs(x-p)<.42)?.3:0)+(big.some(b=>Math.abs(x-b)<1.4)?3:0)
       +(m.gc!==null&&Math.abs(x-m.gc)<.6?.8:0)+Math.max(0,1-Math.abs(x-px))*6+Math.max(0,l+.5-x,x-l-VW+.5)*8;
   let b=x0,bc=cost(x0);for(let i=1;i<76;i++)for(const s of [1,-1]){const x=x0+s*i*.04;if(x<.8||x>F.len-.8)continue;const c=cost(x);if(c<bc-1e-6){bc=c;b=x}}return b}
-function mineChunk(c){c.n--;c.t=performance.now()/1000;snd('pick');burst(c.x,.14,VT[c.k].c,7);addNoise(F.D,NZ.swing);
+function mineChunk(c){c.n--;c.t=performance.now()/1000;knock();burst(c.x,.14,VT[c.k].c,7);addNoise(F.D,NZ.swing);
   if(c.n<=0){R.cash+=c.coins;F.mined+=c.coins;handPay(c.coins);M.ore[c.k]+=c.ore;float(c.x,1.25,'+'+fmt(c.coins));float(c.x,1.6,`+${fmt(c.ore)} ${ONAME[c.k]}`,'#f2c08a');burst(c.x,.14,VT[c.k].c,14);snd('crack',.7);snd('coin',1,1,undefined,.1);F.chunk=null;
     if(!M.chunkT){M.chunkT=1;mSay('Ore for the Forge. The smith will want that.',3.2)}}}
 function drawChunk(t){const c=F&&F.chunk;if(!c||scene!=='mine')return;const h=CHOP&&CHOP.c===c?clamp((t-CHOP.t)/.5,0,1):1,px=(lerp(h<1?CHOP.x:c.x,c.x,h)-camX)*U;if(px<-U||px>SW+U)return;const hit=Math.max(0,1-(t-(c.t||0))*6);

@@ -49,6 +49,21 @@ gravel=lambda i,**k:e('3-94344-A-25',[.48,1.23,1.96,3.44,4.04,2.59][i%6],**{**di
 anvil=lambda i,**k:o('METLImpt_HammerAnvilAmbient_OS_01',[0,.49,.97,1.99,3.01,4.01,5.01,5.52][i%8],**{**dict(d=.42,fo=.2),**k})
 chop=lambda i,**k:o('WEAPAxe_WoodCutAxe_OS_01',[1.85,3.19,5.04,4.17,1.40][i%5],**{**dict(d=.16),**k})
 P='VSCO 1 Percussion/';Q='Percussion/'
+# soft layers for everything that is heard all the time in the mine: packed earth, a dull thump, crumbs, a knock of wood, a leather pouch
+dirt=lambda i,**k:o(N('FEETHmn_ShoeDirtLand',1+i%2),**{**dict(d=.18,r=.8,lp=1100,fi=.003),**k})
+kick=lambda i,**k:o(N('FGHTImpt_Kick',1+i%5),**{**dict(d=.1,r=.85,lp=650),**k})
+crumbs=lambda i,**k:gravel(i,**{**dict(d=.34,r=.72,hp=300,lp=1900,fi=.03,fo=.2),**k})
+wood=lambda n,**k:v(P+'varWood/'+n,**{**dict(d=.12,r=.5,lp=1600),**k})
+big=lambda **k:o('WOODImpt_LargeWoodDrop_OS_01',**{**dict(d=.34,lp=1500),**k})
+pouch=lambda **k:o('OBJBag_KnapsackLeatherClose_OS_01',**{**dict(d=.3,lp=1800,fi=.01,fo=.15),**k})
+purse=lambda a,**k:o('OBJCoin_CoinsUI_LOOP_01',a,**{**dict(d=.2,r=.56,lp=1500,fo=.14,fi=.006),**k})
+# one string of the harp that also plays in the town's music (music-src/samples, VSCO 2 CE), from the nearest recorded note
+HARP=HERE+'/../samples/'
+def harp(m,d=1.2,g=0,at=0,lp=4600):
+    c=min((x for x in json.load(open(HARP+'index.json'))['files'] if x['instrument']=='harp'),key=lambda x:abs(x['midi']-m));y,sr=sf.read(HARP+c['path']);y=y.mean(1) if y.ndim>1 else y
+    if sr!=SR:y=resample(y,int(len(y)*SR/sr))
+    a=np.where(np.abs(y)>np.abs(y).max()*.02)[0][0];y=y[max(0,a-60):];r=2**((m-c['midi'])/12);y=np.interp(np.arange(int(len(y)/r))*r,np.arange(len(y)),y)[:int(d*SR)].copy()
+    n=int(d*.6*SR);y[-n:]*=np.linspace(1,0,n)**1.6;y=sosfilt(butter(2,lp,'lp',fs=SR,output='sos'),y);return np.concatenate([np.zeros(int(at*SR)),y/(np.abs(y).max()+1e-9)*10**(g/20)])
 glock=lambda n,**k:v(Q+f'Glock/glock_medium_{n}',**{**dict(d=1.1,fo=.7),**k})
 mar=lambda n,**k:v(Q+f'Marimba/Marimba_hit_Outrigger_{n}_loud_01',**{**dict(d=.6,fo=.35),**k})
 # creatures: each has the voice of what it is, whatever its strength. A rat squeaks; a mole squeaks lower and scrapes the dirt with its claws.
@@ -69,7 +84,7 @@ def S():
     # --- feet ---
     s['stD']=[mix(o(N('FEETHmn_ShoeDirtWalk',i),d=.27,r=.9,lp=5200),o(N('FEETHmn_ShoeConcreteWalk',i),d=.1,r=.8,g=-9)) for i in range(1,6)]
     s['stS']=[o(N('FEETHmn_ShoeConcreteWalk',i),d=.18,r=[1,.96,1.04,.93,1.02][i-1]) for i in range(1,6)]
-    s['stM']=[mix(o(N('FEETHmn_ShoeDirtRun',i),d=.26,r=.78,lp=3000),o(N('FEETHmn_ShoeConcreteWalk',i),d=.12,r=.72,g=-4)) for i in range(1,6)]
+    s['stM']=[mix(o(N('FEETHmn_ShoeDirtRun',i),d=.26,r=.72,lp=1500,fi=.004),o(N('FEETHmn_ShoeConcreteWalk',i),d=.12,r=.62,lp=1300,g=-6)) for i in range(1,6)]
     s['stB']=[mix(o(N('FEETHmn_ShoeDirtRun',i),d=.3,r=.6,lp=1800),o(N('FGHTImpt_Kick',i),d=.18,r=.8,g=-5,lp=900)) for i in range(1,4)]
     s['stR']=[mix(o(N('FEETHmn_ShoeDirtRun',i),d=.12,r=1.7,hp=500),o(N('FEETHmn_ShoeDirtRun',i+1),d=.1,r=1.9,hp=600,g=-3,at=.075)) for i in range(1,5)]
     s['land']=[mix(o(N('FEETHmn_ShoeDirtLand',i),d=.34,r=.9,lp=4500),o(N('FGHTImpt_Kick',i),d=.14,g=-8,lp=1200)) for i in (1,2)]
@@ -78,13 +93,18 @@ def S():
     s['swL']=[o(N('WHSH_WhooshSmall',1),d=.2,r=1.05,fi=.008),o(N('WHSH_WhooshSmall',2),d=.2,r=.95,fi=.008),o(N('WHSH_WhooshSmall',3),d=.24,r=1.08,fi=.008),o(N('WHSH_WhooshMedium',1),d=.22,r=1.35,fi=.008)]
     s['swM']=[o(N('SWSH_Swoosh',i),d=.32,r=q,fi=.008) for i,q in ((1,1.05),(3,1),(4,1.08),(6,.98))]
     s['swH']=[mix(o(N('SWSH_Swoosh',i),d=.4,r=.66,fi=.01),o(N('WHSH_WhooshMedium',j),d=.26,r=.6,g=-4,fi=.01)) for i,j in ((2,1),(5,2),(6,3))]
-    # --- the pick on rock: iron, a knock of stone, a little grit ---
-    s['pick']=[mix(o(N('METLImpt_MetalHitSurface',a),d=.17,r=q,hp=500,g=-3),chop(b,r=.82,lp=3600),o(N('FGHTImpt_PunchRegular',c),d=.12,lp=1200,g=-5),gravel(b,g=-13,at=.03,d=.22)) for a,b,c,q in ((3,0,1,1),(5,1,2,1.04),(3,2,3,.93),(5,3,4,.97),(2,1,5,1.1),(1,0,6,1.2))]
-    s['pickP']=[mix(o(N('METLImpt_MetalHitSurface',a),d=.34,r=.92,hp=400,g=-3),chop(b,r=.66,lp=3000),o(N('FGHTImpt_PunchHarder',c),d=.2,g=-3),o(N('GOREBone_SkullCracking',1+c%2),d=.4,r=.8,hp=300,g=-9,at=.02),gravel(b,g=-9,at=.05,d=.36)) for a,b,c in ((3,0,1),(5,1,2),(2,2,3))]
+    # --- the pick in the rock face: a short, warm knock of wood and earth, nothing that rings. It is heard two or three times a second, so it is the softest sound of all;
+    # eight takes, and in two of them a few crumbs fall ---
+    s['pick']=[mix(chop(i,r=q,lp=1500,fi=.002,d=.16),dirt(i,g=-5),kick(i,g=-7),*([crumbs(i,g=-17,at=.06)] if i in (2,5) else [])) for i,q in enumerate((.6,.55,.64,.58,.66,.53,.62,.57))]
+    # a perfect tap: the same knock, deeper and rounder, and the rock gives a little
+    s['pickP']=[mix(chop(i,r=q,lp=1300,fi=.002,d=.2),big(r=q+.42,g=-5,lp=1000),dirt(i,r=.62,d=.3,g=-3),crumbs(i+1,g=-13,at=.07),crumbs(i+3,g=-17,at=.2)) for i,q in enumerate((.48,.45,.51,.47))]
+    # a badly timed one slips off: earth rubs, nothing rings
+    s['slip']=[mix(crumbs(i,d=.24,r=.85,g=-3,fi=.012),dirt(i,g=-4,r=.95,d=.14)) for i in (0,2,4)]
+    # (only in a fight: a blow glances off stone armour)
     s['glance']=[mix(o(N('METLImpt_MetalHitSurface',a),d=.16,r=q,hp=900),chop(b,r=1.1,g=-9)) for a,b,q in ((4,0,1.15),(5,1,1.3))]
-    s['crack']=[mix(o(N('GOREBone_SkullCracking',i),d=.52,r=.68),o(N('GOREBone_BonesBreaking',i),d=.45,r=.6,g=-6),gravel(i,d=.46,r=.8,g=-6,at=.1),o(N('FGHTImpt_PunchHarder',i),d=.2,g=-6)) for i in (1,2)]
-    s['rubble']=[mix(o(N('FGHTImpt_Kick',i),d=.2,r=.7,g=-2),o('WOODImpt_LargeWoodDrop_OS_01',d=.34,r=.75,lp=1600,g=-3),gravel(i,d=.5,r=.7,at=.04),gravel(i+2,d=.42,r=.85,g=-4,at=.2),o(N('FEETHmn_ShoeDirtLand',1+i%2),d=.45,r=.6,at=.02,g=-3)) for i in (1,2,3)]
-    s['dig']=[mix(o(N('FEETHmn_ShoeDirtLand',1+i%2),d=.5,r=.62),gravel(i,d=.5,r=.72,at=.08),gravel(i+3,d=.45,r=.8,at=.3,g=-2),o('WOODFric_LargeWoodMetalDrag_OS_01',.3+i*.5,d=.6,r=.75,lp=1300,g=-7,fi=.05,fo=.3)) for i in range(3)]
+    s['crack']=[mix(o(N('GOREBone_SkullCracking',i),d=.5,r=.52,lp=1700,g=-3),big(r=.8,lp=1000,g=-3),dirt(i,r=.55,d=.4),crumbs(i,at=.12,g=-8),crumbs(i+2,at=.3,g=-12)) for i in (1,2)]
+    s['rubble']=[mix(dirt(i,r=.55,d=.45),kick(i,r=.6,d=.22,g=-3),crumbs(i,d=.5,r=.6,g=-3,at=.05),crumbs(i+2,d=.45,r=.7,g=-7,at=.24)) for i in (1,2,3)]
+    s['dig']=[mix(crumbs(i,d=.42,r=.8,lp=1500,fi=.05,fo=.25),crumbs(i+3,d=.4,r=.9,lp=1500,at=.2,g=-3,fi=.05),dirt(i,r=.7,d=.3,g=-9,at=.05)) for i in range(3)]
     # --- blows on flesh ---
     slap=lambda i,**k:o(['OBJBag_CanvasCaseDrop_OS_01','FGHTImpt_PunchHarder_OS_01'][i%2],**{**dict(d=.13,lp=4200),**k})
     s['hit']=[mix(o(N('FGHTImpt_PunchRegular',i),d=.22,g=-1),slap(i,r=[1,1.12,.94,1.06,1.18,.9][i-1],g=-4),v(P+f'varWood/slapstick_quiet{1+i%2}',d=.07,r=.7,lp=3200,g=-10)) for i in range(1,7)]
@@ -136,23 +156,25 @@ def S():
     # --- hands and things ---
     s['ui']=[o('UIClick_WoodConfirm_OS_01',d=.2),o('UIClick_WoodBack_OS_01',d=.16,r=1.1)]
     s['no']=[o('UIAlert_WoodError_OS_01',d=.36)]
-    s['coin']=[o('OBJCoin_CoinsUI_LOOP_01',a,d=.2,fo=.12) for a in (.41,1.40,2.70)]
-    s['buy']=[mix(o('OBJCoin_CoinDrop_OS_01',d=.5,fo=.2),o('OBJCoin_CoinsUI_LOOP_01',2.95,d=.2,g=-4,at=.03),chop(0,g=-9)),mix(o('OBJCoin_CoinsUI_LOOP_01',1.90,d=.24,g=-1),o('OBJCoin_CoinDrop_OS_01',d=.4,r=.94,at=.07,g=-3,fo=.2),chop(1,g=-9))]
-    s['pay']=[mix(*[o('OBJCoin_CoinsUI_LOOP_01',a,d=.22,at=.11*i,g=-i) for i,a in enumerate((1.92,.41,2.95,1.40))],o('OBJCoin_CoinDrop_OS_01',d=.5,at=.36,g=-2,fo=.2))]
+    # coins fall into a leather pouch
+    s['coin']=[mix(purse(a,g=-5),pouch(g=-1),kick(i,r=.9,g=-10)) for i,a in enumerate((.41,1.40,2.70))]
+    s['buy']=[mix(purse(1.90,d=.24,g=-5),purse(2.95,at=.09,g=-7),pouch(at=.03),dirt(0,g=-7)),mix(purse(1.40,d=.24,g=-5),purse(.41,at=.1,g=-7),pouch(at=.02),dirt(1,g=-7))]
+    s['pay']=[mix(*[purse(a,d=.22,at=.1*i,g=-4-1.5*i) for i,a in enumerate((1.92,.41,2.95,1.40))],pouch(at=.3),dirt(1,g=-6,at=.3))]
     s['equip']=[mix(o('OBJBag_KnapsackLeatherClose_OS_01',.12,d=.5),o(N('METLImpt_MetalObjDrop',1),d=.16,r=1.2,g=-9,at=.12)),mix(o('OBJBag_KnapsackLeatherOpen_OS_01',.12,d=.45),o(N('METLImpt_MetalObjDrop',1),d=.14,r=1.35,g=-10,at=.2))]
     s['charm']=[o('OBJKey_KeyDrop_OS_01',d=.36,r=1.02),o('OBJKey_KeyDrop_OS_02',d=.4,r=.9)]
     s['page']=[o('PAPRHndl_BookPageTurns_OS_01',a,d=d,fi=.01) for a,d in ((.32,.22),(2.02,.46),(.73,.5))]
     s['unlock']=[mix(o('MECHLock_DoorUnlockKey_OS_02',.2,d=1.15),o('DOORMetl_HatchClose_OS_01',.09,d=.4,r=1.2,g=-9,at=.75))]
     s['doorO']=[o('DOORWood_FrontDoorOpen_OS_01',d=.5),mix(o('DOORWood_FrontDoorOpen_OS_01',d=.42,r=.92),e('1-51805-C-33',.1,d=.5,r=1.1,g=-10,at=.12,fi=.05,fo=.25))]
     s['doorC']=[o('DOORWood_FrontDoorClose_OS_01',d=.4),o('DOORWood_OfficeDoorClose_OS_01',d=.48,r=.92)]
-    s['lever']=[o('MECHLvr_LeverPull_OS_03',.2,d=.5),o('MECHLvr_LeverPull_OS_06',d=.36)]
-    s['lift']=[mix(o('CHAINMvmt_ChainsCreepy_OS_02',.6,d=1.15,r=.9,fi=.06,fo=.45,g=-2),o('WOODFric_LargeWoodMetalDrag_OS_01',.4,d=1.1,r=.85,lp=1500,fi=.06,fo=.5,g=-3))]
-    s['liftL']=[mix(o('DOORMetl_HatchClose_OS_01',.09,d=.5,r=.85),o('WOODImpt_LargeWoodDrop_OS_01',d=.4,r=.8,g=-3),o('CHAINMvmt_ChainsCreepy_OS_02',2.2,d=.5,g=-9,at=.12,fi=.03,fo=.3))]
+    s['lever']=[mix(o('MECHLvr_LeverPull_OS_03',.2,d=.5,r=.8,lp=1700),wood('wood_click_mp',g=-6,at=.3))]
+    s['lift']=[mix(o('CHAINMvmt_ChainsCreepy_OS_02',.6,d=1.15,r=.7,lp=1700,fi=.08,fo=.5,g=-5),o('WOODFric_LargeWoodMetalDrag_OS_01',.4,d=1.1,r=.75,lp=1100,fi=.08,fo=.5))]
+    s['liftL']=[mix(big(r=.74,d=.45),dirt(0,r=.6,d=.4,g=-2),kick(1,r=.6,d=.2,g=-4),o('CHAINMvmt_ChainsCreepy_OS_02',2.2,d=.5,r=.7,lp=1500,g=-15,at=.14,fi=.04,fo=.3))]
     s['anv']=[anvil(i,r=q) for i,q in ((0,1),(3,.98),(4,1.02),(6,1),(7,.97))]
     s['forge1']=[mix(anvil(i,r=q,d=.46),o('METLImpt_HammerAnvil_OS_01',d=.9,r=p,g=-2,fo=.6),o(N('FGHTImpt_Kick',1),d=.16,g=-8)) for i,q,p in ((0,.86,.95),(4,.9,1.02),(6,.84,.9))]
     s['tweet']=[e('tw1',d=2),e('tw2',d=2)]
-    s['rig']=[mix(o(N('METLImpt_MetalObjDrop',2),d=.34,g=-3),chop(2,r=.8),o(N('MECHLvr_LeverPull',6),d=.36,at=.14),anvil(1,at=.3,g=-5)),mix(o(N('METLImpt_MetalObjDrop',3),d=.36,g=-3),chop(3,r=.8),o(N('MECHLvr_LeverPull',3),.2,d=.4,at=.12),anvil(2,at=.32,g=-5))]
-    s['rigUp']=[mix(v(Q+f'Ratchet1-Crank_v1_rr{i}_Sum',d=.19,r=.8),v(Q+f'Ratchet1-Crank_v1_rr{3-i}_Sum',d=.19,r=.9,at=.13),o(N('METLImpt_MetalObjDrop',1),d=.2,at=.26,g=-2)) for i in (1,2)]
+    # timber is set in place, two knocks with a mallet, and the rope takes the weight
+    s['rig']=[mix(big(r=q,d=.4),dirt(i,r=.7,g=-5),wood('wood_click_f',r=.45,g=-4,at=.24),wood('wood_click_f2',r=.42,g=-5,at=.42),o('WOODFric_LargeWoodMetalDrag_OS_01',.5,d=.5,r=.7,lp=900,g=-12,at=.5,fi=.08,fo=.3)) for i,q in ((0,.9),(1,.82))]
+    s['rigUp']=[mix(wood(a,r=q,g=-3),wood(b,r=q-.02,g=-3,at=.12),big(r=q+.38,d=.3,g=-2,at=.25)) for a,b,q in (('wood_click_mp','wood_click3',.62),('wood_click3','wood_click_mp',.56))]
     # --- wood, leaves, birds ---
     s['bubble']=[o('UIClick_CasualPopsConfirm_OS_01',d=.16,r=q) for q in (1,1.12,.9)]
     s['rustle']=[o('VEGELeaf_MovementThroughBushes_OS_01',a,d=d,fi=.02) for a,d in ((.28,.52),(3.64,.5),(4.97,.45))]
@@ -168,12 +190,13 @@ def S():
     s['bell']=[mix(e('5-219044-A-46',1.56,d=2.6,hp=200,fo=1.6))]
     # --- little tunes ---
     s['tic']=[o('CLOCKTick_ClockCreepy_OS_01',.585,d=.12),o('CLOCKTick_ClockCreepy_OS_01',1.115,d=.18)]
-    s['note']=[mix(glock('C6',d=.9),mar('C6',g=-5,d=.4))]
+    # what goes well is plucked on the harp: a run of perfects climbs its strings, take by take (C major without its fourth and seventh)
+    s['note']=[harp(m,d=1.1) for m in (67,69,72,74,76,79,81,84,86)]
     s['good']=[mix(mar('G4',d=.45),mar('C6',r=.75,d=.3,g=-9))]
     s['go']=[mix(mar('C6',d=.5),glock('C6',g=-4),mar('C4',d=.5,g=-3))]
-    s['gem']=[mix(glock('G6',g=-1),glock('C7',at=.08),v(Q+'BellTree_Stroke2_v1_Sum',d=.9,g=-14,at=.04,fo=.6))]
-    s['joy']=[mix(mar('C4',d=.5,g=-4),mar('G4',at=.09,d=.5,g=-2),mar('C6',at=.18,d=.6,g=-2),glock('C6',at=.18,g=-5),glock('G6',at=.29,g=-6))]
-    s['lvl']=[o('MUSCStngr_LevelUpMallet_OS_01',d=2.3,fo=.9)]
+    s['gem']=[mix(harp(79,d=1,g=-1),harp(84,at=.09,d=1.2,g=-1),glock('C7',at=.09,g=-19,lp=6000))]
+    s['joy']=[mix(harp(60,g=-3,d=1),harp(67,at=.08,g=-2,d=1),harp(72,at=.16,d=1.2),harp(76,at=.25,g=-1,d=1.4))]
+    s['lvl']=[mix(*[harp(m,at=.085*i,g=-3+.4*i,d=1.5) for i,m in enumerate((55,60,64,67,72,76))])]
     s['won']=[o('MUSCStngr_VictoryMallet_OS_01',d=2.9,fo=1)]
     s['lost']=[o('MUSCStngr_LossMallet_OS_01',d=3.1,fo=1)]
     s['relic']=[mix(o('UIMisc_BelltreeUp_OS_01',d=2.2,fo=1.2,g=-5),o('MUSCStngr_LevelUpOrchestral_OS_02',d=2.4,fo=1,at=.5))]

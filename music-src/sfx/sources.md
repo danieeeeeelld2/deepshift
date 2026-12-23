@@ -48,6 +48,9 @@
 - `VSCO 1 Percussion/varWood/slapstick_quiet2.wav`
 - `VSCO 1 Percussion/varWood/wood_click3.wav`
 - `VSCO 1 Percussion/varWood/wood_click_mp.wav`
+- `VSCO 1 Percussion/varWood/wood_click_f.wav`
+- `VSCO 1 Percussion/varWood/wood_click_f2.wav`
+- the harp: the recordings in `music-src/samples/harp/` (they are in the repo)
 
 ## ogg/
 
