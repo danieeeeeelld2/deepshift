@@ -714,12 +714,14 @@ function ln(x1,y1,x2,y2,m,c){const p=new Path2D();p.moveTo(x1,y1);p.lineTo(x2,y2
 function arcS(x,y,r,a0,a1,m,c){const p=new Path2D();p.arc(x,y,r,a0,a1);stk(p,m,c)}
 function tf(x,y,s,fn,r){g.save();g.translate(x,y);if(r)g.rotate(r);if(s!==1)g.scale(s,s);const k=K;K*=s;fn();K=k;g.restore()}
 // a thick outlined plank/beam between two points
-function plank(x1,y1,x2,y2,w,c,o){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,nx=-uy*w/2,ny=ux*w/2,sd=x1*7.31+y1*3.17+l*1.9+w*5;
+function plank(x1,y1,x2,y2,w,c,o){const p=plankP(x1,y1,x2,y2,w);cel(p,c,Object.assign({sd:w*.3},o||{}));return p}
+// its outline alone; gr: so much bigger on every side (to paint something behind it later)
+function plankP(x1,y1,x2,y2,w,gr){gr=gr||0;const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,nx=-uy*w/2,ny=ux*w/2,sd=x1*7.31+y1*3.17+l*1.9+w*5;
   const n=Math.max(1,Math.min(5,Math.round(l/(w*3.2+.25)))),A=[],B=[],j=k=>(sfr(sd+k*2.17)-.5)*.3;
-  for(let i=0;i<=n;i++){const t=i/n,e=(i===0||i===n)?j(i)*.5:j(i),f=(i===0||i===n)?j(i+40)*.5:j(i+40),sk=(i===0?1:i===n?-1:0)*w*.12*(sfr(sd+i*5.3)-.5);
-    A.push([x1+dx*t+nx*(1+e)+ux*sk,y1+dy*t+ny*(1+e)+uy*sk]);B.push([x1+dx*t-nx*(1+f)-ux*sk,y1+dy*t-ny*(1+f)-uy*sk])}
+  for(let i=0;i<=n;i++){const t=i/n,e=(i===0||i===n)?j(i)*.5:j(i),f=(i===0||i===n)?j(i+40)*.5:j(i+40),sk=(i===0?1:i===n?-1:0)*w*.12*(sfr(sd+i*5.3)-.5),en=i===0?-gr:i===n?gr:0,na=1+e+gr*2/w,nb=1+f+gr*2/w;
+    A.push([x1+dx*t+nx*na+ux*(sk+en),y1+dy*t+ny*na+uy*(sk+en)]);B.push([x1+dx*t-nx*nb-ux*(sk-en),y1+dy*t-ny*nb-uy*(sk-en)])}
   const pts=[];A.forEach(v=>pts.push(v[0],v[1]));for(let i=B.length-1;i>=0;i--)pts.push(B[i][0],B[i][1]);
-  const p=RPB(pts,w*.16,.012,sd);cel(p,c,Object.assign({sd:w*.3},o||{}));return p}
+  return RPB(pts,w*.16+gr,.012,sd)}
 // text in local units, drawn in pixel space (keeps glyphs crisp), thick dark outline + drop shadow
 let FONT_OK=null;function fontOK(){if(FONT_OK===null){const c=document.createElement('canvas').getContext('2d');c.font='40px monospace';const a=c.measureText('Wm1.0K').width;c.font='40px "DSBook",monospace';FONT_OK=Math.abs(c.measureText('Wm1.0K').width-a)>.5}return FONT_OK}
 // half the height of a capital, as a share of the font size: text is centred by its real capitals, so the space above and below is the same in every browser
@@ -939,7 +941,7 @@ const PROS={0:{pt:'#4e3e30',pt2:'#5a4838',bt:'#4a3426',sl:'#82483a',gl:'#8a6040'
   2:{pt:'#36343a',pt2:'#423f46',bt:'#2e2826',sl:'#3e4642',gl:'#d8ccb4',gr:.105},3:{pt:'#4a3a2e',pt2:'#56443a',bt:'#3a2a20',sl:'#8a4a32',gl:'#4e3424',gr:.14},4:{pt:'#6a5a4a',pt2:'#76665a',bt:'#6a4a3a',sl:'#b8a888',gl:'#8e5a4a',gr:.11}};
 function flame(x,y,s,tm){const fk=Math.sin(tm*12+x*9)*.012*s;fl(SP([x-.02*s+fk,y,x+fk,y-.1*s,x+.025*s,y,x,y+.03*s]),'#e8b060');fl(EL(x+fk*.5,y-.01*s,.012*s,.018*s),'#f8ecc8');lglow(x,y-.03*s,.28*s,'#e8a050',.32)}
 function candle(x,y,h,tm){cel(SP([x-.035,y,x+.035,y-.005,x+.035,y-h,x-.035,y-h+.005]),'#e8dcc0',{sd:.01,lw:.7});cel(SP([x+.02,y-h+.04,x+.05,y-h+.06,x+.04,y-h+.1]),'#e8dcc0',{sd:0,lw:.45});stk(SO([x,y-h,x+.003,y-h-.03]),.5);flame(x,y-h-.03,1,tm)}
-function hipLantern(x,y){tf(x,y-.17,1,()=>{stk(SO([0,-.12,.0,-.02]),.6);lantern(0,0,.8,true);lglow(0,.15,.4,'#e8a050',.25)})}
+function hipLantern(x,y){tf(x,y-.17,1,()=>{stk(SO([0,-.14,0,-.09]),.6);lantern(0,0,.8,true);lglow(0,.15,.4,'#e8a050',.25)})}
 function prosBack(ST){
   if(ST===1){tf(-.32,-.36,1,()=>{const pan=EL(0,0,.26,.24);cel(pan,'#857766',{sd:.05,lw:1});stk(EL(.01,0,.18,.165),.6,'#5e5244');fl(EL(.04,.05,.05,.03),'#c9a256');fl(EL(-.05,.02,.025,.018),'#c9a256')},-.35);stk(SO([-.2,-.56,-.05,-.4,.12,-.12]),1.2,'#5e4a34')}
   else if(ST===2){cel(SP([-.2,-.26,-.3,-.18,-.4,-.04,-.43,.05,-.37,.03,-.3,-.08,-.18,-.14]),'#2e3432',{sd:.03,lw:1});cel(SP([-.14,-.22,-.22,-.12,-.29,.02,-.31,.1,-.25,.08,-.19,-.04,-.1,-.1]),'#343a38',{sd:.03,lw:1})}
@@ -1152,8 +1154,8 @@ function dwarfEye(ex,ey,st,opt,lc,ec,cf){const EC=ec||EYEC,bst=opt>2,rd=opt===4;
   else{const B=SP([ex-.036,ey-.03,ex+.004,ey-.052,ex+.036,ey-.028,ex+.04,ey+.018,ex+.012,ey+.05,ex-.026,ey+.044,ex-.042,ey+.008]);fl(B,EC)}
   if(st!=='squint'&&!bst){stk(SO([ex-.048,ey-.012,ex-.078,ey-.026]),.5,cf||'#a06a52');stk(SO([ex-.046,ey+.016,ex-.074,ey+.03]),.5,cf||'#a06a52')}
   if(st==='open'&&opt!==2)stk(SO([ex-.03,ey+.068,ex+.005,ey+.078,ex+.04,ey+.064]),.5,'#a06a52')}
-// a miner's head lamp: brass body, flared reflector and an edge-on glass lens facing forward, clipped to a leather strap
-function headLamp(x,y,o){tf(x,y,1,()=>{cel(RPB([-.1,-.06,.03,-.07,.04,.07,-.09,.08],.02,.02,3),'#4a3524',{sd:0,lw:.8});stitch(SO([-.08,-.03,.02,-.04]),'#c8b08a',.3,.016);
+// a miner's head lamp: brass body, flared reflector and an edge-on glass lens facing forward, sitting on the front of the cap
+function headLamp(x,y,o){tf(x,y,1,()=>{
       const bd=SP([-.06,-.072,.07,-.078,.12,-.1,.152,-.102,.158,0,.152,.102,.12,.1,.07,.078,-.06,.072,-.078,0]);cel(bd,'#b8813c',{sd:.03,dx:-.5,lw:.95});
       stk(SO([-.04,-.044,.03,-.05,.09,-.066]),.4,'rgba(255,240,200,.6)');stk(SO([.07,-.074,.074,0,.07,.074]),.45,'#6e4e22');fl(EL(-.025,.0,.012),'#5a4020');
       cel(EL(.156,0,.03,.098),'#7a5a2a',{sd:0,lw:.85});fl(EL(.163,0,.017,.08),o.lampC?o.lampC[0]:'#ffe9b0');fl(EL(.158,-.035,.006,.022),'rgba(255,255,255,.8)');
@@ -1351,7 +1353,7 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   stitch(SO([-.02,-.56,.0,-.3,.02,0]),'#e0c8a0',.36,.024);if(!o.np&&(o.beardS||'tuck')==='tuck')cord(SO([-.45,-.205,-.2,-.222,.02,-.228,.25,-.214,.5,-.19]),.082,'#4e3424');if(o.tool==='bomb'||o.tool==='bombE')satchelStrap();
   if(o.apron){const A=SP([-.02,-.5,.22,-.52,.36,-.3,.44,-.02,-.06,.0,-.1,-.3]);fl(A,o.apron);stitch(SP([.01,-.47,.2,-.49,.33,-.3,.4,-.05,-.03,-.03,-.07,-.3]),THREAD,.34,.02);stk(A)}
   g.restore();ink(T,1.05);
-  if(o.lantern)tf(.36,-.37,1,()=>{stk(SO([0,-.12,.0,-.02]),.6);lantern(0,0,.8,true);lglow(0,.15,.4,'#e8a050',.25)});
+  if(o.lantern)tf(.36,-.37,1,()=>{stk(SO([0,-.14,0,-.09]),.6);lantern(0,0,.8,true);lglow(0,.15,.4,'#e8a050',.25)});
   // the smith: both arms over the coat, behind his head and beard: one holds the tongs, the other swings the hammer
   const SR=SM?smRig(SM,o.anv,bob,lean,sqx,sqy,shF):null,nhy2=nhy-(o.hold==='hammer'?.04:0);let aN=0;
   if(SR){limb([SR.SB[0],SR.SB[1],SR.EB[0],SR.EB[1],SR.HB[0],SR.HB[1]],.15,sh(coat,.08),sh(coat,.16));smTongs(SR);{const v=SR.toT(SR.X+SMA.rv+SR.fd,SR.my);fist(SR.HB[0],SR.HB[1],.115,Math.atan2(v[1]-SR.HB[1],v[0]-SR.HB[0])+.12,sh(glove,.07),0)}
@@ -1439,7 +1441,7 @@ function drawMiner(px,py,s,o,V){const ST=V>20?V-20:0;if(V>20)V=2;const PZ=PROS[S
     const T=SP([-.38,-.05,-.3,-.25,-.24,-.42,-.14,-.55,.02,-.58,.17,-.54,.27,-.4,.36,-.22,.44,-.05,.2,.0,-.1,.0]);cel(T,'#82483a',{sd:.08,dx:-.6,lw:1.05});g.save();g.clip(T);
       const p2=SP([.18,-.25,.32,-.27,.34,-.12,.2,-.1]);fl(p2,'#9c8466');stitch(p2,'#3e2a1c',.34,.016);stitch(SO([-.02,-.56,.0,-.3,.02,0]),'#e0c8a0',.36,.024);g.restore();ink(T,1.05);
       // lantern at the hip
-      tf(.36,-.2,1,()=>{stk(SO([0,-.12,.0,-.02]),.6);lantern(0,0,.8,true);lglow(0,.15,.4,'#e8a050',.25)})}
+      tf(.36,-.2,1,()=>{stk(SO([0,-.14,0,-.09]),.6);lantern(0,0,.8,true);lglow(0,.15,.4,'#e8a050',.25)})}
   else if(V===3){// pear-shaped furry body with a patched apron
     const T=SP([-.27,-.08,-.33,-.26,-.28,-.48,-.16,-.6,.02,-.63,.18,-.58,.29,-.45,.34,-.24,.28,-.07,.05,-.03]);cel(T,'#5e544c',{sd:.08,dx:-.6,lw:1.05});
     g.save();g.clip(T);for(let i=0;i<10;i++){const a=i*.7,x=Math.sin(a*3.1)*.22,y=-.15-((i*.13)%.45);stk(SO([x,y,x+.03,y+.05]),.35,'rgba(30,24,20,.45)')}
@@ -1797,12 +1799,14 @@ function windowA(x,y,w,h,o){o=o||{};
     cel(bx,PAL.wood,{sd:.035,lw:.75});stk(SO([x-w/2-.08,y+.06,x+w/2+.08,y+.06]),.35,sh(PAL.wood,.15))}}
 function flower(x,y,r,c){const p=new Path2D();for(let i=0;i<5;i++){const a=i/5*TAU-Math.PI/2;p.moveTo(x+Math.cos(a)*r*.62+r*.42,y+Math.sin(a)*r*.62);p.arc(x+Math.cos(a)*r*.62,y+Math.sin(a)*r*.62,r*.42,0,TAU)}
   silU(p,c);fl(CIR(x,y,r*.34),c==='#d4b064'?'#b07a4a':'#d4b064')}
-function lantern(x,y,s,lit){tf(x,y,s,()=>{stk(EL(0,-.04,.05,.05),.6);
+function lantern(x,y,s,lit,old){tf(x,y,s,()=>{if(old)stk(EL(0,-.04,.05,.05),.6);else{const b=new Path2D();b.moveTo(-.088,0);b.bezierCurveTo(-.092,-.075,-.055,-.112,0,-.112);b.bezierCurveTo(.055,-.112,.092,-.075,.088,0);cord(b,.016,'#8b929f')}
   cel(RP([-.11,.02,.11,.02,.07,-.06,-.07,-.06],.02),PAL.iron,{sd:.02,lw:.75});
   const body=RP([-.1,.02,.1,.02,.12,.3,-.12,.3],.03);const gr=g.createLinearGradient(0,0,0,.3);gr.addColorStop(0,lit?'!#f3c765':'#e9e3c8');gr.addColorStop(1,lit?'!#eeb24a':'#c8bfa0');fl(body,gr);
   // lit: the glass is brightest round a small flame (everything stays inside the glass: the iron keeps its ink)
   if(lit){g.save();g.clip(body);rglow(0,.18,.16,'!#fff3bf',.95);const F=(k,c)=>{const p=new Path2D();p.moveTo(.004,.275-.175*k);p.bezierCurveTo(.012*k,.275-.12*k,.047*k,.275-.085*k,.043*k,.275-.045*k);p.bezierCurveTo(.04*k,.277,-.04*k,.277,-.043*k,.275-.045*k);p.bezierCurveTo(-.046*k,.275-.09*k,-.012*k,.275-.105*k,.004,.275-.175*k);p.closePath();fl(p,c)};F(1,'!#ee8f2e');F(.62,'!#ffe48e');g.restore()}
   ink(body);cel(RP([-.14,.3,.14,.3,.12,.38,-.12,.38],.02),PAL.iron,{sd:.02,lw:.75})})}
+// a lantern on a rope: the rope is wound round the beam above it (yb: the beam's middle, h: its height), comes down and is knotted to the lantern's handle
+function ropeLamp(x,yb,h,y,s){const top=y-.108*s;cord(SO([x,yb+h*.3,x+.01,(yb+top)/2,x,top-.012]),.022,TWINE);lantern(x,y,s,true);cel(RRc(x-.021,top-.064,x+.021,top-.004,.012),'#b99b68',{sd:0,lw:.7});ropeWrap(x,yb,h+.03,.1,2)}
 function barrel(x,y,s,c){tf(x,y,s,()=>{c=c||PAL.wood;const p=SP([-.2,0,-.25,-.21,-.21,-.43,0,-.46,.21,-.43,.25,-.21,.2,0,0,.015]);
   cel(p,c,{sd:.06,dx:.9,dy:.2,hl:EL(-.1,-.26,.045,.13),ha:.4,lw:.9});g.save();g.clip(p);
   [-.12,0,.12].forEach(xx=>stk(SO([xx,-.45,xx*1.18,-.22,xx,0]),.4,sh(c,.15)));
@@ -2075,12 +2079,11 @@ function treeSprite(v,sc){sc=sc||1;return sprite('tree'+v+'_'+sc,[-1.4,-3.3,1.4,
   // (the grass over the root flare is drawn live in renderTown, after the buildings, props and lamps: see TROOT)
 },sc)}
 /* ---- lamp post ---- */
-function lampSprite(d){return sprite('lamp'+d,[-.75,-2.35,.75,.15],()=>{shadowE(0,0,.3,.06,.3,'#3a2a18');
+function lampSprite(d){return sprite('lamp'+d,[-.75,-2.35,.75,.15],()=>{shadowE(0,0,.3,.06,.3,'#3a2a18');lantern(.36*d,-1.95,1,true);// its handle hangs over the arm
   const br=new Path2D();br.moveTo(.015*d,-1.95);br.quadraticCurveTo(.2*d,-2.14,.4*d,-2.06);cord(br,.055,'#55504a');
   plank(0,-.06,0,-2.0,.075,'#55504a',{sd:.02,lw:.85});cel(CIR(0,-2.02,.06),'#55504a',{sd:.01,lw:.7});
   cel(RP([-.16,0,.16,0,.12,-.14,-.12,-.14],.03),PAL.iron,{sd:.03,lw:.85});
-  const hk=new Path2D();hk.moveTo(.4*d,-2.06);hk.lineTo(.38*d,-2.0);stk(hk,.9);
-  lantern(.38*d,-1.93,1,true)})}
+})}
 // a true circle (for wheels and other turned or cast parts: no hand wobble on machinery)
 function CIR(x,y,r){const p=new Path2D();p.arc(x,y,r,0,TAU);p.closePath();p._bb=[x-r,y-r,x+r,y+r];return p}
 // a flat ring (a wheel's rim), with no seam between its two circles
@@ -2209,7 +2212,7 @@ function minePlan(F){const D=F.D;if(F.sec&&F.sec.D===D)return F.sec;const v=F.ve
   for(let k=mid.length?D%mid.length:0;k>0;k--)mid.push(mid.shift());
   let gx=null,gc=null;if(D%5===0&&v.length>1)gx=mid.length?mid.shift():(v[0].x+v[1].x)/2;
   if(!F.caves)F.caves=mid.slice(0,Math.max(Math.min(1,mid.length),mid.length-1)).map(m=>[m,.52+R()*.08,1.5+R()*.35]).sort((a,b)=>a[0]-b[0]);
-  if(Math.ceil(D/5)===1&&F.caves.length&&v.length){const q=F.caves[D%F.caves.length];gc=q[0]+(D%2?-.16:.16)}
+  if(Math.ceil(D/5)===1&&F.caves.length&&v.length){const q=F.caves[D%F.caves.length];gc=q[0]+(D%2?-1:1)*q[1]*.5}
   let cx=Math.min(F.len-2,5.8+((D*37)%7));for(let i=0;i<40&&F.beams.some(b=>Math.abs(b.x-cx)<(b.w||.75)+.45);i++)cx=cx+.3>F.len-2?6.3:cx+.3;// it hangs from the rock, never from a timber beam
   return F.sec={D,cx,gx,gc}}
 const mineSec=()=>minePlan(F),mouths=F=>(F.caves||minePlan(F),F.caves);
@@ -2219,14 +2222,14 @@ function capShroom(x,h,s,t,i){const y=-h;cel(SP([x-.03,0,x-.022,y*.5,x-.016,y,x+
   cel(SP([x-s,y+.012,x-s*.82,y-s*.5,x,y-s*.7,x+s*.82,y-s*.5,x+s,y+.012,x,y+s*.16]),'#5fae98',{sd:s*.25,lw:.9});
   [[-.45,-.28,.16],[.3,-.4,.13],[.1,-.12,.1]].forEach(([a,b,r])=>fl(CIR(x+a*s,y+b*s,r*s),'#d8f6e4'));
   if(i<0)return;const p=(Math.sin(t*1.7+i*2.1)+1)/2;lglow(x,y-s*.3,s*2.4,'#7ee8b8',.18+.12*p)}
-function glowPatch(D,x,t){const n=gcCaps(D),sp=[[-.13,.2,.085],[.03,.27,.1],[.16,.16,.075]];tf((x-camX)*U,GY+.02*U,U,()=>{
-  fl(EL(0,.01,.26,.045),'rgba(20,12,8,.25)');sp.forEach(([dx,h,r],i)=>{if(i<n)capShroom(dx,h,r,t,i);else{cel(SP([dx-.025,0,dx-.018,-.045,dx,-.06,dx+.018,-.045,dx+.025,0]),'#a8c8b0',{sd:.01,lw:.7})}})})}
+function glowPatch(D,x,t){const n=gcCaps(D),R=mulb(D*71+3),d=D%2?-1:1,sp=[[-.12,.16,.08],[.02,.21,.09],[.155,.29,.105]].map(([a,h,r],i)=>[a*d+(R()-.5)*.03,h*(.86+R()*.3),r*(.9+R()*.2),(a*1.1+(R()-.5)*.12)*d]);tf((x-camX)*U,GY+.02*U,U,()=>{
+  fl(EL(0,.01,.26,.045),'rgba(20,12,8,.25)');sp.forEach(([dx,h,r,q],i)=>{if(i<n)tf(dx,0,1,()=>capShroom(0,h,r,t,i),q);else{cel(SP([dx-.025,0,dx-.018,-.045,dx,-.06,dx+.018,-.045,dx+.025,0]),'#a8c8b0',{sd:.01,lw:.7})}})})}
 let MSFX=null;
 // a geode in the wall: a plain stone whose front has split off, with the bands of agate and a crystal heart inside
-function geodeArt(){stoneBed(0,0,.235);const p=RPB([-.25,.02,-.2,-.16,-.05,-.235,.13,-.21,.245,-.07,.24,.1,.1,.22,-.1,.215,-.22,.13],.07,.02,5),B=k=>RPB([-.16,.03,-.11,-.095,.01,-.145,.13,-.1,.18,.02,.12,.14,-.02,.155,-.125,.115].map((v,i)=>v*k+(i%2?.004:.01)*(1-k)),.045*k,.01,3);cel(p,'#a08c7a',{sd:.05,dx:-.5});
+function geodeArt(){const p=RPB([-.25,.02,-.2,-.16,-.05,-.235,.13,-.21,.245,-.07,.24,.1,.1,.22,-.1,.215,-.22,.13],.07,.02,5),B=k=>RPB([-.16,.03,-.11,-.095,.01,-.145,.13,-.1,.18,.02,.12,.14,-.02,.155,-.125,.115].map((v,i)=>v*k+(i%2?.004:.01)*(1-k)),.045*k,.01,3);stoneBed(p,.235);cel(p,'#a08c7a',{sd:.05,dx:-.5});
   const o=B(1);fl(o,'#efe3cf');fl(B(.8),'#c3a7dc');fl(B(.62),'#8d6bb8');g.save();g.clip(B(.62));[[-.02,-.01,.075,'#c9b0ee'],[.055,.035,.055,'#a789d8'],[-.055,.055,.045,'#b79ce4']].forEach(([x,y,r,c])=>{fl(PL([x-r*.8,y+r*.3,x-r*.5,y-r*.7,x+r*.35,y-r,x+r*.9,y-r*.1,x+r*.4,y+r*.9,x-r*.4,y+r*.9],1),c);fl(PL([x-r*.5,y-r*.7,x+r*.35,y-r,x+r*.05,y-r*.1],1),'rgba(255,255,255,.55)')});g.restore();ink(o,.9)}
 function drawMineSecrets(t){if(!F)return;const D=F.D,s=mineSec(),cry=(M.cry||{})[D],geo=(M.geo||{})[D];if(s.gc!==null&&D<=M.deep){const px=(s.gc-camX)*U;if(px>-U&&px<SW+U)glowPatch(D,s.gc,t)}
-  if(!cry){const px=(s.cx-camX)*U;if(px>-U&&px<SW+U){blit(sprite('mcry|'+D,[-.45,-3.4,.45,-2.4],()=>{const c=mpal(D).ceil;tf(0,-3.12,.92,()=>crystals(D*3+1,'#96cdd4'));const p=SP([-.3,-3.3,-.27,-3.12,-.13,-3.04,.02,-3.07,.16,-3.03,.28,-3.13,.31,-3.3]);fl(p,c);stk(SO([-.29,-3.16,-.24,-3.09,-.13,-3.04,.02,-3.07,.16,-3.03,.25,-3.09,.3,-3.17]),1)}),px,GY);
+  if(!cry){const px=(s.cx-camX)*U;if(px>-U&&px<SW+U){blit(sprite('mcry|'+D,[-.6,-3.5,.6,-2.4],()=>{const c=mpal(D).ceil,R=mulb(D*37+5),k=R()-.5,e=ceilEdge(s.cx,.5,d=>.13*ease(clamp((1-Math.abs(d-k*.12)/.43)*1.7,0,1))),p=new Path2D(e);tf(k*.1,-3.13,.86+R()*.14,()=>{g.scale(D%2?1:-1,1);crystals(D*3+1,'#96cdd4')},k*.2);p.lineTo(.5,-3.45);p.lineTo(-.5,-3.45);p.closePath();const q=g.createLinearGradient(0,-3.45,0,-3.26);q.addColorStop(0,rgba(c,0));q.addColorStop(1,c);fl(p,q);stk(e,1)}),px,GY);
     const k=((t/6.3+D*.17)%1)/.07;if(k<1)tf(px,GY,U,()=>twinkle(.05,-2.82,.07*Math.sin(k*Math.PI),'#e8fbff'))}}
   if(s.gx!==null&&!geo){const px=(s.gx-camX)*U;if(px>-U&&px<SW+U){blit(sprite('geode|'+D,[-.4,-1.5,.4,-.6],()=>tf(0,-1.05,1,geodeArt)),px,GY);const k=((t/7.1)%1)/.06;if(k<1)tf(px,GY,U,()=>twinkle(.03,-1.06,.07*Math.sin(k*Math.PI),'#e8fbff'))}}
   if(MSFX){const e=(performance.now()-MSFX.t0)/1000;if(e>1.3)MSFX=null;else tf((MSFX.x-camX)*U,GY-MSFX.y*U,U,()=>{if(MSFX.k==='cry'){const y=Math.min(MSFX.y-.1,4.6*e*e);cel(PL([-.05,y-.04,.05,y-.04,0,y+.08]),'#a9d4d8',{sd:0,lw:.6})}else for(let i=0;i<8;i++){const a=-Math.PI/2+(i-3.5)*.35,r=.15+e*.7;twinkle(Math.cos(a)*r,Math.sin(a)*r,.07*(1-e/1.3),i%2?'#e8fbff':'#bdeef5')}})}}
@@ -2298,6 +2301,12 @@ function bldSprite(b){return sprite('b_'+b.k+(b.k==='train'&&maxStat()>=10?'3':'
   if(b.sm)bSoon(b);else if(b.k==='forge')bForge(b);else if(b.k==='lift')bLift(b);else if(b.k==='train')bTrain(b);else if(b.k==='apoth')bApoth(b)})}
 // hand-made repairs: rope bindings, nailed board patches, stitched cloth patches
 function ropeWrap(x,y,len,ang,n){n=n||3;lash(x,y,ang,n*.05+.01,len,n)}
+// where a beam (h high) lies on a post (pw wide): the rope crosses over the beam from edge to edge, and its last turns go round the post under it.
+// o: t how broad each rope is, w how far it leans, a the lean of the post, d -1 when the post stands on the beam
+function xLash(x,y,h,pw,o){o=o||{};const c=o.c||'#bda373',t=o.t||h*.36,w=o.w||h*.44,e=.014,ln=rgba(sh(c,.42),.75),line=q=>{g.lineWidth=OLW*.34/K;g.strokeStyle=ln;g.stroke(q)};
+  if(pw)tf(x,y,1,()=>{const W=pw/2+.014,rh=t*.42,y0=h/2-.01,p=RRc(-W,y0,W,y0+2*rh+.012,.016);cel(p,sh(c,.05),{sd:.012,lw:.8});g.save();g.clip(p);const q=new Path2D();q.moveTo(-W,y0+rh+.004);q.quadraticCurveTo(0,y0+rh+.022,W,y0+rh+.004);line(q);g.restore()},(o.a||0)+(o.d<0?Math.PI:0));
+  [-1,1].forEach(d=>{const p=RPB([x-d*w-t/2,y-h/2-e,x-d*w+t/2,y-h/2-e,x+d*w+t/2,y+h/2+e,x+d*w-t/2,y+h/2+e],.018,0,1);cel(p,d>0?c:sh(c,.07),{sd:.012,lw:.8});
+    g.save();g.clip(p);[-1,1].forEach(k=>{const q=new Path2D(),u=k*t/6;q.moveTo(x-d*w+u,y-h/2-e);q.lineTo(x+d*w+u,y+h/2+e);line(q)});g.restore()})}
 function boardPatch(x,y,w,h,ang,c){tf(x,y,1,()=>{const p=RPB([-w/2,-h/2,w/2,-h/2+.01,w/2-.01,h/2,-w/2+.01,h/2-.01],.03,.02,w*9+h*5);cel(p,c||'#a27a52',{sd:.03,lw:.75});stk(SO([-w*.4,-h*.1,0,-h*.18,w*.4,-h*.05]),.35,'rgba(60,36,20,.5)');[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b2])=>fl(EL(a*(w/2-.05),b2*(h/2-.045),.017),'#3a2a20'))},ang)}
 function clothPatch(x,y,w,h,ang,c){tf(x,y,1,()=>{const p=SP([-w/2,-h/2,w/2,-h/2-.01,w/2+.01,h/2,-w/2,h/2+.01]);fl(p,c||'#b09468');stitch(p,'#4a3020',.38,.022);ink(p,.42)},ang)}
 function ropeCoil(x,y,s){tf(x,y,s,()=>{fl(EL(0,-.02,.025),'#2a1c14');cord(SO([.05,.3,.092,.4,.06,.52]),.042,'#c2a674');[[.0,.16,.13,.18],[.01,.17,.1,.15],[-.01,.18,.07,.12]].forEach(([a,b2,rx,ry])=>{const e=EL(a,b2,rx,ry);g.strokeStyle=OUT;g.lineWidth=.05+OLW*1.2/K;g.stroke(e);g.strokeStyle='#c2a674';g.lineWidth=.05;g.stroke(e)})})}
@@ -2584,7 +2593,7 @@ function museumWin(x,k){const y=-.86,w=.22,h=.7;museumArch(x,y,w,h,.048,1);const
   g.restore();ink(gp,.75);
   cel(RR(x-.178,y-.004,.356,.056,.012),MSC.L[2],{sd:.016,lw:.8});[-1,1].forEach(d=>cel(RPB([x+d*.105-.03,y+.05,x+d*.105+.03,y+.05,x+d*.105+.02,y+.125,x+d*.105-.02,y+.125],.012,.002,3),MSC.L[1],{sd:.01,lw:.6}))}
 // a lantern on an iron plate bolted to the column
-function museumLamp(x,y){cel(RR(x-.038,y-.2,.076,.17,.014),PAL.iron,{sd:.012,lw:.65});[-.172,-.058].forEach(d=>fl(CIR(x,y+d,.0095),'#a7a198'));stk(SO([x,y-.12,x+.001,y-.03]),1.5);tf(x,y,1,()=>lantern(0,0,.56,true));lglow(x,y+.1,.4,'#e8a050',.28)}
+function museumLamp(x,y){cel(RRc(x-.04,y-.21,x+.04,y-.015,.014),PAL.iron,{sd:.012,lw:.65});fl(CIR(x,y-.178,.0095),'#a7a198');tf(x,y,1,()=>lantern(0,0,.56,true));ironPeg(x,y-.055,.02);lglow(x,y+.1,.4,'#e8a050',.28)}
 // a carved laurel branch lying along the gable's floor, its leaves shrinking toward the corner
 function museumLaurel(d){const c=MSC.L[0],P=u=>[d*(.36+.7*u),-2.655-.1*(1-u)**1.4+.02*u];cord(SO([0,.25,.5,.75,1].flatMap(P)),.012,c);
   for(let i=0;i<6;i++){const u=.04+i*.165,[x,y]=P(u),s=.105-.0095*i;[-1,1].forEach(q=>tf(x,y,1,()=>cel(SP([0,0,s*.5,-s*.25,s*1.2,0,s*.5,s*.22]),c,{sd:.008,lw:.5}),(d<0?Math.PI:0)+d*(q<0?-.62-.06*i:.4)*(1)))}
@@ -2795,7 +2804,7 @@ function bldAnim(b,t){
     const a=t*1.6;tf(hx,-4.28,1,()=>{spokes(6,.1,.47,.068,a,'#8a5a34');const rim=RING(.56,.44);cel(rim,'#9a6438',{sd:.05,lw:1.05});
       g.lineWidth=.028;g.strokeStyle='rgba(40,22,12,.5)';g.beginPath();g.arc(0,0,.5,0,TAU);g.stroke();g.lineWidth=.02;g.strokeStyle='rgba(255,226,180,.3)';g.beginPath();g.arc(0,0,.535,Math.PI*1.05,Math.PI*1.6);g.stroke();
       cel(CIR(0,0,.13),'#5e5a56',{sd:.03,lw:.85});fl(CIR(0,0,.045),'#34302c');for(let i=0;i<6;i++){const q=a+(i+.5)*Math.PI/3;fl(CIR(Math.cos(q)*.088,Math.sin(q)*.088,.014),'#8a857e')}});
-    [hx-.675,hx+.675].forEach((x,i)=>{const f=.8+.2*Math.sin(t*7+i*2);lglow(x,-1.14,.6,'#ffb040',.42*f);tf(x,-1.31,1,()=>lantern(0,.055,.76,true),Math.sin(t*1.9+i*1.3)*.09)});
+    [hx-.675,hx+.675].forEach((x,i)=>{const f=.8+.2*Math.sin(t*7+i*2);lglow(x,-1.14,.6,'#ffb040',.42*f);tf(x,-1.31,1,()=>lantern(0,.055,.76,true,1),Math.sin(t*1.9+i*1.3)*.09)});
   }else if(b.k==='train'){
     clothBanner(2.7,-2.95,.42,.95,'#a5483a',t,0,true);
     // washing on the line: a towel, the coach's shirt and a pair of long johns, each pegged at its two top corners
@@ -2918,13 +2927,14 @@ function earthWave(a,b,w,y,seed,am,jm,dx){const s=[[a-1,y]];cells(a,b,w,(i,cx)=>
 function waveLine(s,p){p=p||new Path2D();p.moveTo(...s[0]);for(let i=1;i<s.length;i++)p.quadraticCurveTo(...s[i]);return p}
 function waveBand(s,q){const p=waveLine(s);if(typeof q==='number'){p.lineTo(s[s.length-1][2],q);p.lineTo(s[0][0],q)}else{const e=q[q.length-1];p.lineTo(e[2],e[3]);for(let i=q.length-1;i>0;i--){const v=q[i-1];p.quadraticCurveTo(q[i][0],q[i][1],v[v.length-2],v[v.length-1])}}p.closePath();return p}
 // a stone set in the rock: as tall as it is wide, give or take, and no two alike
-function rockStone(x,y,r,c,R,lw){const n=7,a0=R()*TAU,w=1+R()*.22,h=1.02-R()*.16,P=[];for(let k=0;k<n;k++){const an=a0+k/n*TAU,q=r*(.88+R()*.22);P.push(x+Math.cos(an)*q*w,y+Math.sin(an)*q*h)}
-  const p=SP(P);cel(p,c,{sd:r*.3,dx:.5,hl:EL(x-r*.34,y-r*.4,r*.4,r*.2,-.35),ha:.3,lw:lw||.6})}
+function rockStone(x,y,r,c,R,lw,bed){const n=7,a0=R()*TAU,w=1+R()*.22,h=1.02-R()*.16,P=[];for(let k=0;k<n;k++){const an=a0+k/n*TAU,q=r*(.88+R()*.22);P.push(x+Math.cos(an)*q*w,y+Math.sin(an)*q*h)}
+  const p=SP(P);if(bed)stoneBed(p,r);cel(p,c,{sd:r*.3,dx:.5,hl:EL(x-r*.34,y-r*.4,r*.4,r*.2,-.35),ha:.3,lw:lw||.6})}
 // the tunnel is 3.2 units high. A taller chamber (F.h) gets more wall and longer posts, never a stretched drawing
 // a timber frame: two squared props, each on a flat stone, a beam lashed across them and knees let in between. A prop for a tall chamber is
 // thicker, and made of two timbers: a slanting joint held by iron straps
 function pitFrame(x,cy,up,wc,pl,hw=.75){const w=.2+.022*up,wd=hw>.9,ln=sh(wc,.24),R=mulb(Math.round(x*31)+7);
-  [-1,1].forEach(d=>plank(x+d*(hw+.01),cy+.68,x+d*(hw-.61),cy+.06,.11,tone(wc,-.035,0,0),{lw:.8}));
+  // the knees: in a narrow frame they meet under the middle of the beam, in a wide one they are short, so that the lantern hangs clear of them
+  {const [kx,ky]=wd?[.27,.37]:[.61,.68];[-1,1].forEach(d=>plank(x+d*(hw+.01),cy+ky,x+d*(hw-kx),cy+.06,wd?.095:.11,tone(wc,-.035,0,0),{lw:.8}))}
   [-1,1].forEach(d=>{const px=x+d*hw,l=px-w/2,joint=up>.5?cy*(.5+d*.03):null;
     cel(RPB([px-.21,-.05,px-.14,-.1,px+.15,-.1,px+.22,-.04,px+.2,.06,px-.2,.06],.03,.02,px*9),pl.rock,{sd:.035,lw:.7});
     plank(px,-.07,px+d*.01,cy-.02,w,wc,{lw:1});
@@ -2933,12 +2943,11 @@ function pitFrame(x,cy,up,wc,pl,hw=.75){const w=.2+.022*up,wd=hw>.9,ln=sh(wc,.24
     const ks=joint?[joint*.42,joint+(cy-joint)*.42]:[cy*(d<0?.36:.6)];ks.forEach((y,i)=>kn(y,(i+(d>0))%2?.62:.4));
     if(joint){stk(OPL([px-w/2+.016,joint+.15,px+w/2-.016,joint-.15]),.7);
       [.23,-.23].forEach(o=>{const y=joint+o;cel(RPB([px-w/2-.02,y-.045,px+w/2+.02,y-.05,px+w/2+.02,y+.045,px-w/2-.02,y+.05],.012,.01,y*5),IRON_S,{sd:.02,hl:rectP(px-w/2-.03,y-.05,px+w/2+.03,y-.018),ha:.25,lw:.7});[-.28,.28].forEach(b=>fl(CIR(px+b*w,y,.014),sh(IRON_S,.4)))})}});
-  plank(x-hw-.22,cy,x+hw+.22,cy,.25,wc,{lw:1});
-  for(let q=x-hw+.23;q<x+hw-.5;q+=.95){stk(SO([q,cy-.03,q+.32,cy-.045,q+.6,cy-.035]),.4,ln);stk(SO([q+.36,cy+.05,q+.66,cy+.04,q+.9,cy+.055]),.4,ln)}
-  [[x-hw,1],[x+hw,-1]].forEach(([px,d])=>{ropeWrap(px,cy,.25,.75*d,2);ropeWrap(px,cy,.25,-.75*d,2)})}
+  plank(x-hw-.22,cy,x+hw+.22,cy,.25,wc,{lw:1});grainOn(R,x-hw+.18,cy,x+hw-.18,cy,.2,ln,Math.max(2,Math.round(hw*2/.42)));
+  [-1,1].forEach(d=>xLash(x+d*hw,cy,.25,w))}
 /* ---- what sits in the rock of a floor. One plan, made once: every thing gets its own place, clear of the timber frames, the rigs, the tunnels, the lanterns,
    the places creatures break out of, and of everything else. y counts up from the floor (below it for the pebbles and the soil) ---- */
-function wallPlan(){if(F.wp)return F.wp;const D=F.D,R=mulb(D*733+41+(F.sd||0)),H=F.h||3.2,cw=mpal(D).n==='crystal',own=F.lift.x>0,X0=own?-1:-6,X1=F.len+(own?3:6),O=[],W={cs:[],ws:[],ore:[],hang:[],peb:[],soil:[],gl:[]};
+function wallPlan(){if(F.wp)return F.wp;const D=F.D,R=mulb(D*733+41+(F.sd||0)),H=F.h||3.2,cw=mpal(D).n==='crystal',own=F.lift.x>0,X0=own?-1:-6,X1=F.len+(own?3:6),O=[],W={ws:[],ore:[],hang:[],peb:[],soil:[],gl:[]};
   const rnd=(a,b)=>a+R()*(b-a),add=(a,b,c,d)=>O.push([a,b,c,d]),free=(a,b,c,d)=>O.every(o=>c<=o[0]||a>=o[2]||d<=o[1]||b>=o[3]);
   if(own){add(-9,-.1,2.12,9);add(2.1,-.1,GTX,2.6);add(F.gate.x-.42,0,F.gate.x+.42,9);const c=F.cart.x;add(c-1.6,-.1,c+1.5,2.86);const s=mineSec();add(s.cx-.42,H-.7,s.cx+.42,H);if(s.gx!==null)add(s.gx-.42,.6,s.gx+.42,1.5)}
   (F.keep||[]).forEach(q=>add(...q));
@@ -2946,13 +2955,11 @@ function wallPlan(){if(F.wp)return F.wp;const D=F.D,R=mulb(D*733+41+(F.sd||0)),H
   F.veins.forEach(v=>{[[1.04,-.14,.45],[.9,.45,1.2],[.74,1.2,1.72],[1,1.72,2.52]].forEach(([w,y0,y1])=>add(v.x-w,y0,v.x+w,y1));add(v.x+v.sd*1.32-.28,-.1,v.x+v.sd*1.32+.28,1.2)});
   mouths(F).forEach(([x,w,h])=>add(x-w-.32,-.1,x+w+.32,h+.3));
   if(F.veins.length)wallFree(1.15).forEach(([a,b])=>add(a-.6,0,b+.6,1.6));
-  // the ceiling: stalactites in small groups, one long one among shorter ones. In the crystal caverns every other group is crystal. Between them stones break out of its edge
+  // the ceiling: stalactites in small groups, one long one among shorter ones. In the crystal caverns every other group is crystal
   const st=[],sp=(x,l,w)=>{const nr=F.veins.some(v=>Math.abs(v.x-x)<1.2+w)?Math.min(l,.36):l;if(!free(x-w*1.25,H-nr-.08,x+w*1.25,H-.01))return;st.push([x,nr,w])};let ng=D;
   for(let x=X0+R()*.4;x<X1;x+=rnd(.3,.95)){const n=1+(R()*3.4|0),top=R()*n|0;if(cw&&ng++%2===0){const z=[1,.74].find(z=>free(x-.3*z,H-.62*z,x+.3*z,H-.01));if(z){W.hang.push([x,R()*99|0,z]);W.gl.push([x,H-.4*z,3,R()*7]);add(x-.36,H-.66*z,x+.36,H)}x+=.4;continue}
     for(let k=0;k<n;k++){const w=k===top?rnd(.17,.25):rnd(.11,.16);if(k)x+=w*.95;sp(x,k===top?rnd(.45,.95):rnd(.22,.4),w);x+=w*.95}}
   st.forEach(([x,l,w])=>{add(x-w*1.1,H-l*.75,x+w*1.1,H);add(x-w*.6,H-l-.1,x+w*.6,H)});F.stal=st;
-  for(let x=X0;x<X1;){const r=rnd(.09,.17),y=H-.13-R()*.05;if(R()<.8&&free(x-r*1.2,y-r,x+r*1.2,H-.01)){W.cs.push([x,-y,r,R()*4|0]);x+=r*1.9}else x+=.12;if(R()<.22)x+=rnd(.2,.6)}
-  W.cs.forEach(([x,y,r])=>add(x-r*1.3,-y-r-.06,x+r*1.3,H));
   // stones that hold ore, between the veins: the same ore as the vein beside them
   const kd=x=>{let b=null,q=1e9;F.veins.forEach(v=>{const d=Math.abs(v.x-x);if(d<q){q=d;b=v}});return b?['cu','ag','au','gem'][b.t]:'cu'};
   const n0=O.length,ob=[];for(let x=X0;x<X1;x+=F.bare?2.3:.8)for(let i=0;i<70;i++){const r=rnd(.2,.3)*(i>25?.85:1),cx=x+R()*.8,cy=rnd(own?.6:F.low?F.low+.3:2.1,H-.8),d=R()<.5?-1:1;if(!free(cx-r*1.3-.06,cy-r-.06,cx+r*1.3+.06,cy+r+.06))continue;
@@ -2965,29 +2972,36 @@ function wallPlan(){if(F.wp)return F.wp;const D=F.D,R=mulb(D*733+41+(F.sd||0)),H
   const P=[];for(let i=0;i<(X1-X0)*4.2;i++){const r=rnd(.022,.056),x=rnd(X0,X1),y=rnd(.05,.27);if(y+r>.3||!free(x-r*1.6,-y-r,x+r*1.6,-y+r)||P.some(p=>Math.abs(p[0]-x)<(p[2]+r)*1.5+.05&&Math.abs(p[1]-y)<p[2]+r+.035))continue;P.push([x,y,r,R()<.5])}W.peb=P;
   for(let j=0;j<4;j++)for(let x=X0+(j%2)*.75;x<X1;x+=1.5){if(R()<.3)continue;const r=rnd(.1,.19),d=R()<.5?-1:1,cx=x+rnd(-.35,.35),y=1.22+j*.85+rnd(-.16,.16),tw=R()<.55?r*rnd(.5,.62):0;if(!free(cx-r*2.1,-y-r,cx+r*2.1,-y+r))continue;if(tw)W.soil.push([cx+d*r*1.3,y+r*.35,tw]);W.soil.push([cx,y,r])}
   F.gl=W.gl;return F.wp=W}
-// a stone in the wall that holds ore: broken open in front, like the outcrops on the floor
-function oreStone(x,y,r,kd,seed,d,c){const R=mulb(seed*97+5),n=8,a0=R()*TAU,A=[];for(let k=0;k<n;k++){const an=a0+(k+(R()-.5)*.3)/n*TAU,q=r*(.93+R()*.15);A.push([x+Math.cos(an)*q*1.14,y+Math.sin(an)*q*.92])}
-  const p=RPB(A.flat(),r*.26,.02,seed+1),ty=y-r*(.46+R()*.08);
-  cel(p,c,{sd:r*.22,dx:-.5,lw:1});g.save();g.clip(p);const f=(a,q)=>{const z=OPL(a);z.closePath();fl(z,q)};
-  f([x-r*1.5,ty+r*.3,x-r*.5,ty,x+r*.45,ty+r*.06,x+r*1.5,ty+r*.24,x+r*1.5,y-r*2,x-r*1.5,y-r*2],'rgba(240,226,202,.17)');
-  const N=r>.235?[[.3*d,-.2,.25],[-.2*d,.1,.38],[.27*d,.4,.24]]:[[.26*d,-.16,.27],[-.16*d,.22,.38]];// one lump in one hollow: two spots side by side look like eyes
-  N.forEach(([u,v,q],i)=>{const h=RPB(Array.from({length:7},(_,k)=>{const an=(k+R())/7*TAU,w=q*r*(1.2+R()*.16);return [x+u*r+q*r*.1+Math.cos(an)*w*1.08,y+v*r+q*r*.1+Math.sin(an)*w*.92]}).flat(),q*r*.3,.02,i+3);fl(h,sh(c,.25))});g.restore();
-  N.forEach(([u,v,q],i)=>nugget(x+u*r,y+v*r,q*r*(kd==='gem'?1.2:1),kd,seed*7+i));ink(p)}
+// a stone in the wall that holds ore: a broken block, three of its faces meet in one corner (m), and a seam of ore (v) runs through it from edge to edge
+const OSTONE=[
+  {a:[-1.04,.12,-.86,-.5,-.34,-.86,.4,-.8,.92,-.42,1.08,.22,.62,.8,-.12,.9,-.78,.66],m:[-.2,-.3],v:[-1.1,.92,-.6,.36,-.2,.16,.1,-.26,.4,-1.1,.86,-1.1,.56,-.2,.2,.32,-.22,.5,-.5,1.1]},
+  {a:[-1.08,-.12,-.6,-.76,.1,-.9,.7,-.66,1.04,-.02,.82,.6,.16,.9,-.6,.76,-.98,.36],m:[.12,-.36],v:[-1.2,.02,-.62,.06,-.2,-.06,.22,.12,.6,.5,.9,1.1,.36,1.1,.16,.62,-.14,.36,-.56,.42,-1.2,.44]},
+  {a:[-.96,.34,-1.02,-.3,-.5,-.84,.24,-.86,.9,-.5,1.02,.14,.68,.74,-.06,.84,-.7,.78],m:[-.06,-.26],v:[-.6,-1.1,-.36,-.44,.02,-.12,.3,.3,.56,1.1,.14,1.1,-.02,.56,-.34,.18,-.72,-.22,-1,-.9]}];
+function oreStone(x,y,r,kd,seed,d,c){const T=OSTONE[seed%3],X=a=>a.map((v,i)=>i%2?y+v*r*.95:x+v*r*1.06*d),a=X(T.a),m=X(T.m),v=X(T.v),p=RPB(a,r*.12,.014,seed+1),P=i=>[a[i*2],a[i*2+1]],e=sh(c,.32),C=NUGC[kd],
+    face=(q,k)=>{const z=OPL(q.flat());z.closePath();fl(z,k)};
+  stoneBed(p,r);cel(p,c,{sd:0});g.save();g.clip(p);face([m,P(0),P(1),P(2),P(3),P(4)],'rgba(240,226,202,.16)');face([m,P(4),P(5),P(6)],rgba(sh(c,.42),.42));face([m,P(6),P(7),P(8),P(0)],rgba(sh(c,.42),.16));
+  [P(0),P(4),P(6)].forEach(q=>stk(OPL([...m,...q]),.45,e));
+  // the seam: its upper face catches the light
+  const s=RPB(v,r*.1,.016,seed+4),n=v.length/4;cel(s,C[0],{sd:0,lw:.8});g.save();g.clip(s);{const u=[];for(let i=0;i<n;i++)u.push([v[i*2],v[i*2+1]]);for(let i=n-1;i>=0;i--){const j=v.length/2-1-i;u.push([lerp(v[i*2],v[j*2],.45),lerp(v[i*2+1],v[j*2+1],.45)])}face(u,rgba(C[2],.5))}
+  if(kd==='cu')[[.3,.7],[.62,.66]].forEach(([k,q])=>{const i=Math.floor(k*(n-1)),j=v.length/2-1-i;fl(ELL(lerp(v[i*2],v[j*2],q),lerp(v[i*2+1],v[j*2+1],q),r*.07,r*.05),'rgba(98,150,118,.85)')});g.restore();g.restore();ink(p)}
 // one crystal: a six-sided needle with a lit and a shaded side. It stands on (0,0) and points up
 function crystal(l,w,c){const b=l-w*1.7,p=OPL([-w,.08,-w,-b,-w*.2,-l,w,-b+w*.35,w,.08]);p.closePath();p._bb=[-w,-l,w,.08];const f=(a,q)=>{const z=OPL(a);z.closePath();fl(z,q)};
   cel(p,c,{sd:0});g.save();g.clip(p);f([-w*1.2,.1,-w*1.2,-l,-w*.2,-l,-w*.42,-b+w*.1,-w*.42,.1],hi(c,.3));f([w*.36,.1,w*.36,-b+w*.2,-w*.2,-l,w*1.3,-l,w*1.3,.1],sh(c,.2));g.restore();ink(p)}
 // a cluster of crystals that hangs from the ceiling: long ones behind, short ones in front, all from one place
 function crystals(seed,c){const R=mulb(seed*53+11);[[-.02,.42,.06,.02],[-.12,.29,.05,-.36],[.1,.33,.052,.34],[.04,.2,.046,.12]].forEach(([dx,l,w,q],i)=>tf(dx,.05,1,()=>crystal(l*(.88+R()*.26),w,i%3===1?tone(c,.04,-.03,.02):c),Math.PI-q))}
-// a stone lies in the wall, not on it: the edge of its bed is in shade above and catches the light below
-function stoneBed(x,y,r){const c=mpal(F.D).wall;fl(ELL(x+r*.12,y+r*.13,r*1.24,r*1.04),rgba(hi(c,.2),.4));fl(ELL(x-r*.09,y-r*.11,r*1.24,r*1.04),rgba(sh(c,.34),.55))}
+// a stone lies in the wall, not on it: along its own outline p the edge of its bed is in shade above and catches the light below
+function stoneBed(p,r){const c=mpal(F.D).wall,q=Math.max(.016,r*.12);[[1,1.15,hi(c,.2),.36],[-1,-1.15,sh(c,.34),.6]].forEach(([dx,dy,k,a])=>{g.save();g.translate(dx*q,dy*q);fl(p,rgba(k,a));g.restore()})}
 // the broken outline of a side tunnel: its outer edge O and the hole I
 function mouthPts(x,w,H){const R=mulb(Math.round(x*97)+F.D*13),yb=.06,n=8,lean=(R()-.5)*.34*w,O=[],I=[],q=()=>R()-.5;
   for(let k=0;k<=n;k++){const an=Math.PI*(1-k/n),c=Math.cos(an),s=Math.sin(an),e=k===0||k===n,px=x+Math.sign(c)*Math.pow(Math.abs(c),.7)*w*(e?1.05:1+q()*.13)+lean*s,py=e?yb:yb-Math.pow(s,.75)*H*(1+q()*.07);
     const dx=x+lean*s-px,dy=yb-H*.42-py,L=Math.hypot(dx,dy)||1,t=e?.14:.1+R()*.11;O.push([px,py]);I.push(e?[px+Math.sign(dx)*t,yb]:[px+dx/L*t,py+dy/L*t])}
   return {O,I,R}}
-// behind its mouth a tunnel runs on into the dark: the same outline, smaller and darker, and it shifts a little as you walk past
-function tunnels(){const pl=mpal(F.D),cc=camX+SW/2/U;mouths(F).forEach(([x,w,H])=>{const px=(x-camX)*U;if(px<-1.8*U||px>SW+1.8*U)return;const {I}=mouthPts(x,w,H);
-  tf(px,GY,U,()=>{fl(rectP(-w*1.4,-H*1.2,w*1.4,.1),mix(pl.far2,pl.wall2,.34));[[.76,pl.far2],[.56,mix(pl.far,pl.far2,.35)],[.4,sh(pl.far,.3)]].forEach(([k,c])=>{const m=w*(1-k)*.75,o=clamp((cc-x)*(1-k)*.3,-m,m),ey=-H*.5;fl(RPB(I.flatMap(([u,v])=>[(u-x)*k+o,ey+(v-ey)*k]),.06*k,.02,x*5),c)})})})}
+// behind its mouth a tunnel runs on into the dark. Its floor leads in towards a point at half its height (whoever walks out of it keeps to that floor), floor and walls lose themselves in the dark, and the far end shifts a little as you walk past
+function tunnels(){const pl=mpal(F.D),cc=camX+SW/2/U;mouths(F).forEach(([x,w,H])=>{const px=(x-camX)*U;if(px<-1.8*U||px>SW+1.8*U)return;
+  const k=.4,m=w*(1-k)*.75,o=clamp((cc-x)*(1-k)*.3,-m,m),y1=-H*.5*(1-k),dk=sh(pl.far,.34),rim=mix(pl.far2,pl.wall2,.42);
+  tf(px,GY,U,()=>{fl(rectP(-w*1.4,-H*1.2,w*1.4,.1),rim);
+    g.save();g.translate(o,y1-H*.2);g.scale(w*1.5,H*.86);{const q=g.createRadialGradient(0,0,0,0,0,1);[[0,dk],[.3,dk],[.52,mix(dk,pl.far2,.62)],[.78,rgba(mix(pl.far2,rim,.45),.8)],[1,rgba(rim,0)]].forEach(v=>q.addColorStop(...v));g.fillStyle=q;g.fillRect(-1,-1,2,2)}g.restore();
+    const f=OPL([-w*1.35,.1,w*1.35,.1,o+w*.36,y1,o-w*.36,y1]),q=g.createLinearGradient(0,.06,0,y1);f.closePath();[[0,sh(pl.floor,.1)],[.3,sh(pl.floor,.3)],[.72,mix(dk,sh(pl.floor,.4),.42)],[1,dk]].forEach(v=>q.addColorStop(...v));fl(f,q)})})}
 // the ragged edge of the ceiling, a point every quarter of a unit: the bend before it, and its own height. Over a beam and the lift it runs straight
 function ceilPt(i){const top=-(F.h||3.2),R=mulb(i*19+F.D*2),cx=i*.25,at=x=>F.beams.some(q=>Math.abs(q.x-x)<(q.w||.75)+.2)||(F.lift.x>0&&Math.abs(x-F.lift.x)<1),q=at(cx),c=q&&at(cx-.25)?top+.14:top+.05+R()*.11;return [c,q?top+.14:top+(i&1?.02:.1)*R()]}
 function ceilAt(x){const i=Math.ceil(x/.25-1e-6),u=x/.25-i+1,a=ceilPt(i-1)[1],[c,b]=ceilPt(i);return (1-u)*(1-u)*a+2*u*(1-u)*c+u*u*b}
@@ -3000,11 +3014,10 @@ function drawMineWall(a,b){const pl=mpal(F.D),W=wallPlan(),vis=q=>q[0]>a-1.2&&q[
   const cobC=[pl.rock,pl.rock2,tone(pl.rock,-.04,-.08,0),tone(pl.rock2,.05,-.1,0)];
   // small tonal stones in the layers, part of the rock itself
   cells(a,b,.34,(i,cx)=>{const R=mulb(i*53+F.D*31);for(let k=0;k<3;k++){const y=-.12-R()*(H-.35),r=.022+R()*.04,x=cx+R()*.34;fl(EL(x,y,r*1.6,r),k?rgba(sh(pl.wall,.2),.32):rgba(hi(pl.wall,.16),.3))}});
-  W.cs.filter(q=>vis(q)&&!(F.notch&&Math.abs(q[0]-F.notch.x)<.5)).forEach(([x,y,r,k])=>rockStone(x,y,r,mix(pl.ceil,cobC[k],.62),mulb((x*97|0)+k),.8));
-  W.ws.filter(vis).forEach(([x,y,r,k])=>{stoneBed(x,y,r);rockStone(x,y,r,mix(pl.wall,cobC[k],.6),mulb((x*97|0)+k),.8)});
+  W.ws.filter(vis).forEach(([x,y,r,k])=>rockStone(x,y,r,mix(pl.wall,cobC[k],.6),mulb((x*97|0)+k),.8,1));
   W.hang.filter(vis).forEach(([x,q,z])=>tf(x,-H+.04,z,()=>crystals(q,q%2?'#9fd2da':'#bba6e0')));
-  W.ore.filter(vis).forEach(([x,y,r,k,q,d])=>{stoneBed(x,y,r);oreStone(x,y,r,k,q,d,mix(pl.wall,VROCK[['cu','ag','au','gem'].indexOf(k)],.7))});
-  // side tunnels hewn into the rock: a broken edge as thick as the wall, open onto the deep cavern (cut out, so the far layer shows through). The floor runs back into the dark
+  W.ore.filter(vis).forEach(([x,y,r,k,q,d])=>{oreStone(x,y,r,k,q,d,mix(pl.wall,VROCK[['cu','ag','au','gem'].indexOf(k)],.7))});
+  // side tunnels hewn into the rock: a broken edge as thick as the wall, open onto the dark behind (cut out, so that what tunnels() draws shows through)
   const mouth=(x,w,H)=>{const {O,I,R}=mouthPts(x,w,H),yb=.06,n=8,q=()=>R()-.5,flat=a=>a.flat();
     const op=RPB(flat(O),.07,.02,x*7),ip=RPB(flat(I),.06,.02,x*5);
     // each face of the broken edge takes its own light: the right side faces the lamps, the roof and the left side are in shade
@@ -3012,7 +3025,6 @@ function drawMineWall(a,b){const pl=mpal(F.D),W=wallPlan(),vis=q=>q[0]>a-1.2&&q[
         fl(PL(flat([ex(a0,b0),ex(a1,b1),ex(b1,a1),ex(b0,a0)])),mix(sh(pl.rock2,.26),hi(pl.rock,.05),lt));
         if(k&&k<n)stk(SO(flat([O[k],[(O[k][0]+I[k][0])/2+q()*.05,(O[k][1]+I[k][1])/2+q()*.04],I[k]])),.4)}g.restore();
     g.save();g.globalCompositeOperation='destination-out';fl(ip,'#000');g.restore();
-    g.save();g.clip(ip);{const fg=g.createLinearGradient(0,yb,0,-.4);fg.addColorStop(0,pl.floor);fg.addColorStop(.35,rgba(sh(pl.floor,.12),.85));fg.addColorStop(1,rgba(sh(pl.floor,.3),0));fl(rectP(x-w*1.2,-.4,x+w*1.2,yb),fg)}g.restore();
     stk(ip);stk(op);
     // stones that broke off, at its feet
     [[-1,.14],[-1,.09],[1,.12],[1,.08]].forEach(([d,r],i)=>rockStone(x+d*(w*1.03+(i%2?.2:-.02)+q()*.05),-r*.62+.02,r*(1+q()*.2),i%2?pl.rock:pl.rock2,R))};
@@ -3045,7 +3057,7 @@ function drawMineWall(a,b){const pl=mpal(F.D),W=wallPlan(),vis=q=>q[0]>a-1.2&&q[
   g.restore();
   // timber frames
   F.beams.forEach(bm=>{const x=bm.x,hw=bm.w||.75,lx=bm.lx??x;if(x<a-hw-1||x>b+hw+1)return;const wc='#a86b3a',cy=-3.06-up;pitFrame(x,cy,up,wc,pl,hw);
-    if(bm.lamp){const u=F.lu||0;lglow(lx,-2.3-u,1.5,'#ffe6c0',.24);cord(SO([lx,cy+.06,lx+.012,(cy-2.6-u)/2,lx,-2.7-u]),.022,TWINE);ropeWrap(lx,cy,.25,.1,2);lantern(lx,-2.66-u,1.05,true)}});
+    if(bm.lamp){const u=F.lu||0;lglow(lx,-2.3-u,1.5,'#ffe6c0',.24);ropeLamp(lx,cy,.25,-2.62-u,1.05)}});
 }
 /* ---- ore veins ---- */
 function oreChip(t,c,rich,R){const o=ORE[t],s=c.s*(rich?1.4:1.15);
@@ -3059,25 +3071,32 @@ function oreChip(t,c,rich,R){const o=ORE[t],s=c.s*(rich?1.4:1.15);
    s: its outline, r: the lower edge of its lit top, a and b: the two edges that run down its front from r[1] and r[2], n: where ore sits, f: the rubble at its foot.
    Under a rig (VRIG) the crest is worn down where the drill and the bucket go in ---- */
 const VROCK=['#8f7260','#77737f','#87744f','#5d6a80'];
+// s: outline, r: the edge between its top and its front, a/b: the edges between the front's faces, k: the shaded sides of the crags on top (the first three points are their edge), n: ore, f: loose stones, clear of the ore and of the outline
 const VFORM=[
-  {s:[-.8,.03,-.87,-.2,-.75,-.52,-.57,-.8,-.28,-1.02,.08,-1.05,.36,-.89,.52,-.7,.75,-.55,.87,-.22,.8,.03],r:[[-.62,-.7],[-.26,-.7],[.16,-.65],[.56,-.66]],a:[[-.4,-.33],[-.5,.03]],b:[[.31,-.29],[.2,.03]],
-    n:[[-.03,-.46,.13],[-.58,-.43,.095],[-.17,-.16,.1],[.52,-.4,.11],[-.68,-.14,.07],[.6,-.14,.085]],f:[[-.93,.075],[.7,.09],[.92,.055]]},
-  {s:[-.82,.03,-.87,-.24,-.76,-.5,-.52,-.63,-.36,-.88,-.04,-1.04,.32,-1.02,.6,-.8,.77,-.5,.86,-.2,.81,.03],r:[[-.62,-.5],[-.1,-.68],[.28,-.62],[.68,-.66]],a:[[-.22,-.32],[-.34,.03]],b:[[.42,-.28],[.34,.03]],
-    n:[[.1,-.42,.13],[-.42,-.33,.11],[.06,-.13,.09],[.6,-.42,.1],[-.64,-.16,.08],[.62,-.14,.075]],f:[[-.72,.09],[-.92,.05],[.94,.07]]},
-  {s:[-.83,.03,-.86,-.3,-.7,-.68,-.4,-.93,-.06,-.96,.24,-1.03,.55,-.88,.76,-.58,.87,-.24,.81,.03],r:[[-.66,-.58],[-.34,-.63],[.08,-.68],[.66,-.62]],a:[[-.46,-.27],[-.42,.03]],b:[[.26,-.32],[.16,.03]],
-    n:[[-.14,-.42,.13],[-.64,-.35,.09],[-.14,-.13,.095],[.48,-.38,.12],[.24,-.1,.07],[.58,-.12,.08]],f:[[-.9,.07],[.52,.075],[.88,.09]]}];
+  {s:[-.8,.03,-.88,-.2,-.76,-.53,-.55,-.83,-.27,-1.0,.1,-1.06,.38,-.92,.55,-.72,.76,-.55,.88,-.22,.8,.03],r:[[-.64,-.66],[-.26,-.66],[.16,-.62],[.58,-.62]],a:[[-.4,-.33],[-.5,.03]],b:[[.31,-.29],[.2,.03]],
+    k:[[[.1,-1.06],[.06,-.84],[.16,-.62],[.58,-.62],[.7,-.6],[.55,-.72],[.38,-.92]]],
+    n:[[-.03,-.44,.13],[-.58,-.42,.09],[-.17,-.15,.095],[.5,-.38,.11],[-.66,-.14,.07],[.58,-.13,.08]],f:[[-1.06,.075],[.29,.07],[1.08,.055]]},
+  {s:[-.82,.03,-.88,-.24,-.77,-.52,-.54,-.65,-.37,-.9,-.04,-1.05,.33,-1.01,.61,-.8,.78,-.5,.87,-.2,.81,.03],r:[[-.66,-.47],[-.1,-.64],[.28,-.59],[.7,-.6]],a:[[-.22,-.32],[-.34,.03]],b:[[.42,-.28],[.34,.03]],
+    k:[[[.33,-1.01],[.25,-.82],[.28,-.59],[.7,-.6],[.74,-.56],[.61,-.8]]],
+    n:[[.1,-.41,.13],[-.42,-.32,.11],[.06,-.13,.085],[.58,-.4,.1],[-.62,-.15,.075],[.6,-.13,.075]],f:[[-.31,.075],[-1.05,.055],[1.07,.07]]},
+  {s:[-.83,.03,-.87,-.3,-.71,-.69,-.42,-.91,-.05,-.97,.25,-1.04,.56,-.89,.77,-.58,.88,-.24,.81,.03],r:[[-.7,-.54],[-.34,-.6],[.08,-.64],[.68,-.58]],a:[[-.46,-.27],[-.42,.03]],b:[[.26,-.32],[.16,.03]],
+    k:[[[.25,-1.04],[.16,-.84],[.08,-.64],[.68,-.58],[.76,-.58],[.56,-.89]]],
+    n:[[-.14,-.4,.13],[-.62,-.33,.085],[-.14,-.13,.09],[.48,-.36,.12],[.24,-.1,.065],[.56,-.11,.075]],f:[[-.6,.07],[1.06,.07],[-1.07,.055]]}];
+// under a rig: the drill has cut a notch on the left (its middle at -.24), and in the wider one on the right (.24) the bucket sets down
 const VRIG=[
-  {s:[-.72,.03,-.715,-.2,-.675,-.5,-.57,-.74,-.44,-.9,-.36,-.93,-.32,-.79,-.295,-.71,-.185,-.7,-.155,-.81,-.11,-.95,.0,-1.02,.085,-.96,.14,-.83,.2,-.77,.32,-.765,.37,-.84,.42,-.91,.56,-.78,.675,-.52,.715,-.22,.72,.03],r:[[-.62,-.62],[-.29,-.56],[.13,-.54],[.62,-.61]],a:[[-.4,-.26],[-.46,.03]],b:[[.29,-.25],[.2,.03]],
-    n:[[-.05,-.32,.13],[-.49,-.4,.09],[-.2,-.1,.085],[.46,-.36,.11],[.47,-.1,.08],[.06,-.09,.065]],f:[[-.4,.065],[.33,.055]]},
-  {s:[-.72,.03,-.71,-.24,-.665,-.54,-.54,-.79,-.42,-.87,-.355,-.88,-.325,-.78,-.29,-.7,-.18,-.71,-.15,-.83,-.12,-.99,-.02,-1.05,.09,-.94,.13,-.83,.19,-.77,.33,-.77,.36,-.83,.41,-.88,.57,-.76,.68,-.48,.715,-.2,.72,.03],r:[[-.62,-.57],[-.22,-.55],[.2,-.53],[.63,-.57]],a:[[-.28,-.23],[-.34,.03]],b:[[.37,-.26],[.31,.03]],
-    n:[[.05,-.3,.13],[-.46,-.36,.11],[-.03,-.09,.07],[.51,-.36,.095],[-.5,-.1,.08],[.5,-.1,.07]],f:[[-.17,.055],[.27,.065]]}];
-function outcrop(f,c,kd,rich,sd){const sil=RPB(f.s,.055,.026,sd),[A,B,C,D]=f.r,[E,F_]=f.a,[G,H]=f.b,face=(a,q)=>{const p=OPL(a.flat());p.closePath();fl(p,q)};
+  {s:[-.72,.03,-.735,-.2,-.675,-.53,-.56,-.77,-.46,-.92,-.41,-.87,-.362,-.71,-.12,-.7,-.09,-.86,-.045,-1.0,.03,-1.02,.075,-.92,.102,-.775,.375,-.765,.415,-.87,.49,-.9,.6,-.74,.685,-.5,.735,-.2,.72,.03],r:[[-.62,-.56],[-.27,-.5],[.15,-.52],[.64,-.55]],a:[[-.4,-.24],[-.46,.03]],b:[[.29,-.25],[.2,.03]],
+    k:[[[-.46,-.92],[-.47,-.7],[-.362,-.51],[-.362,-.71],[-.41,-.87]],[[.0,-1.01],[.0,-.78],[.07,-.52],[.102,-.52],[.102,-.775],[.075,-.92],[.03,-1.02]],[[.49,-.9],[.5,-.72],[.55,-.54],[.64,-.55],[.7,-.5],[.6,-.74]]],
+    n:[[-.05,-.32,.125],[-.45,-.37,.085],[-.2,-.1,.085],[.42,-.33,.105],[.46,-.09,.075],[.07,-.09,.06]],f:[[-.48,.055]]},
+  {s:[-.72,.03,-.73,-.24,-.66,-.56,-.55,-.8,-.445,-.89,-.4,-.84,-.36,-.7,-.12,-.71,-.095,-.88,-.03,-1.05,.05,-.98,.078,-.88,.105,-.77,.375,-.77,.405,-.84,.47,-.87,.585,-.72,.69,-.46,.735,-.2,.72,.03],r:[[-.63,-.52],[-.2,-.51],[.22,-.49],[.65,-.52]],a:[[-.28,-.23],[-.34,.03]],b:[[.37,-.26],[.31,.03]],
+    k:[[[-.445,-.89],[-.45,-.68],[-.36,-.52],[-.36,-.7],[-.4,-.84]],[[-.03,-1.05],[-.02,-.76],[.05,-.51],[.105,-.5],[.105,-.77],[.078,-.88],[.05,-.98]],[[.47,-.87],[.48,-.68],[.55,-.51],[.65,-.52],[.7,-.46],[.585,-.72]]],
+    n:[[.05,-.29,.125],[-.42,-.35,.1],[-.03,-.09,.065],[.46,-.34,.09],[-.48,-.1,.075],[.49,-.1,.065]],f:[[-.22,.055],[.24,.055]]}];
+function outcrop(f,c,kd,rich,sd){const sil=RPB(f.s,.03,.012,sd),[A,B,C,D]=f.r,[E,F_]=f.a,[G,H]=f.b,face=(a,q)=>{const p=OPL(a.flat());p.closePath();fl(p,q)};
   shadowE(.02,.01,1.02,.1,.5,'#0a0503');cel(sil,c,{sd:.1,dx:-.5,lw:1.05});
   g.save();g.clip(sil);
   face([A,B,C,D,[1.2,D[1]-.1],[1.2,-1.4],[-1.2,-1.4],[-1.2,A[1]-.1]],'rgba(240,226,202,.3)');face([A,B,E,F_,[-1.2,.1],[-1.2,A[1]-.1]],'rgba(240,226,202,.11)');face([D,C,G,H,[1.2,.1],[1.2,D[1]-.1]],'rgba(44,30,24,.27)');
   const dk=g.createLinearGradient(0,-.3,0,.03);dk.addColorStop(0,'rgba(24,14,10,0)');dk.addColorStop(1,'rgba(24,14,10,.34)');fl(rectP(-1.2,-.3,1.2,.1),dk);
-  const e=rgba(sh(c,.34),.75);stk(SO([-1.2,A[1]-.1,...A,...B,...C,...D,1.2,D[1]-.1],0),.55,e);stk(SO([...B,...E,...F_],0),.5,e);stk(SO([...C,...G,...H],0),.55,e);
-  stk(SO([-.78,-.3,-.7,-.27,-.66,-.2]),.4,e);stk(SO([.7,-.42,.76,-.34,.73,-.24]),.4,e);g.restore();
+  const e=rgba(sh(c,.34),.75);f.k.forEach(q=>{face(q,'rgba(60,40,30,.2)');stk(OPL([...q[0],...q[1],...q[2]]),.5,e)});
+  stk(OPL([-1.2,A[1]-.1,...A,...B,...C,...D,1.2,D[1]-.1]),.55,e);stk(OPL([...B,...E,...F_]),.5,e);stk(OPL([...C,...G,...H]),.55,e);g.restore();
   // each piece sits in a hollow of the rock. A rich outcrop shows more and bigger pieces
   const N=f.n.map(([x,y,r])=>[x,y,rich?r*1.16:r]);
   const R=mulb(sd*17+3);N.forEach(([x,y,r],i)=>{const a0=R(),p=RPB(Array.from({length:7},(_,k)=>{const an=(k+a0)/7*TAU,q=r*(1.24+R()*.26);return [x+r*.13+Math.cos(an)*q*1.1,y+r*.13+Math.sin(an)*q*.92]}).flat(),r*.25,.02,i+3);fl(p,sh(c,.27));nugget(x,y,r,kd,sd*7+i)});
@@ -3095,7 +3114,7 @@ function rigLift(v,t){const n=RIGN[ms(v.lv)],q=(FT?t/RIGT*n+v.x:v.ft/RIGT*n)%1;r
 const RIGX=1.25,rigRod=(H,d)=>Math.atan2(.5-H+.98,d*(-RIGX+.08));// the boiler beside it (d: on which side), and the way its piston rod points
 const ibar=(x1,y1,x2,y2,w,c,o)=>{const l=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/l*w/2,ny=(x2-x1)/l*w/2,p=OPL([x1+nx,y1+ny,x2+nx,y2+ny,x2-nx,y2-ny,x1-nx,y1-ny]);p.closePath();p._bb=[Math.min(x1,x2)-w/2,Math.min(y1,y2)-w/2,Math.max(x1,x2)+w/2,Math.max(y1,y2)+w/2];cel(p,c,Object.assign({sd:.02,lw:.8},o||{}));return p};
 // what moves behind the rock's front: wheel, rope, drill and bucket
-function rigWorks(v,t){const T=ms(v.lv),H=rigH(T),wy=.5-H,r=RIGW,[h,q]=rigLift(v,t),up=h*.28,a=up/r,by=-.66-up,ky=-1.18+up,wc=T>=5?'#e2bd55':T>=4?RIGB:T>=2?'#7b828f':'#a86c3e',hot=T>=4,fit=(M.dfit||{})[F.D]||0;
+function rigWorks(v,t){const T=ms(v.lv),H=rigH(T),wy=.5-H,r=RIGW,[h,q]=rigLift(v,t),up=h*.28,a=up/r,by=-.665-up,ky=-1.24+up,wc=T>=5?'#e2bd55':T>=4?RIGB:T>=2?'#7b828f':'#a86c3e',hot=T>=4,fit=(M.dfit||{})[F.D]||0;
   tf(0,wy,1,()=>{spokes(6,.04,r-.04,.045,a,T>=2?sh(wc,.1):'#8d5832');cel(RING(r,r-.068),wc,{sd:.03,lw:.95})});
   const rp=new Path2D();rp.moveTo(-r,by-.5);rp.lineTo(-r,wy);rp.arc(0,wy,r,Math.PI,TAU);rp.lineTo(r,ky-.13);cord(rp,.03,T>=2?'#8d929b':TWINE);
   // the drill: an iron rod with a wedge on its end
@@ -3116,11 +3135,11 @@ function rigFrame(v,bl){const T=ms(v.lv),sd=v.sd||1,H=rigH(T),c=rigCol(T),wood=T
     if(!wood)for(let i=1;i<8;i++){const y=-H*i/8.4;fl(CIR(d*postX(y,H),y,.02),trim||'#c9d0da')}
     if(T>=5)[[.3,'#e0607e'],[.62,'#6fdbe8']].forEach(([f,q],i)=>{const y=-H*f,x=d*postX(y,H),p=OPL([x-.06,y,x,y-.08,x+.06,y,x,y+.08]);p.closePath();p._bb=[x-.06,y-.08,x+.06,y+.08];cel(p,(i+(d>0))%2?'#6fdbe8':'#e0607e',{sd:.02,lw:.7})})});
   bar(T&&sd>0?-.92:-.66,-H,T&&sd<0?.92:.66,-H,.17,c,{lw:1});
-  if(wood&&!T)[-.45,.45].forEach(x=>{ropeWrap(x,-H,.24,.72,2);ropeWrap(x,-H,.24,-.72,2)});
+  if(wood&&!T)[-1,1].forEach(d=>xLash(d*.455,-H,.18,.145,{a:-d*.135,t:.078,w:.09}));
   else[-.5,.5].forEach(x=>{cel(RRc(x-.05,-H-.105,x+.05,-H+.105,.015),trim||RIGI,{sd:.02,lw:.75});[-.055,.055].forEach(q=>fl(CIR(x,-H+q,.014),wood||!trim?'#aeb4be':'#8a6420'))});
   ibar(0,-H+.04,0,wy+.045,.075,trim||RIGI,{lw:.8});cel(CIR(0,wy,.05),trim||'#8b929f',{sd:.015,lw:.8});
   const lab='Lv '+v.lv,w=Math.max(.62,txtW(lab,.22)+.26);board(0,-H,w,.34,bl?'':lab,.21,{c:T>=5?'#ecc964':T>=4?'#dcae52':'#d9a062',nails:false});
-  if(T){const x=-.8*sd;cord(OPL([x,-H+.06,x,-H+.17]),.022,'#7d838c');lantern(x,-H+.2,.8,true)}
+  if(T){const x=-.8*sd;lantern(x,-H+.25,.8,true);cord(OPL([x,-H+.05,x,-H+.166]),.022,'#7d838c')}
   if(T>=5){const y=-H-.215,p=OPL([-.085,y,0,y-.12,.085,y,0,y+.085]);p.closePath();p._bb=[-.085,y-.12,.085,y+.085];cel(p,'#6fdbe8',{sd:.03,lw:.85})}
   if(T>=3)tf(RIGX*sd,0,1,()=>{const bc=T>=5?'#e2bd55':T>=4?RIGB:'#b9704a';
     tf(-.08*sd,-.86,1,()=>cel(RRc(.02,-.07,.3,.07,.02),T>=4?sh(bc,.08):RIGB,{sd:.03,lw:.85}),rigRod(H,sd));
@@ -3140,7 +3159,7 @@ function drawRig(v,t,q,fan){const T=ms(v.lv),sd=v.sd||1,H=rigH(T),wy=.5-H,s=rigS
   if(T>=3){const [h]=rigLift(v,t),a=h*.28/RIGW-2.3,px=Math.cos(a)*.13,py=wy+Math.sin(a)*.13,ra=rigRod(H,sd),bx=RIGX*sd,cx=bx-.08*sd+Math.cos(ra)*.3,cy=-.86+Math.sin(ra)*.3;
     ibar(px,py,cx,cy,.05,T>=5?'#fff0b4':'#aab1bc',{lw:.8});cel(CIR(px,py,.04),'#6b717d',{sd:0,lw:.75});
     const nd=-2.2+Math.sin(t*3.1)*.5+Math.sin(t*7.3)*.12;stk(OPL([bx,-.44,bx+Math.cos(nd)*.085,-.44+Math.sin(nd)*.085]),.7,'#b8402e');fl(CIR(bx,-.44,.02),OUT);smoke(bx+.05*sd,-1.3,t*1.4,4,.1)}
-  if(T>=1)lglow(-.8*sd,-H+.35,.34,'#ffc862',.3+.05*Math.sin(t*6+v.x));
+  if(T>=1)lglow(-.8*sd,-H+.4,.34,'#ffc862',.3+.05*Math.sin(t*6+v.x));
   if(T>=5){const p=.5+.5*Math.sin(t*4+v.x);lglow(0,-.9,1.2,'#ffe27a',.12+.08*p);for(let k=0;k<4;k++){const u=(t*.7+k*.25+v.x)%1,an=k*1.6+v.x;twinkle(Math.cos(an)*.7,-.4-u*1.6,.08*Math.sin(u*Math.PI),'#fffbe0')}}
 }
 function drawVein(v,t){const px=(v.x-camX)*U;
@@ -3183,7 +3202,7 @@ function cartSprite(){return sprite('cart',[-1.35,-2.5,1.5,.2],()=>{const wd='#b
   cel(RP([x1+.1,-.47,-.52,-.47,-1.14,-.65,-1.16,-.565,-.53,-.37,x1+.1,-.37],.05),tb,{sd:.03,dx:.2,dy:1});grainOn(R,-.4,-.42,x1,-.42,.07,sh(tb,.18),5);
   cel(CIR(-1.13,-.607,.062),'#b98a55',{sd:.015});stk(CIR(-1.13,-.607,.026),.6,sh('#b98a55',.3));
   // the sign, nailed across the posts, and the lantern on its hook under it
-  cord(OPL([cx,-1.95,cx,-1.75]),.02,'#5e6268');board((xl+xr)/2,-2.03,1.7,.38,'SUPPLY',.25,{c:'#d9a05c',nails:false});[xl,xr].forEach(x=>cel(CIR(x,-2.03,.03),ir,{sd:.01}));lantern(cx,-1.7,.92,true);
+  board((xl+xr)/2,-2.03,1.7,.38,'SUPPLY',.25,{c:'#d9a05c',nails:false});[xl,xr].forEach(x=>cel(CIR(x,-2.03,.03),ir,{sd:.01}));lantern(cx,-1.67,.92,true);cord(OPL([cx,-1.86,cx,-1.77]),.02,'#7d838c');
   // the wheel
   tf(cx,-wr,1,()=>{spokes(8,.05,wr-.07,.045,.2,'#a8763f');cel(RING(wr-.03,wr-.1),'#a8763f',{sd:.03});cel(RING(wr,wr-.035),ir,{sd:.02});cel(CIR(0,0,.085),ir,{sd:.02});cel(CIR(0,0,.035),'#5a6068',{sd:0})})})}
 // the best tool you can afford glints in the lamp light, so the shop shows from afar
@@ -3202,14 +3221,14 @@ function liftSprite(){const sky=-GY/U-.3;return sprite('lift'+F.D+'|'+ART.fontGe
     const e=g.createLinearGradient(-.75,0,.75,0);e.addColorStop(0,'rgba(12,6,4,.62)');e.addColorStop(.24,'rgba(12,6,4,0)');e.addColorStop(.76,'rgba(12,6,4,0)');e.addColorStop(1,'rgba(12,6,4,.62)');g.fillStyle=e;g.fillRect(-.9,sky-.2,1.8,.4-sky)}
   g.restore();
   for(let y=cy-.98;y>sky-.2;y-=1.02){cel(rectP2(-.8,y-.075,.8,y+.075),dk,{sd:.03});grainOn(R,-.6,y,.6,y,.1,sh(dk,.16),3)}
-  tf(0,-.03,MLK,()=>{cageRope((sky+.03)/MLK-.3);cageArt(1)});
+  tf(0,-.03,MLK,()=>{cageRope((sky+.03)/MLK-.3,1);cageArt(1)});
   [-1,1].forEach(d=>{cel(rectP2(d*.8-.085,sky-.3,d*.8+.085,cy),dk,{sd:.035,dx:1,dy:0});for(let y=cy-.35;y>sky;y-=1.02)grainOn(R,d*.8,y,d*.8,y-.7,.11,sh(dk,.16),2)});
   // two posts on flat stones, and the beam lashed across them
   [-1,1].forEach(d=>{const x=d*.8;cel(RPB([x-.18,-.05,x-.12,-.1,x+.12,-.1,x+.18,-.04,x+.17,.06,x-.17,.06],.03,.02,x*9+3),pl.rock,{sd:.035,lw:.7});plank(x,-.07,x,cy,.17,wd,{lw:1})});
-  plank(-1.01,cy,1.01,cy,.25,wd,{lw:1});[-1,1].forEach(d=>[-1,1].forEach(e=>ropeWrap(d*.81,cy,.25,.75*d*e,2)));
-  [-1,1].forEach(d=>signChain(d*.22,cy+.15,d*.22,-2.66));
+  plank(-1.01,cy,1.01,cy,.25,wd,{lw:1});[-1,1].forEach(d=>xLash(d*.8,cy,.25,.17));
+  [-1,1].forEach(d=>signChain(d*.24,cy+.15,d*.24,-2.545));
   board(0,cy,1.08,.36,'FLOOR '+F.D,.2,{c:'#e2a35a'});
-  {const p=RPB([-.36,-2.7,.36,-2.7,.355,-2.4,-.355,-2.4],.04,.012,7);cel(p,'#d8bf90',{sd:.045,lw:1});const w=txtW('Up',.2),x0=-(w+.27)/2;wayArrow(x0+.1,-2.55,.92,1);txt('Up',x0+.27+w/2,-2.545,.2,'#3a2414',{st:false,w:700});[-1,1].forEach(d=>cel(CIR(d*.22,-2.66,.026),'#8a8f94',{sd:.008}))}
+  {const p=RPB([-.36,-2.6,.36,-2.6,.355,-2.29,-.355,-2.29],.04,.012,7);cel(p,'#d8bf90',{sd:.045,lw:1});const w=txtW('Up',.2),x0=-(w+.27)/2;wayArrow(x0+.1,-2.43,.92,1);txt('Up',x0+.27+w/2,-2.425,.2,'#3a2414',{st:false,w:700});[-1,1].forEach(d=>cel(CIR(d*.24,-2.545,.026),'#8a8f94',{sd:.008}))}
 })}
 function drawLift(t){const x=(F.lift.x-camX)*U;if(x<-1.3*U||x>SW+1.3*U)return;blit(liftSprite(),x,GY);tf(x,GY,U,()=>lglow(0,-1.45,.62,'#ffc870',.3+.05*Math.sin(t*5.3)))}
 /* ---- lamp light in the mine ----
@@ -3233,16 +3252,16 @@ function renderMine(t){const w=SW,h=SH,D=F.D,pl=mpal(D);
   const cam=camX*U;
   ML.wall.y0=0;ML.wall.h=SH+(SH>SW?Math.round(.7*U):0);ML.wall.maxX=F.len*U+SW;
   g.fillStyle=pl.far;g.fillRect(0,0,w,h);
-  tunnels();strip(ML.wall,cam);
+  tunnels();strip(ML.wall,cam);drawRocks(t,1);
   // lantern flames on the supports
   F.beams.forEach((bm,i)=>{if(!bm.lamp)return;const px=((bm.lx??bm.x)-camX)*U;if(px<-U*2||px>w+U*2)return;tf(px,GY,U,()=>{lglow(0,-2.42,.5,'#ffd070',.5+.1*Math.sin(t*7+i))})});
   // wall crystal twinkles
   F.gl.forEach(([x,y,k,p])=>{const px=(x-camX)*U;if(px<-20||px>w+20)return;const tw=Math.sin(t*2+p);if(tw>.85)tf(px,GY,U,()=>twinkle(x-x,-y-.12,.07*(tw-.85)/.15*1.4,'#fffbe0'))});
-  mineLife(t);
+  mineLife(t);drawCrack(t);
   drawLift(t);drawCart(t);drawGate(t);
   F.veins.forEach(v=>{const px=(v.x-camX)*U;if(px>-1.6*U&&px<w+1.6*U)drawVein(v,t)});
   if(cur!==null&&cur<100){const v=F.veins[cur];tf((v.x-camX)*U,GY,U,()=>{g.save();g.scale(1,.16);rglow(0,.6,1.05,'#fff2a0',.28+.07*Math.sin(t*2.2));g.restore()})}
-  drawCrack(t);if(FT){drawFight(t);drawFightMine(t)}drawRocks(t);
+  if(FT){drawFight(t);drawFightMine(t)}drawRocks(t);
   drawMineSecrets(t);drawPowerRing(t);
   drawPlayer(true);drawChunk(t);
   // lantern light: cool shadows, warm pools
@@ -3329,20 +3348,26 @@ function mkVein(x,D){
   return {x,t,rich,lv:0,hs,shape,chips,acc:0,ft:Math.random()};
 }
 const GTX=4.4;// left of it stand only the lift and the way down
+const CARTD=3.7;// how far the supply cart stands behind the last vein
 function genFloor(D){
   const st=M.fl[D],n=st?st.length:Math.min(10,5+M.ups.pros+Math.floor((D-1)/5)),veins=[];let x=7;const orig=Math.random;Math.random=mulb(D*9973+17);try{
   for(let i=0;i<n;i++){if(i)x+=rand(2.6,3.1);veins.push(mkVein(x,D))}
-  const len=x+4.75,beams=[{x:5.15,w:.62,lamp:1}];
   // the timber frames: a narrow one before the first vein, then a wide one around every third. Their posts stand in the middle of the gaps, and the lantern hangs beside the rig
-  for(let i=2;i<n-1;i+=3){const v=veins[i].x,l=(veins[i-1].x+v)/2,r=(v+veins[i+1].x)/2;beams.push({x:(l+r)/2,w:(r-l)/2,v:i,lamp:1})}
-  const out={kind:'mine',len,veins,cart:{x:len-2.05},lift:{x:1.05},gate:{x:3.2},beams,
+  const post=i=>{const a=veins[i],b=veins[i+1];return a.sd>0?a.x+1.4:b.sd<0?b.x-1.4:(a.x+b.x)/2};// (where a boiler shares the gap, the post stands half behind its chimney, not edge on edge with it)
+  const frames=()=>{const B=[{x:5.15,w:.62,lamp:1}];for(let i=2;i<n-1;i+=3){const l=post(i-1),r=post(i);B.push({x:(l+r)/2,w:(r-l)/2,v:i,lamp:1})}return B};
+  // first which gaps hold a side tunnel, then the side of each rig's boiler (away from a tunnel), then the room all that takes: a tunnel stands free between two rigs, and so do two boilers in one gap
+  const pq={D,len:x+CARTD+2.05,veins,beams:frames()};minePlan(pq);const caves=pq.caves,at=caves.map(c=>veins.findIndex((v,i)=>i<n-1&&c[0]>v.x&&c[0]<veins[i+1].x));
+  for(let a=0,i=0;i<n;i++){if(i<n-1&&!at.includes(i))continue;const m=a>0?i<n-1?a+i-1>>1:i:a-1;for(let j=a;j<=i;j++)veins[j].sd=j<=m?1:-1;a=i+1}
+  {const X=veins.map(v=>v.x);let s=0;for(let i=1;i<n;i++){const need=at.includes(i-1)?3.55:veins[i-1].sd>0&&veins[i].sd<0?3.6:0;s+=Math.max(0,need-X[i]+X[i-1]);veins[i].x=X[i]+s}x=veins[n-1].x;caves.forEach((c,k)=>c[0]=(veins[at[k]].x+veins[at[k]+1].x)/2)}
+  const len=x+CARTD+2.05,beams=frames();
+  const out={kind:'mine',len,veins,caves,cart:{x:len-2.05},lift:{x:1.05},gate:{x:3.2},beams,
     blot:Array.from({length:Math.round(len*7)},()=>[rand(0,len),rand(.15,3),rand(.15,.5),Math.random()]),
     stal:(()=>{const a=[];for(let s=0;s<len;s+=rand(.35,1))a.push([s,rand(.25,.95),rand(.12,.3)]);return a})(),
     motes:Array.from({length:40},()=>[rand(0,len),rand(.2,3),rand(0,7)]),
     far:farPts(len,.35,.5,1.8,1.1),stones:Array.from({length:Math.round(len*3)},()=>[rand(0,len),rand(.1,.6),rand(.04,.1)]),
     D,quota:1e300,timeMax:1e9,time:1e9,mined:0,done:false};
-  // a rig's boiler stands on the side away from the nearest tunnel, its own lantern hangs on the other side, and the frame's lantern keeps clear of both
-  minePlan(out);const tn=out.caves.length?out.caves[0][0]:1e9;veins.forEach(v=>v.sd=v.x<tn&&tn<1e9?-1:1);
+  // a rig's own lantern hangs on the side without the boiler, and the frame's lantern keeps clear of both
+  minePlan(out);
   beams.forEach(b=>{const v=veins[b.v];b.lx=v?v.x+v.sd*(.66+Math.abs(b.x+v.sd*b.w-v.x)-.1)/2:b.x});
   if(!st)M.fl[D]=veins.map(v=>[v.t,v.rich?1:0,0]);else veins.forEach((v,i)=>{const q=st[i];if(q){v.t=q[0];v.rich=!!q[1];v.lv=q[2]}});
   return out}finally{Math.random=orig}
@@ -3399,14 +3424,14 @@ let SMB=null;function smithBeat(){const b=Math.floor(smithClock()-.78);if(b===SM
 function mgSnd(kind,n){const k=mg.k,own={str:'pick',agi:'rail',app:'tock',end:'nail'}[k]||'tock';if(kind==='miss'){snd('no');snd({str:'glance',agi:'thud',app:'thud',end:'creak'}[k]||'thud',.9);return}
   snd(kind==='perfect'&&k==='str'?'pickP':own,kind==='perfect'?1:.8);if(kind==='perfect')snd('note',.8,pent(n));else snd('good',.7)}
 /* ---------- movement and input on the world ---------- */
-const VSIDE=1.2,CSIDE=.7;// CSIDE: where he stands at the supply cart, by its shafts, so the goods stay in sight
+const VSIDE=1.2,CSIDE=1.85;// CSIDE: where he stands at the supply cart, before the end of its shafts, so that the goods stay in sight and none of them grows out of his cap
 // where the miner stands to work a vein: beside it, clear of the rock, the pick landing on its flank
 function nearest(){
   if(scene==='hall')return null;
   if(scene==='town'){let b=null,bd=9;TOWN.B.forEach((x,i)=>{const d=Math.abs(P.x-x.x);if(d<x.w*.42&&d<bd){bd=d;b=i}});return b}
   if(!F)return null;if(F.chunk&&Math.abs(P.x-F.chunk.x)<.95)return 500;let b=null,bd=VSIDE+.1;F.veins.forEach((v,i)=>{const d=Math.abs(P.x-v.x);if(d<bd){bd=d;b=i}});
   if(b===null&&P.x<F.lift.x+.8&&Math.abs(P.x-F.lift.x)<.95)b=200;
-  if(b===null&&Math.abs(P.x-F.cart.x)<1.15)b=100;
+  if(b===null&&P.x>F.cart.x-2.1&&P.x<F.cart.x+1.15)b=100;
   if(b===null&&Math.abs(P.x-F.lift.x)<.95)b=200;
   if(b===null&&Math.abs(P.x-F.gate.x)<(sealed(F.D)&&gdOf(F.D)?2.25:1.15))b=300;return b;
 }
@@ -3518,13 +3543,14 @@ function gateSprite(ok,own,sl,gk){const D=F.D+1,c=floorCost(D),gm=floorGems(D),s
       [[-1.74,.23,4],[-1.42,.24,4],[-1.08,.27,3],[-.74,.25,4],[-.4,.27,3],[-.08,.27,4]].forEach(([y,r,n],k)=>{for(let i=0;i<n;i++)rockChunk((i-(n-1)/2)*1.44/(n-.35)+(R()-.5)*.07,y+(R()-.5)*.05,r*(.95+R()*.2),[pl.rock,pl.rock2,tone(pl.rock2,-.03,-.04,0)][(i+k)%3],R)});
     else{
       if(ok){const q=g.createRadialGradient(0,-.28,.05,0,-.28,1.35);q.addColorStop(0,'rgba(246,186,104,.8)');q.addColorStop(.3,'rgba(222,142,68,.46)');q.addColorStop(1,'rgba(190,110,50,0)');fl(hole,q)}
-      cel(OPL2([-.62,-.36,.62,-.36,.7,-.2,-.7,-.2]),tone(wd,-.1,-.05,0),{sd:.02});{const q=rectP2(-.55,-.29,.55,-.1);fl(q,ok?'#f0b568':'#120a06');if(ok){const v=g.createLinearGradient(-.55,0,.55,0);v.addColorStop(0,'rgba(120,58,20,.75)');v.addColorStop(.3,'rgba(120,58,20,0)');v.addColorStop(.7,'rgba(120,58,20,0)');v.addColorStop(1,'rgba(120,58,20,.75)');fl(q,v)}stk(OPL([-.55,-.1,-.55,-.29,.55,-.29,.55,-.1]),.8)}
-      const lc=ok?'#b77f48':'#7e5636';[-.42,-.72,-1.02].forEach(y=>cel(rectP2(-.24,y-.036,.24,y+.036),lc,{sd:.018}));
-      [-1,1].forEach(d=>cel(RRc(d*.235-.05,-1.24,d*.235+.05,.02,.045),lc,{sd:.022,dx:1,dy:0}))}
+      if(!gk){cel(OPL2([-.6,-.37,.6,-.37,.76,-.08,-.76,-.08]),tone(wd,-.1,-.05,0),{sd:.02});const q=rectP2(-.52,-.28,.52,-.08);fl(q,ok?'#f0b568':'#120a06');if(ok){const v=g.createLinearGradient(-.52,0,.52,0);v.addColorStop(0,'rgba(120,58,20,.75)');v.addColorStop(.3,'rgba(120,58,20,0)');v.addColorStop(.7,'rgba(120,58,20,0)');v.addColorStop(1,'rgba(120,58,20,.75)');fl(q,v)}stk(OPL([-.52,-.08,-.52,-.28,.52,-.28,.52,-.08]),.8)}
+      // the ladder: rungs and uprights are one piece, the rungs let in a little deeper
+      const lc=ok?'#b77f48':'#7e5636',ld=new Path2D(),ry=[-.52,-.78,-1.04],rg=ry.map(y=>rectP2(-.2,y-.036,.2,y+.036)),up=[-1,1].map(d=>RRc(d*.235-.05,-1.21,d*.235+.05,.02,.045));[...rg,...up].forEach(p=>ld.addPath(p));silU(ld,lc);
+      rg.forEach(p=>fl(p,sh(lc,.13)));up.forEach(p=>fl(p,celGr(p._bb,lc,{dx:1,dy:0})));ry.forEach(y=>[-1,1].forEach(d=>stk(OPL([d*.186,y-.036,d*.186,y+.036]),.5,sh(lc,.4))))}
     g.restore();
-    if(!sl||gk){cel(rectP2(-.76,-.17,.76,.07),wd,{sd:.05});grainOn(R,-.5,-.05,.5,-.05,.19,sh(wd,.15),4)}
+    if(!sl||gk){cel(rectP2(-.76,-.17,.76,.045),wd,{sd:.05});grainOn(R,-.5,-.05,.5,-.05,.19,sh(wd,.15),4)}
     [-1,1].forEach(d=>{const x=d*.79;cel(RPB([x-.19,-.05,x-.13,-.1,x+.13,-.1,x+.19,-.04,x+.18,.06,x-.18,.06],.03,.02,x*7+F.D),pl.rock,{sd:.035,lw:.7});plank(x,-.07,x,cy,.18,wd,{lw:1})});
-    plank(-1.02,cy,1.02,cy,.25,wd,{lw:1});[-1,1].forEach(d=>[-1,1].forEach(e=>ropeWrap(d*.8,cy,.25,.75*d*e,2)));
+    plank(-1.02,cy,1.02,cy,.25,wd,{lw:1});[-1,1].forEach(d=>xLash(d*.79,cy,.25,.18));
     if(sl&&!gk)[[-.5,.15],[.42,.17],[-.2,.11],[.12,.13],[.66,.1]].forEach(([x,r],i)=>rockChunk(x,.06-r*.62,r,i%2?pl.rock:pl.rock2,R));
     if(it.length)priceTag(0,cy+.14,it);
     if(!sl||gk){board(0,cy,1.2,.4,'',.2,{c:'#e2a35a'});if(gk)for(let i=0;i<sk;i++)skull((i-(sk-1)/2)*.27,cy+.01,'#e2a35a');
@@ -3783,11 +3809,11 @@ function liftBg(u,fy,L){const w=SW,h=SH,{cx,cu,oy,B}=L,R=mulb(31),W=w/u,y0=oy+.0
   // the posts stand on the floor and lean a little towards each other, like the headframe's legs outside
   [-1,1].forEach(d=>{const a=cx+d*1.03*cu,b=cx+d*1.23*cu,c=cx+d*1.18*cu,e=cx+d*.98*cu,f=fy+.12*cu,p=new Path2D();const s=g.createRadialGradient(0,0,0,0,0,1);s.addColorStop(0,'rgba(18,9,5,.5)');s.addColorStop(1,'rgba(18,9,5,0)');g.save();g.translate((a+b)/2,f);g.scale(.26*cu,.07*cu);g.fillStyle=s;g.fillRect(-1,-1,2,2);g.restore();
     p.moveTo(a,f);p.lineTo(b,f);p.lineTo(c,oy);p.lineTo(e,oy);p.closePath();p._bb=[Math.min(a,b,c,e),oy,Math.max(a,b,c,e),f];cel(p,wd,{sd:.05*cu});grainOn(R,(c+e)/2,oy+.3*cu,(a+b)/2,f-.1*cu,.18*cu,sh(wd,.15),5)});
-  {const p=RRc(cx-1.2*cu,oy-.15*cu,cx+1.2*cu,oy+.15*cu,.035*cu);cel(p,wd,{sd:.06*cu});grainOn(R,cx-.8*cu,oy,cx+.85*cu,oy,.26*cu,sh(wd,.15),4)}
-  tf(cx,oy,cu,()=>[-1,1].forEach(d=>{lash(d*1.08,0,-.78*d,.17,.5,3);lash(d*1.08,0,.78*d,.17,.5,3)}));
+  {const p=RRc(cx-1.38*cu,oy-.15*cu,cx+1.38*cu,oy+.15*cu,.035*cu);cel(p,wd,{sd:.06*cu});grainOn(R,cx-.8*cu,oy,cx+.85*cu,oy,.26*cu,sh(wd,.15),4)}
+  tf(cx,oy,cu,()=>[-1,1].forEach(d=>xLash(d*1.08,0,.3,.2,{t:.085,w:.085})));
   // the lantern hangs by its ring from an iron peg in the left post
   lglow(lx,ly+.2*cu,2.5*cu,'#e8a050',.42);
-  tf(lx,ly,cu,()=>{cel(RRc(-.062,-.13,.062,.1,.016),IRON_S,{sd:.02});fl(CIR(0,-.095,.012),'#a7a198');lantern(0,.09,1,true);ironPeg(0,.03,.032)});
+  tf(lx,ly,cu,()=>{cel(RRc(-.062,-.13,.062,.1,.016),IRON_S,{sd:.02});fl(CIR(0,-.095,.012),'#a7a198');lantern(0,.11,1,true);ironPeg(0,.012,.032)});
   lglow(lx,ly+.32*cu,.7*cu,'#ffcf80',.35);
   // the lift man's slate
   tf(B.x,B.y,B.s,()=>liftSlate(B.h/B.s,B.st))}
@@ -3806,12 +3832,12 @@ function cageArt(open){const wd='#a06c3e',br=open?'#5e5a58':'#8f949c',H=CAGEH;
   for(let i=-3;i<4;i++)cel(rectP2(i*.196-.028,-H+.1,i*.196+.028,-.12),br,{sd:.016,dx:1,dy:0});
   [-.79,.79].forEach(x=>cel(rectP2(x-.056,-H+.1,x+.056,-.1),IRON_S,{sd:.024,dx:1,dy:0}));
   {const y=-H*.52;cel(RRc(open?-.74:-.85,y-.07,open?.74:.85,y+.07,.016),open?'#4a4644':IRON_S,{sd:.026});for(let i=-3;i<4;i++)fl(CIR(i*.196,y,.021),open?'#77726e':'#a9aeb3')}
-  if(open){cord(OPL([0,-H+.2,0,-H+.42]),.024,TWINE);lantern(0,-H+.46,1.15,true)}
   tf(0,-H-.39,1,()=>cel(RING(.115,.056),IRON_S,{sd:.025}));
   {const b=new Path2D(),y=-H+.1;b.moveTo(-.62,y);b.bezierCurveTo(-.58,y-.28,-.32,y-.45,0,y-.45);b.bezierCurveTo(.32,y-.45,.58,y-.28,.62,y);b.lineTo(.52,y);b.bezierCurveTo(.48,y-.22,.26,y-.35,0,y-.35);b.bezierCurveTo(-.26,y-.35,-.48,y-.22,-.52,y);b.closePath();b._bb=[-.62,y-.45,.62,y];cel(b,IRON_S,{sd:.024})}
-  const R=mulb(12);[[-H,-H+.24],[-.22,0]].forEach(([a,c])=>{cel(RRc(-.9,a,.9,c,.03),wd,{sd:.05});grainOn(R,-.62,(a+c)/2,.64,(a+c)/2,.2,sh(wd,.15),3);[-1,1].forEach(d=>{const x=d*.808;cel(RRc(x-.107,a-.016,x+.107,c+.016,.022),IRON_S,{sd:.026});fl(CIR(x,(a+c)/2,.024),'#a9aeb3')})})}
-// its rope: three-strand, spliced round the ring
-function cageRope(top){const y0=-CAGEH-.39;cord(PL([0,y0,0,top],1),.062,'#b99b68');const p=new Path2D();for(let y=y0-.43;y>top;y-=.105){p.moveTo(-.026,y+.034);p.lineTo(.026,y-.034)}g.save();g.lineWidth=OLW*.34/K;g.strokeStyle='rgba(84,60,32,.8)';g.stroke(p);g.restore();lash(0,y0-.26,Math.PI/2,.2,.13,4)}
+  const R=mulb(12);[[-H,-H+.24],[-.22,0]].forEach(([a,c])=>{cel(RRc(-.9,a,.9,c,.03),wd,{sd:.05});grainOn(R,-.62,(a+c)/2,.64,(a+c)/2,.2,sh(wd,.15),3);[-1,1].forEach(d=>{const x=d*.808;cel(RRc(x-.107,a-.016,x+.107,c+.016,.022),IRON_S,{sd:.026});fl(CIR(x,(a+c)/2,.024),'#a9aeb3')})});
+  if(open)ropeLamp(0,-H+.12,.24,-H+.46,1.15)}
+// its rope: three-strand, spliced round the ring (bare: without the binding, where a sign hangs before it)
+function cageRope(top,bare){const y0=-CAGEH-.39;cord(PL([0,y0,0,top],1),.062,'#b99b68');const p=new Path2D();for(let y=y0-(bare?.1:.43);y>top;y-=.105){p.moveTo(-.026,y+.034);p.lineTo(.026,y-.034)}g.save();g.lineWidth=OLW*.34/K;g.strokeStyle='rgba(84,60,32,.8)';g.stroke(p);g.restore();if(!bare)lash(0,y0-.26,Math.PI/2,.2,.13,4)}
 function drawForgeRoom(t,u,fy){
   const w=SW,h=SH,L=forgeLay(u,fy);
   roomBg('forge',fy,()=>forgeBg(u,fy));forgeFire(t,u,fy,L.hr);
@@ -5118,7 +5144,7 @@ function update(dt){
   }
   HA*=Math.exp(-dt/10);HSHK=Math.max(0,HSHK-dt);if(F&&F.crk&&(F.crk.t+=dt)>.9)F.crk=null;fxTick(dt);
   if(CREV&&((CREV.t+=dt)>2.6||FT||P.mv||scene!=='mine'))CREV=null;
-  const len2=worldLen(),fx=CREV&&CREV.t<1.7?CREV.x:P.x,tgt=len2<=VW?(len2-VW)/2:clamp(fx-VW/2,0,len2-VW);camX+=(tgt-camX)*Math.min(1,dt*7);if(window.__camX!==undefined)camX=window.__camX;
+  const len2=worldLen(),fx=CREV&&CREV.t<1.7?CREV.x:P.x,tgt=len2<=VW?(len2-VW)/2:clamp(Math.max(fx-VW/2,scene==='mine'&&cur===100?F.cart.x+1.35-VW:-9),0,len2-VW);/* at the supply cart the whole cart stays in the picture */camX+=(tgt-camX)*Math.min(1,dt*7);if(window.__camX!==undefined)camX=window.__camX;
 }
 
 /* ---------- render ---------- */
@@ -5214,7 +5240,7 @@ function withG(c,fn){const sg=g;g=c;fn();g=sg}
 // the one line that says what to do: a strip of paper that keeps its place from the first moment on, and goes once you have shown you know
 function mgTag(c,w,y,s,a){if(a<=0)return;const lo=MH<430,sz=w<360||lo?16:18,hh=lo?14:17;c.font=`700 ${sz}px "DSBook",Georgia,serif`;const tw=Math.min(w-24,c.measureText(s).width+40);c.save();c.globalAlpha=a;withG(c,()=>{const sk=K;K=1;cel(RRc(w/2-tw/2,y-hh,w/2+tw/2,y+hh,lo?7:8),'#e4d4b0',{sd:0,lw:1});K=sk});mtext(c,s,w/2,y,sz,'#3a2414');c.restore()}
 const mgFine=()=>matchMedia('(pointer:fine)').matches,mgHow=k=>SHORTHOW[k]+(k==='str'&&mgFine()?' (or press Space)':''),mgTagY=(m,w,h)=>m.game.tagY?m.game.tagY(w,h):h*.9;
-function mgDraw(){
+function mgDraw(){artCheck();// (the kept pictures belong to one size and sharpness of the screen)
   const m=mg,c=mx,w=MW,h=MH;c.setTransform(dpr,0,0,dpr,0,0);
   const kt=m.kt||0,ko=(m.ka||0)*Math.exp(-kt/.06)*Math.cos(40*kt);c.save();c.translate(ko*.3,ko);
   withG(c,()=>m.game.draw(c,w,h,m));
@@ -5267,7 +5293,6 @@ function mgSprite(key,sz,fn){const k=key+'|'+sz.toFixed(1)+'|'+dpr;let c=MGS.get
 function mgBg(c,w,h,kind,draw){const key=kind+'|'+w+'|'+h+'|'+dpr;if(MGB.k!==key){MGB.k=key;const cc=document.createElement('canvas');cc.width=Math.ceil(w*dpr);cc.height=Math.ceil(h*dpr);const x=cc.getContext('2d'),sg=g,sk=K,sp=PAINT,so=[OX,OY,T];g=x;K=1;PAINT=true;x.setTransform(dpr,0,0,dpr,0,0);try{draw(w,h)}finally{g=sg;K=sk;PAINT=sp;[OX,OY,T]=so}MGB.c=cc}
   c.drawImage(MGB.c,0,0,w,h)}
 function caveRocks(R,n,x0,y0,w,h,cols,rmin,rmax){for(let i=0;i<n;i++){const x=x0+R()*w,y=y0+R()*h,r=rmin+R()*(rmax-rmin);cel(SP([x-r*1.3,y+r*.5,x-r*1.1,y-r*.6,x,y-r,x+r*1.2,y-r*.6,x+r*1.3,y+r*.5,x,y+r*.8]),cols[(R()*cols.length)|0],{sd:r*.3,dx:.4,lw:.6})}}
-function hangLamp(x,y,len){stk(SO([x,y,x+.01,y+len*.5,x,y+len]),.7);lantern(x,y+len,1,true);lglow(x,y+len+.2,1.6,'#e8a050',.28)}
 // a stretch of the mine for a training game: the mine's own wall, timber and floor, painted for the game's screen.
 // o: u px to a unit, gy the floor's line, cx the place at the middle of the screen, F the floor's own things (frames, side tunnels, keep: [x0,y0,x1,y1] that stay clear of stones, y up from the floor)
 function pitRoom(w,h,o){const sv=[F,U,GY],n=w/2/o.u+.1;F=Object.assign({kind:'mine',D:1,len:n*2,h:3.2,caves:[],veins:[],beams:[],cart:{x:-99},lift:{x:-99},gate:{x:-99},stal:[],bare:1,low:.45},o.F);U=o.u;GY=o.gy;
@@ -5324,7 +5349,7 @@ const RUNP={
   post(){shadowE(.05,.0,.2,.07,.45,'#20120a');cel(RPB([-.1,-.03,-.05,-.09,.07,-.085,.11,-.02,.08,.05,-.08,.05],.03,.02,3),mpal(1).rock,{sd:.02,lw:.8});
     cel(RRc(-.045,-1.02,.045,-.03,.015),'#8a5e38',{sd:.03});cel(OPL2([.0,-.6,.0,-.7,.17,-.95,.24,-.95]),'#7a5030',{sd:.012});cel(RRc(-.09,-1.02,.33,-.93,.015),'#93663e',{sd:.02});
     stk(OPL([-.01,-.9,-.012,-.62]),.45,'#5e3e24');stk(OPL([.05,-.985,.2,-.982]),.45,'#5e3e24');lash(0,-.975,0,.075,.125,2);
-    cord(OPL([.25,-.93,.25,-.86]),.022,IRON_S);lantern(.25,-.83,.92,true)},
+    lantern(.25,-.78,.92,true);cord(OPL([.25,-.965,.25,-.875]),.022,IRON_S)},
   crates(one){shadowE(one?.03:.04,.02,one?.3:.4,.12,.45,'#20120a');const box=(x,y,s,c)=>tf(x,y,s,()=>{cel(RRc(-.2,-.5,.2,0,.018),c,{sd:.03});cel(RRc(-.2,-.5,.2,-.3,.018),hi(c,.12),{sd:0});[-.434,-.366].forEach(v=>stk(OPL([-.185,v,.185,v]),.6));
       [-.2,-.1].forEach(v=>stk(OPL([-.2,v,.2,v]),.6));[-1,1].forEach(d=>{cel(RRc(d*.165-.035,-.3,d*.165+.035,0,.01),sh(c,.08),{sd:0});[-.25,-.05].forEach(v=>fl(CIR(d*.165,v,.012),OUT))})});
     if(one){box(0,.02,1,'#a0744a');return}box(.13,-.2,.92,'#94683f');box(-.1,.02,1,'#a0744a')},
@@ -5383,7 +5408,7 @@ function sortBg(w,h){const L=sortLay(w,h),{u,by}=L,X=w/2/u+.1,Y=v=>(v-by)/u,gy=Y
     [-1,1].forEach(d=>{const x=d*L.cx/u;shadowE(x+.05,0,.66,.09,.5,'#20120a');cel(rectP2(x-.42,-.79,x+.42,-.4),'#6b4a2e',{sd:0})});
     shadowE(.03,.0,.36,.07,.45,'#20120a');cel(ELL(0,-.42,.29,.07),'#2a1a10',{sd:0});g.save();g.clip(ELL(0,-.42,.275,.058));[[-.15,-.395,.07,'rock',5],[.02,-.385,.08,'rock',9],[.17,-.4,.07,'rock',2]].forEach(q=>nugget(...q));fl(rectP(-.3,-.5,.3,-.3),'rgba(24,12,6,.35)');g.restore();
     // a lantern on a forged peg over each crate
-    [-1,1].forEach(d=>{const x=d*L.lx/u,y=Y(L.ly);chainV(x,y,y+.15,.06);ironPeg(x,y,.034);lantern(x,y+.19,.92,true)})});
+    [-1,1].forEach(d=>{const x=d*L.lx/u,y=Y(L.ly);lantern(x,y+.25,.92,true);chainV(x,y,y+.155,.06);ironPeg(x,y,.034)})});
   // the word on the paint, in dark letters
   const yb=lerp(L.ys,L.ye,L.pb),fs=Math.min(.24*u,(L.ye-yb)*.62);at(w/2,(yb+L.ye)/2+2,1,()=>text('BONUS',0,0,fs,'rgba(74,42,16,.92)',{w:700}))}
 // a crate from the front with its heap and its name; its foot is at 0,0 and 1 is a unit of the shed
@@ -6649,12 +6674,12 @@ function drawFightMine(t){const ft=FT;if(!ft.rigs)return;
   ft.ore.forEach(o=>{const k=clamp(o.t/o.T,0,1),f=o.f,x1=f.x,x=lerp(o.x0,x1,k),y=lerp(1.25,EN[f.k].sp*.55,k)+Math.sin(Math.PI*k)*1.1;tf((x-camX)*U,GY-y*U,U,()=>nugget(0,0,.14,OKND[o.k],3),k*9)});
   if(ft.lampF>0){const lx=P.x+P.face*.45;tf((lx-camX)*U,GY-1.32*U,U,()=>{g.save();g.globalCompositeOperation='lighter';const c=(ELC[M.inf[ft.wpn]]||[0,'#fff0c0'])[1];rglow(ft.side*.7,0,1.8,c,.8*ft.lampF);rglow(ft.side*.15,0,.5,'#ffffff',.9*ft.lampF);g.restore()})}}
 /* ---- the loose boulder: stuck in the ceiling up to its waist, dust running out around it, until a tap brings it down. It hangs where nothing else does,
-   clear of lanterns, crystals and long stalactites; under a wide frame it is wedged behind the beam. It leaves a hole in the ceiling ---- */
+   clear of lanterns, crystals and long stalactites, and rather in the free ceiling than behind a frame, where it shows above and under the beam. It leaves a hole in the ceiling ---- */
 const RKY=-2.98;
 function rockSpot(x0,s){const W=wallPlan(),cx=mineSec().cx,far=Math.max(...FT.foes.map(f=>Math.abs((f.tx??f.x)-P.x)))+1.7,vw=VW/clamp(VW/far,1,SH>SW?1.3:1.4)-1.2;let best=[x0,-1],bc=1e9;for(let i=-30;i<=30;i++){const x=x0+i*.05,near=(q,d)=>Math.abs(q-x)<d;let c=Math.abs(i)*.05+(i*s<0?.02:0)+Math.max(0,(x-P.x)*s-vw)*9;
-    F.beams.forEach(b=>{if(b.lamp&&near(b.lx??b.x,.72))c+=5;[-1,1].forEach(d=>{const p=b.x+d*(b.w||.75),o=(x-p)*d;if(o>0?o<.84:o>-.62)c+=4})});
+    F.beams.forEach(b=>{if(b.lamp&&near(b.lx??b.x,.72))c+=5;if(near(b.x,(b.w||.75)+.72))c+=1.3;[-1,1].forEach(d=>{const p=b.x+d*(b.w||.75),o=(x-p)*d;if(o>0?o<.84:o>-.62)c+=4})});
     if(near(cx,.86)||near(F.lift.x,1.6))c+=5;(F.rocks||[]).forEach(r=>{if(near(r.x,1.02))c+=2.5});W.hang.forEach(q=>{if(near(q[0],.54+.3*q[2]))c+=5});
-    W.cs.concat(W.ws.filter(q=>q[1]<-2.45)).forEach(([qx,,q])=>{const d=Math.abs(qx-x);if(d+q*1.2>.42&&d-q*1.2<.56)c+=1.2});
+    W.ws.filter(q=>q[1]<-2.45).forEach(([qx,,q])=>{const d=Math.abs(qx-x);if(d+q*1.2>.42&&d-q*1.2<.56)c+=1.2});
     F.stal.forEach(([sx,l,w])=>{const d=Math.abs(sx-x);if(d<.56+w*1.2&&(l>.5||d>.3))c+=l>.6?3:1.5});
     if(c<bc){bc=c;best=[x,F.beams.findIndex(b=>Math.abs(b.x-x)<(b.w||.75)+.1)]}}return best}
 // where the boulder is on its way down: it tips over towards the creatures (k: 0 still up, 1 on the ground)
@@ -6665,8 +6690,8 @@ function rockArt(c){const a=[-.47,-.05,-.37,-.3,-.1,-.4,.2,-.38,.42,-.2,.48,.06,
   stk(OPL([-.19,-.03,-.09,.42]),.45,sh(c,.36));stk(OPL([.17,-.08,.25,.4]),.45,sh(c,.36));g.restore();
   crackLine([[.0,-.2],[.07,-.03],[-.02,.08],[.08,.19],[.03,.31]],1,1.5);crackLine([[-.02,.08],[-.13,.13],[-.17,.22]],1,1.1);ink(p,1)}
 function rockSprite(){return sprite('lrk|'+mpal(F.D).n,[-.6,-.5,.6,.5],()=>rockArt(tone(mpal(F.D).rock,.03,-.03,0)))}
-// what holds it, drawn over its top: a lip of the ceiling, or the beam of the frame it is wedged behind
-function rockLip(r){const pl=mpal(F.D),b=F.beams[r.b];if(b)return sprite('lrb|'+F.D+'|'+r.b+'|'+Math.round(r.x*100),[-.72,-3.5,.72,-2.2],()=>{g.save();g.beginPath();g.rect(-.7,-3.4,1.4,1.2);g.clip();tf(-r.x,0,1,()=>pitFrame(b.x,-3.06,0,'#a86b3a',pl,b.w||.75));g.restore()});
+// what holds it, drawn over its top: a lip of the ceiling
+function rockLip(r){const pl=mpal(F.D);
   return sprite('lrp|'+F.D+'|'+Math.round(r.x*100),[-.8,-3.6,.8,-2.7],()=>{const e=ceilEdge(r.x,.66,d=>.155*ease(clamp((1-Math.abs(d)/.6)*2.4,0,1))),p=new Path2D(e);p.lineTo(.66,-3.44);p.lineTo(-.66,-3.44);p.closePath();
     const q=g.createLinearGradient(0,-3.44,0,-3.24);q.addColorStop(0,rgba(pl.ceil,0));q.addColorStop(1,pl.ceil);fl(p,q);stk(e,1)})}
 // the ceiling's own edge from x-w to x+w as an open line around x, let down by add(d)
@@ -6680,12 +6705,19 @@ function rockHole(r){return sprite('lrh|'+F.D+'|'+Math.round(r.x*100),[-.74,-3.7
     const p=PL(e.flatMap(([x,y])=>[x-r.x,y]),1);p.closePath();const q=g.createLinearGradient(0,-3.6,0,Math.min(e[0][1],e[e.length-1][1])-.02);q.addColorStop(0,rgba(sh(pl.wall2,.7),.9));q.addColorStop(1,rgba(sh(pl.wall2,.7),0));fl(p,q);
     g.globalCompositeOperation='destination-in';[[-.74,0,.74,0,.09/1.48],[0,-3.76,0,-2.5,.1/1.26]].forEach(([a,b,c,d,k])=>{const m=g.createLinearGradient(a,b,c,d);[[0,0],[k,1],[1-k,1],[1,0]].forEach(([t,v])=>m.addColorStop(t,`rgba(0,0,0,${v})`));g.fillStyle=m;g.fillRect(-2,-5,4,4)});g.globalCompositeOperation='source-over'})}
 let RKT=0;
-function drawRocks(t){const dt=clamp(t-RKT,0,.05);RKT=t;if(!F.rocks)return;if(!FT&&F.rocks.some(r=>r.used))F.rocks=F.rocks.filter(r=>!r.used||Math.abs(r.x-camX-VW/2)<VW*1.2);F.rocks.forEach(r=>{const sx=(r.x-camX)*U;if(sx<-1.2*U||sx>SW+1.2*U)return;if(!FT&&r.used&&r.t<1.4)r.t+=dt;if(!FT&&!r.used)r.in=Math.min(1,r.in+dt*3);
-  const e=r.t,b=F.beams[r.b];if(r.used&&!b)blit(rockHole(r),sx,GY);
-  if(!r.used){if(r.in<=0)return;if(r.in>=1&&!b&&!r.pre){r.pre=1;rockHole(r)}const j=Math.sin(t*1.9+r.x)>.55||r.in<1?Math.sin(t*47)*.007*U:0;
-    g.save();g.beginPath();g.rect(sx-.8*U,GY-(b?3.07:3.2)*U,1.6*U,2*U);g.clip();blit(rockSprite(),sx+j,GY+(RKY-.55*(1-ease(r.in)))*U);g.restore();blit(rockLip(r),sx,GY);
+// back: a boulder that still hangs and the hollow one has left belong to the wall and are drawn with it, before the lamps light it. One that falls comes down before everything else
+function drawRocks(t,back){if(!F.rocks)return;const dt=back?clamp(t-RKT,0,.05):0;if(back){RKT=t;if(!FT&&F.rocks.some(r=>r.used))F.rocks=F.rocks.filter(r=>!r.used||Math.abs(r.x-camX-VW/2)<VW*1.2)}
+  F.rocks.forEach(r=>{const sx=(r.x-camX)*U;if(sx<-1.2*U||sx>SW+1.2*U)return;if(!FT&&r.used&&r.t<1.4)r.t+=dt;if(!FT&&!r.used)r.in=Math.min(1,r.in+dt*3);
+  const e=r.t,b=F.beams[r.b],v=Math.min(1,e/.32),down=()=>blitR(rockSprite(),(rockX(r,v)-camX)*U,GY+lerp(RKY,-.36,v*v)*U,v*.35),
+    // the beam once more, over the boulder behind it
+    beam=()=>{const w=(b.w||.75)+.22;g.save();g.translate(-camX*U,GY);g.scale(U,U);g.clip(plankP(b.x-w,-3.06,b.x+w,-3.06,.25,OLW*.75/U));g.scale(1/U,1/U);g.translate(camX*U,-GY);strip(ML.wall,camX*U);g.restore()};
+  if(back&&r.used){if(!b)blit(rockHole(r),sx,GY);else if(e<.13){down();beam()}return}
+  if(!r.used){if(!back||r.in<=0)return;if(r.in>=1&&!b&&!r.pre){r.pre=1;rockHole(r)}const j=Math.sin(t*1.9+r.x)>.55||r.in<1?Math.sin(t*47)*.007*U:0,k=1-ease(r.in);
+    if(b){const a=g.globalAlpha;g.globalAlpha=a*(1-k);blit(rockSprite(),sx+j,GY+(RKY-.12*k)*U);g.globalAlpha=a;beam()}
+    else{g.save();g.beginPath();g.rect(sx-.8*U,GY-3.2*U,1.6*U,2*U);g.clip();blit(rockSprite(),sx+j,GY+(RKY-.55*k)*U);g.restore();blit(rockLip(r),sx,GY)}
     tf(sx,GY,U,()=>{[[-.41,0],[.4,.45],[-.36,.7]].forEach(([x,o],i)=>{const q=(t*.8+o)%1;if(q<.75)fl(CIR(x+.02*Math.sin(t*3+i*2),-2.9+q*q*1.3,.02*(1-q)),'#cdb792')});if(Math.sin(t*2.2)>.86&&r.in>=1)twinkle(-.2,-2.86,.075,'#f6e6c0')});return}
-  if(e<.32){const v=e/.32;blitR(rockSprite(),(rockX(r,v)-camX)*U,GY+lerp(RKY,-.36,v*v)*U,v*.35)}
+  if(b&&e<.13)return;
+  if(e<.32)down()
   else if(e<1.4){const q=e-.32,k=1-clamp((q-.6)/.45,0,1),R=mulb(9),c=tone(mpal(F.D).rock,.03,-.03,0);if(k>0)for(let i=0;i<6;i++){const d=(i-2.5)*.34+(R()-.5)*.2,w=.1+R()*.08,h=Math.abs(Math.sin(q*(5+i%3)))*.34*Math.max(0,1-q*1.5)*(1+R()*.6);tf((rockX(r,1)-camX)*U+(d*Math.min(1,q*2.6)+(i-2.5)*.07)*U,GY+(.05-w*.7*k-h)*U,U*k,()=>rockChunk(0,0,w,i%3===1?sh(c,.1):c,mulb(i*5+3)),q*(i-2.5)*.9)}}})}
 // the ore chunk a beaten creature leaves: three swings and it breaks into coins and ore for the Forge
 function dropChunk(ft){if(!F||F.D!==ft.D||ft.w.tut)return;const D=ft.D,w=Math.ceil(D/5),k=w>=2?1:0,el=ft.w.el?3:1,bs=ft.w.g?5:1,v0=F.veins[0];

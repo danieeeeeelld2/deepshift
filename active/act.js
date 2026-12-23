@@ -501,7 +501,7 @@ function aSign(c,W,H,up,seams,keep,title,tx,ty,ts){const pad=22,w=W+2*pad,h=H+up
     // the frame: posts, then the two beams over them, tied at every crossing
     g.save();g.translate(xl,0);g.rotate(Math.PI/2);aLog(yt,yb,0,r*.92,5,1);g.restore();g.save();g.translate(xr,0);g.rotate(Math.PI/2);aLog(yt,yb,0,r*.92,8,1);g.restore();
     const o=.12;aLog(-o,w+o,yb,r,3);aLog(-o,w+o,yt,r,2);
-    [[xl,yt],[xr,yt],[xl,yb],[xr,yb]].forEach(([a,b],i)=>{ropeWrap(a,b,.335,.76,3);ropeWrap(a,b,.335,-.76,3)});
+    [[xl,yt],[xr,yt],[xl,yb],[xr,yb]].forEach(([a,b],i)=>xLash(a,b,2*r,r*1.84,{t:.076,w:.076,d:i<2?1:-1}));
     // the two ropes it hangs on, each wound round the top beam
     [w*.24,w*.76].forEach(a=>{aRope(a,-up/100-.1,yt-r*.9,.052);ropeWrap(a,yt,2*r+.03,.06,3)});
     letterHand(title,tx/100,ty/100,ts/100,'#3a2414')})}finally{g=sg;K=sk;PAINT=sp;OLW=so}}
