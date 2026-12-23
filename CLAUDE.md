@@ -31,7 +31,7 @@ Daniel writes or speaks in Hebrew, sometimes in English. Reply in the language o
   3. Try a gentle, a medium and a strong version, side by side, in the real scene and at real size, and take the most natural one.
   4. Before pushing, ask: would he now complain about the opposite? Then you went too far.
   5. Keep what was already good. Change only what the note is about.
-- **The harmony pass** (Daniel, 2026-12-23, `docs/V2_HARMONY.md`, word for word): every part of v2 has to belong with the others. Nothing forced, nothing that only solves a problem we made ourselves, no system added on top to fix another one. A smaller game where everything connects beats a bigger one full of parts. The active combat goes into v2 and must play exactly as it feels on its own page.
+- **The harmony pass** (Daniel, 2026-12-23, `docs/V2_HARMONY.md`, word for word): every part of v2 has to belong with the others. Nothing forced, nothing that only solves a problem we made ourselves, no system added on top to fix another one. A smaller game where everything connects beats a bigger one full of parts. The active combat goes into v2 and must play exactly as it feels on its own page (timing, reach, dodge, controls); how hard it is follows the learning and difficulty curve in the addition of the same day, in the same file.
 - **Main character:** the old prospector, with a leather cap, a brass head lamp and a natural warm-brown eye. In `v2/` and `active/` his eye, and everyone else's, is the rat's old near-black (`EYEC`), Daniel's pick of 2026-12-22.
 - **Fonts and text:**
   - Crimson Text Bold, except the VAULT and TRAINING HALL signs, which use Cardo Bold.

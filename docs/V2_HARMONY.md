@@ -215,6 +215,50 @@ After every step: push, a few lines on what changed, and a link that opens right
 
 ---
 
+# Addition of the same day: learning and difficulty
+
+> Daniel's second message of 2026-12-23, word for word. It belongs to §4 (the active combat goes into v2) and is built as part of the same work.
+
+Don't stop what you're doing. Build this in when you bring the active combat into v2, as part of the same work.
+
+One correction to the harmony message: it says to bring the combat in with "the same difficulty". Keep the same feel (timing, dodge, controls), but the difficulty now follows the curve below.
+
+## 1. New players meet the mechanics naturally
+
+Someone has just installed the game and knows nothing. He should discover it by playing, never by reading.
+
+- One new thing at a time, at the moment he first needs it, in a place where a mistake is cheap. Let him get comfortable with it, then use it for real, then combine it with what he already knows.
+- The situation teaches, not text. A slow, obvious blow that begs to be dodged teaches the dodge. At most, one short line from a character.
+- Don't show buttons, buildings or systems he can't use yet. Each one arrives when it has a reason to.
+- Spread new mechanics over the whole game, so there's always something left to discover.
+
+## 2. It really gets harder
+
+Today's fight with the rats and the mole is already fairly hard. That's too much for the beginning. Start medium-easy (never trivial), let today's level come later, and keep climbing well beyond it.
+
+The trap to avoid: the player gets stronger, the enemies' stats grow to match, and it all cancels out. There are more tools and more mechanics, but every fight is as hard as the first one. That feels like no progress at all.
+
+- Harder means the enemies ask more of you, not just that they have more health and damage: new attacks, trickier rhythms, feints, less time to react, and creatures that work well together.
+- The player should feel both kinds of progress. New places demand more skill than before. And when he goes back to an early floor, what once scared him is now easy.
+- Not a straight line. Pressure builds, peaks at a boss, then eases for a while before it climbs again.
+- Always fair. When he loses, he knows why and what to try next. No enemy needs one specific weapon or move.
+
+## 3. Bosses to look forward to, and to fear
+
+- Truly hard. A boss is a wall that you have to learn. Beating it for the first time should feel like a story worth telling a friend.
+- Fear starts long before the fight. You see signs of it, hear it through the rock, and people in town talk about it. By the time you stand at its door, you hesitate.
+- Each boss is a character of its own, with its own way of fighting. It tests what its world taught you, then surprises you with something new.
+- It gets more dangerous as the fight goes on, and every attack can be read and learned.
+- Each boss is clearly harder than the last.
+
+## 4. Check it
+
+- Measure how often players of different skill win each fight, from the first rat to the last boss, with the gear they'd really have by then. If the line is flat, the curve has failed. As a first target, most new players win their first fight, and almost nobody beats a boss on the first try.
+- Let a fresh agent start a new save with no explanations, and note where it gets confused or stuck.
+- Send Daniel links straight to three fights, with fitting gear: the first one, one in the middle, and a boss.
+
+---
+
 ## Progress
 
 | Step | State |
@@ -227,6 +271,6 @@ After every step: push, a few lines on what changed, and a link that opens right
 | 2d. Music in v2 | waiting |
 | 2e. Menu button and settings | waiting |
 | 3. The forced-feature test and the one-page plan | waiting |
-| 4. The core loop with the active combat | waiting |
+| 4. The core loop with the active combat, with the learning and difficulty curve of the addition above | waiting |
 | 5. The rest of the game, one area at a time, and the other animations | waiting |
 | 6. The final judge on a new save | waiting |
