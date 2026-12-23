@@ -1,0 +1,232 @@
+# Deepshift v2: the harmony pass
+
+> Daniel's message of 2026-12-23, word for word. It wins over every earlier message and design doc where they disagree. The progress table is at the end.
+
+Finish and deliver what you're working on now, then start this. Read it all first; the order of work is in §8.
+
+**Daniel's approval:** you may change anything in v2 from A to Z to bring the game into harmony. Merge features, remove them, replace them or redesign them from scratch, without asking about each one. §4 lists the few exceptions. Where this message disagrees with earlier ones, including the design docs, this one wins.
+
+**The goal:** every part of the game belongs with the others. Nothing feels forced, and nothing exists only to solve a problem that we created ourselves.
+
+## 0. How to read Daniel's notes (a standing rule: also add it to `CLAUDE.md`)
+
+Daniel has noticed a habit: he points at a problem, and the fix is to do the exact opposite of what he pointed at. He says a movement is too small, and it comes back as the biggest, wildest movement possible. Then that's the new problem. The digging swing in §5 is a good example of where this leads.
+
+A note tells you what's wrong. It doesn't tell you to run to the other end. The opposite is not always the best answer, and often isn't.
+
+For every design note, from now on:
+
+1. **Find the ideal on your own.** Ask what this thing should look, move or sound like at its very best, for this character, in this place. Start from that, not from the current version pushed the other way.
+2. **Find the real cause.** "Too small" may really mean stiff, weightless, badly timed or hard to read. Fix what makes it feel wrong, even if it isn't the thing he named.
+3. **Try a few versions across the range:** a gentle change, a medium one and a strong one. Put them side by side, in the real scene and at real size, and choose the one that looks most natural.
+4. **Before you push, ask:** would he now complain about the opposite? If so, you went too far.
+5. **Keep what was already good.** Change only what the note is about.
+
+This applies to every note in this message too.
+
+## 1. The forced-feature test
+
+Put every feature in the game through this test: each building, upgrade, currency, resource, stat, enemy rule, reward, gate, timer and mini-game. Judge as someone who has only just opened Deepshift and is very judgmental:
+
+1. **Does it feel forced?** Would he say, "The creator didn't know what to do here, so he put this in. Wow, how convenient"?
+2. **What problem does it solve, and did we create that problem?** If the problem exists only because of another feature of ours, remove the problem, not just its symptom.
+3. **What does it take from the rest of the game, and what does it give back?** If it could be cut out without anything else noticing, it isn't part of the game yet.
+4. **Would a player do it because he wants to,** or only because the game makes him? A chore is a fail.
+5. **Can you explain why it's there in one plain sentence about this world,** without mentioning balance or game design?
+
+Be strict, and question the very reason each thing exists. "It works" and "it took a long time to build" are not reasons to keep something.
+
+### Then test the features against each other
+
+Judging each feature alone isn't enough. Two things can each look fine and still feel like they come from different games. And something that feels forced alone can feel completely natural once the thing next to it changes. So run the forced test on the **relations** too:
+
+- **Map how the features connect.** For each one: what feeds it, what it feeds, and what the player usually does right before and after it. Look closely at features with no connections, and at pairs that sit side by side without touching.
+- **For every pair that meets, or should meet, ask:** do they help each other, ignore each other, compete for the same job, or contradict each other?
+- **Look for the change that makes two things fit.** If adjusting both of them, or only one, puts them in harmony so that neither feels forced any more, do that. It's the best fix there is, better than judging each one separately and removing it.
+- **The connection must be real.** Each one should make the other more interesting to play. Paying for A with a resource from B isn't harmony by itself, and neither is a bonus that links them only on paper. The new connection has to pass the five questions too.
+- **Don't force everything to connect to everything.** Some things are lovely precisely because they're simple, like petting the cat.
+- **Look at groups as well as pairs:** a whole building, a whole trip down and back up, a whole evening of play. After every change, check its neighbours again, because fixing one relation can break another.
+
+### Fixing what fails
+
+Choose in this order:
+
+1. Change it together with its neighbours so that they belong together.
+2. Merge it into something that already belongs.
+3. Redesign it from the start.
+4. Remove it.
+
+If a feature exists only to patch a problem we created, go straight to removing the problem. Never fix anything by adding another system on top. A smaller game where everything connects beats a bigger one full of parts.
+
+**Two examples from the brainstorm, both dropped:**
+
+- Creatures jam your mines, and you go down to free them. Daniel: it feels like a chore.
+- Defence towers that kill the creatures who attack the mines. We'd be inventing a problem just to sell its solution.
+
+**Watch for neat tables too.** If something exists because every row needed the same number of entries, it's filler.
+
+## 2. The biggest failure: the core loop
+
+Deepshift began as a pure mining tycoon. Then came combat, and things worth buying that don't just make more money. The two halves don't fit, and this needs rethinking from A to Z. Daniel's words, in short: you buy more mines, and then what?
+
+- If all prices rise with your income, nothing really changes. You bought them for nothing.
+- If they don't, you buy lots of mines and drown in money.
+
+**Daniel's direction:**
+
+- **You do the mining.** When you need a certain ore for something, you go and dig it yourself.
+- **Mines (the rigs) are not the heart of the game.** They're more of a luxury that gives you a bonus.
+- **Mining, mines and combat join in a smart way that feels natural,** as if the game had always been built like that.
+
+How to join them is yours to solve, and the solution must pass §1 like everything else. Design it around the active combat, which now goes into v2 (§4).
+
+**Your loop must answer these:**
+
+- After 20 hours, why does the player still go down into the mine?
+- At 1 hour, 5 hours and 20 hours: what does he want next, and how will it change the way he plays, not just his numbers?
+- What are coins for, so that they never become worthless and never become a treadmill?
+- What does a mine give him that he's glad to have but could live without?
+- Can you explain the whole loop to a new player in two sentences?
+
+If you need a table to explain it, it isn't natural yet.
+
+## 3. How to work
+
+1. **Make it safe to go back.** Before changing anything, tag the current version in git and keep it playable at its own link, so Daniel can compare old and new. Existing saves must keep working. If you remove something he already paid for, give back fair value.
+2. **Judge first.** Use a fresh agent that hasn't seen the code, the docs or our reasons, and let it play a new save. It gives every feature a verdict: belongs, or forced, with one sentence why. It also names the pairs that clash, ignore each other or do the same job. Then add what it couldn't see, such as the late game.
+3. **Write one page for Daniel:** the verdicts, the pairs you'll bring into harmony and how, what you'll merge, redesign or remove, and the new core loop in two sentences. Send it, and carry on without waiting for an answer.
+4. **Build the core loop first,** together with the active combat (after the quick steps in §5–§7). Everything else depends on it, and some forced features will disappear on their own once it's right.
+5. **Then go through the rest, one area at a time.** After each one, push and send a link that opens right at the change, with a few lines: what was forced, what you did, and why it belongs now. No six-hour silences.
+6. **Judge again at the end** with another fresh agent on a new save. Fix what it still calls forced, and repeat until it finds nothing serious.
+
+Check the economy in the simulator at 1, 5 and 20 hours. The player should neither drown in money nor run in place.
+
+## 4. What to protect, and what's approved
+
+Daniel loves these. Connect them better, but if one of them fails the test, ask him before removing it or changing what it is:
+
+- the feel of the active combat, and the dodge most of all
+- the look of the valley, the buildings, the characters and the animals
+- the Museum you walk through
+- relics as odd, specific objects, with builds the players discover themselves
+- the real risk: a lost fight destroys the relics you carry
+- endless training runs, and floors you keep forever
+
+**The active combat goes into v2: approved (23 Dec).** Daniel says it looks excellent. It replaces v2's old fights completely, and this cancels every earlier "don't merge" note.
+
+- **Bring it in exactly as it feels now:** the same timing, reach, dodge, controls and difficulty. Connecting it to the game must not change how it plays.
+- Fights start naturally from the mine itself. Weapons, skills, spells, potions, elites, guardians and the risk to carried relics all work through it.
+- Remove the old ring-and-guard combat and anything that only served it, including its tutorial lines and its effects on training stats. Don't leave two combat systems side by side.
+- Bring it in as part of building the core loop, so they're designed together. Keep the separate combat page as a quick test place that uses the same code.
+- **Relics:** many were written for the old ring and guard, and won't work any more. Where a relic breaks, use its new version from `V2_RELICS.md`, once it passes the test in §1. Tell Daniel which ones changed. He hasn't approved that list as final, so treat it as a first version he can still change.
+- Check that old v2 saves load properly, with their gear and relics.
+
+**The ores are different,** because the loop depends on them. Put `V2_ORES.md` through the same strict test and drop whatever fails, even if some ores end up with fewer uses than others. Then build only the part the loop really needs. Daniel's rule still holds: ores are not a ladder, and none of them ever becomes useless.
+
+## 5. Mining sounds, animations and the rat's jaw
+
+These are small and separate from the loop, so do them **first**, in quick steps, and push them on their own. Digging by hand is about to matter even more, so it has to look and sound good for hours.
+
+**Mining sounds.** Daniel: everything around digging is terribly noisy and unpleasant.
+
+- Go over every sound in the mine: the pick on the rock, falling chips, Power taps and streaks, coins, the rigs, the cart, and anything that repeats.
+- Replace the harsh ones with sounds that are soft by nature. Don't just turn them down. The pick should be a short, warm, earthy knock, not a sharp metallic clang.
+- What you hear every second must be the gentlest sound of all. Use several variations with small differences in pitch and loudness, so it never feels like a loop.
+- Many sounds at once must not add up to noise. Limit how many play together, keep the rigs far in the background, and don't play a coin sound for every single swing.
+- Test it as a mix: two minutes of digging beside working rigs, not one sound at a time. Send Daniel a page with old and new side by side, including that two-minute mix.
+
+**The miner's digging swing.** It looks goofy and wildly exaggerated: he throws the pick from far behind his back, over his head and down onto the rock at full force, on every single swing.
+
+- This is steady work he does all day, not a finishing blow. Give him a small, relaxed, economical swing: lift the pick to about the height of his head, in front of him or just above the shoulder, let its weight do the work, then a small bounce off the rock and back.
+- Don't overcorrect into a tiny, lifeless tap either (§0). It should have real weight and rhythm, and still be satisfying to watch a thousand times.
+- The body helps a little, with a slight bend and a shift of weight. The arms stay close to him, and nothing whips around.
+- Keep the big overhead blow for moments that earn it, such as a heavy attack. A perfect Power tap can be a bit stronger than a normal swing, but still natural.
+- This replaces the note in `CLAUDE.md` that his hands go back behind his head, as far as digging is concerned. Update that note.
+- Keep the digging speed and the income the same.
+
+**The rat's jaw.** Daniel: it looks as if someone broke its jaw and stuck it back on with a glue stick. This is his second note about it, so don't patch the current jaw again. What's wrong:
+
+- The head is a complete, closed shape, and the jaw is a separate sausage poking out from under it. They don't share an outline, so it looks stuck on.
+- The jaw starts far back, near the neck, and ends well before the snout does. So the mouth doesn't close, and the front tooth hangs in the air with nothing below it.
+- When it opens, the piece swings down by itself, while the cheek doesn't move.
+
+Redraw the whole head as one piece: snout, cheek, mouth line and lower jaw belong to one skull. When it's shut, you see a natural mouth line and a small chin under the snout, with the teeth sitting in the mouth. When it opens, the jaw hinges at the back of the cheek, and the skin of the cheek stretches with it. Look at how real rats' heads are built, then draw it in the house style. Check it shut, half open, wide open, biting, hurt and squeaking, in close-up and at game size. Keep the rest of the rat as it is.
+
+**Then go over every animation in the game,** for all characters, creatures, animals and moving objects, in v2 and on the combat page:
+
+- Natural, never exaggerated. The movement fits the weight of the thing and the effort of the action.
+- What a hand holds lines up with that hand, in every frame. The grip sits on the handle, the tool turns with the wrist, and both hands stay on a two-handed tool. Nothing dangles in the air, floats beside the hand, slides along it or cuts through the body.
+- Check each one as a strip of frames, close up, and also at normal speed. A frame can look fine while the movement looks silly.
+- Don't change how the active combat feels: its timing, reach and dodge stay exactly the same.
+- Send a short before/after clip or frame strip of the digging swing first.
+
+## 6. Music while he plays v2
+
+There's no music in v2 yet, only the six pitches on the `music/` page. When this message is done, Daniel wants to play v2 with music in it. This is an approval to put it straight in, without another round of pitches.
+
+**The mood:** calm and pleasant, but adventurous. Like setting out from a cosy village on a fine morning, with somewhere exciting to go. It should have a gentle forward pull, not a sleepy lullaby and not an epic battle.
+
+**The instruments:** harp and flute lead. The harp gives the rolling movement and the flute carries the tune. Around them, softly, use what gave round 2 its sense of adventure: short strings, a warm French horn answering in the distance, a light hand drum and plucked bass. None of the six pitches has this mix yet: "The Green Valley" has the harp and flute but is only calm, and round 2 has the adventure without them. So write a new arrangement or a new piece, whichever sounds more natural.
+
+**The sound:** real recorded instruments only, with the VSCO 2 samples and the sampler you already have. Nothing synthetic.
+
+**In the game:**
+
+- Town and buildings: the full piece, softly in the background.
+- The mine: the same tune, quieter and sparser, mostly harp with a little flute, so the two places feel like one world. Fade gently between them.
+- Fights: the music drops low, so the attack warnings stay clear.
+- It sits well under the sound effects, loops without a seam, and stays pleasant after half an hour.
+- Its volume is set in the new settings menu (§7). On iPhone, start after the first tap, and pause when the app goes to the background.
+- Load it separately, so it doesn't slow the start.
+
+**Make it easy to replace.** Daniel is composing the game's real music himself in FL Studio. Yours keeps the game company until his is ready, so swapping it should only mean replacing a file and its loop points. Write those steps in a few lines in `music-src/town/README.md`.
+
+Do this right after §5, so he already hears it in every link you send.
+
+## 7. A menu button and a settings screen
+
+Add a small menu button that opens the settings. Keep it to the very basics:
+
+- SFX volume
+- Music volume
+- a clear way back to the game
+
+Nothing else for now. Both settings are remembered. Sliding all the way down is off, so this replaces the horn button on the top bar: the menu button takes its place, and the bar doesn't get more crowded.
+
+**The look matters most here.** It must not look like something an AI made. It should feel like the settings of a beloved old hand-drawn game, with the nostalgic charm of Swords & Souls, but beautifully crafted, as if an artist drew every part of it by hand for this game. Take the feeling, and don't copy its actual menu.
+
+- Make it an object from this world, designed as one natural whole, not a panel with sliders on it. One direction to consider: a wooden board let down on ropes, like your knock-out sign, where each volume is a real thing you move, such as a lantern sliding along a rope or a brass lever in a slot. If you find a better idea that feels more natural here, use it.
+- The two controls belong to one family but can't be confused, each with its own small drawn picture. It's clear at a glance what they do and how high they're set.
+- They feel good to touch: they follow the finger exactly and settle softly. The SFX control plays a short, gentle sound when you let go, and the music changes while you drag.
+- The menu button is a small drawn object in the same style as the other plates, not a generic gear or three lines, but still obviously the menu.
+- The game pauses while the settings are open, also in the middle of a fight. It works with one thumb on the phone, upright or on its side, and with mouse and keyboard (Esc opens and closes it).
+- Before you push, put it next to a picture of the town. If it looks like it comes from a different, cheaper game, it isn't done. Send Daniel phone and desktop screenshots.
+
+## 8. The order of work
+
+1. Finish and deliver what you're working on now. Then save that version at its own link (§3).
+2. Quick steps, each pushed as soon as it's ready: the mining sounds, the digging swing and the rat's head (§5), then the music (§6) and the settings (§7).
+3. Judge the features alone and against each other, and send Daniel the one-page plan (§1, §3). Carry on without waiting.
+4. The core loop, together with the active combat (§2, §4).
+5. The rest of the game, one area at a time, each with a link. Go over the remaining animations (§5) along the way.
+6. The final judge on a new save, and fix what it finds.
+
+After every step: push, a few lines on what changed, and a link that opens right there.
+
+---
+
+## Progress
+
+| Step | State |
+|---|---|
+| 1a. The round in hand: fresh judges on the fight, and the Fireball and the venom made worth a press (`docs/V2_FIGHT.md`) | in work |
+| 1b. This version saved: git tag and its own link | waiting |
+| 2a. Mining sounds | waiting |
+| 2b. The digging swing | waiting |
+| 2c. The rat's head | waiting |
+| 2d. Music in v2 | waiting |
+| 2e. Menu button and settings | waiting |
+| 3. The forced-feature test and the one-page plan | waiting |
+| 4. The core loop with the active combat | waiting |
+| 5. The rest of the game, one area at a time, and the other animations | waiting |
+| 6. The final judge on a new save | waiting |

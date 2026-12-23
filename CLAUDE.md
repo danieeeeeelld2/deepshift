@@ -25,6 +25,13 @@ Daniel writes or speaks in Hebrew, sometimes in English. Reply in the language o
 - **Animations must really connect.** For example, the smith's hammer must truly hit the anvil. Verify contact in screenshots, don't assume it.
 - **Check before you claim.** Verify every visual fix at phone size, zoomed in, and measure it where you can. Never say something works without looking.
 - **Reverting:** when he dislikes a change, revert exactly that change and keep the unrelated fixes made with it.
+- **How to read his notes** (Daniel, 2026-12-23): a note tells you what is wrong. It never tells you to run to the other end; the opposite of what he pointed at is often the next problem ("too small" once came back as the wildest movement possible). For every design note:
+  1. Find the ideal on your own: how should this thing look, move or sound at its very best, for this character, in this place? Start from that, not from the current version pushed the other way.
+  2. Find the real cause. "Too small" may mean stiff, weightless, badly timed or hard to read.
+  3. Try a gentle, a medium and a strong version, side by side, in the real scene and at real size, and take the most natural one.
+  4. Before pushing, ask: would he now complain about the opposite? Then you went too far.
+  5. Keep what was already good. Change only what the note is about.
+- **The harmony pass** (Daniel, 2026-12-23, `docs/V2_HARMONY.md`, word for word): every part of v2 has to belong with the others. Nothing forced, nothing that only solves a problem we made ourselves, no system added on top to fix another one. A smaller game where everything connects beats a bigger one full of parts. The active combat goes into v2 and must play exactly as it feels on its own page.
 - **Main character:** the old prospector, with a leather cap, a brass head lamp and a natural warm-brown eye. In `v2/` and `active/` his eye, and everyone else's, is the rat's old near-black (`EYEC`), Daniel's pick of 2026-12-22.
 - **Fonts and text:**
   - Crimson Text Bold, except the VAULT and TRAINING HALL signs, which use Cardo Bold.
