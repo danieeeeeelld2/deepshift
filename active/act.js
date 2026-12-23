@@ -329,7 +329,7 @@ function actStep(rdt){A.shake=Math.max(0,A.shake-rdt*30);A.flash=Math.max(0,A.fl
   if(A.end){A.endT+=rdt;if(A.endT>1.4&&!A.card)aCard(A.end)}}
 function actLoop(now){const rdt=Math.min(.05,Math.max(0,(now-aLast)/1000));aLast=now;
   aFps+=(rdt-aFps)*.05;if(aFps>.026&&dprCap>2&&!document.hidden&&!window.__lockDpr){aSlowT+=rdt;if(aSlowT>2){dprCap=2;actSize();aSlowT=0}}else aSlowT=0;
-  if(A&&!window.__afrz)actStep(rdt);actRender(now);actHud();requestAnimationFrame(actLoop)}
+  if(A&&!window.__afrz)actStep(rdt);actRender(now);actHud();musTick(A&&A.phase==='fight'&&!A.end?.3:1);requestAnimationFrame(actLoop)}
 
 /* ---- drawing ---- */
 // a blow is read from the body: it winds up, holds there trembling, and its claws or teeth glint just before it lands

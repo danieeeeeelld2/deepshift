@@ -3494,6 +3494,25 @@ function snd(k,v=1,r=1,x,dl=0,tk){if(!M.snd||!ac||!SB||!SBUS||document.hidden||a
 // a run of perfect hits climbs the strings of a harp, one string at a time; from the ninth on it strolls among the upper ones, so that a long run never repeats one note
 let PLK=0;const pluck=(v,n)=>{if(n<9)PLK=Math.max(0,n|0);else{const d=[-2,-1,1,2][Math.random()*4|0];PLK=PLK+d<3||PLK+d>8?PLK-d:PLK+d}snd('note',v,1,undefined,0,PLK)};
 const tweet=()=>snd('tweet',1,1);
+/* ---------- music (music-src/town): one tune in two clothes, the whole band for the valley and its houses, a harp and a little flute for the mine.
+   Both files have the same bars and run in step, so on the way down one fades into the other in the middle of a phrase.
+   Another piece: replace the file, then set a = where its loop begins and len = how long the loop is, in seconds (raise ?v= too) ---------- */
+const MUS={town:{f:'music/town.mp3?v=1',a:.3,len:118.7,v:.26},mine:{f:'music/mine.mp3?v=1',a:.3,len:118.7,v:.24}};
+let MBUS=null,MUT=0;
+const musVol=()=>M.snd?1:0;
+// a file is fetched and unpacked by itself, after the start. At 32 kHz it holds all of it that can be heard, in less of the phone's memory
+function musLoad(k){const m=MUS[k];if(m.st||location.protocol==='file:'||performance.now()<(m.no||0))return;m.st=1;
+  fetch(m.f,{priority:'low'}).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc=ac;try{dc=new OC(2,64,32000)}catch(e){}
+    const p=dc.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(()=>{})})).then(b=>{m.b=b}).catch(()=>{m.st=0;m.no=performance.now()+3e4})}
+// every frame: which of the two is heard, and how loud. In a fight the music steps far back, so that every warning is clear
+function musTick(low){if(!ac||!SBUS)return;const vol=musVol(),run=ac.state==='running',here=scene==='mine'?'mine':'town',k2=here==='mine'?'town':'mine',now=ac.currentTime;
+  if(vol>0&&run){musLoad(here);if(MUS[here].b)musLoad(k2)}
+  if(low===undefined)low=FT?.3:mg?.6:1;
+  for(const k in MUS){const m=MUS[k];if(!m.b)continue;
+    if(!m.g){if(!run||!vol)continue;if(!MBUS){MBUS=ac.createGain();MBUS.connect(ac.destination)}if(!MUT)MUT=now;const s=ac.createBufferSource();m.g=ac.createGain();m.g.gain.value=0;m.w=0;s.buffer=m.b;s.loop=true;s.loopStart=m.a;s.loopEnd=m.a+m.len;s.connect(m.g);m.g.connect(MBUS);s.start(now,m.a+(now-MUT)%m.len)}
+    const w=k===here?m.v*vol*low:0;if(Math.abs(w-m.w)<1e-4)continue;const tau=!vol?.12:!m.on&&w?1.1:w<m.w?k===here?.28:.7:FT?.28:.9;m.w=w;if(w)m.on=1;m.g.gain.setTargetAtTime(w,now,tau)}}
+// the game is left: everything falls silent at once, and goes on from there when he is back
+document.addEventListener('visibilitychange',()=>{try{if(!ac)return;if(document.hidden)ac.suspend();else{SACT=performance.now();ac.resume()}}catch(e){}});
 // a foot comes down each time the stride is at its widest
 const footDown=(a,b)=>Math.floor(b/Math.PI-.5)>Math.floor(a/Math.PI-.5);
 // a creature's voice: A as it winds up, C before its heavy blow (a mole snorts and scrapes its claws), H when it's hurt (now and then, not at every blow), D as it falls
@@ -7490,7 +7509,7 @@ function fTap(x,y){const ft=FT;if(!ft||ft.end)return;const m=fightCam(),x0=(x-m.
 function settingsSheet(){showSheet(`<h3>Settings</h3><div style="display:grid;gap:10px;margin-top:8px"><button class="btn gold wide" data-a="setSnd">Sound: ${M.snd?'on':'off'}</button><button class="btn gold wide" data-a="setHand">Fight pads: ${M.lefty?'left':'right'} hand</button><button class="btn dark wide" data-a="close">Done</button></div>`)}
 
 /* ---------- input ---------- */
-addEventListener('pointerdown',sndOn,true);addEventListener('keydown',sndOn,true);
+for(const e of['pointerdown','touchend','click','keydown'])addEventListener(e,sndOn,true);// an iPhone lets sound begin as a finger lifts, not as it lands
 // the ring round a button is for whoever plays with the keyboard
 addEventListener('pointerdown',()=>document.body.classList.remove('kb'),true);addEventListener('keydown',()=>document.body.classList.add('kb'),true);
 // every wooden button answers with a small wooden click
@@ -7545,7 +7564,7 @@ function loop(now){
   fpsAvg+=(dt-fpsAvg)*.05;if(fpsAvg>.026&&dprCap>2&&!document.hidden&&!window.__lockDpr){slowT+=dt;if(slowT>2){dprCap=2;resize();slowT=0}}else slowT=0;
   update(dt);
   if(!mg)mvPlace();
-  if(!mg&&!room)hintTick();askTick();
+  if(!mg&&!room)hintTick();askTick();musTick();
   if(mg)mgDraw();else{render(now);if(FADE>0){FADE=Math.max(0,FADE-dt);g.save();g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=`rgba(24,14,8,${FADE/.18*.85})`;g.fillRect(0,0,SW,SH);g.restore()}hud();if(FT)fuiUpd();uiT+=dt;if(uiT>.1){uiT=0;updPanel()}}
   requestAnimationFrame(loop);
 }

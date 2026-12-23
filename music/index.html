@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deepshift town music: pick one</title>
+<title>Deepshift music</title>
 <style>
 @font-face{font-family:DSH;src:url(../fonts/ds-hand.woff)}
 @font-face{font-family:HEB;src:url(../fonts/karantina-hebrew-bold.woff)}
@@ -11,6 +11,7 @@
 body{margin:0;min-height:100vh;background:#cdb98f;color:#2e2419;font-family:DSH,HEB,sans-serif;display:flex;justify-content:center}
 main{width:100%;max-width:520px;padding:28px 16px 40px}
 h1{font-weight:400;font-size:38px;margin:0 0 18px;text-align:center}
+.o{font-size:29px;margin:30px 0 14px}
 .c{display:flex;align-items:center;gap:16px;background:#ead9b2;border:3px solid #3a2c1e;border-radius:16px;padding:16px;margin-bottom:16px}
 button{flex:none;width:72px;height:72px;border-radius:50%;border:3px solid #3a2c1e;background:#b98a4b;padding:0;cursor:pointer}
 button:active{background:#a67a3e}
@@ -25,9 +26,11 @@ p{margin:0 0 10px;font-size:20px;line-height:1.25;direction:rtl;text-align:right
 </style>
 </head>
 <body>
-<main><h1>Town music: pick one</h1><div id="l"></div></main>
+<main><h1>The music in the game</h1><div id="g"></div><h1 class="o">Older pitches</h1><div id="l"></div></main>
 <script>
 const T=[
+ {u:'../v2/music/town.mp3?v=1',n:'In the valley',d:'נבל וחליל מובילים, וקרן יער עונה מרחוק. מיתרים קצרים, בס ותוף יד ברקע.',L:118.7},
+ {u:'../v2/music/mine.mp3?v=1',n:'Down in the mine',d:'אותה מנגינה, שקטה ודלילה: כמעט רק נבל, עם קצת חליל.',L:118.7},
  {f:'setout',n:'4. Setting Out',d:'המנגינה של מספר 2, אבל יוצאת לדרך: קצב מהיר יותר, מיתרים קצרים, תוף יד רך וקרן יער שעונה.',L:96.8},
  {f:'road',n:'5. The Open Road',d:'מנגינה חדשה וקופצנית, פסנתר מתגלגל. בסוף קרן היער לוקחת את המנגינה.',L:92.0},
  {f:'hills',n:'6. Over the Hills',d:'דהירה קלה. מתחיל נמוך ומסתורי עם קלרינט, ואז הנוף נפתח.',L:77.44},
@@ -41,14 +44,14 @@ T.forEach(t=>{const e=t.e=document.createElement('div');e.className='c';e.innerH
  t.at=0;t.btn=e.querySelector('button');t.bar=e.querySelector('i');t.tm=e.querySelector('.s span');
  t.btn.onclick=()=>{if(cur===t||want===t)stop();else play(t,t.at)};
  e.querySelector('.b').onclick=v=>{const r=v.currentTarget.getBoundingClientRect();play(t,(v.clientX-r.left)/r.width*t.L)};
- document.getElementById('l').append(e)});
+ document.getElementById(t.u?'g':'l').append(e)});
 function stop(){want=null;if(cur){cur.at=pos(cur);const s=cur.src,g=cur.g;g.gain.setTargetAtTime(0,ac.currentTime,.06);s.stop(ac.currentTime+.4);cur=null}draw()}
 function pos(t){return(t.off+ac.currentTime-t.t0)%t.L}
 async function play(t,at){
  if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(e){}   // sound even when the iPhone's side switch is on silent
  ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
  stop();want=t;draw();
- try{if(!t.buf){const a=await(await fetch(t.f+'.m4a?v=1')).arrayBuffer();t.buf=await new Promise((y,n)=>ac.decodeAudioData(a,y,n));T.forEach(o=>{if(o!==t&&o!==cur)o.buf=null})}}
+ try{if(!t.buf){const a=await(await fetch(t.u||t.f+'.m4a?v=1')).arrayBuffer();t.buf=await new Promise((y,n)=>ac.decodeAudioData(a,y,n));T.forEach(o=>{if(o!==t&&o!==cur)o.buf=null})}}
  catch(e){if(want===t){want=null;draw();t.tm.textContent='Could not load. Tap to try again.'}return}
  if(want!==t)return;want=null;
  const s=t.src=ac.createBufferSource(),g=t.g=ac.createGain();s.buffer=t.buf;s.loop=true;s.loopStart=P;s.loopEnd=P+t.L;s.connect(g).connect(ac.destination);
