@@ -292,7 +292,7 @@ Each has a moment of its own: the Tonic undoes a mistake, the Berserker is for w
 | Spell | Mana | Effect | Price |
 |---|---|---|---|
 | Fireball | 30 | 1.6× a strike on the creature in front, then it burns for 4 s (8 ticks of 0.15×) | 6K (half of floor 3) |
-| Stone Wall | 40 | Takes the next blow whole; stands 6 s | 24K (half of floor 4) |
+| Stone Wall | 40 | Takes the next blow whole; stands 6 s, and behind it breath comes back 3× as fast (1.86 a second) | 24K (half of floor 4) |
 | Venom Cloud | 45 | Doubles the Venom on every creature (at most 30); a clean one gets 4 | 24K (half of floor 4) |
 | Lightning | 75 | 4× a strike on every creature at once, nothing else | 96K (half of floor 5) |
 
@@ -316,6 +316,18 @@ A careless player with Ground Slam against 4 rats on floor 5 (60 fights a cell):
 |---|---|---|---|---|
 | Daggers + Venom | 83% | 85% | 88% | 90% |
 | Pickaxe | 50% | 75% | 60% | 82% |
+
+What the Stone Wall is worth (floor 5, three hones, Ground Slam and Rock Shield, one Tonic; rats and moles: a careless player, 60 fights; the King: a careful one, 40 fights). Won, and health left of those won:
+
+| | No spell | Fireball | Stone Wall before | Stone Wall now |
+|---|---|---|---|---|
+| Two moles, Pickaxe | 90%, 35% | 95%, 37% | 92%, 45% | 98%, 44% |
+| Two moles, Daggers + Venom | 98%, 51% | 98%, 52% | 100%, 62% | 100%, 72% |
+| King, Pickaxe | 71%, 30% | 82%, 31% | 93%, 41% | 98%, 50% |
+| King, Warhammer | 91%, 39% | 100%, 43% | 100%, 48% | 98%, 52% |
+| King, Daggers + Venom | 99%, 36% | 99%, 38% | 100%, 57% | 100%, 57% |
+
+The Fireball ends a fight sooner, the Wall ends it healthier. Against four rats the Wall changes little: one of them breaks it at once.
 
 **What the sim shows** (§9, rows with pockets or spells):
 - **Three Tonics** lift a careful player against the King from 33-65% (by weapon) to 80-93%. They don't help a careless one at all: they only delay the loss.

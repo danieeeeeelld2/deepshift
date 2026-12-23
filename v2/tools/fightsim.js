@@ -58,9 +58,9 @@ const BOT=`window.__simBot=function(){const ft=FT;if(!ft||ft.end)return;const B=
     castSkill(i);B.sk++;return}
   // pockets: a Tonic when low; the Berserker while healthy; Stoneskin when a blow is coming and there is breath to guard it
   if(ft.pk0&&ft.potCd<=0&&ft.sta>=1){const i=M.pk.findIndex(p=>p&&(p.k==='tonic'?ft.hp<ft.max*.35:p.k==='bers'?ft.t>1&&ft.hp>ft.max*.5&&!ft.bers&&!ft.skin:p.k==='skin'?!ft.skin&&r&&B.gp>0&&ft.sta>=2:false));if(i>=0){drinkPk(i);B.pot=(B.pot||0)+1;return}}
-  // spells: the Wall just before a heavy blow; Lightning and the Cloud on a group (or the King); Fireball whenever it is up, unless saving for Lightning
+  // spells: the Wall just before a heavy blow, or when he is out of breath; Lightning and the Cloud on a group (or the King); Fireball whenever it is up, unless saving for Lightning
   if(ft.spl){const lf2=liveFoes().filter(o=>!o.und),hasB=M.spE.includes('bolt');for(let j=0;j<2;j++){const k=M.spE[j];if(!k||ft.mana<SPELL[k].mana)continue;
-    if(k==='wall'&&!(r&&f.atk.heavy&&r.T-r.t<.9&&!ft.wall))continue;if(k==='bolt'&&lf2.length<2)continue;if(k==='fire'&&hasB&&lf2.length>=2&&ft.mana<75)continue;if(k==='cloud'&&(M.inf[ft.wpn]==='venom'?Math.max(...lf2.map(o=>o.ven||0))<8:lf2.length<2))continue;if(castSpell(j)){B.spl=(B.spl||0)+1;return}}}
+    if(k==='wall'&&!(r&&!ft.wall&&(f.atk.heavy&&r.T-r.t<.9||ft.sta<1.5)))continue;if(k==='bolt'&&lf2.length<2)continue;if(k==='fire'&&hasB&&lf2.length>=2&&ft.mana<75)continue;if(k==='cloud'&&(M.inf[ft.wpn]==='venom'?Math.max(...lf2.map(o=>o.ven||0))<8:lf2.length<2))continue;if(castSpell(j)){B.spl=(B.spl||0)+1;return}}}
   const lf=liveFoes().filter(o=>!o.und);if(!lf.length)return;const caller=lf.find(o=>o.st==='call');const tg=caller||lf.reduce((a,b)=>a.hp<b.hp?a:b);ft.tgt=tg;
   if(!ready(ft.t)||ft.hitF||ft.gd!==null)return;
   let hv=false;if(ft.sta>=2+keep&&B.gp>0||ft.sta>=2&&B.gp===0){if(tg.st==='brace'||caller)hv=true;else if(tg.stun>W.charge+.35)hv=true;else if(W.stag&&(tg.stg||0)>=.95)hv=true;

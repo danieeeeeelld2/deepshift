@@ -4571,7 +4571,9 @@ function exSay(e){if(e.t==='case')return jPages().length?'It still smells of lam
   const src=(M.ssrc||{})[e.k];if(src==='forge')return 'The smith forged you whole again. Still warm.';if(src&&src.startsWith('boss:'))return `Took you off the ${src.slice(5)} himself.`;if(src)return `Found you in a ${src}, didn't I.`;return 'There you are. Polished up nicely.'}
 // the card: what it is, where it is now, and when
 const fmtD=t=>{const d=new Date(t);return `${d.getDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${d.getFullYear()}`};
-function relWhere(k){const own=M.inv.filter(r=>r.k===k);if(!own.length)return 'Lost in a fight. A plaster copy keeps its place.';return own.some(r=>M.carry.includes(r.id))?'On your belt.':'In the Vault.'}
+// (when the best one of its kind is gone and a lesser one is left, it says so)
+function relWhere(k){const own=M.inv.filter(r=>r.k===k);if(!own.length)return 'Lost. A plaster copy keeps its place.';
+  const b=own.reduce((a,r)=>LBI[r.lb]>LBI[a.lb]?r:a),on=M.carry.includes(b.id);return LBI[b.lb]<LBI[M.seen[k]]?`That one is lost. Your ${LB[LBI[b.lb]].n} one is ${on?'on your belt':'in the Vault'}.`:on?'On your belt.':'In the Vault.'}
 function hcLines(k){const L=hallLay();
   if(k[0]==='a'){const a=L.aw[+k.slice(1)].a,t=M.ach[a.k];if(!t)return a.hid?[{t:'Under the cloth',b:1},{t:'Only luck lifts this one.'}]:[{t:a.n,b:1},{t:(a.todo||a.h)+'.'},{t:'Not earned yet.',s:1}];
     const d=M.achD[a.k]||{},x=[{t:a.n,b:1},{t:a.took}];if(a.k==='deep')x.push({t:`Deepest floor: ${M.deep}.`});if(a.k==='tally')x.push({t:`Guardians beaten: ${gdWins()}.`});if(d.k&&RELIC[d.k]&&a.o!=='cert')x.push({t:(a.k==='trag'?'Lost: ':'')+RELIC[d.k].n+'.',lb:d.lb});x.push({t:'Earned '+fmtD(t)+'.',s:1});return x}
@@ -4901,7 +4903,7 @@ const POTK=['tonic','bers','skin'];
 const potPrice=k=>Math.max(POT[k].b,Math.round(POT[k].s*allRate()));
 const SPELL={
   fire:{n:'Fireball',mana:30,pg:'A heavy hit, then it burns for 4 seconds.',d:'A heavy hit on the creature in front of you, and it burns for 4 seconds.',c:'#e8843a',lv:3,say:"Fire. Even the rock-hided ones fear it."},
-  wall:{n:'Stone Wall',mana:40,pg:'Takes the next blow whole. Lasts 6 seconds.',d:'Stones rise in front of you and take the next blow whole. They stand for 6 seconds.',c:'#a59c8e',lv:4,say:'Cast it before the big one lands, not after.'},
+  wall:{n:'Stone Wall',mana:40,pg:'Takes one blow. You catch your breath.',d:'Takes the next blow whole. Behind it your breath comes back fast. Lasts 6 seconds.',c:'#a59c8e',lv:4,say:'Out of breath? Stand behind it for a moment.'},
   cloud:{n:'Venom Cloud',mana:45,pg:'Doubles the Venom on every creature.',d:'A green cloud settles on every creature and doubles its Venom. A clean one gets 4.',c:'#8ab84e',lv:4,say:'Goes well with poisoned daggers, I hear.'},
   bolt:{n:'Lightning',mana:75,pg:'The whole line takes four swings at once.',d:'The whole line takes four swings at once. Worth saving your mana for.',c:'#9fd8ee',lv:5,say:'Hits them all. Costs you dearly.'}};
 const SPK=['fire','wall','cloud','bolt'],MANA=100;
@@ -5767,7 +5769,7 @@ const apprEye=()=>medals('app')>=3,prizeOf=w=>w.rl||(w.rl=dropRoll()),prizeN=r=>
 const CRIT=2.2;
 // breath: the miner's one fighting resource, brass pips on his card. Guards, heavy swings, skills and the potion spend it;
 // it comes back on its own (a little with every perfect strike), and a perfect parry gives back what the guard cost
-const staMax=()=>5+Math.round(rAdd('sta')),STAR=.62,HVY=2;
+const staMax=()=>5+Math.round(rAdd('sta')),STAR=.62,WBR=3,HVY=2;// WBR: behind the Stone Wall his breath comes back this many times as fast
 
 let FT=null;          // the fight in progress (null when none)
 const fui=$('fui');
@@ -6971,7 +6973,7 @@ function fightUpd(dt){if(window.__frz)return;// test-only: freeze the fight for 
   if(ft.tok&&(ft.tok.dead||!['wind','brace','call'].includes(ft.tok.st)))ft.tok=null;
   if(ft.hadTok&&!ft.tok){const n=liveFoes().length;ft.nextAtk=ft.t+PACKGAP}ft.hadTok=!!ft.tok;
   // breath comes back on its own, after a short pause when spent; the chain fades if you stop striking
-  if(ft.staT>0)ft.staT-=dt;else ft.sta=Math.min(ft.staMax,ft.sta+STAR*dt);ft.staX=Math.max(0,(ft.staX||0)-dt*2);
+  const bk=ft.wall>0?WBR:1;if(ft.staT>0)ft.staT-=dt*bk;else ft.sta=Math.min(ft.staMax,ft.sta+STAR*bk*dt);ft.staX=Math.max(0,(ft.staX||0)-dt*2);
   if(ft.chain&&ft.t-ft.chT>2.5)ft.chain=0;
   if(ft.lt.length){const due=ft.lt.filter(x=>ft.t>=x.at);if(due.length){ft.lt=ft.lt.filter(x=>ft.t<x.at);due.forEach(x=>{if(FT===ft)x.fn()})}}
   {const cr=rMul('cdRate');ft.cd=ft.cd.map(c=>Math.max(0,c-dt*cr))}

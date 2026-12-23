@@ -1105,7 +1105,7 @@ This answers §1 and §2 of the playtest notes. Daniel was asleep, so these deci
 - Skills and potions spend breath, and spells spend mana, so a spell never competes with a guard.
 - **Spells:**
   - Fireball (30 mana): flies to the creature in front. It hits for 1.6× a strike, then the creature burns for 4 s (another 1.2×).
-  - Stone Wall (40): a stack of stones rises in front of you and takes the next blow whole. It stands for 6 s.
+  - Stone Wall (40): a stack of stones rises in front of you and takes the next blow whole. It stands for 6 s, and behind it your breath comes back three times as fast (since 23 Dec 2026).
   - Venom Cloud (45): doubles the Venom on every creature, for a Venom build. A clean creature gets 4.
   - Lightning (75): bolts from the ceiling hit every creature for four strikes at once (until 23 Dec: 2.4× and a short stun).
 - **The decision:** Fireball is the best value on one creature, and Lightning on two or more. Saving for Lightning means skipping Fireballs.
@@ -1233,7 +1233,7 @@ A fresh reviewer who had never played wrote down what each thing in each buildin
 - **Three potions instead of four, each for a moment of its own.** Tonic: I survive one more mistake. Berserker Brew: I strike much faster and harder and pay for it in blood, so I drink it when the creature can't hit back. Stoneskin Draught: every guard is a perfect parry, so I drink it when a flurry is coming.
 - **Gone:** Quickdraw. It and the Berserker were one sentence, "I deal more for a while"; the Berserker now does both. A Quickdraw in an old save's pocket is a Berserker Brew.
 - **Redesigned:** the old Stoneskin halved blows, which Stone Wall and Rock Shield already do. The Venom Cloud put 4 Venom on everyone, which the poisoned edge does by itself; now it doubles what you have built up, so it is a reason to build Venom (Daniel: "A Venom spell feeds a Venom build").
-- **Kept as they are:** Tonic, Fireball, Stone Wall, the pockets, the loops, the prices. (Lightning got its own purpose with the trainer's moves, see below.)
+- **Kept as they are:** Tonic, Fireball, the pockets, the loops, the prices. (Lightning and Stone Wall got a purpose of their own later, see below.)
 
 **The Training Hall** (done). Its reason to visit: it is the only place where the miner himself gets better, and where he learns moves.
 - **One purpose for each station.** Strength: I hit harder. Agility: I am quicker. Appraisal: fights bring me more. Endurance: I last longer. The coach says it at the first tap on a closed station; the second tap pays.
@@ -1247,7 +1247,7 @@ A fresh reviewer who had never played wrote down what each thing in each buildin
 - **Ground Slam: everything stops.** Whatever a creature is doing ends: a wind-up, a call for help, a brace, even the King's digging. It stands open for a moment. The Slam itself does hardly any harm; what you do with the moment is up to you. It costs 2 breaths instead of 3.
 - **Lightning: four swings at once, on the whole line.** Pure harm, no stun. It takes three quarters of your mana, so you save up for it. What you don't spend stays for the next fight: that makes saving a real choice ("Spend it now on a small spell, or save it for a big one?", Daniel). Before, a pack was dead before the mana was there, and the simulator's players never cast it.
 - **Rock Shield: drop your guard.** For 6 s blows do a quarter of their harm and don't break your swing, and each blow you let through throws a stone back at whoever struck: the harder the blow, the harder the stone. So it turns the guard question around: with the shield up you want to be hit, best by the heaviest blow. The five stones are its clock (one sinks every 1.2 s) and what it throws.
-- **Stone Wall** stays: one blow gone, whole, bought with mana instead of breath.
+- **Stone Wall: a moment to breathe.** It takes the next blow whole, as before, and behind it your breath comes back three times as fast (`WBR`). Two fresh reviewers in a row had said that a wall which only stops one blow is a perfect parry you pay for. Now it is what you cast when you have no breath left: about three breaths later you are back, and a move you could not pay for is ready.
 - The coach says after a Silver what Gold would teach (`goldFor`), and his two demonstrations show the new moves.
 - The fight simulator plays the new moves (`v2/tools/fightsim.js`); the balance page has the new table and the moves side by side.
 
@@ -1258,6 +1258,7 @@ A fresh reviewer who had never played wrote down what each thing in each buildin
 - **Redesigned: the old journal's page.** It was only a story. Now a page tells what the old miners learned about the guardian of its world, and the game says it nowhere else. Page 1 is about the Burrow King: while one of his rats still lives he waits below, so you can catch your breath, and a guard raised just as the ground breaks open leaves him stunned (`JOURNAL`, true to `kingAI` and `foeHit`; if those change, the page changes with them).
 - **The way there:** the miner knows what the page is about when he finds it in the geode on floor 5, and after a lost fight with the King he remembers it, as long as he has not read it. Whoever read the old words and still has the King ahead finds the page new again, once (`M.jpv`).
 - **Kept as they are:** the pedestals with their gaps, the plaster copies, the frames on the wall.
+- **Second look** by another fresh reviewer: everything earned a "keep" except two things on the wall that say again what stands elsewhere in the hall: the five paintings of the first Rare to Celestial, and the chalk tally of guardians, which has one mark until there are rematches. Both are on Daniel's own list, so they stay; he knows. It also asked what the card says when the best relic of a kind is lost and a lesser one is left. It said "In the Vault.", which was not true of the one on show. Now it says "That one is lost. Your Rare one is in the Vault." (`relWhere`).
 - **Found on the way:** a creature that was stunned while it came out of the ground stayed there: the King after exactly this parry, and rats hit by Lightning while they climbed out. You could not see what you were hitting, and the rats went on biting unseen. Now whatever stops a creature on its way up, it comes all the way out (`f.rise` in `foeAI`), and the parry throws the King back out of his hole.
 - `v2/?go=museum&at=journal` stands him beside the glass case.
 
