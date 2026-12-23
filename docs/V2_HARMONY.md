@@ -264,10 +264,11 @@ The trap to avoid: the player gets stronger, the enemies' stats grow to match, a
 | Step | State |
 |---|---|
 | 1a. The round in hand: fresh judges on the fight, and the Fireball and the venom made worth a press (`docs/V2_FIGHT.md`) | in work |
-| 1b. This version saved: git tag and its own link | waiting |
+| 1b. This version saved: git tag `v2-before-harmony`, playable at `/deepshift/before/` (its own save, begun from a copy of the v2 save) | v2 done; the combat page follows with 1a |
 | 2a. Mining sounds | waiting |
 | 2b. The digging swing | waiting |
 | 2c. The rat's head | waiting |
+| 2c+. The characters (Daniel, same day, in Hebrew: "רציתי להגיד שהעיצוב של המשחק כבר ממש השתפר אבל זה מרגיש ששעיצוב הדמויות לא השתפר יחד איתו"): find what they lack beside the rest of the valley, a few directions side by side to him first, then the game | waiting |
 | 2d. Music in v2 | waiting |
 | 2e. Menu button and settings | waiting |
 | 3. The forced-feature test and the one-page plan | waiting |
