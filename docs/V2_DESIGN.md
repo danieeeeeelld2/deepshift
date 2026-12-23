@@ -484,6 +484,8 @@ Every future relic, up to the planned 400, must pass these rules and the art rul
 ### 3. The 20 relics
 The numbers below are Common values. Rarity scales the numbers. Extra Legendary and Mythic lines should also follow from the object.
 
+*(Note of 2026-12-23: a rewrite of all 20 for the active combat is proposed in `V2_RELICS.md` and waits for Daniel. Until then this table holds.)*
+
 **Slice A (12):**
 
 | Relic | Icon | Ability | Role |

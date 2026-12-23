@@ -23,7 +23,7 @@ So there are five ways to earn them: wait, keep your floors clear, fight, play w
 | The mine | A **pipe** joins three rigs that stand in a row: a perfect Power tap on one pays on all three, and so does a gold rush. One pipe on a floor. |
 | The Forge | An **inlay** joins an element to the blade. A blade has one groove, so another element means a new inlay. |
 | Potions & Spells | A **coil** joins two potions in one bottle: one pocket, one sip, both effects. |
-| A fight | A **wire** joins two creatures: for a few seconds, what you do to one happens to the other. It takes a potion pocket. |
+| A fight | A **chain** joins two creatures by the leg: neither gets farther from the other than the chain, and when one falls, the other falls too. It takes a potion pocket. |
 
 *Why you still need it later:* every new floor wants its pipe, every build another inlay, every ride its bottles.
 
@@ -77,13 +77,13 @@ You never spend it. You set it in one thing, and move it whenever you are in tow
 
 1. **An ore is an ore on every floor.** One piece of Copper from floor 1 is worth the same as one from floor 50, and no ore is worth more coins than another: a vein's coins depend only on its floor.
 2. **It never floods.** Only your five deepest floors send ore up, and a crate has a brim. A use costs at least a quarter of a crate, so you always choose.
-3. **Whatever you prepare takes the place of something else.** Potions, double bottles, the wire and the locked spell share the same three pockets. A blade has one groove: an element or a silver edge. One thread, one bait, one locked kit. So it is a choice and not a shopping list before every ride.
+3. **Whatever you prepare takes the place of something else.** Potions, double bottles, the chain and the locked spell share the same three pockets. A blade has one groove: an element or a silver edge. One thread, one bait, one locked kit. So it is a choice and not a shopping list before every ride.
 4. **A new weapon tier, once per world, takes the same amount from every crate.** Nobody can skip an ore.
 5. **The hone goes.** +12% damage is Strength (the Training Hall) in another costume. What you paid for it comes back.
 
 ## The first small step, if the answer is yes
 
-One use for each ore, so that all five can be felt in the first world: the **pipe**, the **thread**, the **bait**, the **locked spell**, and the first **Diamond** in the lamp or the weapon. The rest follows a few at a time. The inlay for other elements, the wire in a fight and the gold leaf wait for the things they belong to (more elements, the new combat, reforging).
+One use for each ore, so that all five can be felt in the first world: the **pipe**, the **thread**, the **bait**, the **locked spell**, and the first **Diamond** in the lamp or the weapon. The rest follows a few at a time. The inlay for other elements, the chain in a fight and the gold leaf wait for the things they belong to (more elements, the new combat, reforging).
 
 ## Questions for Daniel
 
