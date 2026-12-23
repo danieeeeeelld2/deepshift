@@ -7063,22 +7063,27 @@ function ratArt(P){const fur=P.fur||'#7c6a5c',fur2=P.fur?sh(fur,.16):'#68584c',b
   // head: rises and the jaw drops on the wind-up
   tf(.17,-.33,1,()=>{g.rotate(-.12*w);
     {const c=T0.inverse().multiply(g.getTransform()).transformPoint(new DOMPoint(-.06,-.01));P.go=[c.x-.11,c.y+.34]}// where its shoulder has gone: the mark on the target follows it
-    // a short lower jaw under the snout: shut, only the chin shows behind the teeth; it opens from the cheek, and the mouth inside is one dark shape
-    const ja=.7*w+.5*l,jx=.07,jy=.02,jc=Math.cos(ja),js=Math.sin(ja),J=(x,y)=>[jx+(x-jx)*jc-(y-jy)*js,jy+(x-jx)*js+(y-jy)*jc];
-    if(ja>.06){const a=J(.25,.05),b=J(.19,.045),m=PL([.1,.03,.315,.045,.3,.07,(.3+a[0])/2-.03,(.07+a[1])/2,...a,...b,...J(.1,.05)]);cel(m,'#6a2e2a',{sd:0,lw:.9});
-      fl(SP([...J(.12,.03),...J(.18,.018),...J(.232,.034),...J(.225,.052),...J(.13,.052)]),'#b8686a')}
-    tf(jx,jy,1,()=>cel(SP([-.06,-.02,.05,.018,.13,.026,.186,.022,.2,.045,.17,.072,.08,.084,-.02,.066]),sh(fur,.04),{sd:.02,dx:-.4,sc:fur2,lw:.95}),ja);
-    if(ja>.2)cel(SP([...J(.226,.05),...J(.23,.018),...J(.252,.02),...J(.254,.05)]),'#e6d6b4',{sd:0,lw:.6});
-    const H=SP([-.06,-.08,.02,-.18,.14,-.2,.28,-.12,.4,-.03,.42,.03,.32,.06,.14,.07,-.02,.05]);cel(H,fur,{sd:.05,dx:-.5,sc:fur2,lw:1});
-    cel(EL(.43,.0,.035,.03),pink,{sd:.01,lw:.75});
-    // buck teeth under the snout
-    cel(SP([.3,.055,.34,.055,.335,.1,.305,.1]),'#e6d6b4',{sd:0,lw:.6});
-    // ear: round, pink inside
-    cel(EL(.03,-.17,.075,.085,-.3),fur,{sd:.02,lw:.9});fl(EL(.035,-.165,.045,.055,-.3),pink);
-    // eye: a bead (squeezed shut when hurt or stunned)
-    if(hu>.35||P.stun||dd)stk(SO([.18,-.075,.21,-.06,.24,-.075]),.9,'#2a1a14');else{fl(EL(.21,-.075,.028,.03),'#2a1a14');fl(EL(.202,-.087,.009),'rgba(255,240,220,.85)')}
-    // whiskers
-    [[.38,-.01,.55,-.06],[.38,.01,.56,.02],[.37,.0,.5,.08]].forEach(([a,b,c,d])=>stk(SO([a,b,(a+c)/2,(b+d)/2-.01,c,d]),.35));
+    // one skull: snout, cheek and lower jaw are one shape with one outline, and the mouth is a cut in it that runs back to the cheek.
+    // mo: how far the jaw is down (radians). It turns on the joint under the ear; the skin of the cheek and the throat goes along, the more the further forward it lies
+    const mo=Math.max(.6*w,.5*l,.2*hu*(1-w)),J=(x,y,k=1)=>{const c=Math.cos(mo*k),s=Math.sin(mo*k),dx=x-.03,dy=y+.02;return[.03+dx*c-dy*s,-.02+dx*s+dy*c]},op=mo>.05,q=Math.min(1,mo/.6);
+    const cn=J(.178-.014*q,.05,.5),N=[-.045,.03],C=J(.265,.109),Q=J(.055,.13,.5),B2=u=>[(1-u)*(1-u)*N[0]+2*u*(1-u)*Q[0]+u*u*C[0],(1-u)*(1-u)*N[1]+2*u*(1-u)*Q[1]+u*u*C[1]];
+    const H=SP([-.06,-.08,.02,-.18,.14,-.2,.28,-.125,.385,-.05,.436,-.004,.424,.034,.392,.055,.345,.058,.28,lerp(.051,.046,q),lerp(.232,.214,q),lerp(.05,.052,q),
+      cn[0]+.012*q,cn[1]-.012*q,cn[0]-.004*q,cn[1],cn[0]+.008*q,cn[1]+.014*q,
+      ...J(.225,.054),...J(.3,.057),...J(.37,.057),...J(.398,.073),...J(.366,.099),...C,...B2(.75),...B2(.5),...B2(.25),...N]);
+    if(op){const a=[.375,.05],b=J(.372,.07),m=new Path2D(),u=[lerp((a[0]+b[0])/2,cn[0],.3),lerp((a[1]+b[1])/2,cn[1],.3)];m.moveTo(cn[0]-.01,cn[1]);m.lineTo(.2,.03);m.lineTo(...a);m.quadraticCurveTo(...u,...b);m.lineTo(...J(.24,.08));m.lineTo(...J(.15,.07,.7));m.closePath();cel(m,'#6a2e2a',{sd:0,lw:.9});
+      g.save();g.clip(m);fl(SP([...J(.15,.045,.7),...J(.21,.034),...J(.262,.036),...J(.284,.054),...J(.25,.085),...J(.14,.08,.7)]),'#b8686a');g.restore();
+      cel(SP([...J(.33,.07),...J(.332,.034),...J(.34,.01),...J(.36,.008),...J(.368,.036),...J(.37,.07)]),'#e6d6b4',{sd:0,lw:.7})}
+    cel(H,fur,{sd:.05,dx:-.5,sc:fur2,lw:1});
+    // the upper teeth come out from under the lip and, with the mouth shut, rest on the lower lip
+    {const L=[.436,-.004,.424,.034,.392,.055,.345,.058,.28,lerp(.051,.046,q)],c=SO(L);g.save();{const k=new Path2D(c);k.lineTo(.28,.3);k.lineTo(.5,.3);k.lineTo(.5,-.004);k.closePath();g.clip(k)}
+      cel(SP([.342,.04,.379,.04,.381,.066,.374,.087+.02*q,.352,.089+.02*q,.343,.066]),'#e6d6b4',{sd:0,lw:.7});g.restore();g.save();g.beginPath();g.rect(.328,.0,.07,.08);g.clip();ink(c,1);g.restore()}
+    cel(EL(.43,-.012,.034,.03),pink,{sd:.01,lw:.75});
+    // ear: round, pink inside; it lies back when the rat bites or squeals
+    tf(.03,-.12,1,()=>{cel(EL(0,-.05,.075,.085,-.3),fur,{sd:.02,lw:.9});fl(EL(.005,-.045,.045,.055,-.3),pink)},-.5*q);
+    // eye: a bead (squeezed shut when hurt or stunned); the lid comes down toward the nose when it means it
+    if(hu>.35||P.stun||dd)stk(SO([.18,-.075,.21,-.06,.24,-.075]),.9,'#2a1a14');else{const a=[.176,-.102],b=[.25,lerp(-.1,-.074,q)],k=q>.12;g.save();if(k){g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(.27,0);g.lineTo(.15,0);g.closePath();g.clip()}fl(EL(.21,-.075,.028,.03),'#2a1a14');fl(EL(.202,lerp(-.087,-.079,q),.009),'rgba(255,240,220,.85)');g.restore();if(k)stk(SO([...a,(a[0]+b[0])/2,(a[1]+b[1])/2-.004,...b]),.8)}
+    // whiskers: they grow from the pad of the upper lip and pass above and below the nose
+    [[.348,-.022,.4,-.062,.5,-.108],[.352,.006,.43,.036,.545,.046],[.346,.024,.408,.066,.48,.124]].forEach(a=>stk(SO(a),.35));
     // a squeak for help: rings of sound roll out of its open mouth
     if(P.call){g.save();g.lineCap='round';for(let i=0;i<3;i++){const q=(t*1.8+i/3)%1,r=.06+.26*q,a=new Path2D();a.arc(.36,.06,r,-.7,.7);g.globalAlpha=Math.min(1,(1-q)*2);g.lineWidth=OLW*2.2/K;g.strokeStyle=OUT;g.stroke(a);g.lineWidth=OLW/K;g.strokeStyle='#f3e6c8';g.stroke(a)}g.restore()}});
   {const x=-.15+st,c=mix(fur,fur2,.3),q=g.createLinearGradient(0,-.29,0,-.15),f=new Path2D('M-.13 -.31'),a=(p,go)=>{p[go?'moveTo':'lineTo'](-.12,-.3);p.bezierCurveTo(-.03,-.27,-.02,-.13,x+.03,-.06);p.quadraticCurveTo(x+.026,-.03,x,-.027);p.quadraticCurveTo(x-.026,-.03,x-.031,-.048)},o=new Path2D();
