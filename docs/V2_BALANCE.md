@@ -74,9 +74,9 @@ Rebuilt in N1 (Daniel's playtest: "too easy, and it feels forced"). There are no
 
 | Skill | Breath | Cooldown | Effect | Where from |
 |---|---|---|---|---|
-| Ground Slam | 3 | 8 s | 2.5× damage to every creature, +40% Stagger. It breaks braces and cuts off calls and wind-ups (a guardian's wind-up can't be cut). | Gold in Pickaxe Strike |
+| Ground Slam | 2 | 8 s | Whatever a creature is doing stops: a wind-up, a call, a brace, the King's digging. It stands open for 1.3 s (a guardian 0.6 s). Only 1× a strike to each; +40% Stagger (half on a guardian). | Gold in Pickaxe Strike |
 | Smoke Step | 1 | 6 s | Vanish and hop back. A blow that lands in the smoke is a perfect dodge and resets every cooldown. | Gold in Cart Run |
-| Rock Shield | 2 | 10 s | Soaks 35% of your HP for 6 s and throws half of each blow back. | Gold in Beam Brace |
+| Rock Shield | 2 | 10 s | For 6 s a blow does a quarter of its harm and doesn't break your chain or your heavy. A blow you let through, with no guard up, throws one stone back: 24 × power × the strength of that blow. | Gold in Beam Brace |
 | Detonate | 2 | 5 s | Blows every charge now, 30% harder. With no charges, a blast in front of you. It sets off reactions. | the Burrow King, the first time |
 | Spark Chain (Slice B) | 2 | 9 s | Lightning through up to 4 creatures: 1.8× damage and 3 element stacks each. | the Prism Golem |
 | Second Wind (Slice B) | 2 | 22 s | Heal 35% and strike 30% faster for 5 s. | elites |
@@ -187,7 +187,7 @@ One at a time, 90 seconds apart, never on a timer.
 - **Good:** guards 85%, half perfectly.
 - **Pro:** guards 95%, three quarters perfectly.
 
-**Miner stats** (Strength / Agility / Appraisal / Endurance): new 0/0/0/0, early 3/2/1/2, mid 6/4/2/5, late 10/6/4/8. Each row is 16 fights (10 for the King), so a row can swing about ±10% between runs, and a King row ±20%.
+**Miner stats** (Strength / Agility / Appraisal / Endurance): new 0/0/0/0, early 3/2/1/2, mid 6/4/2/5, late 10/6/4/8. Each row is 16 fights, or 40 for a careful player against the King, so a row can swing about ±10% between runs. Measured again on 23 Dec 2026, with the new Ground Slam, Rock Shield and Lightning.
 
 **Pockets and spells (N4):** unless a row says otherwise, the miner carries one Tonic (25%) and no spells. The last column is the average number of potions drunk and spells cast per fight.
 
@@ -195,75 +195,84 @@ One at a time, 90 seconds apart, never on a timer.
 - **The first fights** are medium-easy, never trivial: a careless player ends a lone-rat fight with about 60% HP, and a masher barely wins.
 - **Floor 3:** packs and Brutes are real fights. A masher loses, a careless player wins most, and a careful one wins them all.
 - **Elites** are an optional risk: a careless player wins about a third to half, a careful one nearly always.
-- **The Burrow King** is a wall for an unprepared miner: with one Tonic and no relics, a careful player wins about 1 fight in 10. Preparation (three potions, or two spells) lifts that to about half. With a relic build, a careful player wins every time in 50-75 s, and a careless one only with the defensive Bell Wall.
+- **The Burrow King** is a wall for a careless miner. For a careful one with one Tonic, no relics and no Rock Shield he is a coin toss at best (15-65%). Preparation (three potions, two spells or the Rock Shield) lifts that to 45-95%. With a relic build a careful player wins nearly every time in 45-70 s, and a careless one now and then with the defensive Bell Wall.
 - **Weapons** are close, and no fight needs a particular one.
 
 **Dummy test.** On a training dummy that never hurts (floor 2, mid stats, 2 hones, careful bot), the three weapons deal about the same damage: about 100 a second on a lone target and 80-90 in a pack.
 
 | Encounter | Miner | Loadout | Bot | Won | Time (won) | HP left (won) | Sips / casts |
 |---|---|---|---|---|---|---|---|
-| F2 first fight (tutorial) | new | bare Pickaxe | casual | 100% | 10 s | 76% | 0.0 / 0.0 |
-| F2 rat | new | bare Pickaxe | masher | 81% | 13 s | 22% | 1.0 / 0.0 |
-| F2 rat | new | bare Pickaxe | casual | 100% | 8 s | 64% | 0.1 / 0.0 |
-| F2 2 rats | new | bare Pickaxe | casual | 94% | 13 s | 39% | 0.7 / 0.0 |
-| F2 Brute | new | bare Pickaxe | casual | 75% | 17 s | 34% | 0.8 / 0.0 |
-| F2 Brute | new | bare Pickaxe | good | 100% | 12 s | 69% | 0.1 / 0.0 |
-| F2 first elite (shielded rat) | new | bare Pickaxe | casual | 81% | 15 s | 39% | 0.6 / 0.0 |
-| F3 3 rats | early | Pickaxe+1 hone+Slam | masher | 6% | 15 s | 10% | 0.9 / 0.0 |
-| F3 3 rats | early | Pickaxe+1 hone+Slam | casual | 75% | 17 s | 43% | 0.7 / 0.0 |
-| F3 3 rats | early | Warhammer+1 hone+Slam | casual | 100% | 12 s | 47% | 0.6 / 0.0 |
-| F3 3 rats | early | Daggers (Cuts)+1 hone+Slam | casual | 56% | 16 s | 36% | 0.9 / 0.0 |
-| F3 3 rats | early | Pickaxe+1 hone+Slam | good | 100% | 11 s | 68% | 0.0 / 0.0 |
-| F3 Brute | early | Pickaxe+1 hone+Slam | casual | 75% | 18 s | 31% | 0.8 / 0.0 |
-| F3 Brute | early | Warhammer+1 hone+Slam | casual | 94% | 17 s | 44% | 0.6 / 0.0 |
-| F3 Brute | early | Daggers (Cuts)+1 hone+Slam | casual | 100% | 18 s | 45% | 0.4 / 0.0 |
-| F3 elite Swift rat + rat | early | Pickaxe+1 hone+Slam | casual | 56% | 21 s | 25% | 0.9 / 0.0 |
-| F3 elite Splitting Brute | early | Pickaxe+1 hone+Slam | casual | 31% | 29 s | 43% | 0.9 / 0.0 |
-| F3 elite Splitting Brute | early | Pickaxe+1 hone+Slam | good | 100% | 27 s | 52% | 0.4 / 0.0 |
-| F4 3 rats | mid | Daggers+Venom+2 hones+Slam | casual | 81% | 17 s | 36% | 0.8 / 0.0 |
-| F4 Brute | mid | Warhammer+2 hones+Slam | casual | 100% | 15 s | 56% | 0.3 / 0.0 |
-| F4 elite Splitting rat + rat | mid | Pickaxe+2 hones+Slam | casual | 50% | 25 s | 20% | 1.0 / 0.0 |
-| F4 elite Splitting rat + rat | mid | Pickaxe+2 hones+Slam | good | 100% | 21 s | 51% | 0.3 / 0.0 |
+| F2 first fight (tutorial) | new | bare Pickaxe | casual | 100% | 9 s | 86% | 0.0 / 0.0 |
+| F2 rat | new | bare Pickaxe | masher | 88% | 13 s | 31% | 0.8 / 0.0 |
+| F2 rat | new | bare Pickaxe | casual | 100% | 9 s | 62% | 0.1 / 0.0 |
+| F2 2 rats | new | bare Pickaxe | casual | 94% | 12 s | 50% | 0.6 / 0.0 |
+| F2 Brute | new | bare Pickaxe | casual | 81% | 19 s | 33% | 0.6 / 0.0 |
+| F2 Brute | new | bare Pickaxe | good | 100% | 12 s | 78% | 0.0 / 0.0 |
+| F2 first elite (shielded rat) | new | bare Pickaxe | casual | 63% | 17 s | 43% | 0.7 / 0.0 |
+| F3 3 rats | early | Pickaxe+1 hone+Slam | masher | 13% | 17 s | 36% | 1.0 / 0.0 |
+| F3 3 rats | early | Pickaxe+1 hone+Slam | casual | 75% | 17 s | 39% | 0.7 / 0.0 |
+| F3 3 rats | early | Warhammer+1 hone+Slam | casual | 100% | 15 s | 52% | 0.3 / 0.0 |
+| F3 3 rats | early | Daggers (Cuts)+1 hone+Slam | casual | 81% | 19 s | 22% | 0.8 / 0.0 |
+| F3 3 rats | early | Pickaxe+1 hone+Slam | good | 100% | 13 s | 66% | 0.0 / 0.0 |
+| F3 Brute | early | Pickaxe+1 hone+Slam | casual | 75% | 20 s | 32% | 0.8 / 0.0 |
+| F3 Brute | early | Warhammer+1 hone+Slam | casual | 94% | 16 s | 55% | 0.3 / 0.0 |
+| F3 Brute | early | Daggers (Cuts)+1 hone+Slam | casual | 100% | 18 s | 52% | 0.5 / 0.0 |
+| F3 elite Swift rat + rat | early | Pickaxe+1 hone+Slam | casual | 56% | 21 s | 31% | 0.8 / 0.0 |
+| F3 elite Splitting Brute | early | Pickaxe+1 hone+Slam | casual | 31% | 32 s | 26% | 1.0 / 0.0 |
+| F3 elite Splitting Brute | early | Pickaxe+1 hone+Slam | good | 100% | 25 s | 61% | 0.3 / 0.0 |
+| F4 3 rats | mid | Daggers+Venom+2 hones+Slam | casual | 94% | 19 s | 51% | 0.6 / 0.0 |
+| F4 Brute | mid | Warhammer+2 hones+Slam | casual | 100% | 17 s | 62% | 0.2 / 0.0 |
+| F4 elite Splitting rat + rat | mid | Pickaxe+2 hones+Slam | casual | 88% | 29 s | 29% | 0.9 / 0.0 |
+| F4 elite Splitting rat + rat | mid | Pickaxe+2 hones+Slam | good | 100% | 22 s | 52% | 0.2 / 0.0 |
 | King | late | Pickaxe+3 hones+Slam, no relics | casual | 0% | - | - | 1.0 / 0.0 |
-| King | late | Pickaxe+3 hones+Slam, no relics | good | 0% | - | - | 1.0 / 0.0 |
-| King | late | Warhammer+3 hones+Slam, no relics | good | 0% | - | - | 1.0 / 0.0 |
-| King | late | Daggers (Cuts)+3 hones+Slam, no relics | good | 10% | 63 s | 6% | 1.0 / 0.0 |
-| King | late | Daggers+Venom+3 hones+Slam, no relics | good | 10% | 61 s | 53% | 1.0 / 0.0 |
+| King | late | Pickaxe+3 hones+Slam, no relics | good | 33% | 65 s | 25% | 1.0 / 0.0 |
+| King | late | Warhammer+3 hones+Slam, no relics | good | 45% | 79 s | 20% | 1.0 / 0.0 |
+| King | late | Daggers (Cuts)+3 hones+Slam, no relics | good | 55% | 62 s | 26% | 1.0 / 0.0 |
+| King | late | Daggers+Venom+3 hones+Slam, no relics | good | 65% | 64 s | 22% | 1.0 / 0.0 |
 | King | late | A: Pickaxe 4 hones, Slam+Shield, Toad+Fork+Tooth | casual | 0% | - | - | 1.0 / 0.0 |
-| King | late | A: Pickaxe 4 hones, Slam+Shield, Toad+Fork+Tooth | good | 100% | 60 s | 42% | 0.6 / 0.0 |
-| King | late | Bell Wall: Warhammer 4 hones, Shield+Slam, Fork+Bell+Trumpet | casual | 50% | 91 s | 42% | 0.9 / 0.0 |
-| King | late | Bell Wall: Warhammer 4 hones, Shield+Slam, Fork+Bell+Trumpet | good | 100% | 75 s | 56% | 0.2 / 0.0 |
-| King | late | Plague: Daggers+Venom 4 hones, Smoke+Slam, Toad+Tally+Puffball | casual | 0% | - | - | 1.0 / 0.0 |
-| King | late | Plague: Daggers+Venom 4 hones, Smoke+Slam, Toad+Tally+Puffball | good | 100% | 50 s | 40% | 0.8 / 0.0 |
-| F2 Brute | new | bare Pickaxe, empty pockets | casual | 69% | 17 s | 29% | 0.0 / 0.0 |
-| F2 Brute | new | bare Pickaxe, 3 Tonics | casual | 81% | 20 s | 37% | 0.9 / 0.0 |
-| F4 3 rats | mid | Daggers+Venom h2+Slam, Venom Cloud+Fireball | casual | 100% | 17 s | 27% | 0.8 / 2.2 |
-| F4 elite Splitting rat + rat | mid | Pickaxe h2+Slam, Fireball | casual | 44% | 23 s | 38% | 1.0 / 2.4 |
-| King | late | Pickaxe+3 hones+Slam, 3 Tonics | casual | 0% | - | - | 3.0 / 0.0 |
-| King | late | Pickaxe+3 hones+Slam, 3 Tonics | good | 53% | 74 s | 24% | 2.9 / 0.0 |
+| King | late | A: Pickaxe 4 hones, Slam+Shield, Toad+Fork+Tooth | good | 95% | 56 s | 43% | 0.7 / 0.0 |
+| King | late | Bell Wall: Warhammer 4 hones, Shield+Slam, Fork+Bell+Trumpet | casual | 30% | 76 s | 33% | 1.0 / 0.0 |
+| King | late | Bell Wall: Warhammer 4 hones, Shield+Slam, Fork+Bell+Trumpet | good | 100% | 69 s | 50% | 0.3 / 0.0 |
+| King | late | Plague: Daggers+Venom 4 hones, Smoke+Slam, Toad+Tally+Puffball | casual | 10% | 51 s | 29% | 1.0 / 0.0 |
+| King | late | Plague: Daggers+Venom 4 hones, Smoke+Slam, Toad+Tally+Puffball | good | 88% | 51 s | 37% | 0.8 / 0.0 |
+| F2 Brute | new | bare Pickaxe, empty pockets | casual | 56% | 18 s | 53% | 0.0 / 0.0 |
+| F2 Brute | new | bare Pickaxe, 3 Tonics | casual | 81% | 20 s | 43% | 1.1 / 0.0 |
+| F4 3 rats | mid | Daggers+Venom h2+Slam, Venom Cloud+Fireball | casual | 94% | 17 s | 53% | 0.5 / 2.9 |
+| F4 elite Splitting rat + rat | mid | Pickaxe h2+Slam, Fireball | casual | 56% | 29 s | 26% | 0.9 / 3.1 |
+| King | late | Pickaxe+3 hones+Slam, 3 Tonics | casual | 0% | - | - | 2.9 / 0.0 |
+| King | late | Pickaxe+3 hones+Slam, 3 Tonics | good | 80% | 71 s | 35% | 2.6 / 0.0 |
 | King | late | Pickaxe+3 hones+Slam, Berserker+Stoneskin+Tonic | casual | 0% | - | - | 3.0 / 0.0 |
-| King | late | Pickaxe+3 hones+Slam, Berserker+Stoneskin+Tonic | good | 38% | 61 s | 29% | 3.0 / 0.0 |
-| King | late | Warhammer+3 hones+Slam, 3 Tonics | good | 73% | 84 s | 30% | 2.9 / 0.0 |
-| King | late | Warhammer+3 hones+Slam, Berserker+Stoneskin+Tonic | good | 50% | 72 s | 24% | 3.0 / 0.0 |
-| King | late | Daggers+Venom+3 hones+Slam, 3 Tonics | good | 85% | 68 s | 33% | 2.7 / 0.0 |
-| King | late | Daggers+Venom+3 hones+Slam, Berserker+Stoneskin+Tonic | good | 63% | 59 s | 21% | 3.0 / 0.0 |
-| King | late | Pickaxe+3 hones+Slam, Fireball+Stone Wall | casual | 0% | - | - | 1.0 / 3.1 |
-| King | late | Pickaxe+3 hones+Slam, Fireball+Stone Wall | good | 40% | 57 s | 28% | 1.0 / 7.2 |
-| King | late | Pickaxe+3 hones+Slam, all brews and spells | good | 45% | 58 s | 28% | 3.0 / 7.2 |
-| King | late | Warhammer+3 hones+Slam, Fireball+Stone Wall | good | 40% | 74 s | 14% | 1.0 / 6.5 |
-| King | late | Daggers+Venom+3 hones+Slam, Venom Cloud+Fireball | good | 28% | 64 s | 19% | 1.0 / 9.7 |
-| King | late | Pickaxe+3 hones+Slam, Fireball+Lightning | good | 30% | 64 s | 25% | 1.0 / 7.7 |
-| F4 3 rats | mid | Pickaxe h2+Slam, Fireball+Lightning | casual | 88% | 15 s | 44% | 0.6 / 1.3 |
-| King | late | A: Pickaxe 4 hones, relics, Bers+Skin+Tonic, Fireball+Wall | good | 100% | 49 s | 50% | 2.4 / 6.5 |
+| King | late | Pickaxe+3 hones+Slam, Berserker+Stoneskin+Tonic | good | 70% | 60 s | 33% | 2.8 / 0.0 |
+| King | late | Warhammer+3 hones+Slam, 3 Tonics | good | 88% | 81 s | 38% | 2.5 / 0.0 |
+| King | late | Warhammer+3 hones+Slam, Berserker+Stoneskin+Tonic | good | 70% | 68 s | 32% | 2.9 / 0.0 |
+| King | late | Daggers+Venom+3 hones+Slam, 3 Tonics | good | 93% | 65 s | 42% | 2.3 / 0.0 |
+| King | late | Daggers+Venom+3 hones+Slam, Berserker+Stoneskin+Tonic | good | 73% | 57 s | 37% | 2.9 / 0.0 |
+| King | late | Pickaxe+3 hones+Slam, Fireball+Stone Wall | casual | 0% | - | - | 1.0 / 4.0 |
+| King | late | Pickaxe+3 hones+Slam, Fireball+Stone Wall | good | 45% | 62 s | 36% | 0.9 / 8.3 |
+| King | late | Pickaxe+3 hones+Slam, all brews and spells | good | 78% | 57 s | 34% | 2.8 / 8.2 |
+| King | late | Warhammer+3 hones+Slam, Fireball+Stone Wall | good | 55% | 71 s | 28% | 0.9 / 7.6 |
+| King | late | Daggers+Venom+3 hones+Slam, Venom Cloud+Fireball | good | 68% | 62 s | 24% | 1.0 / 11.3 |
+| King | late | Pickaxe+3 hones+Slam, Fireball+Lightning | good | 58% | 64 s | 23% | 0.9 / 8.3 |
+| F4 3 rats | mid | Pickaxe h2+Slam, Fireball+Lightning | casual | 94% | 18 s | 54% | 0.3 / 2.1 |
+| King | late | A: Pickaxe 4 hones, relics, Bers+Skin+Tonic, Fireball+Wall | good | 98% | 47 s | 49% | 2.5 / 6.6 |
 
 What it shows:
-- **Tempo:** a lone rat takes about 9 s, a pack or a Brute 12-20 s, an elite 15-30 s, and the King 50-100 s.
+- **Tempo:** a lone rat takes about 9 s, a pack or a Brute 12-20 s, an elite 17-32 s, and the King 45-90 s.
 - **Feel:** a careless player loses a third to half of their HP in an ordinary fight. A careful player finishes the same fights twice as fast with most of their HP. That gap is the skill ceiling: guarding well and spending breath well.
 - **Weapons:**
   - The **Warhammer** is the most forgiving: its Breaks stop creatures from attacking, and its heavy cleaves a pack.
   - The **Daggers** are the least forgiving in packs, but in good hands they kill the King fastest (the Plague build, 49 s).
   - The **Pickaxe** sits between them.
-- **Builds change the King fight more than the weapon does:** with one Tonic and no relics a careful player wins 0-10%, with three Tonics or two spells 30-85%, and with a relic build 100%. The defensive Bell Wall is the only build a careless player can win with.
+- **Builds change the King fight more than the weapon does:** with Ground Slam, one Tonic and no relics a careful player wins 33-65%, with three Tonics or two spells 45-93%, and with a relic build 88-100%. The defensive Bell Wall is the only build a careless player has a fair chance with (about 1 in 3).
+- **The moves against the King** (3 hones, one Tonic, no relics, a careful player, 40 fights a cell; in brackets the moves before 23 Dec 2026):
+
+| | No move | Ground Slam | Smoke Step | Rock Shield | Slam + Shield |
+|---|---|---|---|---|---|
+| Pickaxe | 28% (28) | 35% (18) | 23% (28) | 73% (83) | 85% (85) |
+| Warhammer | 15% (18) | 35% (20) | 43% (55) | 95% (98) | 93% (83) |
+| Daggers + Venom | 38% (43) | 53% (33) | 70% (53) | 93% (95) | 93% (80) |
+
+  The creatures themselves did not change ("No move" is the same). The old Ground Slam was worse than nothing here, because it took three breaths. Rock Shield is the strongest answer to a single hard hitter, as it was before.
 - **Not modelled:** the relic trios beyond these three builds, curses, and Second Wind. They're for Daniel to try from the test menu.
 
 ## 10. Potions and spells (N4)
@@ -285,9 +294,9 @@ Each has a moment of its own: the Tonic undoes a mistake, the Berserker is for w
 | Fireball | 30 | 1.6× a strike on the creature in front, then it burns for 4 s (8 ticks of 0.15×) | 6K (half of floor 3) |
 | Stone Wall | 40 | Takes the next blow whole; stands 6 s | 24K (half of floor 4) |
 | Venom Cloud | 45 | Doubles the Venom on every creature (at most 30); a clean one gets 4 | 24K (half of floor 4) |
-| Lightning | 75 | 2.4× a strike on every creature, and a stun of 0.8 s (0.45 s on a guardian) | 96K (half of floor 5) |
+| Lightning | 75 | 4× a strike on every creature at once, nothing else | 96K (half of floor 5) |
 
-**Mana** starts empty in every fight and fills up to 100:
+**Mana** fills up to 100 during a fight. What you don't spend stays for the next one (since 23 Dec 2026; before, every fight started empty):
 
 | Source | Mana |
 |---|---|
@@ -297,16 +306,23 @@ Each has a moment of its own: the Tonic undoes a mistake, the Berserker is for w
 | A kill | +4 |
 | Time | +0.5 a second |
 
-A careful player earns about 4 mana a second against the King, so a spell about every 8 s: about 7 casts in a King fight, 1-3 in an ordinary one.
+A careful player earns about 4 mana a second against the King, so a spell about every 8 s: about 8 casts in a King fight, 1-3 in an ordinary one.
 
-**Per mana**, Fireball deals 0.093× a strike and Lightning 0.032× on one creature or 0.096× on three, plus the stun. Fireball is the single-target spell and Lightning the pack spell, so saving for Lightning is worth it only when a pack is up. The Venom Cloud is worth what you have already put on the creatures: it is the best of the three for poisoned Daggers in a pack (a careless player wins against 4 rats on floor 5 in 48% of the fights with it, 43% with Lightning, 32% with Fireball, 28% without a spell; 60 fights each) and the weakest for a Pickaxe.
+**Per mana**, Fireball deals 0.093× a strike. Lightning deals 0.053× on one creature, 0.107× on two and 0.16× on three, all in one moment. So Fireball is for one creature, now, and Lightning for a pack, if you saved up. The Venom Cloud is worth what you have already put on the creatures.
+
+A careless player with Ground Slam against 4 rats on floor 5 (60 fights a cell):
+
+| | No spell | Fireball | Venom Cloud | Lightning |
+|---|---|---|---|---|
+| Daggers + Venom | 83% | 85% | 88% | 90% |
+| Pickaxe | 50% | 75% | 60% | 82% |
 
 **What the sim shows** (§9, rows with pockets or spells):
-- **Three Tonics** turn the King from a wall (0-25%) into a coin flip or better for a careful player (53-85%, by weapon). They don't help a careless one at all: they only delay the loss.
-- **Berserker + Stoneskin + Tonic** wins less often than three Tonics for the bot (38-63%), but about 12 s faster. The bot drinks the Berserker early and the Stoneskin at the next blow. A player who saves the Berserker for a creature that can't hit back (a Warhammer break, a Lightning stun) and the Stoneskin for a flurry should do better.
-- **Two spells** lift a careful player to 30-60% against the King, and they cost nothing per fight once bought.
+- **Three Tonics** lift a careful player against the King from 33-65% (by weapon) to 80-93%. They don't help a careless one at all: they only delay the loss.
+- **Berserker + Stoneskin + Tonic** wins less often than three Tonics for the bot (70-73%), but about 10 s faster. The bot drinks the Berserker early and the Stoneskin at the next blow. A player who saves the Berserker for a creature that can't hit back (a Warhammer break, a Ground Slam) and the Stoneskin for a flurry should do better.
+- **Two spells** bring a careful player to 45-68% against the King, and they cost nothing per fight once bought.
 - **Every row stays within reach of the others.** No potion or spell is required, and no single choice wins everything.
-- **The relic build is still what makes the King safe:** 100% with or without potions. Potions and spells make it faster (52 s against 60 s).
+- **The relic build is still what makes the King safe:** 95-100% with or without potions. Potions and spells make it faster (45 s against 56 s).
 
 ## 11. Things to watch in a real playtest
 

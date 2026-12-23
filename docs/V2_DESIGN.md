@@ -813,7 +813,7 @@ Nothing here is built yet: §5 asks to show the ore design first. The one N2 cha
 - **The miner talks.** Lines appear in a speech bubble over his head (beside him in a landscape fight, when the creature's name plate takes the space above). Fight lines vanish when the fight ends. The fight hint card is gone.
 - **First fight.** Until it is won, only floor 2 makes noise, and floor 2 starts at 62% the first time you reach it, so it wakes after about a minute of work. It is one Tunnel Rat at half damage that cannot drop below 30% health until the lessons are done: three strikes ("Tap the strike pad when the ring meets the gold circle"), then a slow wind-up ("It's winding up! Hold the guard pad"), then, once you have blocked, a parry ("Now press guard just as the red ring closes!"). After a parry: "Ha! Now finish it." Winning turns noise on for every floor.
 - **Elites.** 1 encounter in 15 (a little more with Appraisal). Only the leader is elite (a rat group with an elite has at most 2 rats). Each elite has one affix, named on its plate and marked beside its health bar: **Shielded** (a pale glass barrier soaks 40% of its health first; Venom slips through), **Swift** (wind-ups 35% shorter, rests 40% shorter, moves faster), **Splitting** (on death it breaks into two small copies with 20% of its health each).
-- **Rock Shield** shows as a crescent of five stones between you and the creature; blows it soaks knock stones away.
+- **Rock Shield** shows as a crescent of five stones between you and the creature. (Since 23 Dec it throws them back, see "What the buildings are for".)
 
 ### A3: relics, the Vault and the Museum (21 Dec 2026)
 - **Relics are rows.** `RELIC` in v2/index.html holds one row per relic: its name, its one line with `{v}`, its value at each label, a Legendary line (x1), a Mythic line (x2), a Celestial twist, and its hooks. Hooks are event handlers (hit, crit via the hit's flag, parry, block, hitTaken, kill, skill, start, end, streak, swing) and modifiers (dmg, parryW, cdRate, spd, crit, hp, block, rig, nz, assist, away, freeSk). Adding a relic means adding a row and, if it needs one, an icon in `relicIcon`.
@@ -1098,7 +1098,7 @@ This answers §1 and §2 of the playtest notes. Daniel was asleep, so these deci
   - Berserker Brew: for 15 s you strike a third faster and a third harder, but blows hurt a quarter more.
   - Stoneskin Draught: for 10 s every guard is a perfect parry.
   - A brew shows as a soft glow around the miner, which blinks in its last 2 seconds.
-- **Mana:** two spell buttons fill with blue, and a mana bar sits under your health. Mana starts empty and fills as you fight, up to 100:
+- **Mana:** two spell buttons fill with blue, and a mana bar sits under your health. Mana fills as you fight, up to 100, and what you don't spend stays for the next fight (since 23 Dec; before, every fight started empty):
   - +1 a hit, +2 for a crit, counter or heavy;
   - +4 a perfect parry, +2 a block, +4 a kill;
   - a slow trickle of 0.5 a second.
@@ -1107,8 +1107,8 @@ This answers §1 and §2 of the playtest notes. Daniel was asleep, so these deci
   - Fireball (30 mana): flies to the creature in front. It hits for 1.6× a strike, then the creature burns for 4 s (another 1.2×).
   - Stone Wall (40): a stack of stones rises in front of you and takes the next blow whole. It stands for 6 s.
   - Venom Cloud (45): doubles the Venom on every creature, for a Venom build. A clean creature gets 4.
-  - Lightning (75): bolts from the ceiling hit every creature for 2.4× a strike and stun each one for 0.8 s (0.45 s on a guardian).
-- **The decision:** Fireball is the best value on one creature, and Lightning is better on a pack of three. Saving for Lightning means skipping Fireballs.
+  - Lightning (75): bolts from the ceiling hit every creature for four strikes at once (until 23 Dec: 2.4× and a short stun).
+- **The decision:** Fireball is the best value on one creature, and Lightning on two or more. Saving for Lightning means skipping Fireballs.
 - **Layout:**
   - Portrait: the strap sits left of the skill pair, above the pads, and the two spells sit at the bottom left.
   - Landscape: one row of You card, strap, spells, skills, Guard and Strike.
@@ -1233,7 +1233,7 @@ A fresh reviewer who had never played wrote down what each thing in each buildin
 - **Three potions instead of four, each for a moment of its own.** Tonic: I survive one more mistake. Berserker Brew: I strike much faster and harder and pay for it in blood, so I drink it when the creature can't hit back. Stoneskin Draught: every guard is a perfect parry, so I drink it when a flurry is coming.
 - **Gone:** Quickdraw. It and the Berserker were one sentence, "I deal more for a while"; the Berserker now does both. A Quickdraw in an old save's pocket is a Berserker Brew.
 - **Redesigned:** the old Stoneskin halved blows, which Stone Wall and Rock Shield already do. The Venom Cloud put 4 Venom on everyone, which the poisoned edge does by itself; now it doubles what you have built up, so it is a reason to build Venom (Daniel: "A Venom spell feeds a Venom build").
-- **Kept as they are:** Tonic, Fireball, Stone Wall, Lightning, the pockets, the loops, the prices.
+- **Kept as they are:** Tonic, Fireball, Stone Wall, the pockets, the loops, the prices. (Lightning got its own purpose with the trainer's moves, see below.)
 
 **The Training Hall** (done). Its reason to visit: it is the only place where the miner himself gets better, and where he learns moves.
 - **One purpose for each station.** Strength: I hit harder. Agility: I am quicker. Appraisal: fights bring me more. Endurance: I last longer. The coach says it at the first tap on a closed station; the second tap pays.
@@ -1242,6 +1242,14 @@ A fresh reviewer who had never played wrote down what each thing in each buildin
 - **Gone:** the coach's request (a Silver medal opens the next station free). It was a coupon for something on sale. A Silver he still owed a station for is settled when the save is opened.
 - **Kept as they are:** the four games, endless levels (Daniel's choice), the medals and their gates, the moves Gold teaches, the entrance prices.
 - **Found on the way:** on an upright phone lower than 600 px (a small iPhone in Safari) the hall stayed black, because its layout found no room. Such a phone now has a layout of its own (`low` in `hallLayout`): the first two stations stand right in front of the wall.
+
+**The trainer's two moves and Lightning** (done, 23 Dec). A fresh reviewer looked at the shop and the hall again and found two pairs that still said one sentence: Ground Slam and Lightning ("I hit everyone and they are stunned for a moment"), and Rock Shield and Stone Wall ("the next blow doesn't hurt").
+- **Ground Slam: everything stops.** Whatever a creature is doing ends: a wind-up, a call for help, a brace, even the King's digging. It stands open for a moment. The Slam itself does hardly any harm; what you do with the moment is up to you. It costs 2 breaths instead of 3.
+- **Lightning: four swings at once, on the whole line.** Pure harm, no stun. It takes three quarters of your mana, so you save up for it. What you don't spend stays for the next fight: that makes saving a real choice ("Spend it now on a small spell, or save it for a big one?", Daniel). Before, a pack was dead before the mana was there, and the simulator's players never cast it.
+- **Rock Shield: drop your guard.** For 6 s blows do a quarter of their harm and don't break your swing, and each blow you let through throws a stone back at whoever struck: the harder the blow, the harder the stone. So it turns the guard question around: with the shield up you want to be hit, best by the heaviest blow. The five stones are its clock (one sinks every 1.2 s) and what it throws.
+- **Stone Wall** stays: one blow gone, whole, bought with mana instead of breath.
+- The coach says after a Silver what Gold would teach (`goldFor`), and his two demonstrations show the new moves.
+- The fight simulator plays the new moves (`v2/tools/fightsim.js`); the balance page has the new table and the moves side by side.
 
 **The Vault** (nothing to change). Its reason to visit: here you decide which relics you risk. Every thing in it earned a "keep": the five loops on the belt, the shelves, the Broken pieces.
 

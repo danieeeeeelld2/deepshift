@@ -4083,7 +4083,7 @@ function rackTap(k,i){M.armT=1;const W=WEAP[k],own=M.wpns[k];room.wb={i,t:perfor
   payR(r);M.wlv[k]=l+1;room.spark=1;snd('buy');say(pick(['Honed! It bites deeper now.','Sharper. Every hit lands harder.','There. Feel that edge.']));save()}
 const cap1=x=>x[0].toUpperCase()+x.slice(1),wA=k=>k==='dagger'?'a pair of Twin Daggers':'a '+WEAP[k].n;
 const WLINE_={pick:'Strikes in a row build a chain; a heavy swings it all at once. A long Power streak in the mine.',hammer:'Every hit staggers. Fill the bar, then break it with a heavy: the longer you wait, the longer it reels.',dagger:'Every cut stacks, or poisons with Venom. A heavy bursts the lot, and the spray hits the creatures beside it.'};
-function skillTok(i){M.armT=1;const o=M.skE[1-i],opts=M.sk.filter(k=>k!==o);if(!M.sk.length){say('No moves yet. The trainer teaches them, and elites drop them.');return}
+function skillTok(i){M.armT=1;const o=M.skE[1-i],opts=M.sk.filter(k=>k!==o);if(!M.sk.length){say('No moves yet. Win Gold in a training game, and the trainer teaches you one.');return}
   if(!opts.length){say(`${SKILL[o].n} is in your other slot.`);return}const c=M.skE[i],n=opts[(opts.indexOf(c)+1)%opts.length];M.skE[i]=n;snd('equip',.8);say(`${SKILL[n].n}: ${SKILL[n].d}`);save()}
 function basketTap(){M.armT=1;const W=WEAP[M.wpn];if(M.inf[M.wpn]){say(`Your ${W.n} already carries Venom.`);return}const r=IREC.venom;
   if(!canPay(r)){say(M.ing.glow?`Venom for your ${W.n}: I need ${needTxt(r)}.`:'Glowcap grows between the veins on the first floors. Bring me some and I\'ll make your blade poison.');if(M.ing.glow){room.shake=8;snd('no')}return}
@@ -4279,7 +4279,8 @@ function drawTrainRoom(t,u,fy){const L=hallLayout();if(!L)return;
   const tk=room.teach&&room.teach.t<1.9?room.teach:null,cs=L.cs,fc=L.port?-1:1;let ox=0,oy=0;
   if(tk&&tk.k==='str'&&tk.t<.45)oy=-Math.sin(Math.PI*tk.t/.45)*.34*cs;
   if(tk&&tk.k==='agi'){const a=tk.t;ox=-fc*(a<.25?a/.25:a<1.3?1:Math.max(0,1-(a-1.3)/.4))*(L.port?.16:.32)*cs}
-  if(tk&&tk.k==='end'){const a=Math.min(1,tk.t/.3),f=tk.t>1.5?Math.max(0,1-(tk.t-1.5)/.4):1;for(let i=0;i<5;i++){const an=-1+i*.5;tf(L.cx+fc*Math.cos(an)*.62*cs,L.cy-.7*cs+Math.sin(an)*.6*cs+(1-a)*.45*cs,cs,()=>{g.globalAlpha=f;cel(RPB([-.13,-.02,-.07,-.11,.06,-.12,.14,-.03,.1,.1,-.08,.11],.04,.012,7+i),i%2?'#9a9284':'#a8a092',{sd:.03,sc:'#7a7266',lw:1});g.globalAlpha=1},(i-2)*.25)}}
+  // the five stones of the Rock Shield come up at his feet and drop back one after the other, as they do in a fight
+  if(tk&&tk.k==='end'){g.save();g.beginPath();g.rect(-1e4,-1e4,2e4,1e4+L.cy+.02*cs);g.clip();for(let i=0;i<5;i++){const an=i*.5-1,y=.7-Math.sin(an)*.6,q=Math.max(0,tk.t-1.53+.07*SHO[i]),h=lerp(-.25,y,ease(Math.min(1,tk.t/.3)))-9*q*q;if(h>-.2)tf(L.cx+fc*Math.cos(an)*.62*cs,L.cy-h*cs,cs,()=>shArt(i),(i-2)*.25)}g.restore()}
   // the slam's dust ring: its far half behind him, its near half in front
   const ring=(a0,a1)=>{if(!(tk&&tk.k==='str'&&tk.t>=.45&&tk.t<1.05))return;const k=(tk.t-.45)/.6;g.save();g.globalAlpha=1-k;g.lineCap='round';g.lineWidth=OLW*2.2;g.strokeStyle=INK;g.beginPath();g.ellipse(L.cx,L.cy,(.3+1.3*k)*cs,(.08+.16*k)*cs,0,a0,a1);g.stroke();g.lineWidth=OLW*1.1;g.strokeStyle='#d8c4a0';g.stroke();g.restore()};
   ring(Math.PI,TAU);drawChar(L.cx+ox,L.cy+oy,cs,{...NPCS.coach,face:fc,seed:2});ring(0,Math.PI);
@@ -4901,7 +4902,7 @@ const SPELL={
   fire:{n:'Fireball',mana:30,pg:'A heavy hit, then it burns for 4 seconds.',d:'A heavy hit on the creature in front of you, and it burns for 4 seconds.',c:'#e8843a',lv:3,say:"Fire. Even the rock-hided ones fear it."},
   wall:{n:'Stone Wall',mana:40,pg:'Takes the next blow whole. Lasts 6 seconds.',d:'Stones rise in front of you and take the next blow whole. They stand for 6 seconds.',c:'#a59c8e',lv:4,say:'Cast it before the big one lands, not after.'},
   cloud:{n:'Venom Cloud',mana:45,pg:'Doubles the Venom on every creature.',d:'A green cloud settles on every creature and doubles its Venom. A clean one gets 4.',c:'#8ab84e',lv:4,say:'Goes well with poisoned daggers, I hear.'},
-  bolt:{n:'Lightning',mana:75,pg:'Hits the whole line and stuns it.',d:'Strikes the whole line, and stuns each creature for a moment.',c:'#9fd8ee',lv:5,say:'Hits them all. Costs you dearly.'}};
+  bolt:{n:'Lightning',mana:75,pg:'The whole line takes four swings at once.',d:'The whole line takes four swings at once. Worth saving your mana for.',c:'#9fd8ee',lv:5,say:'Hits them all. Costs you dearly.'}};
 const SPK=['fire','wall','cloud','bolt'],MANA=100;
 const splPrice=k=>Math.round(floorCost(SPELL[k].lv)/2);
 const pkN=()=>(M.pk||[]).filter(Boolean).length;
@@ -5054,7 +5055,7 @@ function apSeal(k){const V=room.ap,S=SPELL[k];
   if(!M.spl[k]){const pr=splPrice(k);if(M.coins<pr){say(`${S.n} costs ${fmt(pr)} coins. Not yet.`);room.shake=5;return}
     if(V.cf!==k){V.cf=k;snd('ui',.7);say(`${S.n}, for ${fmt(pr)} coins? Tap the seal again.`);return}
     M.coins-=pr;M.spl[k]=1;V.cf=null;const j=M.spE.indexOf(null);if(j>=0)M.spE[j]=k;snd('buy');snd('page',1,1,undefined,.12);snd('joy',.6,1,undefined,.2);save();
-    say(j>=0?`${S.n} is yours for good. Its scroll is on your belt: in a fight, mana fills as you hit.`:`${S.n} is yours for good. Ready it when you want it.`);return}
+    say(j>=0?`${S.n} is yours for good. Its scroll is on your belt. Hits fill your mana, and what you don't spend keeps for the next fight.`:`${S.n} is yours for good. Ready it when you want it.`);return}
   const j=M.spE.indexOf(k);if(j>=0){M.spE[j]=null;snd('page',.7);save();say(`${S.n}, put away.`);return}
   let e=M.spE.indexOf(null);let out=null;if(e<0){e=1;out=M.spE[1]}M.spE[e]=k;snd('page');save();say(out?`${S.n} readied. ${SPELL[out].n} goes back in the book.`:`${S.n} readied.`)}
 function drawApothRoom(t,u,fy){const L=apothLay(u,fy),V=room.ap||(room.ap={pg:0,sel:null,cf:null,fly:null,bump:{},flip:0});room.fy=fy;const tt=performance.now()/1000;
@@ -5304,14 +5305,16 @@ function exitMini(){if(!mg)return;if(RUNG.c){RUNG.c.forEach(c=>{c.width=c.height
   if(trainTeach())return;const l=trainLine(k,up,nm);if(l)say(l)}
 // what the trainer says after a session: what changed, and where to go and feel it
 const TRLN={str:'Your hits land harder now. Go try them on a Mole Brute.',agi:'Quicker swings, and more time to parry. Try it on a rat pack.',app:'Sharper eye: more gems in every creature, and you\'ll find the soft spots. Watch for crits.',end:'You can take more knocks now. Go and win a fight you used to lose.'};
+const goldFor=k=>GOLDSK[k]?`I'll teach you ${SKILL[GOLDSK[k]].n}`:"you'll know which relic an elite carries";
 function trainLine(k,up,nm){const s=STATS.find(x=>x.k===k),st=M.st[k],cap=capLv(k),n=medals(k),held=st.lv>=cap&&st.xp>=xpNeed(st.lv);
   if(held){if(!M.gateTold){M.gateTold=1;save();return `${s.n} won't go past Lv ${cap} until you win ${MEDN[n]} at ${s.game}: ${MEDAL[k][n]} ${MGU[k]} in one run. Silver opens Lv 20, Gold opens Lv 30.`}
     return `${MEDN[n]} first: ${MEDAL[k][n]} ${MGU[k]} in one run. Then ${s.n} climbs again.`}
+  if(nm&&n===2)return `Silver in ${s.game}! Win Gold, and ${goldFor(k)}.`;
   if(up>0)return (nm?`${MEDN[n-1]}! `:'')+TRLN[k];if(nm)return `${MEDN[n-1]} in ${s.game}. Well earned.`;
-  return n<3?`${MEDN[n]} is ${MEDAL[k][n]} ${MGU[k]}. You're getting there.`:'Pick a station and train.'}
+  return n===2?`Gold is ${MEDAL[k][2]} ${MGU[k]} in one run. Win it, and ${goldFor(k)}.`:n<3?`${MEDN[n]} is ${MEDAL[k][n]} ${MGU[k]}. You're getting there.`:'Pick a station and train.'}
 // a Gold medal: the trainer shows you the move himself, then it's yours
-const TEACH={str:'Gold! Now watch me: feet wide, both hands, and slam the ground. That\'s Ground Slam. It\'s yours.',agi:'Gold! Now watch: a puff of smoke, a hop back, and they swing at nothing. That\'s Smoke Step. It\'s yours.',
-  end:'Gold! Watch: brace, and the rock comes up to meet them. That\'s Rock Shield. It\'s yours.',app:'Gold! You\'ve got the eye now. Tap an elite before a fight and you\'ll know which relic it carries.'};
+const TEACH={str:'Gold! Watch me: feet wide, slam the ground, and they all stop. That\'s Ground Slam. It\'s yours.',agi:'Gold! Now watch: a puff of smoke, a hop back, and they swing at nothing. That\'s Smoke Step. It\'s yours.',
+  end:'Gold! Watch: drop your guard. They hit you, the rock hits back. That\'s Rock Shield. It\'s yours.',app:'Gold! You\'ve got the eye now. Tap an elite before a fight and you\'ll know which relic it carries.'};
 function trainTeach(){if(!room||room.k!=='train'||!(M.teach||[]).length)return false;const k=M.teach.shift();if(GOLDSK[k])gainSkill(GOLDSK[k]);room.teach={k,t:0};say(TEACH[k]);snd('joy',.7);save();if(typeof skBtn==='function'){skBtn(0);skBtn(1)}return true}
 function mgKick(a){mg.ka=a;mg.kt=0}
 const popY=(f,min)=>Math.max(MH*f,min);// keep pop-ups clear of the sign (it ends at 126 px)
@@ -5873,12 +5876,12 @@ function mkFoe(k,D,el,i){const e=EN[k],hm=e.fixed?1:hpS(D)*(el?e.elHp||1.5:1);
   if(e.armor)f.arm=f.armMax=Math.round(f.max*e.armor);return f}
 function startFight(w){w=w||curW();if(!w||FT)return;const D=F.D,side=w.x>=P.x?1:-1;
   FT={w,D,side,t:0,zk:0,foes:[],hp:pMaxHp(),max:pMaxHp(),cyc:0,sw:-9,heavyT:0,ch:0,gd:null,gcd:0,ptr:null,q:null,sta:0,staMax:5,staT:0,chain:0,chT:-9,ctr:-9,tok:null,lt:[],calls:0,
-    flinch:0,shake:0,end:null,endT:0,gems:0,hint:'',hintT:0,kills:0,ring:null,pops:[],last:null,taps:0,parries:0,bombs:[],booms:[],x0:P.x,hop:null,wpn:M.wpn||'pick',cd:[0,0],lastSk:null,shield:0,shT:0,smoke:0,haste:0,cuts:0,zaps:[],fx:[],drops:[]};FT.hp=FT.max=pMaxHp();FT.sta=FT.staMax=staMax();
+    flinch:0,shake:0,end:null,endT:0,gems:0,hint:'',hintT:0,kills:0,ring:null,pops:[],last:null,taps:0,parries:0,bombs:[],booms:[],x0:P.x,hop:null,wpn:M.wpn||'pick',cd:[0,0],lastSk:null,shT:-1,shK:0,sh:[0,1,2,3,4].map(()=>({y:-.25,v:0,w:0})),smoke:0,haste:0,cuts:0,zaps:[],fx:[],drops:[]};FT.hp=FT.max=pMaxHp();FT.sta=FT.staMax=staMax();
   for(let i=0;i<w.c;i++){const f=mkFoe(w.k,D,!!w.el&&i===0,i);if(w.c>1&&!f.el){f.max=f.hp=Math.round(f.max*PACK[Math.min(3,w.c)])}if(f.el&&w.af){f.af=w.af;if(w.af==='shield')f.sh=f.shMax=Math.round(f.max*.25)}if(w.tut)f.dmg*=.5;FT.foes.push(f)}
   P.face=side;P.target=null;P.goal=null;P.mv=false;cur=null;pk=null;SAY=null;panel.classList.add('hide');hint.style.display='none';
   layFoes(true);FT.foes.forEach((f,i)=>{f.x=w.x;f.rise=w.g?1:-i*.3});
   // a guardian wakes where he sleeps; the miner hops back out of his reach
-  if(w.g){const e=EN[w.k];FT.hop={a:P.x,b:w.x-side*(e.range+.08),t:0,d:.42};FT.shake=6;snd('stomp');snd(w.k==='king'?'kinA':'bruA');burst(w.x,.5,'#8a6f58',16);burst(w.x+.4,.2,'#8a6f58',10)}fui.classList.remove('hide');fuiLayout();padIcon();skBtn(0);skBtn(1);Object.assign(FT,{pk0:pkN(),potCd:0,bers:0,skin:0,quick:0,wall:0,mana:0,spl:M.spE.some(Boolean),spf:[]});fuiLayout();pkBtns();splBtns();fightMine(w);
+  if(w.g){const e=EN[w.k];FT.hop={a:P.x,b:w.x-side*(e.range+.08),t:0,d:.42};FT.shake=6;snd('stomp');snd(w.k==='king'?'kinA':'bruA');burst(w.x,.5,'#8a6f58',16);burst(w.x+.4,.2,'#8a6f58',10)}fui.classList.remove('hide');fuiLayout();padIcon();skBtn(0);skBtn(1);Object.assign(FT,{pk0:pkN(),potCd:0,bers:0,skin:0,quick:0,wall:0,mana:M.mana||0,spl:M.spE.some(Boolean),spf:[]});fuiLayout();pkBtns();splBtns();fightMine(w);
   FT.rc={};rEv('start');
   if(w.tut){FT.tut=1;FT.hint='Tap the strike pad when the ring meets the gold circle.'}
   snd('guard');save()}
@@ -6055,6 +6058,13 @@ function drawMound(f,t){const pl=mpal(F.D),k=moundK(f),w=.86+.1*k,h=.15+.17*k,j=
     g.save();g.clip(b);tf(w*.5,-h*.3,1,()=>{g.scale(1,(h*.3+.05)/(w*.42));const s=g.createRadialGradient(0,0,0,0,0,w*.42);s.addColorStop(0,rgba(sh(pl.floor,.3),.5));s.addColorStop(1,rgba(sh(pl.floor,.3),0));fl(CIR(0,0,w*.42),s)});g.restore();stk(e,1);
     [[[-.03,.01],[-.08,.08],[-.02,.14],[-.07,.21]],[[.3,.015],[.38,.07],[.34,.11],[.44,.16]],[[-.4,.015],[-.5,.06],[-.47,.1],[-.6,.14]]].forEach((c,i)=>crackLine(c.map(([x,d])=>[x,y(x)+d*(.55+1.6*h)]),clamp(.4+(k-.12*i)/.5,0,1),1.2));
     [[-.62,.045,0],[-.3,.034,1],[.16,.04,2],[.5,.05,3],[.7,.03,4]].forEach(([x,r,i])=>{const o=Math.abs(Math.sin(t*(9+3*k)+i*2.1))*(.012+.08*k);cel(ELL(x,y(x)-r*.6-o,r*1.3,r),i%2?pl.rock:pl.rock2,{sd:r*.4,lw:.6})})})}
+// Rock Shield: five stones hover before you for 6 seconds (they sink back one by one as the time runs out, the middle one last). While they stand, blows do a quarter
+// of their harm and don't break your swing; and a blow you let through, with no guard up, sends the stone it met back at whoever struck. The harder the blow, the harder the stone
+const SHO=[3,1,0,2,4],SHQ=.25,shAt=i=>{const a=i*.5-1;return [P.x+FT.side*Math.cos(a)*.7,.74-Math.sin(a)*.665]},
+  shArt=i=>cel(RPB([-.13,-.02,-.07,-.11,.06,-.12,.14,-.03,.1,.1,-.08,.11],.04,.012,7+i),i%2?'#9a9284':'#a8a092',{sd:.03,sc:'#7a7266',lw:1});
+function shUpd(dt){const ft=FT;ft.shT=Math.max(-1,ft.shT-dt);ft.sh.forEach((s,i)=>{if(ft.shT>1.2*SHO[i]&&ft.t>=s.w){s.v=0;s.y+=(shAt(i)[1]-s.y)*Math.min(1,dt*12)}else if(s.y>-.25){s.v+=14*dt;s.y=Math.max(-.25,s.y-s.v*dt)}})}
+function stoneBack(f,h){const ft=FT,L=[2,1,3,0,4],i=L.find(i=>ft.sh[i].y>.1)??2,x0=shAt(i)[0];ft.spf.push({k:'stone',f,i,x0,y0:Math.max(.2,ft.sh[i].y),t:0,T:.12+.06*Math.abs(f.x-x0),d:ft.shK*elDmg()*h});Object.assign(ft.sh[i],{y:-.25,v:0,w:ft.t+.15})}
+function stoneLand(z){const f=z.f;if(FT.end||f.dead||f.und)return;strikeFoe(f,z.d*rand(.92,1.08),false,'chain');f.hurt=1;FT.shake=Math.max(FT.shake,3);const x=f.x-FT.side*.25,y=EN[f.k].sp*.5;burst(x,y,'#a8a090',8);burst(x,y,'#7a7266',4);snd('stomp',.6)}
 function foeHit(f){const a=f.atk;f.lunge=1;let d=f.dmg*a.hit*rand(.9,1.1)*dmgTaken();
   if(FT.smoke>0){fnum(P.x,1.6,'Dodged!','#e6e0d0',.34);if(!FT.dodged){FT.dodged=1;FT.cd=[0,0];pop(f,'Perfect dodge!','#ffe08a',.36);snd('perf')}return}
   // a perfect parry: no damage, the breath it cost comes back, the creature reels open, and your next strike is a counter
@@ -6064,18 +6074,17 @@ function foeHit(f){const a=f.atk;f.lunge=1;let d=f.dmg*a.hit*rand(.9,1.1)*dmgTak
   // the Stone Wall spell takes the whole blow, then crumbles
   if(FT.wall>0){FT.wall=0;fnum(P.x,1.6,'Walled!','#ddd4c6',.34);burst(P.x+FT.side*.64,.4,'#a59c8e',14);snd('rubble');FT.shake=Math.max(FT.shake,3);return}
   // a block: a third of the blow (half of a heavy one). The chain is broken, but a counter is ready as soon as the guard comes down
-  if(FT.gd!==null){d*=(a.heavy?.5:.3)*rMul('block');FT.chain=0;if(f.n<=1){FT.gd=null;FT.gcd=0;FT.sw=Math.min(FT.sw,FT.t-pCyc()*.62)}FT.ctr=FT.t+.8;rEv('block',{f});fnum(P.x,1.6,d<1?'Blocked!':'Blocked '+Math.round(d),'#e6d2b0',.3);snd('block');
+  if(FT.gd!==null){d*=(a.heavy?.5:.3)*rMul('block')*(FT.shT>0?SHQ:1);FT.chain=0;if(f.n<=1){FT.gd=null;FT.gcd=0;FT.sw=Math.min(FT.sw,FT.t-pCyc()*.62)}FT.ctr=FT.t+.8;rEv('block',{f});fnum(P.x,1.6,d<1?'Blocked!':'Blocked '+Math.round(d),'#e6d2b0',.3);snd('block');
     if(FT.tut&&!FT.tipB){FT.tipB=1;FT.saidH=null;FT.hint='Blocked! Strike right away: a counter always crits.'}}
-  else{if(cursed('glass'))d=Math.max(d,FT.max*.4);rEv('hitTaken',{d});FT.chain=0;FT.flinch=1;FT.ch=0;FT.heavyT=0;if(FT.ptr)FT.ptr.used=true;FT.shake=Math.max(FT.shake,a.heavy?7:4);snd('hurt',a.heavy?1.15:1);fnum(P.x,1.6,'-'+Math.round(d),'#ff9a7a',a.heavy?.52:.42)}
-  if(FT.shield>0&&d>0){const ab=Math.min(FT.shield,d);FT.shield-=ab;d-=ab;burst(P.x+FT.side*.7,.8,'#a8a090',6);const rf=Math.round(ab*.5);if(rf>0&&!f.dead){strikeFoe(f,rf,false,'chain')}}
+  else{const rs=FT.shT>0;if(cursed('glass'))d=Math.max(d,FT.max*.4);if(rs){d*=SHQ;stoneBack(f,a.hit)}rEv('hitTaken',{d});if(!rs){FT.chain=0;FT.ch=0;FT.heavyT=0;if(FT.ptr)FT.ptr.used=true}FT.flinch=rs?.35:1;FT.shake=Math.max(FT.shake,a.heavy?7:4);if(rs)snd('glance',1.2);else snd('hurt',a.heavy?1.15:1);fnum(P.x,1.6,'-'+Math.round(d),'#ff9a7a',a.heavy?.52:.42)}
   FT.hp=Math.max(0,FT.hp-Math.round(d));if(FT.hp<=0&&!FT.end){FT.end='lost';FT.endT=0;FT.ring=null;snd('lost');koSnd()}else if(FT.hp<FT.max*.3)rEv('low')}
 
 /* ---- the build: elements, skills, relics ---- */
 const ELEM={shock:{n:'Shock',c:'#9fd8ee',ore:'qz'},venom:{n:'Venom',c:'#a6c95e',ore:'glow'}};
 const SKILL={
-  slam:{n:'Ground Slam',s:'Slam',cd:8,st:3,d:'Hit every creature for 2.5x damage. It breaks their braces and cuts off what they were winding up.'},
+  slam:{n:'Ground Slam',s:'Slam',cd:8,st:2,d:'Every creature stops what it was doing and stands open for a moment.'},
   smoke:{n:'Smoke Step',s:'Smoke',cd:6,st:1,d:'Vanish and hop back. A blow that lands in the smoke is a perfect dodge: every cooldown resets.'},
-  shield:{n:'Rock Shield',s:'Shield',cd:10,st:2,d:'A stone shield soaks 35% of your HP for 6 s and throws half of each blow back.'},
+  shield:{n:'Rock Shield',s:'Shield',cd:10,st:2,d:'For 6 s, drop your guard: blows barely hurt, and each one throws a stone back.'},
   det:{n:'Detonate',s:'Blast',cd:5,st:2,d:'Blow every charge now, 30% harder. No charges: a blast in front of you. It sets off element reactions.'},
   spark:{n:'Spark Chain',s:'Spark',cd:9,st:2,d:'Lightning jumps through up to 4 creatures: 1.8x damage and 3 element stacks each.'},
   wind:{n:'Second Wind',s:'Wind',cd:22,st:2,d:'Heal 35% of your HP and strike 30% faster for 5 s.'}};
@@ -6217,10 +6226,12 @@ function venomTick(f){const v=f.ven||0;if(!v||f.dead)return;let d=.35*v*elDmg(),
 function castSkill(i,free,pw){const ft=FT;if(!ft||ft.end)return;const k=free?free:M.skE[i];if(!k||(!free&&ft.cd[i]>0))return;if(!free&&!spend(SKILL[k].st||0))return;const lf=liveFoes().filter(f=>!f.und);
   if(!free){ft.cd[i]=SKILL[k].cd;ft.lastSk=k}const kn=relAct().find(e=>e.k==='trumpet'),fr=!!free||!!(kn&&kn.ln>=3),fc=fr&&kn,s=ft.side;pw=(pw||1)*(fc?rMul('freeSk'):1);const base=pDmg()*pw;
   if(free&&kn&&kn.ln>=2)ft.cd=[0,0];rEv('skill',{k,free:fr});
-  if(k==='slam'){lf.forEach(f=>{let d=base*2.5*rand(.92,1.08),c=fc||Math.random()<pCrit();if(f.stun>0)d*=1.25;if(c)d*=CRIT*toothMul();strikeFoe(f,d,c,'skill');if(!f.dead){addStag(f,f.boss?.2:.4);f.hurt=1;if(f.st==='brace')braceBreak(f);else if(f.st==='call'||f.st==='wind'&&!f.boss)interrupt(f,f.st==='call'?'Hushed!':'Interrupted!')}});
+  // Ground Slam does little harm, but nobody keeps their footing: whatever a creature was doing stops, and it stands open for a moment
+  if(k==='slam'){lf.forEach(f=>{let d=base*rand(.92,1.08),c=fc||Math.random()<pCrit();if(c)d*=CRIT*toothMul();strikeFoe(f,d,c,'skill');if(f.dead)return;addStag(f,f.boss?.2:.4);f.hurt=1;f.bo=ft.t;
+      if(f.st==='dig')ft.pops=ft.pops.filter(p=>p.s!=='He digs in!');if(f.st==='brace')braceBreak(f);else stunFoe(f,(f.boss?.6:1.3)*Math.min(1.25,pw),{call:'Hushed!',wind:'Interrupted!',dig:'Stopped!'}[f.st])});
     FT.shake=Math.max(FT.shake,7);snd('slam');burst(P.x+s*.6,.1,'#b89a78',14);ft.fx.push({k:'slam',x:P.x+s*.5,t:0})}
   else if(k==='smoke'){ft.smoke=1.2;ft.dodged=0;const nx=P.x-s*.6;if(Math.abs(nx-ft.x0)<=2.3&&nx>F.lift.x+1.1&&nx<F.len-1.1)ft.hop={a:P.x,b:nx,t:0};burst(P.x,.6,'#a8a098',16);snd('smoke')}
-  else if(k==='shield'){ft.shield=ft.shMax=Math.round(ft.max*.35*pw);ft.shT=6;snd('stoneUp');burst(P.x+s*.3,.8,'#a8a090',10)}
+  else if(k==='shield'){ft.shK=Math.max(ft.shT>0?ft.shK:0,24*pw);ft.shT=6;snd('stoneUp');burst(P.x+s*.3,.8,'#a8a090',10)}
   else if(k==='det'){const live=ft.bombs.filter(b=>!b.done);if(live.length)live.forEach(b=>{b.det=1;explode(b,0)});else{const f=target();if(f)explode({x:f.x,crit:Math.random()<pCrit(),pb:1,det:1},0)}liveFoes().forEach(f=>react(f))}
   else if(k==='spark'){let prev={x:P.x,k:'_p'};const el=elOf()||'shock';lf.slice().sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x)).slice(0,4).forEach(f=>{FT.zaps.push({a:[prev.x,prev.k==='_p'?1.1:EN[prev.k].sp*.55],b:[f.x,EN[f.k].sp*.55],t:0,s:Math.random()*9});
       let d=base*1.8*rand(.92,1.08),c=fc||Math.random()<pCrit();if(c)d*=CRIT*toothMul();strikeFoe(f,d,c,'skill');addStacks(f,el,3);prev=f});snd('zap')}
@@ -6915,7 +6926,7 @@ function castSpell(j){const ft=FT,k=M.spE[j];if(!ft||ft.end||!k||!ft.spl)return 
   if(k==='fire'){const f=target()||lf[0];ft.spf.push({k:'fire',f,x0:P.x+s*.35,t:0,T:Math.max(.16,Math.abs(f.x-P.x)*.09)});snd('fire')}
   else if(k==='wall'){ft.wall=6;snd('stoneUp');burst(P.x+s*.62,.1,'#a59c8e',10)}
   else if(k==='cloud'){lf.forEach(f=>{addStacks(f,'venom',Math.max(4,f.ven||0));ft.spf.push({k:'cloud',x:f.x,y:EN[f.k].sp*.75,t:0})});snd('cloud')}
-  else if(k==='bolt'){lf.forEach(f=>{FT.zaps.push({a:[f.x-.5,4.2],b:[f.x,EN[f.k].sp*.55],t:0,s:Math.random()*9,big:1});let d=base*2.4*rand(.92,1.08),c=Math.random()<pCrit();if(c)d*=CRIT*toothMul();strikeFoe(f,d,c,'spell');if(!f.dead)stunFoe(f,f.boss?.45:.8)});
+  else if(k==='bolt'){lf.forEach(f=>{FT.zaps.push({a:[f.x-.5,4.2],b:[f.x,EN[f.k].sp*.55],t:0,s:Math.random()*9,big:1});let d=base*4*rand(.92,1.08),c=Math.random()<pCrit();if(c)d*=CRIT*toothMul();strikeFoe(f,d,c,'spell');f.hurt=1});
     FT.shake=Math.max(FT.shake,6);snd('bolt')}
   splBtns();return true}
 // the fireball lands: a heavy hit, and the creature burns for 4 seconds (burning slips between stone plates, like Venom)
@@ -6963,9 +6974,9 @@ function fightUpd(dt){if(window.__frz)return;// test-only: freeze the fight for 
   if(ft.chain&&ft.t-ft.chT>2.5)ft.chain=0;
   if(ft.lt.length){const due=ft.lt.filter(x=>ft.t>=x.at);if(due.length){ft.lt=ft.lt.filter(x=>ft.t<x.at);due.forEach(x=>{if(FT===ft)x.fn()})}}
   {const cr=rMul('cdRate');ft.cd=ft.cd.map(c=>Math.max(0,c-dt*cr))}
-  ft.shT=Math.max(0,ft.shT-dt);if(ft.shT<=0)ft.shield=0;ft.smoke=Math.max(0,ft.smoke-dt);ft.haste=Math.max(0,ft.haste-dt);
+  shUpd(dt);ft.smoke=Math.max(0,ft.smoke-dt);ft.haste=Math.max(0,ft.haste-dt);
   ['potCd','bers','skin','wall'].forEach(q=>{if(ft[q]>0)ft[q]=Math.max(0,ft[q]-dt)});if(ft.spl&&!ft.end)ft.mana=Math.min(MANA,ft.mana+.5*dt);
-  ft.spf.forEach(z=>{z.t+=dt;if(z.k==='fire'&&!z.done&&z.t>=z.T){z.done=1;fireLand(z)}});ft.spf=ft.spf.filter(z=>z.k==='fire'?!z.done:z.t<1.1);
+  ft.spf.forEach(z=>{z.t+=dt;if(z.k!=='cloud'&&!z.done&&z.t>=z.T){z.done=1;z.k==='fire'?fireLand(z):stoneLand(z)}});ft.spf=ft.spf.filter(z=>z.k==='cloud'?z.t<1.1:!z.done);
   ft.drops.forEach(d=>{d.t+=dt;if(d.fly>=0&&d.t>=d.fly+.55&&!d.got){d.got=1;gain(d.n,d.g?2:1);snd(d.g?'pop':'coin')}});
   ft.zaps.forEach(z=>z.t+=dt);ft.zaps=ft.zaps.filter(z=>z.t<.3);ft.fx.forEach(z=>z.t+=dt);ft.fx=ft.fx.filter(z=>z.t<.6);
   ft.vt=(ft.vt||0)+dt;const vtk=ft.vt>=.5;if(vtk)ft.vt-=.5;
@@ -6985,7 +6996,7 @@ function fightUpd(dt){if(window.__frz)return;// test-only: freeze the fight for 
   const al=liveFoes(),lf=al.filter(f=>!f.und);if(lf.length)ft.far=Math.max(...lf.map(f=>Math.abs(f.tx-P.x)+(f.sh>0?1.06:.55*(EN[f.k].sc||1))));
   const far=ft.far||1.6,span=far+.55;if(lf.length||!ft.zt)ft.zt=clamp(Math.min(VW/(span+.5),SH>SW?(fuiLayout.top-fuiLayout.vt-13)/((3.2+TRK)*U):9),1,SH>SW?1.3:1.4);ft.zf=ft.zf?ft.zf+(ft.zt-ft.zf)*Math.min(1,dt*4):ft.zt;ft.cx=0;
   const len=worldLen(),h=VW/2/ft.zf,s=ft.side,rk=al.length&&ft.rock&&!ft.rock.used?Math.max(0,(ft.rock.x-P.x)*s+.56-(far-.55)/2-h):0,cx=P.x+s*((far-.55)/2+Math.min(rk,Math.max(0,h-.62-(far-.55)/2))),tg=clamp(cx-VW/2,0,Math.max(0,len-VW));camX+=(tg-camX)*Math.min(1,dt*5);ft.cx=cx}
-function endFight(){const ft=FT,D=ft.D;FT=null;fui.classList.add('hide');document.body.classList.remove('flow');fuiLayout.k=null;pk=null;
+function endFight(){const ft=FT,D=ft.D;FT=null;if(ft.spl)M.mana=Math.round(ft.mana);fui.classList.add('hide');document.body.classList.remove('flow');fuiLayout.k=null;pk=null;
   rEv('end',{won:ft.end==='won'});
   if(ft.end==='won'){M.wins=(M.wins||0)+1;if(M.ask&&M.ask.id==='rats'&&D===2)M.ask.ok=1;if(ft.w.g&&slotsUsed()>=5)achGet('full5');dropChunk(ft);let line=ft.rd?dropLine(ft.rd.r):'';if(ft.w.tut){M.tutF=1;line='Noisy work wakes them up. Good to know.'}
     if(ft.w.g){const G=ft.w.g,first=!gdUp(G);(M.gd=M.gd||{})[G]=(M.gd[G]||0)+1;const q=[];if(first&&ft.w.k==='king'&&gainSkill('det')){q.push('He was sleeping on old blasting powder. Detonate is mine now!');skBtn(0);skBtn(1)}
@@ -7287,10 +7298,11 @@ function drawFight(t){const ft=FT;
   let row=0;ft.foes.forEach(f=>{if(f.dead>1.3)return;const dy=f.dead||f.und?f.dy||0:.045*row++;f.dy=f.dy===undefined?dy:f.dy+(dy-f.dy)*.12;const e=EN[f.k],wind=f.st==='wind'?ease(f.t/f.windT):f.st==='rec'?Math.max(0,1-f.t*4):f.st==='brace'?ease(Math.min(1,f.t/.22)):f.st==='call'?.86+.1*Math.sin(f.t*18):0;
     const dk=f.dead?Math.min(1,f.dead/.7):0;g.globalAlpha=1-clamp((f.dead-1)/.3,0,1);
     const up=f.rise<1?ease(clamp(f.rise,0,1)):1;if(up<=0){g.globalAlpha=1;return}
-    if(up<1){g.save();g.beginPath();g.rect(-1e4,-1e4,2e4,1e4+GY+.05*U);g.clip();g.translate(0,(1-up)*e.sp*1.3*(f.el?1.18:1)*(f.sc||1)*U)}
+    const bo=f.bo===undefined?1:(ft.t-f.bo)/.26,toss=bo<1&&up>=1&&!f.dead?Math.sin(Math.PI*bo)*(.16-.04*(e.big||1)):0;
+    if(up<1){g.save();g.beginPath();g.rect(-1e4,-1e4,2e4,1e4+GY+.05*U);g.clip();g.translate(0,(1-up)*e.sp*1.3*(f.el?1.18:1)*(f.sc||1)*U)}else if(toss){g.save();g.translate(0,-toss*U)}
     const A0=f.atk,bk=A0&&(A0.k==='pound'||A0.k==='erupt'?'pound':'swipe'),bn=A0&&A0.n>1?A0.n-f.n:0;
     const blow=f.k==='rat'||!A0||f.dead?null:f.st==='wind'?Object.assign(blowAt(bk,{left:Math.max(1e-4,f.windT-f.t),T:f.windT}),{k:bk,n:bn,far:bn%2}):f.st==='rec'?Object.assign(blowAt(bk,{since:f.t,rec:A0.rec}),{k:bk,n:Math.max(0,(A0.n||1)-1),far:((A0.n||1)-1)%2}):f.st==='stun'&&f.plant?Object.assign(blowAt(bk,{since:f.plant-f.stun,stuck:f.stun}),{k:bk,n:0}):null;
-    drawFoe(f,f.x,-ft.side,{blow,dig:f.st==='dig',wind,lunge:f.lunge,hurt:f.hurt,walk:f.walk,dead:dk,stun:f.stun>0,atk:f.atk&&f.atk.k,flash:f.flash,arm:f.armMax?Math.max(0,f.arm)/f.armMax:0,rage:f.rage,brace:f.st==='brace',call:f.st==='call'});if(up<1)g.restore();g.globalAlpha=1;
+    drawFoe(f,f.x,-ft.side,{blow,dig:f.st==='dig',wind,lunge:f.lunge,hurt:f.hurt,walk:f.walk,dead:dk,stun:f.stun>0,atk:f.atk&&f.atk.k,flash:f.flash,arm:f.armMax?Math.max(0,f.arm)/f.armMax:0,rage:f.rage,brace:f.st==='brace',call:f.st==='call'});if(up<1||toss)g.restore();g.globalAlpha=1;
     // a shielded elite stands in a bell of glass until it breaks
     if(f.sh>0&&!f.dead&&up>=1)tf((f.x-camX)*U,GY+(.06+(f.dy||0))*U,U*1.18*(e.sc||1)*(f.sc||1),()=>{g.scale(-ft.side,1);g.translate((f.lunge||0)*(f.atk&&f.atk.k==='pounce'?.5:.26)-(f.hurt||0)*.07,0);glassBell(f.k,f.sh/f.shMax)})});
   // charges: on the ground with a lit fuse; thrown ones fly in an arc first
@@ -7365,10 +7377,10 @@ function drawFightUI(t){const ft=FT,s=ft.side;ft.tagY=1e9;drawSpellsUI(t);
     g.save();g.globalAlpha=a;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.lineWidth=OLW*(z.big?3.6:2.6);g.strokeStyle=INK;g.stroke();g.lineWidth=OLW*(z.big?1.9:1.3);g.strokeStyle='#d8f2fa';g.stroke();g.globalCompositeOperation='lighter';g.lineWidth=OLW*5;g.strokeStyle='rgba(140,210,240,.25)';g.stroke();g.restore()});
   // Ground Slam: a dust ring on the ground
   ft.fx.forEach(z=>{if(z.k!=='slam')return;const k=z.t/.6,sx=(z.x-camX)*U;g.save();g.globalAlpha=1-k;g.lineWidth=OLW*2.4;g.strokeStyle=INK;g.beginPath();g.ellipse(sx,GY,(.4+2.2*k)*U,(.1+.25*k)*U,0,0,TAU);g.stroke();g.lineWidth=OLW*1.2;g.strokeStyle='#d8c4a0';g.stroke();g.restore()});
-  // Rock Shield: a ring of stones around you; Smoke Step: puffs
-  // Rock Shield: a crescent of stones hovering between you and the creature; each blow it soaks knocks stones away
-  if(ft.shield>0){const cx=(P.x-camX)*U,cy=GY-.74*U,r=.7*U,n=Math.max(1,Math.ceil(5*ft.shield/(ft.shMax||1))),up=Math.min(1,(6-ft.shT)/.25);
-    for(let i=0;i<n;i++){const a=-1+i*.5,bo=Math.sin(t*2.4+i*1.3)*.03*U;tf(cx+ft.side*Math.cos(a)*r,cy+Math.sin(a)*r*.95+bo+(1-up)*.5*U,U,()=>cel(RPB([-.13,-.02,-.07,-.11,.06,-.12,.14,-.03,.1,.1,-.08,.11],.04,.012,7+i),i%2?'#9a9284':'#a8a092',{sd:.03,sc:'#7a7266',lw:1}),(i-2)*.25)}}
+  // Rock Shield: a crescent of stones hovering between you and the creature. They come up out of the ground and sink back into it; a stone that took a blow flies back at whoever struck
+  if(ft.sh.some(s=>s.y>-.2)){g.save();g.beginPath();g.rect(-1e4,-1e4,2e4,1e4+GY+.02*U);g.clip();ft.sh.forEach((s,i)=>{if(s.y>-.2)tf((shAt(i)[0]-camX)*U,GY-(s.y+Math.sin(t*2.4+i*1.3)*.03)*U,U,()=>shArt(i),(i-2)*.25)});g.restore()}
+  ft.spf.forEach(z=>{if(z.k!=='stone'||z.done)return;const k=clamp(z.t/z.T,0,1),f=z.f,x=lerp(z.x0,f.x-ft.side*.2,k),y=lerp(z.y0,EN[f.k].sp*.5,k)+Math.sin(Math.PI*k)*.08;tf((x-camX)*U,GY-y*U,U*1.1,()=>shArt(z.i),(z.i-2)*.25+k*4*ft.side)});
+  // Smoke Step: puffs
   if(ft.smoke>0){const cx=(P.x-camX)*U,k=ft.smoke/1.2;for(let i=0;i<6;i++){const a=i*1.7+t*.8;tf(cx+Math.cos(a)*.42*U,GY-(.5+.4*Math.sin(a*1.3))*U,U,()=>{g.globalAlpha=.75*k;cel(CIR(0,0,.2+.06*Math.sin(t*3+i)),'#d0cabe',{sd:.04,lw:.8});g.globalAlpha=1})}}
   // numbers and words: they pop in, rise and shrink away. Never off the screen, never behind the miner's words
   {const m=ZM||{zf:1,ox:0,oy:0},S=ft.say;ft.pops.forEach(p=>{if(!p.set)return;const T=p.fix?1.45:.85,a=p.t<.07?lerp(.5,1.14,p.t/.07):p.t<.15?lerp(1.14,1,(p.t-.07)/.08):p.t>T?Math.max(0,1-(p.t-T)/.25):1;if(a<=0)return;
@@ -7561,7 +7573,7 @@ hot?.snapshot?.(()=>JSON.parse(JSON.stringify(snap())));
 /* ---- the test menu (?test only): unlock everything and try the example builds without grinding ---- */
 function tUnlock(){M.plq=1;SPK.forEach(k=>M.spl[k]=1);if(!M.spE.some(Boolean))M.spE=['fire','bolt'];if(!pkN())M.pk=[{k:'bers',p:0},{k:'skin',p:0},{k:'tonic',p:0}];M.gems=Math.max(M.gems,5000);M.coins=Math.max(M.coins,1e7);M.tutF=1;M.runs=Math.max(M.runs,3);
   M.wpns={pick:1,hammer:1,dagger:1};['pick','hammer','dagger'].forEach(k=>{M.wlv[k]=Math.max(M.wlv[k]||0,4);M.inf[k]='venom'});
-  ['slam','smoke','shield','det'].forEach(gainSkill);STATS.forEach(s=>{M.unl[s.k]=1;M.st[s.k].lv=Math.max(M.st[s.k].lv,12)});
+  ['slam','smoke','shield','det'].forEach(gainSkill);STATS.forEach(s=>{M.unl[s.k]=1;M.st[s.k].lv=Math.max(M.st[s.k].lv,12);M.mgBest[s.k]=Math.max(M.mgBest[s.k]||0,MEDAL[s.k][0])});
   M.ore=M.ore.map((n,i)=>Math.max(n,[2000,200,0,0][i]));M.ing.glow=Math.max(M.ing.glow||0,100);
   M.deep=Math.max(M.deep,5);for(let D=1;D<=5;D++){if(!M.fl[D])genFloor(D);if(D<5)M.fl[D].forEach(q=>q[2]=Math.max(q[2],12))}
   RA=null;rDirty=true;save();hud()}
@@ -7583,7 +7595,8 @@ const GOTO={mine(){M.deep=5;M.askNx=Date.now()+6e4;M.fl[3]=[[0,0,0],[1,0,1],[0,1
   if(at==='elite'){const wd=curWd();wd.r=0;placeCrack(wd);wd.w=Object.assign(mkWander(3),{k:'rat',c:1,el:1,tut:0,af:'shield',rl:dropRoll()})}
   const x={lift:F.lift.x+.62,way:F.gate.x+.85,cart:F.cart.x-CSIDE,elite:F.veins[0].x-VSIDE}[at];if(x){P.x=x;camX=clamp(x-VW/2,0,Math.max(0,F.len-VW))}},town(){const b=TOWN.B.find(b=>b.k===new URLSearchParams(location.search).get('at'));if(!b)return;P.x=Math.max(.6,b.x-1.08);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));M.askNx=Date.now()+6e4},forge(){enterRoom('forge')},vault(){hallFill();M.carry=M.inv.slice(0,3).map(r=>r.id);RA=null;enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},strike(){goGame('str')},cartrun(){goGame('agi')},oresort(){goGame('app')},brace(){goGame('end')},lift(){enterRoom('lift')},museum(){const j=new URLSearchParams(location.search).get('at')==='journal';hallFill();if(j)M.hallV=1;enterHall();if(!j)return;const e=HALL.ex.find(e=>e.t==='case');M.gd={};P.x=e.x-1.12;camX=clamp(P.x-VW/2,0,Math.max(0,HALL.len-VW));hallArrive('e'+e.i)},
   // ?go=fight&vs=rats|mole|elite|king: right into a fight, where creatures really break out, with one of each potion. &w=hammer|dagger another weapon, &sp=wall|cloud|bolt that spell beside the Fireball
-  fight(){const q=new URLSearchParams(location.search),v=q.get('vs')||'rats',s=q.get('sp');M.pk=['bers','skin','tonic'].map(k=>({k,p:0}));if(M.wpns[q.get('w')])M.wpn=q.get('w');if(SPELL[s]&&s!=='fire')M.spE=['fire',s];const[D,k,c,el]={rats:[4,'rat',3,0],mole:[4,'brute',1,0],elite:[3,'rat',1,1],king:[5]}[v]||[4,'rat',3,0];tMine(D);
+  // (his mana is full there and the trainer's two moves of the fist and the stones are on his belt, so all of it can be tried at once)
+  fight(){const q=new URLSearchParams(location.search),v=q.get('vs')||'rats',s=q.get('sp');M.mana=MANA;M.skE=['slam','shield'];M.pk=['bers','skin','tonic'].map(k=>({k,p:0}));if(M.wpns[q.get('w')])M.wpn=q.get('w');if(SPELL[s]&&s!=='fire')M.spE=['fire',s];const[D,k,c,el]={rats:[4,'rat',3,0],mole:[4,'brute',1,0],elite:[3,'rat',1,1],king:[5]}[v]||[4,'rat',3,0];tMine(D);
     setTimeout(()=>{SAY=null;if(v==='king'){P.x=F.gate.x+1.5;P.face=-1;P.target=null;wakeGd();return}const wd=curWd(),w=mkWander(D);Object.assign(w,{k,c,el,tut:0,af:el?(EN[k].armor?'swift':'shield'):null});wd.w=w;w.x=wd.x;P.target=null;P.x=wd.x+(wd.x>6?-1:1)*(EN[k].range*(el?1.14:1)+.5);P.face=wd.x>P.x?1:-1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));startFight(w)},700)},
   mole(){tMine(4);setTimeout(()=>{const w=mkWander(4);Object.assign(w,{k:'brute',c:1,el:0,tut:0,x:P.x+2});wdOf(4).w=w;startFight(w)},900)}};
 function goGame(k){enterRoom('train');openMini(k);mg.cd=2.6;mg.lastCd=3}
