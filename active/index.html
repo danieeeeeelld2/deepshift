@@ -5365,18 +5365,49 @@ function sortCrate(u,kd,name,v){const q=kd==='gem'?1.22:1;[[4,-.745],[3,-.85],[2
 // the tub's front: staves and two hoops
 function sortTub(){const c='#94683f',p=new Path2D();p.moveTo(-.29,-.42);p.quadraticCurveTo(0,-.28,.29,-.42);p.quadraticCurveTo(.285,-.2,.245,-.02);p.quadraticCurveTo(0,.06,-.245,-.02);p.quadraticCurveTo(-.285,-.2,-.29,-.42);p.closePath();p._bb=[-.29,-.42,.29,.03];
   cel(p,c,{sd:.05,dx:.8});g.save();g.clip(p);[-.17,-.06,.055,.165].forEach(x=>stk(SO([x*1.08,-.42,x*1.04,-.2,x*.88,.05]),.7));[-.3,-.135].forEach(y=>{const b=new Path2D();b.moveTo(-.35,y-.045);b.quadraticCurveTo(0,y+.085,.35,y-.045);b.lineTo(.35,y+.02);b.quadraticCurveTo(0,y+.15,-.35,y+.02);b.closePath();b._bb=[-.35,y-.045,.35,y+.1];cel(b,IRON_S,{sd:0})});g.restore();ink(p,1)}
-function endBg(w,h,geo){const R=mulb(53),u=Math.min(w,h)*.12,{cs,gx,gy}=geo;
-  const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#2c2018');bg.addColorStop(1,'#3e2c20');g.fillStyle=bg;g.fillRect(0,0,w,h);
-  tf(0,0,u,()=>{caveRocks(R,40,-.3,-.3,w/u+.6,h/u+.6,['#4a382c','#433228','#523e30'],.12,.34)});
-  const vg=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.75);vg.addColorStop(0,'rgba(20,10,6,0)');vg.addColorStop(1,'rgba(20,10,6,.5)');g.fillStyle=vg;g.fillRect(0,0,w,h);
-  for(let i=0;i<9;i++){const x=gx+(i%3)*cs,y=gy+(i/3|0)*cs;
-    tf(x+cs/2,y+cs/2,cs,()=>{const j=k=>(sfr(i*13.1+k*2.7)-.5)*.07;cel(RPB([-.45+j(0),-.43+j(1),0+j(2),-.45+j(3),.45+j(4),-.42+j(5),.44+j(6),0+j(7),.45+j(8),.43+j(9),0+j(10),.45+j(11),-.44+j(12),.44+j(13),-.45+j(14),0+j(15)],.07,.02,i),['#5e4636','#57412f','#64493a'][i%3],{sd:.07,lw:.9});});
-    at(x+cs/2,y+cs/2,cs,()=>{
-      for(let j=0;j<5;j++)fill(()=>pEll(((j*37+i*13)%80)/100-.4,((j*53+i*7)%80)/100-.4,.09,.05),'rgba(255,220,180,.06)');
-      tf(OX,OY,T,()=>{plank(-.48,-.43,.48,-.44,.1,'#7a5236',{lw:.8});plank(-.48,.43,.48,.42,.1,'#7a5236',{lw:.8})});
-      [-.4,.4].forEach(xx=>{fill(()=>pCirc(xx,-.43,.015),'#2a1c14');fill(()=>pCirc(xx,.43,.015),'#2a1c14')})})}}
-// a lumpy ring with a fixed shape that only scales (no wobble while it shrinks)
-function ringP(c,x,y,r){c.beginPath();for(let i=0;i<=24;i++){const q=i/24*TAU,k=1+.035*Math.sin(2*q+.7)+.02*Math.sin(3*q+2.1),px=x+Math.cos(q)*r*k,py=y+Math.sin(q)*r*k;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
+// Beam Brace: a face of rock wants to come down, and one lining of timber, three bays wide and three high, holds it back.
+// cs: a bay from beam to beam, (gx,gy) the corner of the nine, t how thick the timber is, gr the floor's line, lx,ly where the lanterns stand, u px to a unit of the mine
+function braceLay(w,h){const B=mgBd(w),hb=B.y+B.h,wide=w>620,top=B.lo?hb+17:wide?hb+30:204,bot=B.lo?50:h<700?66:104,cs=Math.min(w*.29,(h-top-bot)/3,wide&&h>1000?200:172),t=.15*cs,gy=Math.round(top+(h-top-bot-3*cs)*.42),gr=Math.round(gy+3*cs+t/2);
+  // the lanterns stand beside the rock where there is room, and in front of it on a narrow screen
+  const side=w/2>2.9*cs,ly=side?gr+.07*cs:Math.min(gr+.62*cs,h-14);
+  return {cs,t,gx:w/2-1.5*cs,gy,gr,lx:side?2.5*cs:w/2-.36*cs,ly,ls:side?clamp(1.25*cs,86,190):Math.min(1.05*cs,(ly-gr-10)/.46),ty:h<430?h-19:clamp(gr+33,h-40,h-25),u:clamp(Math.min(w/4.42,cs*.82),56,104)}}
+// the rock behind the timber, in bays, (0,0) the middle of its foot: broad chipped faces that share their edges, lit from the upper left
+const BROCK=(()=>{const X=[-2.3,-1.32,-.46,.42,1.22,2.3],Y=[-3.5,-2.28,-1.28,-.42,.2],J=[[0,0,0,0,0,0],[.1,-.12,.2,-.22,.12,-.1],[-.1,.1,-.05,-.24,.16,0],[-.02,.06,-.14,.1,.02,-.1],[0,0,0,0,0,0]],I=[[0,.1,-.06,.12,-.04,0],[0,.16,.02,-.12,-.1,0],[0,-.2,.34,.2,.14,0],[0,.2,.02,-.1,-.2,0],[0,.05,-.1,.1,0,0]];
+  return Y.map((y,j)=>X.map((x,i)=>[x+I[j][i],y+J[j][i]]))})(),BTONE=[[.5,-.12,.4,-.5,-.2],[.16,-.5,.42,-.2,-.66],[-.12,.3,-.42,.14,-.5],[-.36,.02,.2,-.46,-.6]];
+function braceRock(n,k){const sil=n<1.95?RPB([-2.6,-.02,-2.6,-3.02,2.6,-3.02,2.6,-.02],.05,0,9):RPB([-2.02,-.02,-2.14,-.3,-2.06,-.74,-1.92,-1.12,-1.96,-1.62,-1.8,-2.2,-1.66,-2.5,-1.5,-3.02,1.5,-3.02,1.7,-2.44,1.86,-2.16,1.84,-1.6,1.98,-1.2,2.02,-.62,2.13,-.34,2.06,-.02],.05,.015,9),e='rgba(58,42,34,.5)';cel(sil,'#8b7d6e',{sd:.1,dx:-.5});
+  g.save();g.clip(sil);BTONE.forEach((r,j)=>r.forEach((v,i)=>{const p=PL([...BROCK[j][i],...BROCK[j][i+1],...BROCK[j+1][i+1],...BROCK[j+1][i]],1);p.closePath();fl(p,v>0?`rgba(240,226,202,${v*.62})`:`rgba(44,30,24,${-v*.46})`)}));
+  // the edges between the faces: long broken lines, not a net
+  [[[1,0],[1,1],[1,2],[1,3]],[[0,2],[1,2],[2,2],[3,2]],[[1,3],[1,4],[1,5]],[[0,4],[1,4],[2,4]],[[2,0],[2,1],[2,2]],[[1,1],[2,1],[3,1],[4,1]],[[1,3],[2,3],[2,4],[2,5]],[[2,3],[3,3],[4,3]],[[3,1],[3,2],[3,3]],[[2,4],[3,4],[3,5]],[[3,0],[3,1]]].forEach(q=>stk(OPL(q.flatMap(([j,i])=>BROCK[j][i])),.5,e));
+  // the timber's shadow
+  const sw=new Path2D(),D=.045;BPOST.forEach(([x])=>sw.rect(x-k*.47+D,-3.1,k*.94,3.1));braceBeams(n).forEach(([a,b],j)=>sw.rect(a+D,j-3-k+D,b-a,k));fl(sw,'rgba(28,16,10,.26)');
+  g.restore();ink(sil,1)}
+// the lining: four posts, four beams across them, two iron spikes at every joint. keys: the letters for a keyboard, cut into the beam over each bay
+const BPOST=[[-1.5,-.006],[-.5,.008],[.5,-.004],[1.5,.007]],BBEAM=[[-1.69,1.7,.006],[-1.74,1.67,-.005],[-1.67,1.72,.004],[-1.75,1.75,0]];
+const braceBeams=n=>n<1.95?BBEAM.map(q=>[-n-.1,n+.1,q[2]]):BBEAM;
+function braceTimber(k,keys,n){const wc='#a86b3a',ln=sh(wc,.24),R=mulb(23),knot=(x,y,v)=>{fl(ELL(x,y,v?.012:.017,v?.017:.012),ln);[-1,1].forEach(q=>{const a=q*k*.24,e=v?.19:.11,f=v?.06:.04;stk(SO(v?[x+a*.7,y-e-R()*.06,x+a,y-f,x+a*1.05,y,x+a,y+f,x+a*.7,y+e+R()*.06]:[x-e-R()*.03,y+a*.7,x-f,y+a,x,y+a*1.05,x+f,y+a,x+e+R()*.03,y+a*.7]),.4,ln)})},
+    line=(x,y,l,v)=>stk(SO(v?[x,y-l/2,x+.006,y,x-.002,y+l/2]:[x-l/2,y,x,y+.006,x+l/2,y-.002]),.4,ln);
+  BPOST.forEach(([x,d],i)=>{plank(x+d,.03,x-d,-3.05,k*.94,tone(wc,-.03,0,0),{lw:1});[0,1,2].forEach(j=>{if((i*2+j)%5===1)knot(x+(j%2?.012:-.014),-j-.4-R()*.2,1);else{line(x-k*(.12+R()*.16),-j-.3-R()*.16,.2+R()*.2,1);if(R()<.6)line(x+k*(.1+R()*.18),-j-.6-R()*.12,.12+R()*.16,1)}})});
+  braceBeams(n).forEach(([a,b,d],j)=>{const y=j-3;plank(a,y+d,b,y-d,k,tone(wc,[.02,0,.01,-.01][j],0,0),{lw:1});
+    [-1,0,1].forEach(i=>{if((i+j*2)%5===2)knot(i+.27,y+.008,0);else line(i+.24+R()*.05,y+k*(.1+R()*.16),.12+R()*.12,0);if(R()<.7)line(i-.26-R()*.05,y-k*(.1+R()*.18),.14+R()*.12,0)});
+    BPOST.forEach(([x],i)=>{const o=(i+j)%2?1:-1;[-1,1].forEach(q=>{const X=x+q*.028,Y=y+q*o*.03;cel(CIR(X,Y,.0135),'#4a4d54',{sd:.004,lw:.6});fl(CIR(X-.004,Y-.0045,.0045),'#9aa0a8')})})});
+  if(keys)'QWEASDZXC'.split('').forEach((c,i)=>{const x=i%3-1,y=(i/3|0)-3;txt(c,x+.004,y+.007,k*.8,'rgba(255,232,190,.5)',{st:false,min:9});txt(c,x,y,k*.8,'#3a2012',{st:false,min:9})})}
+function braceBg(w,h){const L=braceLay(w,h),{cs,gr,u,t}=L,k=t/cs,B=mgBd(w),m=(q,s)=>q*s*cs/u;
+  pitRoom(w,h,{u,gy:gr,F:{h:(gr-L.gy)/u+.09,keep:[[-2.75*cs/u,-.1,2.75*cs/u,(gr-L.gy)/u-.12],[-1.6,(gr-L.ty-24)/u,1.6,(gr-L.ty+24)/u],...[-1,1].map(d=>[(d*L.lx-.25*L.ls)/u,(gr-L.ly)/u-.12,(d*L.lx+.25*L.ls)/u,(gr-L.ly+.5*L.ls)/u]),[-B.w/2/u-.1,(gr-(B.lo?98:132))/u,B.w/2/u+.1,9]]}});
+  tf(w/2,gr,cs,()=>{braceRock(w/2/cs,k);
+    shadowE(0,.03,2.1,.1,.4,'#140a06')});
+  [-1,1].forEach(d=>shadowE(w/2+d*L.lx,L.ly,L.ls*.3,L.ls*.06,.5,'#140a06'))}
+// a crack in the rock: one jagged fissure that runs both ways from the middle of the bay, and finer ones that fork off it. In bays; s: how far the fissure is when the fork starts
+function braceCrack(){const a0=rand(0,TAU),A=[];[0,1].forEach(e=>{let an=a0+e*Math.PI+rand(-.25,.25),x=0,y=0,z=pick([-1,1]);const P=[[0,0]];for(let j=0;j<9;j++){z=-z;const a=an+z*rand(.25,.62),l=rand(.06,.105);an+=rand(-.12,.12);x+=Math.cos(a)*l;y+=Math.sin(a)*l;P.push([x,y])}A.push({p:P,w:.036,s:0});
+    const f=e?[2,4,6]:[1,3,5,7];let d=pick([-1,1]);f.forEach((q,i)=>{if(i&&Math.random()<.2)return;d=-d;let b=an+d*rand(.6,1.05),[bx,by]=P[q],zz=d;const Q=[[bx,by]],n=ri(3,5);for(let j=0;j<n;j++){zz=-zz;const l=rand(.05,.085);bx+=Math.cos(b+zz*.35)*l;by+=Math.sin(b+zz*.35)*l;Q.push([bx,by])}A.push({p:Q,w:.017,s:q/9})})});return A}
+// one arm, up to the share e of its length: widest where it starts, a hair at its tip
+function crackArm(p,e,w){const n=p.length-1,m=Math.min(n,e*n);if(m<=.02)return null;const P=[];for(let i=0;i<=n&&i<m;i++)P.push(p[i]);const i=Math.floor(m),f=m-i;if(i<n&&f>.01)P.push([lerp(p[i][0],p[i+1][0],f),lerp(p[i][1],p[i+1][1],f)]);else if(P.length<=n)P.push(p[Math.min(n,i)]);
+  const a=[],b=[],q=P.length-1;P.forEach(([x,y],j)=>{const [x0,y0]=P[Math.max(0,j-1)],[x1,y1]=P[Math.min(q,j+1)],L=Math.hypot(x1-x0,y1-y0)||1,v=w/2*(1-j/q)*(j%2?1.15:.85)+.002;a.push([x-(y1-y0)/L*v,y+(x1-x0)/L*v]);b.unshift([x+(y1-y0)/L*v,y-(x1-x0)/L*v])});return OPL2([...a,...b].flat())}
+function drawBraceCrack(A,e){const W=clamp(.4+e*1.25,.4,1.5),P=A.map(a=>crackArm(a.p,a.s?clamp((e-a.s)/.34,0,1):e,a.w*W)).filter(Boolean);g.save();g.translate(.011,.013);P.forEach(p=>fl(p,'rgba(240,226,202,.34)'));g.restore();P.forEach(p=>{fl(p,OUT);g.lineWidth=OLW*.4/K;g.strokeStyle=OUT;g.lineJoin='round';g.stroke(p)})}
+// a fresh-cut timber knocked in from corner to corner, d: which way it leans
+function braceArt(d,v,bare){const c='#c4955c',R=mulb(v*31+7),x0=-.56*d,y0=.56,x1=.56*d,y1=-.56,q=.053;if(!bare)fl(PL([x0-q+.035,y0-q*d+.04,x1-q+.035,y1-q*d+.04,x1+q+.035,y1+q*d+.04,x0+q+.035,y0+q*d+.04],1),'rgba(28,16,10,.26)');plank(x0,y0,x1,y1,.15,c,{lw:1});grainOn(R,x0,y0,x1,y1,.15,sh(c,.2),4);fl(ELL((v%2?.2:-.17)*d,v%2?-.2:.17,.018,.013),sh(c,.3))}
+// half of a broken one, o: 1 the upper, -1 the lower: the break is splintered. In half bays, (0,0) the middle of the half
+function braceHalf(d,v,o){tf(-o*d*.54,o*.54,2,()=>{const z=[[-.09,.02],[-.05,-.045],[-.012,.03],[.03,-.05],[.055,.015],[.09,-.02]].map(([a,b])=>{const n=Math.SQRT1_2;return [(a*n+b*n)*d,(a*n-b*n)]}),p=new Path2D();z.forEach((q,i)=>i?p.lineTo(...q):p.moveTo(...q));const e=[o*d*.8,-o*.8],w=[.2*d,.2];p.lineTo(z[5][0]+e[0]+w[0],z[5][1]+e[1]+w[1]);p.lineTo(z[0][0]+e[0]-w[0],z[0][1]+e[1]-w[1]);p.closePath();
+  g.save();g.clip(p);braceArt(d,v,1);g.lineJoin='round';g.lineWidth=OLW*1.9/K;g.strokeStyle=OUT;g.stroke(OPL(z.flat()));g.restore()})}
 function paperBg(c,w,h,a,b){const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,a);gr.addColorStop(1,b);c.fillStyle=gr;c.fillRect(0,0,w,h)}
 const MINI={
   str:()=>({pos:0,dir:1,cd:0,crack:0,ht:9,bp:{},spd:.55,cracks:[],nug:Array.from({length:4},(_,i)=>[-.36+i*.22+rand(-.03,.03),-.24-[.06,.2,.02,.16][i]+rand(-.03,.03),rand(.05,.068),'au',ri(0,60)]),
@@ -5461,26 +5492,43 @@ const MINI={
     rdy(w,h){const L=sortLay(w,h);return h<430?[w/2,(L.sl+L.ye)/2+4,50]:[w/2,(L.sl+L.ye)/2,70]},
     cmb(w,h){const L=sortLay(w,h);return [w/2-Math.max(L.cx,.47*L.u+48),165]},
     tagY(w,h){return h-(h<430?19:40)}}),
-  end:()=>({cells:Array(9).fill(null),braced:Array(9).fill(0),spawn:.6,
-    geo(){const cs=Math.min(MW*.29,MH*.2,(MH*.94-152)/3),gx=MW/2-cs*1.5,gy=Math.max(MH*.5-cs*1.5,138);return{cs,gx,gy}},
-    update(dt,m){const cap=m.tc<7?1:m.tc<15?2:m.t<50?3:4,act=this.cells.filter(Boolean).length;this.braced=this.braced.map(b=>Math.max(0,b-dt));
+  end:()=>({cells:Array(9).fill(null),brc:Array(9).fill(null),drop:[],spawn:.6,
+    geo(){return braceLay(MW,MH)},
+    mid(i){const {cs,gx,gy}=this.geo();return [gx+(i%3+.5)*cs,gy+((i/3|0)+.5)*cs]},
+    // a cell: r is how far its ring has come (1.2 at the start, .4 on the gold, 0 too late). brc: the brace that stands in a bay, drop: the halves of a broken one
+    update(dt,m){const cap=m.tc<7?1:m.tc<15?2:m.t<50?3:4,act=this.cells.filter(Boolean).length;this.brc.forEach(b=>b&&(b.t+=dt));this.drop.forEach(b=>b.t+=dt);this.drop=this.drop.filter(b=>b.t<.8);
       this.spawn-=dt;if(this.spawn<=0&&act<cap){const free=this.cells.map((c,i)=>c?-1:i).filter(i=>i>=0);const i=pick(free);
-        this.cells[i]={r:1.2,spd:1/Math.max(.62,1.55-m.tc*.03-Math.max(0,m.t-25)*.004),lines:Array.from({length:4},()=>[rand(-.3,.3),rand(-.3,.3),rand(0,7)])};this.spawn=rand(.25,.65)}
-      this.cells.forEach((c,i)=>{if(!c)return;c.r-=c.spd*dt;if(c.r<=0){this.cells[i]=null;const{cs,gx,gy}=this.geo();mgHit('miss',gx+(i%3+.5)*cs,gy+((i/3|0)+.5)*cs);mgPop('Crack spread!',MW/2,popY(.15,170),'#ff8a6a',22)}})},
-    hitCell(i,m){const c=this.cells[i],{cs,gx,gy}=this.geo(),x=gx+(i%3+.5)*cs,y=gy+((i/3|0)+.5)*cs;if(!c)return;
-      const d=Math.abs(c.r-.4);this.cells[i]=null;this.braced[i]=.45;if(d<.08)mgHit('perfect',x,y,3+Math.floor(m.combo/4));else if(d<.2)mgHit('good',x,y,1);else mgHit('miss',x,y)},
+        this.cells[i]={r:1.2,spd:1/Math.max(.62,1.55-m.tc*.03-Math.max(0,m.t-25)*.004),k:braceCrack()};this.snap(i);this.spawn=rand(.25,.65)}
+      for(let i=0;i<9;i++){const c=this.cells[i];if(!c)continue;c.r-=c.spd*dt;if(c.r<=0){c.r=0;this.lost(i,'late');break}}},
+    // the rock pushes again: the brace that stood here breaks
+    snap(i){const b=this.brc[i];if(!b)return;this.brc[i]=null;this.drop.push({i,t:0,d:b.d,v:b.v});snd('snap',.3)},
+    lost(i,why){const [x,y]=this.mid(i),c=this.cells[i];this.bad={i,k:c.k,e0:this.open(c),why};this.cells[i]=null;mgHit('miss',x,y);mgBurst(x,y,'#8b7d6e',16,.8);if(why==='late')mgPop('Crack spread!',x,y-.3*this.geo().cs,'#ff8a6a',22)},
+    open(c){return clamp(.14+(1.2-c.r)/1.2*.42,.14,.56)},
+    hitCell(i,m){const c=this.cells[i];if(!c)return;const [x,y]=this.mid(i),d=Math.abs(c.r-.4),b={t:0,d:(i+(i/3|0))%2?1:-1,v:ri(0,3)};
+      if(d>=.2){this.drop.push({i,t:0,d:b.d,v:b.v});this.lost(i,'off');return}
+      this.cells[i]=null;this.brc[i]=b;this.hit=[x,y,'#c4955c'];mgHit(d<.08?'perfect':'good',x,y-.4*this.geo().cs,d<.08?3+Math.floor(m.combo/4):1)},
+    at(){return this.hit},
     tap(m,x,y){const{cs,gx,gy}=this.geo(),cx=Math.floor((x-gx)/cs),cy=Math.floor((y-gy)/cs);if(cx<0||cy<0||cx>2||cy>2)return;this.hitCell(cy*3+cx,m)},
     key(k,m){const i='qweasdzxc'.indexOf(k);if(i>=0)this.hitCell(i,m)},
-    draw(c,w,h,m){const{cs,gx,gy}=this.geo(),fine=matchMedia('(pointer:fine)').matches;mgBg(c,w,h,'end',(w2,h2)=>endBg(w2,h2,{cs,gx,gy}));
-      for(let i=0;i<9;i++){const x=gx+(i%3)*cs,y=gy+(i/3|0)*cs,cell=this.cells[i];
-        const cx=x+cs/2,cy=y+cs/2,u=cs*.45;
-        if(cell){c.strokeStyle=INK;c.lineWidth=3;cell.lines.forEach(([a,b,r])=>{c.beginPath();c.moveTo(cx+a*u*.5,cy+b*u*.5);c.lineTo(cx+(a+Math.cos(r)*.6)*u,cy+(b+Math.sin(r)*.6)*u);c.stroke()});
-          c.setLineDash([6,5]);c.strokeStyle='#d6b066';c.lineWidth=4;ringP(c,cx,cy,.4*u);c.stroke();c.setLineDash([]);
-          const close=Math.abs(cell.r-.4)<.08;c.strokeStyle=INK;c.lineWidth=7;ringP(c,cx,cy,Math.max(2,cell.r*u));c.stroke();c.strokeStyle=close?'#b4bf7a':'#eadcbc';c.lineWidth=4;c.stroke()}
-        if(this.braced[i]>0){c.globalAlpha=this.braced[i]/.45;c.save();c.translate(cx,cy);c.rotate(.6);at(0,0,u,()=>paint(()=>pRect(-1,-.12,2,.24,.04),'#b07c4c',{tex:'wood',off:.05}));c.restore();c.globalAlpha=1}
-        if(fine)mtext(c,'QWEASDZXC'[i],x+18,y+cs-24,13,'#c9b49a')}
-    },
-    tagY(w,h){const {cs,gy}=this.geo();return Math.min(gy+3*cs+40,h-19)}})
+    draw(c,w,h,m){const L=this.geo(),{cs,gr,t}=L,k=t/cs,fine=mgFine(),over=m.phase==='over'?m.ot:0;mgBg(c,w,h,'end',braceBg);
+      withG(c,()=>{const sk=K;K=1;
+        const bay=(i,fn)=>{const [x,y]=this.mid(i);tf(x,y,cs,fn)};
+        this.cells.forEach((q,i)=>q&&bay(i,()=>drawBraceCrack(q.k,this.open(q))));
+        if(this.bad)bay(this.bad.i,()=>drawBraceCrack(this.bad.k,lerp(this.bad.e0,1,ease(clamp(over/.3,0,1)))));
+        this.brc.forEach((b,i)=>{if(!b)return;const [x,y]=this.mid(i),e=clamp(b.t/.09,0,1),z=lerp(1.3,1,e*e)-(b.t<.16&&e===1?.02*Math.sin((b.t-.09)/.07*Math.PI):0),s=mgSprite('brace'+b.d+b.v,2.4*cs,()=>braceArt(b.d,b.v)),q=2.4*cs*z;c.save();c.beginPath();c.rect(x-cs/2,y-cs/2,cs,cs);c.clip();c.drawImage(s,x-q/2,y-q/2,q,q);c.restore()});
+        c.save();c.beginPath();c.rect(0,0,w,gr-t*.4);c.clip();this.drop.forEach(b=>{const T=b.t+over,[x,y]=this.mid(b.i);[-1,1].forEach(o=>{const q=1.2*cs,sp=mgSprite('half'+b.d+b.v+o,q,()=>braceHalf(b.d,b.v,o)),X=x+o*b.d*(.27+.42*T)*cs,Y=y+(-o*.27+7.5*T*T-(o>0?1.1:.3)*T)*cs;c.save();c.translate(X,Y);c.rotate(o*b.d*T*(o>0?3.4:2.2));c.drawImage(sp,-q/2,-q/2,q,q);c.restore()})});c.restore();
+        still('braceT'+(fine?'k'+ART.fontGen:''),w/2,L.gy+3*cs,cs,[-1.95,-3.2,1.95,.2],()=>braceTimber(k,fine,w/2/cs));
+        [-1,1].forEach(d=>{const s=L.ls;tf(w/2+d*L.lx,L.ly-.38*s,1,()=>{lantern(0,0,s,true);lglow(0,.17*s,.5*s,'#ffd070',.5+.1*Math.sin(m.t*7+d))})});K=sk})},
+    light(w,h,m){const L=this.geo(),{cs}=L;mineLight([...[-1,1].map(d=>[w/2+d*L.lx,L.ly-.24*L.ls,2.9*cs*(1+.012*Math.sin(m.t*5.3+d*2)),.86,.9]),[w/2,L.gy+1.3*cs,2.6*cs,.96,.45]],mpal(1),.55)},
+    // the ring that closes, and the gold one it has to meet
+    ui(c,w,h,m){if(m.phase!=='play')return;const {cs}=this.geo(),u=cs*.4,ring=(x,y,r,q,s)=>{c.lineWidth=q;c.strokeStyle=s;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke()};
+      this.cells.forEach((q,i)=>{if(!q)return;const [x,y]=this.mid(i),r=Math.max(2,q.r*u),hit=Math.abs(q.r-.4)<.08;c.save();c.globalAlpha=clamp((1.2-q.r)/.12,0,1);
+        ring(x,y,.4*u,6,OUT);c.setLineDash([.4*u*TAU/12*.62,.4*u*TAU/12*.38]);ring(x,y,.4*u,3,'#e0b04a');c.setLineDash([]);
+        ring(x,y,r,6.4,OUT);ring(x,y,r,3.2,hit?'#c3cf80':'#efe2c4');c.restore()})},
+    rdy(w,h){const L=this.geo();return [w/2,L.gy+1.5*L.cs,h<430?50:70]},
+    news(w,h){const L=this.geo(),r=this.bad?(this.bad.i/3|0):0;return [w/2,L.gy+(r===1?.5:1.5)*L.cs]},
+    cmb(w,h){const L=this.geo(),B=mgBd(w);return L.gy-L.t/2-B.y-B.h>60?[w/2,162]:[B.x-96,B.y+B.h/2]},
+    tagY(w,h){return this.geo().ty}})
 };
 
 /* =========================== COMBAT (v2) ===========================
