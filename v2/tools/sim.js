@@ -2,6 +2,7 @@
 // It copies the income formulas from v2/index.html (rigs, hand mining, Power taps, floor costs). Run: node v2/tools/sim.js
 // The player hand-mines the best vein on the deepest floor with ~60% perfect Power taps, buys the floor as soon as it
 // can, and otherwise puts coins into whichever rig upgrade pays back fastest. Training and fights are added as fixed time.
+// The gems of its fights and new floors go 40% to the smith's anvil: harder steel, for the rigs and the hand (steelC, coinMult, pickMult).
 const E={depthG:1.45,hand0:.6,swing0:.45,rate0:1,cost0:80,up0:50,upG:1.25};
 const ds=D=>E.depthG**(D-1);
 const VTm=[1,2.5,6,4];                    // Copper, Silver, Gold, Crystal (v2 values)
@@ -13,23 +14,26 @@ const CURVE={
   old:D=>D<=1?0:500*2.4**(D-2)*(1+.004*(D-2))**(D-2),
   v2:D=>{if(D<=1)return 0;const w=W(D);return FC2.c0*FC2.gIn**(D-2-(w-1))*FC2.jump**(w-1)}};
 let FC2={c0:3000,gIn:4,jump:12};   // the curve in v2/index.html (FC)
-function run(curve,seed,o={}){const r=mulb(seed);const S={t:0,coins:100,deep:1,fl:{},str:0,end:0,agi:0,drill:0,fund:0,log:{}};
+const steelC=l=>Math.round(12*1.5**l),SHARE=.4;
+// gems a minute from fights on floor D: one fight every 100 s, 1.6 creatures of base 1.5, x1.27 for elites
+const gemRate=D=>D<2?0:.6*1.6*1.5*1.27*(1+.35*(D-1));
+function run(curve,seed,o={}){const r=mulb(seed);const S={t:0,coins:100,deep:1,fl:{},str:0,end:0,agi:0,steel:0,gem:0,log:{}};
   const mkF=D=>{const n=Math.min(10,5+Math.floor((D-1)/5));S.fl[D]=Array.from({length:n},()=>({m:VTm[veinType(D,r)]*(r()<.1?4:1),lv:0}))};mkF(1);
-  const coinMult=()=>(1+.25*S.fund);const drill=()=>(1+.4*S.drill)*(1+.05*S.end)*coinMult();
+  const coinMult=()=>1+.5*S.steel;const drill=()=>(1+.05*S.end)*coinMult();
   const rate=(D,v,L)=>L?E.rate0*ds(D)*v.m*L*2**ms(L)*drill():0;
   const allRate=()=>{let s=0;for(const D in S.fl)for(const v of S.fl[D])s+=rate(+D,v,v.lv);return s};
   const cost=(D,v)=>v.lv?E.up0*ds(D)*Math.sqrt(v.m)*E.upG**(v.lv-1):E.cost0*ds(D)*Math.sqrt(v.m);
   // v2 hand model: the auto-swing earns max(the floor's base rate, a third of this floor's rigs); Strength raises Power taps only
   const floorRate=D=>S.fl[D].reduce((a,v)=>a+rate(D,v,v.lv),0);
   const hy=()=>{const D=S.deep,best=Math.max(...S.fl[D].map(v=>v.m));const early=E.hand0*4*ds(D)*best*coinMult(),prop=floorRate(D)*E.swing0/3;return Math.max(early,prop)};
-  const handRate=()=>hy()*(1/E.swing0+.67*.6*5*(1+.1*S.str)*1.4);
+  const handRate=()=>(1+.25*S.steel)*hy()*(1/E.swing0+.67*.6*5*(1+.1*S.str)*1.4);
   const gate=o.gate||{5:[5,3,3]};const train=o.train||720;let trained=0;
   for(S.t=0;S.t<5*3600;S.t+=1){
-    S.str=Math.min(12,S.t/420);S.end=Math.min(8,S.t/700);S.drill=Math.floor(S.t/1100);S.fund=Math.floor(S.t/1500);
+    S.str=Math.min(12,S.t/420);S.end=Math.min(8,S.t/700);S.gem+=gemRate(S.deep)*SHARE/60;while(S.gem>=steelC(S.steel))S.gem-=steelC(S.steel++);
     S.coins+=allRate()+handRate();
     const D=S.deep+1,c=curve(D);
     if(gate[S.deep]&&!S.log['g'+S.deep]){S.t+=o.gdT||420;S.log['g'+S.deep]=Math.round(S.t/60);continue}
-    if(S.coins>=c){S.coins-=c;S.deep=D;mkF(D);S.log[D]=Math.round(S.t/60);S.sec=S.sec||{};S.sec[D]=S.t;S.inc=S.inc||{};S.inc[D]=Math.round(allRate()+handRate());if(D>=11||o.stop===D)break;continue}
+    if(S.coins>=c){S.coins-=c;S.gem+=Math.ceil(2*1.2**(D-1))*SHARE;S.deep=D;mkF(D);S.log[D]=Math.round(S.t/60);S.sec=S.sec||{};S.sec[D]=S.t;S.inc=S.inc||{};S.inc[D]=Math.round(allRate()+handRate());if(D>=11||o.stop===D)break;continue}
     const need=(c-S.coins)/(allRate()+handRate());
     if(need>40){let best=null,bv=0;for(const F in S.fl)for(const v of S.fl[F]){const k=cost(+F,v);if(k>S.coins)continue;const gain=rate(+F,v,v.lv+1)-rate(+F,v,v.lv),val=gain/k;if(val>bv){bv=val;best=[+F,v,k]}}
       if(best){S.coins-=best[2];best[1].lv++}}}

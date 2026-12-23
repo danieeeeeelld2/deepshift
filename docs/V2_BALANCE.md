@@ -1,18 +1,18 @@
 # Deepshift v2: balance table (Slice A)
 
-Every number here is read from `v2/index.html`, as of 22 Dec 2026. Where a number was measured (the economy sim or the fight bot), the section says how.
+Every number here is read from `v2/index.html`, as of 23 Dec 2026. Where a number was measured (the economy sim or the fight bot), the section says how.
 
 ## 1. Pacing
 
-**Economy sim** (`node v2/tools/sim.js v2`). A steady player: hand-mines the best vein on the deepest floor with about 60% perfect Power taps, buys each floor as soon as it can, and otherwise puts coins into the rig upgrade that pays back fastest. Training is added as a slow stat climb, and the guardian as a fixed 7 minutes. These are averages over 5 seeds.
+**Economy sim** (`node v2/tools/sim.js v2`). A steady player: hand-mines the best vein on the deepest floor with about 60% perfect Power taps, buys each floor as soon as it can, and otherwise puts coins into the rig upgrade that pays back fastest. 40% of the gems from its fights and new floors go into harder steel (§7). Training is added as a slow stat climb, and the guardian as a fixed 7 minutes. These are averages over 5 seeds.
 
 | Floor bought | 2 | 3 | 4 | 5 | Burrow King beaten | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Minutes from a fresh save | 2 | 4 | 6 | 14 | 21 | 47 | 53 | 86 | 110 | 161 |
-| Income when bought (coins a second) | 111 | 236 | 1,083 | 3,334 | | 44,251 | 63,157 | 588K | 789K | 8.3M |
+| Minutes from a fresh save | 2 | 4 | 6 | 9 | 17 | 40 | 43 | 84 | 150 | 154 |
+| Income when bought (coins a second) | 111 | 236 | 1,083 | 3,690 | | 41,040 | 56,966 | 384K | 1.4M | 3.5M |
 
-- The sim does not count walking, fights with wanderers, the Forge or the Museum. A real first run should reach the Burrow King in about **25-40 minutes**, depending on how long you train before you try him.
-- **The target for the end of Slice B** (beating the Prism Golem) is about 4 hours. The sim reaches floor 10 at 2 h 40 min. Training, fights and the Golem's own wall should add the rest; that is checked when World 2 is built.
+- The sim does not count walking, the time a fight takes, the rooms in town or the Museum. A real first run should reach the Burrow King in about **25-40 minutes**, depending on how long you train before you try him.
+- **The target for the end of Slice B** (beating the Prism Golem) is about 4 hours. The sim reaches floor 10 at about 2 h 35 min. Training, fights and the Golem's own wall should add the rest; that is checked when World 2 is built.
 
 ## 2. Floors and the economy
 
@@ -154,10 +154,17 @@ Each relic's number by label. Common, Rare, Epic, Legendary, Mythic and Celestia
 
 | Upgrade | Effect | Price | Shows as |
 |---|---|---|---|
-| Master pickaxe | hand mining earns more | 10 × 1.8^level, at most 30 | brass ferrules on the pick's handle (Lv 1 and 3) |
-| Drill blueprints | rigs +40% each | 15 × 1.9^level, at most 30 | brass collars on every drill shaft (Lv 1, 3, 6), fitted on your next visit to each floor |
-| Coin purse | all coins +25% each | 12 × 2^level, at most 20 | |
-| Lucky lamp | more rich veins | 25 × 2.1^level, at most 10 | |
+| Harder steel (tap the anvil) | all coins +50% a level, and hand mining another +25% | 12 × 1.5^level, no end | brass ferrules on the pick's handle (Lv 1 and 3) and brass collars on every drill shaft (Lv 1, 3, 6), fitted on your next visit to each floor |
+
+It takes the place of the four old boards (Master pickaxe, Drill blueprints, Coin purse, Lucky lamp), which all did the same thing: more coins. For the same gems it earns about what the best mix of them earned:
+
+| Gems spent | The four boards: rigs / hand | Steel: rigs / hand |
+|---|---|---|
+| 150 | ×2.7 / ×6.8 | ×3.0 / ×6 |
+| 600 | ×5.2 / ×15.6 | ×5.0 / ×15 |
+| 1,200 | ×6.8 / ×27 | ×5.5 / ×18 |
+
+An old save gets steel for every gem it spent on the boards, never less income than before, and the rest back in gems (`oldForge`). The chance of a rich vein is 10%, +6% for each Prospector map.
 
 ## 8. Town asks
 
@@ -165,10 +172,9 @@ One at a time, 90 seconds apart, never on a timer.
 
 | Who | Asks | Reward |
 |---|---|---|
-| The smith | 60 Copper (after your first run, once you have some Copper) | a free Master pickaxe level |
+| The smith | 60 Copper (once you own a second weapon) | the three kit plates on the rack: a whole kit saved, and put on in one tap |
 | The lift man | win a fight on floor 2 (after the first fight) | one relic roll, as an elite's |
 | The trainer | a Silver medal in any game (after your first training) | the next locked station, free (or 20 gems) |
-| The smith | 12 Silver (after his first ask, with floor 4 owned) | a free drill blueprint level |
 
 ## 9. Fight simulator (N1)
 
@@ -303,7 +309,7 @@ A careful player earns about 4 mana a second against the King, so a spell about 
 - Whether a real thumb plays like the careful bot (85% of blows guarded, half of them perfectly) or the casual one (55%, a quarter). The fights are tuned so the careful bot wins almost everything and the casual one loses a fair share. If real play sits closer to the casual bot, creature damage (§4) is the first number to lower.
 - Whether breath feels tight in a good way: enough to guard most blows, never enough to guard everything and also spend heavies and skills.
 - Gold medals are where skills come from, and Gold needs a practised hand. A player without a skill relies on relics and hones (the "typical" row).
-- The economy sim has no walking, fights or Forge visits, so real times will be longer than its 14 minutes to floor 5.
+- The economy sim has no walking and no time for fights or rooms, so real times will be longer than its 9 minutes to floor 5.
 
 ## The active-combat page (`active/`), 22 Dec 2026
 Bots play the page's own fights: `good` reacts in 0.18 s and misses 5% of blows, `average` 0.26 s and 17%, `weak` 0.33 s and 33%, `newbie` 0.42 s and 48%, `masher` only runs in and taps Strike. **Bots overrate real players:** they never panic, so read the differences between rows, not the absolute numbers.

@@ -92,19 +92,19 @@ with sync_playwright() as p:
         X("M.coins=1e12;nextFloor()"); wait(900)
         check(r, 'floor 6 opens', X("F&&F.D") == 6)
 
-        # the Forge: buy the Master pickaxe
+        # the Forge: harder steel at the anvil
         X("goUp()"); wait(500); X("leaveRoom()"); wait(300)
         X("M.gems=Math.max(M.gems,100);enterRoom('forge')"); wait(400)
-        pk = X("M.forge.pick"); X("forgeBuy(0)"); wait(1900)
-        check(r, 'Forge buy', X("M.forge.pick") == pk + 1)
+        pk = X("M.forge.steel"); X("steelBuy()"); wait(1900)
+        check(r, 'Forge steel', X("M.forge.steel") == pk + 1)
         pg.screenshot(path=f'{OUT}/{view}_forge.png')
         X("leaveRoom()"); wait(300)
 
-        # a town ask: the smith's copper, settled in the Forge
-        X("M.ask=null;M.askDone={};M.askNx=0;M.ore[0]=80"); wait(400)
-        check(r, 'an ask starts', X("M.ask&&M.ask.id") == 'bellows')
+        # a town ask: the smith's three plates, settled in the Forge
+        X("M.ask=null;M.askDone={};M.askNx=0;M.ore[0]=80;M.wpns.hammer=1;M.plq=0"); wait(400)
+        check(r, 'an ask starts', X("M.ask&&M.ask.id") == 'plates')
         X("enterRoom('forge')"); wait(400)
-        check(r, 'ask settled', X("!!(M.askDone&&M.askDone.bellows)"))
+        check(r, 'ask settled', X("!!(M.askDone&&M.askDone.plates)&&M.plq===1&&M.ore[0]<60"))
         X("leaveRoom()"); wait(300)
 
         # the Museum hall, full
@@ -114,9 +114,9 @@ with sync_playwright() as p:
         X("leaveHall()"); wait(500)
 
         # a reload keeps everything
-        before = X("({deep:M.deep,wins:M.wins,gd5:(M.gd||{})[5]||0,inv:M.inv.length,pick:M.forge.pick})")
+        before = X("({deep:M.deep,wins:M.wins,gd5:(M.gd||{})[5]||0,inv:M.inv.length,steel:M.forge.steel})")
         X("save()"); pg.reload(); wait(1200)
-        after = X("({deep:M.deep,wins:M.wins,gd5:(M.gd||{})[5]||0,inv:M.inv.length,pick:M.forge.pick})")
+        after = X("({deep:M.deep,wins:M.wins,gd5:(M.gd||{})[5]||0,inv:M.inv.length,steel:M.forge.steel})")
         r['reload'] = after
         check(r, 'reload keeps progress', before == after)
         pg.screenshot(path=f'{OUT}/{view}_town.png')

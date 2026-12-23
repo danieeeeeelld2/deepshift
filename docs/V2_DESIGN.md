@@ -1217,3 +1217,15 @@ Every action has a sound made from real recordings; nothing is synthesised any m
 - A run of perfect hits climbs a five-note scale (`pent`).
 - The combat page uses the same clips and the same player.
 - `sounds/` lists every sound by number at its in-game loudness. `music-src/sfx/board.py` rebuilds that page after a level changes.
+
+### What the buildings are for (content review, §10 of the polish brief, 23 Dec 2026)
+
+A fresh reviewer who had never played wrote down what each thing in each building is really for, in one sentence. Things with the same sentence are duplicates. The buildings are changed one at a time.
+
+**The Forge** (done). Its reason to visit: the only place where the gems you won in fights make the mine richer, and the place where your weapon and kit are made.
+- **Gone:** the four boards on the wall (Master pickaxe, Drill blueprints, Coin purse, Lucky lamp). They were one sentence, "more coins", four times.
+- **Instead, one upgrade: harder steel, bought at the anvil** (`steelBuy`, price `steelC`, tag `steelTag` tied to the anvil's horn). It goes into your pick and into every drill, and both show it: rings on the pick's handle, new bits on the rigs at your next visit. The smith says what the mine earns now.
+- **The smith's two requests** (Copper for a pickaxe level, Silver for a drill level) were discounts on the boards. One stays, with a purpose of its own: when you own a second weapon he casts the three kit plates for the rack (`M.plq`). Until then the rack has no plates, because there is nothing to swap.
+- **The rack** is larger and hangs low on the wall, as Daniel asked. Tapping a crate says where that ore comes from instead of repeating its number.
+- **Old saves** (`oldForge`): every gem spent on the boards becomes steel, never less income than before, and what is left over comes back as gems.
+- **Kept as they are:** forging and picking a weapon, honing, Venom, the two move sockets, the plates, Broken relics. Weapon tiers, Reforge and what replaces honing wait for the ore design (`V2_ORES.md`).

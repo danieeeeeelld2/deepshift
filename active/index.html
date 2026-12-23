@@ -522,11 +522,9 @@ const RUPS=[
   {k:'pick',n:'Sharper pick',sn:'<span class="nm"><span>Sharper</span> pick</span><i>hand stronger</i>',d:'Hand mining earns more',c:l=>40*3**l},
   {k:'drill',n:'Steam drills',sn:'<span class="nm"><span>Steam</span> drills</span><i>rigs ×1.5</i>',d:'Every rig mines x1.5',c:l=>60*3**l},
   {k:'pros',n:'Prospector map',sn:'<span class="nm"><span>Prospector</span> map</span><i>+1 vein on new floors</i>',d:'New floors: +1 vein',c:l=>80*4**l,max:3}];
-const FORGE=[
-  {k:'pick',n:'Master pickaxe',d:'Hand mining earns more per level',c:l=>Math.round(10*1.8**l),max:30},
-  {k:'drill',n:'Drill blueprints',d:'Rigs mine +40% per level',c:l=>Math.round(15*1.9**l),max:30},
-  {k:'fund',n:'Coin purse',d:'All coins +25% per level',c:l=>Math.round(12*2**l),max:20},
-  {k:'luck',n:'Lucky lamp',d:'More rich veins (x4 ore) on every floor',c:l=>Math.round(25*2.1**l),max:10}];
+// harder steel, forged on the smith's anvil for gems: every level is worth +50% on all that is dug, and another +25% on what you dig by hand.
+// It is the one thing that turns a won fight into a richer mine
+const steelC=l=>Math.round(12*1.5**l);
 const STATS=[
   {k:'str',n:'Strength',game:'Pickaxe Strike',d:'Fight hits and Power taps land harder',how:'Tap inside the zone. Every hit speeds it up and raises your XP multiplier. One miss resets both.',unlock:0},
   {k:'agi',n:'Agility',game:'Cart Run',d:'Faster swings and walking, a wider parry window',how:'Tap left or right to switch rails. Grab gold, dodge rocks.',unlock:8},
@@ -545,7 +543,7 @@ const KEY='deepshift-active';// v2's own key: the root game imports 'deepshift-v
 const GO=(/[?&]go=(\w+)/.exec(location.search)||[])[1]||'';
 // the head lamp takes the colour of the element worked into the weapon in hand: lens, glow, beam
 const ELC={venom:['#a4ec5e','#5cd02e','105,215,70'],shock:['#d4f2ff','#8fd6f4','160,220,250']};
-const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},lo:[null,null,null],pk:[{k:'tonic',p:0},null,null],spl:{},spE:[null,null],apV:0,gems:0,forge:{pick:0,drill:0,fund:0,luck:0},st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0,ach:{},achD:{},hseen:{},ssrc:{},achC:{},born:Date.now(),elN:0,hallV:0,fseen:{},wv:{},elF:{}});
+const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},lo:[null,null,null],pk:[{k:'tonic',p:0},null,null],spl:{},spE:[null,null],apV:0,gems:0,forge:{steel:0},plq:0,st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0,ach:{},achD:{},hseen:{},ssrc:{},achC:{},born:Date.now(),elN:0,hallV:0,fseen:{},wv:{},elF:{}});
 let M=freshMeta(),R=null,F=null,scene='town',mode=1,dpr=1,SW=390,SH=780,U=80,GY=500,VW=5,camX=0,OX=0,OY=0,T=80,WD=null;
 const P={x:13,face:1,fr:0,mv:false,target:null,goal:null,swing:0,swingT:0};
 const floats=[],parts=[],keys={};
@@ -553,8 +551,8 @@ let bdir=0,touchUI=matchMedia('(pointer:coarse)').matches||('ontouchstart' in wi
 let cur=null,pk=null,last=0,uiT=0,jx=0,ptr=null,holdT=null,ac=null,toastT=0,tickS=99,roomK=null,mg=null,sheetClosable=true;
 
 const lv=k=>M.st[k].lv;
-const coinMult=()=>(1+.25*M.forge.fund)*(1+.06*lvB('app'));
-const drillMult=()=>(1+.4*M.forge.drill)*1.5**M.ups.drill*(1+.05*lvB('end'))*coinMult()*rMul('rig');
+const coinMult=()=>(1+.5*M.forge.steel)*(1+.06*lvB('app'));
+const drillMult=()=>1.5**M.ups.drill*(1+.05*lvB('end'))*coinMult()*rMul('rig');
 const MEDAL={str:[15,35,60],agi:[200,500,800],app:[15,50,120],end:[25,70,150]};// Bronze about a beginner's run, Silver a decent player's good run, Gold a practised player's (bot-measured)
 // v2 training. One XP rule for all four games: a catch is worth XB[k], x1.5 when perfect, times the streak (+10% a catch, at most x3).
 // A stat can't pass Lv 10 without Bronze in its game, Lv 20 without Silver, or Lv 30 without Gold; its bar stays full until then.
@@ -571,7 +569,7 @@ const vMul=v=>VT[v.t].m*(v.rich?4:1);
 // v2 hand mining: the auto-swing earns a third of what this floor's rigs earn (or the floor's base rate before it has rigs).
 // Strength no longer raises the auto-swing; it raises Power taps (and combat damage). The pick upgrades still raise hand mining.
 const floorRate=D=>{let s=0;(M.fl[D]||[]).forEach((v,i)=>{if(v[2])s+=rateFor(D,v[0],v[1],v[2])*oilMul(D,i)});return s*canaryMul(D)};
-const pickMult=()=>(1+.5*M.forge.pick)*1.5**M.ups.pick;
+const pickMult=()=>(1+.25*M.forge.steel)*1.5**M.ups.pick;
 const handYield=v=>{const vs=F.veins,am=vs.reduce((a,x)=>a+Math.sqrt(vMul(x)),0)/vs.length,early=E.hand0*4*ds(F.D)*vMul(v)*coinMult(),prop=floorRate(F.D)*swingT()/3*Math.sqrt(vMul(v))/am;return Math.max(early,prop)*pickMult()};
 const rateFor=(D,t,rich,L)=>L?E.rate0*ds(D)*VT[t].m*(rich?4:1)*L*2**ms(L)*drillMult():0;
 const rateAt=(v,L)=>rateFor(F.D,v.t,v.rich,L)*canaryMul(F.D)*oilMul(F.D,F.veins.indexOf(v));
@@ -863,7 +861,7 @@ function pickaxe(len){
   cel(p,'#77808a',{sd:.045,dx:-1,dy:.2,sc:'#545b66',lw:.95});g.save();g.clip(p);stk(SO([hx-.002,-.262,hx+.056,-.17,hx+.082,-.06]),.45,'#b8bcc0');g.restore();
   const rb=SP([hx-.07,-.08,hx+.05,-.085,hx+.06,.08,hx-.06,.085]);cel(rb,'#b49a6a',{sd:.015,lw:.75});[-.05,0,.05].forEach(yy=>stk(SO([hx-.06,yy-.02,hx+.05,yy+.02]),.4,'#6e5634'));
   if(PKF>0){[hx-.15,hx-.25].slice(0,PKF>=3?2:1).forEach(x=>cel(RR(x-.035,-.052,.07,.104,.02),'#e0a83a',{sd:.015,lw:.6}))}}
-let PKF=0;// the Master pickaxe level, set only while the player is drawn: brass ferrules on the handle (one from Lv 1, two from Lv 3)
+let PKF=0;// the steel's level, set only while the player is drawn: brass ferrules on the handle (one from Lv 1, two from Lv 3)
 const HAML=.56;
 // ---- v2 weapons, drawn like pickaxe(): grip at 0,0, the handle along +x, the striking end at +y ----
 function warhammer(len){const hp=SO([-.15,.004,len*.5,-.01,len,.004]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.085+OLW*1.5/K;g.stroke(hp);g.strokeStyle='#8f6238';g.lineWidth=.085;g.stroke(hp);
@@ -1748,7 +1746,7 @@ let _mwT=0;
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
   if(FT&&mine){asOne(FT.smoke>0?.45:1,()=>drawChar((P.x-camX)*U,GY+.1*U-(FT.hop?Math.sin(Math.PI*FT.hop.t)*.2*U:0),U*.98,Object.assign(playerLook(),fightPose(),{fr:P.fr,mv:false,mw:0,sm:1})));return}
   const mining=mine&&F&&!F.done&&cur!==null&&cur<100&&!P.mv;
-  const px=(P.x-camX)*U;PKF=M.forge.pick|0;drawChar(px,GY+.1*U,U*.98,Object.assign(playerLook(),{face:P.face,fr:P.fr,mv:P.mv,mw:P.mw,jog:scene==='town',sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),q:mining?clamp(P.swingT/swingT(),0,1):null,work:1,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3}));
+  const px=(P.x-camX)*U;PKF=M.forge.steel|0;drawChar(px,GY+.1*U,U*.98,Object.assign(playerLook(),{face:P.face,fr:P.fr,mv:P.mv,mw:P.mw,jog:scene==='town',sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),q:mining?clamp(P.swingT/swingT(),0,1):null,work:1,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3}));
 }
 
 /* ---------- shared props & building parts (local units, y up = negative) ---------- */
@@ -3417,7 +3415,7 @@ const TOWN={kind:'town',len:38.4,B:[
 // each world brings its own ore: W1 copper (a rare silver vein on F4-5 teases World 2), W2 silver and crystal (a rare gold vein on F9-10 teases World 3)
 function veinType(D){const w=Math.ceil(D/5),q=Math.random();if(w===1)return D>=4&&q<.08?1:0;if(w===2)return D>=9&&q<.06?2:q<.18+.04*(D-6)?3:1;return w===3?2:3}
 function mkVein(x,D){
-  const t=veinType(D),rich=Math.random()<.1+.05*M.forge.luck+.06*M.ups.pros,hs=rand(.85,1.1);
+  const t=veinType(D),rich=Math.random()<.1+.06*M.ups.pros,hs=rand(.85,1.1);
   const shape=[[-.82,0],[-.8,-.42],[-.58,-.84],[-.18,-1.08],[.28,-1.04],[.64,-.76],[.84,-.36],[.82,0]].map(([a,b])=>[a+rand(-.05,.05),b*hs+rand(-.04,.04)]);
   const chips=[];for(let i=0;i<6;i++){const cx=rand(-.48,.48),cy=rand(-.82,-.18)*hs,s=rand(.09,.16),r=rand(-.6,.6);chips.push({cx,cy,s,r})}
   return {x,t,rich,lv:0,hs,shape,chips,acc:0,ft:Math.random()};
@@ -3589,8 +3587,8 @@ function mkR(){R={ups:M.ups,curse:null,seg:{k:'safe',n:'Mine',q:1,gm:1,floors:1}
 function startRun(D){D=clamp(Math.round(D||M.deep),1,M.deep);{const c=carried().find(r=>r.lb==='cu');if(c)achGet('cdown',{k:c.k,lb:'cu'})}carried().forEach(r=>{if(r.cu==='bound'&&!r.bd){r.bd=1;r.bw=0}});mkR();M.runs++;scene='mine';closeOv();roomK=null;enterFloor(D,1)}
 function enterFloor(D,byLift){if(room)leaveRoom(1);snd(byLift?'liftL':'land');
   M.at=D;F=R.F=genFloor(D);WD=F;P.x=5.05;P.face=1;P.target=null;P.goal=null;camX=0;pk=null;rDirty=true;
-  // new drill blueprints from the Forge: the smith's parts are fitted on this floor's rigs when you arrive, with the milestone fanfare
-  {const fd=M.forge.drill,df=M.dfit||(M.dfit={});if((df[D]||0)<fd&&F.veins.some(v=>v.lv)){const nw=performance.now();F.veins.forEach(v=>{if(v.lv){v.fan=nw;v.fanS=1;float(v.x,rigTop(v)+.5,'New bit!','#c6f08a',1)}});setTimeout(()=>mSay("The smith's new drill bits, fitted on every rig.",3.6),900)}df[D]=fd}
+  // harder steel from the Forge: the smith's bits are fitted on this floor's rigs when you arrive, with the milestone fanfare
+  {const fd=M.forge.steel,df=M.dfit||(M.dfit={});if((df[D]||0)<fd&&F.veins.some(v=>v.lv)){const nw=performance.now();F.veins.forEach(v=>{if(v.lv){v.fan=nw;v.fanS=1;float(v.x,rigTop(v)+.5,'New bit!','#c6f08a',1)}});setTimeout(()=>mSay("The smith's new drill bits, fitted on every rig.",3.6),900)}df[D]=fd}
   {const wv=byLift||M.wv[D]==null?(M.wv[D]|0):null,v=wv!=null&&F.veins[wv];if(v){P.x=clamp(v.x-VSIDE,.5,F.len-.5);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW))}}
   // the first creature: floor 2 is already restless when you first reach it, so it wakes after a minute or so of work
   if(!M.tutF&&D===2){const wd=wdOf(2);if(!wd.w)wd.nz=Math.max(wd.nz,.62)}
@@ -3647,7 +3645,6 @@ function skull(x,y,pc){tf(x,y,1,()=>{fl(SP([-.09,-.005,-.085,-.085,-.035,-.12,.0
 
 /* ---------- rooms: interactive scenes, no menus ---------- */
 let room=null;const HOT=[];
-const FSHORT=[['Pickaxe','+50% hand'],['Drill','+40% rigs'],['Fund','+25% coins'],['Lamp','rich veins']];
 let FADE=0;
 const MOLEL=['Mmf. Too bright out here.','Dig your own hole, miner.','I can smell copper on you.','Shh. Napping.','Deeper is warmer. Just saying.','Mind the carrots.'],MOLEF=['All right, all right. You found me.','Three times running! Sharp eyes, for a miner.','Fine. You win. Again tomorrow?'];
 function enterBld(b){if(!b)return;if(b.soon){if(b.k==='mole')moleSay(pick(MOLEL));else mSay(pick(["Cold and silent. Nobody in town knows how to work it.","Some kind of machine. It hasn't moved in years."]),3.6);return}if(b.k==='museum')enterHall();else enterRoom(b.k)}
@@ -3668,9 +3665,10 @@ function roomUpdate(dt){room.sayT+=dt;if(room.teach){const T_=room.teach,t0=T_.t
   // his hammer rings as it touches the bar: loud for your order, softly for his own work
   {const bn=Math.floor(room.smh-.78+1e-6);if(room.smn!==undefined&&bn>room.smn&&room.k==='forge'&&!room.fg)snd(bn===room.smb?'forge1':'anv',bn===room.smb?1:.42);room.smn=bn}
   if(room.drop){room.drop+=dt;if(room.drop>.95){const d=room.dropD;leaveRoom();startRun(d);return}}if(room.rise){room.rise=Math.max(0,room.rise-dt/1.15);if(!room.rise){room.shake=3;snd('liftL')}}}
-function forgeBuy(i){const u=FORGE[i],l=M.forge[u.k];if(l>=u.max){say('That one is maxed out.');return}const c=u.c(l);
-  if(M.gems<c){say(`Need ${c} gems for that.`);room.shake=8;snd('no');return}
-  M.gems-=c;M.forge[u.k]++;room.bump[i]=1;room.spark=1;room.give={i,k:u.k,t0:performance.now()};snd('buy');say(pick(['Clang! Done.','Hot off the anvil!','That will bite rock.','Stronger already.']));save()}
+function steelBuy(){const n=M.forge.steel+1,c=steelC(n-1);
+  if(M.gems<c){say(`Steel ${n} takes ${fmt(c)} gems. The creatures down there carry them.`);room.shake=8;snd('no');return}
+  M.gems-=c;M.forge.steel=n;room.spark=1;room.give={t0:performance.now()};snd('buy');rDirty=true;const q=allRate();
+  say(pick(['Clang!','Hot off the anvil!','That will bite rock.'])+(q>0?` Steel ${n}: ${fmt(q)} coins a second now.`:` Steel ${n}. Your pick bites deeper.`));save()}
 function trainTap(i){const s=STATS[i];if(M.unl[s.k]){leaveRoom(1);snd('guard',.7);openMini(s.k);return}
   if(M.gems<s.unlock){say(`Unlock it for ${s.unlock} gems.`);room.shake=8;snd('no');return}
   M.gems-=s.unlock;M.unl[s.k]=1;room.bump[i]=1;snd('unlock');say(`${s.game} is open!`);save()}
@@ -3746,19 +3744,14 @@ function lbInk(k){return k==='x'?`hsl(${(performance.now()/25)%360},48%,36%)`:({
 function grid(n,cw,ch,top,bottom){const cols=SW/(cw*1.12)>=n?n:2,rows=Math.ceil(n/cols),gx=cw*.12,gy=ch*.08,tw=cols*cw+(cols-1)*gx,th=rows*ch+(rows-1)*gy;
   const x0=(SW-tw)/2+cw/2,y0=top+Math.max(0,(bottom-top-th)/2)+ch/2;return Array.from({length:n},(_,i)=>[x0+(i%cols)*(cw+gx),y0+Math.floor(i/cols)*(ch+gy)])}
 // the smith hands you what you bought: it flies from its card onto the anvil, takes the blow glowing hot, then lifts off with a glint and comes to you
-function forgeGive(t,u,fy,L,hx,hs){const G=room.give;if(!G)return;const e=(performance.now()-G.t0)/1000;if(e>1.95){room.give=null;return}
-  const[cx,cy]=L.cards[G.i],cu=L.cu,ax=hx+(SMA.x+SMA.sx)*hs,ay=L.hy+(SMA.fy-SMA.bt)*hs,s1=hs*.5,ry=ay-.28*s1,s2=Math.min(cu*1.5,u*1.1),px=Math.max(ax+1.1*u,SW*.5),py=fy+.55*u,E=k=>1-(1-k)*(1-k);
-  let x,y,s,a=1,hot=0;
-  if(e<.22){const k=E(e/.22);x=lerp(cx,ax,k);y=lerp(cy-.45*cu,ry,k)-Math.sin(k*Math.PI)*.5*cu;s=lerp(cu*.95,s1,k)}
-  else if(e<.7){x=ax;y=ry;s=s1;hot=1-(e-.22)/.48}
-  else if(e<1.05){const k=(e-.7)/.35;x=lerp(ax,px,k);y=lerp(ry,py,k)-Math.sin(k*Math.PI)*.8*u;s=lerp(s1,s2,E(k))}
-  else if(e<1.6){x=px;y=py+Math.sin((e-1.05)*7)*.025*u;s=s2}
-  else{const k=(e-1.6)/.35;x=px;y=py+k*.35*u;s=s2*(1-.7*k);a=1-k}
-  g.save();g.globalAlpha=a;if(hot>0){lglow(x,y,s*.7,'#ff7a28',.5*hot)}
-  if(e>=.9&&e<1.7){g.save();g.globalCompositeOperation='lighter';rglow(x,y-.1*s,s*.8,'#ffe08a',.35*Math.min(1,(e-.9)/.15)*Math.min(1,(1.7-e)/.15));g.restore()}
-  pic('up'+G.k,x,y,s2,()=>ICO(UPIC[G.k]),s/s2);
-  if(e>1.05&&e<1.5){const q=(e-1.05)/.45;twinkle(x+s*.3,y-s*.32,s*.24*Math.sin(q*Math.PI),'#fffbe0')}
-  g.restore()}
+// harder steel: off the anvil come a pick for you and a drill for the rigs. They glow, cool as they rise, and go to work
+function forgeGive(t,u,fy,L){const G=room.give;if(!G)return;const T=(performance.now()-G.t0)/1000;if(T>2.2){room.give=null;return}
+  const {hx,hy,hs}=L,ax=hx+(SMA.x+SMA.sx)*hs,ay=hy+(SMA.fy-SMA.bt)*hs,z=Math.min(u*.86,hs*.56),cx=Math.min(ax+(L.land?1.5:.5)*u,SW-10-z*1.06),cy=fy-(L.land?.3:.55)*u,E=k=>1-(1-k)*(1-k);
+  [['pick',-1],['rig',1]].forEach(([k,d],i)=>{const e=T-.3-i*.14;if(e<0)return;const px=cx+d*.55*z,q=Math.min(1,e/.42),o=clamp((e-1.3)/.4,0,1);if(o>=1)return;
+    const x=lerp(ax,px,q),y=lerp(ay-.1*u,cy,E(q))-Math.sin(q*Math.PI)*.5*u+(e>.42?Math.sin((e-.42)*7)*.025*u:0)+o*o*.6*u,s=lerp(.3,1,E(q))*(1-.7*o),hot=clamp(1-e/.7,0,1);
+    g.save();g.globalAlpha=1-o;if(e>.36){g.save();g.globalCompositeOperation='lighter';rglow(x,y,z*.62*s,'#ffe08a',.3*Math.min(1,(e-.36)/.2));g.restore()}
+    pic('st'+k,x,y,z,()=>ICO(k),s);if(hot>0)lglow(x,y,z*.6*s,'#ff7a28',.8*hot);
+    if(e>.55&&e<1)twinkle(x+z*.3,y-z*.32,z*.22*Math.sin((e-.55)/.45*Math.PI),'#fffbe0');g.restore()})}
 /* ---- room backdrops: painted once per layout into a cached canvas ---- */
 const RBG={k:'',c:null};
 function roomBg(kind,fy,draw){const key=kind+'|'+ART.key+'|'+fy;if(RBG.k!==key){RBG.k=key;const c=document.createElement('canvas');c.width=Math.ceil(SW*dpr);c.height=Math.ceil(SH*dpr);const x=c.getContext('2d'),sg=g,sk=K,sp=PAINT,so=[OX,OY,T];g=x;K=1;PAINT=true;x.setTransform(dpr,0,0,dpr,0,0);try{draw()}finally{g=sg;K=sk;PAINT=sp;[OX,OY,T]=so}RBG.c=c}
@@ -3919,27 +3912,19 @@ function drawForgeRoom(t,u,fy){
   roomBg('forge',fy,()=>forgeBg(u,fy));forgeFire(t,u,fy,L.hr);
   const {hx,hy,hs}=L,hp=room.smh===undefined?t*.8+.3:room.smh,hh=window.__smHS!==undefined?window.__smHS:hp%1,bn=Math.floor(hp-.78+1e-6);
   addHot(0,0,w,h,()=>{if(room.lo!==null&&room.lo!==undefined){room.lo=null;say(forgeIdle())}});
-  const cu=L.cu,sk=room.shake?rand(-room.shake,room.shake):0,q=L.tag;
-  FORGE.forEach((it,i)=>{const[cx,cy]=L.cards[i],l=M.forge[it.k],mx=l>=it.max,c=it.c(l),x=cx+(!mx&&M.gems<c?sk:0),ty=cy+q.y;
-    // its price hangs behind the board on a paper tag, a brass one when there is nothing more to buy
-    if(mx){hangTag(x,ty,q.fs*3.1,q.ph,q.fs,'#cfa552',cy+.8*cu);at(0,0,1,()=>text('Max',x,ty+.5,q.fs,'#3a2414',{w:700}))}else costPill(x,ty,{ore:[0,0,0,0],gems:c},q.fs,{y:cy+.8*cu});
-    pic('ub'+it.k+l+'|'+ART.fontGen,x,cy,2.5*cu,()=>tf(0,0,.4,()=>upBoard(it.k,l,...FSHORT[i])),1+room.bump[i]*.1);
-    addHot(cx-.82*cu,cy-1.15*cu,1.64*cu,ty+q.ph/2+4-cy+1.15*cu,()=>forgeBuy(i))});
   armRack(L,t,u);
-  tf(hx,hy,hs,()=>{smAnvil();smMetal(hh,0)});drawChar(hx,hy,hs,{...NPCS.smith,face:1,seed:1,smh:hh});tf(hx,hy,hs,()=>smSparks(hh,0,bn,bn===room.smb));
+  tf(hx,hy,hs,()=>{smAnvil();smMetal(hh,0)});drawChar(hx,hy,hs,{...NPCS.smith,face:1,seed:1,smh:hh});steelTag(L,hp);tf(hx,hy,hs,()=>smSparks(hh,0,bn,bn===room.smb));
   stockpile(L,t,u);
-  forgeBroken(t,u,fy,L.hr);forgeGive(t,u,fy,L,hx,hs);
+  forgeBroken(t,u,fy,L.hr);forgeGive(t,u,fy,L);
   {const a=Math.min(1,(sayRd(room.say)-room.sayT)/.25),by=hy-(HEADT.smith+.05)*hs,mw=L.sayW*19/sayPx();if(a>0){g.save();g.globalAlpha=a;
     if(!L.land&&by-sayH(room.say,mw)-sayPx()*.55<L.rk.y1+3)sideBubble(hx+.5*hs,Math.max(by+.2*hs,L.rk.y1+10+.7*sayH(room.say,(SW-16-hx-.5*hs-sayPx()*2.35)*19/sayPx())),room.say,(SW-16-hx-.5*hs-sayPx()*2.35)*19/sayPx(),1);
-    else bubble(hx,by,room.say,mw,{xMax:L.land?L.cards[0][0]-.9*L.cu:SW-8});g.restore()}}
+    else bubble(hx,by,room.say,mw,{xMax:L.land?L.rk.x0-10:SW-8});g.restore()}}
 }
-// one of the smith's four upgrades: a sheet nailed on a board, with a drawing of the thing and what it gives; once you have it, a brass plate carries its level
-const RRc=(x0,y0,x1,y1,r)=>{const p=new Path2D();p.roundRect(x0,y0,x1-x0,y1-y0,r);p._bb=[x0,y0,x1,y1];return p},UPIC={pick:'pick',drill:'rig',fund:'purse',luck:'lamp'};
-function upBoard(k,l,nm,ef){const w='#b28458';fl(RRc(-.72,-.9,.85,.95,.09),'rgba(30,16,8,.25)');const b=RRc(-.78,-.98,.78,.86,.07);cel(b,w,{sd:.05});
-  g.save();g.clip(b);[[-.8,.5,-.3,.53,.3,.49,.8,.51],[-.8,.78,-.2,.8,.4,.76,.8,.79]].forEach(a=>stk(SO(a),.4,sh(w,.16)));g.restore();
-  cel(RRc(-.66,-.8,.66,.42,.02),'#eadcb6',{sd:.04});[-.57,.57].forEach(x=>ironPeg(x,-.7,.04));
-  tf(0,-.33,.84,()=>ICO(UPIC[k]));txt(ef,0,.255,.235,'#4c3624',{st:false});letterHand(nm,0,.645,.28,'#3a2414');
-  if(l){const a=l>9?.24:.18;cel(RRc(-a,-1.16,a,-.9,.04),'#cfa552',{sd:.03,hl:rectP(-a,-1.16,a,-1.12),ha:.35});letterHand(String(l),0,-1.03,.19,'#3a2414')}}
+// the price of the next, harder steel hangs from the horn of the anvil on its string, and trembles after every blow. Tap the anvil to have it forged
+function steelTag(L,hp){const {hx,hy,hs}=L,c=steelC(M.forge.steel),x=hx+(SMA.x+.262)*hs,y0=hy+(SMA.fy+.021)*hs,y1=hy+(SMA.fy+.073)*hs,fs=L.fs,ph=fs+9,cy=y1-.022*hs+fs*.62+ph/2,q=((hp-.78)%1+1)%1/.8,sk=room.shake?rand(-room.shake,room.shake):0;
+  g.save();g.translate(x,y1);g.rotate(.05*Math.exp(-q*4.5)*Math.sin(q*17));g.translate(-x,-y1);costPill(x+sk,cy,{ore:[0,0,0,0],gems:c},fs,{y:y0});g.restore();
+  addHot(hx+.5*hs,hy-.6*hs,.9*hs,Math.max(hy,cy+ph/2)-hy+.6*hs+4,steelBuy)}
+const RRc=(x0,y0,x1,y1,r)=>{const p=new Path2D();p.roundRect(x0,y0,x1-x0,y1-y0,r);p._bb=[x0,y0,x1,y1];return p};
 /* ---- the Armory: a weapon rack on the forge wall. Tap one to take it, tap the one in your hand to hone it,
    tap an empty bay to forge that weapon. The rack's bottom board carries your two move tokens (tap to change the move) and three loadout plaques.
    Ore from your rigs piles up in crates on the floor, and Glowcap in a basket: tap the basket to work Venom into the weapon in hand ---- */
@@ -3953,31 +3938,26 @@ const canPay=r=>M.gems>=(r.gems||0)&&(M.ing.glow||0)>=(r.glow||0)&&r.ore.every((
 function payR(r){M.gems-=r.gems||0;M.ing.glow-=r.glow||0;r.ore.forEach((n,i)=>M.ore[i]-=n)}
 function needTxt(r){const m=[];r.ore.forEach((n,i)=>{if(ownO(i)<n)m.push(`${n-ownO(i)} more ${ONAME[i]}`)});if((M.ing.glow||0)<(r.glow||0))m.push(`${r.glow-(M.ing.glow||0)} more Glowcap`);if(M.gems<(r.gems||0))m.push(`${r.gems-M.gems} more gems`);
   return m.length>1?m.slice(0,-1).join(', ')+' and '+m[m.length-1]:m[0]||''}
-// the smith at his anvil on the left, his four upgrades beside him, the weapon rack, and the hearth running out of view on the right.
-// Everything is sized from the wall that is really there, so nothing floats small in an empty room
-// He stands in front, close to the viewer, with his anvil before the fire
-function forgeLay(u,fy){const land=SW>SH,low=bkLow(),hud=Math.round(hudBot()),rk={},hy=keepY();let cu,cards,hx,hs,hr,x0,x1,y0,y1,sayW;
-  // a board is 2.02 cu tall with its plate; its tag hangs under it, tucked up behind it where there is little room
-  const tag=c=>{const fs=Math.max(11,Math.round(c*.24)),ph=fs+9;return{fs,ph,y:.86*c+(c>46?5:2.5)+fs*.62+ph/2}};
-  if(land){const top=hud+(low?9:16),H0=fy-top,gap=.2*u;let C0=H0/5.5;for(let i=0;i<3;i++){const q=tag(C0);C0=(H0-(low?15:26)-2*(q.y+q.ph/2-.86*C0))/4.04}hs=Math.min(SH*(low?.36:.315),SW*.178,(hy-hudBot()-8-sayN(3))/1.13);hx=.69*hs+(low?5:12);hr=hx+(low?1:1.33)*hs;const ws=hr+1.08*u,cy=(top+fy)/2-.04*u,sr=$('snd').getBoundingClientRect();
+// the smith at his anvil on the left, the hearth behind him, and the weapon rack: low on the wall, as large as the wall allows.
+// He stands in front, close to the viewer. On a tall screen the hearth runs out of view on the right, behind the rack
+function forgeLay(u,fy){const land=SW>SH,low=bkLow(),hud=Math.round(hudBot()),rk={};let hy=keepY(),hx,hs,hr,x0,x1,y0,y1,sayW;
+  if(land){const top=hud+(low?9:16),H0=fy-top;hs=Math.min(SH*(low?.36:.315),SW*.178,(hy-hudBot()-8-sayN(3))/1.13);hx=.69*hs+(low?5:12);hr=hx+(low?1:1.33)*hs;const ws=hr+1.08*u,sr=$('snd').getBoundingClientRect();
     // on a low screen the sound button stands beside the rack, not on it. The rack keeps out of an iPhone's rounded edge
-    for(const rt of [SW-Math.max(0,INS.r-16),sr.left]){const q=Math.min(1,(rt-ws-3*gap)/(3.6*C0+1.24*Math.min(H0*.94,H0-.12*u))),c=C0*q,h=Math.min(H0*.94,H0-.12*u,fy-.3*u-top-6)*q,w=1.24*h,fr=(rt-ws-3.6*c-w)/3,cx=ws+fr+1.8*c;cu=c;
-      const tg=tag(c),row=1.16*c+tg.y+tg.ph/2+(low?7:12),ct=Math.max(top,cy-row+6);cards=[0,1,2,3].map(i=>[cx+(i%2-.5)*1.8*cu,ct+1.16*c+(i>>1)*row]);x1=rt-fr;x0=x1-w;
-      // on a low, wide screen one row of boards leaves them bigger than two
-      if(low){const w1=1.24*Math.min(H0*.94,H0-.12*u,fy-.3*u-top-6),c1=Math.min(.36*H0,(rt-ws-3*gap-w1)/6.72);if(c1>c){const t1=tag(c1),m=(rt-ws-6.72*c1-w1)/3,yc=(top+fy-.1*u+1.02*c1-t1.y-t1.ph/2)/2;cu=c1;cards=[0,1,2,3].map(i=>[ws+m+(i+.5)*1.68*c1,yc]);x1=rt-m;x0=x1-w1;y1=Math.min(fy-.3*u,cy+w1/2.48+.08*u);y0=y1-w1/1.24;if(!sr.height||y0>sr.bottom+4||x1<sr.left-4)break;continue}}
-      y1=Math.min(fy-.3*u,cy+h/2+.08*u);y0=y1-h;if(!sr.height||y0>sr.bottom+4||x1<sr.left-4)break}
+    for(const rt of [SW-Math.max(0,INS.r-16),sr.left]){let h=Math.min(H0*(low?.94:.8),fy-.3*u-top-6);const w=Math.min(1.46*h,rt-ws-(low?.5:.8)*u);h=Math.min(h,w/1.2);
+      const cx=(ws+rt)/2;x0=cx-w/2;x1=cx+w/2;y1=fy-.3*u;y0=y1-h;if(!sr.height||y0>sr.bottom+4||x1<sr.left-4)break}
     sayW=ws-26}
-  else{const top=Math.max(90,hud+8);cu=Math.min(u*.78,(SW-14)/(4*1.64*1.035));const cy=Math.max(top,sndBot()+10)+1.16*cu;cards=[0,1,2,3].map(i=>[SW/2+(i-1.5)*1.64*1.035*cu,cy]);
-    x0=13;x1=SW-13;y0=cy+tag(cu).y+tag(cu).ph/2+17;const rm=clamp(.38*SH-88,118,200);hs=Math.min(SH*.185,SW*.4,(hy-y0-Math.min(rm,165)-7)/1.13);hx=.67*hs+7;y1=Math.max(y0+Math.min(rm,hy-1.13*hs-7-y0),Math.min(y0+.72*(x1-x0),hy-1.13*hs-88));sayW=SW-44;
+  else{x0=13;x1=SW-13;hs=Math.min(SH*.185,SW*.4);hx=.67*hs+7;hy-=.08*hs;const top=Math.max(90,hud+8,sndBot()+12),hd=hy-1.13*hs,gap=clamp(.1*SH,30,86);
+    y1=hd-gap;y0=Math.max((top+.027*y1)/1.027,y1-Math.min(.86*(x1-x0),.46*SH));sayW=SW-44;// (its brass plates stand a little higher than the rack)
     // (on a short screen the mantel runs behind the rack: its end stays there)
     hr=fy-1.4*u<y1+8?x1-6-1.08*u:SW-1.13*u}
   const H=y1-y0;Object.assign(rk,{x0,x1,y0,y1,H,v:H/2.22,W:(x1-x0)/(H/2.22),b0:y0+.7*H,b1:y0+.977*H,k:H/222});rk.bx=x0+.18*rk.v;rk.bw=(x1-x0-.36*rk.v)/3;rk.S=Math.min(rk.bw/.78,rk.v);// the three places are between the posts
  
   const bm=(rk.b0+rk.b1)/2,bh=rk.b1-rk.b0,ix0=x0+16*rk.k,ix1=x1-16*rk.k,split=ix0+(ix1-ix0)*(rk.W<3.2?.42:.36);
-  rk.disc=[0,1].map(i=>({x:lerp(ix0,split,(i+.5)/2),y:bm,r:Math.min(bh*.36,(split-ix0)/4.6)}));
+  // (the two sockets have the board to themselves until the smith has cast his three plates)
+  rk.disc=[0,1].map(i=>({x:(M.plq?(ix0+split)/2:(ix0+ix1)/2)+(i-.5)*(split-ix0)/2,y:bm,r:Math.min(bh*.36,(split-ix0)/4.6)}));
   rk.plq=[0,1,2].map(i=>({x:lerp(split,ix1,(i+.5)/3),y:bm,w:Math.min((ix1-split)/3-(rk.W<3.2?6:10)*rk.k,58*rk.k),h:Math.min(bh*.6,34*rk.k)}));
   rk.lb=[0,1].map(i=>({x:lerp(ix0+4*rk.k,split-1*rk.k,(i+.5)/2),y:bm,w:(split-ix0-5*rk.k)/2-9*rk.k,h:Math.min(bh*.66,38*rk.k)}));
-  return {land,cu,cards,tag:tag(cu),rk,floorY:land?fy+(SH-fy)*.8:SH-9,cs:land?1.1*u:Math.min(.92*u,82),fy,hx,hy,hs,hr,sayW}}
+  return {land,fs:Math.round(clamp(hs*.092,13,22)),rk,floorY:land?fy+(SH-fy)*.8:SH-9,cs:land?1.1*u:Math.min(.92*u,82),fy,hx,hy,hs,hr,sayW}}
 // a tag on a string: its text line is at cy, and the string goes up to y; without y it is nailed through its hole
 function hangTag(cx,cy,tw,ph,fs,c,y){const t0=cy-ph/2-fs*.62,ht=t0+fs*.36,b=cy+ph/2,q=fs*.5;
   const pt=[cx-tw/2+q,t0,cx+tw/2-q,t0,cx+tw/2,t0+q*.9,cx+tw/2,b,cx-tw/2,b,cx-tw/2,t0+q*.9],tp=OPL(pt);tp.closePath();tp._bb=bbOf(pt);cel(tp,c,{sd:2,hl:rectP(cx-tw/2,t0,cx+tw/2,t0+1.8),ha:.4});fl(CIR(cx,ht,fs*.17),OUT);if(y!==undefined)cord(OPL([cx,ht,cx,y]),fs*.1,TWINE)}
@@ -4025,7 +4005,7 @@ function armRack(L,t,u){const R=L.rk,{x0,y0,v,bw,S}=R,Y=y=>y0+y*v,k1=R.k;armRack
   RACK.forEach((k,i)=>{const cx=R.bx+bw*(i+.5),own=!!M.wpns[k],hand=M.wpn===k,lv=M.wlv[k]||0,bump=room.wb&&room.wb.i===i?Math.max(0,1-(t-room.wb.t)*3):0,dg=k==='dagger',by=Y(dg?.47:1.22);
     if(hand)lglow(cx,Y(.8),S*.86,'#ffe2ac',.34+.05*Math.sin(t*2.2));
     // the price to forge it, or for the one in hand its hone (or a brass "In hand" tag when it can't be honed further), on a string: round the handle, or behind the daggers' strap
-    const fs=Math.round(Math.max(12,12.5*k1)),py=Y(1.5)-fs*.5-9,tie=Y(dg?.66:.98),tagIt=()=>{if(!own&&WREC[k]){costPill(cx,py,WREC[k],fs,{y:tie});if(!dg)tf(cx,tie,S,()=>ironPeg(0,0,.034))}
+    const fs=Math.round(clamp(12.5*k1,12,.142*bw)),py=Y(1.5)-fs*.5-9,tie=Y(dg?.66:.98),tagIt=()=>{if(!own&&WREC[k]){costPill(cx,py,WREC[k],fs,{y:tie});if(!dg)tf(cx,tie,S,()=>ironPeg(0,0,.034))}
       else if(hand){if(lv<HONEMAX)costPill(cx,py,honeC(lv),fs,{y:tie});else{hangTag(cx,py,58*k1,fs+9,fs,'#cfa552',tie);at(0,0,1,()=>text('In hand',cx,py+.5,fs,'#3a2414',{w:700}))}}else return;
       if(!dg&&own)tf(cx,tie,S,()=>lash(0,0,Math.PI/2,.075,k==='pick'?.12:.13,3))};
     if(dg&&own)tagIt();
@@ -4052,12 +4032,13 @@ function armRack(L,t,u){const R=L.rk,{x0,y0,v,bw,S}=R,Y=y=>y0+y*v,k1=R.k;armRack
     if(k)tf(d.x,d.y+1,d.r*1.35,()=>skIcon(k));
     addHot(d.x-d.r-6,d.y-d.r-6,2*d.r+12,2*d.r+12,()=>skillTok(i))});
   // loadout plates I II III: a saved one is light oak with its weapon burnt in, an empty one is a dark recess
-  R.plq.forEach((q,i)=>{const sv=M.lo[i],on=sel===i,a=q.w/2,b=q.h/2;
+  if(M.plq)R.plq.forEach((q,i)=>{const sv=M.lo[i],on=sel===i,a=q.w/2,b=q.h/2,z=room.pq?clamp((performance.now()-room.pq)/160-2.4-i*1.1,0,1):1;if(!z)return;// (fresh from the smith's mould they are set in one after the other)
+    g.save();if(z<1){g.globalAlpha=z;g.translate(q.x,q.y);g.scale(1.5-.5*z*z,1.5-.5*z*z);g.translate(-q.x,-q.y)}
     if(on)lglow(q.x,q.y,q.w*.8,'#ffe2ac',.5);
     tf(q.x,q.y,1,()=>{const pl=new Path2D();pl.roundRect(-a,-b,2*a,2*b,5*k1);cel(pl,sv?'#c9a06a':'#74523a',sv?{sd:3,hl:rectP(-a,-b,a,-b+2.4),ha:.35}:{sd:0});
       if(!sv){g.save();g.clip(pl);fl(rectP(-a,-b,a,-b+3*k1),'rgba(20,10,5,.42)');g.restore();stk(pl)}});
     if(sv){const z=Math.min(q.h*.84,q.w*.54);wpnSil(sv.w,q.x+q.w*.13-z*(sv.w==='dagger'?.28:.38),q.y+z*(sv.w==='dagger'?.2:.25),z*(sv.w==='dagger'?.88:1),-Math.PI/5,'#54351d',.9)}
-    at(0,0,1,()=>text(['I','II','III'][i],sv?q.x-q.w*.3:q.x,q.y+1.5*k1,Math.round(q.h*.5),sv?'#3a2414':'#2f1b10',{w:700}));
+    at(0,0,1,()=>text(['I','II','III'][i],sv?q.x-q.w*.3:q.x,q.y+1.5*k1,Math.round(q.h*.5),sv?'#3a2414':'#2f1b10',{w:700}));g.restore();
     addHot(q.x-q.w/2-4,q.y-q.h/2-6,q.w+8,q.h+12,()=>loTap(i))});
 }
 // the stockpile on the floor in front: a crate per ore you have, heaped by how much is in it, and the Glowcap basket
@@ -4069,7 +4050,7 @@ function stockpile(L,t,u){const land=L.land,y=L.floorY,s=L.cs,items=[];[0,1,2,3]
     const R=mulb(17+k),m=Math.min(9,n<=0?0:Math.ceil(Math.log2(n+1)*1.3));
     for(let q=0;q<m;q++){const row=q<4?0:q<7?1:2,col=row===0?q:row===1?q-4:q-7,cnt=row===0?4:row===1?3:2;nugget(x+(col-(cnt-1)/2)*s*(k===3?.105:.112)+(R()-.5)*s*.02,y-s*(.44+row*(k===3?.07:.077)+R()*.01),s*(k===3?.082:.062),OKND[k],q+k*9)}
     tf(x,y,s,()=>oreBin());binTag(x,y-s*.2,s,fmt(n));
-    addHot(x-s*.28,y-s*.62,s*.56,s*.66,()=>say(n?`${fmt(n)} ${ONAME[k]}. Your rigs keep sending it up.`:`${ONAME[k]} comes up from your rigs. Build some and this crate fills.`))})}
+    addHot(x-s*.28,y-s*.62,s*.56,s*.66,()=>say(`${ONAME[k]}. Every rig on a ${ONAME[k]} vein sends it up once it's at Lv 10, day and night.`))})}
 // an open bin: a wide board nailed to two corner posts
 function oreBin(v){const c='#b98652';cel(rectP2(-.26,-.41,.26,0),c,{sd:.04,dx:.2,dy:1});(v?[[-.2,-.345,-.1,-.35,0,-.335],[-.03,-.065,.09,-.075,.2,-.055]]:[[-.18,-.33,.05,-.31,.18,-.34],[-.18,-.08,-.02,-.1,.18,-.07]]).forEach(a=>stk(SO(a),.4,sh(c,.16)));
   [-.262,.262].forEach(x=>{cel(RRc(x-.036,-.45,x+.036,.005,.014),'#97693f',{sd:.02});[-.31,-.1].forEach(y=>fl(CIR(x,y,.0125),'#33271e'))})}
@@ -4083,11 +4064,13 @@ function basket(x,y,s,n,t){tf(x,y,s,()=>{const w='#b48a52',m=Math.min(5,n<=0?0:M
   const b=new Path2D();b.moveTo(-.255,-.33);b.ellipse(0,-.33,.255,.05,0,Math.PI,0,true);b.bezierCurveTo(.245,-.2,.215,-.09,.18,-.015);b.quadraticCurveTo(0,.03,-.18,-.015);b.bezierCurveTo(-.215,-.09,-.245,-.2,-.255,-.33);b.closePath();b._bb=[-.255,-.33,.255,.01];
   cel(b,w,{sd:.05});g.save();g.clip(b);[-.225,-.15,-.075].forEach(v=>stk(SO([-.27,v-.045,0,v+.012,.27,v-.045]),.45,sh(w,.3)));[-2,-1,0,1,2].forEach(i=>stk(SO([i*.1,-.3,i*.082,.01]),.4,sh(w,.22)));g.restore();ink(b);
   g.beginPath();g.rect(-.4,-.33,.8,.3);g.clip();cord(rim(0,TAU),.036,'#9a7040')});binTag(x,y-s*.13,s,fmt(n))}
-function forgeIdle(){const fr=fragReady()[0];if(fr)return `Three pieces of the ${RELIC[fr].n}! Tap them and I'll forge it whole.`;
+function forgeIdle(){if(M.stN){const n=M.stN.g;M.stN=null;return `I melted your four upgrades into one: Steel ${M.forge.steel}.`+(n?` ${fmt(n)} gems were left over. They're yours.`:'')}
+  const fr=fragReady()[0];if(fr)return `Three pieces of the ${RELIC[fr].n}! Tap them and I'll forge it whole.`;
   const nw=RACK.find(k=>!M.wpns[k]&&WREC[k]&&canPay(WREC[k]));if(nw)return `I can forge you ${wA(nw)} now. Tap its place on the rack.`;
   if(!M.inf[M.wpn]&&canPay(IREC.venom))return `Enough Glowcap! Tap the basket and I'll work Venom into your ${WEAP[M.wpn].n}.`;
+  const c=steelC(M.forge.steel);if(!M.forge.steel&&M.gems>=c)return `Tap the anvil. For ${c} gems I'll put harder steel in your pick and in every drill.`;
   if(!M.armT)return 'Tap a weapon to take it down. Tap it again and I hone it.';
-  return M.gems?'Gems in, steel out!':'Bring me ore and gems from the deep.'}
+  return M.gems>=c?'Gems in, harder steel out. Tap the anvil!':'Bring me ore and gems from the deep.'}
 function rackTap(k,i){M.armT=1;const W=WEAP[k],own=M.wpns[k];room.wb={i,t:performance.now()/1000};
   if(!own){const r=WREC[k];if(!canPay(r)){say(`For ${wA(k)} I need ${needTxt(r)}.`);room.shake=8;snd('no');return}
     payR(r);M.wpns[k]=1;M.wpn=k;room.spark=1;snd('buy');say(`${cap1(wA(k))}, hot off the anvil! ${WLINE_[k]}`);save();return}
@@ -5152,9 +5135,9 @@ function goalText(say){const D=M.deep+1;if(!M.tutF&&M.deep>=2)return say?'someth
   const c=floorCost(D),gm=floorGems(D);return say?`floor ${D}. That's ${fmt(c)} coins${gm?` and ${gm} gems`:''}`:`floor ${D} · ${fmt(c)}${gm?` + ${gm} gems`:''}`}
 // what the miner mutters when you stand still for a while: [id, line, once]
 function idleHint(){
-  if(scene==='town'){const cheap=Math.min(...FORGE.map(u=>u.c(M.forge[u.k])));
+  if(scene==='town'){
     if(M.runs===0)return ['lift0',"The Mine Lift's right here. Let's see what's down there.",1];
-    if(M.gems>=cheap)return ['forge',"I've got the gems for something at the Forge."];
+    if(M.gems>=steelC(M.forge.steel))return ['forge',"I've got the gems for harder steel. Off to the smith!"];
     if(lv('str')<1)return ['train0','The Training Hall could toughen me up for what lives down there.',1];
     if(STATS.some(s=>!M.unl[s.k]&&M.gems>=s.unlock))return ['trainU','I could open a new station at the Training Hall.'];
     return ['goal','Next up: '+goalText(1)+'.']}
@@ -5169,18 +5152,15 @@ function hintTick(){if(paused()||JPG||SAY||P.mv||P.target!==null||(scene!=='town
 /* ---- town asks: one person at a time asks for one thing, with a reason. No log, no list, no timer: a bubble over their building
    (seen from the lift), the miner remarks when he has it, and the reward is handed over in their room ---- */
 const ASKS=[
-  {id:'bellows',b:'forge',when:()=>M.runs>=1&&(ownO(0)>=10||M.deep>=2),
-    ask:"My bellows leak. Bring me 60 Copper and I'll reforge your pick.",ready:'Got my 60 Copper? Come on in!',told:"That's the 60 Copper the smith wanted.",met:()=>ownO(0)>=60,
-    done(){M.ore[0]-=60;M.forge.pick++;room.give={i:0,k:'pick',t0:performance.now()};room.spark=1;snd('joy',.8);say('The bellows sing again! Here, your pick, reforged. It hits harder by hand.')}},
+  {id:'plates',b:'forge',when:()=>!M.plq&&RACK.filter(k=>M.wpns[k]).length>1,
+    ask:"Two weapons now! For 60 Copper I'll cast you three plates: a whole kit in one tap.",ready:'Got my 60 Copper? Come on in!',told:"That's the 60 Copper the smith wanted.",met:()=>ownO(0)>=60,
+    done(){M.ore[0]-=60;M.plq=1;room.pq=performance.now();room.spark=1;snd('joy',.8);say('Three plates, cast and set! Tap one to save your whole kit on it.')}},
   {id:'rats',b:'lift',when:()=>M.tutF&&M.deep>=2,
     ask:'Something keeps chewing my cables on floor 2. Sort it out?',ready:'My cables are safe? Come and tell me!',told:"That's the thing that chewed the lift man's cables.",met:()=>!!(M.ask&&M.ask.ok),
     done(){RSRC='the lift man';const r=rollRelic();RSRC=null;snd('relic');rDirty=true;say(r.br?`Thanks! Found this in the cable drum. ${dropLine(r)}`:`Quiet down there now. Found this in the cable drum: ${aan(relName(r))}. It's in your Vault.`)}},
   {id:'medal',b:'train',when:()=>lv('str')>=1&&STATS.some(s=>!M.unl[s.k]),
     ask:'Win a Silver medal at any station, and I open the next one for free.',ready:'A Silver? Come and show me!',told:null,met:()=>STATS.some(s=>medals(s.k)>=2),
-    done(){const s=STATS.find(s=>!M.unl[s.k]);snd('unlock');if(s){M.unl[s.k]=1;room.bump[STATS.indexOf(s)]=1;say(`Silver! As promised: ${s.game} is open.`)}else{M.gems+=20;say('Silver! Nothing left to open, so take these 20 gems.')}}},
-  {id:'silver',b:'forge',when:()=>(M.askDone||{}).bellows&&M.deep>=4,
-    ask:"I've a new drill bit in mind. It needs 12 Silver from the deep veins.",ready:'Got the Silver? Come on in!',told:"That's the Silver the smith wanted.",met:()=>ownO(1)>=12,
-    done(){M.ore[1]-=12;M.forge.drill++;room.give={i:1,k:'drill',t0:performance.now()};room.spark=1;snd('joy',.8);say("New bits! They go on your rigs the next time you're down there.")}}];
+    done(){const s=STATS.find(s=>!M.unl[s.k]);snd('unlock');if(s){M.unl[s.k]=1;room.bump[STATS.indexOf(s)]=1;say(`Silver! As promised: ${s.game} is open.`)}else{M.gems+=20;say('Silver! Nothing left to open, so take these 20 gems.')}}}];
 const askNow=()=>M.ask&&ASKS.find(a=>a.id===M.ask.id);
 let ASKN=0,ASKS0='';
 function askTick(){const now=performance.now();
@@ -6622,15 +6602,6 @@ B.coin=q=>{q=q===1;const o=CIR(0,0,44),R=q?29:33.5;cel(o,'#efb72c',{sd:5,lw:1,sc
   if(!q)tf(1,0,1,()=>{const hd='M-25 1C-17-18 17-18 25 1C16-6.5 7-7.4 0-7.4C-7-7.4-16-6.5-25 1Z',st='M-4.2-12L4.2-12L4.6 23Q0 26-4.6 23Z';
     tf(1.3,1.5,1,()=>{fl(V(hd,0,0,1,1),'#fbe4a2');fl(V(st,0,0,1,1),'#fbe4a2')},.62);tf(0,0,1,()=>{fl(V(hd,0,0,1,1),'#855610');fl(V(st,0,0,1,1),'#855610')},.62)});
   cut(SO([-33,-17,-27,-26,-17,-33]),3.8,'rgba(255,252,230,.9)');ink(o,1)};
-// PURSE: a leather pouch, gathered and tied at the neck, and two coins
-B.purse=()=>{const c='#a8733f',m=V('M-15-17C-19-26-29-30-29-40C-21-37-18-44-11-45C-8-40 0-40 3-45C10-44 13-37 21-40C21-30 11-26 7-17Z',-29,-45,21,-17);
-  cel(m,hi(c,.05),{sd:3,lw:1});IN(m,()=>[[-9,-20,-15,-37],[-4,-20,-4,-36],[1,-20,7,-37]].forEach(a=>cut(OP(a),2.4,sh(c,.3),.6)));ink(m,1);
-  const b=V('M-15-17C-31-8-46 8-46 25C-46 38-35 43-16 44C2 45 14 44 22 42C34 38 38 28 36 17C33 2 22-9 7-17Z',-46,-17,38,45);cel(b,c,{sd:7,lw:1});bev(b,c,3.4,.14,.12);
-  IN(b,()=>[[-10,-15,-20,-3,-25,12],[-4,-15,-6,0,-6,11],[2,-15,12,-4,16,9]].forEach(a=>cut(SO(a),2.6,sh(c,.3),.6)));ink(b,1);
-  wire(SO([-16,-18,-4,-15.5,8,-18]),4.6,'#d2b47a');
-  [[35,17,11.5],[27,33,13.5]].forEach(([x,y,r])=>{const o=CIR(x,y,r);cel(o,'#efb72c',{sd:3.4,lw:1,sc:'#c98d1e'});fl(CIR(x,y,r*.58),'#b57f20');fl(CIR(x+1,y+1.1,r*.58-1.2),'#f3cf6e');ink(o,1)})};
-// LAMP: the mine's own lantern, lit
-B.lamp=()=>{rglow(0,3,48,'#ffd982',.6);tf(0,-28,178,()=>lantern(0,0,1,true))};
 // GEM: a cut stone from the side: each facet its own tone
 B.gem=()=>{const o=V('M-25-37L25-37L45-11L0 42L-45-11Z',-45,-37,45,42);cel(o,'#46b8cc',{sd:0,lw:1});
   IN(o,()=>[['M-25-37L-45-11L-17-11Z','#7fe3f0'],['M-25-37L0-37L-17-11Z','#b4f4f8'],['M0-37L17-11L-17-11Z','#52d0e4'],['M0-37L25-37L17-11Z','#34b4d2'],['M25-37L45-11L17-11Z','#1a88b2'],['M-45-11L-17-11L0 42Z','#3cc0da'],['M-17-11L17-11L0 42Z','#78dcec'],['M17-11L45-11L0 42Z','#157ba6']].forEach(([d,c])=>fl(V(d,0,0,1,1),c)));
@@ -7506,7 +7477,7 @@ const MOVE=['ArrowLeft','ArrowRight','a','d'];
 const kn=e=>e.code&&/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():e.key.length===1?e.key.toLowerCase():e.key;
 addEventListener('keydown',e=>{const k=kn(e);
   if(mg){if(k==='Escape'){exitMini();return}if(mg.phase==='play'){mg.game.key(k,mg);if(k===' '||k.startsWith('Arrow'))e.preventDefault()}return}
-  if(room){if(room.k==='stop'||room.k==='result'){if(room.k==='result'&&(k==='Enter'||k==='Escape'||k===' '))leaveRoom();else if(room.k==='stop'){if(/^[1-3]$/.test(k)&&R.opts[+k-1])chooseTunnel(+k-1);else if(k==='u')goUp()}return}if(k==='Escape'||k==='ArrowDown'||k==='s')leaveRoom();else if(/^[1-4]$/.test(k)){const n=+k-1;if(room.k==='forge')forgeBuy(n);else if(room.k==='train')trainTap(n);else liftGo(n===0?1:M.deep)}return}
+  if(room){if(room.k==='stop'||room.k==='result'){if(room.k==='result'&&(k==='Enter'||k==='Escape'||k===' '))leaveRoom();else if(room.k==='stop'){if(/^[1-3]$/.test(k)&&R.opts[+k-1])chooseTunnel(+k-1);else if(k==='u')goUp()}return}if(k==='Escape'||k==='ArrowDown'||k==='s')leaveRoom();else if(/^[1-4]$/.test(k)){const n=+k-1;if(room.k==='forge'){if(!n)steelBuy()}else if(room.k==='train')trainTap(n);else liftGo(n===0?1:M.deep)}return}
   if(!$('ov').classList.contains('hide')){if(k==='Escape'&&sheetClosable)closeOv();return}
   if(FT){if(k===' '||k==='Enter'||k==='ArrowUp'||k==='w'){if(!e.repeat)fDown(0,0)}else if(k==='ArrowDown'||k==='s')fGuard();e.preventDefault();return}
   if(scene==='hall'&&(k==='ArrowDown'||k==='s')){leaveHall();e.preventDefault();return}
@@ -7537,10 +7508,16 @@ function loop(now){
   if(mg)mgDraw();else{render(now);if(FADE>0){FADE=Math.max(0,FADE-dt);g.save();g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=`rgba(24,14,8,${FADE/.18*.85})`;g.fillRect(0,0,SW,SH);g.restore()}hud();if(FT)fuiUpd();uiT+=dt;if(uiT>.1){uiT=0;updPanel()}}
   requestAnimationFrame(loop);
 }
+// a save from the days of four coin upgrades: every gem that went into them buys steel, what is left over comes back, and nothing earns less than before
+function oldForge(o){const a=o.forge||{};M.forge={steel:a.steel|0};if(o.plq===undefined)M.plq=1;if(o.ask&&!ASKS.some(q=>q.id===o.ask.id))M.ask=null;if(a.steel!==undefined)return;
+  const p=a.pick|0,d=a.drill|0,c=a.fund|0,l=a.luck|0,sum=(b,g,n)=>{let q=0;for(let i=0;i<n;i++)q+=Math.round(b*g**i);return q};if(!(p+d+c+l))return;
+  let G=sum(10,1.8,p)+sum(15,1.9,d)+sum(12,2,c)+sum(25,2.1,l),n=0;while(G>=steelC(n))G-=steelC(n++);
+  while(1+.5*n<(1+.4*d)*(1+.25*c)||(1+.5*n)*(1+.25*n)<(1+.4*d)*(1+.25*c)*(1+.5*p)){n++;G=0}
+  M.forge.steel=n;M.gems+=G;M.stN={g:G};const q=M.dfit||{};M.dfit={};for(const D in q)if(q[D]>=d)M.dfit[D]=n}
 function start(d){
   let s=d&&d.M?d:null,migr=false,off='';
   if(!s&&!GO){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.v2&&o.d)s=o.d}catch(e){}}// v2 reads only its own key; no import from any older key
-  if(s&&s.M){const f=freshMeta();M=Object.assign(f,s.M);M.forge=Object.assign(f.forge,s.M.forge);M.unl=Object.assign(f.unl,s.M.unl);M.rec=Object.assign(f.rec,s.M.rec);
+  if(s&&s.M){const f=freshMeta();M=Object.assign(f,s.M);oldForge(s.M);M.unl=Object.assign(f.unl,s.M.unl);M.rec=Object.assign(f.rec,s.M.rec);
     M.ups=Object.assign({pick:0,drill:0,pros:0},s.M.ups);M.mgBest=Object.assign({},s.M.mgBest);M.mx=Object.assign({lv:0,xp:0},s.M.mx);if(!M.fl||typeof M.fl!=='object')M.fl={};
     for(const k in f.st)M.st[k]=Object.assign({lv:0,xp:0},(s.M.st||{})[k]);
     if(!Array.isArray(M.ore))M.ore=[0,0,0,0];M.ing=Object.assign({glow:0},M.ing);if(!Array.isArray(M.lo))M.lo=[null,null,null];
@@ -7564,7 +7541,7 @@ function start(d){
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>JSON.parse(JSON.stringify(snap())));
 /* ---- the test menu (?test only): unlock everything and try the example builds without grinding ---- */
-function tUnlock(){SPK.forEach(k=>M.spl[k]=1);if(!M.spE.some(Boolean))M.spE=['fire','bolt'];if(!pkN())M.pk=[{k:'bers',p:0},{k:'skin',p:0},{k:'tonic',p:0}];M.gems=Math.max(M.gems,5000);M.coins=Math.max(M.coins,1e7);M.tutF=1;M.runs=Math.max(M.runs,3);
+function tUnlock(){M.plq=1;SPK.forEach(k=>M.spl[k]=1);if(!M.spE.some(Boolean))M.spE=['fire','bolt'];if(!pkN())M.pk=[{k:'bers',p:0},{k:'skin',p:0},{k:'tonic',p:0}];M.gems=Math.max(M.gems,5000);M.coins=Math.max(M.coins,1e7);M.tutF=1;M.runs=Math.max(M.runs,3);
   M.wpns={pick:1,hammer:1,dagger:1};['pick','hammer','dagger'].forEach(k=>{M.wlv[k]=Math.max(M.wlv[k]||0,4);M.inf[k]='venom'});
   ['slam','smoke','shield','det'].forEach(gainSkill);STATS.forEach(s=>{M.unl[s.k]=1;M.st[s.k].lv=Math.max(M.st[s.k].lv,12)});
   M.ore=M.ore.map((n,i)=>Math.max(n,[2000,200,0,0][i]));M.ing.glow=Math.max(M.ing.glow||0,100);
