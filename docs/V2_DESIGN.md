@@ -1077,13 +1077,13 @@ This answers §1 and §2 of the playtest notes. Daniel was asleep, so these deci
 - Inside stands the alchemist, a new townsperson: a pointed felt hat with its tip bent back, a white braided beard, spectacles and a green coat.
 
 **Inside the shop** (one screen, like the other buildings)
-- Four bottles stand on a shelf, each with a price tag. Your belt hangs below it, with 3 pockets and 2 scroll loops. The spell book lies open on a lectern to the right.
+- Three bottles stand on a shelf, each with a price tag. Your belt hangs below it, with 3 pockets and 2 scroll loops. The spell book lies open on a lectern to the right.
 - **Potions:** tap a bottle to hear what it does, then tap it again to buy it. It flies into the first free pocket. Tap a bottle in a pocket to hand it back for what you paid.
 - **Spells:** turn the book's pages with the turned-up corners or the dots. Tap the seal to learn the spell (a second tap confirms). Its scroll goes on a free loop of your belt, which readies it. Tap the ribbon to put it away or ready it again. With both loops full, a new spell takes the second loop.
 - **Prices:** a potion costs a fixed price or a few seconds of your income, whichever is more, so it never becomes free:
   - Tonic: 40 coins or 20 s of income;
-  - Berserker and Stoneskin: 120 or 45 s;
-  - Quickdraw: 90 or 35 s.
+  - Berserker: 120 or 45 s;
+  - Stoneskin: 90 or 35 s.
 - A spell costs half the price of a floor:
   - Fireball: 6K, half of floor 3;
   - Stone Wall and Venom Cloud: 24K, half of floor 4;
@@ -1096,9 +1096,8 @@ This answers §1 and §2 of the playtest notes. Daniel was asleep, so these deci
   - A drunk potion is gone: buy more in town.
 - **Brews:**
   - Tonic: heals 25% of your health. It used to be a free 35% each fight.
-  - Berserker Brew: for 15 s you deal 40% more damage and take 15% more.
-  - Stoneskin Draught: for 15 s, blows do half damage.
-  - Quickdraw: for 15 s the strike ring turns a third faster.
+  - Berserker Brew: for 15 s you strike a third faster and a third harder, but blows hurt a quarter more.
+  - Stoneskin Draught: for 10 s every guard is a perfect parry.
   - A brew shows as a soft glow around the miner, which blinks in its last 2 seconds.
 - **Mana:** two spell buttons fill with blue, and a mana bar sits under your health. Mana starts empty and fills as you fight, up to 100:
   - +1 a hit, +2 for a crit, counter or heavy;
@@ -1108,7 +1107,7 @@ This answers §1 and §2 of the playtest notes. Daniel was asleep, so these deci
 - **Spells:**
   - Fireball (30 mana): flies to the creature in front. It hits for 1.6× a strike, then the creature burns for 4 s (another 1.2×).
   - Stone Wall (40): a stack of stones rises in front of you and takes the next blow whole. It stands for 6 s.
-  - Venom Cloud (45): 4 Venom on every creature, for a Venom build.
+  - Venom Cloud (45): doubles the Venom on every creature, for a Venom build. A clean creature gets 4.
   - Lightning (75): bolts from the ceiling hit every creature for 2.4× a strike and stun each one for 0.8 s (0.45 s on a guardian).
 - **The decision:** Fireball is the best value on one creature, and Lightning is better on a pack of three. Saving for Lightning means skipping Fireballs.
 - **Layout:**
@@ -1229,3 +1228,10 @@ A fresh reviewer who had never played wrote down what each thing in each buildin
 - **The rack** is larger and hangs low on the wall, as Daniel asked. Tapping a crate says where that ore comes from instead of repeating its number.
 - **Old saves** (`oldForge`): every gem spent on the boards becomes steel, never less income than before, and what is left over comes back as gems.
 - **Kept as they are:** forging and picking a weapon, honing, Venom, the two move sockets, the plates, Broken relics. Weapon tiers, Reforge and what replaces honing wait for the ore design (`V2_ORES.md`).
+- **Second look** by another fresh reviewer: the weapons, the sockets, the plates, the Broken relics and the crates stand. It still finds steel, honing and Venom plain ("nobody says no to them"); that is the ore design's job. Two things it stumbled over are fixed: the smith now says before you pay that harder steel means more coins, and the Glowcap basket, which has no price tag, names its price on the first tap and is paid on the second.
+
+**Potions & Spells** (done). Its reason to visit: here you get ready for one fight, and it is the only place that sells something you use up.
+- **Three potions instead of four, each for a moment of its own.** Tonic: I survive one more mistake. Berserker Brew: I strike much faster and harder and pay for it in blood, so I drink it when the creature can't hit back. Stoneskin Draught: every guard is a perfect parry, so I drink it when a flurry is coming.
+- **Gone:** Quickdraw. It and the Berserker were one sentence, "I deal more for a while"; the Berserker now does both. A Quickdraw in an old save's pocket is a Berserker Brew.
+- **Redesigned:** the old Stoneskin halved blows, which Stone Wall and Rock Shield already do. The Venom Cloud put 4 Venom on everyone, which the poisoned edge does by itself; now it doubles what you have built up, so it is a reason to build Venom (Daniel: "A Venom spell feeds a Venom build").
+- **Kept as they are:** Tonic, Fireball, Stone Wall, Lightning, the pockets, the loops, the prices.

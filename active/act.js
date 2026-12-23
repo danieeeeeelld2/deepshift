@@ -40,6 +40,7 @@ const ASK={slam:{cd:8,st:1,d:'Hits everything around you and stops every wind-up
 const ASP={fire:{m:50,d:'Flies ahead, hits hard, burns, and stops a wind-up.'},wall:{m:50,d:'Stones rise in front of you. Creatures stop at them, and they take one blow whole.'},
   cloud:{m:45,d:'8 venom on every creature.'},bolt:{m:75,d:'Strikes every creature and stuns it for a moment.'}};
 const APT={tonic:{d:'Heals 30.'},bers:{d:'For 15 seconds you hit 40% harder, and take 15% more.'},skin:{d:'For 15 seconds blows do half damage to you.'},quick:{d:'For 15 seconds you strike a third faster.'}};
+POT.quick={n:'Quickdraw',c:'#e8f070'};// only in this fight: v2's shop no longer sells it
 // v: [normal (Epic), cursed]
 const ARL={toad:{v:[3,5],d:v=>`Every strike adds ${v} venom.`},tally:{v:[8,5],div:1,d:v=>`Every ${v}th strike doubles the venom and Cuts on what it hits.`},
   puff:{v:[160,300],d:v=>`When a poisoned creature dies, ${v}% of its venom jumps to the nearest one.`},fork:{v:[50,100],d:v=>`Perfect rolls are ${v}% easier to time.`},

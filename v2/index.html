@@ -4069,9 +4069,9 @@ function forgeIdle(){if(M.stN){const n=M.stN.g;M.stN=null;return `I melted your 
   const fr=fragReady()[0];if(fr)return `Three pieces of the ${RELIC[fr].n}! Tap them and I'll forge it whole.`;
   const nw=RACK.find(k=>!M.wpns[k]&&WREC[k]&&canPay(WREC[k]));if(nw)return `I can forge you ${wA(nw)} now. Tap its place on the rack.`;
   if(!M.inf[M.wpn]&&canPay(IREC.venom))return `Enough Glowcap! Tap the basket and I'll work Venom into your ${WEAP[M.wpn].n}.`;
-  const c=steelC(M.forge.steel);if(!M.forge.steel&&M.gems>=c)return `Tap the anvil. For ${c} gems I'll put harder steel in your pick and in every drill.`;
+  const c=steelC(M.forge.steel);if(!M.forge.steel&&M.gems>=c)return `Tap the anvil! For ${c} gems: harder steel in your pick and every drill. More coins!`;
   if(!M.armT)return 'Tap a weapon to take it down. Tap it again and I hone it.';
-  return M.gems>=c?'Gems in, harder steel out. Tap the anvil!':'Bring me ore and gems from the deep.'}
+  return M.gems>=c?'Harder steel digs more coins. Tap the anvil!':'Bring me ore and gems from the deep.'}
 function rackTap(k,i){M.armT=1;const W=WEAP[k],own=M.wpns[k];room.wb={i,t:performance.now()/1000};
   if(!own){const r=WREC[k];if(!canPay(r)){say(`For ${wA(k)} I need ${needTxt(r)}.`);room.shake=8;snd('no');return}
     payR(r);M.wpns[k]=1;M.wpn=k;room.spark=1;snd('buy');say(`${cap1(wA(k))}, hot off the anvil! ${WLINE_[k]}`);save();return}
@@ -4085,6 +4085,7 @@ function skillTok(i){M.armT=1;const o=M.skE[1-i],opts=M.sk.filter(k=>k!==o);if(!
   if(!opts.length){say(`${SKILL[o].n} is in your other slot.`);return}const c=M.skE[i],n=opts[(opts.indexOf(c)+1)%opts.length];M.skE[i]=n;snd('equip',.8);say(`${SKILL[n].n}: ${SKILL[n].d}`);save()}
 function basketTap(){M.armT=1;const W=WEAP[M.wpn];if(M.inf[M.wpn]){say(`Your ${W.n} already carries Venom.`);return}const r=IREC.venom;
   if(!canPay(r)){say(M.ing.glow?`Venom for your ${W.n}: I need ${needTxt(r)}.`:'Glowcap grows between the veins on the first floors. Bring me some and I\'ll make your blade poison.');if(M.ing.glow){room.shake=8;snd('no')}return}
+  if(room.bsk!==M.wpn){room.bsk=M.wpn;snd('ui');say(`Venom for your ${W.n}: ${r.ore[0]} Copper, ${r.glow} Glowcap and ${r.gems} gems. Tap again and it's done.`);return}
   payR(r);M.inf[M.wpn]='venom';room.spark=1;snd('cloud',.9);say(`Venom worked into the edge! Every hit of your ${W.n} poisons now.`);save()}
 const loDesc=i=>{const L=M.lo[i];if(!L)return '';const sk=L.sk.filter(Boolean).map(k=>SKILL[k].s),sp=(L.sp||[]).filter(Boolean).map(k=>SPELL[k].n);const a=[WEAP[L.w].n+(M.inf[L.w]?' with Venom':''),...sk,...sp];if(L.c.length)a.push(`${L.c.length} charm${L.c.length===1?'':'s'}`);return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]};
 const loSame=i=>{const L=M.lo[i];return L&&L.w===M.wpn&&L.sk.join()===M.skE.join()&&L.c.join()===M.carry.join()&&(!L.sp||L.sp.join()===M.spE.join())};
@@ -4887,15 +4888,14 @@ function drawResultRoom(t,u,fy){
    Spells are learned for good at the shop's book and cast with mana, which fills as you fight; two can be readied at a time ---- */
 const POT={
   tonic:{n:'Tonic',d:'Heals a quarter of your health.',b:40,s:20,h:.25},
-  bers:{n:'Berserker Brew',d:'For 15 seconds you hit 40% harder, and take 15% more.',b:120,s:45,T:15,dm:1.4,tk:1.15,c:'#ff9a7a'},
-  skin:{n:'Stoneskin Draught',d:'For 15 seconds every blow on you does half damage.',b:120,s:45,T:15,tk:.5,c:'#e0d8c8'},
-  quick:{n:'Quickdraw',d:'For 15 seconds your strike ring turns a third faster.',b:90,s:35,T:15,q:1.35,c:'#e8f070'}};
-const POTK=['tonic','bers','skin','quick'];
+  bers:{n:'Berserker Brew',d:'For 15 seconds you strike a third faster and harder, but blows hurt a quarter more.',b:120,s:45,T:15,q:1.35,dm:1.33,tk:1.25,c:'#ff9a7a'},
+  skin:{n:'Stoneskin Draught',d:'For 10 seconds every guard is a perfect parry.',b:90,s:35,T:10,c:'#e0d8c8'}};
+const POTK=['tonic','bers','skin'];
 const potPrice=k=>Math.max(POT[k].b,Math.round(POT[k].s*allRate()));
 const SPELL={
   fire:{n:'Fireball',mana:30,pg:'A heavy hit, then it burns for 4 seconds.',d:'A heavy hit on the creature in front of you, and it burns for 4 seconds.',c:'#e8843a',lv:3,say:"Fire. Even the rock-hided ones fear it."},
   wall:{n:'Stone Wall',mana:40,pg:'Takes the next blow whole. Lasts 6 seconds.',d:'Stones rise in front of you and take the next blow whole. They stand for 6 seconds.',c:'#a59c8e',lv:4,say:'Cast it before the big one lands, not after.'},
-  cloud:{n:'Venom Cloud',mana:45,pg:'4 Venom on every creature.',d:'A green cloud settles on every creature: 4 Venom on each.',c:'#8ab84e',lv:4,say:'Goes well with poisoned daggers, I hear.'},
+  cloud:{n:'Venom Cloud',mana:45,pg:'Doubles the Venom on every creature.',d:'A green cloud settles on every creature and doubles its Venom. A clean one gets 4.',c:'#8ab84e',lv:4,say:'Goes well with poisoned daggers, I hear.'},
   bolt:{n:'Lightning',mana:75,pg:'Hits the whole line and stuns it.',d:'Strikes the whole line, and stuns each creature for a moment.',c:'#9fd8ee',lv:5,say:'Hits them all. Costs you dearly.'}};
 const SPK=['fire','wall','cloud','bolt'],MANA=100;
 const splPrice=k=>Math.round(floorCost(SPELL[k].lv)/2);
@@ -4913,20 +4913,20 @@ function manaDrop(){ICO('mana')}
 function apothLay(u,fy){const land=SW>SH,low=bkLow(),top=Math.round(hudBot())+10,sb=$('snd').getBoundingClientRect();let L;
   // the belt: the buckle on its peg, three pockets, two scroll loops, and the strap's end with its holes, with the same gap between them all
   const belt=(x0,x1,y,R,q)=>{const a=x0+28*q,b=x1-36*q,wp=1.92*R,ws=1.1*R,gp=(b-a-3*wp-2*ws)/6;return {x0,x1,y,R,q,pk:[0,1,2].map(i=>a+gp+wp/2+i*(wp+gp)),sc:[0,1].map(i=>a+4*gp+3*wp+ws/2+i*(ws+gp))}};
-  // the shelf: a bracket under each end, and between them four price tags of one width
-  const shelf=(x0,x1,y,S,q)=>{const m=18.5*q,s4=POTK.map(k=>fmt(potPrice(k)));let fs=Math.round(clamp(14*q,12,27)),tw,d;for(;;fs--){g.font=`700 ${fs}px "DSBook",Georgia,serif`;tw=Math.max(...s4.map(s=>g.measureText(s).width))+fs*1.05+3+Math.max(12,fs*.95);d=(x1-x0-2*m-tw)/3;if(d-tw>=Math.max(6.5,tw*.11)||fs<=10)break}
-    const t0=y+5*q;return {x0,x1,y,S,bd:13*q,xs:[0,1,2,3].map(i=>x0+m+tw/2+i*d),fs,tw,t0,tb:t0+fs*1.62+9}};
+  // the shelf: a bracket under each end, and between them the bottles, spread evenly, with price tags of one width
+  const nB=POTK.length,shelf=(x0,x1,y,S,q)=>{const m=18.5*q,s4=POTK.map(k=>fmt(potPrice(k)));let fs=Math.round(clamp(14*q,12,27)),tw,d;for(;;fs--){g.font=`700 ${fs}px "DSBook",Georgia,serif`;tw=Math.max(...s4.map(s=>g.measureText(s).width))+fs*1.05+3+Math.max(12,fs*.95);d=Math.min((x1-x0)/nB,(x1-x0-2*m-tw)/(nB-1));if(d-tw>=Math.max(14,tw*.24)||fs<=10)break}
+    const t0=y+5*q;return {x0,x1,y,S,bd:13*q,xs:POTK.map((k,i)=>(x0+x1)/2+(i-(nB-1)/2)*d),fs,tw,t0,tb:t0+fs*1.62+9}};
   if(!land){const S=Math.min(u*1.12,104,SH<664?SH*.1:66.4+(SH-664)*.25),q=S/86,tiny=SH<600,sy=tiny?top+.95*S+12:Math.max(top+.95*S+12,(sb.bottom||0)+.95*S+2),R=24*q,sh=shelf(10,tiny?Math.min(SW-10,(sb.left||SW)-10):SW-10,sy,S,q),by=Math.max(sh.tb+9+1.15*R-3,sy+64*q),y0=by+5*q+3+2.08*R+13,hs=Math.min(SH*.168,SW*.365),hy=SH-10,hx=SW-.6*hs-6,y1=hy-1.66*hs-17,y2=Math.min(bkBox().top-16-sayN(tiny?3:4),hy-1.17*hs-10);
     let bh=Math.min((SW-42)*.58,y1-y0),bcx=SW/2;if(bh<165){bh=Math.min((hx-14)*.58,y2-y0);bcx=8+bh*.03+bh/1.16}
     L={shelf:sh,belt:belt(10,SW-10,by,R,q),book:{cx:bcx,cy:y0+((bcx===SW/2?y1:y2)-y0)/2,w:bh/.58,h:bh},hs,hx,hy,face:-1}}
   else if(low){// a phone on its side: he stands right in front at the left edge, the bottles beside his hat and his words under them. At the right the book on its board, and the belt under it
-    const hs=SH*.38,hx=.6*hs+8,x0=hx+.62*hs+12,xr=SW-Math.max(.34*u,INS.r-12),W=xr-x0,gp=Math.max(16,.26*u),cw=.49*(W-gp),xs=xr-cw-gp,S=Math.min((xs-x0)/3.7,(bkBox().top-136-top)/.95),sh=shelf(x0,xs,top+.95*S+3,S,S/70),
+    const hs=SH*.38,hx=.6*hs+8,x0=hx+.62*hs+12,xr=SW-Math.max(.34*u,INS.r-12),W=xr-x0,gp=Math.max(16,.26*u),cw=.49*(W-gp),xs=xr-cw-gp,S=Math.min((xs-x0)/(.925*nB),(bkBox().top-top-60)/2.08),sh=shelf(x0,xs,top+.95*S+3,S,S/70),
       q=clamp(cw/300,.72,1.1),R=18*q,ph=5*q+3+2.08*R,up=Math.max(13.6*q,1.2*R),base=fy-.09*u-7,bh=Math.min((cw-14)*.58,(base-ph-up-7-top)/1.046),z=bh/176,y1=top+(base-ph-up-7-8*z-top+bh)/2,cx=xr-cw/2;
     L={shelf:sh,belt:belt(xr-cw+17*z,xr-17*z,y1+8*z+(base-ph-y1-8*z+up+7)/2,R,q),book:{cx,cy:y1-bh/2,w:bh/.58,h:bh},hs,hx,hy:keepY(),face:1,sayY:sh.tb+9,hw:cw/2}}
   else{// on a low screen the book stands beside the sound button, not under it
     const ws=Math.max(2.15*u,SW*.24),hs=Math.min(SH*.31,ws*.74),gp=.24*u,xr=SW-.38*u,Hm=(fy-top)*.7;let bh=Math.min((xr-ws-gp)*.29,Hm),x1b=xr,mid=(top+fy)/2-.1*u;
     if(mid-bh/2<sndBot()+10){x1b=Math.min(xr,sb.left-12);bh=Math.min((x1b-ws-gp)*.46*.58,Hm)}
-    const bw=bh/.58,x0=ws,x1=x1b-bw-gp,wm=x1-x0,S=Math.min(wm/3.7,(fy-top)*.36),q=S/70,R=17*q,gb=Math.max(shelf(x0,x1,0,S,q).tb+9+1.15*R-3,64*q),gh=.95*S+gb+5*q+3+2.08*R,sy=top+.95*S+Math.max(4,(fy-.97*u-top-gh)*.5),sh=shelf(x0,x1,sy,S,q),by=sy+gb,z=bh/176,rail=fy-.96*u;
+    const bw=bh/.58,x0=ws,x1=x1b-bw-gp,wm=x1-x0,S=Math.min(wm/(1.05*nB),(fy-top)*.36),q=Math.min(S,wm/3.7)/70,R=17*q,gb=Math.max(shelf(x0,x1,0,S,q).tb+9+1.15*R-3,64*q),gh=.95*S+gb+5*q+3+2.08*R,sy=top+.95*S+Math.max(4,(fy-.97*u-top-gh)*.5),sh=shelf(x0,x1,sy,S,q),by=sy+gb,z=bh/176,rail=fy-.96*u;
     let cy=x1b<xr?Math.max(top+6+bh/2,mid):Math.max(sndBot()+10+bh/2,mid);const lip=cy+bh/2+8*z;if(lip>rail-.1*u&&lip<rail+.13*u)cy-=lip-rail+.1*u;
     L={shelf:sh,belt:belt(x0,x1,by,R,q),book:{cx:x1b-bw/2,cy,w:bw,h:bh},hs,hx:.6*hs+.2*u+10,hy:bkBox().top-12,face:1,sayY:by+5*q+3+2.08*R+9}}
   // a whole lectern where there is room for its turned column, else the board
@@ -5751,7 +5751,7 @@ const pMaxHp=()=>Math.round(100*(1+.1*lvB('end'))*rMul('hp'));
 const pDmg=()=>wpn().dmg*(1+.08*lvB('str'))*dmgMul();
 // the power behind an element: Strength, hones and relics, the same for every weapon (Venom ticks and reactions scale with it, never with the creature's size)
 const elDmg=()=>(1+.08*lvB('str'))*dmgMul();
-const pCyc=()=>Math.max(.18,wpn().cyc/(1+.03*lvB('agi'))/(FT&&FT.haste>0?1.3:1)/(FT&&FT.quick>0?POT.quick.q:1)/rMul('spd'))/slowK();
+const pCyc=()=>Math.max(.18,wpn().cyc/(1+.03*lvB('agi'))/(FT&&FT.haste>0?1.3:1)/(FT&&FT.bers>0?POT.bers.q:1)/rMul('spd'))/slowK();
 const pParry=()=>Math.min(.55,(.17+.005*lvB('agi'))*rMul('parryW'));
 const pCrit=()=>Math.min(.6,.02*lvB('app')+rAdd('crit'));
 const lootMul=()=>(1+.04*lvB('app'))*(medals('app')>=3?1.15:1);
@@ -5950,7 +5950,7 @@ function plantBomb(perfect,thrown){const ft=FT,s=ft.side,W=WEAP.bomb,lf=liveFoes
   const far=lf.reduce((a,f)=>Math.abs(f.x-P.x)>Math.abs(a.x-P.x)?f:a),tg=target(),x=thrown?far.x:tg?tg.x-s*Math.min(.3,Math.abs(tg.x-P.x)-.45):P.x+s*.55;
   ft.bombs.push({x,x0:P.x+s*.2,t:0,T:W.fuse*fuseMul(),fly:thrown?.45:.14,crit:perfect||Math.random()<pCrit(),thr:thrown});snd('fuse');snd('tock',.8);
   if(!thrown){const nx=P.x-s*.55;if(Math.abs(nx-ft.x0)<=1.7&&nx>F.lift.x+1.1&&nx<F.len-1.1)ft.hop={a:P.x,b:nx,t:0}}}
-const fuseMul=()=>1,bombR=()=>1,bombDmg=()=>1,dmgTaken=()=>FT?(FT.bers>0?POT.bers.tk:1)*(FT.skin>0?POT.skin.tk:1):1;
+const fuseMul=()=>1,bombR=()=>1,bombDmg=()=>1,dmgTaken=()=>FT&&FT.bers>0?POT.bers.tk:1;
 function explode(b,chain){if(b.done)return;b.done=1;const R_=WEAP.bomb.R*bombR();FT.booms.push({x:b.x,t:0,r:R_});FT.shake=Math.max(FT.shake,b.pb?4:6);snd('boom');
   burst(b.x,.25,'#e8b060',12);burst(b.x,.2,'#7a6656',10);
   liveFoes().forEach(f=>{if(Math.abs(f.x-b.x)>R_+.22*(EN[f.k].sc||1))return;let d=WEAP.bomb.dmg*(1+.08*lvB('str'))*dmgMul()*rand(.92,1.08)*(1+.25*(chain||0))*bombDmg()*(b.pb?.8:1)*(b.det?1.3:1);
@@ -6050,7 +6050,7 @@ function drawMound(f,t){const pl=mpal(F.D),k=moundK(f),w=.86+.1*k,h=.15+.17*k,j=
 function foeHit(f){const a=f.atk;f.lunge=1;let d=f.dmg*a.hit*rand(.9,1.1)*dmgTaken();
   if(FT.smoke>0){fnum(P.x,1.6,'Dodged!','#e6e0d0',.34);if(!FT.dodged){FT.dodged=1;FT.cd=[0,0];pop(f,'Perfect dodge!','#ffe08a',.36);snd('perf')}return}
   // a perfect parry: no damage, the breath it cost comes back, the creature reels open, and your next strike is a counter
-  if(FT.gd!==null&&FT.gd<=pParry()){FT.parries++;M.tutG=1;staGain(1);const os=a.k==='erupt'?2.2:f.boss?1.2:EN[f.k].armor?1.5:1.1;
+  if(FT.gd!==null&&(FT.gd<=pParry()||FT.skin>0)){FT.parries++;M.tutG=1;staGain(1);const os=a.k==='erupt'?2.2:f.boss?1.2:EN[f.k].armor?1.5:1.1;
     stunFoe(f,os+(a.open||0)*.5,'Parry!');FT.ctr=FT.t+os*.85;snd('parry');FT.shake=3;FT.gd=null;FT.gcd=0;FT.sw=FT.t-pCyc();
     if(FT.tut&&!FT.tipP){FT.tipP=1;FT.saidH=null;FT.hint="A parry! It's open now. Hit it!"}rEv('parry',{f});return}
   // the Stone Wall spell takes the whole blow, then crumbles
@@ -6893,7 +6893,7 @@ function pkBtns(){const s=$('fpk'),on=!!(FT&&FT.pk0);s.classList.toggle('hide',!
 function ensureCv2(b){let c=b.querySelector('canvas');if(!c){c=document.createElement('canvas');b.appendChild(c)}return c}
 function drinkPk(i){const ft=FT,it=M.pk[i];if(!ft||ft.end||!it)return;if(ft.potCd>0){puff();return}if(!spend(1))return;const k=it.k;M.pk[i]=null;ft.potCd=POTCD;
   if(k==='tonic'){const h=Math.round(ft.max*POT.tonic.h),got=Math.min(h,ft.max-ft.hp);ft.hp+=got;fnum(P.x,1.7,'+'+h,'#b8e08a',.42)}
-  else{ft[k]=POT[k].T;fnum(P.x,1.75,({bers:'Berserk!',skin:'Stoneskin!',quick:'Quickdraw!'})[k],POT[k].c,.36);burst(P.x,.9,POT[k].c,12)}
+  else{ft[k]=POT[k].T;fnum(P.x,1.75,({bers:'Berserk!',skin:'Stoneskin!'})[k],POT[k].c,.36);burst(P.x,.9,POT[k].c,12)}
   snd('drink');rEv('potion',{k});save();pkBtns()}
 // spells: two buttons that fill with mana; lit when there's enough to cast
 function splBtns(){for(let j=0;j<2;j++){const b=$('sp'+j),k=FT&&FT.spl?M.spE[j]:null;b.style.display=k?'':'none';if(!k)continue;const W=icoPx(parseFloat(b.style.width)||52),key=k+'|'+W;
@@ -6905,7 +6905,7 @@ function castSpell(j){const ft=FT,k=M.spE[j];if(!ft||ft.end||!k||!ft.spl)return 
   const lf=liveFoes().filter(f=>!f.und),base=pDmg(),s=ft.side;if(!lf.length&&k!=='wall')return false;ft.mana-=S.mana;rEv('spell',{k});
   if(k==='fire'){const f=target()||lf[0];ft.spf.push({k:'fire',f,x0:P.x+s*.35,t:0,T:Math.max(.16,Math.abs(f.x-P.x)*.09)});snd('fire')}
   else if(k==='wall'){ft.wall=6;snd('stoneUp');burst(P.x+s*.62,.1,'#a59c8e',10)}
-  else if(k==='cloud'){lf.forEach(f=>{addStacks(f,'venom',4);ft.spf.push({k:'cloud',x:f.x,y:EN[f.k].sp*.75,t:0})});snd('cloud')}
+  else if(k==='cloud'){lf.forEach(f=>{addStacks(f,'venom',Math.max(4,f.ven||0));ft.spf.push({k:'cloud',x:f.x,y:EN[f.k].sp*.75,t:0})});snd('cloud')}
   else if(k==='bolt'){lf.forEach(f=>{FT.zaps.push({a:[f.x-.5,4.2],b:[f.x,EN[f.k].sp*.55],t:0,s:Math.random()*9,big:1});let d=base*2.4*rand(.92,1.08),c=Math.random()<pCrit();if(c)d*=CRIT*toothMul();strikeFoe(f,d,c,'spell');if(!f.dead)stunFoe(f,f.boss?.45:.8)});
     FT.shake=Math.max(FT.shake,6);snd('bolt')}
   splBtns();return true}
@@ -6928,7 +6928,7 @@ function drawSpells(t){const ft=FT;
 function drawSpellsUI(t){const ft=FT;
   ft.spf.forEach(z=>{if(z.k!=='fire'||z.done)return;const k=clamp(z.t/z.T,0,1),f=z.f,ty=EN[f.k].sp*.55,x=lerp(z.x0,f.x,k),y=lerp(1.05,ty,k)+Math.sin(Math.PI*k)*.25,d=f.x>=z.x0?1:-1;
     g.save();g.globalCompositeOperation='lighter';rglow((x-camX)*U,GY-y*U,.55*U,'#ff9040',.55);g.restore();tf((x-camX)*U,GY-y*U,U*.7,()=>{g.scale(d,1);ICO.flame()})});
-  [['bers','#ff6a4a'],['skin','#d8d0c0'],['quick','#f0f070']].forEach(([q,c])=>{const T=ft[q];if(!(T>0))return;const bl=T<2?(Math.sin(t*18)>0?1:.35):1;lglow((P.x-camX)*U,GY-.75*U,1.0*U,c,(.27+.06*Math.sin(t*6))*bl)})}
+  [['bers','#ff6a4a'],['skin','#d8d0c0']].forEach(([q,c])=>{const T=ft[q];if(!(T>0))return;const bl=T<2?(Math.sin(t*18)>0?1:.35):1;lglow((P.x-camX)*U,GY-.75*U,1.0*U,c,(.27+.06*Math.sin(t*6))*bl)})}
 [...$('fpk').querySelectorAll('.pk')].forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();drinkPk(i)}));$('fpk').addEventListener('pointerdown',e=>e.stopPropagation());
 ['sp0','sp1'].forEach((id,j)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();castSpell(j)}));
 /* ---- loot: an elite drops a relic (and your first skill); guardians drop their skill ---- */
@@ -6955,7 +6955,7 @@ function fightUpd(dt){if(window.__frz)return;// test-only: freeze the fight for 
   if(ft.lt.length){const due=ft.lt.filter(x=>ft.t>=x.at);if(due.length){ft.lt=ft.lt.filter(x=>ft.t<x.at);due.forEach(x=>{if(FT===ft)x.fn()})}}
   {const cr=rMul('cdRate');ft.cd=ft.cd.map(c=>Math.max(0,c-dt*cr))}
   ft.shT=Math.max(0,ft.shT-dt);if(ft.shT<=0)ft.shield=0;ft.smoke=Math.max(0,ft.smoke-dt);ft.haste=Math.max(0,ft.haste-dt);
-  ['potCd','bers','skin','quick','wall'].forEach(q=>{if(ft[q]>0)ft[q]=Math.max(0,ft[q]-dt)});if(ft.spl&&!ft.end)ft.mana=Math.min(MANA,ft.mana+.5*dt);
+  ['potCd','bers','skin','wall'].forEach(q=>{if(ft[q]>0)ft[q]=Math.max(0,ft[q]-dt)});if(ft.spl&&!ft.end)ft.mana=Math.min(MANA,ft.mana+.5*dt);
   ft.spf.forEach(z=>{z.t+=dt;if(z.k==='fire'&&!z.done&&z.t>=z.T){z.done=1;fireLand(z)}});ft.spf=ft.spf.filter(z=>z.k==='fire'?!z.done:z.t<1.1);
   ft.drops.forEach(d=>{d.t+=dt;if(d.fly>=0&&d.t>=d.fly+.55&&!d.got){d.got=1;gain(d.n,d.g?2:1);snd(d.g?'pop':'coin')}});
   ft.zaps.forEach(z=>z.t+=dt);ft.zaps=ft.zaps.filter(z=>z.t<.3);ft.fx.forEach(z=>z.t+=dt);ft.fx=ft.fx.filter(z=>z.t<.6);
@@ -7520,7 +7520,7 @@ function start(d){
   let s=d&&d.M?d:null,migr=false,off='';
   if(!s&&!GO){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.v2&&o.d)s=o.d}catch(e){}}// v2 reads only its own key; no import from any older key
   if(s&&s.M){const f=freshMeta();M=Object.assign(f,s.M);oldForge(s.M);M.unl=Object.assign(f.unl,s.M.unl);M.rec=Object.assign(f.rec,s.M.rec);
-    M.ups=Object.assign({pick:0,drill:0,pros:0},s.M.ups);M.mgBest=Object.assign({},s.M.mgBest);M.mx=Object.assign({lv:0,xp:0},s.M.mx);if(!M.fl||typeof M.fl!=='object')M.fl={};
+    M.ups=Object.assign({pick:0,drill:0,pros:0},s.M.ups);M.mgBest=Object.assign({},s.M.mgBest);M.mx=Object.assign({lv:0,xp:0},s.M.mx);if(!M.fl||typeof M.fl!=='object')M.fl={};if(Array.isArray(M.pk))M.pk=M.pk.map(p=>p&&(POT[p.k]?p:p.k==='quick'?{...p,k:'bers'}:null));
     for(const k in f.st)M.st[k]=Object.assign({lv:0,xp:0},(s.M.st||{})[k]);
     if(!Array.isArray(M.ore))M.ore=[0,0,0,0];M.ing=Object.assign({glow:0},M.ing);if(!Array.isArray(M.lo))M.lo=[null,null,null];
     // relics found under their placeholder names keep their place under the real ones; anything unknown is dropped

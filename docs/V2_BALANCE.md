@@ -235,21 +235,25 @@ One at a time, 90 seconds apart, never on a timer.
 | King | late | Plague: Daggers+Venom 4 hones, Smoke+Slam, Toad+Tally+Puffball | casual | 0% | - | - | 1.0 / 0.0 |
 | King | late | Plague: Daggers+Venom 4 hones, Smoke+Slam, Toad+Tally+Puffball | good | 100% | 50 s | 40% | 0.8 / 0.0 |
 | F2 Brute | new | bare Pickaxe, empty pockets | casual | 69% | 17 s | 29% | 0.0 / 0.0 |
-| F2 Brute | new | bare Pickaxe, 3 Tonics | casual | 69% | 18 s | 37% | 0.9 / 0.0 |
-| F4 3 rats | mid | Daggers+Venom h2+Slam, Venom Cloud+Fireball | casual | 88% | 19 s | 32% | 0.9 / 2.5 |
+| F2 Brute | new | bare Pickaxe, 3 Tonics | casual | 81% | 20 s | 37% | 0.9 / 0.0 |
+| F4 3 rats | mid | Daggers+Venom h2+Slam, Venom Cloud+Fireball | casual | 100% | 17 s | 27% | 0.8 / 2.2 |
 | F4 elite Splitting rat + rat | mid | Pickaxe h2+Slam, Fireball | casual | 44% | 23 s | 38% | 1.0 / 2.4 |
 | King | late | Pickaxe+3 hones+Slam, 3 Tonics | casual | 0% | - | - | 3.0 / 0.0 |
-| King | late | Pickaxe+3 hones+Slam, 3 Tonics | good | 80% | 76 s | 23% | 2.8 / 0.0 |
+| King | late | Pickaxe+3 hones+Slam, 3 Tonics | good | 53% | 74 s | 24% | 2.9 / 0.0 |
 | King | late | Pickaxe+3 hones+Slam, Berserker+Stoneskin+Tonic | casual | 0% | - | - | 3.0 / 0.0 |
-| King | late | Pickaxe+3 hones+Slam, Berserker+Stoneskin+Tonic | good | 50% | 65 s | 19% | 3.0 / 0.0 |
+| King | late | Pickaxe+3 hones+Slam, Berserker+Stoneskin+Tonic | good | 38% | 61 s | 29% | 3.0 / 0.0 |
+| King | late | Warhammer+3 hones+Slam, 3 Tonics | good | 73% | 84 s | 30% | 2.9 / 0.0 |
+| King | late | Warhammer+3 hones+Slam, Berserker+Stoneskin+Tonic | good | 50% | 72 s | 24% | 3.0 / 0.0 |
+| King | late | Daggers+Venom+3 hones+Slam, 3 Tonics | good | 85% | 68 s | 33% | 2.7 / 0.0 |
+| King | late | Daggers+Venom+3 hones+Slam, Berserker+Stoneskin+Tonic | good | 63% | 59 s | 21% | 3.0 / 0.0 |
 | King | late | Pickaxe+3 hones+Slam, Fireball+Stone Wall | casual | 0% | - | - | 1.0 / 3.1 |
 | King | late | Pickaxe+3 hones+Slam, Fireball+Stone Wall | good | 40% | 57 s | 28% | 1.0 / 7.2 |
-| King | late | Pickaxe+3 hones+Slam, all brews and spells | good | 30% | 61 s | 23% | 3.0 / 7.7 |
+| King | late | Pickaxe+3 hones+Slam, all brews and spells | good | 45% | 58 s | 28% | 3.0 / 7.2 |
 | King | late | Warhammer+3 hones+Slam, Fireball+Stone Wall | good | 40% | 74 s | 14% | 1.0 / 6.5 |
-| King | late | Daggers+Venom+3 hones+Slam, Venom Cloud+Fireball | good | 40% | 67 s | 13% | 1.0 / 10.6 |
+| King | late | Daggers+Venom+3 hones+Slam, Venom Cloud+Fireball | good | 28% | 64 s | 19% | 1.0 / 9.7 |
 | King | late | Pickaxe+3 hones+Slam, Fireball+Lightning | good | 30% | 64 s | 25% | 1.0 / 7.7 |
 | F4 3 rats | mid | Pickaxe h2+Slam, Fireball+Lightning | casual | 88% | 15 s | 44% | 0.6 / 1.3 |
-| King | late | A: Pickaxe 4 hones, relics, Bers+Skin+Tonic, Fireball+Wall | good | 100% | 52 s | 42% | 2.2 / 6.6 |
+| King | late | A: Pickaxe 4 hones, relics, Bers+Skin+Tonic, Fireball+Wall | good | 100% | 49 s | 50% | 2.4 / 6.5 |
 
 What it shows:
 - **Tempo:** a lone rat takes about 9 s, a pack or a Brute 12-20 s, an elite 15-30 s, and the King 50-100 s.
@@ -258,7 +262,7 @@ What it shows:
   - The **Warhammer** is the most forgiving: its Breaks stop creatures from attacking, and its heavy cleaves a pack.
   - The **Daggers** are the least forgiving in packs, but in good hands they kill the King fastest (the Plague build, 49 s).
   - The **Pickaxe** sits between them.
-- **Builds change the King fight more than the weapon does:** with one Tonic and no relics a careful player wins 0-10%, with three Tonics or two spells 30-80%, and with a relic build 100%. The defensive Bell Wall is the only build a careless player can win with.
+- **Builds change the King fight more than the weapon does:** with one Tonic and no relics a careful player wins 0-10%, with three Tonics or two spells 30-85%, and with a relic build 100%. The defensive Bell Wall is the only build a careless player can win with.
 - **Not modelled:** the relic trios beyond these three builds, curses, and Second Wind. They're for Daniel to try from the test menu.
 
 ## 10. Potions and spells (N4)
@@ -268,9 +272,10 @@ What it shows:
 | Potion | Effect | Price |
 |---|---|---|
 | Tonic | Heals 25% of your health | 40, or 20 s of income |
-| Berserker Brew | 15 s: you deal 40% more and take 15% more | 120, or 45 s |
-| Stoneskin Draught | 15 s: blows on you do half damage | 120, or 45 s |
-| Quickdraw | 15 s: the strike ring turns a third faster | 90, or 35 s |
+| Berserker Brew | 15 s: you strike a third faster and a third harder, and blows hurt a quarter more | 120, or 45 s |
+| Stoneskin Draught | 10 s: every guard is a perfect parry, however early it is | 90, or 35 s |
+
+Each has a moment of its own: the Tonic undoes a mistake, the Berserker is for when a creature cannot hit back, the Stoneskin turns the next few blows into openings. (Until 23 Dec 2026 there were four: the Berserker and Quickdraw both only made you deal more, and the Stoneskin was a second Stone Wall. An old Quickdraw in a pocket is now a Berserker Brew.)
 
 **Spells** are bought once and kept. Two can be readied. A spell costs half the price of a floor and spends mana.
 
@@ -278,7 +283,7 @@ What it shows:
 |---|---|---|---|
 | Fireball | 30 | 1.6× a strike on the creature in front, then it burns for 4 s (8 ticks of 0.15×) | 6K (half of floor 3) |
 | Stone Wall | 40 | Takes the next blow whole; stands 6 s | 24K (half of floor 4) |
-| Venom Cloud | 45 | 4 Venom on every creature | 24K (half of floor 4) |
+| Venom Cloud | 45 | Doubles the Venom on every creature (at most 30); a clean one gets 4 | 24K (half of floor 4) |
 | Lightning | 75 | 2.4× a strike on every creature, and a stun of 0.8 s (0.45 s on a guardian) | 96K (half of floor 5) |
 
 **Mana** starts empty in every fight and fills up to 100:
@@ -293,11 +298,11 @@ What it shows:
 
 A careful player earns about 4 mana a second against the King, so a spell about every 8 s: about 7 casts in a King fight, 1-3 in an ordinary one.
 
-**Per mana**, Fireball deals 0.093× a strike and Lightning 0.032× on one creature or 0.096× on three, plus the stun. Fireball is the single-target spell and Lightning the pack spell, so saving for Lightning is worth it only when a pack is up.
+**Per mana**, Fireball deals 0.093× a strike and Lightning 0.032× on one creature or 0.096× on three, plus the stun. Fireball is the single-target spell and Lightning the pack spell, so saving for Lightning is worth it only when a pack is up. The Venom Cloud is worth what you have already put on the creatures: it is the best of the three for poisoned Daggers in a pack (a careless player wins against 4 rats on floor 5 in 48% of the fights with it, 43% with Lightning, 32% with Fireball, 28% without a spell; 60 fights each) and the weakest for a Pickaxe.
 
 **What the sim shows** (§9, rows with pockets or spells):
-- **Three Tonics** turn the King from a wall (0-10%) into a coin flip for a careful player (50-80% across runs). They don't help a careless one at all: they only delay the loss.
-- **Berserker + Stoneskin + Tonic** wins less often than three Tonics for the bot (30-50%), but faster (65 s against 75 s). The bot drinks the Berserker early and the Stoneskin before a heavy. A player who saves the Berserker for a creature that can't hit back (a Warhammer break, a Lightning stun) should do better.
+- **Three Tonics** turn the King from a wall (0-25%) into a coin flip or better for a careful player (53-85%, by weapon). They don't help a careless one at all: they only delay the loss.
+- **Berserker + Stoneskin + Tonic** wins less often than three Tonics for the bot (38-63%), but about 12 s faster. The bot drinks the Berserker early and the Stoneskin at the next blow. A player who saves the Berserker for a creature that can't hit back (a Warhammer break, a Lightning stun) and the Stoneskin for a flurry should do better.
 - **Two spells** lift a careful player to 30-60% against the King, and they cost nothing per fight once bought.
 - **Every row stays within reach of the others.** No potion or spell is required, and no single choice wins everything.
 - **The relic build is still what makes the King safe:** 100% with or without potions. Potions and spells make it faster (52 s against 60 s).

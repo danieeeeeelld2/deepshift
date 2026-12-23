@@ -13,6 +13,10 @@ const LO=Object.assign({},{
   Zt3:{n:'bare Pickaxe, 3 Tonics',wpn:'pick',hone:0,inf:{},skE:[null,null],belt:[],pk:['tonic','tonic','tonic']},
   WPt3:{n:'pick 3h slam, 3 Tonics',wpn:'pick',hone:3,inf:{},skE:['slam',null],belt:[],pk:['tonic','tonic','tonic']},
   WPbst:{n:'pick 3h slam, Berserker+Stoneskin+Tonic',wpn:'pick',hone:3,inf:{},skE:['slam',null],belt:[],pk:['bers','skin','tonic']},
+  WHt3:{n:'hammer 3h slam, 3 Tonics',wpn:'hammer',hone:3,inf:{},skE:['slam',null],belt:[],pk:['tonic','tonic','tonic']},
+  WHbst:{n:'hammer 3h slam, Berserker+Stoneskin+Tonic',wpn:'hammer',hone:3,inf:{},skE:['slam',null],belt:[],pk:['bers','skin','tonic']},
+  WDt3:{n:'daggers venom 3h slam, 3 Tonics',wpn:'dagger',hone:3,inf:{dagger:'venom'},skE:['slam',null],belt:[],pk:['tonic','tonic','tonic']},
+  WDbst:{n:'daggers venom 3h slam, Berserker+Stoneskin+Tonic',wpn:'dagger',hone:3,inf:{dagger:'venom'},skE:['slam',null],belt:[],pk:['bers','skin','tonic']},
   WPsp:{n:'pick 3h slam, Tonic, Fireball+Stone Wall',wpn:'pick',hone:3,inf:{},skE:['slam',null],belt:[],pk:['tonic'],sp:['fire','wall']},
   WPall:{n:'pick 3h slam, Bers+Skin+Tonic, Fireball+Wall',wpn:'pick',hone:3,inf:{},skE:['slam',null],belt:[],pk:['bers','skin','tonic'],sp:['fire','wall']},
   WHsp:{n:'hammer 3h slam, Tonic, Fireball+Stone Wall',wpn:'hammer',hone:3,inf:{},skE:['slam',null],belt:[],pk:['tonic'],sp:['fire','wall']},
@@ -42,20 +46,20 @@ const LO=Object.assign({},{
 const ST={new:{str:0,agi:0,app:0,end:0},early:{str:3,agi:2,app:1,end:2},mid:{str:6,agi:4,app:2,end:5},late:{str:10,agi:6,app:4,end:8},king:{str:12,agi:8,app:5,end:10}};
 const BOTS={masher:{gp:0,pp:0,acc:.3,keep:0,chain:3,cash:8},casual:{gp:.55,pp:.25,acc:.4,keep:1,chain:4,cash:16},good:{gp:.85,pp:.5,acc:.65,keep:1,chain:6,cash:22},pro:{gp:.95,pp:.75,acc:.85,keep:1,chain:7,cash:26}};
 const BOT=`window.__simBot=function(){const ft=FT;if(!ft||ft.end)return;const B=window.__B,W=wpn(),r=ft.ring,f=r&&r.f;B.n=(B.n||0);
-  if(r&&!r.seen){r.seen=1;const a=f.atk,dm=f.dmg*(a.hit||0)*(a.n||1);const must=a.heavy||dm>ft.hp*.2;r.ok=Math.random()<B.gp&&(must||ft.sta>=2.5||Math.random()<.5);r.pf=Math.random()<B.pp;r.early=pParry()*1.6+.08+Math.random()*.18}
-  const gnow=r&&r.ok&&ft.gd===null&&ft.gcd<=0&&ft.sta>=1&&(r.T-r.t)<(r.pf?pParry()*.6:r.early);
+  if(r&&!r.seen){r.seen=1;const a=f.atk,dm=f.dmg*(a.hit||0)*(a.n||1);const must=a.heavy||dm>ft.hp*.2;r.ok=Math.random()<B.gp&&(must||ft.sta>=2.5||ft.skin>0||Math.random()<.5);if(ft.skin>0&&Math.random()<.95)r.ok=B.gp>0;r.pf=Math.random()<B.pp;r.early=pParry()*1.6+.08+Math.random()*.18}
+  const keep=B.keep,gnow=r&&r.ok&&ft.gd===null&&ft.gcd<=0&&ft.sta>=1&&(r.T-r.t)<(r.pf?pParry()*.6:r.early);
   if(B.hold!=null){if(!ft.ptr||ft.ptr.used){B.hold=null;if(ft.ptr)fUp(0,0,true)}else if(gnow&&ft.ch<1){fUp(0,0,false);B.hold=null}else if(ft.ch>=1){fUp(0,0,true);B.hold=null;B.hv++;return}else return}
   if(gnow){fGuard();return}
-  for(let i=0;i<2;i++){const k=M.skE[i];if(!k||ft.cd[i]>0)continue;const st=SKILL[k].st||0;if(ft.sta<st+B.keep)continue;
+  for(let i=0;i<2;i++){const k=M.skE[i];if(!k||ft.cd[i]>0)continue;const st=SKILL[k].st||0;if(ft.sta<st+keep)continue;
     if(k==='shield'&&!(r&&r.T-r.t<.5))continue;if(k==='smoke'&&!(r&&r.T-r.t<.3&&f.atk.heavy))continue;if(k==='slam'&&liveFoes().length<2&&!(ft.tok&&(ft.tok.st==='call'||ft.tok.st==='brace')))continue;castSkill(i);B.sk++;return}
-  // pockets: a Tonic when low; Berserker and Quickdraw early; Stoneskin when a heavy blow is coming and you are hurt
-  if(ft.pk0&&ft.potCd<=0&&ft.sta>=1){const i=M.pk.findIndex(p=>p&&(p.k==='tonic'?ft.hp<ft.max*.35:p.k==='bers'?ft.t>1&&ft.hp>ft.max*.5&&!ft.bers:p.k==='quick'?ft.t>1&&!ft.quick:p.k==='skin'?!ft.skin&&r&&f.atk.heavy&&ft.hp<ft.max*.75:false));if(i>=0){drinkPk(i);B.pot=(B.pot||0)+1;return}}
+  // pockets: a Tonic when low; the Berserker while healthy; Stoneskin when a blow is coming and there is breath to guard it
+  if(ft.pk0&&ft.potCd<=0&&ft.sta>=1){const i=M.pk.findIndex(p=>p&&(p.k==='tonic'?ft.hp<ft.max*.35:p.k==='bers'?ft.t>1&&ft.hp>ft.max*.5&&!ft.bers&&!ft.skin:p.k==='skin'?!ft.skin&&r&&B.gp>0&&ft.sta>=2:false));if(i>=0){drinkPk(i);B.pot=(B.pot||0)+1;return}}
   // spells: the Wall just before a heavy blow; Lightning and the Cloud on a group (or the King); Fireball whenever it is up, unless saving for Lightning
   if(ft.spl){const lf2=liveFoes().filter(o=>!o.und),hasB=M.spE.includes('bolt');for(let j=0;j<2;j++){const k=M.spE[j];if(!k||ft.mana<SPELL[k].mana)continue;
-    if(k==='wall'&&!(r&&f.atk.heavy&&r.T-r.t<.9&&!ft.wall))continue;if(k==='bolt'&&lf2.length<2)continue;if(k==='fire'&&hasB&&lf2.length>=2&&ft.mana<75)continue;if(k==='cloud'&&lf2.length<2&&M.inf[ft.wpn]!=='venom')continue;if(castSpell(j)){B.spl=(B.spl||0)+1;return}}}
+    if(k==='wall'&&!(r&&f.atk.heavy&&r.T-r.t<.9&&!ft.wall))continue;if(k==='bolt'&&lf2.length<2)continue;if(k==='fire'&&hasB&&lf2.length>=2&&ft.mana<75)continue;if(k==='cloud'&&(M.inf[ft.wpn]==='venom'?Math.max(...lf2.map(o=>o.ven||0))<8:lf2.length<2))continue;if(castSpell(j)){B.spl=(B.spl||0)+1;return}}}
   const lf=liveFoes().filter(o=>!o.und);if(!lf.length)return;const caller=lf.find(o=>o.st==='call');const tg=caller||lf.reduce((a,b)=>a.hp<b.hp?a:b);ft.tgt=tg;
   if(!ready(ft.t)||ft.hitF||ft.gd!==null)return;
-  let hv=false;if(ft.sta>=2+B.keep&&B.gp>0||ft.sta>=2&&B.gp===0){if(tg.st==='brace'||caller)hv=true;else if(tg.stun>W.charge+.35)hv=true;else if(W.stag&&(tg.stg||0)>=.95)hv=true;
+  let hv=false;if(ft.sta>=2+keep&&B.gp>0||ft.sta>=2&&B.gp===0){if(tg.st==='brace'||caller)hv=true;else if(tg.stun>W.charge+.35)hv=true;else if(W.stag&&(tg.stg||0)>=.95)hv=true;
     else if(W.stk){const sv=(tg.ven||0)+(tg.cut||0),val=(tg.cut||0)*pDmg()*1.3+(tg.ven||0)*elDmg()*4;if(sv>=Math.min(B.cash,(tg.ven?28:22))||B.gp>=.8&&sv>=4&&val>=tg.hp)hv=true}else if(W.tool==='pick'&&ft.chain>=B.chain)hv=true}
   if(tg.st==='brace'&&!hv)return;
   if(hv){fDown(0,0);B.hold=ft.t;return}
@@ -565,7 +569,7 @@ null,
 5,
 0
 ],
-"n": 10
+"n": 40
 },
 {
 "id": "King | late | Pickaxe+3 hones+Slam, Berserker+Stoneskin+Tonic | casual",
@@ -591,7 +595,59 @@ null,
 5,
 0
 ],
-"n": 10
+"n": 40
+},
+{
+"id": "King | late | Warhammer+3 hones+Slam, 3 Tonics | good",
+"lo": "WHt3",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 40
+},
+{
+"id": "King | late | Warhammer+3 hones+Slam, Berserker+Stoneskin+Tonic | good",
+"lo": "WHbst",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 40
+},
+{
+"id": "King | late | Daggers+Venom+3 hones+Slam, 3 Tonics | good",
+"lo": "WDt3",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 40
+},
+{
+"id": "King | late | Daggers+Venom+3 hones+Slam, Berserker+Stoneskin+Tonic | good",
+"lo": "WDbst",
+"st": "late",
+"bot": "good",
+"enc": [
+"king",
+1,
+5,
+0
+],
+"n": 40
 },
 {
 "id": "King | late | Pickaxe+3 hones+Slam, Fireball+Stone Wall | casual",
@@ -630,7 +686,7 @@ null,
 5,
 0
 ],
-"n": 10
+"n": 40
 },
 {
 "id": "King | late | Warhammer+3 hones+Slam, Fireball+Stone Wall | good",
@@ -656,7 +712,7 @@ null,
 5,
 0
 ],
-"n": 10
+"n": 40
 },
 {
 "id": "King | late | Pickaxe+3 hones+Slam, Fireball+Lightning | good",
@@ -695,7 +751,7 @@ null,
 5,
 0
 ],
-"n": 10
+"n": 40
 }
 ];
 (async()=>{const f=process.argv[2]||'';const br=await chromium.launch();const ctx=await br.newContext({viewport:{width:390,height:844}});
