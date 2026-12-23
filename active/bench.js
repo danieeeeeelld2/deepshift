@@ -134,7 +134,7 @@ function wbBack(L){const {w,h,rail,by}=L,R=mulb(17);
   blotches(R,12,-40,-40,w+80,by+80,60,170,['rgba(20,10,6,','rgba(150,112,84,']);
   // the shadow the log throws, the log, and the iron that carries the rail
   const lr=L.desk?25:L.low?12:17,ly=rail-(L.desk?47:L.low?26:35);{const s=g.createLinearGradient(0,ly,0,ly+lr*4.4);s.addColorStop(0,'rgba(20,10,5,.75)');s.addColorStop(1,'rgba(20,10,5,0)');g.fillStyle=s;g.fillRect(0,ly,w,lr*4.4);g.fillStyle='#2e1f17';g.fillRect(0,-4,w,Math.max(0,ly+4))}
-  tf(0,0,100,()=>aLog(-.6,w/100+.6,ly/100,lr/100,11,1));
+  tf(0,0,100,()=>logBar(-.6,w/100+.6,ly/100,lr/100,11,1));
   const at=[];if(L.desk)L.B.forEach(b=>at.push(b.x));else{const W=L.B[0].w+L.gap,d=L.low?236:115;for(let m=-3;m<=3;m++)[-d,0,d].forEach(o=>at.push(L.cx+m*W+o))}
   at.filter(x=>x>-20&&x<w+20).forEach(x=>{cel(wbR(x-6.5,ly-lr-6,13,rail-ly+lr+6+4,2.4),WBC.iron,{sd:3,dx:.8,lw:1});stk(SO([x-3.4,ly-lr,x-3.4,rail-6]),.6,'rgba(214,222,224,.4)');wbNail(x,ly-lr*.2,2.7,'#7f868a');wbNail(x,ly+lr*.66,2.7,'#7f868a')});
   {const y=rail,p=wbR(-8,y-4,w+16,8.4,1.5);fl(wbR(-8,y+1,w+16,8,1),'rgba(20,10,5,.4)');cel(p,'#6a7074',{sd:0,lw:1});fl(rectP(-8,y-3.4,w+8,y-1),'rgba(222,230,232,.5)');fl(rectP(-8,y+2,w+8,y+4),'rgba(24,20,18,.3)');at.forEach(x=>wbNail(x,y+.4,2.5,'#8d9498'))}
@@ -415,6 +415,6 @@ function wbFx(L,t){WB.fx=WB.fx.filter(f=>t<f.t0+f.d);WB.fx.forEach(f=>{const u=c
 
 /* ---- open and close ---- */
 function wbSize(){const L=WB.L=wbLay();WB.S.clear();WB.snap=null;WB.sg='';WB.calm=0;const b=$('wbgo'),q=L.q,G=L.go;if(b){Object.assign(b.style,{left:(G.x-G.w/2)*q+'px',top:(G.y-G.h/2)*q+'px',width:G.w*q+'px',height:G.h*q+'px',fontSize:Math.round(G.h*q*.43)+'px'})}}
-function aSet(){A.phase='ready';A.card=1;aUnhang();$('abld').style.display='none';$('fui').style.visibility=$('mv').style.visibility='hidden';WB.on=1;WB.fly=[];WB.fx=[];WB.held=WB.ptr=WB.press=WB.hov=WB.sel=null;WB.lt=0;WB.bump={};WB.jolt=null;WB.honed=0;WB.smk=[];wbSize();WB.s=WB.to-1.15;$('wbgo').style.display='';snd('rail',.4)}
+function aSet(){A.phase='ready';A.card=1;aUnhang();$('abld').style.display=$('snd').style.display='none';$('fui').style.visibility=$('mv').style.visibility='hidden';WB.on=1;WB.fly=[];WB.fx=[];WB.held=WB.ptr=WB.press=WB.hov=WB.sel=null;WB.lt=0;WB.bump={};WB.jolt=null;WB.honed=0;WB.smk=[];wbSize();WB.s=WB.to-1.15;$('wbgo').style.display='';snd('rail',.4)}
 function wbShut(){WB.on=0;WB.snap=null;$('wbgo').style.display='none';$('game').style.cursor='';WB.S.clear()}
 function aSetGo(){wbShut();aStart(1,true)}

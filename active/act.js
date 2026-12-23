@@ -128,17 +128,17 @@ function aBtn(c,on){const id=(ACTL.find(q=>q[1]===c)||[])[0];if(id)$(id).classLi
 function aPress(c){if(!A||A.phase!=='fight')return;const I=A.in;
   if(c==='L'||c==='R'){I[c]=1;I.last=c==='L'?-1:1}else if(c==='strike'){I.st=1;I.stT=A.t;aStrike()}else if(c==='roll')aRoll();else if(c[0]==='s')aSkill(+c[1]);else if(c[0]==='m')aCast(+c[1]);else if(c[0]==='p')aDrink(+c[1]);aBtn(c,1)}
 function aRel(c){if(!A)return;const I=A.in;if(c==='L'||c==='R'){I[c]=0;I.lastT=A.t}else if(c==='strike'){I.st=0;aLoose()}aBtn(c,0)}
-addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#acard,#wbgo,#abld'))return;e.stopPropagation();e.preventDefault();if(WB.on){wbDown(e);return}const c=aHitT(e.clientX,e.clientY);aPtr.set(e.pointerId,c);if(c)aPress(c)},true);
+addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#acard,#wbgo,#abld,#snd,#set'))return;e.stopPropagation();e.preventDefault();if(WB.on){wbDown(e);return}const c=aHitT(e.clientX,e.clientY);aPtr.set(e.pointerId,c);if(c)aPress(c)},true);
 // a thumb sliding onto Walk or Strike takes it up; every other button needs its own tap, so a slide across them never fires one
-addEventListener('pointermove',e=>{if(WB.on){e.stopPropagation();wbMove(e);return}if(!aPtr.has(e.pointerId))return;e.stopPropagation();const o=aPtr.get(e.pointerId),h=aHitT(e.clientX,e.clientY),c=h==='L'||h==='R'||h==='strike'?h:null;if(c!==o){if(o)aRel(o);aPtr.set(e.pointerId,c);if(c)aPress(c)}},true);
-const aUp=e=>{if(WB.on){wbUp(e,e.type==='pointercancel');return}if(!aPtr.has(e.pointerId))return;e.stopPropagation();const o=aPtr.get(e.pointerId);aPtr.delete(e.pointerId);if(o)aRel(o)};
+addEventListener('pointermove',e=>{if(SET.on)return;if(WB.on){e.stopPropagation();wbMove(e);return}if(!aPtr.has(e.pointerId))return;e.stopPropagation();const o=aPtr.get(e.pointerId),h=aHitT(e.clientX,e.clientY),c=h==='L'||h==='R'||h==='strike'?h:null;if(c!==o){if(o)aRel(o);aPtr.set(e.pointerId,c);if(c)aPress(c)}},true);
+const aUp=e=>{if(SET.on)return;if(WB.on){wbUp(e,e.type==='pointercancel');return}if(!aPtr.has(e.pointerId))return;e.stopPropagation();const o=aPtr.get(e.pointerId);aPtr.delete(e.pointerId);if(o)aRel(o)};
 addEventListener('pointerup',aUp,true);addEventListener('pointercancel',aUp,true);
 addEventListener('contextmenu',e=>e.preventDefault(),true);
 const AK={ArrowLeft:'L',KeyA:'L',ArrowRight:'R',KeyD:'R',KeyJ:'strike',Space:'strike',KeyK:'roll',ShiftLeft:'roll',ShiftRight:'roll',Digit1:'s0',Digit2:'s1',KeyU:'s0',KeyI:'s1',Digit3:'m0',Digit4:'m1',KeyL:'m0',Semicolon:'m1',KeyF:'m0',Digit5:'p0',Digit6:'p1',Digit7:'p2'};
 addEventListener('keydown',e=>{e.stopPropagation();if(!A)return;if(A.phase!=='fight'||A.card){if(WB.on&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();wbGo(Math.round(WB.to)+(e.code==='ArrowLeft'?-1:1));return}if(e.code==='Enter'||e.code==='Space'){e.preventDefault();const b=WB.on?$('wbgo'):document.querySelector('#acard .go');if(b&&!e.repeat)b.click()}return}
   const c=AK[e.code];if(!c)return;e.preventDefault();if(!e.repeat)aPress(c)},true);
 addEventListener('keyup',e=>{e.stopPropagation();const c=AK[e.code];if(c)aRel(c)},true);
-addEventListener('blur',()=>{if(A)['L','R','strike'].forEach(aRel)});
+const aLetGo=()=>{aPtr.clear();if(A)['L','R','strike'].forEach(aRel)};addEventListener('blur',aLetGo);SET.hook=()=>{aLetGo();if(WB.on&&WB.ptr)wbUp({pointerId:WB.ptr.id},true)};
 
 /* ---- the miner ---- */
 const aBusy=()=>A.p.hurt>0||!!A.end;
@@ -327,7 +327,8 @@ function actStep(rdt){A.shake=Math.max(0,A.shake-rdt*30);A.flash=Math.max(0,A.fl
   if(A.phase==='fight'){A.t+=dt;aPlayer(dt);A.half=Math.max(0,A.half-dt);A.foes.forEach(f=>{aFoe(f,dt);const b=AEN[f.k].bar,up=(f.st==='wind'&&!f.atk.dig)||f.st==='act'?1:0;f.by=(f.by??b[0])+(b[up]-(f.by??b[0]))*Math.min(1,dt*(up?9:6))});aShots(dt);if(A.wall&&(A.wall.t+=dt)>6.25)A.wall=null;if(!A.end&&A.foes.every(f=>f.dead))aEnd('won')}
   aParts(dt);aCam(dt);[['zaps',.3],['fx',.6],['puffs',1.1]].forEach(([k,T])=>{A[k].forEach(z=>z.t+=dt);A[k]=A[k].filter(z=>z.t<T)});if(A.p.slam>0)A.p.slam-=dt;
   if(A.end){A.endT+=rdt;if(A.endT>1.4&&!A.card)aCard(A.end)}}
-function actLoop(now){const rdt=Math.min(.05,Math.max(0,(now-aLast)/1000));aLast=now;
+function actLoop(now){if(SET.on){setTick(now,()=>actRender(performance.now()));requestAnimationFrame(actLoop);return}
+  now-=CLK.z;const rdt=Math.min(.05,Math.max(0,(now-aLast)/1000));aLast=now;
   aFps+=(rdt-aFps)*.05;if(aFps>.026&&dprCap>2&&!document.hidden&&!window.__lockDpr){aSlowT+=rdt;if(aSlowT>2){dprCap=2;actSize();aSlowT=0}}else aSlowT=0;
   if(A&&!window.__afrz)actStep(rdt);actRender(now);actHud();musTick(A&&A.phase==='fight'&&!A.end?.3:1);requestAnimationFrame(actLoop)}
 
@@ -481,16 +482,6 @@ const icoV=(k,w,h)=>{const f=(n,q,x,y,s)=>tf(Math.min(x*w,w*.5-Math.max(3.2,w*.0
   else if(k==='elite'){g.save();g.globalCompositeOperation='lighter';rglow(0,0,s*.66,'#e8a020',.6);g.restore();f('mole',0,-.02,.4,s*.95)}else f('mole',1,-.02,.36,s*.88)};
 /* ---- the sign at the end of a fight: planks in a frame of logs, lashed with rope, let down on two ropes from the dark above.
    Everything is drawn in units of 100 css px around the text and buttons, so logs, planks, nails and rope keep their natural size ---- */
-// a log lying from x0 to x1: round, barked, a knot, and both sawn ends showing their rings. It is drawn upright when up is set
-function aLog(x0,x1,y,r,seed,up){const R=mulb(seed*97+3),L=x1-x0,n=Math.max(2,Math.round(L/.55)),T=[],B=[];for(let i=0;i<=n;i++){const x=x0+L*i/n,q=()=>(R()-.5)*r*.13;T.push(x,y-r+q());B.unshift(x,y+r+q())}
-  const b=SP(T.concat(B),.62);cel(b,'#93643d',{sd:r*.5,dx:0,sc:'#6b4427',lw:1});
-  g.save();g.clip(b);const hl=SO([x0,y-r*.5,x0+L*.3,y-r*.62,x0+L*.7,y-r*.55,x1,y-r*.6]);g.lineCap='round';g.lineWidth=r*.34;g.strokeStyle='rgba(206,158,104,.4)';g.stroke(hl);
-  for(let i=0,m=Math.round(L*5);i<m;i++){const x=x0+r*.7+(L-r*1.4)*(i+R()*.8)/m,yy=y+r*(R()*1.5-.72),l=.06+R()*.13;stk(SO([x,yy,x+l*.5,yy+(R()-.5)*.018,x+l,yy+(R()-.5)*.012]),.36,'rgba(74,44,24,.75)')}g.restore();
-  if(up)return;const kx=x0+L*(.3+R()*.4),ky=y+r*.12;
-  cel(EL(kx,ky,r*.27,r*.2),'#7a4f2f',{sd:0,lw:.5});fl(EL(kx,ky,r*.12,r*.08),'#4c2e1a');
-  [[x0,-1],[x1,1]].forEach(([x,d])=>{const e=ELL(x,y,r*.46,r*1.01);cel(e,'#dbb57f',{sd:r*.12,dx:.4,sc:'#b98d58',lw:1});[.66,.34].forEach(q=>{g.lineWidth=OLW*.34/K;g.strokeStyle='rgba(128,82,42,.8)';g.stroke(ELL(x-d*.004,y+.004,r*.46*q,r*q))})})}
-// a rope hanging straight down, with the lay of its strands
-function aRope(x,y0,y1,w){const p=new Path2D();p.moveTo(x,y0);p.lineTo(x,y1);cord(p,w,'#b89c6a');g.save();g.beginPath();g.rect(x-w/2,y0,w,y1-y0);g.clip();g.lineWidth=OLW*.36/K;g.strokeStyle='rgba(92,66,34,.8)';g.beginPath();for(let y=y0-w;y<y1;y+=w*.95){g.moveTo(x-w/2,y+w*.8);g.lineTo(x+w/2,y)}g.stroke();g.restore()}
 // W, H: the sign's outer edges; up: how far the ropes run; seams: between the planks; keep: boxes of the words and buttons, which the grain
 // stays clear of; tx, ty, ts: the title's middle and size. All in css px
 function aSign(c,W,H,up,seams,keep,title,tx,ty,ts){const pad=22,w=W+2*pad,h=H+up+12;c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);c.style.cssText=`position:absolute;left:${-pad}px;top:${-up}px;width:${w}px;height:${h}px;z-index:-1;pointer-events:none`;
@@ -502,11 +493,11 @@ function aSign(c,W,H,up,seams,keep,title,tx,ty,ts){const pad=22,w=W+2*pad,h=H+up
       const ia=i?a:yt+r,ib=i<Y.length-2?b:yb-r;g.save();g.clip(q);for(let k=0,n=Math.round((xr-xl)*(ib-ia)*26);k<n;k++){const l=.14+R()*.42,x0=xl+r+R()*(xr-xl-2*r-l),yy=ia+.05+R()*Math.max(0,ib-ia-.1);if(!clr(x0,x0+l,yy))continue;const e=(R()-.5)*.02;stk(SO([x0,yy,x0+l*.35,yy+e,x0+l*.7,yy-e*.6,x0+l,yy+e*.3]),.38,`rgba(104,68,36,${(.26+R()*.24).toFixed(2)})`)}g.restore();
       const m=(ia+ib)/2;[xl+r+.075,xr-r-.075].forEach(nx=>{if(!clr(nx-.03,nx+.03,m))return;fl(EL(nx,m,.026,.026),'#33251c');fl(EL(nx-.007,m-.008,.01,.01),'#a89b8c')})}
     // the frame: posts, then the two beams over them, tied at every crossing
-    g.save();g.translate(xl,0);g.rotate(Math.PI/2);aLog(yt,yb,0,r*.92,5,1);g.restore();g.save();g.translate(xr,0);g.rotate(Math.PI/2);aLog(yt,yb,0,r*.92,8,1);g.restore();
-    const o=.12;aLog(-o,w+o,yb,r,3);aLog(-o,w+o,yt,r,2);
+    g.save();g.translate(xl,0);g.rotate(Math.PI/2);logBar(yt,yb,0,r*.92,5,1);g.restore();g.save();g.translate(xr,0);g.rotate(Math.PI/2);logBar(yt,yb,0,r*.92,8,1);g.restore();
+    const o=.12;logBar(-o,w+o,yb,r,3);logBar(-o,w+o,yt,r,2);
     [[xl,yt],[xr,yt],[xl,yb],[xr,yb]].forEach(([a,b],i)=>xLash(a,b,2*r,r*1.84,{t:.076,w:.076,d:i<2?1:-1}));
     // the two ropes it hangs on, each wound round the top beam
-    [w*.24,w*.76].forEach(a=>{aRope(a,-up/100-.1,yt-r*.9,.052);ropeWrap(a,yt,2*r+.03,.06,3)});
+    [w*.24,w*.76].forEach(a=>{ropeBar(a,-up/100-.1,yt-r*.9,.052);ropeWrap(a,yt,2*r+.03,.06,3)});
     letterHand(title,tx/100,ty/100,ts/100,'#3a2414')})}finally{g=sg;K=sk;PAINT=sp;OLW=so}}
 function aCard(k){A.card=1;const c=$('acard'),p=A.p,s=Math.round(A.t);let h='',tt;
   if(k==='won'){tt=`Round ${A.round} won`;h=`<p>${s} s, ${Math.ceil(p.hp)} health left${A.perfN?`, ${A.perfN} Perfect${A.perfN>1?'s':''}`:''}.</p><div class="bb"><button class="btn gold go">Round ${A.round+1}</button><button class="btn dark again">Again</button><button class="btn dark bld">Build</button></div>`}
@@ -527,12 +518,12 @@ function aHang(){const c=$('acard');if(!c||c.style.display==='none'||!c._t)retur
 function letterPx(t,s){const k=K;K=1;try{return letterW(t,s)}finally{K=k}}
 // it goes back up as the next round starts
 function aUnhang(){const c=$('acard');document.body.classList.remove('aend');if(!c.classList.contains('in')){c.style.display='none';return}c.classList.remove('in');c.classList.add('out');setTimeout(()=>{if(c.classList.contains('out'))c.style.display='none'},260)}
-function aStart(round,go){aPtr.clear();ACTL.forEach(q=>aBtn(q[1],0));actNew(round);actLayout();aUnhang();if(go){snd('guard');A.phase='fight';A.card=0;if(WB.on)wbShut();$('fui').style.visibility=$('mv').style.visibility='';$('abld').style.display=''}else aSet()}
-function actStart(){M=freshMeta();M.snd=1;M.wpn='pick';M.tutF=1;
-  [...document.body.children].forEach(el=>{if(el.tagName==='SCRIPT'||el.tagName==='STYLE'||['game','fui','mv'].includes(el.id))return;el.style.display='none'});
+function aStart(round,go){aPtr.clear();ACTL.forEach(q=>aBtn(q[1],0));actNew(round);actLayout();aUnhang();if(go){snd('guard');A.phase='fight';A.card=0;if(WB.on)wbShut();$('fui').style.visibility=$('mv').style.visibility='';$('abld').style.display=$('snd').style.display=''}else aSet()}
+function actStart(){M=freshMeta();M.wpn='pick';M.tutF=1;
+  [...document.body.children].forEach(el=>{if(el.tagName==='SCRIPT'||el.tagName==='STYLE'||['game','fui','mv','set'].includes(el.id))return;el.style.display='none'});
   $('fui').classList.remove('hide');['fe','fch'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});$('mv').style.display='block';$('fpk').classList.remove('hide');[...$('fpk').querySelectorAll('.pk')].forEach((b,i)=>b.id='pk'+i);
   const c=document.createElement('div');c.id='acard';c.style.display='none';document.body.appendChild(c);
-  const b=document.createElement('button');b.id='abld';b.className='btn dark';b.textContent='Build';b.onclick=()=>{if(A.phase==='fight')aSet()};document.body.appendChild(b);
+  const b=document.createElement('button');b.id='abld';b.className='btn dark';b.textContent='Build';b.onclick=()=>{if(A.phase==='fight')aSet()};document.body.append(b,$('snd'));
   const q=document.createElement('button');q.id='wbgo';q.className='btn gold';q.textContent='Fight';q.style.display='none';q.onclick=aSetGo;document.body.appendChild(q);
   const st=document.createElement('style');st.textContent=`#acard{position:fixed;z-index:6;left:0;right:0;margin:0 auto;box-sizing:border-box;padding:32px 34px 38px;text-align:center;font:600 18px/1.25 var(--tf);color:var(--ink);transform-origin:50% calc(var(--up,0px)*-1)}
 #acard canvas{position:absolute}#acard .tt{height:46px;font-size:1px;color:transparent}#acard p{margin:8px 0 0;text-wrap:balance}#acard .bb{display:flex;gap:9px;justify-content:center;margin-top:16px}#acard .btn{flex:1 1 0;max-width:122px;font-size:19px;padding:7px 4px;white-space:nowrap}
@@ -546,7 +537,7 @@ function actStart(){M=freshMeta();M.snd=1;M.wpn='pick';M.tutF=1;
 #fgd .rc b{position:absolute;left:0;right:0;bottom:0;height:0;background:#d3ba84}#fgd .rc .on b{background:radial-gradient(circle at 38% 30%,#fffbea,#f4e2ae 62%,#e4c986)}#fgd .rc .on{animation:rcon .22s ease-out}@keyframes rcon{0%{transform:scale(.8)}60%{transform:scale(1.18)}}
 #fgd .rc.out{animation:rcno .3s}#fgd .rc.out i{background:#a03c23}@keyframes rcno{25%{margin-left:-3px}75%{margin-left:3px}}
 #mv{display:block!important;top:0!important;bottom:0!important;height:auto!important}
-#abld{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 10px);min-height:44px;font-size:17px}
+#abld,#snd{position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 10px)}#abld{right:calc(max(12px,env(safe-area-inset-right)) + 52px);min-height:44px;font-size:17px}#snd{right:max(12px,env(safe-area-inset-right));width:44px;height:44px;background-size:33px,auto}
 #wbgo{position:fixed;z-index:7;margin:0;padding:0;line-height:1;min-width:0;min-height:0}`;document.head.appendChild(st);
   addEventListener('resize',()=>{actSize();if(WB.on)wbSize()});actNew(1);actSize();aStart(1,!!GO&&GO!=='bench');if(GO==='out')A.p.hp=1;if(GO==='won')A.foes.forEach(f=>f.hp=1);
   window.__a={get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)actStep(dt||1/60)},press:aPress,rel:aRel,start:aStart,set:aSet,WB,wbIn,wbFrom,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};

@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="hud">
   <div id="hl" class="card chip"><div id="c1" class="big">0</div><div id="c1s" class="sm">gems</div></div>
   <div id="hq" class="card"><div class="row"><span id="qt"></span><span id="tm">0:00</span></div><div class="bar" id="qb"><i id="qf"></i></div></div>
-  <div id="hr"><div id="hr1" class="card chip"><div id="d1" class="big">0</div><div id="d1s" class="sm"></div></div><button id="snd" class="card">Sound on</button></div>
+  <div id="hr"><div id="hr1" class="card chip"><div id="d1" class="big">0</div><div id="d1s" class="sm"></div></div><button id="snd" class="card" aria-label="Menu"></button></div>
 </div>
 <button id="desc" class="btn gold"></button>
 <button id="back" class="btn dark">Back to town</button>
@@ -121,6 +121,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .xp i{display:block;height:100%;background:linear-gradient(#a3def8,#40a0d7)}
 </style>
 <div id="ov" class="hide"><div id="sheet" class="card" role="dialog" aria-modal="true"></div></div>
+<div id="set" class="hide" role="dialog" aria-modal="true" aria-label="Settings"><div class="bd"><canvas></canvas><div class="sl" role="slider" tabindex="0" aria-label="Sounds" aria-valuemin="0" aria-valuemax="100"></div><div class="sl" role="slider" tabindex="0" aria-label="Music" aria-valuemin="0" aria-valuemax="100"></div><button class="btn gold">Back to the game</button></div></div>
 
 <style>
 #mg{position:fixed;inset:0;background:#2a1a10;z-index:8}
@@ -266,8 +267,15 @@ html,body{background:#3a2a20;font-family:var(--bf)}
 .bar.met i{background:linear-gradient(180deg,#afb46b 0%,#8b9149 60%,#6c7338 100%)}
 #hl::before,#hr1::before{background-image:var(--gemico)}
 #hl[data-ic=coin]::before{background-image:var(--coinico)}
-#snd{border:2.5px solid var(--ink);border-radius:12.2px;background:center/31px no-repeat var(--hornico),var(--parch);box-shadow:var(--lip)}
-#snd[data-on="0"]{background-image:var(--hushico),var(--parch)}
+#snd{border:2.5px solid var(--ink);border-radius:12.2px;background:center/33px no-repeat var(--menuico),var(--parch);box-shadow:var(--lip)}
+/* the settings: a shelf let down on two ropes over the resting game */
+#set{position:fixed;inset:0;z-index:12;overflow:hidden;touch-action:none;background:rgba(34,20,12,0);transition:background .22s}#set.hide{display:none}#set.in{background:rgba(34,20,12,.52)}
+#set .bd{position:absolute;inset:0;transform:translateY(-105%);transform-origin:50% 0}#set canvas{position:absolute;pointer-events:none}#set .sl{position:absolute;touch-action:none;cursor:grab;outline:none}#set .sl.dn{cursor:grabbing}
+#set .btn{position:absolute;margin:0;padding:0;min-width:0;min-height:0;white-space:nowrap}
+/* while the game rests, everything one could press in it steps back */
+#hud,#mv,#fui,#desc,#back,#banner,#tst,#acard,#abld,#wbgo,#snd{transition:opacity .2s}body.rest :is(#hud,#panel,#mv,#fui,#desc,#back,#toast,#banner,#tst,#acard,#abld,#wbgo,#snd){opacity:0!important;pointer-events:none}
+#set.in .bd{animation:setin .62s both}@keyframes setin{0%{transform:translateY(-105%);animation-timing-function:cubic-bezier(.3,.1,.6,1)}52%{transform:translateY(7px) rotate(.45deg);animation-timing-function:ease-in-out}76%{transform:translateY(-2px) rotate(-.25deg);animation-timing-function:ease-in-out}100%{transform:none}}
+#set.out{pointer-events:none}#set.out .bd{animation:setout .24s ease-in both}@keyframes setout{0%{transform:none}100%{transform:translateY(-105%)}}
 #snd:active,#tst:active{transform:translateY(2px)}
 /* buttons: one even outline with a lit top edge and a darker lip, and a stitched line that follows it at the same distance all the way round (drawn by seam()) */
 .btn{border:2.5px solid var(--ink);border-radius:13.7px;background:linear-gradient(180deg,#9fa163,#808347 60%,#6f713c);color:#faeed0;
@@ -349,7 +357,7 @@ svg.tk{width:13px;height:13px;vertical-align:-2px}
 #hud #hq .bar{height:15px;margin-top:5px}
 @media (max-width:350px){#hud #qt{display:none}}
 /* on a wide screen the sound button stands in the row as well, beside the gems, so that it hangs over nothing in a room */
-@media (min-width:760px) and (min-height:521px){#hud{grid-template-columns:1fr minmax(0,260px) 1fr}#hl{justify-self:start}#hr{flex-direction:row-reverse;justify-self:end;align-items:center;gap:8px}#snd{width:50px;height:50px}}
+@media (min-width:760px) and (min-height:521px){#hud{grid-template-columns:1fr minmax(0,260px) 1fr}#hl{justify-self:start}#hr{flex-direction:row-reverse;justify-self:end;align-items:center;gap:8px}#snd{width:50px;height:50px;background-size:38px,auto}}
 #panel{padding:18px 20px 21px}
 .btn small.coin{display:inline-flex;align-items:center;gap:4px}.btn small.coin::before{content:'';width:15px;height:15px;background:var(--coinico) center/contain no-repeat}
 #mgres{padding:26px 26px 28px}#mgres .btns{margin-top:12px}
@@ -464,6 +472,8 @@ body.flow #hl,body.flow #hq{opacity:0}
 </div>
 <script>
 {
+// the one clock of the game. While the settings are open it stands still (t0) and then goes on from there (z: all pauses so far)
+const CLK={z:0,t0:0,now:performance.now.bind(performance)};performance.now=()=>(CLK.t0||CLK.now())-CLK.z;
 const $=i=>document.getElementById(i);
 const cv=$('game');
 let g=cv.getContext('2d');
@@ -546,7 +556,7 @@ const KEY='deepshift-next';// v2's own key: the root game imports 'deepshift-v2'
 const GO=(/[?&]go=(\w+)/.exec(location.search)||[])[1]||'';
 // the head lamp takes the colour of the element worked into the weapon in hand: lens, glow, beam
 const ELC={venom:['#a4ec5e','#5cd02e','105,215,70'],shock:['#d4f2ff','#8fd6f4','160,220,250']};
-const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},lo:[null,null,null],pk:[{k:'tonic',p:0},null,null],spl:{},spE:[null,null],apV:0,gems:0,forge:{steel:0},plq:0,tv:1,jpv:1,st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,snd:1,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0,ach:{},achD:{},hseen:{},ssrc:{},achC:{},born:Date.now(),elN:0,hallV:0,fseen:{},wv:{},elF:{}});
+const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],skE:[null,null],inv:[],carry:[],rid:0,seen:{},frag:{},gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},lo:[null,null,null],pk:[{k:'tonic',p:0},null,null],spl:{},spE:[null,null],apV:0,gems:0,forge:{steel:0},plq:0,tv:1,jpv:1,st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},ups:{pick:0,drill:0,pros:0},mx:{lv:0,xp:0},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0,ach:{},achD:{},hseen:{},ssrc:{},achC:{},born:Date.now(),elN:0,hallV:0,fseen:{},wv:{},elF:{}});
 let M=freshMeta(),R=null,F=null,scene='town',mode=1,dpr=1,SW=390,SH=780,U=80,GY=500,VW=5,camX=0,OX=0,OY=0,T=80,WD=null;
 const P={x:13,face:1,fr:0,mv:false,target:null,goal:null,swing:0,swingT:0};
 const floats=[],parts=[],keys={};
@@ -1855,6 +1865,16 @@ function lantern(x,y,s,lit,old){tf(x,y,s,()=>{if(old)stk(EL(0,-.04,.05,.05),.6);
   // lit: the glass is brightest round a small flame (everything stays inside the glass: the iron keeps its ink)
   if(lit){g.save();g.clip(body);rglow(0,.18,.16,'!#fff3bf',.95);const F=(k,c)=>{const p=new Path2D();p.moveTo(.004,.275-.175*k);p.bezierCurveTo(.012*k,.275-.12*k,.047*k,.275-.085*k,.043*k,.275-.045*k);p.bezierCurveTo(.04*k,.277,-.04*k,.277,-.043*k,.275-.045*k);p.bezierCurveTo(-.046*k,.275-.09*k,-.012*k,.275-.105*k,.004,.275-.175*k);p.closePath();fl(p,c)};F(1,'!#ee8f2e');F(.62,'!#ffe48e');g.restore()}
   ink(body);cel(RP([-.14,.3,.14,.3,.12,.38,-.12,.38],.02),PAL.iron,{sd:.02,lw:.75})})}
+// a log lying from x0 to x1: round, barked, a knot, and both sawn ends showing their rings. It is drawn upright when up is set
+function logBar(x0,x1,y,r,seed,up){const R=mulb(seed*97+3),L=x1-x0,n=Math.max(2,Math.round(L/.55)),T=[],B=[];for(let i=0;i<=n;i++){const x=x0+L*i/n,q=()=>(R()-.5)*r*.13;T.push(x,y-r+q());B.unshift(x,y+r+q())}
+  const b=SP(T.concat(B),.62);cel(b,'#93643d',{sd:r*.5,dx:0,sc:'#6b4427',lw:1});
+  g.save();g.clip(b);const hl=SO([x0,y-r*.5,x0+L*.3,y-r*.62,x0+L*.7,y-r*.55,x1,y-r*.6]);g.lineCap='round';g.lineWidth=r*.34;g.strokeStyle='rgba(206,158,104,.4)';g.stroke(hl);
+  for(let i=0,m=Math.round(L*5);i<m;i++){const x=x0+r*.7+(L-r*1.4)*(i+R()*.8)/m,yy=y+r*(R()*1.5-.72),l=.06+R()*.13;stk(SO([x,yy,x+l*.5,yy+(R()-.5)*.018,x+l,yy+(R()-.5)*.012]),.36,'rgba(74,44,24,.75)')}g.restore();
+  if(up)return;const kx=x0+L*(.3+R()*.4),ky=y+r*.12;
+  cel(EL(kx,ky,r*.27,r*.2),'#7a4f2f',{sd:0,lw:.5});fl(EL(kx,ky,r*.12,r*.08),'#4c2e1a');
+  [[x0,-1],[x1,1]].forEach(([x,d])=>{const e=ELL(x,y,r*.46,r*1.01);cel(e,'#dbb57f',{sd:r*.12,dx:.4,sc:'#b98d58',lw:1});[.66,.34].forEach(q=>{g.lineWidth=OLW*.34/K;g.strokeStyle='rgba(128,82,42,.8)';g.stroke(ELL(x-d*.004,y+.004,r*.46*q,r*q))})})}
+// a rope hanging straight down, with the lay of its strands
+function ropeBar(x,y0,y1,w){const p=new Path2D();p.moveTo(x,y0);p.lineTo(x,y1);cord(p,w,'#b89c6a');g.save();g.beginPath();g.rect(x-w/2,y0,w,y1-y0);g.clip();g.lineWidth=OLW*.36/K;g.strokeStyle='rgba(92,66,34,.8)';g.beginPath();for(let y=y0-w;y<y1;y+=w*.95){g.moveTo(x-w/2,y+w*.8);g.lineTo(x+w/2,y)}g.stroke();g.restore()}
 // a lantern on a rope: the rope is wound round the beam above it (yb: the beam's middle, h: its height), comes down and is knotted to the lantern's handle
 function ropeLamp(x,yb,h,y,s){const top=y-.108*s;cord(SO([x,yb+h*.3,x+.01,(yb+top)/2,x,top-.012]),.022,TWINE);lantern(x,y,s,true);cel(RRc(x-.021,top-.064,x+.021,top-.004,.012),'#b99b68',{sd:0,lw:.7});ropeWrap(x,yb,h+.03,.1,2)}
 function barrel(x,y,s,c){tf(x,y,s,()=>{c=c||PAL.wood;const p=SP([-.2,0,-.25,-.21,-.21,-.43,0,-.46,.21,-.43,.25,-.21,.2,0,0,.015]);
@@ -3377,7 +3397,7 @@ const noise=document.createElement('canvas');noise.width=noise.height=2;   // tr
 let npat=null;
 function finish(){if(room)return;const gr=g.createLinearGradient(0,SH*.62,0,SH);gr.addColorStop(0,'rgba(40,24,14,0)');gr.addColorStop(1,'rgba(40,24,14,.32)');g.fillStyle=gr;g.fillRect(0,SH*.62,SW,SH*.38)}                                                        // clean frame: no grain, no heavy vignette
 const FIT=['c1','c1s','qt','tm','d1','d1s'];
-function hudIcon(k){const el=$('hl');if(el.dataset.ic!==k)el.dataset.ic=k;const sn=$('snd'),on=M.snd?'1':'0';if(sn.dataset.on!==on)sn.dataset.on=on;
+function hudIcon(k){const el=$('hl');if(el.dataset.ic!==k)el.dataset.ic=k;
   // auto-shrink HUD text so nothing wraps on narrow phones
   for(const id of FIT){const e=$(id);if(!e||!e.offsetParent)continue;const tx=e.textContent,cw=e.clientWidth;if(e._ft===tx&&e._fw===cw)continue;
     e.style.fontSize='';let fs=parseFloat(getComputedStyle(e).fontSize),n=0;while(e.scrollWidth>e.clientWidth+.5&&fs>7&&n++<14){fs*=.92;e.style.fontSize=fs.toFixed(1)+'px'}e._ft=tx;e._fw=e.clientWidth}}
@@ -3473,6 +3493,10 @@ const koSnd=()=>{snd('thud',1,.9,undefined,.38);snd('tock',.6,.85,undefined,.49)
 // a creature's feet, with the rhythm of its legs
 const paws=(f,w0,w1)=>{if(footDown(w0,w1))snd(f.k==='rat'?'stR':'stB',f.k==='king'?1.4:1,f.k==='king'?.85:1,f.x)};
 let SB=null,SBUS=null,SLIVE=0,SACT=0;const SLT={},STK={};
+// how loud: of the phone, not of a save, so every page of the game shares it. .7 is the loudness the game was mixed at, 0 is off
+const VOL=(()=>{try{const v=JSON.parse(localStorage.getItem('deepshift-sound'));if(v&&v.s>=0&&v.m>=0)return{s:Math.min(1,v.s),m:Math.min(1,v.m)}}catch(e){}return{s:.7,m:.7,n:1}})(),volGain=v=>v>0?(v/.7)**2:0;
+function volSet(k,v){VOL[k]=v;delete VOL.n;if(k==='s'&&SBUS)SBUS.gain.setTargetAtTime(volGain(v),ac.currentTime,.02)}
+function volKeep(){try{localStorage.setItem('deepshift-sound',JSON.stringify({s:+VOL.s.toFixed(3),m:+VOL.m.toFixed(3)}))}catch(e){}menuIco()}
 function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='sfx.js?v=4';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
 // decoding needs no tap, so the very first tap can already be heard
 function sndDec(){if(SB||!window.SFXD)return;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc;try{dc=OC?new OC(1,64,44100):ac}catch(e){dc=ac}if(!dc)return;
@@ -3483,9 +3507,9 @@ function sndDec(){if(SB||!window.SFXD)return;const OC=window.OfflineAudioContext
   for(let i=0;i<5;i++)nx()}
 // browsers start sound only after a touch or a key; iPhones also stop it when the app is left, so every touch checks
 function sndOn(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'){ac.resume();SACT=performance.now()}
-  if(!SBUS){const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=5;c.attack.value=.003;c.release.value=.16;SBUS=ac.createGain();SBUS.gain.value=1;SBUS.connect(c).connect(ac.destination)}sndLoad()}catch(e){}}
+  if(!SBUS){const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=5;c.attack.value=.003;c.release.value=.16;SBUS=ac.createGain();SBUS.gain.value=volGain(VOL.s);SBUS.connect(c).connect(ac.destination)}sndLoad()}catch(e){}}
 // k: which sound · v: louder or softer · r: pitch · x: where it happens in the world (it fades and moves aside with distance) · dl: after a moment
-function snd(k,v=1,r=1,x,dl=0,tk){if(!M.snd||!ac||!SB||!SBUS||document.hidden||ac.state!=='running'&&performance.now()-SACT>900)return;const L=SB[k];if(!L||!L.length)return;
+function snd(k,v=1,r=1,x,dl=0,tk){if(!VOL.s||!ac||!SB||!SBUS||document.hidden||ac.state!=='running'&&performance.now()-SACT>900)return;const L=SB[k];if(!L||!L.length)return;
   const now=ac.currentTime+dl;if(Math.abs(now-(SLT[k]??-9))<.035||SLIVE>=18)return;let vol=(SV[k]??.4)*v,pan=0;
   if(x!==undefined&&VW){const d=x-(camX+VW/2);pan=clamp(d/VW*.9,-.65,.65);vol*=clamp(1.3-Math.abs(d)/VW,0,1);if(vol<.004)return}
   SLT[k]=now;let i=tk!==undefined?clamp(tk,0,L.length-1):Math.random()*L.length|0;if(tk===undefined&&L.length>1&&i===STK[k])i=(i+1)%L.length;STK[k]=i;
@@ -3499,7 +3523,7 @@ const tweet=()=>snd('tweet',1,1);
    Another piece: replace the file, then set a = where its loop begins and len = how long the loop is, in seconds (raise ?v= too) ---------- */
 const MUS={town:{f:'music/town.mp3?v=1',a:.3,len:118.7,v:.26},mine:{f:'music/mine.mp3?v=1',a:.3,len:118.7,v:.24}};
 let MBUS=null,MUT=0;
-const musVol=()=>M.snd?1:0;
+const musVol=()=>volGain(VOL.m);
 // a file is fetched and unpacked by itself, after the start. At 32 kHz it holds all of it that can be heard, in less of the phone's memory
 function musLoad(k){const m=MUS[k];if(m.st||location.protocol==='file:'||performance.now()<(m.no||0))return;m.st=1;
   fetch(m.f,{priority:'low'}).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc=ac;try{dc=new OC(2,64,32000)}catch(e){}
@@ -3510,7 +3534,7 @@ function musTick(low){if(!ac||!SBUS)return;const vol=musVol(),run=ac.state==='ru
   if(low===undefined)low=FT?.3:mg?.6:1;
   for(const k in MUS){const m=MUS[k];if(!m.b)continue;
     if(!m.g){if(!run||!vol)continue;if(!MBUS){MBUS=ac.createGain();MBUS.connect(ac.destination)}if(!MUT)MUT=now;const s=ac.createBufferSource();m.g=ac.createGain();m.g.gain.value=0;m.w=0;s.buffer=m.b;s.loop=true;s.loopStart=m.a;s.loopEnd=m.a+m.len;s.connect(m.g);m.g.connect(MBUS);s.start(now,m.a+(now-MUT)%m.len)}
-    const w=k===here?m.v*vol*low:0;if(Math.abs(w-m.w)<1e-4)continue;const tau=!vol?.12:!m.on&&w?1.1:w<m.w?k===here?.28:.7:FT?.28:.9;m.w=w;if(w)m.on=1;m.g.gain.setTargetAtTime(w,now,tau)}}
+    const w=k===here?m.v*vol*low:0;if(Math.abs(w-m.w)<1e-4)continue;const tau=SET.on&&m.on?.05:!vol?.12:!m.on&&w?1.1:w<m.w?k===here?.28:.7:FT?.28:.9;m.w=w;if(w)m.on=1;m.g.gain.setTargetAtTime(w,now,tau)}}
 // the game is left: everything falls silent at once, and goes on from there when he is back
 document.addEventListener('visibilitychange',()=>{try{if(!ac)return;if(document.hidden)ac.suspend();else{SACT=performance.now();ac.resume()}}catch(e){}});
 // a foot comes down each time the stride is at its widest
@@ -5113,8 +5137,6 @@ function closeOv(){$('ov').classList.add('hide');$('sheet').innerHTML='';roomK=n
 $('sheet').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
   if(a==='close'){closeOv();return}
-  if(a==='setSnd'){M.snd=M.snd?0:1;$('snd').textContent='Sound '+(M.snd?'on':'off');save();settingsSheet();return}
-  if(a==='setHand'){M.lefty=M.lefty?0:1;save();settingsSheet();return}
   if(a==='go'){closeOv();M.intro=1;save();return}
   if(a==='resume'){closeOv();return}
   if(a==='next'){closeOv();nextFloor();return}
@@ -5235,7 +5257,6 @@ const stopHold=()=>{clearTimeout(holdT);holdT=null};
 addEventListener('pointerup',stopHold);addEventListener('pointercancel',stopHold);
 $('desc').addEventListener('click',()=>{if(F&&!F.done&&F.mined>=F.quota&&!paused())endFloor()});
 $('back').addEventListener('click',()=>{if(room&&performance.now()-(room.t0||0)>400)leaveRoom()});
-$('snd').addEventListener('click',()=>{if(FT)return;settingsSheet()});
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function banner(a,b){const el=$('banner');// in the rock between the plaques and the tunnel's roof if it fits there
   {const sb=$('snd').getBoundingClientRect(),lo=SW<700?sb.bottom+6:hudBot(),hi=GY-3.2*U-8;el.style.top=hi-lo>=86?Math.round(lo+(hi-lo-86)/2)+'px':''}$('bt').textContent=a;$('bs').textContent=b;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
@@ -6660,7 +6681,7 @@ B.gem=()=>{const o=V('M-25-37L25-37L45-11L0 42L-45-11Z',-45,-37,45,42);cel(o,'#4
   IN(o,()=>{cut(OP([-45,-11,45,-11]),2,'rgba(235,255,252,.7)',.5);if(fine())[[-17,-11,0,42],[17,-11,0,42],[-25,-37,-17,-11],[0,-37,-17,-11],[0,-37,17,-11],[25,-37,17,-11]].forEach(a=>cut(OP(a),1.2,'rgba(235,255,252,.5)',.4));fl(V('M-22-33L-7-33L-17-19Z',0,0,1,1),'!#eef8f4')});ink(o,1)};
 // MANA: a heavy drop of blue light
 B.mana=()=>{const o=V('M5-45C9-26 33-10 33 14C33 33 18 44 0 44C-18 44-33 33-33 14C-33-6-4-20 5-45Z',-33,-45,33,44);cel(o,'#2f82d6',{sd:8,dx:.8,dy:.6,lw:1});bev(o,'#2f82d6',5,.12,.1);IN(o,()=>{rglow(8,26,20,'#a8e0f6',.6);fl(V('M-22 14C-21 4-14-4-7-9C-12 2-14 12-11 22C-17 25-23 22-22 14Z',0,0,1,1),'rgba(240,252,255,.85)')});ink(o,1)};
-/* the small pictures of the Museum's certificates, the medals, the enemy's signs and the horn on the sound button */
+/* the small pictures of the Museum's certificates, the medals, the enemy's signs */
 // SHAFT: the timbered way down to a new floor, and the light of that floor coming up past the ladder
 B.shaft=()=>{
   const w='#a87446',dk=rectP(-29,-22,29,44);fl(dk,'#2a1c15');
@@ -6779,14 +6800,12 @@ B.shard=()=>{const c='#a48be0',s=(d,bb,f)=>{const o=V(d,...bb);cel(o,c,{sd:0,lw:
 // CROWN: the Burrow King's, beaten out of copper
 B.crown=()=>{const c='#cf8a4e',p=V('M-42-22L-25-5L0-36L25-5L42-22L36 28C18 34-18 34-36 28Z',-42,-36,42,34);cel(p,c,{sd:8,dx:.8,dy:.4,lw:1,sc:'#a2643a'});bev(p,c,3.4,.16,.14);IN(p,()=>{fl(V('M-50 14C-20 21 20 21 50 14L50 40L-50 40Z',0,0,1,1),sh(c,.12));cut(SO([-46,13,0,19,46,13]),2.4,sh(c,.34),.7);cut(SO([-20,2,-10,-12]),4,'rgba(255,240,214,.6)')});ink(p,1);
   [[-42,-24],[0,-39],[42,-24]].forEach(([x,y])=>cel(CIR(x,y,7),'#ecb878',{sd:2.4,lw:1}));[[-20,25],[0,27.4],[20,25]].forEach(([x,y],i)=>cel(CIR(x,y-1,5.4),i===1?'#a2362c':'#4f8f8a',{sd:1.6,lw:.9}))};
-// HORN: the crier's horn. on: it sounds
-B.horn=on=>{const c=on?'#d9a63e':'#b9a780';
-  tf(-7.4,1,.835,()=>{
-  const t=V('M-41 0C-30-3-14-6 0-14C8-19 14-26 18-34L27 27C20 20 12 13 2 9C-12 5-30 6-41 7Z',-41,-34,27,27);cel(t,c,{sd:7,dx:.1,dy:1,lw:1});bev(t,c,3,.18,.14);IN(t,()=>cut(SO([-34,-.5,-8,-5,10,-19]),3.6,'rgba(255,248,214,.75)'));ink(t,1);
-  TR(21,-3,1,-.14,()=>{const e=ELL(0,0,11,32);cel(e,sh(c,.04),{sd:3,lw:1});fl(ELL(1.4,0,6,25),'#5b3a1c')});
-  const mp=V('M-46-6L-38-4L-38 11L-46 13Z',-46,-6,-38,13);cel(mp,c,{sd:2,lw:1})});
-  if(on)[[11,.6],[24,.62]].forEach(([r,a])=>{const q=new Path2D();q.arc(17,-3,r+5,-a,a);cut(q,5.6,OUT)});
-  else [[30,-12,46,5],[46,-12,30,5]].forEach(a=>cut(OP(a),6.2,'#a13a2c'))};
+// MENU: the settings' shelf, small: a log on two ropes, and a light on each of its two lines (s, m: how far along they hang, 0 is out)
+B.menu=(s=.7,m=.7)=>{for(const x of [-24,24]){const p=new Path2D();p.moveTo(x,-47);p.lineTo(x,-32);cord(p,5.5,'#c2a671')}
+  cel(RRc(-40,-28,40,45,4),'#d3aa74',{sd:5,sc:'#a47a49',lw:1});
+  [[-3,s],[27,m]].forEach(([y,v])=>{const x=-20+40*v,q=RRc(-29,y-5,29,y+5,5),c=CIR(x,y,11);fl(q,'#5b3d26');ink(q,.85);if(v>0){g.save();g.globalCompositeOperation='lighter';rglow(x,y,23,'#ffb84a',.5);g.restore()}
+    fl(c,v>0?'!#f6bd55':'#a59b7d');g.save();g.clip(c);if(v>0)rglow(x-1.3,y-1.8,11.5,'!#fff3c4',1);else fl(CIR(x-1.5,y-2,9.5),'#cfc6a8');g.restore();ink(c,1)});
+  cel(RRc(-46,-37,46,-22,7.5),'#a06d43',{sd:4,sc:'#744b2c',lw:1})};
 // a swift elite: a small spread wing, sweeping back from where it runs
 B.iswift=()=>{const w=V('M-41 25C-47 3-33-22-6-31C12-37 31-37 47-44C47-28 40-17 28-11C34-10 39-10 43-12C41 1 31 9 19 11C24 13 29 13 33 11C27 24 13 31-4 31C-18 32-32 32-41 25Z',-47,-44,47,32);
   cel(w,'#efdcaa',{sd:9,dx:.3,dy:1,lw:1});bev(w,'#efdcaa',5,.2,.12);IN(w,()=>{cut(SO([30,-11,10,-9,-10,-1]),5.6,'#b08e5c');cut(SO([20,11,4,11,-10,15]),5.6,'#b08e5c')});ink(w,1)};
@@ -6821,8 +6840,12 @@ const icoPx=w=>Math.round((w/2-(w<72?7.2:8.7))/.47);
 function seam(col,op,a,n){const r=18*n/Math.PI,c=a+r,S=2*c+9,f=x=>x.toFixed(3),d=`M${a} ${f(c)}A${f(r)} ${f(r)} 0 0 1 ${f(c)} ${a}M${f(c)} ${a}h9`;
   return 'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${f(S*4)}' height='${f(S*4)}' viewBox='0 0 ${f(S)} ${f(S)}'><g fill='none' stroke='${col}' stroke-opacity='${op}' stroke-width='1.5' stroke-dasharray='5 4' stroke-dashoffset='-2'>${[0,90,180,270].map(t=>`<path transform='rotate(${t} ${f(S/2)} ${f(S/2)})' d='${d}'/>`).join('')}</g></svg>`)+'")'}
 {const st=document.documentElement.style;st.setProperty('--seam1',seam('#fff0d2',.5,5.5,1));st.setProperty('--seam2',seam('#46301a',.45,5.5,1));st.setProperty('--seam3',seam('#5a3c23',.4,6.5,2));st.setProperty('--seam4',seam('#5a3c23',.4,4,1));
-  // the HUD's coin and gem, and the horn on the sound button: painted large enough for the bigger HUD of a wide screen
-  const so=OLW;OLW=2;for(const [k,...q] of [['coin'],['gem'],['horn',1],['hush']]){const c=document.createElement('canvas');c.width=c.height=112;const x=c.getContext('2d'),sg=g,sk=K,sp=PAINT;g=x;K=28;PAINT=true;x.setTransform(112,0,0,112,56,56);try{ICO(k==='hush'?'horn':k,...q)}finally{g=sg;K=sk;PAINT=sp}st.setProperty('--'+k+'ico',`url(${c.toDataURL()})`)}OLW=so}
+  // the HUD's coin and gem, painted large enough for the bigger HUD of a wide screen
+  const so=OLW;OLW=2;for(const [k,...q] of [['coin'],['gem']]){const c=document.createElement('canvas');c.width=c.height=112;const x=c.getContext('2d'),sg=g,sk=K,sp=PAINT;g=x;K=28;PAINT=true;x.setTransform(112,0,0,112,56,56);try{ICO(k,...q)}finally{g=sg;K=sk;PAINT=sp}st.setProperty('--'+k+'ico',`url(${c.toDataURL()})`)}OLW=so}
+// the picture on the menu button: the settings' own shelf, small, with its two lanterns where they really hang
+function menuIco(){const c=document.createElement('canvas'),sg=g,sk=K,sp=PAINT,so=OLW;c.width=c.height=132;g=c.getContext('2d');K=33;PAINT=true;OLW=2;g.setTransform(132,0,0,132,66,66);
+  try{ICO('menu',VOL.s,VOL.m)}finally{g=sg;K=sk;PAINT=sp;OLW=so}$('snd').style.setProperty('--menuico',`url(${c.toDataURL()})`)}
+menuIco();
 /* ---- a round button: outline, face, a lit rim that keeps its circle whole on any ground, and a ring of whole stitches; w is the button's size ---- */
 const DTONE={gold:['#dfbf7c','#c09a55','#a27c3e','#46301a'],wood:['#a98062','#83604a','#6b4c39','#fff0d2']},DISCS={};
 // seam: only the ring of stitches, to lie on top of what fills the button
@@ -7505,8 +7528,6 @@ function fTap(x,y){const ft=FT;if(!ft||ft.end)return;const m=fightCam(),x0=(x-m.
   if(fightMineTap(wx,(GY-y0)/U))return;
   let b=null,bd=9;liveFoes().filter(f=>!f.und).forEach(f=>{const e=EN[f.k],s=(e.sc||1)*(f.el?1.18:1),d=Math.abs(f.x-wx);if(d<.62*s+.15&&y0>GY-(e.sp*s+.45)*U&&y0<GY+.3*U&&d<bd){bd=d;b=f}});
   if(b&&b!==target()){ft.tgt=b;pop(b,'Target','#ffe08a',.28);snd('ui',.6)}}
-// settings: sound and which hand holds the phone in a fight
-function settingsSheet(){showSheet(`<h3>Settings</h3><div style="display:grid;gap:10px;margin-top:8px"><button class="btn gold wide" data-a="setSnd">Sound: ${M.snd?'on':'off'}</button><button class="btn gold wide" data-a="setHand">Fight pads: ${M.lefty?'left':'right'} hand</button><button class="btn dark wide" data-a="close">Done</button></div>`)}
 
 /* ---------- input ---------- */
 for(const e of['pointerdown','touchend','click','keydown'])addEventListener(e,sndOn,true);// an iPhone lets sound begin as a finger lifts, not as it lands
@@ -7514,6 +7535,89 @@ for(const e of['pointerdown','touchend','click','keydown'])addEventListener(e,sn
 addEventListener('pointerdown',()=>document.body.classList.remove('kb'),true);addEventListener('keydown',()=>document.body.classList.add('kb'),true);
 // every wooden button answers with a small wooden click
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&!b.closest('#fui,#mv'))snd('ui',.8)},true);
+/* ---------- the settings: the miner's shelf, let down on two ropes (docs/V2_HARMONY.md, §7). Each volume is a lantern on a line of its own: on the far left
+   it is out, and the further right it hangs, the brighter it burns. What it speaks for stands beside it: the pick for the sounds, the harp for the music.
+   Units: 1 = 100 css px on a phone. SETR: the two shelves, each as the top of its opening, the upper and the lower edge of its board ---------- */
+// hook: what the page wants done as the game stops (the combat page lets go of its buttons)
+const SET={on:0,L:null,hook:null,kn:9,last:0,A:[0,1].map(()=>({th:0,w:0,x:0,vx:0,id:-1,to:null}))},SETR=[[.22,1.2,1.5],[1.5,2.46,2.76]],SETK=['s','m'],SETN=['Sounds','Music'],SETD=.17,SETB=3.03;// SETB: the top of the button that hangs below
+// a small harp on its foot, .72 high, standing on y=0. str: only its strings (v: how loud the music is, they shiver with it)
+const harpN=u=>{const a=1-u,q=(p,b,c,d)=>a*a*a*p+3*a*a*u*b+3*a*u*u*c+u*u*u*d;return[q(-.27,-.16,.02,.2),q(-.5,-.64,-.4,-.67)]};
+function harpArt(str,v,t){if(str){for(let i=0;i<7;i++){const [x,y]=harpN(.13+i*.115),yb=lerp(-.46,-.02,Math.min(1,(x+.27)/.34*.86+.1)),q=v>0?Math.sin(t*(26+i*3)+i*1.7)*.009*Math.min(1,v+.2)*(.55+.45*Math.sin(t*1.7+i)):0,p=new Path2D();p.moveTo(x,y);p.quadraticCurveTo(x+q*2,(y+yb)/2,x+.012,yb);g.lineWidth=.011;g.strokeStyle='#ead7a2';g.stroke(p)}return}
+  const P=new Path2D(),B=new Path2D(),N=new Path2D();
+  P.moveTo(.085,-.03);P.bezierCurveTo(.2,-.18,.255,-.42,.175,-.66);P.lineTo(.225,-.7);P.bezierCurveTo(.32,-.44,.27,-.17,.15,-.02);P.closePath();cel(P,'#a8683c',{sd:.02,sc:'#7c4a2a',lw:.9});
+  B.moveTo(-.305,-.515);B.bezierCurveTo(-.235,-.3,-.13,-.1,0,0);B.lineTo(.13,0);B.bezierCurveTo(.14,-.05,.12,-.08,.09,-.1);B.bezierCurveTo(-.05,-.2,-.16,-.36,-.235,-.52);B.closePath();cel(B,'#a8683c',{sd:.03,dx:-.5,sc:'#7c4a2a',lw:.95});
+  g.save();g.clip(B);[[-.17,-.33],[-.1,-.215],[-.015,-.11]].forEach(([x,y],i)=>fl(EL(x,y,.016+i*.004,.013+i*.003),'#4a2a17'));g.restore();
+  N.moveTo(-.31,-.5);N.bezierCurveTo(-.33,-.57,-.27,-.6,-.22,-.585);N.bezierCurveTo(-.12,-.555,-.04,-.52,.03,-.555);N.bezierCurveTo(.09,-.59,.12,-.68,.19,-.715);N.bezierCurveTo(.25,-.74,.285,-.68,.24,-.65);N.bezierCurveTo(.17,-.6,.13,-.52,.05,-.485);N.bezierCurveTo(-.05,-.45,-.15,-.49,-.235,-.5);N.closePath();cel(N,'#b87a47',{sd:.02,sc:'#8a5530',lw:.95});
+  for(let i=0;i<7;i++){const [x,y]=harpN(.13+i*.115);fl(CIR(x,y-.012+[-.012,-.004,0,.002,0,-.008,-.004][i],.0085),'#e6c77c')}
+  cel(RPB([-.05,-.028,.2,-.028,.215,0,-.06,0],.01,.003,5),'#7c4a2a',{sd:.01,lw:.8})}
+// the stone the pick knocks on
+function setStone(){const p=RPB([.13,0,.1,-.1,.17,-.23,.29,-.325,.43,-.335,.56,-.24,.64,-.1,.62,0],.035,.008,4),face=(a,c)=>{const q=OPL(a);q.closePath();fl(q,c)};cel(p,'#8d7f70',{sd:.04,dx:-.5,sc:'#6f6358',lw:.95});g.save();g.clip(p);
+  face([.08,-.11,.2,-.165,.34,-.2,.42,-.225,.5,-.36,.2,-.4,.05,-.2],'rgba(214,200,178,.5)');face([.42,-.225,.47,-.1,.45,.02,.7,.02,.7,-.2,.5,-.36],'rgba(58,44,36,.22)');
+  stk(SO([.2,-.165,.34,-.2,.42,-.225]),.38,'rgba(58,42,34,.55)');stk(SO([.42,-.225,.47,-.1,.45,0]),.38,'rgba(58,42,34,.55)');g.restore()}
+// behind everything: the upright boards of the back, in the shade of the shelf
+function setBack(W){const y1=SETR[1][2]-.1,bk=rectP(SETD*.6,.16,W-SETD*.6,y1);g.save();g.clip(bk);const N=Math.round((W-.2)/.52),bw=(W-SETD*1.2)/N;
+  for(let i=0;i<N;i++){const a=SETD*.6+bw*i,R=mulb(i*17+5);fl(rectP(a,.1,a+bw+.01,3),['#6f4e33','#775437','#6a4a30','#735135'][(i*3+1)%4]);for(let k=0;k<5;k++){const yy=.25+R()*2.2,l=.15+R()*.35,x=a+.05+R()*(bw-.1);stk(SO([x,yy,x+(R()-.5)*.02,yy+l*.5,x+(R()-.5)*.02,yy+l]),.36,'rgba(48,29,16,.45)')}if(i)stk(OPL([a,.1,a,3]),.5,OUT)}
+  for(const [a,b] of SETR){const gr=g.createLinearGradient(0,a,0,a+.36);gr.addColorStop(0,'rgba(30,17,9,.72)');gr.addColorStop(1,'rgba(30,17,9,0)');fl(rectP(0,a,W,b),gr);for(const d of [1,-1]){const x=d>0?SETD:W-SETD,q=g.createLinearGradient(x,0,x+d*.2,0);q.addColorStop(0,'rgba(30,17,9,.4)');q.addColorStop(1,'rgba(30,17,9,0)');fl(rectP(Math.min(x,x+d*.2),a,Math.max(x,x+d*.2),b),q)}}g.restore()}
+// in front: the sides, the two boards with their names, and the log it all hangs from (up: how far its ropes run)
+function setFront(W,up){const gr=(R,n,x0,x1,y0,y1,v)=>{for(let k=0;k<n;k++){const l=Math.min((x1-x0)*.9,.14+R()*.42),x=x0+R()*(x1-x0-l),y=y0+R()*(y1-y0),e=(R()-.5)*.02,P=[x,y,x+l*.35,y+e,x+l*.7,y-e*.6,x+l,y+e*.3];if(v)for(let i=0;i<8;i+=2)[P[i],P[i+1]]=[P[i+1],P[i]];stk(SO(P),.38,`rgba(104,68,36,${(.26+R()*.24).toFixed(2)})`)}};
+  [[0,SETD],[W-SETD,W]].forEach(([a,b],i)=>{const q=RPB([a,.14,b,.14,b,2.66,a,2.66],.01,.006,i+3);cel(q,'#b98a56',{sd:.05,sc:'#94683d',lw:1});g.save();g.clip(q);gr(mulb(i+9),16,.26,2.6,a+.03,b-.03,1);g.restore();stk(q,1)});
+  SETR.forEach(([,a,b],i)=>{const q=RPB([-.06,a,W+.06,a+.004,W+.06,b,-.06,b-.004],.012,.006,i+21),m=(a+b)/2;cel(q,i?'#c79d69':'#caa06c',{sd:.05,sc:'#a47a49',lw:1});const tw=letterW(SETN[i],.235);
+    g.save();g.clip(q);fl(rectP(-.1,a,W+.1,a+.05),'rgba(255,232,190,.35)');[[.16,W/2-tw/2-.1],[W/2+tw/2+.1,W-.16]].forEach(([x0,x1],j)=>gr(mulb(i*7+j+31),Math.round((x1-x0)*9),x0,x1,a+.075,b-.04));g.restore();stk(q,1);
+    for(const x of [.05,W-.05]){fl(EL(x,m,.026,.026),'#33251c');fl(EL(x-.007,m-.008,.01,.01),'#a89b8c')}letterHand(SETN[i],W/2,m+.022,.235,'#3a2414')});
+  logBar(-.14,W+.14,.1,.12,2);for(const a of [W*.2,W*.8]){ropeBar(a,-up,-.01,.052);ropeWrap(a,.1,.27,.06,3)}}
+function setLay(){const q=insets(),low=SW>SH&&SH<520,W=low?4.3:3.3,H=3.55,top=low?10:34,h=SH-q.t-q.b-top-(low?6:14),s=Math.min(SW>=700&&!low?132:100,(SW-q.l-q.r-22)/(W+.3),h/H),bh=Math.max(44,.52*s);
+  return SET.L={W,s,x:(SW+q.l-q.r-W*s)/2,y:Math.round(q.t+top+(h-H*s)*(SW>SH?.4:.55)),bh,x0:1.33,x1:W-SETD-.27}}
+// where lantern k hangs: its line runs between the two sides and gives under its weight
+const setHook=k=>{const L=SET.L,a=SETD+.01,b=L.W-SETD-.01,x=lerp(L.x0,L.x1,VOL[SETK[k]]),u=(x-a)/(b-a);return[x,SETR[k][0]+.13+.17*Math.sqrt(Math.max(0,u*(1-u)))]};
+function setPlace(){const L=setLay(),e=$('set'),c=e.querySelector('canvas'),x=Math.floor(L.x-.3*L.s),w=Math.ceil((L.W+.6)*L.s),h=Math.ceil(L.y+3.1*L.s),d=dpr;L.cx=x;L.cy=-30;c.width=Math.ceil(w*d);c.height=Math.ceil((h+30)*d);c.style.cssText=`left:${x}px;top:-30px;width:${w}px;height:${h+30}px`;
+  e.querySelectorAll('.sl').forEach((q,k)=>{const [a,,b]=SETR[k];q.style.cssText=`left:${L.x}px;top:${L.y+a*L.s}px;width:${L.W*L.s}px;height:${(b-a)*L.s}px`});
+  const b=e.querySelector('.btn'),bw=2.15*L.s;b.style.cssText=`left:${L.x+(L.W*L.s-bw)/2}px;top:${L.y+SETB*L.s}px;width:${bw}px;height:${L.bh}px;font-size:${(.205*L.s).toFixed(1)}px`;SET.draw=1}
+function setStep(dt){let mv=0;SET.A.forEach((q,k)=>{const x=setHook(k)[0],n=Math.max(1,Math.ceil(dt/.008)),h=dt/n,vx=dt>0?(x-q.x)/dt:0;q.x=x;const dv=(vx-q.vx)/n;q.vx=vx;const lo=-Math.asin(clamp((SET.L.W-SETD-x-.19)/.5,.05,.68));for(let i=0;i<n;i++){q.w+=dv*1.15*Math.cos(q.th)-(72*Math.sin(q.th)+4*q.w)*h;q.th=Math.min(.6,q.th+q.w*h);if(q.th<lo){q.th=lo;q.w=Math.abs(q.w)*.3}}if(Math.abs(q.th)+Math.abs(q.w)*.1>.002)mv=1});return mv}
+// the pick on the shelf lifts and knocks once, with the very sound it has in the mine
+const setPick=t=>t<.11?1-(1-t/.11)**2:t<.18?1-((t-.11)/.07)**2:t<.24?.1*Math.sin((t-.18)/.06*Math.PI):0;
+function setDraw(real){const S=SET,t=real/1000,dt=clamp(t-S.last,0,.05),k0=S.kn,fk=document.body.classList.contains('kb')?[...$('set').querySelectorAll('.sl')].indexOf(document.activeElement):-1;S.last=t;S.kn+=dt;if(fk!==S.fk){S.fk=fk;S.draw=1}if(k0<.18&&S.kn>=.18){SLT.pick=-9;snd('pick',.86)}
+  // a lantern under the finger is always right there; one that was called from afar, or moved with the keys, slides to its place
+  S.A.forEach((q,k)=>{const n=SETK[k];if(q.id>=0){q.off*=q.ez?Math.exp(-dt*26):1;if(q.ez&&Math.abs(q.off)<.004)q.off=q.ez=0;volSet(n,setVal(q.u-q.off))}
+    else if(q.to!==null){const d=q.to-VOL[n];if(Math.abs(d)<.003){volSet(n,q.to);q.to=null;volKeep();setAria()}else volSet(n,VOL[n]+d*Math.min(1,dt*17))}});
+  const mv=setStep(dt),L=S.L,play=VOL.m>0&&MUS[scene==='mine'?'mine':'town'].on&&ac&&ac.state==='running';if(!mv&&!S.draw&&S.kn>.3&&!play&&S.A.every(q=>q.id<0&&q.to===null))return;S.draw=0;
+  const c=$('set').querySelector('canvas'),x=c.getContext('2d'),sg=g,sk=K,sp=PAINT,so=OLW;g=x;K=1;PAINT=false;OLW=clamp(L.s*.023,1.9,2.9);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(dpr,0,0,dpr,-L.cx*dpr,-L.cy*dpr);
+  try{const W=L.W,z=L.s,id='set'+W+'|',V=[VOL.s,VOL.m],X=u=>L.x+u*z,Y=u=>L.y+u*z,at=fn=>tf(L.x,L.y,z,fn);still(id+'b',L.x,L.y,z,[0,.1,W,2.8],()=>setBack(W));
+    // the things on the shelves
+    still(id+'st',X(.46),Y(1.2),z,[0,-.4,.7,.05],setStone);g.save();g.translate(X(.27),Y(1.088));g.rotate(-.985-.5*setPick(S.kn));still(id+'pk',0,0,z*.95,[-.2,-.45,.85,.45],()=>pickaxe(.6));g.restore();
+    tf(X(.62),Y(2.448),z,()=>harpArt(1,play?VOL.m:0,t));still(id+'hp',X(.62),Y(2.448),z,[-.38,-.78,.33,.05],()=>harpArt());
+    // the lanterns' light on the boards and on what stands there, then the lines and the lanterns themselves
+    at(()=>{SETR.forEach(([a,b],k)=>{const v=V[k];if(!(v>0))return;const [hx,hy]=setHook(k);g.save();g.beginPath();g.rect(SETD,a,W-2*SETD,b-a);g.clip();lglow(hx,hy+.4,.55+1.8*v,'#ffc068',.27+.5*v);g.restore()});
+      SETR.forEach(([a],k)=>{const [hx,hy]=setHook(k),y=a+.13,v=V[k],p=new Path2D(),th=S.A[k].th;p.moveTo(SETD-.02,y);p.lineTo(hx,hy);p.lineTo(W-SETD+.02,y);cord(p,.03,'#c2a671');
+        tf(hx,hy,1,()=>{lantern(0,.14,1.22,v>0);g.save();g.globalCompositeOperation='multiply';g.globalAlpha=v>0?.55*(1-v)**1.5:1;tf(0,.14,1.22,()=>fl(RP([-.1,.02,.1,.02,.12,.3,-.12,.3],.03),v>0?'#a8743a':'#8f8270'));g.restore()},th);if(v>0){g.save();g.globalCompositeOperation='lighter';rglow(hx-Math.sin(th)*.36,hy+.36,.2+.24*v,'#ffb84a',.12+.26*v);g.restore()}cel(RRc(hx-.03,hy-.035,hx+.03,hy+.035,.02),'#b99b68',{sd:0,lw:.7});
+        if(S.fk===k)for(const d of [-1,1])if(d<0?v>0:v<1){const q=OPL([hx+d*.29,hy+.27,hx+d*.37,hy+.35,hx+d*.29,hy+.43]);q.closePath();cel(q,'#e9c47a',{sd:0,lw:.8})}});
+      for(const a of [W/2-.62,W/2+.62]){cordF(CIR(a,SETB-.036,.045),.02,'#7d838f');ropeBar(a,2.7,SETB-.09,.04);cel(RRc(a-.031,SETB-.13,a+.031,SETB-.075,.014),'#b99b68',{sd:0,lw:.7})}});
+    still(id+'f'+Math.round(L.y),L.x,L.y,z,[-.3,-(L.y+30)/z,W+.3,2.82],()=>setFront(W,(L.y+34)/z));
+    at(()=>SETR.forEach(([a,b],k)=>{const v=V[k];if(!(v>0))return;const [hx,hy]=setHook(k);g.save();g.beginPath();g.rect(0,a,SETD,b-a);g.rect(W-SETD,a,SETD,b-a);g.rect(-.05,b,W+.1,.08);g.clip();lglow(hx,hy+.42,.6+1.1*v,'#ffbe6a',.12+.24*v);g.restore()}))
+  }finally{g=sg;K=sk;PAINT=sp;OLW=so}}
+// while the board is down the loop calls only this. again: paints the still picture of the game once more, after the phone was turned
+function setTick(real,again){if(SET.re){SET.re=0;again();setPlace()}setDraw(real);musTick(1)}
+addEventListener('resize',()=>{if(SET.on)SET.re=1});
+function setOpen(){if(SET.on||(!$('ov').classList.contains('hide')))return;const e=$('set');SET.on=1;SET.kn=9;SET.last=CLK.now()/1000;CLK.t0=CLK.now();bdir=0;HOLD=ptr=null;jx=0;for(const k in keys)keys[k]=0;$('snd').blur();if(SET.hook)SET.hook();e.className='';document.body.classList.add('rest');setPlace();SET.A.forEach((q,k)=>Object.assign(q,{x:setHook(k)[0],vx:0,th:k?.16:-.2,w:0,id:-1,to:null}));setAria();
+  void e.offsetWidth;e.classList.add('in');snd('creak',.7);SET.tm=setTimeout(()=>{if(SET.on)snd('tock',.8)},300);if(document.body.classList.contains('kb'))e.querySelector('.sl').focus({preventScroll:true})}
+// the shelf goes back up; only when it is gone does the game go on, from the very moment it stopped
+function setShut(){if(!SET.on||SET.off)return;SET.off=1;clearTimeout(SET.tm);volKeep();const e=$('set');document.body.classList.remove('rest');e.classList.remove('in');e.classList.add('out');snd('creak',.45,1.12);if(e.contains(document.activeElement))document.activeElement.blur();
+  setTimeout(()=>{SET.on=SET.off=0;e.className='hide';const d=CLK.now()-CLK.t0;CLK.z+=d;CLK.t0=0;if(M.rush){M.rush.end+=d;if(M.rush.boost)M.rush.boost+=d}},250)}
+function setAria(){$('set').querySelectorAll('.sl').forEach((q,k)=>{const n=Math.round(100*VOL[SETK[k]]);q.setAttribute('aria-valuenow',n);q.setAttribute('aria-valuetext',n?n+'%':'off')})}
+const setVal=u=>clamp((u-SET.L.x0)/(SET.L.x1-SET.L.x0),0,1);
+{const e=$('set'),at=x=>(x-SET.L.x)/SET.L.s;
+  e.querySelectorAll('.sl').forEach((b,k)=>{const q=SET.A[k];
+    // it keeps its place under the finger; touched elsewhere on its line it comes to the finger. A touch on the shelf's name or on the thing beside it moves nothing
+    b.addEventListener('pointerdown',v=>{if(q.id>=0||!SET.on)return;v.preventDefault();const u=at(v.clientX),y=(v.clientY-SET.L.y)/SET.L.s,off=u-setHook(k)[0],far=Math.abs(off)>.35;if(far&&(y>SETR[k][1]||u<SET.L.x0-.3))return;
+      Object.assign(q,{id:v.pointerId,u,off,ez:far?1:0,to:null});try{b.setPointerCapture(v.pointerId)}catch(_){}b.classList.add('dn')});
+    b.addEventListener('pointermove',v=>{if(v.pointerId===q.id){q.u=at(v.clientX);setAria()}});
+    const up=v=>{if(v.pointerId!==q.id)return;const w=setVal(q.ez?q.u:q.u-q.off);q.id=-1;q.to=w<.045?0:w;b.classList.remove('dn');if(!k&&q.to>0)SET.kn=0};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)});
+  e.querySelector('.btn').addEventListener('click',setShut);$('snd').addEventListener('click',setOpen);
+  // keys: Esc lets it down anywhere and sends it up again. In between, up and down choose, left and right move the lantern
+  addEventListener('keydown',v=>{if(!SET.on){if(v.key!=='Escape'||!$('ov').classList.contains('hide'))return;v.preventDefault();v.stopImmediatePropagation();document.body.classList.add('kb');if(!v.repeat)setOpen();return}
+    if(v.key==='Tab')return;v.stopImmediatePropagation();const F=[...e.querySelectorAll('.sl,.btn')],i=F.indexOf(document.activeElement),d={ArrowRight:.05,ArrowLeft:-.05,d:.05,a:-.05,PageUp:.2,PageDown:-.2,Home:-1,End:1}[v.key];
+    if(v.key==='Escape'||v.key==='Enter'&&i<2){v.preventDefault();if(!v.repeat)setShut()}
+    else if(v.key==='ArrowDown'||v.key==='ArrowUp'){v.preventDefault();document.body.classList.add('kb');F[i<0?0:clamp(i+(v.key==='ArrowDown'?1:-1),0,2)].focus()}
+    else if(d!==undefined&&i<2){v.preventDefault();document.body.classList.add('kb');const k=Math.max(0,i),q=SET.A[k];if(i<0)F[0].focus();q.to=clamp(Math.round(((q.to===null?VOL[SETK[k]]:q.to)+d)*20)/20,0,1);if(!k&&q.to>0&&SET.kn>.2)SET.kn=0}},true)}
 cv.addEventListener('pointerdown',e=>{if(room&&!mg&&$('ov').classList.contains('hide')){room.ptr={y:e.clientY,x:e.clientX,s:room.fs||0};room.dragged=false;return}if(FT&&$('ov').classList.contains('hide')){e.preventDefault();fTap(e.clientX,e.clientY);return}if(paused())return;try{cv.setPointerCapture(e.pointerId)}catch(_){}ptr={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,joy:false}});
 cv.addEventListener('pointermove',e=>{HMP=e.pointerType==='mouse'?{x:e.clientX,y:e.clientY}:null;if(FT)return;if(room&&room.ptr){const dy=e.clientY-room.ptr.y;if(Math.abs(dy)>8)room.dragged=true;if(room.dragged&&room.fmax)room.fs=clamp(room.ptr.s-dy,0,room.fmax);return}if(!ptr||e.pointerId!==ptr.id)return;ptr.x=e.clientX;ptr.y=e.clientY;const dx=ptr.x-ptr.sx,m=Math.abs(dx);if(Math.hypot(dx,ptr.y-ptr.sy)>14)ptr.joy=true;if(ptr.joy)jx=m<8?0:clamp(dx/45,-1,1)});
 function endPtr(e,tapIt){if(FT)return;if(room&&room.ptr){const p=room.ptr;room.ptr=null;if(tapIt&&!room.dragged&&!mg&&$('ov').classList.contains('hide'))roomTap(p.x,p.y);if(room)room.dragged=false;return}if(!ptr||e.pointerId!==ptr.id)return;if(tapIt&&!ptr.joy&&!paused())tapWorld(e.clientX,e.clientY);ptr=null;jx=0}
@@ -7535,8 +7639,8 @@ function mvUpd(){const show=touchUI&&!paused()&&!JPG;const el=$('mv');el.style.d
 const MOVE=['ArrowLeft','ArrowRight','a','d'];
 const kn=e=>e.code&&/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():e.key.length===1?e.key.toLowerCase():e.key;
 addEventListener('keydown',e=>{const k=kn(e);
-  if(mg){if(k==='Escape'){exitMini();return}if(mg.phase==='play'){mg.game.key(k,mg);if(k===' '||k.startsWith('Arrow'))e.preventDefault()}return}
-  if(room){if(room.k==='stop'||room.k==='result'){if(room.k==='result'&&(k==='Enter'||k==='Escape'||k===' '))leaveRoom();else if(room.k==='stop'){if(/^[1-3]$/.test(k)&&R.opts[+k-1])chooseTunnel(+k-1);else if(k==='u')goUp()}return}if(k==='Escape'||k==='ArrowDown'||k==='s')leaveRoom();else if(/^[1-4]$/.test(k)){const n=+k-1;if(room.k==='forge'){if(!n)steelBuy()}else if(room.k==='train')trainTap(n);else liftGo(n===0?1:M.deep)}return}
+  if(mg){if(mg.phase==='play'){mg.game.key(k,mg);if(k===' '||k.startsWith('Arrow'))e.preventDefault()}return}
+  if(room){if(room.k==='stop'||room.k==='result'){if(room.k==='result'&&(k==='Enter'||k===' '))leaveRoom();else if(room.k==='stop'){if(/^[1-3]$/.test(k)&&R.opts[+k-1])chooseTunnel(+k-1);else if(k==='u')goUp()}return}if(k==='ArrowDown'||k==='s')leaveRoom();else if(/^[1-4]$/.test(k)){const n=+k-1;if(room.k==='forge'){if(!n)steelBuy()}else if(room.k==='train')trainTap(n);else liftGo(n===0?1:M.deep)}return}
   if(!$('ov').classList.contains('hide')){if(k==='Escape'&&sheetClosable)closeOv();return}
   if(FT){if(k===' '||k==='Enter'||k==='ArrowUp'||k==='w'){if(!e.repeat)fDown(0,0)}else if(k==='ArrowDown'||k==='s')fGuard();e.preventDefault();return}
   if(scene==='hall'&&(k==='ArrowDown'||k==='s')){leaveHall();e.preventDefault();return}
@@ -7560,6 +7664,8 @@ requestAnimationFrame(()=>setTimeout(sndLoad,60));
 setTimeout(prebuild,700);addEventListener('resize',()=>setTimeout(prebuild,400));
 function loop(now){
   if(window.__freeze){requestAnimationFrame(loop);return}
+  if(SET.on){setTick(now,()=>{if(mg)mgDraw();else{render(performance.now());hud()}});requestAnimationFrame(loop);return}
+  now-=CLK.z;
   const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
   fpsAvg+=(dt-fpsAvg)*.05;if(fpsAvg>.026&&dprCap>2&&!document.hidden&&!window.__lockDpr){slowT+=dt;if(slowT>2){dprCap=2;resize();slowT=0}}else slowT=0;
   update(dt);
@@ -7591,6 +7697,8 @@ function start(d){
     // relics found under their placeholder names keep their place under the real ones; anything unknown is dropped
     const rk=k=>RELOLD[k]||k;M.inv=(M.inv||[]).map(r=>({...r,k:rk(r.k)})).filter(r=>RELIC[r.k]);M.carry=(M.carry||[]).filter(id=>M.inv.some(r=>r.id===id));
     for(const o of ['seen','frag']){const a=M[o]||{},b={};for(const k in a){const n=rk(k);if(RELIC[n])b[n]=o==='frag'?Math.min(3,(b[n]||0)+a[k]):(b[n]||a[k])}M[o]=b}
+    // sound was once on or off, in the save. Whoever had it off starts with both lanterns out
+    if(s.M.snd===0&&VOL.n){VOL.s=VOL.m=0;volKeep()}delete M.snd;
     delete M.greed;if(s.M.elN===undefined)M.elN=Object.keys(M.seen||{}).length?1:0;
     if(migr){M.coins=100;M.deep=1;M.at=1;M.fl={};M.lastT=0}
     M.deep=Math.max(1,M.deep|0);if(!M.cv31){M.charV=31;M.cv31=1}if(!M.cv2){M.charV=2;M.cv2=1}if(!M.ev2){M.eyeV=2;M.ev2=1}if(!M.fv4){M.fontV=4;M.fv4=1}
@@ -7598,7 +7706,6 @@ function start(d){
     off=offPay();
     if(s.scene==='mine'&&s.fD>=1&&s.fD<=M.deep){mkR();scene='mine';F=R.F=genFloor(s.fD);WD=F;P.x=clamp(s.px||4.1,.5,F.len-.5);M.at=s.fD}}
   if(!WD){WD=TOWN;scene='town';P.x=TOWN.B[2].x-.9}
-  $('snd').textContent='Sound '+(M.snd?'on':'off');
   resize();camX=clamp(P.x-VW/2,0,Math.max(0,worldLen()-VW));
   if(!M.intro){M.intro=1;save()}
   if(off)setTimeout(()=>mSay(off,5),900);
@@ -7630,7 +7737,7 @@ function tMine(D){if(room)leaveRoom();if(scene==='hall')leaveHall();if(mg)return
 // where a ?go= link lands
 const GOTO={mine(){M.deep=5;M.askNx=Date.now()+6e4;M.fl[3]=[[0,0,0],[1,0,1],[0,1,12],[2,0,30],[3,0,60],[1,1,120],[2,0,250]];M.wv[3]=0;const at=new URLSearchParams(location.search).get('at');if(at==='lift'||at==='way')M.deep=3;if(at==='elite'){hallFill();M.carry=M.inv.slice(0,2).map(r=>r.id);M.mgBest.app=120}tMine(3);R.cash=1e9;rDirty=true;
   if(at==='elite'){const wd=curWd();wd.r=0;placeCrack(wd);wd.w=Object.assign(mkWander(3),{k:'rat',c:1,el:1,tut:0,af:'shield',rl:dropRoll()})}
-  const x={lift:F.lift.x+.62,way:F.gate.x+.85,cart:F.cart.x-CSIDE,elite:F.veins[0].x-VSIDE}[at];if(x){P.x=x;camX=clamp(x-VW/2,0,Math.max(0,F.len-VW))}},town(){const b=TOWN.B.find(b=>b.k===new URLSearchParams(location.search).get('at'));if(!b)return;P.x=Math.max(.6,b.x-1.08);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));M.askNx=Date.now()+6e4},forge(){enterRoom('forge')},vault(){hallFill();M.carry=M.inv.slice(0,3).map(r=>r.id);RA=null;enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},strike(){goGame('str')},cartrun(){goGame('agi')},oresort(){goGame('app')},brace(){goGame('end')},lift(){enterRoom('lift')},museum(){const j=new URLSearchParams(location.search).get('at')==='journal';hallFill();if(j)M.hallV=1;enterHall();if(!j)return;const e=HALL.ex.find(e=>e.t==='case');M.gd={};P.x=e.x-1.12;camX=clamp(P.x-VW/2,0,Math.max(0,HALL.len-VW));hallArrive('e'+e.i)},
+  const x={lift:F.lift.x+.62,way:F.gate.x+.85,cart:F.cart.x-CSIDE,elite:F.veins[0].x-VSIDE}[at];if(x){P.x=x;camX=clamp(x-VW/2,0,Math.max(0,F.len-VW))}},town(){const b=TOWN.B.find(b=>b.k===new URLSearchParams(location.search).get('at'));if(!b)return;P.x=Math.max(.6,b.x-1.08);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));M.askNx=Date.now()+6e4},settings(){GOTO.town();setTimeout(setOpen,350)},forge(){enterRoom('forge')},vault(){hallFill();M.carry=M.inv.slice(0,3).map(r=>r.id);RA=null;enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},strike(){goGame('str')},cartrun(){goGame('agi')},oresort(){goGame('app')},brace(){goGame('end')},lift(){enterRoom('lift')},museum(){const j=new URLSearchParams(location.search).get('at')==='journal';hallFill();if(j)M.hallV=1;enterHall();if(!j)return;const e=HALL.ex.find(e=>e.t==='case');M.gd={};P.x=e.x-1.12;camX=clamp(P.x-VW/2,0,Math.max(0,HALL.len-VW));hallArrive('e'+e.i)},
   // ?go=fight&vs=rats|mole|elite|king: right into a fight, where creatures really break out, with one of each potion. &w=hammer|dagger another weapon, &sp=wall|cloud|bolt that spell beside the Fireball
   // (his mana is full there and the trainer's two moves of the fist and the stones are on his belt, so all of it can be tried at once)
   fight(){const q=new URLSearchParams(location.search),v=q.get('vs')||'rats',s=q.get('sp');M.mana=MANA;M.skE=['slam','shield'];M.pk=['bers','skin','tonic'].map(k=>({k,p:0}));if(M.wpns[q.get('w')])M.wpn=q.get('w');if(SPELL[s]&&s!=='fire')M.spE=['fire',s];const[D,k,c,el]={rats:[4,'rat',3,0],mole:[4,'brute',1,0],elite:[3,'rat',1,1],king:[5]}[v]||[4,'rat',3,0];tMine(D);
