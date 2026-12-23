@@ -264,7 +264,7 @@ The trap to avoid: the player gets stronger, the enemies' stats grow to match, a
 | Step | State |
 |---|---|
 | 1a. The round in hand: fresh judges on the fight, and the Fireball and the venom made worth a press (`docs/V2_FIGHT.md`) | in work |
-| 1b. This version saved: git tag `v2-before-harmony`, playable at `/deepshift/before/` (its own save, begun from a copy of the v2 save) | v2 done; the combat page follows with 1a |
+| 1b. This version saved: commit `e8bcd57` (the cloud session may not push a git tag), playable at `/deepshift/before/` (its own save, begun from a copy of the v2 save) | v2 done; the combat page follows with 1a |
 | 2a. Mining sounds | waiting |
 | 2b. The digging swing | waiting |
 | 2c. The rat's head | waiting |
