@@ -3358,6 +3358,10 @@ const SV={stD:.085,stS:.085,stM:.1,stB:.15,stR:.07,land:.3,roll:.42,swL:.2,swM:.
   bubble:.2,rustle:.4,creak:.36,tock:.36,snap:.55,thud:.45,flap:.34,mole:.26,pop:.4,cluck:.42,meow:.42,bell:.6,tweet:.5,
   tic:.3,note:.5,good:.42,go:.5,gem:.5,joy:.55,lvl:.62,won:.7,lost:.62,relic:.7,rail:.4,nail:.5};
 const STUNE=new Set(['note','good','go','gem','joy','lvl','won','lost','relic','bell','perf']);// tuned sounds keep their pitch; the rest vary a little, so no two blows are alike
+// a beaten miner drops onto his seat, and his tool falls behind him (the times are those of koPose)
+const koSnd=()=>{snd('thud',1,.9,undefined,.38);snd('tock',.6,.85,undefined,.49)};
+// a creature's feet, with the rhythm of its legs
+const paws=(f,w0,w1)=>{if(footDown(w0,w1))snd(f.k==='rat'?'stR':'stB',f.k==='king'?1.4:1,f.k==='king'?.85:1,f.x)};
 let SB=null,SBUS=null,SLIVE=0,SACT=0;const SLT={},STK={};
 function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='../v2/sfx.js?v=3';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
 // decoding needs no tap, so the very first tap can already be heard
@@ -5828,7 +5832,7 @@ function foeAI(f,dt){const e=EN[f.k];f.t+=dt;f.hurt=Math.max(0,f.hurt-dt*3);f.fl
   if(e.boss&&kingAI(f,dt))return;
   if(f.st==='enter'&&f.rise<1){f.rise+=dt/.45;return}
   // walk to place
-  const d=f.tx+(f.st==='idle'&&f.so?f.so:0)-f.x;if(Math.abs(d)>.02){f.x+=Math.sign(d)*Math.min(Math.abs(d),dt*(f.st==='enter'?2.4:1.6)*(f.af==='swift'?1.5:1));f.walk=(f.walk||0)+dt*9}else if(f.st==='enter'){f.st='idle';f.t=0}
+  const d=f.tx+(f.st==='idle'&&f.so?f.so:0)-f.x;if(Math.abs(d)>.02){f.x+=Math.sign(d)*Math.min(Math.abs(d),dt*(f.st==='enter'?2.4:1.6)*(f.af==='swift'?1.5:1));const w0=f.walk||0;f.walk=w0+dt*9;paws(f,w0,f.walk)}else if(f.st==='enter'){f.st='idle';f.t=0}
   // its intent: the next move, picked as soon as it's free and shown over its head
   if(!f.nx&&(f.st==='idle'||f.st==='enter'))f.nx=pickMove(f);
   const wk=(f.el?.9:1)*(f.af==='swift'?.8:1)*(f.rage?.75:1)*(f.digs?.85:1)*(FT.tut?1.35:1)*(f.ven&&relAct().some(e=>e.k==='toad'&&e.ln>=2)?1+Math.min(.3,.01*f.ven):1);
@@ -5882,7 +5886,7 @@ function foeHit(f){const a=f.atk;f.lunge=1;let d=f.dmg*a.hit*rand(.9,1.1)*dmgTak
     if(FT.tut&&!FT.tipB){FT.tipB=1;FT.saidH=null;FT.hint='Blocked! Strike right away: a counter always crits.'}}
   else{if(cursed('glass'))d=Math.max(d,FT.max*.4);rEv('hitTaken',{d});FT.chain=0;FT.flinch=1;FT.ch=0;FT.heavyT=0;if(FT.ptr)FT.ptr.used=true;FT.shake=Math.max(FT.shake,a.heavy?7:4);snd('hurt',a.heavy?1.15:1);fnum(P.x,1.6,'-'+Math.round(d),'#ff9a7a',a.heavy?.52:.42)}
   if(FT.shield>0&&d>0){const ab=Math.min(FT.shield,d);FT.shield-=ab;d-=ab;burst(P.x+FT.side*.7,.8,'#a8a090',6);const rf=Math.round(ab*.5);if(rf>0&&!f.dead){strikeFoe(f,rf,false,'chain')}}
-  FT.hp=Math.max(0,FT.hp-Math.round(d));if(FT.hp<=0&&!FT.end){FT.end='lost';FT.endT=0;FT.ring=null;snd('lost')}else if(FT.hp<FT.max*.3)rEv('low')}
+  FT.hp=Math.max(0,FT.hp-Math.round(d));if(FT.hp<=0&&!FT.end){FT.end='lost';FT.endT=0;FT.ring=null;snd('lost');koSnd()}else if(FT.hp<FT.max*.3)rEv('low')}
 
 /* ---- the build: elements, skills, relics ---- */
 const ELEM={shock:{n:'Shock',c:'#9fd8ee',ore:'qz'},venom:{n:'Venom',c:'#a6c95e',ore:'glow'}};
@@ -8136,7 +8140,7 @@ function aBurst(x,y,c,n){for(let i=0;i<n;i++){const a=rand(.2,.8)*Math.PI,v=rand
 function aParts(dt){A.parts.forEach(q=>{q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy-=12*dt;if(q.y<0){q.y=0;q.vy*=-.3;q.vx*=.6}});A.parts=A.parts.filter(q=>q.t<.8)}
 function aCam(dt){const p=A.p;if(A.card&&A.camE!==undefined){camX+=(A.camE-camX)*Math.min(1,dt*6);return}let tx=p.x+p.face*.4;const th=A.foes.find(f=>aSolid(f)&&(f.st==='wind'||f.st==='act'))||aNear();
   if(th&&Math.abs(th.x-p.x)<VW*.9)tx=lerp(tx,(p.x+th.x)/2,.5);const goal=aCamAt(tx-VW/2);camX+=(goal-camX)*Math.min(1,dt*5)}
-function aEnd(k){if(A.end)return;A.end=k;A.endT=0;A.foes.forEach(f=>{f.zone=null;if(f.st==='wind'||f.st==='act'){f.st='walk';f.atk=null;f.und=0}});snd(k==='won'?'won':'lost')}
+function aEnd(k){if(A.end)return;A.end=k;A.endT=0;A.foes.forEach(f=>{f.zone=null;if(f.st==='wind'||f.st==='act'){f.st='walk';f.atk=null;f.und=0}});snd(k==='won'?'won':'lost');if(k==='lost')koSnd()}
 
 /* ---- the loop ---- */
 function actStep(rdt){A.shake=Math.max(0,A.shake-rdt*30);A.flash=Math.max(0,A.flash-rdt);aPopsUpd(rdt);
