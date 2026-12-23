@@ -26,7 +26,7 @@ window.fight=(bn,lo,round)=>{const B=BOT[bn],LO=__a.LO;Object.assign(LO,JSON.par
         if(p.hp<55&&pi('tonic')>=0&&p.potCd<=0&&use('pt'))P('p'+pi('tonic'));
         else if(nd<2&&A.t>2.5&&p.potCd<=0&&use('pb'))for(const k of ['bers','quick','skin'])if(pi(k)>=0&&!p[k]&&(k!=='skin'||p.hp<75)){P('p'+pi(k));break}
         if(!th||tl>.5){LO.sk.forEach((k,j)=>{if(p.cd[j]>0||p.sta<1||!use(k))return;if(k==='slam'&&nd<2.2){P('s'+j);sk++}else if(k==='shield'&&nd<2){P('s'+j);sk++}else if(k==='det'&&nd<1.9&&near.hp>30&&(near.ven+near.cut>=8||(LO.w!=='dagger'&&LO.e!=='venom'))){if(face!==p.face)return;P('s'+j);sk++}});
-          if(!(p.slam>0))LO.sp.forEach((k,j)=>{if(p.mana<__a.ASP[k].m||p.cast||!use(k))return;if(k==='fire'&&(face!==p.face||nd>5||near.hp<15))return;if(k==='wall'&&nd>2.5)return;P('m'+j);sp++})}}
+          if(!(p.slam>0))LO.sp.forEach((k,j)=>{if(p.mana<__a.ASP[k].m||p.cast||!use(k))return;if(k==='fire'&&(face!==p.face||nd>5||near.hp<15))return;if(k==='wall'&&nd>2.5)return;if(k==='cloud'&&(nd>2.6||A.gas&&A.gas.some(z=>!z.lit&&z.t<4)))return;P('m'+j);sp++})}}
       const dead=th&&tl<th.pl.th+.12;
       // the heavy, by weapon
       let want=0;if(p.sta>=1&&!B.mash&&near.st!=='under'){const wl=near.st==='wind'?near.windT-near.t:0,T=W.hv.ch+W.hv.wu+.08;

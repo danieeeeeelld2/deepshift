@@ -17,7 +17,7 @@ In short:
 |---|---|
 | C1 Colours a touch livelier | pushed: `muteRGB` (everything painted) and the interface's own CSS colours. Leaves, roofs, cloth, sky and gems by about a fifth, earth, wood and skin by half as much, the outline not at all |
 | F1 Fresh judges on the fight and its plan | done: six of them, see below |
-| F2 Abilities worth pressing | F2a pushed: no press is lost, and the Fireball is bowled, bursts, throws small ones through the air and leaves the ground burning for 4 s. F2b, the venom, in work |
+| F2 Abilities worth pressing | F2a pushed: no press is lost, and the Fireball is bowled, bursts, throws small ones through the air and leaves the ground burning for 4 s. F2b pushed: the Venom Cloud is a Glowcap smashed on the ground; its gas rolls out both ways, lies there for 5 s, makes them cough, slows them and fills them with venom, and burns when a flame or a spark reaches it. Venom shows on the body: the fur turns green and bubbles swell on it. F2c, Detonate, in work |
 | Q1 Quality rounds over the whole game | now part of the harmony pass (`docs/V2_HARMONY.md`) |
 
 ## What the six judges said (2026-12-23)

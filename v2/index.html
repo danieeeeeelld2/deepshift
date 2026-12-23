@@ -7084,7 +7084,9 @@ function taper(pts,w0,w1,c,o){const n=pts.length/2,L=[],R=[];for(let i=0;i<n;i++
 function lickP(w,h,t,sd){const q=(a,b)=>Math.sin(t*a+b+sd),s=[.05*q(6.1,0),.07*q(5.2,1.3),.05*q(6.7,2.9)],H=[h*(.56+.09*q(8.3,.4)),h*(1+.09*q(7.4,2)),h*(.66+.09*q(9.1,3.6))],p=new Path2D(),X=v=>v*w,T=(x0,y0,cx,tx,ty,x1,y1,b)=>{p.bezierCurveTo(X(cx-b),lerp(y0,-ty,.42),X(tx-b*.12),-ty*.72,X(tx),-ty);p.bezierCurveTo(X(tx+b*.3),-ty*.7,X(cx+b),lerp(y1,-ty,.4),X(x1),y1)};
   p.moveTo(X(-.44),h*.3);T(-.44,h*.3,-.33,-.42+s[0],H[0],-.2,-h*.27,.16);T(-.2,-h*.27,.0,-.06+s[1],H[1],.19,-h*.3,.23);T(.19,-h*.3,.3,.3+s[2],H[2],.44,h*.3,.17);p.closePath();return p}
 function burnFire(x,y,w,h,t){lglow(x,y-h*.6,h*1.5,'#f4a050',.55);tf(x,y,1,()=>{const F=lickP(w,h,t,0);fl(F,'!#dd7430');g.save();g.clip(F);tf(.01*w,0,1,()=>{fl(lickP(w*.74,h*.7,t+.3,.8),'!#f0a940');fl(lickP(w*.44,h*.44,t+.7,1.9),'!#fbe3a0')});g.restore();ink(F)})}
-function ratArt(P){const fur=P.fur||'#7c6a5c',fur2=P.fur?sh(fur,.16):'#68584c',belly='#b49c84',pink='#c8928a',w=P.wind||0,l=P.lunge||0,hu=P.hurt||0,wk=P.walk||0,t=P.t||0,dd=P.dead||0;
+// venom shows on the whole body: its colours turn sickly, the more of it the greener. vn: 0 to 1
+const sick=(c,P,k)=>P.vn>.02?mix(c,'#8fae4c',k*P.vn):c;
+function ratArt(P){const fur=sick(P.fur||'#7c6a5c',P,.5),fur2=P.fur?sh(fur,.16):sick('#68584c',P,.5),belly=sick('#b49c84',P,.45),pink=sick('#c8928a',P,.5),w=P.wind||0,l=P.lunge||0,hu=P.hurt||0,wk=P.walk||0,t=P.t||0,dd=P.dead||0;
   const fl_=dd?fallK(dd):null,up_=dd?Math.min(1,dd/.62):0;shadowE(.02-.2*up_,0,.44,.07,.34*(1-.45*Math.sin(Math.PI*up_))*(P.air?1-.7*Math.min(1,P.air[0]):1),'#1a0e08');
   const pc=P.atk==='pounce',T0=g.getTransform();g.save();if(P.air){g.translate(0,-.28-P.air[0]);g.rotate(-P.air[1]);g.translate(0,.28)}g.translate(l*(pc?.5:.26)-hu*.07,pc?-l*(1-l)*.6:0);if(dd){g.translate(-.08-.22*up_,-.06*up_-1.5*up_*(1-up_));g.scale(1+.6*fl_.sq,1-fl_.sq);g.translate(0,-.28);g.rotate(-Math.PI*up_);g.translate(.08,.28)}
   // rear on the hind feet for the wind-up, stretch long for the bite; for a pounce it crouches flat and springs
@@ -7208,7 +7210,7 @@ function limbShape(S,E,W,R){const n=16,e1=n+7,s2=n+5,P=[],T=[],m1=[(W[0]-S[0])*.
   return {f:fill(0,N),f0:fill(0,3),f1:fill(3,e1),f2:fill(s2,N),o1,o2,top:Math.min(...P.slice(4).map((p,i)=>p[1]-rr(i+4)))}}
 // the Mole Brute: a hulking wild cousin of the town's mole, up on its hind legs like a bear. Huge spade paws with long claws, velvet fur, a round pink nose.
 // Its body bends from planted hips up to the shoulders, and the whole blow comes from the pose above
-function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#463830':'#5a4539',belly=kg?'#988270':'#a2826c',paw=kg?'#c09a80':'#c79c80',claw=kg?'#efe7d8':'#e6dccb',hu=P.hurt||0,t=P.t||0,dd=P.dead||0,br=Math.sin(P.br||0),q=P.pose||brutePose(P);
+function bruteArt(P){const kg=!!P.king,fur=sick(kg?'#5c4a42':'#73594a',P,.5),fur2=sick(kg?'#463830':'#5a4539',P,.45),belly=sick(kg?'#988270':'#a2826c',P,.5),paw=sick(kg?'#c09a80':'#c79c80',P,.45),claw=kg?'#efe7d8':'#e6dccb',hu=P.hurt||0,t=P.t||0,dd=P.dead||0,br=Math.sin(P.br||0),q=P.pose||brutePose(P);
   const ln=q[12]+.1*hu,ky=q[14]*(1-.02*br)*(1-.05*hu),kx=1/Math.sqrt(ky),mo=clamp(q[18],0,1),PL2=q[19]||0;
   // the body bends: nothing moves at the ground, the shoulders carry the whole lean
   const bend=(x,y)=>{const X=x*kx,Y=y*ky,u=clamp((-y-.02)/.95,0,1),w=u*u*(3-2*u),a=ln*w,c=Math.cos(a),n=Math.sin(a),k=clamp(-y/.35,0,1);return [X*c-(Y+.18)*n+q[13]*k,X*n+(Y+.18)*c-.18,a]};
@@ -7311,7 +7313,7 @@ function asOne(a,fn,dk,dc){if(a>.995&&!dk){fn();return}if(a<.005)return;const G=
 function fallK(d){const q=d/.62;return q<1?{k:q*q,sq:0}:{k:1-.07*Math.sin(Math.PI*Math.min(1,(d-.62)/.3)),sq:.1*Math.sin(Math.PI*Math.min(1,(d-.62)/.2))}}
 // a pack is not one rat three times: a little difference in fur and size (only to look at)
 const RATS=[['#7c6a5c',1],['#87715f',.95],['#6f6055',1.03]];
-function drawFoe(f,x,face,o){const e=EN[f.k],rv=f.k==='rat'?RATS[Math.abs(f.i|0)%3]:[0,1],P={fur:rv[0],curl:f.sh>0,t:performance.now()/1000+f.seed,br:performance.now()/1000*2.6+f.seed,wind:o.wind||0,lunge:o.lunge||0,hurt:o.hurt||0,walk:o.walk||0,dead:o.dead||0,stun:o.stun,atk:o.atk,seed:f.seed,arm:o.arm||0,rage:o.rage,brace:o.brace,call:o.call,blow:o.blow,dig:o.dig,front:o.front,air:o.air,burn:f.burn>0&&!o.dead};
+function drawFoe(f,x,face,o){const e=EN[f.k],rv=f.k==='rat'?RATS[Math.abs(f.i|0)%3]:[0,1],P={fur:rv[0],curl:f.sh>0,t:performance.now()/1000+f.seed,br:performance.now()/1000*2.6+f.seed,wind:o.wind||0,lunge:o.lunge||0,hurt:o.hurt||0,walk:o.walk||0,dead:o.dead||0,stun:o.stun,atk:o.atk,seed:f.seed,arm:o.arm||0,rage:o.rage,brace:o.brace,call:o.call,blow:o.blow,dig:o.dig,front:o.front,air:o.air,vn:f.vn||0,burn:f.burn>0&&!o.dead};
   if(o.front)P.pose=f._an&&f._an.q;else if(f.k!=='rat'){const n=P.t,dt=clamp(n-(f._wt||n),0,.1),mv=(o.walk||0)!==(f._wk||0);f._wt=n;f._wk=o.walk||0;f._st=clamp((f._st||0)+(mv?dt*7:-dt*5),0,1);P.step=f._st;P.pose=foePose(f,P,o.blow?o.blow.k+(o.blow.n||0):o.dig?'dig':o.brace?'brace':o.stun?'stun':'idle')}
   const sx=(x-camX)*U;if(sx<-2*U||sx>SW+2*U)return;
   const al=g.globalAlpha;g.save();g.globalAlpha=1;asOne(al,()=>tf(sx,GY+(.06+(f.dy||0))*U,U*(f.el?1.18:1)*(e.sc||1)*(f.sc||1)*rv[1],()=>{const sp=e.sp/(e.sc||1);
