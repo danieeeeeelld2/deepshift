@@ -81,11 +81,11 @@ const ALEN=11,eo=k=>1-(1-clamp(k,0,1))**2;
 let A=null,aLast=0,aFps=.016,aSlowT=0;
 
 /* ---- the floor: a World 1 chamber with three lamp posts, nothing else in it. AH is its height: actSize fits it to the screen ---- */
-let AH=3.2;
+let AH=3.2,AFR=1.8;   // AFR: how far the two timber frames stand from the middle
 // side tunnels at both ends, where the creatures come from: [x, half width, height]
 const ACAVE=[[1.2,.7,2.05],[9.8,.74,2.4]],ADARK=.4;
 function arenaFloor(D){const orig=Math.random;Math.random=mulb(D*7919+5);try{const len=ALEN,A0=-4,A1=ALEN+4;
-  return {kind:'mine',len,h:AH,caves:ACAVE,veins:[],cart:{x:-99},lift:{x:-99},gate:{x:-99},beams:[3.7,7.3].map(x=>({x,lamp:true})),lu:clamp((AH-3.2)*.95,0,1.05),sd:2,keep:[[4.5,0,6.5,AH-.62]],
+  return {kind:'mine',len,h:AH,caves:ACAVE,veins:[],cart:{x:-99},lift:{x:-99},gate:{x:-99},beams:[-1,1].map(s=>({x:ALEN/2+s*AFR,lamp:true})),lu:clamp((AH-3.2)*.95,0,1.05),sd:2,keep:[[4.5,0,6.5,AH-.62]],
     blot:Array.from({length:Math.round(len*7)},()=>[rand(0,len),rand(.15,3),rand(.15,.5),Math.random()]),
     stal:(()=>{const a=[];for(let s=A0;s<A1;s+=rand(.35,1))a.push([s,rand(.25,.95),rand(.12,.3)]);return a})(),
     motes:Array.from({length:60},()=>[rand(0,len),rand(.2,5),rand(0,7)]),far:farPts(len,.35,.5,1.8,1.1),stones:Array.from({length:Math.round(len*3)},()=>[rand(0,len),rand(.1,.6),rand(.04,.1)]),
@@ -442,7 +442,7 @@ function actLayout(){const {port,m,S}=aPads(),land=!port,Gd=Math.round(S*.8),dk=
   const strap=(l,b,w,h)=>{st.style.display=nP?'':'none';if(nP)Object.assign(st.style,{width:w+'px',height:h+'px',left:l+IL+'px',right:'auto',top:'auto',bottom:`calc(env(safe-area-inset-bottom) + ${b}px)`})};
   if(land){// on its side everything sits under the floor line, so no button ever covers the fight; your health goes to the top left
     const l=m+2*dk+22,pw=nP*42+12,r=m+S+Gd+20;strap(l,m+(S-48)/2,pw,48);sw=Math.round(clamp((SW-IL-IR-r-l-(nP?pw+12:0)-6)/n-6,38,54));row.forEach((id,i)=>pos(id,r+i*(sw+6),m+(S-sw)/2,sw));
-    Object.assign(fp.style,{left:m+IL+'px',right:'auto',width:clamp(Math.round((SW-350)/2-m-10),212,236)+'px',top:AIN.t+10+'px',bottom:'auto'})}
+    Object.assign(fp.style,{left:m+IL+'px',right:'auto',width:aPlateW()+'px',top:AIN.t+10+'px',bottom:'auto'})}
   else{// upright: skills and spells over Strike, the pockets over Walk
     sw=Math.min(56,Math.floor((SW-2*m-(nP?nP*42+18:0)-10)/n-6));const b1=m+S+10;row.forEach((id,i)=>pos(id,m+i*(sw+6),b1,sw));strap(m,b1+(sw-48)/2,nP*42+12,48);
     Object.assign(fp.style,{left:m+'px',right:'auto',width:(SW-2*m)+'px',bottom:'auto',top:Math.round(GY+aFl*U)+'px'})}
@@ -456,6 +456,8 @@ function actLayout(){const {port,m,S}=aPads(),land=!port,Gd=Math.round(S*.8),dk=
 /* the view: the chamber fills what the player sees. Its ceiling sits just under the top of the screen, its floor and rails just above
    your card and the thumb buttons. The frames below go from roomy to tight ([rock above, floor shown under the ground line]); the first that fits wins */
 const AIN=INS,ACDH=66;
+// your plate is short on a phone on its side (no "/ 100"), so that the timber frame beside it stands free
+const aLow=()=>SW>SH&&SH<=520,aPlateW=()=>aLow()?172:clamp(Math.round((SW-350)/2-20),212,236);
 const aPads=()=>{const port=SH>SW,m=port?14:10;return {port,m,S:port?Math.min(112,Math.round(SW*.29)):84,sw:56}};
 let aFl=.9;
 function actSize(){resize();insets();const {port,m,S,sw}=aPads(),pads=SH-AIN.b-m-S-(port?10+sw:0)-10-(port?ACDH+12:0);
@@ -463,8 +465,8 @@ function actSize(){resize();insets();const {port,m,S,sw}=aPads(),pads=SH-AIN.b-m
   // floor shown: the whole track with some room under it, or nothing of it, so that no edge of a card or button runs along a rail
   for(const fr of FR){const top=AIN.t+fr[0],fl=aFl=fr[1];let room=pads-fl*u-top;if(room<3.2*u){if(fr===FR[FR.length-1]){u=(pads-top)/(3.2+fl);room=3.2*u}else continue}
     h=clamp(room/u,3.2,port?4.3:3.8);GY=Math.round(top+(room-h*u)/2+h*u);break}
-  U=u;AH=h;if(F)F=WD=arenaFloor(F.D);VW=SW/U;if(A)camX=aCamAt(camX);actLayout()}
-function actHud(){if(!A)return;const p=A.p;setH($('fph'),Math.ceil(p.hp)+' / '+p.max);$('fpf').style.width=(100*p.hp/p.max).toFixed(1)+'%';$('fp').classList.toggle('low',p.hp<p.max*.3);
+  U=u;AH=h;AFR=port?1.8:clamp((SW/2-Math.max(m,AIN.l)-aPlateW()-8)/u-1.08,1.45,1.8);if(F)F=WD=arenaFloor(F.D);VW=SW/U;if(A)camX=aCamAt(camX);actLayout()}
+function actHud(){if(!A)return;const p=A.p;setH($('fph'),Math.ceil(p.hp)+(aLow()?'':' / '+p.max));$('fpf').style.width=(100*p.hp/p.max).toFixed(1)+'%';$('fp').classList.toggle('low',p.hp<p.max*.3);
   const sb=$('fsta');sb.classList.toggle('out',A.t-(A.noB??-9)<.32);if(sb.childElementCount!==AQ.sta)sb.innerHTML='<i><b></b></i>'.repeat(AQ.sta);[...sb.children].forEach((q,i)=>{const h=(100*clamp(p.sta-i,0,1)).toFixed(0)+'%';if(q.firstChild.style.height!==h)q.firstChild.style.height=h});
   $('fmb').style.display=LO.sp.length?'':'none';$('fmf').style.width=p.mana.toFixed(1)+'%';LO.sp.forEach((k,i)=>{const b=$('sp'+i),q=clamp(p.mana/ASP[k].m,0,1);b.querySelector('.mf').style.setProperty('--m',(100*q).toFixed(1)+'%');b.classList.toggle('rdy',q>=1)});
   LO.sk.forEach((k,i)=>{const b=$('sk'+i),q=p.cd[i]/ASK[k].cd;b.querySelector('.cd').style.setProperty('--p',(100*q).toFixed(1)+'%');b.classList.toggle('cool',q>0);b.classList.toggle('poor',p.sta<ASK[k].st)});
