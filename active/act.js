@@ -315,7 +315,7 @@ function aPopsUpd(dt){const L=A.pops,at=p=>p.y+p.up+p.t*ARISE;L.forEach(p=>{p.t+
   A.pops=L.filter(p=>p.t<1.15)}
 function aBurst(x,y,c,n){for(let i=0;i<n;i++){const a=rand(.2,.8)*Math.PI,v=rand(1.6,3.6);A.parts.push({x,y,vx:Math.cos(a)*v*(Math.random()<.5?-1:1),vy:Math.sin(a)*v,t:0,c,r:rand(.04,.075)})}if(A.parts.length>120)A.parts.splice(0,A.parts.length-120)}
 function aParts(dt){A.parts.forEach(q=>{q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy-=12*dt;if(q.y<0){q.y=0;q.vy*=-.3;q.vx*=.6}});A.parts=A.parts.filter(q=>q.t<.8)}
-function aCam(dt){const p=A.p;let tx=p.x+p.face*.4;const th=A.foes.find(f=>aSolid(f)&&(f.st==='wind'||f.st==='act'))||aNear();
+function aCam(dt){const p=A.p;if(A.card&&A.camE!==undefined){camX+=(A.camE-camX)*Math.min(1,dt*6);return}let tx=p.x+p.face*.4;const th=A.foes.find(f=>aSolid(f)&&(f.st==='wind'||f.st==='act'))||aNear();
   if(th&&Math.abs(th.x-p.x)<VW*.9)tx=lerp(tx,(p.x+th.x)/2,.5);const goal=aCamAt(tx-VW/2);camX+=(goal-camX)*Math.min(1,dt*5)}
 function aEnd(k){if(A.end)return;A.end=k;A.endT=0;A.foes.forEach(f=>{f.zone=null;if(f.st==='wind'||f.st==='act'){f.st='walk';f.atk=null;f.und=0}});snd(k==='won'?'won':'lost')}
 
@@ -356,7 +356,7 @@ function aGlint(f){if(f.st!=='wind'||f.und||f.atk.dig)return;const left=f.windT-
   const x=(f.x+pt[0]*m*f.face-camX)*U,y=GY-pt[1]*m*U,q=Math.sin(Math.min(1,k*1.15)*Math.PI*.62);g.save();g.globalCompositeOperation='lighter';rglow(x,y,.34*U*q,'#fff2c8',.5);tf(x,y,U,()=>{g.rotate(k*.9);twinkle(0,0,sz*q,'#fffdf0');twinkle(0,0,sz*q,'#fffdf0')});g.restore()}
 // the ground that heaves over the digging King lifts him too
 function aMiner(t){const up=Math.max(0,...A.foes.map(f=>f.und&&!f.dead?moundUp(f,A.p.x):0));A.up=lerp(A.up||0,up,.35);if(A.up<.003){aMinerAt(t);return}g.save();g.translate(0,-A.up*U);aMinerAt(t);g.restore()}
-function aMinerAt(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook(),{tool:A.W.tool,face:p.face,fr:p.fr,mv:p.mv,mw:p.mw,sm:1,lampA:.9,glow:1,shc:'#080402',shA:.5});PKF=0;
+function aMinerAt(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook(),{tool:A.W.tool,face:p.face,fr:p.fr,mv:p.mv,mw:p.mw,sm:1,lampA:.9,lampC:ELC[LO.e]||null,glow:1,shc:'#080402',shA:.5});PKF=0;
   if(p.roll){const k=clamp(p.roll.t/AQ.roll.T,0,1),cy=GY-.48*U;tf(px,GY+.06*U,U,()=>shadowE(0,0,.42,.08,.4,'#080402'));
     g.save();g.translate(px,cy);g.rotate(p.roll.dir*TAU*eo(k));g.scale(1,.92);g.translate(-px,-cy);drawChar(px,GY+.1*U,U*.98,Object.assign(base,{shA:0,mv:false,mw:0,q:QR,lean:.12}));g.restore();
     if(p.roll.perf){g.save();g.globalCompositeOperation='lighter';rglow(px,cy,.9*U,'#ffd27a',.35*(1-k));g.restore()}return}
@@ -432,7 +432,7 @@ function actRender(now){if(WB.on){benchRender(now);return}const t=now/1000,w=SW,
 
 /* ---- the controls and your card: v2's own fight buttons, laid out for one thumb ---- */
 const aSlots=()=>[...LO.sk.map((k,i)=>'sk'+i),...LO.sp.map((k,i)=>'sp'+i)];
-function aRolls(b,d,gap){let e=b.querySelector('.rc');if(!e){e=document.createElement('span');e.className='rc';e.innerHTML='<i><b></b></i>'.repeat(AQ.roll.n);b.appendChild(e)}e.style.top=`calc(100% + ${gap}px)`;e.style.gap=Math.round(d*.34)+'px';[...e.children].forEach(q=>q.style.width=q.style.height=d+'px')}
+function aRolls(b,d,gap){let e=b.querySelector('.rc');if(!e){e=document.createElement('span');e.className='rc';e.innerHTML='<i><b></b></i>'.repeat(AQ.roll.n);b.appendChild(e)}const sp=Math.round(d*.34),R=b.offsetWidth/2+gap+d/2,m=(AQ.roll.n-1)/2;e.style.top=`calc(100% + ${gap}px)`;e.style.gap=sp+'px';[...e.children].forEach((q,i)=>{q.style.width=q.style.height=d+'px';q.style.top=(Math.sqrt(Math.max(0,R*R-((i-m)*(d+sp))**2))-R).toFixed(1)+'px'})}
 function actLayout(){const {port,m,S}=aPads(),land=!port,Gd=Math.round(S*.8),dk=land?60:66,sl=aSlots(),nP=LO.pk.length;
   // on its side, a phone's notch and rounded corners push the edge in
   const IL=Math.max(0,AIN.l-m),IR=Math.max(0,AIN.r-m);
@@ -457,9 +457,10 @@ function actLayout(){const {port,m,S}=aPads(),land=!port,Gd=Math.round(S*.8),dk=
    your card and the thumb buttons. The frames below go from roomy to tight ([rock above, floor shown under the ground line]); the first that fits wins */
 const AIN=INS,ACDH=66;
 const aPads=()=>{const port=SH>SW,m=port?14:10;return {port,m,S:port?Math.min(112,Math.round(SW*.29)):84,sw:56}};
-let aFl=.8;
+let aFl=.9;
 function actSize(){resize();insets();const {port,m,S,sw}=aPads(),pads=SH-AIN.b-m-S-(port?10+sw:0)-10-(port?ACDH+12:0);
-  let u=port?clamp(SW/5.55,54,112):clamp(SW/13,48,132),h;const FR=port?[[92,.8],[92,.44],[56,.44],[18,.44]]:[[120,.76],[84,.76],[84,.36],[34,.36],[12,.36]];
+  let u=port?clamp(SW/5.55,54,112):clamp(SW/13,48,132),h;const FR=port?[[92,.9],[92,.3],[56,.3],[18,.3]]:[[120,.88],[84,.88],[84,.34],[34,.34],[12,.34]];
+  // floor shown: the whole track with some room under it, or nothing of it, so that no edge of a card or button runs along a rail
   for(const fr of FR){const top=AIN.t+fr[0],fl=aFl=fr[1];let room=pads-fl*u-top;if(room<3.2*u){if(fr===FR[FR.length-1]){u=(pads-top)/(3.2+fl);room=3.2*u}else continue}
     h=clamp(room/u,3.2,port?4.3:3.8);GY=Math.round(top+(room-h*u)/2+h*u);break}
   U=u;AH=h;if(F)F=WD=arenaFloor(F.D);VW=SW/U;if(A)camX=aCamAt(camX);actLayout()}
@@ -510,7 +511,10 @@ function aCard(k){A.card=1;const c=$('acard'),p=A.p,s=Math.round(A.t);let h='',t
   c.innerHTML=`<canvas></canvas><div class="tx"><div class="tt">${tt}</div>`+h.replace('<div class="bb">','</div><div class="bb">');c._t=tt;c.className='';c.style.display='';document.body.classList.add('aend');aHang();void c.offsetWidth;c.classList.add('in');snd('creak',.7);setTimeout(()=>{if(A.card&&c.classList.contains('in'))snd('tock',.8)},300);
   const ag=c.querySelector('.again');c.querySelector('.go').onclick=()=>aStart(k==='won'?A.round+1:A.round,true);c.querySelector('.bld').onclick=aSet;if(ag)ag.onclick=()=>aStart(A.round,true)}
 // hang the sign over the fighters, clear of his head. On a low, wide screen the sign is low and wide too: words on the left, buttons on the right
-function aHang(){const c=$('acard');if(!c||c.style.display==='none'||!c._t)return;const low=SW>SH&&SH<500,W=low?Math.min(SW-60,630):Math.min(SW-44,SH>SW?350:430);c.classList.toggle('low',low);c.style.width=W+'px';
+// where the view rests under a sign of this width: every post of the mine clear of the sign's own posts, so that none looks like its leg, and the miner in the picture
+function aCamEnd(W){const L=(SW-W)/2/U,R=VW-L,ps=F.beams.flatMap(b=>[-1,1].map(d=>b.x+d*(b.w||.75))),o=.42,n=26/U+.24,bad=(x,e,d)=>{const q=(x-e)*d;return q>-o&&q<n?1+Math.min(q+o,n-q):0};let best=camX,bc=1e9;
+  for(let i=-60;i<=60;i++){const c=aCamAt(camX+i*.025),m=A.p.x-c;let k=Math.abs(c-camX)*.4+Math.max(0,.8-m,m-VW+.8)*20;ps.forEach(q=>{const x=q-c;if(x>-.2&&x<VW+.2)k+=(bad(x,L,1)+bad(x,R,-1))*4});if(k<bc-1e-6){bc=k;best=c}}return best}
+function aHang(){const c=$('acard');if(!c||c.style.display==='none'||!c._t)return;const low=SW>SH&&SH<500,W=low?Math.min(SW-60,630):Math.min(SW-44,SH>SW?350:430);A.camE=aCamEnd(W);c.classList.toggle('low',low);c.style.width=W+'px';
   const H=c.offsetHeight,lo=AIN.t+(low?14:16),hi=Math.max(lo,GY-1.32*U-H),by=GY-(F.h-.1)*U;let top=lerp(lo,hi,.7);
   // its top log never runs on in one line with the beams of the frames behind it
   const d=top+10-by;if(Math.abs(d)<34){const a=by-44,b=by+24;top=(d<0&&a>=lo)||b>hi?Math.max(lo,a):b}top=Math.round(top);c.style.top=top+'px';c.style.setProperty('--up',top+'px');
