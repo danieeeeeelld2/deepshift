@@ -230,13 +230,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (orientation:landscape) and (max-height:520px){
   #panel{padding:11px 18px 13px;max-height:46vh}
   /* text beside the buttons, so the panel stays low and the miner stays in view */
-  #panel{width:min(584px,calc(100% - 190px));display:grid;grid-template-columns:minmax(min-content,1fr) auto;column-gap:12px;align-items:center}
-  #panel>h3,#panel>.row2,#panel>.sm{grid-column:1}
-  #panel>.btns,#panel>.cartg,#panel>.lkeys{grid-column:2;grid-row:1/span 2;margin-top:0}
+  #panel{width:min(584px,calc(100% - 190px));display:grid;grid-template-columns:minmax(min-content,1fr) auto auto;column-gap:12px;align-items:center}
+  #panel>.row2{display:contents}
+  #panel h3,#panel>.sm{grid-column:1}
+  #panel h3.solo{grid-row:1/span 2}
+  #panel .mode{grid-column:2;grid-row:1/span 2;margin:0}
+  #panel>.btns{grid-column:3;grid-row:1/span 2;margin-top:0}
+  #panel>.cartg,#panel>.lkeys{grid-column:2/span 2;grid-row:1/span 2;margin-top:0}
   #panel>.btns .btn{min-width:190px}
   #panel h3{font-size:17px}
   #panel .sm{font-size:12px}
-  #panel .btns{margin-top:5px}
   #panel .btn{min-height:40px;padding:4px 10px;font-size:15px}
   #panel .btn small{font-size:12px;margin-top:1px}
   .cartg .btn{min-height:44px;font-size:13px}
@@ -352,6 +355,7 @@ svg.tk{width:13px;height:13px;vertical-align:-2px}
   #panel{padding:15px 24px 17px}
   #mgres{padding:18px 26px 22px}
   #panel .btn{min-height:50px;padding:10px 16px 11px}
+  #panel .btn.mode{min-height:55px}
   #panel .btn small{margin-top:0;line-height:1.1}
   #panel .cartg .btn{min-height:62px;padding:11px 14px 12px}
 }
@@ -3235,9 +3239,9 @@ function renderMine(t){const w=SW,h=SH,D=F.D,pl=mpal(D);
   drawLift(t);drawCart(t);drawGate(t);
   F.veins.forEach(v=>{const px=(v.x-camX)*U;if(px>-1.6*U&&px<w+1.6*U)drawVein(v,t)});
   if(cur!==null&&cur<100){const v=F.veins[cur];tf((v.x-camX)*U,GY,U,()=>{g.save();g.scale(1,.16);rglow(0,.6,1.05,'#fff2a0',.28+.07*Math.sin(t*2.2));g.restore()})}
-  drawCrack(t);drawChunk(t);if(FT){drawFight(t);drawFightMine(t)}drawRocks(t);
+  drawCrack(t);if(FT){drawFight(t);drawFightMine(t)}drawRocks(t);
   drawMineSecrets(t);drawPowerRing(t);
-  drawPlayer(true);
+  drawPlayer(true);drawChunk(t);
   // lantern light: cool shadows, warm pools
   const A=Math.min(.7,.52+D*.01)*(FT?1-.42*ease(FT.zk):1);
   const lights=[];F.beams.forEach(b=>{if(b.lamp)lights.push([((b.lx??b.x)-camX)*U,GY-2.45*U,2.9*U,1,1])});
@@ -4950,9 +4954,9 @@ function buildPanel(key){
   if(!key){panel.classList.add('hide');return}
   panel.classList.remove('hide');
   if(key[0]==='b'){const b=TOWN.B[+key.slice(1)];if(b.soon){panel.classList.add('hide');return}panel.innerHTML=`<button class="btn gold wide" style="margin:0" data-a="enter">Enter ${b.k==='apoth'?'':'the '}${b.n}</button>`}
-  else if(key==='lift'){const ks=[0];for(let D=1;D<=M.deep;D++)ks.push(D);panel.innerHTML=`<h3>Mine Lift</h3><div class="lkeys">`+ks.map(D=>`<button class="lk" data-a="lf${D}" aria-label="${D?'Floor '+D:'Up to town'}"><canvas></canvas></button>`).join('')+`</div>`;liftKeys()}
+  else if(key==='lift'){const ks=[0];for(let D=1;D<=M.deep;D++)ks.push(D);panel.innerHTML=`<h3 class="solo">Mine Lift</h3><div class="lkeys">`+ks.map(D=>`<button class="lk" data-a="lf${D}" aria-label="${D?'Floor '+D:'Up to town'}"><canvas></canvas></button>`).join('')+`</div>`;liftKeys()}
   else if(key==='gate'){panel.innerHTML=`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns"><button class="btn gold" data-a="buyfl" id="pb"></button></div>`}
-  else if(key==='cart'){panel.innerHTML=`<h3 style="font-size:18px">Supply cart</h3><div class="cartg">`+RUPS.map((u,i)=>`<button class="btn" data-a="r${i}" id="rb${i}"></button>`).join('')+`</div>`}
+  else if(key==='cart'){panel.innerHTML=`<h3 class="solo" style="font-size:18px">Supply cart</h3><div class="cartg">`+RUPS.map((u,i)=>`<button class="btn" data-a="r${i}" id="rb${i}"></button>`).join('')+`</div>`}
   else if(key.endsWith('s')){panel.innerHTML=`<div class="row2"><h3 id="pt"></h3><button class="btn dark mode" data-a="mode" id="pm"></button></div><div class="sm" id="pi"></div><div class="btns"><button class="btn" data-a="up" id="pu"></button></div>`}
   else panel.innerHTML=`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns"><button class="btn" data-a="build" id="pb"></button></div>`;
 }
@@ -5795,8 +5799,8 @@ function pop(f,s,c,sz){const p=fnum(f.x,0,s,c,sz||.3);p.f=f;return p}
 function gain(n,k){const l=FT.pops.filter(p=>p.gem===k&&p.t<.6).pop(),m=(l?l.m:0)+n,s=k===2?`+${m} Glowcap${m>1?'s':''}`:`+${m} gem${m>1?'s':''}`;if(l){l.m=m;l.s=s;l.t=Math.min(l.t,.04);l.w=wordW(s,l.sz)+.34;return}fnum(P.x,1.55,s,k===2?'#a8ecc8':'#c6e8e0',.34,0,k).m=m}
 // how high a number may go, in css px: up to the creature's plate where it is under it, else to the top of the screen
 function popLim(X,w){const f=fuiLayout.fe;return !f||SH>SW||(X+w>f[0]-6&&X-w<f[1]+6)?fuiLayout.vt||80:X+w>SW-120?fuiLayout.vt||80:8}
-// a word that belongs to the whole fight, up in the dark of the ceiling
-function popTop(s,c,sz){Object.assign(fnum(0,0,s,c,sz),{fix:1,t:0})}
+// a word that belongs to the whole fight, up in the dark of the ceiling. The calls of the last blow make way for it
+function popTop(s,c,sz){FT.pops.forEach(p=>{if(p.word&&!p.fix)p.t=p.set?Math.max(p.t,.85):9});Object.assign(fnum(0,0,s,c,sz),{fix:1,t:0})}
 const tagTop=f=>f.tagT>0?f.tagT:barY(f)+.35;
 // how wide a word is, in units (outside of the drawing, where K is not set)
 function wordW(s,sz){const k=K;K=100;const w=txtW(s,sz);K=k;return w}
@@ -6530,7 +6534,7 @@ B.clover=()=>{
 };
 // MEDAL: struck metal on a silk ribbon with a pin. n: bronze, silver, gold; k: the training game it is for, stamped in it (its ribbon has that game's colour); sm: a small copy, without the stamp
 B.medal=(n,k,sm)=>{const c=['#b9783f','#bcc6ce','#e6b02e'][n-1],d=['#8a5226','#8c98a4','#b57f1c'][n-1],rc={str:'#a8362c',agi:'#2e6aa0',app:'#4f8a3c',end:'#8a5a34'}[k]||'#a8362c';
-  const r=V('M-21-41L21-41L21-19L5-1L-5-1L-21-19Z',-21,-41,21,-1);cel(r,rc,{sd:4,dx:.7,dy:.2,lw:1});IN(r,()=>{fl(rectP(-6.5,-44,6.5,0),'#eadfc4');fl(V('M-21-18L-5-1L-5-9L-21-26Z',0,0,1,1),'rgba(30,14,10,.18)')});bev(r,rc,2.4,.1,.12);ink(r,1);
+  const r=V('M-21-41L21-41L21-19L5-1L-5-1L-21-19Z',-21,-41,21,-1);cel(r,rc,{sd:4,dx:.7,dy:.2,lw:1});IN(r,()=>{fl(rectP(-6.5,-44,6.5,0),'#eadfc4')});bev(r,rc,2.4,.1,.12);ink(r,1);
   const b=V('M-25-48L25-48Q27-48 27-46L27-39Q27-37 25-37L-25-37Q-27-37-27-39L-27-46Q-27-48-25-48Z',-27,-48,27,-37);cel(b,'#d0a04a',{sd:3,dx:0,lw:1});bev(b,'#d0a04a',2,.18,.12);ink(b,1);
   cel(CIR(0,-1,5.4),d,{sd:1.6,lw:1});const o=CIR(0,21,27);cel(o,c,{sd:5,lw:1,sc:d});bev(o,c,3,.18,.12);
   const R=sm?16:20.5;fl(CIR(0,21,R),d);IN(CIR(0,21,R),()=>{fl(CIR(1.5,22.6,R),hi(c,.28));fl(CIR(.9,22,R-.9),c);rglow(-6,14,18,hi(c,.3),.5);
@@ -6674,15 +6678,29 @@ function drawRocks(t){const dt=clamp(t-RKT,0,.05);RKT=t;if(!F.rocks)return;if(!F
   else if(e<1.4){const q=e-.32,k=1-clamp((q-.6)/.45,0,1),R=mulb(9),c=tone(mpal(F.D).rock,.03,-.03,0);if(k>0)for(let i=0;i<6;i++){const d=(i-2.5)*.34+(R()-.5)*.2,w=.1+R()*.08,h=Math.abs(Math.sin(q*(5+i%3)))*.34*Math.max(0,1-q*1.5)*(1+R()*.6);tf((rockX(r,1)-camX)*U+(d*Math.min(1,q*2.6)+(i-2.5)*.07)*U,GY+(.05-w*.7*k-h)*U,U*k,()=>rockChunk(0,0,w,i%3===1?sh(c,.1):c,mulb(i*5+3)),q*(i-2.5)*.9)}}})}
 // the ore chunk a beaten creature leaves: three swings and it breaks into coins and ore for the Forge
 function dropChunk(ft){if(!F||F.D!==ft.D||ft.w.tut)return;const D=ft.D,w=Math.ceil(D/5),k=w>=2?1:0,el=ft.w.el?3:1,bs=ft.w.g?5:1,v0=F.veins[0];
-  const coins=Math.max(v0?handYield(v0)*3:0,floorRate(D)*12)*el*bs,ore=(3+2*D)*el*bs;F.chunk={x:clamp(ft.lkx===undefined?ft.w.x:ft.lkx,.8,F.len-.8),n:3,k,coins,ore,t:0}}
+  const coins=Math.max(v0?handYield(v0)*3:0,floorRate(D)*12)*el*bs,ore=(3+2*D)*el*bs,x=clamp(ft.lkx===undefined?ft.w.x:ft.lkx,.8,F.len-.8);F.chunk={x:chunkSpot(x),n:3,k,coins,ore,t:0};CHOP={c:F.chunk,x,t:performance.now()/1000}}
+// where it comes to rest: on the path in front of the wall, near the beaten creature and in the picture; beside a vein, a post or the miner rather than right before them
+let CHOP=null;
+function chunkSpot(x0){const m=mineSec(),ps=postsOf(F),big=[F.lift.x,F.gate.x,F.cart.x],l=clamp(P.x-VW/2,0,Math.max(0,F.len-VW)),
+    cost=x=>Math.abs(x-x0)+F.veins.reduce((a,v)=>a+Math.max(0,1.35-Math.abs(x-v.x))*1.5,0)+(ps.some(p=>Math.abs(x-p)<.42)?.3:0)+(big.some(b=>Math.abs(x-b)<1.4)?3:0)
+      +(m.gc!==null&&Math.abs(x-m.gc)<.6?.8:0)+Math.max(0,1-Math.abs(x-P.x))*6+Math.max(0,l+.5-x,x-l-VW+.5)*8;
+  let b=x0,bc=cost(x0);for(let i=1;i<76;i++)for(const s of [1,-1]){const x=x0+s*i*.04;if(x<.8||x>F.len-.8)continue;const c=cost(x);if(c<bc-1e-6){bc=c;b=x}}return b}
 function mineChunk(c){c.n--;c.t=performance.now()/1000;snd('pick');burst(c.x,.3,VT[c.k].c,7);addNoise(F.D,NZ.swing);
   if(c.n<=0){R.cash+=c.coins;F.mined+=c.coins;handPay(c.coins);M.ore[c.k]+=c.ore;float(c.x,1.25,'+'+fmt(c.coins));float(c.x,1.6,`+${fmt(c.ore)} ${ONAME[c.k]}`,'#f2c08a');burst(c.x,.35,VT[c.k].c,14);snd('crack',.7);snd('coin',1,1,undefined,.1);F.chunk=null;
     if(!M.chunkT){M.chunkT=1;mSay('Ore for the Forge. The smith will want that.',3.2)}}}
-function drawChunk(t){const c=F&&F.chunk;if(!c||scene!=='mine')return;const px=(c.x-camX)*U;if(px<-U||px>SW+U)return;const hit=Math.max(0,1-(t-(c.t||0))*6);
-  tf(px+(hit?Math.sin(t*60)*1.5:0),GY+.02*U,U,()=>{fl(EL(0,.01,.3,.05),'rgba(20,12,8,.3)');const b=SP([-.26,0,-.24,-.14,-.12,-.26,.06,-.28,.22,-.2,.27,-.06,.24,0]);cel(b,'#7a6858',{sd:.06,dx:-.6,lw:.95});
-    g.save();g.clip(b);[[-.12,-.1],[.06,-.17],[.14,-.06],[-.02,-.04]].forEach(([x,y],i)=>nugget(x,y,.055,OKND[c.k],i+1));g.restore();ink(b,.95);
-    if(c.n<3)stk(SO([-.04,-.27,.0,-.17,-.06,-.1,-.02,0]),.75);if(c.n<2)stk(SO([.18,-.21,.1,-.12,.15,-.04]),.75);
-    if(Math.sin(t*2.4+c.x)>.8)twinkle(.08,-.18,.07,'#fff2c8')})}
+function drawChunk(t){const c=F&&F.chunk;if(!c||scene!=='mine')return;const h=CHOP&&CHOP.c===c?clamp((t-CHOP.t)/.5,0,1):1,px=(lerp(h<1?CHOP.x:c.x,c.x,h)-camX)*U;if(px<-U||px>SW+U)return;const hit=Math.max(0,1-(t-(c.t||0))*6);
+  if(h<1){tf(px,GY+(.05+.12*h)*U-Math.sin(h*Math.PI)*.6*U,U,()=>chunkArt(c.k,0,1),(h-1)*2.2*Math.sign(c.x-CHOP.x||1));return}
+  if(CHOP&&CHOP.c===c&&!CHOP.d){CHOP.d=1;snd('thud',.5)}
+  tf(px+(hit?Math.sin(t*60)*1.5:0),GY+.17*U,U,()=>{chunkArt(c.k,3-c.n);if(Math.sin(t*2.4+c.x)>.8)twinkle(.12,-.19,.07,'#fff2c8')})}
+// a block broken out of the rock: it lies on one flat side, and at the break the ore stands out of it. kd: the ore, cr: how many times it was hit
+function chunkArt(kd,cr,air){const K_=OKND[kd],q=K_==='gem'?1.3:1;if(!air)shadowE(.0,0,.38,.055,.5,'#140a06');
+  const p=RP([-.27,.01,-.31,-.1,-.25,-.25,-.12,-.34,.06,-.33,.2,-.25,.28,-.11,.26,.01],.03),A=[-.26,-.22],B=[-.13,-.25],C=[.02,-.22],E=[-.18,.03],G=[.05,.03],f=(q,c)=>{const z=OPL(q.flat());z.closePath();fl(z,c)};
+  cel(p,'#a29381',{sd:.05,dx:-.5,lw:1});g.save();g.clip(p);
+  f([A,B,C,[.4,-.3],[.4,-.6],[-.4,-.6]],'rgba(240,226,202,.34)');f([A,B,E,[-.5,.05],[-.5,-.3]],'rgba(240,226,202,.12)');f([C,G,[.5,.05],[.5,-.3]],'rgba(44,30,24,.26)');
+  const e='rgba(58,42,34,.55)';stk(OPL([...A,...B,...C]),.5,e);stk(OPL([...B,...E]),.45,e);stk(OPL([...C,...G]),.45,e);
+  fl(RP([-.06,-.17,-.02,-.29,.08,-.36,.22,-.34,.33,-.2,.31,-.04,.2,.02,.06,-.03],.05),'#43332a');g.restore();
+  if(cr>0)crackLine([[-.13,-.33],[-.17,-.27],[-.13,-.21],[-.2,-.14],[-.17,-.09]],1,.9);if(cr>1)crackLine([[-.02,-.08],[-.09,-.1],[-.13,-.04],[-.19,-.05]],1,.8);ink(p);
+  [[.09,-.315,.068,5],[.215,-.235,.07,3],[.015,-.21,.064,6],[.21,-.08,.068,1],[.12,-.175,.098,2],[.07,-.05,.054,4]].forEach(([x,y,r,s])=>nugget(x,y,r*q,K_,s))}
 // the pockets: the strap of three on the combat bar, one bottle in each, as you packed them in town. A sip costs a pip of breath,
 // and the pockets share a short cooldown, so three Tonics can't be gulped at once
 const POTCD=6;
@@ -6855,10 +6873,10 @@ BCLIP={
   // a swipe: it sinks and gathers, draws the elbow back and up behind its head, then throws the whole shoulder into it and rakes down past its own feet
   swipe:[[0,BREST],
     [.24,BPO([104,6,1,1,8,0],[78,18,1,1,14,0],[.06,.01,.955,.04,-.02,.01,0,0])],
-    [.62,BPO([176,-44,1,1,-4,.4],[62,16,1,1,6,.2],[-.09,-.04,1.02,-.03,-.05,-.03,.3,0])],
-    [1,BPO([226,-84,1,1,-14,1],[44,12,1,1,0,.5],[-.2,-.07,1.05,-.06,-.07,-.05,.7,0])],
-    [1.22,BPO([244,-94,1.02,1,-30,1],[50,16,1,1,6,.4],[-.1,-.02,1.05,-.03,-.03,-.05,.9,0])],
-    [1.5,BPO([286,-66,1.08,1.05,-38,.8],[72,24,1,1,14,.2],[.08,.05,1.03,.03,.03,-.04,1,0])],
+    [.62,BPO([176,-44,1,1,-4,.4],[58,32,1.08,1.18,6,.2],[-.09,-.04,1.02,-.03,-.05,-.03,.3,0])],
+    [1,BPO([226,-84,1,1,-14,1],[46,28,1.15,1.3,0,.4],[-.2,-.07,1.05,-.06,-.07,-.05,.7,0])],
+    [1.22,BPO([244,-94,1.02,1,-30,1],[50,30,1.15,1.3,4,.4],[-.1,-.02,1.05,-.03,-.03,-.05,.9,0])],
+    [1.5,BPO([286,-66,1.08,1.05,-38,.8],[72,38,1.06,1.14,14,.2],[.08,.05,1.03,.03,.03,-.04,1,0])],
     [1.78,BPO([322,-24,1.16,1.18,-22,.5],[104,50,1,1,16,0],[.22,.11,1,.07,.07,-.02,1,0])],
     [2,BPO([346,8,1.14,1.22,10,.2],[112,58,1,1,16,0],[.3,.14,.97,.1,.09,0,1,0])],
     [2.2,BPO([378,40,1.04,1.1,26,0],[114,60,1,1,16,0],[.35,.15,.92,.12,.09,.02,.8,0])],
@@ -6938,7 +6956,7 @@ function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#4638
     if(W[1]>-.12){const sd=(W[0]-S[0])*(E[1]-S[1])-(W[1]-S[1])*(E[0]-S[0])<0?-1:1;W[1]=-.12;const k=ik2(S,W,l1,l2,sd);E[0]=k[0][0];E[1]=k[0][1];W=k[1]}
     {const m=Math.asin(clamp((-.03-W[1])/.36,-1,1));let v=Math.atan2(Math.sin(ap),Math.cos(ap));if(v>m&&v<Math.PI-m)v=v<2.3?m:Math.PI-m;ap=v}
     const col=dark?sh(fur,.1):fur,f1=.5+.5*Math.cos(a2-a1+Math.PI),R=[.15,.128+.02*f1,.108,.106,.09].map((r,i)=>r/Math.sqrt(i<2?q[o+2]:i>2?q[o+3]:(q[o+2]+q[o+3])/2)),c=Math.cos(a2),n=Math.sin(a2);
-    const L=limbShape(S,E,[W[0]-c*.075,W[1]-n*.075],R),lo=mix(col,dark?sh(fur2,.1):fur2,dark?.4:.62);
+    const L=limbShape(S,E,[W[0]-c*.075,W[1]-n*.075],R),lo=mix(col,dark?sh(fur2,.1):fur2,dark?.15:.62);
     // fur with a soft shade along its lower, back side
     const part=(f,o)=>{g.lineWidth=OLW*1.42/K;g.strokeStyle=OUT;g.lineJoin='round';g.lineCap='round';g.stroke(o);fl(f,lo);g.save();g.clip(f);g.fillStyle=col;g.globalAlpha*=.3;for(let i=1;i<9;i++){g.save();g.translate(.0085*i,-.0095*i);g.fill(L.f);g.restore()}g.restore()};
     part(L.f1,L.o1);
