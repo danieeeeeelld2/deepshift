@@ -139,11 +139,16 @@ function wbBack(L){const {w,h,rail,by}=L,R=mulb(17);
   at.filter(x=>x>-20&&x<w+20).forEach(x=>{cel(wbR(x-6.5,ly-lr-6,13,rail-ly+lr+6+4,2.4),WBC.iron,{sd:3,dx:.8,lw:1});stk(SO([x-3.4,ly-lr,x-3.4,rail-6]),.6,'rgba(214,222,224,.4)');wbNail(x,ly-lr*.2,2.7,'#7f868a');wbNail(x,ly+lr*.66,2.7,'#7f868a')});
   {const y=rail,p=wbR(-8,y-4,w+16,8.4,1.5);fl(wbR(-8,y+1,w+16,8,1),'rgba(20,10,5,.4)');cel(p,'#6a7074',{sd:0,lw:1});fl(rectP(-8,y-3.4,w+8,y-1),'rgba(222,230,232,.5)');fl(rectP(-8,y+2,w+8,y+4),'rgba(24,20,18,.3)');at.forEach(x=>wbNail(x,y+.4,2.5,'#8d9498'))}
   wbTop(L)}
-// the bench: thick old boards seen from above, the front edge and the apron under it
-function wbTop(L){const {w,h,by,front}=L,H=front-by,n=Math.max(2,Math.round(H/84));
+// the bench: thick old boards seen from above and a little from the front, the front edge and the apron under it. The boards grow wider toward the
+// viewer, and no joint runs along an edge of what always lies on them, along a tool's handle, or out of the belt's tip
+function wbJoints(L){const {by,front,belt:B,tray:T}=L,H=front-by,n=Math.max(2,Math.round(H/84)),lt=T.lt||0,t0=T.y-T.R-10-lt,N=L.note,far=(y,w,r)=>[y,w,r||14],e=[far(B.y-12.5*B.z,3),far(B.y,3),far(B.y+12.5*B.z,3),far(B.y-29*B.k,1),far(B.y+25*B.k,1),far(t0,3),far(t0+T.R*2+20+lt,3),far(L.wp.y,3,27),far(L.lan.y+7*L.lan.s,1),far(L.ed.y+L.ed.s*.5,1)],o=[by];
+  if(N)e.push(far(N.y-N.h/2,2),far(N.y+N.h/2,2));if(L.go.y<front)e.push(far(L.go.y-L.go.h/2,2),far(L.go.y+L.go.h/2,2),far(L.vs.y-L.vs.s*.51,1),far(L.vs.y+L.vs.s*.51,1));
+  let sum=0,at=0;for(let i=0;i<n;i++)sum+=1+.34*i;for(let i=0;i<n-1;i++){at+=1+.34*i;const y0=by+H*at/sum;let b=[9e9,y0];for(let d=-22;d<=22;d++){const y=y0+d,c=e.reduce((s,[v,w,r])=>s+w*Math.max(0,1-Math.abs(y-v)/r)**2,.6*(d/20)**2);if(c<b[0])b=[c,y]}o.push(b[1])}
+  o.push(front);return o}
+function wbTop(L){const {w,h,by,front}=L,H=front-by,ys=wbJoints(L),n=ys.length-1;
   {const s=g.createLinearGradient(0,by-26,0,by);s.addColorStop(0,'rgba(18,9,5,0)');s.addColorStop(1,'rgba(18,9,5,.62)');g.fillStyle=s;g.fillRect(0,by-26,w,26)}
   // one long plank after another; a knot only where nothing will lie on it
-  const kn=L.desk?{1:.165,3:.05}:{};let y=by;const cs=['#7d5840','#76523b','#815c44','#78543d'],ys=[by];for(let i=1;i<n;i++)ys.push(by+H*(i+(i%2?.06:-.05))/n);ys.push(front);
+  const kn=L.desk?{1:.165,3:.05}:{};const cs=['#7d5840','#76523b','#815c44','#78543d'];
   for(let i=0;i<n;i++)wbPlank(-14,ys[i],w+14,ys[i+1],cs[i%4],i*7+3,{kn:kn[i]?undefined:0,kx:kn[i]});
   // the back edge, in the wall's shadow; the front edge catches the light
   {const s=g.createLinearGradient(0,by,0,by+22);s.addColorStop(0,'rgba(24,12,6,.42)');s.addColorStop(1,'rgba(24,12,6,0)');g.fillStyle=s;g.fillRect(0,by,w,22)}
@@ -180,22 +185,26 @@ function wbBeltFront(L){const B=L.belt,k=B.k,y=B.y;for(let i=2;i<4;i++){const {x
 // the miner's lantern: a brass-bound tank, a glass in its wire guard, a vented cap and a bail to carry it. Seen a little from above; stands on (0,0)
 function wbLantern(t,fl_){const f=fl_||1;
   shadowE(2,2,36,11,.62,'#1a0c05');
-  // the bail, thrown back
-  WWIRE(new Path2D('M-20-55C-30-87-16-107 0-107C16-107 30-87 20-55'),2.7,'#5b6064','#9aa2a6');
+  // the bail stands up behind the cap; it turns on two bolts in the cap's rim
+  WWIRE(new Path2D('M-20.500-71.500C-27.500-90-18-110 0-110C18-110 27.500-90 20.500-71.500'),2.7,'#5b6064','#9aa2a6');
   // the tank: a low round box, seen a little from above, with a brass band
   const tk=WV('M-24-17C-25.500-11-25.500-5-24-.5C-16 8 16 8 24-.5C25.500-5 25.500-11 24-17Z',-25.5,-17,25.5,6);WBL(tk,'#6b5a4a',6,3,.12,.14);
   const bd=WV('M-25-11.500C-16-3 16-3 25-11.500L25-6C16 2.500-16 2.500-25-6Z',-25,-12,25,1);WBL(bd,'#c29a48',2.4,1.8,.16,.12);
   const ld=ELL(0,-17,24,6.6);WBL(ld,'#7d6a58',2,1.8,.12,.1);
-  const br=WV('M-15-23L15-23L16.500-18C10-13-10-13-16.500-18Z',-17,-23,17,-14);WBL(br,'#c29a48',2,1.6,.16,.12);
+  // the guard's ring runs right round the glass: its far half first
+  const gr=(a,b)=>{const p=new Path2D();p.ellipse(0,-44,21.8,5.6,0,a,b);WWIRE(p,1.7,'#5b6064')};gr(Math.PI,TAU);
   // the glass, full of light, and the flame on its wick
   const gl=WV('M-13.500-22.500C-24-34-23-52-12-64L12-64C23-52 24-34 13.500-22.500C8-19-8-19-13.500-22.500Z',-23,-64,23,-20);cel(gl,'#ffe28a',{sd:0,lw:1});g.save();g.clip(gl);const G=g.createRadialGradient(0,-37,3,0,-42,28);G.addColorStop(0,'!#fff3c2');G.addColorStop(.38,'!#ffe193');G.addColorStop(1,'!#e59a3c');g.fillStyle=G;g.fillRect(-26,-66,52,50);
   const s=.94+.1*Math.sin(t*9.1)+.06*Math.sin(t*23.7),lx=(Math.sin(t*5.3)*1.3).toFixed(2),ty=(-33-19*s*f).toFixed(1);fl(rectP(-3,-26,3,-18),'#5a3a22');
   fl(WV(`M0-24C-7-24-9.500-30-7-36C-5-41-1.500-43 ${lx} ${ty}C2.500-45 5-41 7-36C9.500-30 7-24 0-24Z`,-10,-56,10,-24),'!#f58f22');fl(WV(`M0-24.500C-4.600-24.500-6-29-4.200-33C-2.800-36.200-.8-38 ${(lx*.6).toFixed(2)} ${(-29-12*s*f).toFixed(1)}C1.600-38.500 3-36 4.200-33C6-29 4.600-24.500 0-24.500Z`,-6,-44,6,-24),'!#ffd34f');fl(EL(0,-28,2.2,3.4,0),'!#fff6cf');
   fl(EL(-14,-46,2,8,.2),'rgba(255,255,246,.7)');g.restore();ink(gl,1);
-  WWIRE(new Path2D('M-18-45C-10-37.500 10-37.500 18-45'),1.7,'#5b6064');[-1,1].forEach(d=>WWIRE(new Path2D(`M${d*8}-20.500C${d*12}-36 ${d*11}-54 ${d*7}-62`),1.7,'#5b6064'));
+  gr(0,Math.PI);[-1,1].forEach(d=>WWIRE(new Path2D(`M${d*8}-19C${d*12}-36 ${d*11}-54 ${d*7}-62`),1.7,'#5b6064'));
+  // glass and guard stand in the burner's ring
+  const br=WV('M-15.500-24C-9-18.500 9-18.500 15.500-24L17-18C10-12.500-10-12.500-17-18Z',-17,-24,17,-13.5);WBL(br,'#c29a48',2,1.6,.16,.12);
   const cr=WV('M-15-64C-8-58.500 8-58.500 15-64L13-72C6-67-6-67-13-72Z',-15,-72,15,-59);WBL(cr,'#c29a48',2,1.6,.16,.12);
   const cp=WV('M-19.500-71C-11-63.500 11-63.500 19.500-71C15.500-79 9.500-84 8.500-89L-8.500-89C-9.500-84-15.500-79-19.500-71Z',-20,-89,20,-65);WBL(cp,'#5b6064',5,2.6,.14,.13);[-7.500,0,7.500].forEach(x=>{g.save();g.lineCap='round';g.lineWidth=2.6;g.strokeStyle='#ffcf6a';g.beginPath();g.moveTo(x*.96,-73.5+Math.abs(x)*-.12);g.lineTo(x*.8,-77.5+Math.abs(x)*-.1);g.stroke();g.restore()});
-  WBL(WV('M-9.500-89C-5-84.500 5-84.500 9.500-89L8.500-95L-8.500-95Z',-10,-95,10,-85),'#6d747a',2.4,1.8,.14,.12);const lt=ELL(0,-95,8.5,2.9);WBL(lt,'#7f868a',1.4,1.4,.14,.1)}
+  WBL(WV('M-9.500-89C-5-84.500 5-84.500 9.500-89L8.500-95L-8.500-95Z',-10,-95,10,-85),'#6d747a',2.4,1.8,.14,.12);const lt=ELL(0,-95,8.5,2.9);WBL(lt,'#7f868a',1.4,1.4,.14,.1);
+  [-1,1].forEach(d=>{const x=d*20.2;cel(CIR(x,-71.5,3.4),'#8b9296',{sd:1.2,dx:.6,lw:.9});fl(CIR(x-.9,-72.5,1),'rgba(255,250,236,.7)')})}
 // one board: planks held together by the two iron straps it hangs from, the title burnt into the top plank, and whatever holds its gear
 function wbBoard(L,i){const b=L.B[i],W=b.w,H=L.bh,x0=-W/2,x1=W/2,K0=WBB[i],fs=L.desk?25:L.low?18:lerp(20,24,clamp((L.bh-240)/110,0,1)),ys=b.ys;
   {const s=wbR(x0+3,4,W+2,H+4,5);g.save();g.shadowColor='rgba(14,6,3,.75)';g.shadowBlur=11*L.q*dpr;g.shadowOffsetX=4*L.q*dpr;g.shadowOffsetY=6*L.q*dpr;fl(s,'#2a1810');g.restore()}
