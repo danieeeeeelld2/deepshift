@@ -54,7 +54,7 @@ const ABLD=[
   {w:'pick',e:'sharp',sk:['slam','smoke'],sp:['fire','bolt'],pk:['bers','tonic','tonic'],r:['mirror','tooth','fork','bell']},
   {w:'hammer',e:'venom',sk:['slam','shield'],sp:['wall','fire'],pk:['bers','skin','tonic'],r:['mirror','shackle','toad!','tally!']},
   {w:'pick',e:'sharp',sk:['slam','smoke'],sp:['fire','bolt'],pk:['bers','quick','bers'],r:['hglass','tooth','fork!','bell']}];
-const AVS={duo:{n:'Rat and Brute',d:'A Tunnel Rat, then a Mole Brute.'},pack:{n:'Rat pack',d:'Four rats from both sides. They take turns to bite.'},elite:{n:'Elite Brute',d:'Tougher, and it swipes twice.'},king:{n:'Burrow King',d:'The guardian of World 1. He digs under you and calls rats.'}};
+const AVS={duo:{n:'Rat and Brute',d:'A Tunnel Rat, then a Mole Brute.'},pack:{n:'Rat pack',d:'Four rats from both sides. They take turns to bite.'},elite:{n:'Elite Brute',d:'Tougher, and it swipes twice.'},king:{n:'Burrow King',d:'The guardian of World\u00a01. He digs under you and calls rats.'}};
 const LDEF={w:'pick',e:'sharp',sk:['slam','shield'],sp:['fire','bolt'],pk:['tonic','bers','skin'],r:[],vs:'duo'};
 let LO=JSON.parse(JSON.stringify(LDEF));// a ?go= link (duo, pack, elite, king) starts its fight at once, with this build, and leaves the saved one alone.
 // &w=pick, hammer or dagger puts that weapon in his hands. ?go=out starts with one health and ?go=won with creatures of one health: they lead straight to the sign at the end.
@@ -468,8 +468,10 @@ function actHud(){if(!A)return;const p=A.p;setH($('fph'),Math.ceil(p.hp)+' / '+p
   const rb=$('fgd').querySelector('.rc');rb.classList.toggle('out',A.t-(A.noR??-9)<.32);[...rb.children].forEach((q,i)=>{const v=clamp(p.rc-i,0,1),h=Math.floor(100*v)+'%';if(q.firstChild.style.height!==h)q.firstChild.style.height=h;q.classList.toggle('on',v>=1)});
   $('fgd').classList.toggle('poor',p.rc<1);$('fst').classList.toggle('ch',p.crit>0||!!(p.ch&&p.ch.t>=A.W.hv.ch))}
 /* ---- choosing a build: everything is open. Tap to take or leave; the last thing you tapped is explained at the bottom ---- */
-const icoV=k=>{const f=(kk,x,y,s,q)=>tf(x,y,s,()=>{g.scale(-1,1);(kk==='rat'?ratArt:bruteArt)(Object.assign({t:0,br:0,seed:1},q||{}))});
-  if(k==='duo'){f('brute',.14,.36,.52);f('rat',-.06,.44,.44)}else if(k==='pack'){f('rat',.06,.1,.4);f('rat',-.04,.27,.42);f('rat',.06,.44,.44)}else if(k==='elite'){g.save();g.globalCompositeOperation='lighter';rglow(0,-.05,.62,'#e8a020',.6);g.restore();f('brute',.09,.42,.58)}else f('brute',.09,.44,.56,{king:1})};
+// who waits for you, as portraits: w x h is the frame they are cut off by
+const icoV=(k,w,h)=>{const f=(n,q,x,y,s)=>tf(x*w,h/2-s*y,s,()=>ICO(n,q)),s=Math.min(w,h*1.1);
+  if(k==='duo'){f('mole',0,.07,.42,s*.84);f('rat',1,-.23,.4,s*.56)}else if(k==='pack'){f('rat',1,-.23,.62,s*.6);f('rat',1,.2,.74,s*.56);f('rat',1,.06,.34,s*.74)}
+  else if(k==='elite'){g.save();g.globalCompositeOperation='lighter';rglow(0,0,s*.66,'#e8a020',.6);g.restore();f('mole',0,-.02,.4,s*1.04)}else f('mole',1,-.02,.36,s*.88)};
 /* ---- the sign at the end of a fight: planks in a frame of logs, lashed with rope, let down on two ropes from the dark above.
    Everything is drawn in units of 100 css px around the text and buttons, so logs, planks, nails and rope keep their natural size ---- */
 // a log lying from x0 to x1: round, barked, a knot, and both sawn ends showing their rings. It is drawn upright when up is set
