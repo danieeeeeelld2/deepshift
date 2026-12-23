@@ -15,7 +15,7 @@
 save=function(){};
 const AQ={spd:3.1,hp:100,sta:4,staR:1.9,
   flinchCd:1.2,stopCd:3,roll:{T:.36,dist:1.9,inv:.3,perf:.17,n:3,cd:1.5},hold:.2,heavyCost:1,
-  mana0:30,cast:.24,fire:{v:8.5,d:26,burn:3,burnD:3},manaD:.35,manaPerf:25,manaT:.8,
+  mana0:50,cast:.24,fire:{v:8.5,d:26,burn:3,burnD:3,far:4.6,R:1.1,w:1,h:.52,T:4,boom:.6,B:.84},manaD:.35,wait:.4,manaPerf:25,manaT:.8,
   crit:2,critT:1.8,open:1.5,slowT:.5,slowK:.3,stop:.05,land:.1,
   hitAt:.55,venMax:45,venD:.2,venLast:5,cutMax:24,base:11};
 /* ---- the weapons. Tap: a strike. Hold: a heavy blow, charged while you hold and swung when you let go (one breath); it stops a wind-up.
@@ -37,7 +37,7 @@ const AEDGE={sharp:{n:'Sharp edge',d:'Every blow of your weapon hits 12% harder.
 /* ---- skills, spells, potions and relics: v2's own, with their numbers and lines fitted to active fights ---- */
 const ASK={slam:{cd:8,st:1,d:'Hits everything around you and stops every wind-up.'},smoke:{cd:6,st:0,d:'Vanish and hop back. If a blow lands in the smoke, it counts as a Perfect and your skills are ready again.'},
   shield:{cd:12,st:1,d:'For 6 seconds, stones soak 25 damage and throw half of it back.'},det:{cd:7,st:1,d:'A blast in front of you. It also sets off all the venom and Cuts on what it hits.'}};
-const ASP={fire:{m:50,d:'Flies ahead, hits hard, burns, and stops a wind-up.'},wall:{m:50,d:'Stones rise in front of you. Creatures stop at them, and they take one blow whole.'},
+const ASP={fire:{m:50,d:'Bursts where it hits, throws small ones back, and leaves the ground burning.'},wall:{m:50,d:'Stones rise in front of you. Creatures stop at them, and they take one blow whole.'},
   cloud:{m:45,d:'8 venom on every creature.'},bolt:{m:75,d:'Strikes every creature and stuns it for a moment.'}};
 const APT={tonic:{d:'Heals 30.'},bers:{d:'For 15 seconds you hit 40% harder, and take 15% more.'},skin:{d:'For 15 seconds blows do half damage to you.'},quick:{d:'For 15 seconds you strike a third faster.'}};
 POT.quick={n:'Quickdraw',c:'#e8f070'};// only in this fight: v2's shop no longer sells it
@@ -106,7 +106,7 @@ function actNew(round){F=arenaFloor(2);WD=F;scene='mine';const R=ARND(round);
     rel:aBelt(),W:AW[LO.w],
     p:{x:ALEN/2,vx:0,face:1,hp:AQ.hp,max:AQ.hp,sta:AQ.sta,rc:AQ.roll.n,mana:AQ.mana0,sw:null,swQ:0,swN:0,swEnd:-9,ch:null,roll:null,cast:null,hurt:0,inv:0,crit:0,fr:0,mv:false,mw:0,kb:0,idle:0,
       cd:[0,0],sh:0,shT:0,smoke:0,smx:0,smD:0,hop:null,bers:0,skin:0,quick:0,pk:LO.pk.slice(),potCd:0},
-    foes:[],shots:[],pops:[],parts:[],zaps:[],fx:[],puffs:[],wall:null,in:{L:0,R:0,st:0,stT:0,last:0,lastT:-9}};
+    foes:[],shots:[],fires:[],booms:[],soot:[],pops:[],parts:[],zaps:[],fx:[],puffs:[],wall:null,in:{L:0,R:0,st:0,stT:0,last:0,lastT:-9,q:null}};
   A.foes=aFoeSet(R);if(round===1&&LO.vs==='duo')A.foes[1].wait=1;
   camX=aCamAt(A.p.x-VW/2)}
 // the view shows a little past both ends, so he is never cut off at the edge; a screen wider than the chamber shows it whole and centred
@@ -126,7 +126,14 @@ const aPtr=new Map();
 function aHitT(x,y){let best=null,bd=1e9;for(const [id,c] of ACTL){const r=$(id).getBoundingClientRect();if(!r.width)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2+10,d=(x-cx)**2+(y-cy)**2;if(d<=rad*rad&&d<bd){bd=d;best=c}}return best}
 function aBtn(c,on){const id=(ACTL.find(q=>q[1]===c)||[])[0];if(id)$(id).classList.toggle(c==='L'||c==='R'?'on':'dn',!!on)}
 function aPress(c){if(!A||A.phase!=='fight')return;const I=A.in;
-  if(c==='L'||c==='R'){I[c]=1;I.last=c==='L'?-1:1}else if(c==='strike'){I.st=1;I.stT=A.t;aStrike()}else if(c==='roll')aRoll();else if(c[0]==='s')aSkill(+c[1]);else if(c[0]==='m')aCast(+c[1]);else if(c[0]==='p')aDrink(+c[1]);aBtn(c,1)}
+  if(c==='L'||c==='R'){I[c]=1;I.last=c==='L'?-1:1}else if(c==='strike'){I.st=1;I.stT=A.t;aStrike()}else{const r=aGo(c);I.q=r===2?{c,t:A.t}:null;aTell(c,r)}aBtn(c,1)}
+// what a press comes to: 1 he does it, 0 he can't (not ready, no breath, no mana), 2 he is in the middle of something, 3 nothing to answer.
+// A press that comes a moment too early isn't lost: the newest one waits until he is free. A strike has its own place in the line and never pushes it out
+const aGo=c=>A.end?3:c==='roll'?aRoll():c[0]==='s'?aSkill(+c[1]):c[0]==='m'?aCast(+c[1]):aDrink(+c[1]);
+function aWaited(){const I=A.in,q=I.q;if(!q)return false;const r=A.t-q.t>AQ.wait?3:aGo(q.c);if(r===2)return false;I.q=null;aTell(q.c,r);return r===1}
+// the button answers: it lights up when he does it, and shakes its head when he can't
+function aTell(c,r){const e=$((ACTL.find(q=>q[1]===c)||[])[0]);if(!e||!e.animate||r>1||c==='roll'&&!r)return;
+  if(r)e.animate([{filter:'brightness(1.45)'},{filter:'brightness(1)'}],{duration:240,easing:'ease-out'});else e.animate([{translate:'0'},{translate:'-4px'},{translate:'4px'},{translate:'-2px'},{translate:'0'}],{duration:260})}
 function aRel(c){if(!A)return;const I=A.in;if(c==='L'||c==='R'){I[c]=0;I.lastT=A.t}else if(c==='strike'){I.st=0;aLoose()}aBtn(c,0)}
 addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#acard,#wbgo,#abld,#snd,#set'))return;e.stopPropagation();e.preventDefault();if(WB.on){wbDown(e);return}const c=aHitT(e.clientX,e.clientY);aPtr.set(e.pointerId,c);if(c)aPress(c)},true);
 // a thumb sliding onto Walk or Strike takes it up; every other button needs its own tap, so a slide across them never fires one
@@ -145,7 +152,9 @@ const aBusy=()=>A.p.hurt>0||!!A.end;
 const aPInv=()=>A.p.inv>0||!!(A.p.roll&&A.p.roll.t<AQ.roll.inv);
 const aFast=()=>A.p.quick>0?1.35:1;
 const aLock=()=>{const p=A.p;return !!(p.sw&&p.sw.t>=p.sw.W.wu&&p.sw.t<p.sw.W.wu+p.sw.W.act)};
-function aStrike(){const p=A.p;if(aBusy()||p.cast||p.hop)return;if(p.roll||p.sw){p.swQ=1;return}aSwing(A.t-p.swEnd<A.W.chain?p.swN:0)}
+function aStrike(){const p=A.p;if(A.end)return;if(aBusy()||p.cast||p.hop||p.roll||p.sw){p.swQ=1;return}aSwing(A.t-p.swEnd<A.W.chain?p.swN:0)}
+// free again: what he was asked for in the meantime
+function aFree(){const p=A.p;if(aWaited())return;if(aHold())aCharge();else if(p.swQ)aSwing(A.t-p.swEnd<A.W.chain?p.swN:0)}
 function aAim(){const p=A.p,I=A.in,d=I.L&&I.R?I.last:I.R?1:I.L?-1:0;
   if(d)p.face=d;else{const f=aNear();if(f&&Math.sign(f.x-p.x)!==p.face&&Math.abs(f.x-p.x)<1.9&&!A.foes.some(o=>aSolid(o)&&(o.x-p.x)*p.face>0&&Math.abs(o.x-p.x)<1.5))p.face=-p.face}}
 function aSwing(i){const p=A.p,L=A.W.sw;i%=L.length;aAim();p.sw={i,W:L[i],t:0,q0:p.lq||QR,hit:new Set()};p.ch=null;p.swQ=0;p.swN=(i+1)%L.length;snd(LO.w==='hammer'||L[i].big?'swH':LO.w==='dagger'?'swL':'swM');if(L[i].big)grunt(.8)}
@@ -155,10 +164,11 @@ const aHold=()=>A.in.st&&A.t-A.in.stT>AQ.hold;
 function aCharge(){const p=A.p;if(p.ch||p.sta<AQ.heavyCost)return;p.ch={t:0,q0:p.lq||QR}}
 // a tap he has no breath or mana for: the word once, and for breath one soft sigh. Then it stays quiet however often he taps, until he stops for a moment
 function aNo(w,c){const q=A.noW!==w||A.t-A.noT>1.6;A.noW=w;A.noT=A.t;if(w==='No breath')A.noB=A.t;if(!q)return;aPop(A.p.x,1.36,w,c,.26,1);if(w==='No breath')snd('puff')}
-function aRoll(){const p=A.p,I=A.in;if(aBusy()||p.roll||p.cast||p.hop)return;if(aLock())return;// not out of the blow itself
-  if(p.rc<1){if(A.t-(A.noT2??-9)>1.6)snd('puff');A.noT2=A.noR=A.t;return}// none left: the three circles shake, with one soft sigh
+function aRoll(){const p=A.p,I=A.in;if(p.roll&&AQ.roll.T-p.roll.t>.15)return 3;// a second tap in a fright is no second roll, one near the end of the first is
+  if(p.rc<1){if((1-p.rc)*AQ.roll.cd<AQ.wait)return 2;if(A.t-(A.noT2??-9)>1.6)snd('puff');A.noT2=A.noR=A.t;return 0}// none left: the three circles shake, with one soft sigh
+  if(aBusy()||p.roll||p.cast||p.hop||aLock())return 2;// not out of the blow itself
   const held=I.L&&I.R?I.last:I.R?1:I.L?-1:0,dir=held||(A.t-I.lastT<.3&&I.last?I.last:p.face);
-  p.rc-=1;p.sw=null;p.ch=null;p.swQ=0;p.roll={t:0,dir,x0:p.x,perf:0};p.face=dir;aBurst(p.x,.05,'#a89070',5);snd('roll')}
+  p.rc-=1;p.sw=null;p.ch=null;p.swQ=0;p.roll={t:0,dir,x0:p.x,perf:0};p.face=dir;aBurst(p.x,.05,'#a89070',5);snd('roll');return 1}
 function aPlayer(dt){const p=A.p,I=A.in,W0=A.W;
   p.inv=Math.max(0,p.inv-dt);p.hi=Math.max(0,(p.hi||0)-dt);p.crit=Math.max(0,p.crit-dt);p.potCd=Math.max(0,p.potCd-dt);['bers','skin','quick'].forEach(k=>p[k]=Math.max(0,p[k]-dt));p.cd=p.cd.map(c=>Math.max(0,c-dt));
   p.smoke=Math.max(0,p.smoke-dt);if(p.shT>0){p.shT-=dt;if(p.shT<=0)p.sh=0}
@@ -167,12 +177,13 @@ function aPlayer(dt){const p=A.p,I=A.in,W0=A.W;
   if(!A.end)p.mana=Math.min(100,p.mana+AQ.manaT*dt);
   if(!A.end&&!A.hgN&&p.hp>0&&p.hp<p.max*.3){const h=aRl('hglass');if(h.length){A.hgN=1;A.half=Math.max(...h.map(q=>q.v));aPop(p.x,1.8,'The dust runs!',ACO.good,.3,1);snd('stag',.9,.7)}}
   if(p.kb){const s=Math.sign(p.kb)*Math.min(Math.abs(p.kb),dt*7);p.x+=s;p.kb-=s;if(Math.abs(p.kb)<1e-3)p.kb=0}
-  if(p.hurt>0||A.end){p.hurt=Math.max(0,p.hurt-dt);p.vx=0;p.mv=false;p.mw+=(0-p.mw)*Math.min(1,dt*11);aClampP();return}
+  if(p.hurt>0||A.end){p.hurt=Math.max(0,p.hurt-dt);p.vx=0;p.mv=false;p.mw+=(0-p.mw)*Math.min(1,dt*11);aClampP();if(!p.hurt&&!A.end)aFree();return}
+  if(A.in.q)aWaited();
   const dir=I.L&&I.R?I.last:I.R?1:I.L?-1:0;
-  if(p.hop){const h=p.hop,k0=eo(h.t/.26);h.t=Math.min(.26,h.t+dt);p.x+=h.d*(eo(h.t/.26)-k0);aClampP(true);p.mv=false;p.mw=0;if(h.t>=.26){p.hop=null;aClampP()}return}
+  if(p.hop){const h=p.hop,k0=eo(h.t/.26);h.t=Math.min(.26,h.t+dt);p.x+=h.d*(eo(h.t/.26)-k0);aClampP(true);p.mv=false;p.mw=0;if(h.t>=.26){p.hop=null;aClampP();aFree()}return}
   if(p.roll){const R=p.roll,T=AQ.roll.T,k0=eo(R.t/T);R.t=Math.min(T,R.t+dt);p.x+=R.dir*AQ.roll.dist*(eo(R.t/T)-k0);aClampP(true);p.mv=false;p.mw=0;
-    if(R.t>=T){p.roll=null;aClampP();if(aHold())aCharge();else if(p.swQ)aSwing(A.t-p.swEnd<W0.chain?p.swN:0)}return}
-  if(p.cast){p.cast.t+=dt;p.vx=0;p.mv=false;if(p.cast.t>=AQ.cast){const k=p.cast.k;p.cast=null;aSpell(k)}return}
+    if(R.t>=T){p.roll=null;aClampP();aFree()}return}
+  if(p.cast){p.cast.t+=dt;p.vx=0;p.mv=false;if(p.cast.t>=AQ.cast){const k=p.cast.k;p.cast=null;aSpell(k);aFree()}return}
   let spdK=1;
   if(p.sw){const s=p.sw,W=s.W;s.t+=dt*aFast();const a0=W.wu+W.act*AQ.hitAt,a1=W.wu+W.act;
     if(s.t>=a0&&s.t<a1+dt)aHits(s,W);
@@ -210,32 +221,32 @@ function aRupture(f,k){const n=f.cut,v=f.ven;if(n+v<1)return;const q=Math.round(
 function aStun(f,T){if(f.dead)return;aCancel(f);f.stun=Math.max(f.stun,T)}
 
 /* ---- skills: two slots with cooldowns ---- */
-function aSkill(i,free,pw){const p=A.p,k=free||LO.sk[i];if(!k||A.end)return;
-  if(!free){if(aBusy()||p.roll||p.cast||p.hop||p.cd[i]>0||aLock())return;if(p.sta<ASK[k].st){aNo('No breath',ACO.say);return}p.sta-=ASK[k].st;p.cd[i]=ASK[k].cd;p.sw=null;p.ch=null;A.lastSk=k}
+function aSkill(i,free,pw){const p=A.p,k=free||LO.sk[i];if(!k||A.end)return 3;
+  if(!free){if(p.cd[i]>AQ.wait)return 0;if(p.sta<ASK[k].st){aNo('No breath',ACO.say);return 0}if(aBusy()||p.roll||p.cast||p.hop||p.cd[i]>0||aLock())return 2;p.sta-=ASK[k].st;p.cd[i]=ASK[k].cd;p.sw=null;p.ch=null;A.lastSk=k}
   const crit=!!free&&aRl('trumpet').length>0,m=(pw||1)*(crit?aMul('trumpet')*aCritK():1)*aPow();
   if(k==='slam'){A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-p.x)>2.5+aR(f)*.5)return;aStag(f,LO.w==='hammer'?.4:0);aDmg(f,25*m,{skill:1,crit,big:1,stopw:1,kb:.6*(Math.sign(f.x-p.x)||1)})});A.shake=Math.max(A.shake,8);A.fx.push({k:'slam',x:p.x,t:0});aBurst(p.x,.1,'#b89a78',14);snd('slam');if(!free){p.slam=.22;grunt()}}
   else if(k==='smoke'){p.smoke=.85;p.smx=p.x;p.smD=0;p.inv=Math.max(p.inv,.45);if(!free){const room=d=>{const x=p.x+d*2.1;return x<.6||x>ALEN-.6?-1:Math.min(5,...A.foes.filter(aSolid).map(f=>Math.abs(f.x-x)))};const d=room(-p.face)>=room(p.face)?-p.face:p.face;p.hop={t:0,d:d*2.1}}aBurst(p.x,.6,'#a8a098',10);snd('smoke')}
   else if(k==='shield'){p.sh=p.shM=Math.round(25*(pw||1)*(crit?aMul('trumpet'):1));p.shT=6;snd('stoneUp');aBurst(p.x+p.face*.3,.8,'#a8a090',8)}
   else if(k==='det'){const x=p.x+p.face*1.15;A.fx.push({k:'boom',x,t:0});A.shake=Math.max(A.shake,8);snd('boom');aBurst(x,.5,'#f4a050',12);A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-x)>1.35+aR(f)*.6)return;aDmg(f,22*m,{skill:1,crit,big:1,stopw:1,kb:.5*(Math.sign(f.x-p.x)||1)});if(!f.dead)aRupture(f,1.15*(pw||1))})}
-  if(free){aPop(p.x,1.8,SKILL[k].n+'!',ACO.good,.28,1);pluck(.6,2)}}
-/* ---- spells: the arm goes up for a moment, then the spell goes off ---- */
-function aCast(i){const p=A.p,k=LO.sp[i];if(!k||aBusy()||p.roll||p.cast||p.hop)return;if(p.mana<ASP[k].m){aNo('No mana',ACO.say);return}
-  if(p.sw&&p.sw.t<p.sw.W.wu+p.sw.W.act)return;p.sw=null;p.ch=null;p.mana-=ASP[k].m;p.cast={t:0,k};p.swQ=0;snd('page')}
-function aSpell(k){const p=A.p;
-  if(k==='fire'){A.shots.push({x:p.x+p.face*.55,y:.95,dir:p.face,t:0});snd('fire')}
+  if(free){aPop(p.x,1.8,SKILL[k].n+'!',ACO.good,.28,1);pluck(.6,2)}return 1}
+/* ---- spells: a short gesture, then the spell goes off, and only then the mana is spent: a blow in between costs him the spell, not the mana ---- */
+function aCast(i){const p=A.p,k=LO.sp[i];if(!k)return 3;if(p.mana<ASP[k].m){aNo('No mana',ACO.say);return 0}
+  if(aBusy()||p.roll||p.cast||p.hop||p.sw&&p.sw.t<p.sw.W.wu+p.sw.W.act)return 2;p.sw=null;p.ch=null;p.cast={t:0,k};p.swQ=0;snd(k==='fire'?'fire':'page');return 1}
+function aSpell(k){const p=A.p;p.mana-=ASP[k].m;
+  if(k==='fire'){const x=p.x+p.face*.92;A.shots.push({x,x0:x,y:.52,d:0,dir:p.face,t:0});p.thr=ATHR;snd('swH',.8)}
   else if(k==='wall'){A.wall={x:clamp(p.x+p.face*.85,.5,ALEN-.5),t:0,side:p.face};A.foes.forEach(f=>{if(aSolid(f)&&Math.abs(f.x-A.wall.x)<aR(f)+.2)f.x=clamp(A.wall.x+p.face*(aR(f)+.22),.4,ALEN-.4)});snd('stoneUp',1.15);aBurst(A.wall.x,.1,'#a59c8e',10)}
   else if(k==='cloud'){A.foes.forEach(f=>{if(!aSolid(f))return;aVenom(f,8);A.puffs.push({x:f.x,y:aBody(f)*.6,t:0})});snd('cloud')}
   else{A.foes.forEach(f=>{if(!aSolid(f))return;A.zaps.push({x:f.x,y:aBody(f)*.5,t:0,s:Math.random()*9});aDmg(f,26*aPow(),{spell:1,big:1});if(!f.dead)aStun(f,AEN[f.k].boss?.3:.7)});A.shake=Math.max(A.shake,7);snd('bolt')}}
-function aDrink(i){const p=A.p,k=p.pk[i];if(!k||A.end||p.potCd>0)return;p.pk[i]=null;p.potCd=1;if(k==='tonic'){const h=Math.min(30,p.max-p.hp);p.hp+=h;aPop(p.x,1.4,'+'+Math.ceil(h),ACO.leaf,.34)}else{p[k]=15;aPop(p.x,1.36,POT[k].n+'!',ACO.good,.28,1);aBurst(p.x,.9,POT[k].c,8)}snd('drink')}
+function aDrink(i){const p=A.p,k=p.pk[i];if(!k)return 3;if(p.potCd>0)return p.potCd<AQ.wait?2:0;if(k==='tonic'&&p.hp>=p.max)return 0;p.pk[i]=null;p.potCd=1;if(k==='tonic'){const h=Math.min(30,p.max-p.hp);p.hp+=h;aPop(p.x,1.4,'+'+Math.ceil(h),ACO.leaf,.34)}else{p[k]=15;aPop(p.x,1.36,POT[k].n+'!',ACO.good,.28,1);aBurst(p.x,.9,POT[k].c,8)}snd('drink');return 1}
 
 /* ---- the creatures ---- */
 // what a blow sounds like: the weapon's own hit, a spell's burst, or a stone's knock; and the creature cries out now and then
-function aHitSnd(f,o){const w=LO.w;if(o.strike){if(o.crit)snd('hitC',1,1,f.x);snd(w==='hammer'?'ham':w==='dagger'?'cut':o.big?'hitH':'hit',o.crit?.7:1,1,f.x)}else if(o.fire)snd('fireL',1,1,f.x);else if(o.thorn)snd('glance',1,1,f.x);else if(o.burst||o.skill)snd('hitH',.7,1,f.x);
+function aHitSnd(f,o){const w=LO.w;if(o.strike){if(o.crit)snd('hitC',1,1,f.x);snd(w==='hammer'?'ham':w==='dagger'?'cut':o.big?'hitH':'hit',o.crit?.7:1,1,f.x)}else if(o.thorn)snd('glance',1,1,f.x);else if(o.burst||o.skill)snd('hitH',.7,1,f.x);
   if(f.hp>0)foeSnd(f,'H')}
 function aDmg(f,d,o){if(f.dead||f.und)return;const e=AEN[f.k],bar=aBarY(f),tick=o.burn||o.venom;d=Math.max(1,Math.round(d*(tick?1:rand(.92,1.08))));f.lag=Math.max(f.lag,f.hp/f.max);f.hp-=d;f.flash=tick?.05:o.lt?.08:.12;if(!tick)f.hurt=1;
   const src=o.venom?'venom':o.burn?'burn':o.burst?'burst':o.skill?'skill':o.spell?'spell':o.thorn?'thorn':o.heavy?'heavy':'strike';A.stat[src]=(A.stat[src]||0)+d;
-  aPop(f.x,bar+(f.ven>=1||f.cut>=1?.62:.27),String(d),o.crit?ACO.crit:o.burn?ACO.fire:o.venom?ACO.leaf:o.burst?ACO.hurt:f.open>0?ACO.good:ACO.num,o.crit?.42:tick?.24:o.lt?.26:.31);
-  if(!tick){if(o.strike)A.p.mana=Math.min(100,A.p.mana+Math.min(20,d*AQ.manaD/aPow()));A.stop=Math.max(A.stop,o.lt?.018:o.big||o.crit?.08:AQ.stop);A.shake=Math.max(A.shake,o.lt?1.5:o.big?7:3);aBurst(f.x,aBody(f)*.5,f.k==='rat'?'#8a7666':'#7e6352',o.lt?3:o.big?10:6);aHitSnd(f,o)}
+  if(tick)aTick(f,o.burn?'burn':'ven',d,bar+(f.ven>=1||f.cut>=1?.62:.27));else aPop(f.x,bar+(f.ven>=1||f.cut>=1?.62:.27),String(d),o.crit?ACO.crit:o.burst?ACO.hurt:f.open>0?ACO.good:ACO.num,o.crit?.42:o.lt?.26:.31);
+  if(!tick){if(o.strike)A.p.mana=Math.min(100,A.p.mana+Math.min(20,d*AQ.manaD/aPow()));A.stop=Math.max(A.stop,o.lt?.018:o.big||o.crit?.08:AQ.stop);A.shake=Math.max(A.shake,o.lt?1.5:o.big?7:3);if(o.fire)aEmber(f.x,aBody(f)*.5,6);else aBurst(f.x,aBody(f)*.5,f.k==='rat'?'#8a7666':'#7e6352',o.lt?3:o.big?10:6);aHitSnd(f,o)}
   if(o.word)aPop(f.x,aWordY(f),o.word,ACO.good,.32,1);else if(o.crit&&o.strike)aPop(f.x,aWordY(f),'Crit!',ACO.crit,.3,1);
   if(o.kb)f.kb+=o.kb*(e.poise===2?.1:e.poise?.3:1);
   // what stops a wind-up: a heavy blow, a crit, Ground Slam, a Fireball, a blast. Then it braces for a few seconds, so it can't be held for ever. The King shrugs all of it off
@@ -247,10 +258,10 @@ function aDmg(f,d,o){if(f.dead||f.und)return;const e=AEN[f.k],bar=aBarY(f),tick=
 function aCancel(f){if(f.st==='wind'||f.st==='act'){f.st='walk';f.t=0;f.zone=null;f.atk=null;f.hn=0}}
 // does a blow reach him? Only in front of the creature: its back is always safe, however close he stands. An eruption reaches both ways
 const aInZone=(x,f)=>{const z=f.zone;return !!z&&(f.atk&&f.atk.round?x>=z[0]&&x<=z[1]:(x-z[0])*f.face>=0&&(x-z[0])*f.face<=z[1]+.12)};
-function aWind(f,a){f.st='wind';f.t=0;f.atk=a;f.hit=0;f.hn=0;A.lastWind=A.t;f.windT=a.wind*A.R.w;aZone(f);if(!a.round)foeSnd(f,a.k==='pound'?'C':'A');if(a.dig||a.round)snd('dig',1,1,f.x)}
+function aWind(f,a){f.st='wind';f.t=0;f.atk=a;f.hit=f.miss=0;f.hn=0;A.lastWind=A.t;f.windT=a.wind*A.R.w;aZone(f);if(!a.round)foeSnd(f,a.k==='pound'?'C':'A');if(a.dig||a.round)snd('dig',1,1,f.x)}
 // where the blow will land is fixed as the wind-up starts: [from, length ahead], or both edges for an eruption
 function aZone(f){const a=f.atk;f.zone=a.round?[f.x+a.z[0],f.x+a.z[1]]:[f.x+f.face*a.z[0],(a.z[1]-a.z[0])*(f.el?1.1:1)]}
-function aPerfect(f){const p=A.p,R=p.roll;if(!R||R.perf||R.t>aPerfT())return;if(!(aInZone(R.x0,f)||aInZone(p.x,f)))return;R.perf=1;aPerf(f)}
+function aPerfect(f){const p=A.p,R=p.roll;if(!R||R.perf||R.t>aPerfT())return;if(!(aInZone(R.x0,f)||aInZone(p.x,f)))return;R.perf=1;f.miss=1;aPerf(f)}
 function aPerf(f){const p=A.p;A.perfN=(A.perfN||0)+1;A.slow=AQ.slowT;p.rc=Math.min(AQ.roll.n,p.rc+1);p.mana=Math.min(100,p.mana+AQ.manaPerf);p.crit=AQ.critT;aPop(p.x,1.4,'Perfect!',ACO.good,.34,1);snd('perf');
   aRl('bell').forEach(q=>{const k=A.lastSk||LO.sk[0];if(k&&k!=='smoke')aSkill(0,k,q.v/100);else if(k)A.p.inv=Math.max(A.p.inv,.6)})}
 function aHitP(f,a){const p=A.p;f.hit=1;
@@ -266,16 +277,25 @@ function aStep(f,v,dt){const p=A.p,r=aR(f);let nx=f.x+v*dt;const mn=r+.28;if(A.w
   A.foes.forEach(o=>{if(o===f||!aSolid(o))return;const m2=r+aR(o);if(Math.abs(nx-o.x)<m2&&Math.abs(f.x-o.x)>=m2-1e-3)nx=o.x+(f.x>o.x?m2:-m2)});
   f.x=clamp(nx,.4,ALEN-.4);const w0=f.walk;f.walk+=Math.abs(v)*dt*7;if(footDown(w0,f.walk))snd(f.k==='rat'?'stR':'stB',f.k==='king'?1.4:1,f.k==='king'?.85:1,f.x)}
 const pickW=a=>{let r=Math.random()*a.reduce((s,q)=>s+q.p,0);for(const q of a){r-=q.p;if(r<=0)return q}return a[a.length-1]};
-function aFoe(f,dt){const e=AEN[f.k],p=A.p;
+// small ones won't set foot in a fire: they run out of it, or wait at its edge. A mole just walks through
+function aWalk(f,v,dt){if(f.k==='rat')for(const z of A.fires){if(z.t>AQ.fire.T-.35)continue;const w=AQ.fire.w+aR(f)*.55,d=f.x-z.x,s=Math.sign(d)||-Math.sign(v)||1;if(Math.abs(d)<w-.02){f.face=s;aShove(f,s*AEN.rat.spd*1.35*dt);return}if(v*s<0&&Math.abs(d+v*dt)<w)return}aStep(f,v,dt)}
+// it won't be held up: the others move along with it
+function aShove(f,dx){const s=Math.sign(dx);let x=clamp(f.x+dx,.4,ALEN-.4),r=aR(f);f.x=x;f.walk+=Math.abs(dx)*7;A.foes.filter(o=>o!==f&&o.k==='rat'&&aSolid(o)&&(o.x-x)*s>=-.05).sort((a,b)=>(a.x-b.x)*s).forEach(o=>{const m=r+aR(o);if((o.x-x)*s<m){o.x=clamp(x+s*m,.4,ALEN-.4);x=o.x;r=aR(o)}else x=1e9*s})}
+// thrown: a small one flies over the others in an arc, away from him, and runs on when it lands
+const aAir=f=>{if(!f.fly)return 0;const k=Math.min(1,f.fly.t/f.fly.T);return f.fly.h*4*k*(1-k)};
+function aFling(f,dx,h){f.fly={t:0,T:.26+.3*h,dx,h};f.kb=0;if(f.dead)return;f.stun=0;f.st='walk';f.t=0;f.zone=f.atk=null;f.hn=0;f.back=.5}
+function aFly(f,dt){const q=f.fly,k0=q.t/q.T;q.t+=dt;const k=Math.min(1,q.t/q.T);f.x=clamp(f.x+q.dx*(k-k0),.4,ALEN-.4);f.walk+=dt*24;if(k<1)return;f.fly=null;aBurst(f.x,.06,'#a89070',4);snd('stR',2,.9,f.x);if(!f.dead)aShove(f,Math.sign(q.dx)*.001)}
+function aFoe(f,dt){const e=AEN[f.k],p=A.p;if(f.fly)aFly(f,dt);
   if(f.dead){const a=f.deadT;f.deadT+=dt;if(a<.43&&f.deadT>=.43&&f.k!=='rat'){aBurst(f.x-f.face*(f.k==='king'?.5:.3),.06,'#9c7657',f.k==='king'?14:9);A.shake=Math.max(A.shake,f.k==='king'?7:3)}return}
   f.hurt=Math.max(0,f.hurt-dt*4);f.flash=Math.max(0,f.flash-dt);f.lag=Math.max(f.hp/f.max,f.lag-dt*.6);
   if(f.kb&&!f.und){const s=Math.sign(f.kb)*Math.min(Math.abs(f.kb),dt*6);aStep(f,s/dt,dt);f.kb-=s;if(Math.abs(f.kb)<1e-3)f.kb=0}
-  if(f.burn>0){f.burn-=dt;f.burnT+=dt;if(f.burnT>=.5){f.burnT-=.5;aDmg(f,AQ.fire.burnD*aPow(),{burn:1});if(f.dead)return}}
+  if(f.burn>0){if(Math.random()<dt*9)aEmber(f.x+rand(-.25,.25),aBody(f)*.7,1);f.burn-=dt;f.burnT+=dt;if(f.burnT>=.5){f.burnT-=.5;aDmg(f,AQ.fire.burnD*aPow(),{burn:1});if(f.dead)return}}
   if(f.ven>0&&!f.und){f.venT-=dt;f.venK+=dt;if(f.venK>=.5){f.venK-=.5;aDmg(f,f.ven*AQ.venD*aPow(),{venom:1});if(f.dead)return;if(f.venT<=0)f.ven=Math.max(0,f.ven-2)}}
   if(f.stg>0&&f.stg<1&&A.t-f.stgT>3)f.stg=Math.max(0,f.stg-dt*.12);
   if(f.st==='hide'){// round 1: the Brute waits for the rat to fall (or for a while to pass)
     if(f.wait&&A.t<14&&A.foes.some(o=>o!==f&&!o.dead))return;f.t+=dt;if(f.t>=0){f.st='emerge';f.t=0}return}
   if(f.st==='emerge'){f.em=Math.min(1,f.em+dt/.8);const w0=f.walk;f.walk+=dt*e.spd*6;if(footDown(w0,f.walk))snd(f.k==='rat'?'stR':'stB',f.k==='king'?1.4:1,f.k==='king'?.85:1,f.x);f.face=Math.sign(p.x-f.x)||f.face;if(f.em>=1){f.st='walk';f.t=0}return}
+  if(f.fly)return;
   if(A.half>0)dt*=.5;
   f.open=Math.max(0,f.open-dt);
   // the King calls two rats at 60% and again at 30%
@@ -284,17 +304,17 @@ function aFoe(f,dt){const e=AEN[f.k],p=A.p;
   if(f.st==='under'){f.t+=dt;const d=p.x-f.x;f.x=clamp(f.x+Math.sign(d)*Math.min(Math.abs(d),3*dt),.8,ALEN-.8);if(f.t>.7&&(Math.abs(d)<.15||f.t>1.8)){aWind(f,e.erupt)}return}
   f.t+=dt;const dx=p.x-f.x,dist=Math.abs(dx),a=f.atk;
   if(f.st==='walk'){
-    if(f.back>0){f.back-=dt;aStep(f,-Math.sign(dx||1)*e.spd*1.3,dt);return}
+    if(f.back>0){f.back-=dt;aWalk(f,-Math.sign(dx||1)*e.spd*1.3,dt);return}
     f.face=Math.sign(dx)||f.face;
     // a blow when you are in reach, and never in the same breath as another creature's
     if(!A.end&&A.t-A.lastWind>A.R.gap&&f.t>(f.k==='rat'?.25:.4)*A.R.w){const ok=e.atk.filter(q=>dist<=q.reach*(f.el?1.08:1)&&dist>=(q.min||0)&&(!q.rd||A.round>=q.rd||(q.el&&f.el)));if(ok.length&&!(ok[0].min&&Math.random()>dt*1.5)){aWind(f,pickW(ok));return}}
-    if(dist>e.want+.05)aStep(f,Math.sign(dx)*e.spd,dt);else if(dist<e.want-.35)aStep(f,-Math.sign(dx)*e.spd*.6,dt);
+    if(dist>e.want+.05)aWalk(f,Math.sign(dx)*e.spd,dt);else if(dist<e.want-.35)aWalk(f,-Math.sign(dx)*e.spd*.6,dt);else if(f.k==='rat'&&A.fires.length)aWalk(f,0,dt);
     return}
   if(f.st==='wind'){if(f.und&&Math.random()<dt*22){aBurst(f.x+rand(-.45,.45),.12,'#9c7657',2);A.shake=Math.max(A.shake,2.5)}
-    if(f.t>=f.windT){f.st='act';f.t=0;f.hit=0;if(a.k==='pound'){A.shake=Math.max(A.shake,6);snd('stomp',1,1,f.x);for(let i=0;i<5;i++)aBurst(f.x+f.face*(.7+(a.z[1]-.7)*i/4),.05,'#b09878',3)}if(a.dig){f.und=1;f.st='under';f.zone=null;f.atk=null;f.stun=0;aBurst(f.x,.1,'#9c7657',18);return}
+    if(f.t>=f.windT){f.st='act';f.t=0;f.hit=f.miss=0;if(a.k==='pound'){A.shake=Math.max(A.shake,6);snd('stomp',1,1,f.x);for(let i=0;i<5;i++)aBurst(f.x+f.face*(.7+(a.z[1]-.7)*i/4),.05,'#b09878',3)}if(a.dig){f.und=1;f.st='under';f.zone=null;f.atk=null;f.stun=0;aBurst(f.x,.1,'#9c7657',18);return}
       if(a.round){f.und=0;aBurst(f.x,.1,'#9c7657',22);A.shake=Math.max(A.shake,9);snd('slam',1,1,f.x);aClampP()}aPerfect(f)}return}
   if(f.st==='act'){if(a.lunge&&!f.hit){const nx=f.x+f.face*a.lunge/a.act*dt;f.x=clamp(nx,.4,ALEN-.4);const w=A.wall;if(w&&w.t<6&&(w.x-f.x)*f.face<aR(f)&&(w.x-f.x)*f.face>-.5){f.hit=1;f.x=w.x-f.face*(aR(f)+.2);A.wall=null;aBurst(w.x,.5,'#a59c8e',16);snd('rubble',1,1,w.x)}}
-    if(!f.hit&&f.t<=Math.max(AQ.land,a.lunge?a.act:0)+.06&&aInZone(p.x,f)){if(aPInv())aPerfect(f);else if(p.smoke<=0||p.smD)aHitP(f,a)}
+    if(!f.hit&&!f.miss&&f.t<=Math.max(AQ.land,a.lunge?a.act:0)+.06&&aInZone(p.x,f)){if(aPInv())aPerfect(f);else if(p.smoke<=0||p.smD)aHitP(f,a)}
     // a blow that lands in the smoke he left behind is a Perfect, and it readies both skills
     if(p.smoke>0&&!p.smD&&f.st==='act'&&aInZone(p.smx,f)){p.smD=1;p.cd=[0,0];aPerf(f)}
     if(f.st==='act'&&f.t>=a.act){
@@ -302,20 +322,30 @@ function aFoe(f,dt){const e=AEN[f.k],p=A.p;
       if(a.lunge){const d=aR(f)+.28;if(!aPInv()&&Math.abs(f.x-p.x)<d)f.x=clamp(p.x-f.face*d,.4,ALEN-.4)}}return}
   if(f.st==='rec'){if(f.t>=a.rec){f.st='walk';f.t=0;f.zone=null;f.atk=null;if(f.k==='rat')f.back=.45}}}
 
-/* ---- the Fireball in flight ---- */
-function aShots(dt){A.shots.forEach(s=>{s.t+=dt;s.x+=s.dir*AQ.fire.v*dt;if(s.x<-.5||s.x>ALEN+.5){s.done=1;return}
-  const f=A.foes.find(f=>aSolid(f)&&Math.abs(f.x-s.x)<aR(f)+.15);if(f){s.done=1;aDmg(f,AQ.fire.d*aPow(),{fire:1,spell:1,big:1,kb:s.dir*.9});if(!f.dead){f.burn=AQ.fire.burn;f.burnT=0}aBurst(s.x,s.y,'#f4a050',14)}});A.shots=A.shots.filter(s=>!s.done)}
+/* ---- the Fireball: bowled low over the ground. It bursts on the first creature it meets, or where it comes down, and the ground there goes on burning ---- */
+function aShots(dt){const Q=AQ.fire;A.shots.forEach(s=>{s.t+=dt;s.d+=Q.v*dt;s.x=s.x0+s.dir*s.d;const q=Math.min(1,s.d/Q.far);s.y=.52*(1-q*q)+.34*Math.sin(Math.PI*q);if(Math.random()<dt*40)aEmber(s.x,s.y,1);
+  if(q<1&&s.x>.3&&s.x<ALEN-.3&&!A.foes.some(f=>aSolid(f)&&Math.abs(f.x-s.x)<aR(f)+.15))return;s.done=1;aBlaze(clamp(s.x+s.dir*.15,.5,ALEN-.5),s.y,s.dir)});A.shots=A.shots.filter(s=>!s.done)}
+function aBlaze(x,y,dir){const Q=AQ.fire,s=Math.random()*999|0;A.booms.push({x,y:Math.max(.62,y),t:0,s});A.fires.push({x,t:0,s});if(A.fires.length>3)A.fires.shift();A.soot.push({x,t:0});A.shake=Math.max(A.shake,9);snd('fireL',1.15,1,x);snd('boom',.6,1.1,x);aEmber(x,y,16);
+  A.foes.forEach(f=>{const d=Math.abs(f.x-x),s=Math.sign(f.x-A.p.x)||dir;if(!aSolid(f)||d>Q.R+aR(f)*.5)return;const big=AEN[f.k].poise,n=1-.45*Math.min(1,d/Q.R);aDmg(f,Q.d*aPow(),{fire:1,spell:1,big:1,kb:big?s*.9:0});if(!big)aFling(f,s*1.45*n,.62*n);if(!f.dead)aAlight(f)});A.stop=Math.max(A.stop,.1)}
+function aAlight(f){if(!(f.burn>0))f.burnT=.1;f.burn=AQ.fire.burn}
+// whoever stands in it burns; a leap goes over it
+function aFires(dt){const Q=AQ.fire;A.fires.forEach(z=>{z.t+=dt;if(z.t<Q.T-.3)A.foes.forEach(f=>{if(aSolid(f)&&!(f.st==='act'&&f.atk.lunge)&&Math.abs(f.x-z.x)<Q.w+aR(f)*.35)aAlight(f)})});A.fires=A.fires.filter(z=>z.t<Q.T);
+  A.booms.forEach(b=>b.t+=dt);A.booms=A.booms.filter(b=>b.t<Q.boom);A.soot.forEach(b=>b.t+=dt);A.soot=A.soot.filter(b=>b.t<9)}
 // one small palette for all of them: lantern light, ember, moss, brick and parchment
 const ACO={good:'#ffe2a2',crit:'#ffb95c',num:'#f6ead0',say:'#ecdcb8',leaf:'#bfd48c',fire:'#f0a050',hurt:'#ef967a'};
 // numbers and words: a new one starts right over the bar of its creature (or the miner's cap) and rises, the older ones make room above it (v2's own way, see popsUpd)
 const ARISE=.42;
 function aPop(x,y,s,c,sz,word){A.pops.push({x,y,s,c,sz,word,f:A.foes.find(o=>o.x===x),t:0,up:0,n:A.popN=(A.popN||0)+1})}
-function aPopsUpd(dt){const L=A.pops,at=p=>p.y+p.up+p.t*ARISE;L.forEach(p=>{p.t+=dt;if(!p.w){p.w=wordW(p.s,p.sz)+.08;p.h=p.sz*2*capR()+(/[gjpqy]/.test(p.s)?p.sz*.2:0)+.12}p.X=(p.x-camX)*U;const h=p.w/2*U+8,b=A.tab||[0,0];if(p.word||p.X<b[0]+h||p.X>SW-b[1]-h)p.X=clamp(p.X,b[0]+h,SW-b[1]-h)});
+// fire and venom bite twice a second: one number for as long as it lasts, and it counts up
+function aTick(f,k,d,y){const q=A.pops.find(p=>p.f===f&&p.tk===k&&p.t<.75);if(q){q.sum+=d;q.s=String(q.sum);q.t=.06;q.w=0;q.sz=Math.min(.34,.24+q.sum*.0016)}else{aPop(f.x,y,String(d),k==='burn'?ACO.fire:ACO.leaf,.25);const p=A.pops[A.pops.length-1];p.tk=k;p.sum=d}}
+function aPopsUpd(dt){const L=A.pops,at=p=>p.y+p.up+p.t*ARISE;L.forEach(p=>{p.t+=dt;if(p.tk&&p.f&&!p.f.dead)p.x=p.f.x;if(!p.w){p.w=wordW(p.s,p.sz)+.08;p.h=p.sz*2*capR()+(/[gjpqy]/.test(p.s)?p.sz*.2:0)+.12}p.X=(p.x-camX)*U;const h=p.w/2*U+8,b=A.tab||[0,0];if(p.word||p.X<b[0]+h||p.X>SW-b[1]-h)p.X=clamp(p.X,b[0]+h,SW-b[1]-h)});
   L.sort((a,b)=>b.n-a.n);L.forEach(p=>{const f=p.f;if(!f||f.dead||f.und||!f.top)return;const o=f.top+p.h/2+.04-at(p);if(o>0)p.up+=Math.min(o,dt*9)});
   L.forEach((a,i)=>{for(let j=i+1;j<L.length;j++){const b=L[j];if(Math.abs(a.X-b.X)>=(a.w+b.w)/2*U)continue;const d=at(b)-at(a),need=(a.h+b.h)/2-Math.abs(d);if(need>0)(d>=0?b:a).up+=Math.min(need,dt*14)}});
   A.pops=L.filter(p=>p.t<1.15)}
+// sparks: they glow, drift up and go out
+function aEmber(x,y,n){for(let i=0;i<n;i++){const a=rand(.05,.95)*Math.PI,v=n>2?rand(1.2,3.4):rand(.2,.7);A.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v+.4,t:0,e:rand(.022,.04)})}}
 function aBurst(x,y,c,n){for(let i=0;i<n;i++){const a=rand(.2,.8)*Math.PI,v=rand(1.6,3.6);A.parts.push({x,y,vx:Math.cos(a)*v*(Math.random()<.5?-1:1),vy:Math.sin(a)*v,t:0,c,r:rand(.04,.075)})}if(A.parts.length>120)A.parts.splice(0,A.parts.length-120)}
-function aParts(dt){A.parts.forEach(q=>{q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy-=12*dt;if(q.y<0){q.y=0;q.vy*=-.3;q.vx*=.6}});A.parts=A.parts.filter(q=>q.t<.8)}
+function aParts(dt){A.parts.forEach(q=>{q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.e){q.vx*=1-2.2*dt;q.vy+=(.9-q.vy)*2.2*dt;return}q.vy-=12*dt;if(q.y<0){q.y=0;q.vy*=-.3;q.vx*=.6}});A.parts=A.parts.filter(q=>q.t<.8)}
 function aCam(dt){const p=A.p;if(A.card&&A.camE!==undefined){camX+=(A.camE-camX)*Math.min(1,dt*6);return}let tx=p.x+p.face*.4;const th=A.foes.find(f=>aSolid(f)&&(f.st==='wind'||f.st==='act'))||aNear();
   if(th&&Math.abs(th.x-p.x)<VW*.9)tx=lerp(tx,(p.x+th.x)/2,.5);const goal=aCamAt(tx-VW/2);camX+=(goal-camX)*Math.min(1,dt*5)}
 function aEnd(k){if(A.end)return;A.end=k;A.endT=0;A.foes.forEach(f=>{f.zone=null;if(f.st==='wind'||f.st==='act'){f.st='walk';f.atk=null;f.und=0}});snd(k==='won'?'won':'lost');if(k==='lost')koSnd()}
@@ -324,8 +354,8 @@ function aEnd(k){if(A.end)return;A.end=k;A.endT=0;A.foes.forEach(f=>{f.zone=null
 function actStep(rdt){A.shake=Math.max(0,A.shake-rdt*30);A.flash=Math.max(0,A.flash-rdt);aPopsUpd(rdt);
   if(A.stop>0){A.stop-=rdt;return}
   let dt=rdt;if(A.slow>0){A.slow-=rdt;dt*=AQ.slowK}
-  if(A.phase==='fight'){A.t+=dt;aPlayer(dt);A.half=Math.max(0,A.half-dt);A.foes.forEach(f=>{aFoe(f,dt);const b=AEN[f.k].bar,up=(f.st==='wind'&&!f.atk.dig)||f.st==='act'?1:0;f.by=(f.by??b[0])+(b[up]-(f.by??b[0]))*Math.min(1,dt*(up?9:6))});aShots(dt);if(A.wall&&(A.wall.t+=dt)>6.25)A.wall=null;if(!A.end&&A.foes.every(f=>f.dead))aEnd('won')}
-  aParts(dt);aCam(dt);[['zaps',.3],['fx',.6],['puffs',1.1]].forEach(([k,T])=>{A[k].forEach(z=>z.t+=dt);A[k]=A[k].filter(z=>z.t<T)});if(A.p.slam>0)A.p.slam-=dt;
+  if(A.phase==='fight'){A.t+=dt;aPlayer(dt);A.half=Math.max(0,A.half-dt);A.foes.forEach(f=>{aFoe(f,dt);const b=AEN[f.k].bar,up=(f.st==='wind'&&!f.atk.dig)||f.st==='act'?1:0;f.by=(f.by??b[0])+(b[up]-(f.by??b[0]))*Math.min(1,dt*(up?9:6))});aShots(dt);aFires(dt);if(A.wall&&(A.wall.t+=dt)>6.25)A.wall=null;if(!A.end&&A.foes.every(f=>f.dead))aEnd('won')}
+  aParts(dt);aCam(dt);[['zaps',.3],['fx',.6],['puffs',1.1]].forEach(([k,T])=>{A[k].forEach(z=>z.t+=dt);A[k]=A[k].filter(z=>z.t<T)});if(A.p.slam>0)A.p.slam-=dt;if(A.p.thr>0)A.p.thr-=dt;
   if(A.end){A.endT+=rdt;if(A.endT>1.4&&!A.card)aCard(A.end)}}
 function actLoop(now){if(SET.on){setTick(now,()=>actRender(performance.now()));requestAnimationFrame(actLoop);return}
   now-=CLK.z;const rdt=Math.min(.05,Math.max(0,(now-aLast)/1000));aLast=now;
@@ -343,7 +373,7 @@ function aFoesDraw(t){[...A.foes].sort((a,b)=>(a.st==='emerge'?a.em:2)-(b.st==='
   // a mole's blow, from the first gathering to the paw back at rest. The second blow of a double comes from the other arm
   let blow=null;if(f.k!=='rat'&&a&&!a.dig&&!f.dead&&(f.st==='wind'||f.st==='act'||f.st==='rec')){const k=a.atk==='pound'?'pound':'swipe',n=f.st==='rec'?(a.n||1)-1:f.hn||0,act=f.st==='act';
     blow=Object.assign(f.st==='wind'?blowAt(k,{left:Math.max(1e-4,f.windT-f.t),T:n?a.gn*A.R.w:f.windT}):blowAt(k,{since:f.t+(act?0:a.act),rec:a.rec,stuck:a.open?a.rec+(act?a.act:0)-f.t:undefined}),{k,n,far:n%2})}
-  const o={blow,dig:!!(a&&a.dig&&f.st==='wind'),wind:a&&a.lunge&&f.st==='act'?Math.max(0,1-lunge*1.5):wind,lunge,hurt:f.hurt,walk:f.walk,dead:f.dead?clamp(f.deadT/.7,0,1):0,stun:f.stun>0||f.open>0,atk:a&&(a.dig?'pound':a.atk),flash:f.flash};
+  const o={blow,dig:!!(a&&a.dig&&f.st==='wind'),wind:a&&a.lunge&&f.st==='act'?Math.max(0,1-lunge*1.5):wind,lunge,hurt:f.hurt,walk:f.walk,dead:f.dead?clamp(f.deadT/.7,0,1):0,air:f.fly?[aAir(f),f.dead?0:.6*Math.sin(Math.PI*Math.min(1,f.fly.t/f.fly.T))]:null,stun:f.stun>0||f.open>0,atk:a&&(a.dig?'pound':a.atk),flash:f.flash};
   const ga=f.dead?1-clamp((f.deadT-1.15)/.35,0,1):1;g.globalAlpha=ga;
   if(f.st==='emerge')aOut(f,o);else drawFoe(f,f.x+jx,f.face,o);f._fr=blow&&!f.dead&&blow.c>1.25&&blow.c<2.7&&!blow.far?o:null;g.globalAlpha=1})}
 // it comes out of its side tunnel: small and dark at the far end, on the tunnel's own floor, then out into the light and to its place
@@ -367,6 +397,7 @@ function aMinerAt(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook()
   if(A.end==='lost')Object.assign(o,koPose(A.endT,LO.w));
   else if(p.hurt>0){o.q=QR;o.lean=-.28}
   else if(p.slam>0){o.q=.05;o.effort=1}
+  else if(p.cast&&p.cast.k==='fire'||p.thr>0&&!p.cast&&!p.ch&&!s&&!p.hop){o.q=QR;o.thr=aThrow();o.effort=p.cast?p.cast.t>.1:p.thr>.1}
   else if(p.cast)o.gpa=1;
   else if(p.ch){const k=clamp(p.ch.t/A.W.hv.ch,0,1);o.q=QW;o.q0=p.ch.q0;o.wk=ease(Math.min(1,k*1.5));o.dn=2;o.lean=-.04*ease(k)+(k>=1?Math.sin(t*46)*.006:0);o.effort=1}
   else if(s){const W=s.W,Tp=W.wu+W.act*AQ.hitAt,Ts=Math.min(.13,Tp*.62),Tw=Tp-Ts,r=(s.t-Tp)/(W.wu+W.act+W.rec-Tp),h=W.big?.34:.22;o.quick=!W.big;o.dn=W.heavy?2:s.i;
@@ -375,8 +406,33 @@ function aMinerAt(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook()
   p.lq=s||p.ch?o.q:QR;
   const me=q=>drawChar(px,GY+.1*U,U*.98,Object.assign(base,o,q));asOne(p.smoke>.3?.3:1,me);if(p.hi>0&&!A.end&&Math.sin(p.hi*42)>0)asOne(1,()=>me({lampA:0,shA:0}),.4,'214,74,44');p.tip=base.tip;
   if(A.end==='lost'&&A.endT>.4){const cx=px+p.face*.08*U,cy=GY-1.42*U;for(let i=0;i<3;i++){const a=t*3+i*TAU/3;tf(cx+Math.cos(a)*.25*U,cy+Math.sin(a)*.06*U,U,()=>twinkle(0,0,.08,'#ffe6a0'))}}}
+/* ---- the throw: he takes the flame from his lamp, swings it down and back, bowls it, and the arm goes on after it. A key is [time, [hand x, y, lean, hips, front foot, head]] ---- */
+const ATHR=.28,ATHK=[[0,[.5,-.88,-.01,0,0,-.03]],[.2,[.42,-.56,-.05,-.01,0,.01]],[.5,[-.04,-.17,-.12,-.05,.02,.03]],[.66,[-.12,-.19,-.13,-.06,.06,.03]],[.84,[.4,-.14,.04,.05,.13,.02]],[1,[.94,-.5,.17,.11,.17,-.02]]],
+  ATHF=[[0,[.94,-.5,.17,.11,.17,-.02]],[.26,[.93,-.82,.2,.12,.17,-.05]],[.55,[.84,-.8,.14,.09,.15,-.03]],[1,[.5,-.34,.02,0,.04,0]]];
+// ago: the same a moment earlier
+const aThrow=ago=>{const p=A.p;return p.cast?clipAt(ATHK,clamp((p.cast.t-(ago||0))/AQ.cast,0,1)):clipAt(ATHF,clamp(1-p.thr/ATHR,0,1))};
+/* ---- fire, in the hand of the hearth's: tongues of three tones that stand on round feet, so that no line runs along the ground ---- */
+const AFC=['!#dd7430','!#f0a940','!#fbe3a0'],aP3=()=>[0,1,2].map(()=>new Path2D());
+function aTongue(P,x,y,w,h,ln){[[1,1],[.64,.66],[.34,.38]].forEach(([a,b],i)=>{const p=P[i],W=w*a/2,H=h*b,L=ln*H,q=y-i*.03*h;p.moveTo(x,q);p.bezierCurveTo(x-W*.85,q,x-W*1.3,q-H*.28,x-W*.66+L*.15,q-H*.56);p.bezierCurveTo(x-W*.36+L*.4,q-H*.72,x+L*.75-W*.1,q-H*.82,x+L,q-H);p.bezierCurveTo(x+L*.85+W*.3,q-H*.78,x+W*1.02+L*.25,q-H*.62,x+W,q-H*.3);p.bezierCurveTo(x+W*.98,q-H*.04,x+W*.6,q,x,q);p.closePath()})}
+const aTongues=P=>{silU(P[0],AFC[0]);fl(P[1],AFC[1]);fl(P[2],AFC[2])};
+// the burning ground: it spreads from where the ball burst and dies from its ends inwards. The low row stands in front of everyone's feet
+function aGround(z,t,front){const Q=AQ.fire,R=mulb(z.s*7+(front?53:1)),n=front?4:7,P=aP3();for(let i=0;i<n;i++){const a=R(),b=R(),c=R(),u=(i+.5)/n*2-1+(a-.5)*.22,k=clamp((z.t/.26*1.3-Math.abs(u))/.3,0,1)*clamp((Q.T-z.t)/.9*1.5-Math.abs(u)*.5,0,1);if(k<.05)continue;
+    aTongue(P,u*Q.w*(front?.84:.96),(front?.07:.015)+.04*c,(front?.25:.33)*(.75+.5*a)*(.55+.45*k),Q.h*(front?.5:1)*(1-.45*u*u)*(.6+.62*b)*(1+.16*Math.sin(t*(7+3*c)+i*2.1)+.08*Math.sin(t*13.7+i))*k,.17*Math.sin(t*4.6+i*1.7)+.06*Math.sin(t*9+i))}
+  tf((z.x-camX)*U,GY,U,()=>aTongues(P))}
+// the ball itself, flying along +x: a round head and three tongues behind it
+function aBall(r,t){const s=(a,b)=>r*.2*Math.sin(t*a+b),B=k=>{const q=r*k,p=new Path2D(),T=[[-1.75,-.98+s(23,0)/r],[-2.75,.02+s(19,2)/r],[-1.5,.92+s(21,4)/r]],N=[[-.98,-.4],[-.92,.42]];p.arc(0,0,q,Math.PI*.55,-Math.PI*.55,true);
+    p.bezierCurveTo(-q*.55,-q*1.12,-q*1.2,-q*1.12,q*T[0][0],q*T[0][1]);p.quadraticCurveTo(-q*1.05,-q*.72,q*N[0][0],q*N[0][1]);p.bezierCurveTo(-q*1.5,-q*.42,-q*2.1,-q*.2,q*T[1][0],q*T[1][1]);p.bezierCurveTo(-q*2,q*.26,-q*1.4,q*.4,q*N[1][0],q*N[1][1]);p.quadraticCurveTo(-q*1.02,q*.72,q*T[2][0],q*T[2][1]);p.bezierCurveTo(-q*1.1,q*1.1,-q*.5,q*1.1,-q*.16,q*.99);p.closePath();return p};
+  const O=B(1);fl(O,AFC[0]);g.save();g.clip(O);tf(r*.1,0,1,()=>fl(B(.7),AFC[1]));fl(CIR(r*.2,0,r*.46),AFC[2]);g.restore();inkSil(O,1.2)}
+// the burst: a white flash, then one ball of fire that swells, darkens to smoke and thins out upwards. k: 0 to 1
+function aBoom(b,k){const R=AQ.fire.B,q=mulb(b.s*31+9),L=Array.from({length:10},()=>[q(),q(),q(),q()]);tf((b.x-camX)*U,GY-b.y*U,U,()=>{
+    if(k<.1){const n=9,A_=[];for(let i=0;i<n*2;i++){const a=(i+(i%2?0:(L[i/2|0][1]-.5)*.5))/n*Math.PI+b.s,r=R*(i%2?.44:.66+.26*L[i/2|0][0]);A_.push(Math.cos(a)*r,Math.sin(a)*r*.92)}const S=SP(A_,.6);fl(S,'!#fff3cf');inkSil(S);return}
+    const e=eo((k-.08)/.34),up=eo(clamp((k-.34)/.66,0,1)),C=[[0,-R*(.08*e+.46*up),R*(.36+.16*e)*Math.pow(1-clamp((k-.5)/.42,0,1),.7)]];L.forEach(([a,b,c,d],i)=>{const an=(i+a*.8)/10*TAU,uy=-Math.sin(an),r=R*(.22+.12*e)*(.62+.8*b)*(1+.24*uy)*Math.pow(1-clamp((k-.42-.16*c)/(.42-.1*c),0,1),.8);if(r>.02)C.push([Math.cos(an)*R*(.27+.34*e)*(.8+.4*d)*(1+.18*up),Math.sin(an)*R*(.23+.29*e)*(.8+.4*d)*(1+.2*uy)-R*(.08*e+.72*up*(.45+.6*c)),r])});
+    const cy=C[0][1],lobes=(m,dx,dy,in_)=>{const p=new Path2D(),w=in_||1,ca=in_?Math.cos(1.9):1,sa=in_?Math.sin(1.9):0;C.forEach(([x,y,r])=>{const s=r*m,X=(x*ca-(y-cy)*sa)*w+dx*r,Y=cy+(x*sa+(y-cy)*ca)*w+dy*r;if(s<.01)return;p.moveTo(X+s,Y);p.arc(X,Y,s,0,TAU)});return p},O=lobes(1,0,0),sm=clamp((k-.3)/.22,0,1);
+    silU(O,'!'+mix('#dd7430','#8a7462',sm));g.save();g.clip(O);if(sm>0)fl(lobes(.8,-.1,-.16),`rgba(163,142,122,${sm.toFixed(2)})`);const y1=1-ease(clamp((k-.22)/.3,0,1)),y2=1-ease(clamp((k-.14)/.24,0,1));if(sm<1){const G=g.createRadialGradient(-.1*R,cy-.12*R,.1*R,0,cy,R);G.addColorStop(0,`rgba(255,206,110,${.5*(1-sm)})`);G.addColorStop(.6,'rgba(255,170,70,0)');G.addColorStop(1,`rgba(150,44,20,${.34*(1-sm)})`);fl(O,G)}if(y1>.03)fl(lobes(.86*y1,0,.03,.84*y1),AFC[1]);if(y2>.03)fl(lobes(.7*y2,0,.05,.62*y2),AFC[2]);g.restore()})}
+function aFireBack(t){A.soot.forEach(b=>{const k=Math.min(1,b.t/.12)*clamp((9-b.t)/3,0,1);tf((b.x-camX)*U,GY+.045*U,U,()=>{shadowE(0,0,AQ.fire.w*.95,.13,.62*k,'#160b06');shadowE(.1,.01,AQ.fire.w*.5,.08,.5*k,'#0e0704')})});A.fires.forEach(z=>aGround(z,t,0))}
+function aFireFront(t){A.fires.forEach(z=>aGround(z,t,1))}
 /* ---- the Stone Wall, the green cloud, the slam's ring and the blast: v2's own effects ---- */
-function aWorldFx(t){const p=A.p,w=A.wall;
+function aWorldFx(t){const p=A.p,w=A.wall;aFireBack(t);
   if(w){const up=Math.min(1,w.t/.22),fd=clamp((6.25-w.t)/.25,0,1);g.save();g.globalAlpha=fd;g.beginPath();g.rect(-1e4,-1e4,2e4,1e4+GY+.02*U);g.clip();tf((w.x-camX)*U,GY+(1-up)*1.1*U,U,()=>{g.scale(w.side,1);[[-.05,-.11,.17,.11],[.14,-.1,.11,.1],[.02,-.31,.18,.1],[-.08,-.51,.12,.1],[.11,-.51,.11,.1],[.01,-.71,.16,.1],[-.03,-.89,.12,.085]].forEach(([x,y,rx,ry],i)=>
     cel(RPB([x-rx,y-ry*.8,x+rx,y-ry,x+rx*.95,y+ry*.9,x-rx*.95,y+ry],.04,.012,i+2),['#a59c8e','#9a9184','#aca395'][i%3],{sd:.03,dx:.5,lw:1}))});g.restore()}
   A.puffs.forEach(z=>{const k=z.t/1.1;tf((z.x-camX)*U,GY-(z.y+.42-.26*k)*U,U*(.85+.2*k),()=>{g.globalAlpha=Math.max(0,1-k*k)*.85;cel(PUFF([-.26,0,.21,.05,-.08,.23,.28,-.02,.19,.08,.1,.19]),'#9ac25c',{sd:.07,dx:-.5,lw:1});g.globalAlpha=1})});
@@ -394,12 +450,13 @@ function aOver(t){const p=A.p,px0=(p.x-camX)*U;
       if(full){const q=Math.max(.45,1-since*2.2);tf(x,y,U,()=>{g.rotate(t*1.5);twinkle(0,0,.26*q,'#fff6d0')})}});g.restore()}
   if(p.sh>0){const cy=GY-.74*U,r=.7*U,n=Math.max(1,Math.ceil(5*p.sh/(p.shM||1))),up=Math.min(1,(6-p.shT)/.25);for(let i=0;i<n;i++){const a=-1+i*.5,bo=Math.sin(t*2.4+i*1.3)*.03*U;tf(px0+p.face*Math.cos(a)*r,cy+Math.sin(a)*r*.95+bo+(1-up)*.5*U,U,()=>cel(RPB([-.13,-.02,-.07,-.11,.06,-.12,.14,-.03,.1,.1,-.08,.11],.04,.012,7+i),i%2?'#9a9284':'#a8a092',{sd:.03,sc:'#7a7266',lw:1}),(i-2)*.25)}}
   A.zaps.forEach(z=>{const a=1-z.t/.3,x0=(z.x-.5-camX)*U,y0=GY-(F.h+.3)*U,x1=(z.x-camX)*U,y1=GY-z.y*U;g.save();g.globalAlpha=a;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(x0,y0);for(let i=1;i<11;i++){const k=i/11;g.lineTo(lerp(x0,x1,k)+Math.sin(z.s+i*7.3)*16,lerp(y0,y1,k)+Math.cos(z.s+i*5.1)*.12*U)}g.lineTo(x1,y1);g.lineWidth=OLW*3.6;g.strokeStyle=INK;g.stroke();g.lineWidth=OLW*1.9;g.strokeStyle='#d8f2fa';g.stroke();g.globalCompositeOperation='lighter';g.lineWidth=OLW*5;g.strokeStyle='rgba(140,210,240,.25)';g.stroke();g.restore()});
-  if(p.cast){const k=clamp(p.cast.t/AQ.cast,0,1),hx=(p.x+p.face*.42-camX)*U,hy=GY-1.0*U;g.save();g.globalCompositeOperation='lighter';rglow(hx,hy,(.3+.4*k)*U,SPELL[p.cast.k].c,.5);g.restore();tf(hx,hy,U*(.25+.25*k),()=>{g.scale(p.face,1);spellArt(p.cast.k)})}
-  A.shots.forEach(s=>{const sx=(s.x-camX)*U,sy=GY-s.y*U;g.save();g.globalCompositeOperation='lighter';rglow(sx,sy,.75*U,'#ffa040',.55);g.restore();tf(sx,sy,U*.62,()=>{g.scale(s.dir,1);g.rotate(Math.sin(t*20)*.05);ICO.flame()})});
+  if(p.cast&&p.cast.k==='fire'){const k=clamp(p.cast.t/AQ.cast,0,1),[x,y]=aThrow(),hx=px0+x*.98*p.face*U,hy=GY+(.1+y*.98)*U;lglow(hx,hy,(.35+.4*k)*U,'#ffa040',.6);const P=aP3();aTongue(P,0,.04,.17+.13*k,.3+.2*k,clamp((aThrow(.025)[0]-x)*p.face*2.2,-.55,.55));tf(hx,hy,U,()=>aTongues(P))}
+  else if(p.cast){const k=clamp(p.cast.t/AQ.cast,0,1),hx=(p.x+p.face*.42-camX)*U,hy=GY-1.0*U;g.save();g.globalCompositeOperation='lighter';rglow(hx,hy,(.3+.4*k)*U,SPELL[p.cast.k].c,.5);g.restore();tf(hx,hy,U*(.25+.25*k),()=>{g.scale(p.face,1);spellArt(p.cast.k)})}
+  A.shots.forEach(s=>{const sx=(s.x-camX)*U,sy=GY-s.y*U;g.save();g.globalCompositeOperation='lighter';rglow(sx,sy,.8*U,'#ffa040',.5);g.restore();tf(sx,sy,U,()=>{g.scale(s.dir,1);aBall(.17,t+s.t)})});
   if(p.crit>0&&!p.roll){const px=(p.x-camX)*U;lglow(px+p.face*.3*U,GY-.8*U,.8*U,'#ffd27a',.18+.08*Math.sin(t*12))}
-  A.parts.forEach((q,i)=>{const a=1-q.t/.8;if(a<.2)return;tf((q.x-camX)*U,GY-q.y*U,U*q.r*1.3*Math.min(1,a*2.2),()=>{g.rotate(q.t*9+i);cel(CHIP[i%3],q.c,{sd:0,lw:.7})})});
+  A.parts.forEach((q,i)=>{const a=1-q.t/.8;if(a<.2)return;if(q.e){const x=(q.x-camX)*U,y=GY-q.y*U;const r=q.e*U*(.5+.5*a);g.globalAlpha=.4*a;fl(CIR(x,y,r*2.2),'!#ff9a3c');g.globalAlpha=1;fl(CIR(x,y,r),'!#ffd88a');return}tf((q.x-camX)*U,GY-q.y*U,U*q.r*1.3*Math.min(1,a*2.2),()=>{g.rotate(q.t*9+i);cel(CHIP[i%3],q.c,{sd:0,lw:.7})})});
   // creature health: a small bar over each one, with a pale lag where the last blows landed
-  const bars=[];A.foes.forEach(f=>{if(!aSolid(f))return;const w=Math.round((f.k==='king'?1.6:f.k==='brute'?1.05:.78)*U),h=Math.max(8,Math.round(U*.085)),x=Math.round((f.x-camX)*U-w/2);let y=Math.round(GY-aBarY(f)*U-6);if(x+w<0||x>SW)return;
+  const bars=[];A.foes.forEach(f=>{if(!aSolid(f))return;const w=Math.round((f.k==='king'?1.6:f.k==='brute'?1.05:.78)*U),h=Math.max(8,Math.round(U*.085)),x=Math.round((f.x-camX)*U-w/2);let y=Math.round(GY-(aBarY(f)+aAir(f))*U-6);if(x+w<0||x>SW)return;
     // two creatures side by side: the second bar steps up, so they never run into each other
     let up=0;for(let i=0;i<4&&bars.some(q=>x<q[0]+q[1]+8&&x+w+8>q[0]&&Math.abs(y-up-q[2])<h+8);i++)up+=h+9;bars.push([x,w,y-up]);f.lift=f.lift===undefined?up:f.lift+(up-f.lift)*.22;y=Math.round(y-f.lift);
     const bar=(xx,ww,c)=>{if(ww<=0)return;g.fillStyle=c;g.beginPath();g.roundRect(xx,y,ww,h,3);g.fill()};
@@ -410,6 +467,7 @@ function aOver(t){const p=A.p,px0=(p.x-camX)*U;
     if(f.open>0){g.save();g.globalCompositeOperation='lighter';rglow(x+w/2,y+h/2,w*.6,'#ffd27a',.25+.1*Math.sin(t*10));g.restore()}});
   A.tab=[0,0];[-1,1].forEach(d=>{let n=0;A.foes.filter(f=>{const sx=(f.x-camX)*U;return aSolid(f)&&(d<0?sx<-.1*U:sx>SW+.1*U)}).sort((a,b)=>Math.abs(a.x-A.p.x)-Math.abs(b.x-A.p.x)).forEach(f=>{const wd=f.st==='wind'||f.st==='act',h=clamp(U*.5,32,44),w=h*1.02,pu=wd?1+.07*Math.sin(t*18):1,y=GY-1.95*U-n++*(h+8);A.tab[d<0?0:1]=h*1.32+12;
     tf(d<0?8:SW-8,y,pu,()=>{const e=h*.3,q=new Path2D();q.moveTo(-d*(e+w/2),-h/2);[[e+w,-h/2,e+w,0,5],[e+w,h/2,e,h/2,5],[e,h/2,0,0,5],[0,0,e,-h/2,3],[e,-h/2,e+w/2,-h/2,5]].forEach(([a,b,c,f,r])=>q.arcTo(-d*a,b,-d*c,f,r));q.closePath();q._bb=[-(e+w),-h/2,e+w,h/2];cel(q,wd?'#dd6a4c':'#e6d0a4',{sd:0,lw:1});const s=h*.8;g.save();g.translate(-d*(e+w/2-1),h*.02);g.scale(-d,1);pic('edge'+f.k,0,0,s*1.3,()=>f.k==='rat'?tf(-.02,.02,.77,()=>ICO('rat',1)):f.k==='king'?tf(-.02,.075,.68,()=>ICO('mole',1)):tf(-.02,.02,.75,()=>ICO('mole')));g.restore()})})});
+  A.booms.forEach(b=>aBoom(b,b.t/AQ.fire.boom));
   A.pops.forEach(q=>{const pp=q.t<.12?1+.5*(1-q.t/.12):q.t>.85?Math.max(0,1-(q.t-.85)/.25):1;if(pp<=0)return;tf(q.X??(q.x-camX)*U,GY-(q.y+q.up+q.t*ARISE)*U,U*pp,()=>txt(q.s,0,0,q.sz,q.c,{st:true,stw:OLW*2.3}))});
   if(A.flash>0){g.fillStyle=`rgba(200,40,20,${(A.flash*.35).toFixed(3)})`;g.fillRect(0,0,SW,SH)}}
 function actRender(now){if(WB.on){benchRender(now);return}const t=now/1000,w=SW,h=SH;g.setTransform(dpr,0,0,dpr,0,0);K=1;ART.built=0;artCheck();
@@ -423,11 +481,12 @@ function actRender(now){if(WB.on){benchRender(now);return}const t=now/1000,w=SW,
   const lo=A.end?ease(clamp((A.endT-1)/.8,0,1)):0;
   F.beams.forEach((bm,i)=>{const px=(bm.x-camX)*U;if(px<-U*2||px>w+U*2)return;tf(px,GY,U,()=>{lglow(0,-2.42-F.lu,.5,'#ffd070',(.5+.1*Math.sin(t*7+i))*(1-.5*lo))})});
   F.gl.forEach(([x,y,k,p])=>{const px=(x-camX)*U;if(px<-20||px>w+20)return;const tw=Math.sin(t*2+p);if(tw>.85)tf(px,GY,U,()=>twinkle(0,-y-.12,.07*(tw-.85)/.15*1.4,'#fffbe0'))});
-  aWorldFx(t);A.foes.forEach(f=>{if(f.und&&!f.dead)drawMound(f,t)});aFoesDraw(t);aMiner(t);aArmsFront();aSmoke(t);
+  aWorldFx(t);A.foes.forEach(f=>{if(f.und&&!f.dead)drawMound(f,t)});aFoesDraw(t);aMiner(t);aArmsFront();aSmoke(t);aFireFront(t);
   // lantern light (as on a mine floor): a low-res darkness map with warm pools
   const lights=[];F.beams.forEach(b=>lights.push([(b.x-camX)*U,GY-(2.45+F.lu*.5)*U,(2.9+F.lu*.4)*U*(1-.3*lo),1-.6*lo,1-.7*lo]));const p=A.p;lights.push([(p.x-camX+.22*p.face)*U,GY-1.33*U,2.3*U,.95,.6]);
   A.foes.forEach(f=>{if(f.st!=='hide'&&!(f.dead&&f.deadT>1.2))lights.push([(f.x-camX)*U,GY-.6*U,(f.k==='king'?2.1:1.6)*U,.88*(f.st==='emerge'?f.em*f.em:1),f.burn>0?.3:0])});
-  A.shots.forEach(s=>lights.push([(s.x-camX)*U,GY-s.y*U,1.6*U,1,1.4]));if(p.cast)lights.push([(p.x-camX+.42*p.face)*U,GY-U,1.3*U,.8,1]);
+  A.shots.forEach(s=>lights.push([(s.x-camX)*U,GY-s.y*U,1.6*U,1,1.4]));if(p.cast){const h=p.cast.k==='fire'?aThrow():[.42,-1.1];lights.push([(p.x-camX+h[0]*p.face)*U,GY+(h[1]+.1)*U,1.3*U,.8,1])}
+  A.fires.forEach(z=>{const k=Math.min(1,z.t/.2)*clamp((AQ.fire.T-z.t)/.9,0,1);lights.push([(z.x-camX)*U,GY-.35*U,(2.1+.12*Math.sin(t*11+z.s))*U,k,1.1*k])});A.booms.forEach(b=>{const k=1-b.t/AQ.fire.boom;lights.push([(b.x-camX)*U,GY-b.y*U,3.4*U,Math.min(1,k*1.6),1.3*k*k])});
   mineLight(lights,pl,.5+.24*lo);
   g.save();g.globalCompositeOperation='lighter';F.motes.forEach(([x,y,q])=>{const px=(x-camX+Math.sin(t*.3+q)*.3)*U,py=GY-((y+t*.05+q)%F.h)*U;if(px<0||px>w)return;if(!F.beams.some(b=>Math.abs(b.x-x)<1.6)&&Math.abs(x-p.x)>1.8)return;g.fillStyle=`rgba(255,220,160,${.25+.2*Math.sin(t*3+q)})`;g.beginPath();g.arc(px,py,1.6,0,7);g.fill()});g.restore();
   aOver(t);g.setTransform(dpr,0,0,dpr,0,0);finish()}
@@ -540,6 +599,6 @@ function actStart(){M=freshMeta();M.wpn='pick';M.tutF=1;
 #abld,#snd{position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 10px)}#abld{right:calc(max(12px,env(safe-area-inset-right)) + 52px);min-height:44px;font-size:17px}#snd{right:max(12px,env(safe-area-inset-right));width:44px;height:44px;background-size:33px,auto}
 #wbgo{position:fixed;z-index:7;margin:0;padding:0;line-height:1;min-width:0;min-height:0}`;document.head.appendChild(st);
   addEventListener('resize',()=>{actSize();if(WB.on)wbSize()});actNew(1);actSize();aStart(1,!!GO&&GO!=='bench');if(GO==='out')A.p.hp=1;if(GO==='won')A.foes.forEach(f=>f.hp=1);
-  window.__a={get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)actStep(dt||1/60)},press:aPress,rel:aRel,start:aStart,set:aSet,WB,wbIn,wbFrom,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
+  window.__a={ASP,ASK,get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)actStep(dt||1/60)},press:aPress,rel:aRel,start:aStart,set:aSet,WB,wbIn,wbFrom,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
   requestAnimationFrame(t=>{aLast=t;actLoop(t)})}
 actStart();
