@@ -148,6 +148,8 @@ def S():
     s['fire']=[mix(o('CLOTHFlp_FlagFlapping_LOOP_01',2.77,d=.36,r=.72,fi=.01),o(N('SWSH_Swoosh',5),d=.4,r=.7),e('4-181563-A-12',.62,d=.24,r=.9,hp=600,g=-4,at=.08)),mix(o('CLOTHFlp_FlagFlapping_LOOP_01',1.56,d=.24,r=.66,fi=.01),o(N('SWSH_Swoosh',2),d=.4,r=.74),e('4-181563-A-12',1.28,d=.28,r=.9,hp=600,g=-4,at=.06))]
     s['fireL']=[mix(o('FGHTImpt_PunchHarder_OS_01',d=.3,r=.7),o('CLOTHFlp_FlagFlapping_LOOP_01',.03,d=.34,r=.6,g=-1),e('4-181563-A-12',1.69,d=.3,hp=500,g=-5,at=.08),o(N('FGHTImpt_Kick',3),d=.24,r=.6,g=-2))]
     s['cloud']=[mix(o('WATRBubl_WaterBubbles_LOOP_01',1.13,d=.62,r=.8,fi=.02,fo=.3),o('HMNBrth_MaleBreathing_OS_01',1.09,d=.4,r=.62,g=-4,fi=.03))]
+    # venom bursts out of a creature: a deep bubble gives way, and something thick splashes
+    s['splat']=[mix(o('UIClick_CasualPopsConfirm_OS_01',d=.18,r=.5,lp=1500,g=-1),o('GORESqsh_BloodSquishSlimy_OS_0'+f,a,d=.42,r=q,lp=3000,g=-4,at=.02,fi=.006,fo=.3),o(N('FGHTImpt_Kick',2),d=.16,r=.75,lp=900,g=-9)) for f,a,q in (('1',.06,.86),('3',.1,.92),('2',.18,.82))]
     s['bolt']=[mix(e('4-156993-A-19',.75,d=1.4,r=1.15,fo=1),o('GLASBrk_WindowPaneSmallBreak_OS_01',d=.2,r=1.3,g=-8),o(N('GOREBone_BonesBreaking',1),d=.3,r=1.3,g=-7),o('FGHTImpt_PunchHardest_OS_01',d=.3,r=.7,g=-3))]
     s['zap']=[mix(o(N('GOREBone_BonesBreaking',3),.23,d=.16,r=1.5,hp=1200),o('UIClick_MetalClose_OS_01',d=.14,r=1.5,g=-8)),mix(o(N('GOREBone_BonesBreaking',2),.29,d=.16,r=1.6,hp=1200),o('UIClick_MetalClose_OS_01',d=.14,r=1.7,g=-8))]
     s['heal']=[mix(o('HMNBrth_MaleBreathing_OS_01',.04,d=.7,r=.9,g=-3,fi=.08),glock('G5',at=.12,g=-4),glock('C6',at=.24,g=-5),mar('C6',at=.12,g=-6))]

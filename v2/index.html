@@ -3484,7 +3484,7 @@ function genFloor(D){
 const SV={stD:.085,stS:.085,stM:.1,stB:.15,stR:.07,land:.3,roll:.42,swL:.2,swM:.24,swH:.3,pick:.33,pickP:.46,glance:.34,slip:.24,crack:.5,rubble:.6,dig:.38,
   hit:.5,hitH:.6,hitC:.62,cut:.46,ham:.6,block:.5,parry:.6,guard:.24,shbrk:.55,chg:.26,stag:.34,perf:.5,hurt:.36,eff:.18,puff:.12,
   ratA:.2,ratH:.15,ratD:.24,ratC:.26,bruA:.28,bruC:.26,bruH:.2,bruD:.32,kinA:.32,kinC:.3,kinH:.22,kinD:.4,kinL:.34,stomp:.45,
-  boom:.62,fuse:.18,slam:.62,smoke:.4,stoneUp:.42,fire:.44,fireL:.5,cloud:.36,bolt:.56,zap:.36,heal:.4,drink:.42,glass:.3,
+  boom:.62,splat:.42,fuse:.18,slam:.62,smoke:.4,stoneUp:.42,fire:.44,fireL:.5,cloud:.36,bolt:.56,zap:.36,heal:.4,drink:.42,glass:.3,
   ui:.3,no:.26,coin:.3,buy:.42,pay:.5,equip:.4,charm:.42,page:.38,unlock:.6,doorO:.42,doorC:.42,lever:.5,lift:.5,liftL:.6,anv:.34,forge1:.62,rig:.5,rigUp:.38,
   bubble:.2,rustle:.4,creak:.36,tock:.36,snap:.55,thud:.45,flap:.34,mole:.26,pop:.4,cluck:.42,meow:.42,bell:.6,tweet:.5,
   tic:.3,note:.5,good:.42,go:.5,gem:.42,joy:.45,lvl:.42,won:.7,lost:.62,relic:.7,rail:.4,nail:.5};
@@ -3500,7 +3500,7 @@ let SB=null,SBUS=null,SLIVE=0,SACT=0;const SLT={},STK={};
 const VOL=(()=>{try{const v=JSON.parse(localStorage.getItem('deepshift-sound'));if(v&&v.s>=0&&v.m>=0)return{s:Math.min(1,v.s),m:Math.min(1,v.m)}}catch(e){}return{s:.7,m:.7,n:1}})(),volGain=v=>v>0?(v/.7)**2:0;
 function volSet(k,v){VOL[k]=v;delete VOL.n;if(k==='s'&&SBUS)SBUS.gain.setTargetAtTime(volGain(v),ac.currentTime,.02)}
 function volKeep(){try{localStorage.setItem('deepshift-sound',JSON.stringify({s:+VOL.s.toFixed(3),m:+VOL.m.toFixed(3)}))}catch(e){}menuIco()}
-function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='sfx.js?v=4';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
+function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='sfx.js?v=5';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
 // decoding needs no tap, so the very first tap can already be heard
 function sndDec(){if(SB||!window.SFXD)return;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc;try{dc=OC?new OC(1,64,44100):ac}catch(e){dc=ac}if(!dc)return;
   SB={};const D=window.SFXD,q=[];for(const k in D)D[k].forEach((b,i)=>q.push([k,i,b]));window.SFXD=null;
@@ -6387,14 +6387,15 @@ A.bolt=m=>{I100(()=>{
   const z=zig([[15,-50,2.4],[-5,-21,7.4],[11,-17,7],[-7,8,7],[8,11,5.8],[1,39,0]]);
   spark(m===1?[z]:[zig([[-4,-19,3.4],[-23,-14,4],[-20,-7,3.4],[-43,4,0]]),zig([[8,-14,3.4],[25,-9,4],[22,-1,3.4],[42,9,0]]),z],2.4);
 })};
-// DETONATE
-A.det=()=>{I100(()=>{
-  const b0=V('M2-48L10-29L31-40L27-20L47-15L31-2L43 14L20 12L6 30L-8 12L-34 18L-27 0L-47-8L-28-18L-36-38L-12-30Z',-48,-48,48,30);cel(b0,'#d9662f',{sd:4,sc:'#b4462a',lw:1});
-  fl(V('M2-38L9-22L26-31L22-15L39-12L24-1L33 9L12 7L2 22L-6 7L-26 12L-20-1L-38-7L-21-14L-28-31L-9-23Z',0,0,1,1),'#ee9a42');fl(V('M1-28L7-17L18-22L15-11L27-8L16 0L22 6L8 5L1 15L-5 5L-17 7L-13-1L-26-5L-14-10L-18-22L-6-16Z',0,0,1,1),'#f8d272');
-  plank(0,-14,0,10,7,'#8f969e');plank(-24,-17,24,-17,10,'#b07a46');
-  const bx=RPB([-27,8,27,8,25,46,-25,46],3,.01,5);cel(bx,'#ab4532',{sd:6,dx:.8,lw:1});bev(bx,'#ab4532',3,.09,.13);ink(bx,1);IN(bx,()=>[21,34].forEach(y=>stk(SO([-28,y,28,y]),1)));
-  const ld=RPB([-31,2,31,2,31,12,-31,12],2.5,.01,4);cel(ld,'#93623a',{sd:3,lw:1});bev(ld,'#93623a',2,.1,.1);ink(ld,1);
-})};
+// DETONATE: sticks of dynamite tied with cord. lit: the fuse burns; m: the small one that he throws, with fewer lines
+A.det=(lit,m)=>{I100(()=>TR(-3,6,1,.36,()=>{
+  const F_=V('M0-28C0-42 8-49 15-43C20-39 26-40 26-48',0,-52,30,-28);cordF(F_,m?6:4.6,'#dcc592');
+  // three sticks, the middle one in front; each shows its paper end
+  [[-15.5,1],[15.5,1],[0,-3]].forEach(([x,y],i)=>{const p=RRc(x-9.6,-28+y,x+9.6,34+y,3.4),c=i<2?'#a5432f':'#b54e37';p._bb=[x-9.6,-28+y,x+9.6,34+y];BL(p,c,m?3:4.4,m?0:2.4,.12,.1);if(!m){const e=ELL(x,-26.6+y,9.6,3.5);fl(e,i<2?'#cfa877':'#e0bd8b');ink(e,1)}});
+  // the cord that ties them
+  const w=RPB([-28.5,-4,28.5,-4,28.5,m?12:13,-28.5,m?12:13],3,.01,6);C(w,'#cdb27a',m?2:3);if(!m)IN(w,()=>[-22,-11,0,11,22].forEach(x=>stk(SO([x-5,14,x+5,-5]),.42)));ink(w,1);
+  tf(26,-49,m?1.5:1.2,()=>{if(!lit){fl(CIR(0,1,2.6),'#5a4636');return}if(m)rglow(0,0,22,'#ffd27a',.85);const q=[];for(let i=0;i<14;i++){const k=i/14*TAU+lit*.9,r=i%2?4.6:(i+lit*2)%4?11.5:8.6;q.push(Math.cos(k)*r,Math.sin(k)*r)}const S=PL(q,true);S.closePath();inkSil(S,1);fl(S,'!#f8b04a');fl(CIR(0,0,4.4),'!#fff2c8')});
+}))};
 // SPARK CHAIN
 A.spark=()=>{I100(()=>{
   const link=(x,y,a,s)=>tf(x,y,s,()=>{const o=new Path2D();o.roundRect(-18,-12,36,24,12);const h=new Path2D();h.roundRect(-10,-4.5,20,9,4.5);const r=new Path2D();r.addPath(o);r.addPath(h);g.lineWidth=OLW/K;g.strokeStyle=OUT;g.lineJoin='round';g.stroke(o);g.stroke(h);const gr=g.createLinearGradient(0,-12,0,12);gr.addColorStop(0,'#b9c0c7');gr.addColorStop(.5,'#868e97');gr.addColorStop(1,'#596069');g.fillStyle=gr;g.fill(r,'evenodd');g.lineWidth=OLW/K*.42;g.stroke(o);g.stroke(h)},a);
@@ -6827,14 +6828,14 @@ B.hamr=()=>TR(0,2,1,.62,()=>{const h=V('M-5-22L5-22L6 44Q0 48-6 44Z',-6,-22,6,48
   const k=V('M-25-40L14-40L27-34L27-26L14-20L-25-20Q-28-20-28-23L-28-37Q-28-40-25-40Z',-28,-40,27,-20);cel(k,'#8d98a4',{sd:5,dx:LV(.5,.9)[0],dy:LV(.5,.9)[1],lw:1});bev(k,'#8d98a4',3,.18,.16);ink(k,1)});
 // a dumb-bell, the training hall's own sign
 B.bell2=()=>TR(0,0,1,-.5,()=>{const r=V('M-22-4.5L22-4.5L22 4.5L-22 4.5Z',-22,-5,22,5);cel(r,'#8d98a4',{sd:2,lw:1});[[-1],[1]].forEach(([s])=>{[[24,8,17],[35,7,24]].forEach(([x,w,q])=>{const k=new Path2D();k.roundRect(s*x-w,-q,w*2,q*2,3);k._bb=[s*x-w,-q,s*x+w,q];cel(k,'#59636e',{sd:3,lw:1});bev(k,'#59636e',2,.16,.12);ink(k,1)})})});
-const FIT={pick:[0,0,1],hammer:[0,0,1],dagger:[0,0,1],sharp:[0,0,1],venom:[0,0,1],slam:[0,2,.96],smoke:[-1,0,.95],shield:[0,-1,.92],det:[0,-3,.88],spark:[0,0,.87],wind:[-1,1,.84],wall:[0,1,.98],cloud:[0,-1,.94],bolt:[0,-1,.9],roll:[0,0,.94],guard:[1,0,.88]};
+const FIT={pick:[0,0,1],hammer:[0,0,1],dagger:[0,0,1],sharp:[0,0,1],venom:[0,0,1],slam:[0,2,.96],smoke:[-1,0,.95],shield:[0,-1,.92],det:[0,0,.93],spark:[0,0,.87],wind:[-1,1,.84],wall:[0,1,.98],cloud:[0,-1,.94],bolt:[0,-1,.9],roll:[0,0,.94],guard:[1,0,.88]};
 // k: the picture; the fireball leans into its flight here, and flies level when it is thrown (flame)
-const D=(k,...o)=>{if(k==='fire'){tf(.01,.03,.92,A.fire,.62);return}if(B[k]){I100(()=>B[k](...o));return}const [x,y,q]=FIT[k];tf(x/100,y/100,q,A[k])};D.flame=()=>A.fire();D.relic=k=>I100(R[k]);
+const D=(k,...o)=>{if(k==='fire'){tf(.01,.03,.92,A.fire,.62);return}if(B[k]){I100(()=>B[k](...o));return}const [x,y,q]=FIT[k];tf(x/100,y/100,q,()=>A[k](...o))};D.flame=()=>A.fire();D.dyn=l=>A.det(l,1);D.relic=k=>I100(R[k]);
 // the same tool along x, lit for a picture that will be turned by a; e makes its haft longer. dag is one dagger
 D.tool=(k,a,e)=>I100(()=>tf(0,0,1,()=>TR(0,0,1,a||0,()=>({pick:pickB,hammer:hamB,dag})[k](e||0)),-(a||0)));D.kit={V,IN,TR,LV,C,bev,BL,cut,OP,wire,rope,star,haft};
 // the same pictures for a very small place (the scrolls on the belt, the coin on a price tag): only the main shape
 D.mini=k=>k==='bolt'?tf(-.05,.06,1.08,()=>A.bolt(1)):k==='wall'?tf(0,.1,1.08,()=>A.wall(1)):k==='coin'?I100(()=>B.coin(1)):D(k);return D})();
-function skIcon(k){ICO(k)}
+function skIcon(k,o){ICO(k,o)}
 function spellArt(k){ICO(k)}
 // how large a picture may be on a round button of width w, so that it stays inside the stitched ring
 const icoPx=w=>Math.round((w/2-(w<72?7.2:8.7))/.47);

@@ -17,7 +17,7 @@ In short:
 |---|---|
 | C1 Colours a touch livelier | pushed: `muteRGB` (everything painted) and the interface's own CSS colours. Leaves, roofs, cloth, sky and gems by about a fifth, earth, wood and skin by half as much, the outline not at all |
 | F1 Fresh judges on the fight and its plan | done: six of them, see below |
-| F2 Abilities worth pressing | F2a pushed: no press is lost, and the Fireball is bowled, bursts, throws small ones through the air and leaves the ground burning for 4 s. F2b pushed: the Venom Cloud is a Glowcap smashed on the ground; its gas rolls out both ways, lies there for 5 s, makes them cough, slows them and fills them with venom, and burns when a flame or a spark reaches it. Venom shows on the body: the fur turns green and bubbles swell on it. F2c, Detonate, in work |
+| F2 Abilities worth pressing | F2a pushed: no press is lost, and the Fireball is bowled, bursts, throws small ones through the air and leaves the ground burning for 4 s. F2b pushed: the Venom Cloud is a Glowcap smashed on the ground; its gas rolls out both ways, lies there for 5 s, makes them cough, slows them and fills them with venom, and burns when a flame or a spark reaches it. Venom shows on the body: the fur turns green and bubbles swell on it. F2c pushed: Detonate is a bundle of dynamite, dropped at the creature's feet .15 s after the press; it sets off the venom and the Cuts on everything it reaches (the venom splashes out, wet and green), throws small ones back and sets gas alight. On the button its fuse burns when there is something in reach to set off |
 | Q1 Quality rounds over the whole game | now part of the harmony pass (`docs/V2_HARMONY.md`) |
 
 ## What the six judges said (2026-12-23)
@@ -56,6 +56,6 @@ None of them had seen the game before. Each played the combat page by hand, watc
 | What | When |
 |---|---|
 | No press is lost; the Fireball | F2a, done (one press: 64 on a Brute that stands in the fire, 106 over three rats; it was 44) |
-| Venom Cloud, venom on the body, Detonate with a real bang | F2b, now |
+| Venom Cloud, venom on the body, Detonate with a real bang | F2b and F2c, done (cloud, then Detonate: 103 on a Brute, 395 over a pack; Detonate alone 22 and 45) |
 | True contact, one verb for each skill and spell, new creatures, the King's great moments, when a fight starts and what a win gives | with the core loop, when the active combat goes into v2 |
 | Relics lost in a defeat; choosing one of several finds | Daniel decides: both touch his own rules |
