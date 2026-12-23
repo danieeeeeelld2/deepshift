@@ -1,7 +1,8 @@
 // Deepshift v2 economy sim: how long a steady player takes to buy each floor.
 // It copies the income formulas from v2/index.html (rigs, hand mining, Power taps, floor costs). Run: node v2/tools/sim.js
 // The player hand-mines the best vein on the deepest floor with ~60% perfect Power taps, buys the floor as soon as it
-// can, and otherwise puts coins into whichever rig upgrade pays back fastest. Training and fights are added as fixed time.
+// can, and otherwise puts coins into whichever rig upgrade pays back fastest. Training (Strength only: nothing else trained
+// pays coins) climbs slowly, the guardian is a fixed time. It prints the median of 12 runs, and where 20% and 80% of them stand.
 // The gems of its fights and new floors go 40% to the smith's anvil: harder steel, for the rigs and the hand (steelC, coinMult, pickMult).
 const E={depthG:1.45,hand0:.6,swing0:.45,rate0:1,cost0:80,up0:50,upG:1.25};
 const ds=D=>E.depthG**(D-1);
@@ -17,9 +18,9 @@ let FC2={c0:3000,gIn:4,jump:12};   // the curve in v2/index.html (FC)
 const steelC=l=>Math.round(12*1.5**l),SHARE=.4;
 // gems a minute from fights on floor D: one fight every 100 s, 1.6 creatures of base 1.5, x1.27 for elites
 const gemRate=D=>D<2?0:.6*1.6*1.5*1.27*(1+.35*(D-1));
-function run(curve,seed,o={}){const r=mulb(seed);const S={t:0,coins:100,deep:1,fl:{},str:0,end:0,agi:0,steel:0,gem:0,log:{}};
+function run(curve,seed,o={}){const r=mulb(seed);const S={t:0,coins:100,deep:1,fl:{},str:0,steel:0,gem:0,log:{}};
   const mkF=D=>{const n=Math.min(10,5+Math.floor((D-1)/5));S.fl[D]=Array.from({length:n},()=>({m:VTm[veinType(D,r)]*(r()<.1?4:1),lv:0}))};mkF(1);
-  const coinMult=()=>1+.5*S.steel;const drill=()=>(1+.05*S.end)*coinMult();
+  const coinMult=()=>1+.6*S.steel,drill=coinMult;
   const rate=(D,v,L)=>L?E.rate0*ds(D)*v.m*L*2**ms(L)*drill():0;
   const allRate=()=>{let s=0;for(const D in S.fl)for(const v of S.fl[D])s+=rate(+D,v,v.lv);return s};
   const cost=(D,v)=>v.lv?E.up0*ds(D)*Math.sqrt(v.m)*E.upG**(v.lv-1):E.cost0*ds(D)*Math.sqrt(v.m);
@@ -29,7 +30,7 @@ function run(curve,seed,o={}){const r=mulb(seed);const S={t:0,coins:100,deep:1,f
   const handRate=()=>(1+.25*S.steel)*hy()*(1/E.swing0+.67*.6*5*(1+.1*S.str)*1.4);
   const gate=o.gate||{5:[5,3,3]};const train=o.train||720;let trained=0;
   for(S.t=0;S.t<5*3600;S.t+=1){
-    S.str=Math.min(12,S.t/420);S.end=Math.min(8,S.t/700);S.gem+=gemRate(S.deep)*SHARE/60;while(S.gem>=steelC(S.steel))S.gem-=steelC(S.steel++);
+    S.str=Math.min(12,S.t/420);S.gem+=gemRate(S.deep)*SHARE/60;while(S.gem>=steelC(S.steel))S.gem-=steelC(S.steel++);
     S.coins+=allRate()+handRate();
     const D=S.deep+1,c=curve(D);
     if(gate[S.deep]&&!S.log['g'+S.deep]){S.t+=o.gdT||420;S.log['g'+S.deep]=Math.round(S.t/60);continue}
@@ -40,9 +41,10 @@ function run(curve,seed,o={}){const r=mulb(seed);const S={t:0,coins:100,deep:1,f
   S.log.inc=S.inc;S.log.sec=S.sec||{};return S.log}
 const which=process.argv[2]||'both';
 if(process.argv[3])FC2=Object.assign(FC2,JSON.parse(process.argv[3]));
-if(which!=='cal')for(const k of which==='both'?['old','v2']:[which]){const runs=[1,2,3,4,5].map(s=>run(CURVE[k],s*977));const keys=Object.keys(runs[0]).filter(x=>x!=='inc'&&x!=='sec');
-  console.log(k.padEnd(4),keys.map(x=>`${x}:${Math.round(runs.reduce((a,r)=>a+(r[x]||0),0)/runs.length)}m`).join(' '));
-  console.log('     inc/s',Object.entries(runs[0].inc||{}).map(([d,v])=>`F${d} ${v}`).join(' '));
+if(which!=='cal')for(const k of which==='both'?['old','v2']:[which]){const runs=Array.from({length:12},(_,i)=>run(CURVE[k],(i+1)*977)),keys=['2','3','4','5','g5','6','7','8','9','10'],q=(a,p)=>{a=a.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(p*a.length))]},m=x=>x>300?'over 300':x;
+  // a floor that a run did not reach in 5 hours counts as 301 minutes
+  console.log(k.padEnd(4),keys.map(x=>{const a=runs.map(r=>r[x]||301);return `${x}: ${m(q(a,.5))} (${m(q(a,.2))}-${m(q(a,.8))})`}).join('  '));
+  console.log('     inc/s',keys.filter(x=>x!=='g5').map(x=>`F${x} ${q(runs.map(r=>(r.inc||{})[x]||0),.5)}`).join(' '));
   console.log('     costs',[2,3,4,5,6,7,8,9,10].map(D=>`F${D} ${Math.round(CURVE[k](D))}`).join(' '))}
 // calibrate: find each floor's cost so a steady player buys it at the target minute (one floor at a time)
 if(which==='cal'){const T={2:2,3:5,4:9,5:15,6:50,7:75,8:105,9:140,10:180};const C={};const cv=D=>C[D]!==undefined?C[D]:1e30;

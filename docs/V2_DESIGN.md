@@ -963,7 +963,6 @@ Nothing here is built yet: §5 asks to show the ore design first. The one N2 cha
   |---|---|---|---|
   | The smith | 60 Copper for his leaking bellows | after your first run, once you have some Copper | a free Master pickaxe level, handed over |
   | The lift man | deal with whatever chews his cables on floor 2 (win a fight there) | after the first fight, with floor 2 owned | a relic from his cable drum, rolled like an elite's drop |
-  | The trainer | a Silver medal at any station | after your first training | the next locked station opens free (20 gems if none is left) |
   | The smith | 12 Silver for a new drill bit | after his first ask, with floor 4 owned | a free drill blueprint level, fitted on your next visit |
 
   After each one there is a 90-second pause before the next person asks.
@@ -995,10 +994,10 @@ Nothing here is built yet: §5 asks to show the ore design first. The one N2 cha
   - Pickaxe Strike's Gold: Ground Slam. He hops and thumps, and a dust ring spreads around his feet.
   - Cart Run's Gold: Smoke Step. A puff of smoke, and he hops back.
   - Beam Brace's Gold: Rock Shield. Stones rise in front of him.
-  - Then the move is in your first free skill slot. Ore Sort's Gold raises loot luck (+15%) instead, and he says so.
+  - Then the move is in your first free skill slot. Ore Sort's Gold gives the eye instead (since 23 Dec; it used to be +15% loot): a tap on a waiting elite, and the miner says which relic it carries.
 - **The trainer's line on Done** names what changed and where to feel it ("Your hits land harder now. Go try them on a Mole Brute."). With nothing new, he names the next medal.
 - **Ore Sort sorts what you've found:** Copper on the left, and on the right the richest other ore you've found (plain stone before you find any).
-- **Stat lines** now name their fight effects: Strength, fight hits and Power taps; Agility, faster swings and a wider parry window; Appraisal, ore value, crits and loot; Endurance, HP and rigs.
+- **Stat lines** now name their fight effects: Strength, fight hits and Power taps; Agility, faster swings and a wider parry window; Appraisal, gems, elites and crits; Endurance, health. (Their coin halves went into harder steel on 23 Dec.)
 - **Fixed:** the Training Hall room was broken by A5m, because the Museum's background function had the same name as the Training Hall's. The Museum's is renamed, and no function name is declared twice now.
 
 ### N1: combat rework (21 Dec 2026)
@@ -1235,3 +1234,11 @@ A fresh reviewer who had never played wrote down what each thing in each buildin
 - **Gone:** Quickdraw. It and the Berserker were one sentence, "I deal more for a while"; the Berserker now does both. A Quickdraw in an old save's pocket is a Berserker Brew.
 - **Redesigned:** the old Stoneskin halved blows, which Stone Wall and Rock Shield already do. The Venom Cloud put 4 Venom on everyone, which the poisoned edge does by itself; now it doubles what you have built up, so it is a reason to build Venom (Daniel: "A Venom spell feeds a Venom build").
 - **Kept as they are:** Tonic, Fireball, Stone Wall, Lightning, the pockets, the loops, the prices.
+
+**The Training Hall** (done). Its reason to visit: it is the only place where the miner himself gets better, and where he learns moves.
+- **One purpose for each station.** Strength: I hit harder. Agility: I am quicker. Appraisal: fights bring me more. Endurance: I last longer. The coach says it at the first tap on a closed station; the second tap pays.
+- **Gone:** the coin halves of Appraisal (+6% ore) and Endurance (+5% rigs). They were the sentence the smith already sells, "more coins". Harder steel took them over (+60% a level), and a save from before keeps what it had trained (`oldTrain`).
+- **Redesigned:** Ore Sort's Gold was a percentage where the other three Golds teach a move. Now it gives the eye (`apprEye`): the first tap on a waiting elite tells which relic it carries, before you risk your belt. The relic is rolled when the elite wakes (`w.rl`), by the same pure luck as ever, and it waits there if you lose or leave.
+- **Gone:** the coach's request (a Silver medal opens the next station free). It was a coupon for something on sale. A Silver he still owed a station for is settled when the save is opened.
+- **Kept as they are:** the four games, endless levels (Daniel's choice), the medals and their gates, the moves Gold teaches, the entrance prices.
+- **Found on the way:** on an upright phone lower than 600 px (a small iPhone in Safari) the hall stayed black, because its layout found no room. Such a phone now has a layout of its own (`low` in `hallLayout`): the first two stations stand right in front of the wall.

@@ -4,15 +4,15 @@ Every number here is read from `v2/index.html`, as of 23 Dec 2026. Where a numbe
 
 ## 1. Pacing
 
-**Economy sim** (`node v2/tools/sim.js v2`). A steady player: hand-mines the best vein on the deepest floor with about 60% perfect Power taps, buys each floor as soon as it can, and otherwise puts coins into the rig upgrade that pays back fastest. 40% of the gems from its fights and new floors go into harder steel (§7). Training is added as a slow stat climb, and the guardian as a fixed 7 minutes. These are averages over 5 seeds.
+**Economy sim** (`node v2/tools/sim.js v2`). A steady player: hand-mines the best vein on the deepest floor with about 60% perfect Power taps, buys each floor as soon as it can, and otherwise puts coins into the rig upgrade that pays back fastest. 40% of the gems from its fights and new floors go into harder steel (§7). Strength is added as a slow climb (no other training pays coins), and the guardian as a fixed 7 minutes. These are the medians of 12 runs; in brackets, where 20% and 80% of the runs stand.
 
 | Floor bought | 2 | 3 | 4 | 5 | Burrow King beaten | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Minutes from a fresh save | 2 | 4 | 6 | 9 | 17 | 40 | 43 | 84 | 150 | 154 |
-| Income when bought (coins a second) | 111 | 236 | 1,083 | 3,690 | | 41,040 | 56,966 | 384K | 1.4M | 3.5M |
+| Minutes from a fresh save | 3 (1-3) | 4 (4-5) | 7 (6-7) | 9 (8-13) | 16 (16-20) | 41 (40-42) | 44 (43-45) | 93 (84-107) | 186 (170-195) | over 300 |
+| Income when bought (coins a second) | 58 | 316 | 862 | 3,513 | | 36,453 | 62,711 | 338K | 1.2M | |
 
 - The sim does not count walking, the time a fight takes, the rooms in town or the Museum. A real first run should reach the Burrow King in about **25-40 minutes**, depending on how long you train before you try him.
-- **The target for the end of Slice B** (beating the Prism Golem) is about 4 hours. The sim reaches floor 10 at about 2 h 35 min. Training, fights and the Golem's own wall should add the rest; that is checked when World 2 is built.
+- **The target for the end of Slice B** (beating the Prism Golem) is about 4 hours, and **today's prices are too steep for it**: the sim buys floor 9 after about 3 hours and does not reach floor 10 within 5. (This page used to say 2 h 35 min for floor 10; that was the average of the few runs that got there.) World 2's prices are tuned when World 2 is built.
 
 ## 2. Floors and the economy
 
@@ -38,7 +38,7 @@ Every number here is read from `v2/index.html`, as of 23 Dec 2026. Where a numbe
 | Perfect-parry window | 0.17 s + 0.005 s × Agility, at most 0.55 s. A guard lasts 0.55 s + the window; a hit inside the window is a perfect parry (no damage, the breath back, the creature reels open, and your next strike is a counter); later in the guard it's a block (a third of the blow, half of a heavy one). |
 | Breath | 5 pips; see §4. |
 | Crit chance | 2% × Appraisal, at most 60%. A perfect tap on the ring and a counter are always crits. Crits deal ×2.2. |
-| Loot | Gems from creatures × (1 + 0.04 × Appraisal), and ×1.15 more with Ore Sort's Gold. |
+| Loot | Gems from creatures × (1 + 0.05 × Appraisal). The chance that a creature is an elite is 1 in 15 × (1 + 0.05 × Appraisal), at most 40%: more relic rolls, never better odds. |
 | Medals | Each medal in a stat's game adds 2% to that stat's level everywhere. |
 | Potion | One tonic a fight: heals 35%, for 1 breath. |
 
@@ -140,29 +140,31 @@ Each relic's number by label. Common, Rare, Epic, Legendary, Mythic and Celestia
 
 | | Pickaxe Strike | Cart Run | Ore Sort | Beam Brace |
 |---|---|---|---|---|
-| Raises | Strength | Agility | Appraisal | Endurance |
+| Raises | Strength: every blow lands harder, in a fight (+8% a level) and in the rock (Power taps +10%) | Agility: quicker blows and feet, more time to parry | Appraisal: what fights bring (gems +5% a level, more elites), and crits (+2%) | Endurance: health (+10% a level) |
 | XP a minute (a decent player) | 310 | 315 | 325 | 270-295 |
 | Bronze / Silver / Gold | 15 / 35 / 60 hits | 200 / 500 / 800 m | 15 / 50 / 120 | 25 / 70 / 150 |
-| Gold teaches | Ground Slam | Smoke Step | +15% loot | Rock Shield |
+| Gold teaches | Ground Slam | Smoke Step | the eye: tap a waiting elite and the miner says which relic it carries | Rock Shield |
 | Unlock price | free | 8 gems | 25 gems | 60 gems |
 
 - XP for the next level: 36 × 1.17^level. Lv 5 takes about a minute of one game, Lv 10 about 3-4 minutes, Lv 20 about 16 and Lv 30 about 80.
 - Medal gates: a stat can't pass Lv 10 without Bronze in its game, Lv 20 without Silver, or Lv 30 without Gold.
 - The first swing after a training run hits visibly harder ("Harder!").
+- Training pays no coins by itself: Appraisal's +6% and Endurance's +5% a level went into harder steel (§7). A save from before that keeps what it had trained (`oldTrain`, `M.tc` and `M.tr`), so its mine earns as much as before.
+- An elite's relic is rolled when it wakes (the odds of §5), and a lost fight leaves it there: with the eye you can go up, hang other relics, brew, or leave it.
 
 ## 7. The Forge (gems)
 
 | Upgrade | Effect | Price | Shows as |
 |---|---|---|---|
-| Harder steel (tap the anvil) | all coins +50% a level, and hand mining another +25% | 12 × 1.5^level, no end | brass ferrules on the pick's handle (Lv 1 and 3) and brass collars on every drill shaft (Lv 1, 3, 6), fitted on your next visit to each floor |
+| Harder steel (tap the anvil) | all coins +60% a level, and hand mining another +25% | 12 × 1.5^level, no end | brass ferrules on the pick's handle (Lv 1 and 3) and brass collars on every drill shaft (Lv 1, 3, 6), fitted on your next visit to each floor |
 
-It takes the place of the four old boards (Master pickaxe, Drill blueprints, Coin purse, Lucky lamp), which all did the same thing: more coins. For the same gems it earns about what the best mix of them earned:
+It takes the place of the four old boards (Master pickaxe, Drill blueprints, Coin purse, Lucky lamp), which all did the same thing: more coins. It also carries what Appraisal and Endurance used to add to the coins (+50% a level became +60%). For the same gems it earns about what the best mix of the boards and that training earned:
 
 | Gems spent | The four boards: rigs / hand | Steel: rigs / hand |
 |---|---|---|
-| 150 | ×2.7 / ×6.8 | ×3.0 / ×6 |
-| 600 | ×5.2 / ×15.6 | ×5.0 / ×15 |
-| 1,200 | ×6.8 / ×27 | ×5.5 / ×18 |
+| 150 | ×2.7 / ×6.8 | ×3.4 / ×6.8 |
+| 600 | ×5.2 / ×15.6 | ×5.8 / ×17 |
+| 1,200 | ×6.8 / ×27 | ×6.4 / ×21 |
 
 An old save gets steel for every gem it spent on the boards, never less income than before, and the rest back in gems (`oldForge`). The chance of a rich vein is 10%, +6% for each Prospector map.
 
@@ -174,7 +176,6 @@ One at a time, 90 seconds apart, never on a timer.
 |---|---|---|
 | The smith | 60 Copper (once you own a second weapon) | the three kit plates on the rack: a whole kit saved, and put on in one tap |
 | The lift man | win a fight on floor 2 (after the first fight) | one relic roll, as an elite's |
-| The trainer | a Silver medal in any game (after your first training) | the next locked station, free (or 20 gems) |
 
 ## 9. Fight simulator (N1)
 
