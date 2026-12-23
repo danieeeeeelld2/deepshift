@@ -906,7 +906,7 @@ Nothing here is built yet: §5 asks to show the ore design first. The one N2 cha
   - A lost relic stays on its pedestal as a pale plaster copy.
   - An unfound relic is an empty cushion with a blank plate. Its card says only "An empty pedestal".
   - Broken pieces get their own easel at the end of the hall. The outline of the whole relic fills in, piece by piece.
-- **The journal** lies under the glass of a wooden case by the door. Walk to it, then tap it again to read. Unread pages open first.
+- **The journal** lies under the glass of a wooden case by the door. Walk to it, then tap it again to read. Unread pages open first. Since 23 Dec 2026 a page also tells how to beat the guardian of its world (see "What the buildings are for").
 - **New things** glint gold. The first time he stops at one he says a line: "Found you in a Tunnel Rat, didn't I.", "Took you off the Burrow King himself.", "Gold this time! Better than the last one.", and so on. From outside, while anything new waits inside, the pot on the Museum's plinth in town glints.
 - **25 achievements hang on the back wall as objects**, never a list:
   - The kinds: framed certificates with a wax seal; the Burrow King's crown on a wooden shield; a crystal for the Prism Golem; medal frames on green velvet; gilt paintings of the relic behind each first (first Rare, Epic, Legendary, Mythic, Celestial, the first curse carried down); a brass depth gauge that shows your deepest floor; a chalk slate tallying guardian wins; a black "In memory" frame with a plaster copy of the Mythic-or-better relic you lost.
@@ -1242,3 +1242,14 @@ A fresh reviewer who had never played wrote down what each thing in each buildin
 - **Gone:** the coach's request (a Silver medal opens the next station free). It was a coupon for something on sale. A Silver he still owed a station for is settled when the save is opened.
 - **Kept as they are:** the four games, endless levels (Daniel's choice), the medals and their gates, the moves Gold teaches, the entrance prices.
 - **Found on the way:** on an upright phone lower than 600 px (a small iPhone in Safari) the hall stayed black, because its layout found no room. Such a phone now has a layout of its own (`low` in `hallLayout`): the first two stations stand right in front of the wall.
+
+**The Vault** (nothing to change). Its reason to visit: here you decide which relics you risk. Every thing in it earned a "keep": the five loops on the belt, the shelves, the Broken pieces.
+
+**The Museum** (done). Its reason to visit: to look around and feel proud, and to find out how to beat what sleeps in the shaft.
+- **What was missing:** one thing that changes how you play. Everything in the hall told you what you had already done.
+- **Redesigned: the old journal's page.** It was only a story. Now a page tells what the old miners learned about the guardian of its world, and the game says it nowhere else. Page 1 is about the Burrow King: while one of his rats still lives he waits below, so you can catch your breath, and a guard raised just as the ground breaks open leaves him stunned (`JOURNAL`, true to `kingAI` and `foeHit`; if those change, the page changes with them).
+- **The way there:** the miner knows what the page is about when he finds it in the geode on floor 5, and after a lost fight with the King he remembers it, as long as he has not read it. Whoever read the old words and still has the King ahead finds the page new again, once (`M.jpv`).
+- **Kept as they are:** the pedestals with their gaps, the plaster copies, the frames on the wall.
+- `v2/?go=museum&at=journal` stands him beside the glass case.
+
+**The Mine Lift** is not touched: the Mine stays as it is (Daniel). The Mole Den and the Sacrifice Machine have no inside yet.

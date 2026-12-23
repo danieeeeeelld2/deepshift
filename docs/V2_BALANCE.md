@@ -40,7 +40,7 @@ Every number here is read from `v2/index.html`, as of 23 Dec 2026. Where a numbe
 | Crit chance | 2% × Appraisal, at most 60%. A perfect tap on the ring and a counter are always crits. Crits deal ×2.2. |
 | Loot | Gems from creatures × (1 + 0.05 × Appraisal). The chance that a creature is an elite is 1 in 15 × (1 + 0.05 × Appraisal), at most 40%: more relic rolls, never better odds. |
 | Medals | Each medal in a stat's game adds 2% to that stat's level everywhere. |
-| Potion | One tonic a fight: heals 35%, for 1 breath. |
+| Potions | Three pockets. A potion costs 1 breath, and 6 s pass before the next one (see §10). |
 
 ## 4. Weapons, skills and creatures
 
