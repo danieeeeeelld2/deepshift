@@ -333,7 +333,8 @@ function actLoop(now){const rdt=Math.min(.05,Math.max(0,(now-aLast)/1000));aLast
 /* ---- drawing ---- */
 // a blow is read from the body: it winds up, holds there trembling, and its claws or teeth glint just before it lands
 const aWK=f=>clamp(f.t/f.windT,0,1);
-function aFoesDraw(t){A.foes.forEach(f=>{if(f.st==='hide')return;if(f.dead&&f.deadT>1.6)return;if(f.und)return;const a=f.atk;let wind=0,lunge=0,jx=0;
+// whoever is still in a side tunnel stands behind everyone who is already out
+function aFoesDraw(t){[...A.foes].sort((a,b)=>(a.st==='emerge'?a.em:2)-(b.st==='emerge'?b.em:2)).forEach(f=>{if(f.st==='hide')return;if(f.dead&&f.deadT>1.6)return;if(f.und)return;const a=f.atk;let wind=0,lunge=0,jx=0;
   if(f.st==='wind'){const k=aWK(f);wind=ease(Math.min(1,k/.7));if(k>.7)jx=Math.sin(t*55)*.012*(1+(f.k==='rat'?0:.6))}
   else if(f.st==='act'){wind=1;lunge=clamp(f.t/Math.min(a.act,.12),0,1)}else if(f.st==='rec'){lunge=a&&a.open?1-clamp((f.t-a.rec+.3)/.3,0,1):Math.max(0,1-f.t/.3)}
   if(a&&a.dig){wind=wind*.6;lunge=0}
@@ -353,7 +354,9 @@ function aArmsFront(){const p=A.p;A.foes.forEach(f=>{if(f._fr&&!f.und&&(f.st==='
 // where the glint sits: a mole's raised claws, a rat's eye
 function aGlint(f){if(f.st!=='wind'||f.und||f.atk.dig)return;const left=f.windT-f.t,T=.3;if(left>T)return;const k=1-left/T,e=AEN[f.k],m=(EN[f.k].sc||1)*(f.el?1.18:1)*f.sc,sz=f.k==='rat'?.15:.2,pt=f.k==='rat'?(f.atk.k==='pounce'?[.47,.3]:[.29,.6]):(tp=>[tp[0],-tp[1]-.06/m])((f._tip||[[-.1,-1.5],[-.1,-1.5]])[f.atk.atk!=='pound'&&(f.hn||0)%2?0:1]);
   const x=(f.x+pt[0]*m*f.face-camX)*U,y=GY-pt[1]*m*U,q=Math.sin(Math.min(1,k*1.15)*Math.PI*.62);g.save();g.globalCompositeOperation='lighter';rglow(x,y,.34*U*q,'#fff2c8',.5);tf(x,y,U,()=>{g.rotate(k*.9);twinkle(0,0,sz*q,'#fffdf0');twinkle(0,0,sz*q,'#fffdf0')});g.restore()}
-function aMiner(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook(),{tool:A.W.tool,face:p.face,fr:p.fr,mv:p.mv,mw:p.mw,sm:1,lampA:.9,glow:1,shc:'#080402',shA:.5});PKF=0;
+// the ground that heaves over the digging King lifts him too
+function aMiner(t){const up=Math.max(0,...A.foes.map(f=>f.und&&!f.dead?moundUp(f,A.p.x):0));A.up=lerp(A.up||0,up,.35);if(A.up<.003){aMinerAt(t);return}g.save();g.translate(0,-A.up*U);aMinerAt(t);g.restore()}
+function aMinerAt(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook(),{tool:A.W.tool,face:p.face,fr:p.fr,mv:p.mv,mw:p.mw,sm:1,lampA:.9,glow:1,shc:'#080402',shA:.5});PKF=0;
   if(p.roll){const k=clamp(p.roll.t/AQ.roll.T,0,1),cy=GY-.48*U;tf(px,GY+.06*U,U,()=>shadowE(0,0,.42,.08,.4,'#080402'));
     g.save();g.translate(px,cy);g.rotate(p.roll.dir*TAU*eo(k));g.scale(1,.92);g.translate(-px,-cy);drawChar(px,GY+.1*U,U*.98,Object.assign(base,{shA:0,mv:false,mw:0,q:QR,lean:.12}));g.restore();
     if(p.roll.perf){g.save();g.globalCompositeOperation='lighter';rglow(px,cy,.9*U,'#ffd27a',.35*(1-k));g.restore()}return}
@@ -404,7 +407,7 @@ function aOver(t){const p=A.p,px0=(p.x-camX)*U;
     aMarks(f,x+w/2,y-.24*U);f.top=(GY-y+3)/U+(f.ven>=1||f.cut>=1?.42:0);
     if(f.open>0){g.save();g.globalCompositeOperation='lighter';rglow(x+w/2,y+h/2,w*.6,'#ffd27a',.25+.1*Math.sin(t*10));g.restore()}});
   A.tab=[0,0];[-1,1].forEach(d=>{let n=0;A.foes.filter(f=>{const sx=(f.x-camX)*U;return aSolid(f)&&(d<0?sx<-.1*U:sx>SW+.1*U)}).sort((a,b)=>Math.abs(a.x-A.p.x)-Math.abs(b.x-A.p.x)).forEach(f=>{const wd=f.st==='wind'||f.st==='act',h=clamp(U*.5,32,44),w=h*1.02,pu=wd?1+.07*Math.sin(t*18):1,y=GY-1.95*U-n++*(h+8);A.tab[d<0?0:1]=h*1.32+12;
-    tf(d<0?8:SW-8,y,pu,()=>{const e=h*.3,q=new Path2D();q.moveTo(-d*(e+w/2),-h/2);[[e+w,-h/2,e+w,0,5],[e+w,h/2,e,h/2,5],[e,h/2,0,0,5],[0,0,e,-h/2,3],[e,-h/2,e+w/2,-h/2,5]].forEach(([a,b,c,f,r])=>q.arcTo(-d*a,b,-d*c,f,r));q.closePath();q._bb=[-(e+w),-h/2,e+w,h/2];cel(q,wd?'#dd6a4c':'#e6d0a4',{sd:0,lw:1});const s=h*.8;g.save();g.translate(-d*(e+w/2-1),h*.02);g.scale(-d,1);pic('edge'+f.k,0,0,s,()=>f.k==='rat'?ICO('rat',1):ICO('mole',f.k==='king'));g.restore()})})});
+    tf(d<0?8:SW-8,y,pu,()=>{const e=h*.3,q=new Path2D();q.moveTo(-d*(e+w/2),-h/2);[[e+w,-h/2,e+w,0,5],[e+w,h/2,e,h/2,5],[e,h/2,0,0,5],[0,0,e,-h/2,3],[e,-h/2,e+w/2,-h/2,5]].forEach(([a,b,c,f,r])=>q.arcTo(-d*a,b,-d*c,f,r));q.closePath();q._bb=[-(e+w),-h/2,e+w,h/2];cel(q,wd?'#dd6a4c':'#e6d0a4',{sd:0,lw:1});const s=h*.8;g.save();g.translate(-d*(e+w/2-1),h*.02);g.scale(-d,1);pic('edge'+f.k,0,0,s*1.3,()=>f.k==='rat'?tf(-.02,.02,.77,()=>ICO('rat',1)):f.k==='king'?tf(-.02,.075,.68,()=>ICO('mole',1)):tf(-.02,.02,.75,()=>ICO('mole')));g.restore()})})});
   A.pops.forEach(q=>{const pp=q.t<.12?1+.5*(1-q.t/.12):q.t>.85?Math.max(0,1-(q.t-.85)/.25):1;if(pp<=0)return;tf(q.X??(q.x-camX)*U,GY-(q.y+q.up+q.t*ARISE)*U,U*pp,()=>txt(q.s,0,0,q.sz,q.c,{st:true,stw:OLW*2.3}))});
   if(A.flash>0){g.fillStyle=`rgba(200,40,20,${(A.flash*.35).toFixed(3)})`;g.fillRect(0,0,SW,SH)}}
 function actRender(now){if(WB.on){benchRender(now);return}const t=now/1000,w=SW,h=SH;g.setTransform(dpr,0,0,dpr,0,0);K=1;ART.built=0;artCheck();
@@ -418,7 +421,7 @@ function actRender(now){if(WB.on){benchRender(now);return}const t=now/1000,w=SW,
   const lo=A.end?ease(clamp((A.endT-1)/.8,0,1)):0;
   F.beams.forEach((bm,i)=>{const px=(bm.x-camX)*U;if(px<-U*2||px>w+U*2)return;tf(px,GY,U,()=>{lglow(0,-2.42-F.lu,.5,'#ffd070',(.5+.1*Math.sin(t*7+i))*(1-.5*lo))})});
   F.gl.forEach(([x,y,k,p])=>{const px=(x-camX)*U;if(px<-20||px>w+20)return;const tw=Math.sin(t*2+p);if(tw>.85)tf(px,GY,U,()=>twinkle(0,-y-.12,.07*(tw-.85)/.15*1.4,'#fffbe0'))});
-  aWorldFx(t);aFoesDraw(t);aMiner(t);aArmsFront();A.foes.forEach(f=>{if(f.und&&!f.dead)drawMound(f,t)});aSmoke(t);
+  aWorldFx(t);A.foes.forEach(f=>{if(f.und&&!f.dead)drawMound(f,t)});aFoesDraw(t);aMiner(t);aArmsFront();aSmoke(t);
   // lantern light (as on a mine floor): a low-res darkness map with warm pools
   const lights=[];F.beams.forEach(b=>lights.push([(b.x-camX)*U,GY-(2.45+F.lu*.5)*U,(2.9+F.lu*.4)*U*(1-.3*lo),1-.6*lo,1-.7*lo]));const p=A.p;lights.push([(p.x-camX+.22*p.face)*U,GY-1.33*U,2.3*U,.95,.6]);
   A.foes.forEach(f=>{if(f.st!=='hide'&&!(f.dead&&f.deadT>1.2))lights.push([(f.x-camX)*U,GY-.6*U,(f.k==='king'?2.1:1.6)*U,.88*(f.st==='emerge'?f.em*f.em:1),f.burn>0?.3:0])});
@@ -469,9 +472,9 @@ function actHud(){if(!A)return;const p=A.p;setH($('fph'),Math.ceil(p.hp)+' / '+p
   $('fgd').classList.toggle('poor',p.rc<1);$('fst').classList.toggle('ch',p.crit>0||!!(p.ch&&p.ch.t>=A.W.hv.ch))}
 /* ---- choosing a build: everything is open. Tap to take or leave; the last thing you tapped is explained at the bottom ---- */
 // who waits for you, as portraits: w x h is the frame they are cut off by
-const icoV=(k,w,h)=>{const f=(n,q,x,y,s)=>tf(x*w,h/2-s*y,s,()=>ICO(n,q)),s=Math.min(w,h*1.1);
+const icoV=(k,w,h)=>{const f=(n,q,x,y,s)=>tf(Math.min(x*w,w*.5-Math.max(3.2,w*.06)-s*(n==='rat'?.5:.53)),h/2-s*y,s,()=>ICO(n,q)),s=Math.min(w,h*1.1);// no nose touches the frame
   if(k==='duo'){f('mole',0,.07,.42,s*.84);f('rat',1,-.23,.4,s*.56)}else if(k==='pack'){f('rat',1,-.23,.62,s*.6);f('rat',1,.2,.74,s*.56);f('rat',1,.06,.34,s*.74)}
-  else if(k==='elite'){g.save();g.globalCompositeOperation='lighter';rglow(0,0,s*.66,'#e8a020',.6);g.restore();f('mole',0,-.02,.4,s*1.04)}else f('mole',1,-.02,.36,s*.88)};
+  else if(k==='elite'){g.save();g.globalCompositeOperation='lighter';rglow(0,0,s*.66,'#e8a020',.6);g.restore();f('mole',0,-.02,.4,s*.95)}else f('mole',1,-.02,.36,s*.88)};
 /* ---- the sign at the end of a fight: planks in a frame of logs, lashed with rope, let down on two ropes from the dark above.
    Everything is drawn in units of 100 css px around the text and buttons, so logs, planks, nails and rope keep their natural size ---- */
 // a log lying from x0 to x1: round, barked, a knot, and both sawn ends showing their rings. It is drawn upright when up is set

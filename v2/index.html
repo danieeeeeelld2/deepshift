@@ -1142,7 +1142,7 @@ function helmFace(ST,x,y,s){helmStyle(ST,()=>tf(x,y,s,()=>helmHead(false,false,f
 const EYEC='#2a1a14';
 // a creature's eye: the miner's own eye at the creature's size (k), in fur that softly pales around it so it reads on a dark coat.
 // st: open, blink, squint, happy. o: d -1 mirrors it (a face seen from the front), rd round, c its colour (rage), sk how pale the fur gets
-function beastEye(x,y,k,st,fur,o){o=o||{};const d=o.d||1;tf(x,y,k,()=>{g.scale(d,1);const sk=o.sk===undefined?.75:o.sk;if(sk)fl(ELL(.004,.012,.092,.098),o.pc||mix(fur,'#d9b48c',.09));dwarfEye(0,0,st,o.rd?4:3,sh(fur,.2),o.c)})}
+function beastEye(x,y,k,st,fur,o){o=o||{};const d=o.d||1;tf(x,y,k,()=>{g.scale(d,1);const sk=o.sk===undefined?.75:o.sk;if(sk){const c=o.pc||mix(fur,'#d9b48c',.13),q=g.createRadialGradient(.004,.012,.03,.004,.012,.135);q.addColorStop(0,c);q.addColorStop(1,rgba(c,0));fl(CIR(.004,.012,.135),q)}dwarfEye(0,0,st,o.rd?4:3,sh(fur,.2),o.c)})}
 function dwarfEye(ex,ey,st,opt,lc,ec,cf){const EC=ec||EYEC,bst=opt>2,rd=opt===4;if(bst)opt=2;
   if(st==='blink'){stk(SO([ex-.042,ey-.004,ex,ey+.018,ex+.04,ey-.006]),1.15,EC)}
   else if(st==='squint'){fl(SP([ex-.056,ey+.026,ex-.028,ey+.002,ex+.006,ey-.006,ex+.04,ey+.004,ex+.056,ey+.02,ex+.03,ey+.017,ex,ey+.016,ex-.028,ey+.022]),EC);if(!bst)stk(SO([ex-.03,ey+.05,ex+.004,ey+.055,ex+.036,ey+.045]),.5,lc||'#9a6650')}
@@ -3532,7 +3532,7 @@ function rockChunk(x,y,r,c,R){const n=6,a0=R()*TAU,A=[];for(let k=0;k<n;k++){con
 const goArrow=()=>cel(RP([-.105,-.25,.105,-.25,.105,-.03,.26,-.03,0,.23,-.26,-.03,-.105,-.03],.035),'#dcb866',{sd:.05,dx:-.5,sc:'#a97f3c'});
 function drawGate(t){const gx=(F.gate.x-camX)*U;if(gx<-2.4*U||gx>SW+2*U)return;const D=F.D+1,own=D<=M.deep,sl=sealed(F.D),gk=sl?gdOf(F.D):null,ok=own||(!sl&&canBuy(D));
   blit(gateSprite(ok,own,sl,gk),gx,GY);
-  tf(gx,GY,U,()=>{if(ok)lglow(0,-.35,.75,'#f0b060',.2+.06*Math.sin(t*3.1));if(gk&&!(FT&&FT.w.g))tf(-.08,0,1.25,()=>kingNap(t));if(ok&&!own)tf(0,-2.56+.05*Math.sin(t*5),1,goArrow)})}
+  tf(gx,GY,U,()=>{if(ok)lglow(0,-.35,.75,'#f0b060',.2+.06*Math.sin(t*3.1));if(gk&&!(FT&&FT.w.g))tf(-.08,.1,1.25,()=>kingNap(t));if(ok&&!own)tf(0,-2.56+.05*Math.sin(t*5),1,goArrow)})}
 // a skull painted dark on a plank, the plank's colour showing through the eyes and teeth
 function skull(x,y,pc){tf(x,y,1,()=>{fl(SP([-.09,-.005,-.085,-.085,-.035,-.12,.035,-.12,.085,-.085,.09,-.005,.055,.03,.05,.085,-.05,.085,-.055,.03]),'#3a2414');
   fl(EL(-.037,-.04,.024,.028),pc);fl(EL(.037,-.04,.024,.028),pc);fl(PL([0,-.005,-.014,.025,.014,.025]),pc);[-.024,0,.024].forEach(q=>stk(SO([q,.052,q,.085]),.35,pc))})}
@@ -5857,12 +5857,16 @@ function kingAI(f,dt){
   if(f.er&&f.st==='wind'){if(FT.ring)FT.ring.t=f.t;if(f.t<f.windT)return true;
     f.er=0;f.und=0;f.rise=.1;f.tx=f.x;f.holes.push(f.x);FT.shake=Math.max(FT.shake,7);burst(f.x,.2,'#8a6f58',18);snd('slam',.9);snd('dig');layFoes(false);return false}
   return false}
-// the dirt mound over the King while he moves under the floor; it heaves and splits just before he bursts out
-function drawMound(f,t){const pl=mpal(F.D),k=f.st==='wind'?clamp(f.t/f.windT,0,1):0,j=Math.sin(t*(16+34*k))*.01*(1+3*k);
-  tf((f.x+j-camX)*U,GY+.13*U,U,()=>{const s=1+.35*k;g.scale(s,s);
-    cel(SP([-.5,.02,-.38,-.1,-.17,-.2,.08,-.22,.31,-.13,.48,.02]),pl.rock2,{sd:.06,dx:-.6,sc:pl.deep,lw:1});
-    [[-.3,-.07,.055,0],[.04,-.17,.05,1],[.27,-.07,.055,2],[-.12,-.14,.04,3],[.17,-.15,.035,4]].forEach(([x,y,r,i])=>cel(EL(x,y,r,r*.8),i%2?pl.rock:sh(pl.rock2,.08),{sd:.02,lw:.65}));
-    if(k>.2)crackLine([[-.1,-.215],[-.04,-.16],[-.11,-.105],[-.06,-.05]],clamp((k-.2)/.4,0,1),1.1);if(k>.5)crackLine([[.13,-.205],[.18,-.15],[.13,-.09],[.19,-.04]],clamp((k-.5)/.4,0,1),1.1)})}
+// the King digs his way along under the floor: the path itself swells up over him, cracks open and throws its pebbles, more and more until he bursts out.
+// Only its upper edge has a line; its foot runs out into the path. moundUp: how far the ground is lifted at world x (whoever stands there goes up with it)
+const moundK=f=>f.st==='wind'?clamp(f.t/f.windT,0,1):0,moundUp=(f,x)=>{const k=moundK(f),u=(x-f.x)/(.86+.1*k);return Math.abs(u)<1?(.15+.17*k)*Math.pow(.5+.5*Math.cos(Math.PI*u),.7):0};
+function drawMound(f,t){const pl=mpal(F.D),k=moundK(f),w=.86+.1*k,h=.15+.17*k,j=Math.sin(t*(16+34*k))*.01*(1+3*k),A=[],y=x=>-moundUp(f,f.x+x)*(1+.05*Math.sin(x*11+2)+.03*Math.sin(x*21));
+  for(let i=0;i<=48;i++){const x=(i/24-1)*w;A.push(x,y(x))}
+  tf((f.x+j-camX)*U,GY+.1*U,U,()=>{const e=PL(A,1),b=PL(A,1);b.quadraticCurveTo(w*.55,.07,0,.07);b.quadraticCurveTo(-w*.55,.07,-w,0);b.closePath();
+    const q=g.createLinearGradient(0,-h,0,.07);q.addColorStop(0,hi(pl.floor,.03));q.addColorStop(h/(h+.07),sh(pl.floor,.05));q.addColorStop(1,rgba(sh(pl.floor,.06),0));fl(b,q);
+    g.save();g.clip(b);tf(w*.5,-h*.3,1,()=>{g.scale(1,(h*.3+.05)/(w*.42));const s=g.createRadialGradient(0,0,0,0,0,w*.42);s.addColorStop(0,rgba(sh(pl.floor,.3),.5));s.addColorStop(1,rgba(sh(pl.floor,.3),0));fl(CIR(0,0,w*.42),s)});g.restore();stk(e,1);
+    [[[-.03,.01],[-.08,.08],[-.02,.14],[-.07,.21]],[[.3,.015],[.38,.07],[.34,.11],[.44,.16]],[[-.4,.015],[-.5,.06],[-.47,.1],[-.6,.14]]].forEach((c,i)=>crackLine(c.map(([x,d])=>[x,y(x)+d*(.55+1.6*h)]),clamp(.4+(k-.12*i)/.5,0,1),1.2));
+    [[-.62,.045,0],[-.3,.034,1],[.16,.04,2],[.5,.05,3],[.7,.03,4]].forEach(([x,r,i])=>{const o=Math.abs(Math.sin(t*(9+3*k)+i*2.1))*(.012+.08*k);cel(ELL(x,y(x)-r*.6-o,r*1.3,r),i%2?pl.rock:pl.rock2,{sd:r*.4,lw:.6})})})}
 function foeHit(f){const a=f.atk;f.lunge=1;let d=f.dmg*a.hit*rand(.9,1.1)*dmgTaken();
   if(FT.smoke>0){fnum(P.x,1.6,'Dodged!','#e6e0d0',.34);if(!FT.dodged){FT.dodged=1;FT.cd=[0,0];pop(f,'Perfect dodge!','#ffe08a',.36);snd('perf')}return}
   // a perfect parry: no damage, the breath it cost comes back, the creature reels open, and your next strike is a counter
@@ -6566,11 +6570,10 @@ B.iswift=()=>{const w=V('M-41 25C-47 3-33-22-6-31C12-37 31-37 47-44C47-28 40-17 
   cel(w,'#efdcaa',{sd:9,dx:.3,dy:1,lw:1});bev(w,'#efdcaa',5,.2,.12);IN(w,()=>{cut(SO([30,-11,10,-9,-10,-1]),5.6,'#b08e5c');cut(SO([20,11,4,11,-10,15]),5.6,'#b08e5c')});ink(w,1)};
 /* the enemy's next move, on the small tag over its head: made for 20 px, so only the big shapes */
 // it strikes: three claws torn through the tag
-B.iatk=()=>[[-25,5],[0,0],[25,-5]].forEach(([x,y])=>{const p=t=>9.5*Math.pow(Math.sin(Math.PI*Math.min(1,t*.96+.04)),.8);[[3,3,'#fff3d2'],[0,0,OUT]].forEach(([a,b,c])=>ribbon([x+17+a,-42+y+b,x+8+a,-14+y+b,x-4+a,14+y+b,x-20+a,40+y+b],p,c,{sd:0,lw:0}))});
-// a heavy blow: its clawed fist in a red burst
-B.iheavy=()=>{const P=[];for(let i=0;i<16;i++){const a=i/16*TAU-.1,r=i%2?30:49;P.push(Math.cos(a)*r,Math.sin(a)*r)}const s=OP(P);s.closePath();s._bb=[-49,-49,49,49];cel(s,'#d4552f',{sd:6,lw:1});
-  tf(0,1,.84,()=>{[[-15,.3],[1,0],[17,-.3]].forEach(([x,a])=>TR(x,6,1,a,()=>{const q=V('M-7-6L7-6C7 8 3 20-2 27C-6 18-8 6-7-6Z',-8,-6,7,27);cel(q,'#f3e8cc',{sd:3,lw:1})}));
-  const f=V('M-26-6C-27-24-12-30 2-30C18-30 29-22 27-5C26 8 18 11 10 8C4 12-3 12-8 8C-17 11-25 7-26-6Z',-27,-30,29,12);cel(f,'#a98468',{sd:7,dx:.6,dy:.8,lw:1});bev(f,'#a98468',4.4,.14,.12);ink(f,1)})};
+const claws=(q,w,d,c)=>[[-25,5],[0,0],[25,-5]].forEach(([x,y])=>{const p=t=>w*Math.pow(Math.sin(Math.PI*Math.min(1,t*.96+.04)),.8);[[d,d,c],[0,0,OUT]].forEach(([a,b,c])=>ribbon([(x+17)*q+a,(y-42)*q+b,(x+8)*q+a,(y-14)*q+b,(x-4)*q+a,(y+14)*q+b,(x-20)*q+a,(y+40)*q+b],p,c,{sd:0,lw:0}))});
+B.iatk=()=>claws(1,9.5,3,'#fff3d2');
+// a heavy blow: the same three claws, struck with such force that it bursts red round them
+B.iheavy=()=>{const P=[];for(let i=0;i<20;i++){const a=i/20*TAU-.31,r=i%2?37.5:49.5;P.push(Math.cos(a)*r,Math.sin(a)*r)}const s=OP(P);s.closePath();s._bb=[-50,-50,50,50];cel(s,'#dc5f3e',{sd:0,lw:1});claws(.61,5.6,2.4,'#ffdcbc')};
 // it braces behind a slab of stone in an iron rim
 B.ibrace=()=>{const o=V('M-39-37C-15-43 15-43 39-37C43-4 27 31 0 48C-27 31-43-4-39-37Z',-43,-43,43,48);cel(o,'#6f7780',{sd:6,lw:1});bev(o,'#6f7780',3,.16,.12);const n=V('M-29-28C-11-32 11-32 29-28C31-4 20 21 0 35C-20 21-31-4-29-28Z',-31,-32,31,35);cel(n,'#b3a898',{sd:0,lw:.9});IN(n,()=>{fl(V('M2-50L50-50L50 50L-6 50L6 6Z',0,0,1,1),'#948a7c');cut(OP([-8,-34,-2,-14,6,6,-1,40]),3.4,'#5a5248',.7)});ink(n,.9);ink(o,1)};
 // it calls rats
@@ -6832,11 +6835,17 @@ function ratArt(P){const fur=P.fur||'#7c6a5c',fur2=P.fur?sh(fur,.16):'#68584c',b
   // tail: long and bare, swishing; drawn first, behind the rump
   const tw=Math.sin(t*2.4+(P.seed||0))*.05+w*.06;
   taper(up_?[-.34,-.12,-.5,lerp(-.1,-.2,up_),-.66,lerp(-.16,-.38,up_),-.8,lerp(-.1,-.52,up_),-.92,lerp(-.04,-.53,up_)]:P.curl?[-.34,-.1,-.48,-.05,-.59,-.09,-.63+tw*.2,-.19,-.57+tw*.3,-.27,-.5+tw*.3,-.25]:[-.34,-.12,-.5,-.1+tw*.4,-.66,-.16+tw,-.8,-.1+tw*.6,-.9,-.04-tw*.4],.07,.018,pink,{sd:.01});
-  // far legs (darker), body, near legs
-  limb([-.2,-.12,-.2+st2,-.02],.07,sh(fur,.12));limb([.12,-.13,.14+st,-.02],.06,sh(fur,.12));
+  // a leg is one shape: it grows out of the fur of the body, narrows down to the ankle and stands on a small bare foot. Far legs are darker and have an edge all round
+  const edge=(o,k)=>{g.lineWidth=OLW*.71*(k||1)/K;g.strokeStyle=OUT;g.lineJoin='round';g.lineCap='round';g.stroke(o)};
+  const leg=(hx,hy,kx,ky,fx,w0,w1,far)=>{const ay=-.045,n=10,L=[],R=[],c=far?sh(fur,.14):mix(fur,fur2,.3),k0=far?0:4;
+    for(let i=0;i<=n;i++){const u=i/n,v=1-u,x=v*v*hx+2*v*u*kx+u*u*fx,y=v*v*hy+2*v*u*ky+u*u*ay,dx=v*(kx-hx)+u*(fx-kx),dy=v*(ky-hy)+u*(ay-ky),l=Math.hypot(dx,dy)||1,w=lerp(w0,w1,1-Math.pow(1-u,1.8))/2;L.push([x+dy/l*w,y-dx/l*w]);R.push([x-dy/l*w,y+dx/l*w])}
+    cel(SP([fx-.034,-.004,fx-.034,-.036,fx+.005,-.054,fx+.055,-.045,fx+.09,-.02,fx+.076,.0,fx+.02,.005]),far?mix(pink,'#5a3630',.4):pink,{sd:0,lw:.75});
+    const side=(p,k)=>{L.slice(k).forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));const a=L[n],b=R[n];p.quadraticCurveTo(a[0],a[1]+.018,(a[0]+b[0])/2,(a[1]+b[1])/2+.018);p.quadraticCurveTo(b[0],b[1]+.018,b[0],b[1]);R.slice(k).reverse().forEach(([x,y])=>p.lineTo(x,y));return p},o=side(new Path2D(),k0),f=side(new Path2D(),0);f.closePath();if(far){edge(o,2);fl(f,c);return}
+    const q=g.createLinearGradient(hx,hy,lerp(hx,fx,.45),lerp(hy,ay,.45));q.addColorStop(0,rgba(c,0));q.addColorStop(1,c);fl(f,q);if(PAINT){g.save();g.clip(f);g.globalAlpha*=.28;fl(rectP(-1,hy*.55,1,.1),brushPat());g.restore()}edge(o)};
+  leg(-.2,-.14,-.22,-.09,-.2+st2,.1,.05,1);leg(.12,-.14,.12,-.08,.14+st,.08,.042,1);
   if(P.burn)burnFire(-.12,-.43,.46,.34,t);
   const B=SP([-.38,-.09,-.43,-.25,-.34,-.43,-.13,-.52,.07,-.49,.2,-.41,.25,-.25,.19,-.09,.03,-.04,-.21,-.03]);
-  cel(B,fur,{sd:.09,dx:-.5,sc:fur2,lw:1});g.save();g.clip(B);fl(SP([-.26,-.03,-.18,-.15,.02,-.2,.18,-.16,.22,-.04]),belly);
+  cel(B,fur,{sd:.09,dx:-.5,sc:fur2,lw:1});g.save();g.clip(B);fl(SP([-.15+st,-.0,-.12+st,-.1,-.02,-.135,.14,-.12,.25,-.05,.2,.02,0,.03]),belly);
   stk(SO([-.3,-.36,-.24,-.3]),.4,fur2);stk(SO([-.18,-.44,-.12,-.4]),.4,fur2);stk(SO([-.02,-.42,.03,-.37]),.4,fur2);g.restore();ink(B,1);
   // head: rises and the jaw drops on the wind-up
   tf(.17,-.33,1,()=>{g.rotate(-.12*w);
@@ -6858,8 +6867,10 @@ function ratArt(P){const fur=P.fur||'#7c6a5c',fur2=P.fur?sh(fur,.16):'#68584c',b
     [[.38,-.01,.55,-.06],[.38,.01,.56,.02],[.37,.0,.5,.08]].forEach(([a,b,c,d])=>stk(SO([a,b,(a+c)/2,(b+d)/2-.01,c,d]),.35));
     // a squeak for help: rings of sound roll out of its open mouth
     if(P.call){g.save();g.lineCap='round';for(let i=0;i<3;i++){const q=(t*1.8+i/3)%1,r=.06+.26*q,a=new Path2D();a.arc(.36,.06,r,-.7,.7);g.globalAlpha=Math.min(1,(1-q)*2);g.lineWidth=OLW*2.2/K;g.strokeStyle=OUT;g.stroke(a);g.lineWidth=OLW/K;g.strokeStyle='#f3e6c8';g.stroke(a)}g.restore()}});
-  [[[-.155,-.2,-.16,-.1,-.15+st,-.02],.078,-.135],[[.14,-.21,.16,-.12,.2+st2*.8+l*.08,-.02],.068,-.15]].forEach(([a,w,y])=>{const p=SO(a);g.save();g.beginPath();g.rect(-1,y,2,1);g.clip();limb(a,w,fur);g.restore();g.save();g.lineCap='round';g.strokeStyle=fur;g.lineWidth=w;g.stroke(p);g.restore()});
-  [[-.15+st,0],[.2+st2*.8+l*.08,0]].forEach(([x,y])=>cel(EL(x+.03,y-.02,.05,.025),pink,{sd:0,lw:.7}));
+  {const x=-.15+st,c=mix(fur,fur2,.3),q=g.createLinearGradient(0,-.29,0,-.15),f=new Path2D('M-.13 -.31'),a=(p,go)=>{p[go?'moveTo':'lineTo'](-.12,-.3);p.bezierCurveTo(-.03,-.27,-.02,-.13,x+.03,-.06);p.quadraticCurveTo(x+.026,-.03,x,-.027);p.quadraticCurveTo(x-.026,-.03,x-.031,-.048)},o=new Path2D();
+    cel(SP([x-.034,-.004,x-.034,-.036,x+.005,-.054,x+.055,-.045,x+.09,-.02,x+.076,.0,x+.02,.005]),pink,{sd:0,lw:.75});
+    a(o,1);a(f,1);f.lineTo(x-.05,-.07);f.lineTo(-.24,-.1);f.lineTo(-.26,-.24);f.closePath();q.addColorStop(0,rgba(c,0));q.addColorStop(1,c);fl(f,q);if(PAINT){g.save();g.clip(f);g.globalAlpha*=.28;fl(rectP(-1,-.18,1,.1),brushPat());g.restore()}edge(o)}
+  leg(.13,-.22,.16,-.12,.19+st2*.8+l*.08,.12,.046);
   g.restore()}
 // two-bone arm: shoulder S, hand target H, bone lengths a,b; bend: +1 elbow below the line, -1 above
 function ik2(S,H,a,b,bend){let dx=H[0]-S[0],dy=H[1]-S[1],d=Math.hypot(dx,dy)||1e-6;dx/=d;dy/=d;const dd=clamp(d,Math.abs(a-b)+1e-4,a+b-1e-4),al=(a*a-b*b+dd*dd)/(2*dd),h=Math.sqrt(Math.max(0,a*a-al*al))*(bend||1);
@@ -6920,17 +6931,17 @@ function brutePose(P){const t=P.t||0,br=P.br||0,b=P.blow;let q;
 function foePose(f,P,key){const q=brutePose(P),now=P.t,s=f._an||(f._an={k:key,o:null,t:0,q});if(s.k!==key){s.k=key;s.o=s.q;s.t=now}
   const u=s.o?clamp((now-s.t)/.14,0,1):1;if(u>=1)s.o=null;return s.q=u<1?poseMix(s.o,q,ease(u)):q}
 // a limb drawn as one shape: a soft line S-E-W with its own thickness along the way. R: radius at the shoulder, upper arm, elbow, forearm, wrist.
-// f is the whole filled shape. Its two halves (f1 with outline o1, f2 with outline o2) share the same edges, so the forearm can pass in front of the upper arm
-// with the hand between them. o1 starts where the limb leaves the body; o2 ends in a cuff of fur
-function limbShape(S,E,W,R){const n=9,P=[],m1=[(W[0]-S[0])*.62,(W[1]-S[1])*.62],seg=(a,b,p,q)=>{for(let i=P.length?1:0;i<=n;i++){const u=i/n,u2=u*u,u3=u2*u,h=(k)=>(2*u3-3*u2+1)*a[k]+(u3-2*u2+u)*p[k]+(3*u2-2*u3)*b[k]+(u3-u2)*q[k],d=(k)=>(6*u2-6*u)*a[k]+(3*u2-4*u+1)*p[k]+(6*u-6*u2)*b[k]+(3*u2-2*u)*q[k];P.push([h(0),h(1),d(0),d(1)])}};
+// f is the whole filled shape, f0 its round start in the body. Its two halves (f1 with outline o1, f2 with outline o2) share the same edges, so a folded forearm can pass
+// in front of the upper arm with the hand between them. The points lie closest at the elbow, so a sharp bend stays round. o1 starts where the limb leaves the body; o2 ends in a cuff of fur. top: how high the limb reaches
+function limbShape(S,E,W,R){const n=16,e1=n+7,s2=n+5,P=[],T=[],m1=[(W[0]-S[0])*.62,(W[1]-S[1])*.62],seg=(a,b,p,q)=>{const z=P.length?1:0;for(let i=z;i<=n;i++){const v=i/n,u=z?v*v:1-(1-v)*(1-v),u2=u*u,u3=u2*u,h=(k)=>(2*u3-3*u2+1)*a[k]+(u3-2*u2+u)*p[k]+(3*u2-2*u3)*b[k]+(u3-u2)*q[k],d=(k)=>(6*u2-6*u)*a[k]+(3*u2-4*u+1)*p[k]+(6*u-6*u2)*b[k]+(3*u2-2*u)*q[k];P.push([h(0),h(1),d(0),d(1)]);T.push(2*(z+u))}};
   seg(S,E,[(E[0]-S[0])*1.1,(E[1]-S[1])*1.1],m1);seg(E,W,m1,[(W[0]-E[0])*1.1,(W[1]-E[1])*1.1]);
-  const N=P.length-1,A=[],B=[],rr=i=>{const t=i/N*4,j=Math.min(3,t|0),u=t-j;return lerp(R[j],R[j+1],u*u*(3-2*u))};let ux=1,uy=0;
+  const N=P.length-1,A=[],B=[],rr=i=>{const t=T[i],j=Math.min(3,t|0),u=t-j;return lerp(R[j],R[j+1],u*u*(3-2*u))};let ux=1,uy=0;
   P.forEach((p,i)=>{const l=Math.hypot(p[2],p[3]);if(l>.02){ux=p[2]/l;uy=p[3]/l}const r=rr(i);A.push([p[0]-uy*r,p[1]+ux*r]);B.push([p[0]+uy*r,p[1]-ux*r])});
   const r=rr(N),X=(a,b)=>[W[0]+ux*a-uy*b*r,W[1]+uy*a+ux*b*r],run=(p,pts,go)=>{if(go)p.moveTo(...pts[0]);else p.lineTo(...pts[0]);for(let i=1;i<pts.length-1;i++)p.quadraticCurveTo(...pts[i],(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2);p.lineTo(...pts[pts.length-1])},
-    cuff=p=>{[[.05,.98,.056,.56],[.03,.44,.03,.4],[.078,.3,.066,-.02],[.034,-.1,.034,-.14],[.062,-.5,0,-1]].forEach(([a,b,c,d])=>p.quadraticCurveTo(...X(a,b),...X(c,d)))},
-    fill=(i0,i1)=>{const f=new Path2D();run(f,A.slice(i0,i1+1),1);if(i1===N)cuff(f);run(f,B.slice(i0,i1+1).reverse());f.closePath();for(let i=i0;i<=i1;i++){const p=P[i],q=rr(i)*.965;f.moveTo(p[0]+q,p[1]);f.arc(p[0],p[1],q,0,TAU,true)}return f};
-  const o1=new Path2D(),o2=new Path2D();run(o1,A.slice(3,n+3),1);run(o1,B.slice(3,n+3),1);run(o2,A.slice(n+1),1);cuff(o2);run(o2,B.slice(n+1).reverse());
-  return {f:fill(0,N),f1:fill(0,n+2),f2:fill(n+1,N),o1,o2}}
+    cuff=p=>{[[.022,.92,.05,.6],[.024,.55,.016,.44],[.032,.28,.068,.04],[.03,-.02,.02,-.16],[.03,-.38,.046,-.66],[.018,-.74,0,-1]].forEach(([a,b,c,d])=>p.quadraticCurveTo(...X(a,b),...X(c,d)))},
+    fill=(i0,i1)=>{const f=new Path2D();run(f,A.slice(i0,i1+1),1);if(i1===N)cuff(f);run(f,B.slice(i0,i1+1).reverse());f.closePath();for(let i=i0;i<=i1;i++){const p=P[i],q=rr(i)*.965;if(Math.hypot(p[0]-W[0],p[1]-W[1])<q)continue;f.moveTo(p[0]+q,p[1]);f.arc(p[0],p[1],q,0,TAU,true)}return f};
+  const o1=new Path2D(),o2=new Path2D();run(o1,A.slice(3,e1+1),1);run(o1,B.slice(3,e1+1),1);run(o2,A.slice(s2),1);cuff(o2);run(o2,B.slice(s2).reverse());
+  return {f:fill(0,N),f0:fill(0,3),f1:fill(3,e1),f2:fill(s2,N),o1,o2,top:Math.min(...P.slice(4).map((p,i)=>p[1]-rr(i+4)))}}
 // the Mole Brute: a hulking wild cousin of the town's mole, up on its hind legs like a bear. Huge spade paws with long claws, velvet fur, a round pink nose.
 // Its body bends from planted hips up to the shoulders, and the whole blow comes from the pose above
 function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#463830':'#5a4539',belly=kg?'#988270':'#a2826c',paw=kg?'#c09a80':'#c79c80',claw=kg?'#efe7d8':'#e6dccb',hu=P.hurt||0,t=P.t||0,dd=P.dead||0,br=Math.sin(P.br||0),q=P.pose||brutePose(P);
@@ -6942,7 +6953,7 @@ function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#4638
   g.save();g.translate(-hu*.08,0);if(dd){const F_=fallK(dd);g.translate(-.36+.5*F_.k,-.2*F_.k);g.rotate(-1.46*F_.k);g.scale(1-F_.sq,1+.5*F_.sq);g.translate(.36,0)}
   // stumpy hind leg and a wide foot, planted
   const wk=Math.sin(P.walk||0)*.05*(P.step===undefined?1:P.step),hp=bend(-.2,-.34);
-  if(!fr)limb([hp[0],hp[1],-.23+wk,-.07],.2,sh(fur,.12),sh(fur,.2)),cel(EL(-.2+wk,-.035,.17,.06),sh(paw,.1),{sd:.01,lw:.9});
+  if(!fr)cel(EL(.17-wk,-.04,.15,.055),mix(paw,'#5e382c',.32),{sd:.01,lw:.9}),limb([hp[0],hp[1],-.23+wk,-.12],.2,sh(fur,.12),sh(fur,.2)),cel(EL(-.2+wk,-.035,.17,.06),sh(paw,.1),{sd:.01,lw:.9});
   // a paw: four long claws that spread as it is raised and close as they rake
   const spade=(x,y,ang,dark,sp,fl2)=>tf(x,y,1,()=>{const c=dark?sh(paw,.1):paw,cc=dark?sh(claw,.12):claw;g.rotate(ang);g.scale(1+.05*fl2,1-.12*fl2);
     [[-.08,.04],[-.03,.07],[.02,.075],[.07,.06]].forEach(([y,L],i)=>{const cp=SP([.06,y-.028,.16+L,y-.02,.27+L,y+.02,.2+L,y+.026,.06,y+.03]);tf(.05,y,1,()=>{g.translate(-.05,-y);cel(cp,cc,{sd:.01,lw:.75})},(i-1.4)*.15*sp)});
@@ -6958,13 +6969,17 @@ function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#4638
     const col=dark?sh(fur,.1):fur,f1=.5+.5*Math.cos(a2-a1+Math.PI),R=[.15,.128+.02*f1,.108,.106,.09].map((r,i)=>r/Math.sqrt(i<2?q[o+2]:i>2?q[o+3]:(q[o+2]+q[o+3])/2)),c=Math.cos(a2),n=Math.sin(a2);
     const L=limbShape(S,E,[W[0]-c*.075,W[1]-n*.075],R),lo=mix(col,dark?sh(fur2,.1):fur2,dark?.15:.62);
     // fur with a soft shade along its lower, back side
-    const part=(f,o)=>{g.lineWidth=OLW*1.42/K;g.strokeStyle=OUT;g.lineJoin='round';g.lineCap='round';g.stroke(o);fl(f,lo);g.save();g.clip(f);g.fillStyle=col;g.globalAlpha*=.3;for(let i=1;i<9;i++){g.save();g.translate(.0085*i,-.0095*i);g.fill(L.f);g.restore()}g.restore()};
-    part(L.f1,L.o1);
-    // the shoulder is the body's own fur: no edge, no cap, the arm simply grows out of it
-    if(!dark){g.save();g.clip(L.f1);g.fillStyle=celGr(BB,fur,BO);[.27,.25,.23,.21,.19,.168].forEach((r,i)=>{g.save();if(i<5)g.globalAlpha*=.3;g.fill(CIR(S[0],S[1],r));g.restore()});g.restore()}
-    spade(W[0],W[1],ap,dark,q[o+5],PL2);part(L.f2,L.o2);
-    tip.push([W[0]+Math.cos(ap)*.3,W[1]+Math.sin(ap)*.3])};
-  if(!fr)arm(6,.03,-.76,1.14,1);
+    const line=o=>{g.lineWidth=OLW*1.42/K;g.strokeStyle=OUT;g.lineJoin='round';g.lineCap='round';g.stroke(o)},hair=f=>{if(!PAINT)return;g.save();g.globalAlpha*=.28;g.fillStyle=brushPat();g.fill(f);g.restore()},
+      part=(f,...o)=>{o.forEach(line);fl(f,lo);g.save();g.clip(f);g.fillStyle=col;g.globalAlpha*=.3;for(let i=1;i<9;i++){g.save();g.translate(.0085*i,-.0095*i);g.fill(L.f);g.restore()}g.restore()},
+      // the shoulder is the body's own fur: no edge, no cap, the arm simply grows out of it. Only where it comes in front of the head does it have an edge
+      root=()=>{if(dark)return;g.save();g.clip(L.f0);g.fillStyle=celGr(BB,fur,BO);g.fill(L.f0);g.restore();g.save();const z=new Path2D(L.f1);z.addPath(L.f0);g.clip(z);g.fillStyle=celGr(BB,fur,BO);for(let i=0,m=16;i<m;i++){g.save();g.globalAlpha*=1/(m-i);g.fill(CIR(S[0],S[1],.3-.0083*i));g.restore()}g.restore()},
+      dr=()=>{const fold=Math.cos(a2-a1)<-.3,paw_=()=>spade(W[0],W[1],ap,dark,q[o+5],PL2);
+    if(!dark&&!fr&&near.top<jaw){g.save();g.clip(HP);line(L.f0);g.restore()}
+    if(fold){part(L.f1,L.o1);root();hair(L.f1);hair(L.f0);paw_();part(L.f2,L.o2);hair(L.f2)}else{paw_();part(L.f1,L.o1,L.o2);part(L.f2);root();hair(L.f)}};
+    tip.push([W[0]+Math.cos(ap)*.3,W[1]+Math.sin(ap)*.3]);return {top:Math.min(L.top,W[1]-.12,W[1]+Math.sin(ap)*.33),dr}};
+  if(!fr)arm(6,.03,-.76,1.14,1).dr();
+  // the head lies over the near shoulder; only an arm that reaches higher than the jaw passes in front of it
+  const HB=bend(.26,-.96),HP=new Path2D(),jaw=bend(.3,-.8)[1]-.02,near=arm(0,.09,-.75,.98,0);HP.addPath(SP([.12,-1.02,.3,-1.1,.5,-1.03,.66,-.92,.72,-.85,.64,-.79,.48,-.77,.3,-.8,.16,-.86]),new DOMMatrix().translate(HB[0],HB[1]).rotate((HB[2]*.72+q[15])/D).translate(-.26,.96));
   // body: a hunched upright pear, wide in the shoulders
   const B=SP(B2([-.42,-.14,-.5,-.46,-.46,-.8,-.3,-1.02,-.04,-1.12,.2,-1.06,.36,-.9,.42,-.62,.36,-.32,.22,-.12,-.02,-.05,-.26,-.06]));
   BB=B._bb;if(P.burn&&!fr)at(-.14,-1.0,()=>burnFire(0,0,.5,.42,t),.55);if(!fr){cel(B,fur,Object.assign({lw:1.05},BO));g.save();g.clip(B);fl(SP(B2([.08,-.06,.16,-.38,.29,-.63,.46,-.7,.5,-.1])),belly);
@@ -6973,6 +6988,7 @@ function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#4638
   if(P.arm>0)[[-.1,-1.0,.17,.08,-.25],[-.37,-.8,.15,.1,-.95],[-.46,-.48,.13,.11,-1.4]].forEach(([x,y,rx,ry,a],i)=>{const k=P.arm*3-(2-i);if(k<=0)return;at(x,y,()=>{g.rotate(a);
     cel(RPB([-rx,-ry*.8,rx*.9,-ry,rx,ry*.7,-rx*.85,ry],.035,.012,11+i),'#8f979e',{sd:.045,dx:-.6,sc:'#6c737b',lw:.95});stk(SO([-rx*.6,-ry*.5,rx*.5,-ry*.65]),.45,'rgba(235,240,245,.55)');
     if(k<1)stk(SO([-rx*.1,-ry*.9,rx*.15,-ry*.1,-rx*.05,ry*.4,rx*.2,ry*.9]),.8)})});
+  if(near.top>=jaw)near.dr();
   // head: a tapering cone forward from the shoulders, tiny eye, a round pink nose. It keeps looking ahead while the body leans
   at(.26,-.96,()=>{g.rotate(q[15]);g.translate(-.26,.96);
     if(mo>.15)cel(SP([.36,-.82,.5,-.8,.63,-.79,.6,-.79+.09*mo,.5,-.77+.085*mo,.4,-.79]),'#5a2a26',{sd:0,lw:.8});
@@ -6984,7 +7000,7 @@ function bruteArt(P){const kg=!!P.king,fur=kg?'#5c4a42':'#73594a',fur2=kg?'#4638
     // in a rage it snorts dust out of its nose
     if(P.rage&&!dd){for(let i=0;i<2;i++){const q=(t*1.1+i*.5)%1;g.globalAlpha=.55*(1-q)*Math.min(1,q*6);cel(CIR(.86+.26*q,-.84-.04*q+.05*i,.025+.045*q),'#d9d0c2',{sd:0,lw:.55})}g.globalAlpha=1}
     if(kg){stk(SO([.42,-1.04,.455,-.975,.5,-.9]),.5,'#d2b49a');tf(.27,-1.095,1,kingCrown,-.18)}},.72)}
-  arm(0,.09,-.75,.98,0);
+  if(fr||near.top<jaw)near.dr();
   g.restore();P.tip=tip}
 // the nose of the wild moles: one round pink knob at the tip of the snout
 function moleNose(x,y,r){cel(CIR(x,y,r),'#d8958f',{sd:r*.34,sc:'#b97672',lw:.9});fl(EL(x-r*.3,y-r*.38,r*.28,r*.19,-.4),'rgba(255,240,236,.75)')}
@@ -6993,8 +7009,6 @@ function kingCrown(){const c=PL([-.15,.04,-.15,-.03,-.12,-.12,-.065,-.035,0,-.15
 // the Burrow King asleep across the mouth of the sealed shaft: curled up, chin on his paws, crown slipped, snoring dust
 function kingNap(t){const fur='#5c4a42',fur2='#463830',paw='#c09a80',claw='#efe7d8',br=Math.sin(t*1.4),sn=(t%3.8)/3.8;
   shadowE(.08,0,.9,.1,.42,'#1a0e08');
-  // a hind foot tucked in at the back, toes outward
-  {const f=sh(paw,.1),F=SP([-.5,.005,-.52,-.1,-.68,-.125,-.79,-.1,-.835,-.05,-.8,-.002,-.66,.008]);cel(F,f,{sd:.02});[[-.835,-.085,-.775,-.075],[-.845,-.045,-.785,-.042]].forEach(a=>stk(SO(a),.42,sh(f,.2)))}
   // his back: a long low loaf, rising and falling as he breathes
   g.save();g.translate(-.18,0);g.scale(1+.01*br,1+.035*br);
   const B=SP([-.56,-.02,-.6,-.26,-.46,-.52,-.18,-.66,.12,-.66,.36,-.54,.5,-.34,.5,-.1,.42,-.02]);
@@ -7013,10 +7027,12 @@ function kingNap(t){const fur='#5c4a42',fur2='#463830',paw='#c09a80',claw='#efe7
   if(sn<.4){const k=sn/.4;g.globalAlpha=.5*(1-k);fl(CIR(nx+.12+.3*k,ny-.08-.22*k,.04+.09*k),'#cdbb9c');g.globalAlpha=1}}
 // the glass of a shielded creature: a bell that holds all of its body and goes with it. [middle, half its width, height] in the creature's own units, facing +x. q: how much of it is left
 const BELL={rat:[0,.715,.74],brute:[.13,.78,1.3]};
-function glassBell(k,q){const [cx,w,h]=BELL[k]||BELL.brute,n=30,P=[];for(let i=0;i<=n;i++){const a=Math.PI*(1-i/n),c=Math.cos(a),s=Math.sin(a);P.push(cx+Math.sign(c)*Math.pow(Math.abs(c),.74)*w,-.05-Math.pow(s,.68)*(h-.05))}
+function glassBell(k,q){const [cx,w,h]=BELL[k]||BELL.brute,n=96,P=[];for(let i=0;i<=n;i++){const a=Math.PI*(1-i/n),c=Math.cos(a),s=Math.sin(a);P.push(cx+Math.sign(c)*Math.pow(Math.abs(c),.74)*w,-.05-Math.pow(s,.68)*(h-.05))}
   const p=PL(P,1);p.bezierCurveTo(cx+w*1.005,.05,cx+w*.62,.105,cx,.105);p.bezierCurveTo(cx-w*.62,.105,cx-w*1.005,.05,cx-w,-.05);p.closePath();p._bb=[cx-w,-h,cx+w,.105];g.save();g.clip(p);
   const f=g.createRadialGradient(cx-w*.2,-h*.62,0,cx,-h*.45,Math.max(w,h)*1.02);f.addColorStop(0,'rgba(206,226,240,.04)');f.addColorStop(.6,'rgba(190,214,232,.13)');f.addColorStop(1,`rgba(212,232,246,${.26+.3*q})`);fl(p,f);
-  g.globalAlpha=.45+.4*q;fl(SP([cx-w*.82,-h*.42,cx-w*.76,-h*.66,cx-w*.52,-h*.86,cx-w*.46,-h*.81,cx-w*.64,-h*.62,cx-w*.71,-h*.41]),'#f4faff');fl(EL(cx-w*.76,-h*.27,w*.035,h*.05,.1),'#f4faff');g.restore();ink(p,1)}
+  // the light on the glass: a slim curve that follows the wall of the bell, and a short one across from it
+  const arc=(a0,a1,r,d,al)=>{const A=[],B=[];for(let i=0;i<=16;i++){const u=i/16,a=lerp(a0,a1,u)*Math.PI,c=Math.cos(a),s=Math.sin(a),pt=k=>[cx+Math.sign(c)*Math.pow(Math.abs(c),.74)*w*k,-.05-Math.pow(s,.68)*(h*k-.05)];A.push(...pt(r));B.unshift(pt(r-d*Math.sin(Math.PI*u)))}g.globalAlpha=al*(.45+.55*q);const z=PL([...A,...B.flat()],1);z.closePath();fl(z,'#f4faff')};
+  arc(.68,.93,.9,.055,.6);arc(.13,.3,.92,.03,.4);g.restore();ink(p,1)}
 // a creature's burrow in the foot of the wall: the hole it crawled out of
 function burrow(x,k){tf(x,0,1,()=>{const r=k==='king'?.62:k==='brute'?.5:.34;fl(EL(0,-.05,r*1.1,r*.42),'rgba(20,12,8,.35)');
   const h=new Path2D();h.moveTo(-r,0);h.bezierCurveTo(-r*1.02,-r*.9,r*1.02,-r*.9,r,0);h.quadraticCurveTo(0,r*.12,-r,0);h.closePath();fl(h,'#120a07');inkSil(h,1);
@@ -7355,7 +7371,7 @@ const GOTO={mine(){M.deep=5;M.askNx=Date.now()+6e4;M.fl[3]=[[0,0,0],[1,0,1],[0,1
   const x={lift:F.lift.x+.62,way:F.gate.x+.85,cart:F.cart.x-CSIDE}[at];if(x){P.x=x;camX=clamp(x-VW/2,0,Math.max(0,F.len-VW))}},town(){const b=TOWN.B.find(b=>b.k===new URLSearchParams(location.search).get('at'));if(!b)return;P.x=Math.max(.6,b.x-1.08);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));M.askNx=Date.now()+6e4},forge(){enterRoom('forge')},vault(){hallFill();M.carry=M.inv.slice(0,3).map(r=>r.id);RA=null;enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},strike(){goGame('str')},cartrun(){goGame('agi')},oresort(){goGame('app')},brace(){goGame('end')},lift(){enterRoom('lift')},museum(){hallFill();enterHall()},
   // ?go=fight&vs=rats|mole|elite|king: right into a fight, where creatures really break out
   fight(){const v=new URLSearchParams(location.search).get('vs')||'rats',[D,k,c,el]={rats:[4,'rat',3,0],mole:[4,'brute',1,0],elite:[3,'rat',1,1],king:[5]}[v]||[4,'rat',3,0];tMine(D);
-    setTimeout(()=>{SAY=null;if(v==='king'){P.x=F.gate.x+1.5;P.face=-1;P.target=null;wakeGd();return}const wd=curWd(),w=mkWander(D);Object.assign(w,{k,c,el,tut:0,af:el?'shield':null});wd.w=w;w.x=wd.x;P.target=null;P.x=wd.x+(wd.x>6?-1:1)*(EN[k].range*(el?1.14:1)+.5);P.face=wd.x>P.x?1:-1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));startFight(w)},700)},
+    setTimeout(()=>{SAY=null;if(v==='king'){P.x=F.gate.x+1.5;P.face=-1;P.target=null;wakeGd();return}const wd=curWd(),w=mkWander(D);Object.assign(w,{k,c,el,tut:0,af:el?(EN[k].armor?'swift':'shield'):null});wd.w=w;w.x=wd.x;P.target=null;P.x=wd.x+(wd.x>6?-1:1)*(EN[k].range*(el?1.14:1)+.5);P.face=wd.x>P.x?1:-1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));startFight(w)},700)},
   mole(){tMine(4);setTimeout(()=>{const w=mkWander(4);Object.assign(w,{k:'brute',c:1,el:0,tut:0,x:P.x+2});wdOf(4).w=w;startFight(w)},900)}};
 function goGame(k){enterRoom('train');openMini(k);mg.cd=2.6;mg.lastCd=3}
 function goTo(k){if(!GOTO[k])return;tUnlock();GOTO[k]()}

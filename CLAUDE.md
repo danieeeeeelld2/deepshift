@@ -15,7 +15,7 @@ Daniel writes or speaks in Hebrew, sometimes in English. Reply in the language o
   - uniform dark outlines of the same width everywhere, based on `OLW`, and in `v2/` and `active/` all in the one colour `OUT`: no faded or tinted outlines (Daniel, 2026-12-22). The far distance in town has no outline at all;
   - side-profile characters;
   - one shared body for every character: a short, wide dwarf with a big head and beard.
-  - an arm is one drawn shape from shoulder to hand, never two jointed pieces, and a blow is a real animation: wind-up, a swing along an arc, contact, follow-through (Daniel, 2026-12-22). Check it as a strip of frames. The mole's key poses are `BCLIP`, its arm `limbShape`; the miner's are `BLOWS` (drawn by `blowPose`), the smith's `SMKEY`. The miner's hands pass above his cap and lamp, never across them.
+  - an arm is one drawn shape from shoulder to hand, never two jointed pieces, and a blow is a real animation: wind-up, a swing along an arc, contact, follow-through (Daniel, 2026-12-22). Check it as a strip of frames. The mole's key poses are `BCLIP`, its arm `limbShape` (in `bruteArt`, `arm()` works the pose out first and its `dr()` draws it, behind the head or, when the paw or an elbow is higher than the jaw, in front of it); the miner's are `BLOWS` (drawn by `blowPose`), the smith's `SMKEY`. The miner's hands pass above his cap and lamp, never across them.
   - every dwarf stands in boots (`dwBoot`): `LEG` is how high the coat hangs above the ground, so a pose that belongs to the body moves with it.
 - **Round things must be truly round.** For the sun, markers and knobs, use `CIR()` or `Path2D.ellipse`. `EL()` is deliberately wobbly.
 - **Grass:**
