@@ -342,6 +342,25 @@ He asked to be asked first. The questions, and his answers:
 
 ---
 
+## Three notes of 24 December on what he plays now, word for word
+
+**The dashed line on the buttons** (it replaces "the dashed line stays" of `docs/V2_POLISH.md`):
+
+> גם תוריד את האווטליין המקווקוו שנראה ai שמסביב לכל כפתור לבן (או שתשאיר אותו אבל רק בחלק מהכפתורים לשיקול דעתך)
+
+**Walking and digging in the mine:**
+
+> גם כרגע שאתה הולך במכרה היד של הדמות נעלמת בהליכה וגם הדמות כאילו מנסה להיבדק לכל אוייבקט interactable ככה שהליכה ישרה במכרה יוצאת תקועה ולא חלקה. גם האנימציה של החציבה נראת מוקצנת ולא טבעית
+
+**How it is read:**
+
+1. A dashed line inside every frame says nothing about the thing it is drawn on, and that is why it looks machine-made. It goes from every button, plate and panel. A stitch stays where something is really sewn: the cap, a leather pocket, a belt.
+2. An arrow is a walk, no more. Nothing in the mine may stop, slow or pull him while he walks. This replaces "an arrow walks to the next stop" of the earlier plans, for the mine.
+3. Both his hands can be seen while he walks, whatever he carries.
+4. The digging: the size of the swing was brought down the day before, and it still looks exaggerated. So the size alone is not the cause.
+
+---
+
 ## Progress
 
 | Step | State |
@@ -355,6 +374,8 @@ He asked to be asked first. The questions, and his answers:
 | 2d. Music in v2 | pushed: "Morning in the Valley" (`music-src/town/morning.py`), G major, a loop of 118.7 s, all recorded instruments. The valley and its houses: the harp rolls, the flute has the tune, a French horn answers from far away, short strings, plucked bass and a hand drum lightly under them. The mine: the same bars, nearly only the harp. Both files run in step and fade into each other; in a fight the music drops by 10 dB. It starts after the first tap, stops when the app is left, and loads by itself after the start. Swapping it: `music-src/town/README.md`. The volume control comes with the settings |
 | 2e. Menu button and settings | pushed: the miner's shelf on two ropes, a lantern on a line for each volume (`/v2/?go=town`, the button under the gems) |
 | 2f. From floor to floor through the door (evening addition, 1), and up the ladder (24 December) | pushed: the way down. The miner crouches, hops over the curb, turns his back to us and slides down the ladder; the picture goes down with him, the next floor comes up under the track, and he brakes with his knees and hops out of its niche. About a second, one movement, no cut and no dark film. Every floor now has the shaft that the ladder comes down in, and a glimpse of the one that goes on below. Where the King sleeps or the way is full of rock he stops higher up, looks, and leaps out over it. Three fresh judges each built a version (the acting of one went into the shaft of another, with the hands of the third); three more looked at the result frame by frame. Then the lift, down in the mine: he hops into the cage, turns his back, the gate folds shut and the cage pulls away into the dark; on the other floor it stops with a soft spring, the gate folds back, he hops out and trots to the vein he worked at last. In the lift house he rides along in the cage too, up and down. It stays a cut in the dark, because Daniel turned a lift ride down. Three fresh judges looked at the first version frame by frame, two more compared it with the corrected one. And the way up: he leaps onto the ladder and climbs it hand over hand, one arm pulls while the other reaches past it, the picture comes up with him, and he hops out of the niche of the floor above. About two seconds. The button "Go up", a tap on the ladder or arrow up; it costs nothing. Three fresh judges compared three tempos and gave the one that went in 8, 7 and 8 of 10 |
+| 2g. Walking in the mine (24 December) | pushed: he walks at one even speed past everything for as long as an arrow is held, and works where he stops. The pick or hammer lies on his shoulder, the far hand holds it, the near one swings: both hands can be seen in every moment, also on the combat page. The panel is down while he walks, and the walking buttons no longer move with it |
+| 2h. The digging (24 December) | in work: the size of the swing is not the cause, a blow every .45 seconds without a pause is |
 | 3. The forced-feature test and the one-page plan | done: `docs/V2_LOOP.md`. Two fresh players judged 79 and 97 things (about half belongs, a third belongs but not like this, the rest is forced), three critics took the first draft apart. The page went to Daniel on 24 December with one question (what a defeat takes) |
 | 4. The core loop with the active combat, with the learning and difficulty curve of the addition above | in work, in the order at the end of `docs/V2_LOOP.md` |
 | 5. The rest of the game, one area at a time, and the other animations | waiting |
