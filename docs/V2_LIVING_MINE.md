@@ -176,4 +176,4 @@ As read: measure the frequencies of every sound in the game as it is really hear
 | Training rewards one still wants after a hundred runs | with the prices |
 | Pickaxe Strike: a natural rock, cracks through the gold as well | after the digging |
 | Ore inside a rock lies in it: no shading, no shadow, in every rock of the game | with Pickaxe Strike |
-| Buying made plain, no fake choices: the supply cart out, the Forge first, then every price in the game | after the small things |
+| Buying made plain, no fake choices: the supply cart out, the Forge first, then every price in the game | the supply cart is out (pushed); the Forge and every other price together with the fixes of the review (`V2_REVIEW.md`) |

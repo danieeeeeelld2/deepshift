@@ -25,7 +25,7 @@ Every number here is read from `v2/index.html`, as of 23 Dec 2026. Where a numbe
 | Rigs | A rig's rate doubles at Lv 10, 25, 50, 100 and 200. A Lv 10 rig also sends about 2 ore a minute to the Forge's crates (a rich vein twice that), also while you're away. |
 | Hand mining | The auto-swing earns a third of what the current floor's rigs earn (or the floor's base rate while it has no rigs). A perfect Power tap pays 5 swings with the Pickaxe, 14 with the Warhammer (a cracked vein) and 4 with the Daggers. |
 | Power ring | Pickaxe: a ring every 1.5 s, a 0.11 s window, the streak adds +10% a hit up to +150%. Warhammer: every 2.1 s, a 0.21 s window, no streak. Daggers: every 1 s, a 0.075 s window, +20% a hit up to +100%. On floor 1 the first 6 rings are 1.8× slower. |
-| Supply cart (coins) | Sharper pick 40 × 3^level. Steam drills (rigs ×1.5) 60 × 3^level. Prospector map (+1 vein on new floors, at most 3) 80 × 4^level. |
+| Supply cart | Gone since 2026-12-24 (Daniel: an upgrade one has to buy as soon as the money is there is no choice, and it turned thousands a second into millions). Nothing sells what it sold, and the prices stay as they are: without it a player who digs steadily and buys sensibly reaches floor 2 after about 1 minute, floor 3 after 3, 4 after 6, 5 after 10, 6 after 20 (the King costs most of that), 7 after 25, 8 after 35, 9 after 50 and 10 after 65 to 80 minutes. With the cart the same player had billions after ten minutes. |
 | Gems | Only from fights, new floors and secrets. A new floor gives ⌈2 × 1.2^(floor−1)⌉ gems (3 for floor 2, 5 for floor 5). The floor-5 and floor-10 geodes give 15 gems and a journal page. Creatures: see §4. |
 
 ## 3. The miner

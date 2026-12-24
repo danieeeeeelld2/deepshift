@@ -89,7 +89,7 @@ let AH=3.2,AFR=1.8;   // AFR: how far the two timber frames stand from the middl
 // side tunnels at both ends, where the creatures come from: [x, half width, height]
 const ACAVE=[[1.2,.7,2.05],[9.8,.74,2.4]],ADARK=.4;
 function arenaFloor(D){const orig=Math.random;Math.random=mulb(D*7919+5);try{const len=ALEN,A0=-4,A1=ALEN+4;
-  return {kind:'mine',len,h:AH,caves:ACAVE,veins:[],cart:{x:-99},lift:{x:-99},gate:{x:-99},beams:[-1,1].map(s=>({x:ALEN/2+s*AFR,lamp:true})),lu:clamp((AH-3.2)*.95,0,1.05),sd:2,keep:[[4.5,0,6.5,AH-.62]],
+  return {kind:'mine',len,h:AH,caves:ACAVE,veins:[],lift:{x:-99},gate:{x:-99},beams:[-1,1].map(s=>({x:ALEN/2+s*AFR,lamp:true})),lu:clamp((AH-3.2)*.95,0,1.05),sd:2,keep:[[4.5,0,6.5,AH-.62]],
     blot:Array.from({length:Math.round(len*7)},()=>[rand(0,len),rand(.15,3),rand(.15,.5),Math.random()]),
     stal:(()=>{const a=[];for(let s=A0;s<A1;s+=rand(.35,1))a.push([s,rand(.25,.95),rand(.12,.3)]);return a})(),
     motes:Array.from({length:60},()=>[rand(0,len),rand(.2,5),rand(0,7)]),far:farPts(len,.35,.5,1.8,1.1),stones:Array.from({length:Math.round(len*3)},()=>[rand(0,len),rand(.1,.6),rand(.04,.1)]),
