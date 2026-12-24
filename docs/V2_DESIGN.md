@@ -991,7 +991,7 @@ Nothing here is built yet: §5 asks to show the ore design first. The one N2 cha
 
   - XP per level tripled (36 × 1.17^level), so the numbers on screen are bigger. Lv 10 takes about 4 minutes of one game, Lv 20 about 16, Lv 30 about 80.
   - Bronze is about a beginner's run. Silver is a decent player's good run. Gold needs a practised hand: a decent player gets it once in 15 minutes at best.
-- **Beam Brace keeps getting faster after 25 s, and a fourth crack opens after 50 s.** Before this, a steady player could brace forever.
+- **Beam Brace keeps getting faster after 25 s, and a fourth crack opens after 50 s.** Before this, a steady player could brace forever. (Replaced on 2026-12-24: no ring any more, beams drawn across the cracks. See V2_BALANCE.md, section 6.)
 - **Gold teaches a move, in person.** Back in the hall, the trainer shows it:
   - Pickaxe Strike's Gold: Ground Slam. He hops and thumps, and a dust ring spreads around his feet.
   - Cart Run's Gold: Smoke Step. A puff of smoke, and he hops back.

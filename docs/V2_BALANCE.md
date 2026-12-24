@@ -142,11 +142,12 @@ Each relic's number by label. Common, Rare, Epic, Legendary, Mythic and Celestia
 | | Pickaxe Strike | Cart Run | Ore Sort | Beam Brace |
 |---|---|---|---|---|
 | Raises | Strength: every blow lands harder, in a fight (+8% a level) and in the rock (Power taps +10%) | Agility: quicker blows and feet, more time to parry | Appraisal: what fights bring (gems +5% a level, more elites), and crits (+2%) | Endurance: health (+10% a level) |
-| XP a minute (a decent player) | 310 | 315 | 325 | 270-295 |
-| Bronze / Silver / Gold | 15 / 35 / 60 hits | 200 / 500 / 800 m | 15 / 50 / 120 | 25 / 70 / 150 |
+| XP a minute (a decent player) | 310 | 315 | 325 | 300-330 |
+| Bronze / Silver / Gold | 15 / 35 / 60 hits | 200 / 500 / 800 m | 15 / 50 / 120 | 25 / 70 / 150 points |
 | Gold teaches | Ground Slam | Smoke Step | the eye: tap a waiting elite and the miner says which relic it carries | Rock Shield |
 | Unlock price | free | 8 gems | 25 gems | 60 gems |
 
+- **Beam Brace** (since 2026-12-24 without a ring): cracks open in the rock and grow; one that bursts ends the run. He has four beams, each stays up 4.6 s. Points: 1 for a crack, 3 for two on one beam, 6 for three, 10 for four. The first two open close together right at the start; after that 0.8 new cracks a second, 0.045 more every second, at most 4.5; a crack takes 6.2 s to burst at the start and never less than 3.6 s; every 9 to 13 s (first after 15 s) the mountain pushes and 3 to 5 open at once. XP is 1.5 a point, so the numbers on the board go together. Measured with bots (median points): someone slow who covers one crack at a time 40, a beginner about 55, a decent player 143, one who waits for three 152, a very good one about 180, and someone very fast who covers every crack the moment it opens only 39: speed alone doesn't do it, joining cracks does.
 - XP for the next level: 36 × 1.17^level. Lv 5 takes about a minute of one game, Lv 10 about 3-4 minutes, Lv 20 about 16 and Lv 30 about 80.
 - Medal gates: a stat can't pass Lv 10 without Bronze in its game, Lv 20 without Silver, or Lv 30 without Gold.
 - The first swing after a training run hits visibly harder ("Harder!").
