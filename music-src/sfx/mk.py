@@ -166,8 +166,11 @@ def S():
     s['charm']=[o('OBJKey_KeyDrop_OS_01',d=.36,r=1.02),o('OBJKey_KeyDrop_OS_02',d=.4,r=.9)]
     s['page']=[o('PAPRHndl_BookPageTurns_OS_01',a,d=d,fi=.01) for a,d in ((.32,.22),(2.02,.46),(.73,.5))]
     s['unlock']=[mix(o('MECHLock_DoorUnlockKey_OS_02',.2,d=1.15),o('DOORMetl_HatchClose_OS_01',.09,d=.4,r=1.2,g=-9,at=.75))]
-    s['doorO']=[o('DOORWood_FrontDoorOpen_OS_01',d=.5),mix(o('DOORWood_FrontDoorOpen_OS_01',d=.42,r=.92),e('1-51805-C-33',.1,d=.5,r=1.1,g=-10,at=.12,fi=.05,fo=.25))]
-    s['doorC']=[o('DOORWood_FrontDoorClose_OS_01',d=.4),o('DOORWood_OfficeDoorClose_OS_01',d=.48,r=.92)]
+    # a house's door: the wooden latch lifts and the heavy leaf gives way; going out it falls softly into its frame. It is heard at every house, so nothing in it squeaks or rattles
+    # (Daniel, 24 December: the old one, a bright front door with a creak over it, was terribly annoying)
+    leaf=lambda f='Office',**k:o(f'DOORWood_{f}DoorClose_OS_01',**{**dict(d=.4,lp=850,fi=.03,fo=.26),**k})
+    s['doorO']=[mix(wood(w,r=q,g=-2),leaf(d=.25,r=q+.12,g=-9,at=.06,fi=.04,fo=.16),kick(i,r=.7,d=.14,g=-8,at=.05)) for w,q,i in (('wood_click_mp',.6,0),('wood_click3',.54,2),('wood_click_mp',.55,1))]
+    s['doorC']=[mix(leaf('Front',d=.34,r=.7,fi=.01,fo=.2),big(r=.8,d=.3,lp=700,g=-4,at=.03),wood('wood_click_mp',r=.55,g=-6,at=.12)),mix(leaf(d=.36,r=.68,fi=.01,fo=.2),big(r=.75,d=.3,lp=700,g=-4,at=.04),wood('wood_click3',r=.5,g=-7,at=.13))]
     s['lever']=[mix(o('MECHLvr_LeverPull_OS_03',.2,d=.5,r=.8,lp=1700),wood('wood_click_mp',g=-6,at=.3))]
     s['lift']=[mix(o('CHAINMvmt_ChainsCreepy_OS_02',.6,d=1.15,r=.7,lp=1700,fi=.08,fo=.5,g=-5),o('WOODFric_LargeWoodMetalDrag_OS_01',.4,d=1.1,r=.75,lp=1100,fi=.08,fo=.5))]
     s['liftL']=[mix(big(r=.74,d=.45),dirt(0,r=.6,d=.4,g=-2),kick(1,r=.6,d=.2,g=-4),o('CHAINMvmt_ChainsCreepy_OS_02',2.2,d=.5,r=.7,lp=1500,g=-15,at=.14,fi=.04,fo=.3))]
@@ -182,7 +185,7 @@ def S():
     # --- wood, leaves, birds ---
     s['bubble']=[o('UIClick_CasualPopsConfirm_OS_01',d=.16,r=q) for q in (1,1.12,.9)]
     s['rustle']=[o('VEGELeaf_MovementThroughBushes_OS_01',a,d=d,fi=.02) for a,d in ((.28,.52),(3.64,.5),(4.97,.45))]
-    s['creak']=[o('WOODFric_CreaksCreepy_OS_01',.24,d=.62,r=1.2,fi=.02,fo=.25),e('1-51805-C-33',.1,d=.6,r=.95,fi=.03,fo=.25),o('WOODFric_CreaksCreepy_OS_02',.1,d=.55,r=1.15,fi=.02,fo=.25)]
+    s['creak']=[o('WOODFric_CreaksCreepy_OS_01',.24,d=.62,r=1.05,lp=2400,fi=.03,fo=.25),o('WOODFric_CreaksCreepy_OS_01',.24,d=.5,r=.9,lp=2200,fi=.03,fo=.22),o('WOODFric_CreaksCreepy_OS_01',.24,d=.56,r=.97,lp=2300,fi=.03,fo=.24)]
     s['tock']=[v(P+'varWood/wood_click_mp',d=.14),v(P+'varWood/wood_click3',d=.15),chop(3,d=.14)]
     s['snap']=[mix(o(N('GOREBone_BonesBreaking',2),d=.5,r=.85),o('VEGELeaf_MovementThroughBushes_OS_01',1.81,d=.6,g=-6,at=.05,fi=.02))]
     s['thud']=[mix(o('OBJBag_CanvasCaseDrop_OS_01',d=.3),o('WOODImpt_LargeWoodDrop_OS_01',d=.24,g=-5,lp=1500)),mix(o('OBJBag_ToolBagDrop_OS_01',d=.32),o(N('FEETHmn_ShoeDirtLand',1),d=.3,g=-6))]
