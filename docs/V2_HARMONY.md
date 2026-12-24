@@ -295,6 +295,24 @@ The trap to avoid: the player gets stronger, the enemies' stats grow to match, a
 
 ---
 
+## Two more notes of 24 December, word for word
+
+**The ladder, upward:**
+
+> תעשה גם שאפשר לעלות בסולם קומה למעלה כמו שאפשר לרדת קומה למטה
+
+**The gamble:**
+
+> There has to be a "gambling-like" aspect that plays a major/significant role enough in the game so that the player could benefit from it throughout any part (progression) in the game. That includes absurdly wanted/rare factors that would be highly talked about throughout the games community. But it has to fit in to the game naturally, feel free to change all aspects of the game for it to fit best and make sure it wont look forced, unnecessary and that it solves a problem that looked like you created for it
+
+**How it is read:**
+
+1. A gamble that matters at every stage of the game, from the first hour to the last, and pays off at every stage. Not a side stall.
+2. In it live a few finds so rare and so wanted that players talk about them with each other.
+3. It grows out of this world and this mine, and everything else may be changed so that it fits. The five questions of §1 above decide: not forced, not unnecessary, no answer to a problem that we made ourselves.
+
+---
+
 ## Progress
 
 | Step | State |
@@ -307,7 +325,7 @@ The trap to avoid: the player gets stronger, the enemies' stats grow to match, a
 | 2c+. The characters (Daniel, same day, in Hebrew: "רציתי להגיד שהעיצוב של המשחק כבר ממש השתפר אבל זה מרגיש ששעיצוב הדמויות לא השתפר יחד איתו"): find what they lack beside the rest of the valley, a few directions side by side to him first, then the game | three directions sent (same clothes painted like the buildings; clothes of their own; also a build and headgear of their own); waiting for his pick. The cause found: buildings are painted once with a brush over every surface, characters are drawn live with smooth airbrush shading, and all of them wear one bell coat |
 | 2d. Music in v2 | pushed: "Morning in the Valley" (`music-src/town/morning.py`), G major, a loop of 118.7 s, all recorded instruments. The valley and its houses: the harp rolls, the flute has the tune, a French horn answers from far away, short strings, plucked bass and a hand drum lightly under them. The mine: the same bars, nearly only the harp. Both files run in step and fade into each other; in a fight the music drops by 10 dB. It starts after the first tap, stops when the app is left, and loads by itself after the start. Swapping it: `music-src/town/README.md`. The volume control comes with the settings |
 | 2e. Menu button and settings | pushed: the miner's shelf on two ropes, a lantern on a line for each volume (`/v2/?go=town`, the button under the gems) |
-| 2f. From floor to floor through the door (evening addition, 1) | pushed: the way down. The miner crouches, hops over the curb, turns his back to us and slides down the ladder; the picture goes down with him, the next floor comes up under the track, and he brakes with his knees and hops out of its niche. About a second, one movement, no cut and no dark film. Every floor now has the shaft that the ladder comes down in, and a glimpse of the one that goes on below. Where the King sleeps or the way is full of rock he stops higher up, looks, and leaps out over it. Three fresh judges each built a version (the acting of one went into the shaft of another, with the hands of the third); three more looked at the result frame by frame. Next: the lift, down in the mine (the floor keys, and stepping out of the cage) |
+| 2f. From floor to floor through the door (evening addition, 1) | pushed: the way down. The miner crouches, hops over the curb, turns his back to us and slides down the ladder; the picture goes down with him, the next floor comes up under the track, and he brakes with his knees and hops out of its niche. About a second, one movement, no cut and no dark film. Every floor now has the shaft that the ladder comes down in, and a glimpse of the one that goes on below. Where the King sleeps or the way is full of rock he stops higher up, looks, and leaps out over it. Three fresh judges each built a version (the acting of one went into the shaft of another, with the hands of the third); three more looked at the result frame by frame. Then the lift, down in the mine: he hops into the cage, turns his back, the gate folds shut and the cage pulls away into the dark; on the other floor it stops with a soft spring, the gate folds back, he hops out and trots to the vein he worked at last. In the lift house he rides along in the cage too, up and down. It stays a cut in the dark, because Daniel turned a lift ride down. Three fresh judges looked at the first version frame by frame, two more compared it with the corrected one |
 | 3. The forced-feature test and the one-page plan | done: `docs/V2_LOOP.md`. Two fresh players judged 79 and 97 things (about half belongs, a third belongs but not like this, the rest is forced), three critics took the first draft apart. The page went to Daniel on 24 December with one question (what a defeat takes) |
 | 4. The core loop with the active combat, with the learning and difficulty curve of the addition above | in work, in the order at the end of `docs/V2_LOOP.md` |
 | 5. The rest of the game, one area at a time, and the other animations | waiting |

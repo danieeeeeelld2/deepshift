@@ -9,11 +9,11 @@ G=[('הליכה',[('stD','בעיירה'),('stS','במוזיאון'),('stM','במ
 ('יצורים',[('ratA','חולדה תוקפת'),('ratH','חולדה נפגעת'),('ratC','חולדה קוראת לעזרה'),('ratD','חולדה נופלת'),('bruA','Mole Brute תוקף'),('bruC','Mole Brute מסתער'),('bruH','Mole Brute נפגע'),('bruD','Mole Brute נופל'),('kinA','Burrow King תוקף'),('kinC','Burrow King מסתער'),('kinH','Burrow King נפגע'),('kinL','Burrow King קורא לחולדות'),('kinD','Burrow King נופל'),('dig','יצור חופר'),('stomp','חבטה ברצפה')]),
 ('יכולות, לחשים ושיקויים',[('slam','Ground Slam'),('smoke','Smoke Step'),('stoneUp','Rock Shield, Stone Wall'),('boom','פיצוץ'),('fuse','פתיל'),('splat','רעל מתפוצץ'),('zap','ניצוצות'),('heal','Second Wind'),('fire','Fireball יוצא'),('fireL','Fireball פוגע'),('cloud','Venom Cloud'),('bolt','ברק'),('drink','שתיית שיקוי'),('glass','בקבוק')]),
 ('כרייה וכסף',[('pick','פיקקס על סלע'),('pickP','מכת כוח'),('slip','מכה שהחליקה'),('rubble','אבנים נופלות'),('rig','מקדחה נבנית'),('rigUp','מקדחה משתדרגת'),('coin','מטבע'),('pay','הרבה מטבעות'),('buy','קנייה'),('gem','אבן חן')]),
-('עיירה וחדרים',[('anv','הנפח עובד'),('forge1','הנפח מכין הזמנה'),('doorO','דלת נפתחת'),('doorC','דלת נסגרת'),('lever','ידית המעלית'),('lift','מעלית נוסעת'),('liftL','מעלית נעצרת'),('bell','פעמון הבהלה לזהב'),('page','דף'),('charm','רליק על החגורה'),('equip','ציוד'),('unlock','מנעול נפתח'),('ui','כפתור'),('no','אי אפשר'),('bubble','בועת דיבור')]),
+('עיירה וחדרים',[('anv','הנפח עובד'),('forge1','הנפח מכין הזמנה'),('doorO','דלת נפתחת'),('doorC','דלת נסגרת'),('lever','ידית המעלית'),('lift','מעלית נוסעת'),('liftL','מעלית נעצרת'),('gate','שער המעלית'),('bell','פעמון הבהלה לזהב'),('page','דף'),('charm','רליק על החגורה'),('equip','ציוד'),('unlock','מנעול נפתח'),('ui','כפתור'),('no','אי אפשר'),('bubble','בועת דיבור')]),
 ('חיות ועצים',[('cluck','תרנגולת'),('meow','חתול'),('flap','ציפור ממריאה'),('tweet','ציוץ'),('mole','חפרפר'),('rustle','עלים'),('creak','שלט חורק'),('tock','נקישה על עץ'),('snap','תפוח ניתק'),('thud','תפוח נופל'),('pop','קטיף')]),
 ('אימונים',[('tic','ספירה לאחור'),('go','יוצאים'),('note','מושלם'),('good','טוב'),('nail','קורה ננעצת'),('rail','עגלה על פסים')]),
 ('ניגונים קצרים',[('joy','הצלחה'),('lvl','עלייה ברמה'),('won','ניצחון'),('lost','הפסד'),('relic','רליק נדיר')])]
-n=0;h='';LATE=['bruC','kinC','slip','splat'];tot=sum(len(l) for _,l in G)-len(LATE)# sounds added later are numbered after all the others, so a number never changes its sound
+n=0;h='';LATE=['bruC','kinC','slip','splat','gate'];tot=sum(len(l) for _,l in G)-len(LATE)# sounds added later are numbered after all the others, so a number never changes its sound
 for t,l in G:
     h+=f'<h2>{t}</h2><div class="g">'
     for k,s in l:
@@ -43,7 +43,7 @@ button.on{background:#f6e6b4}
 </head>
 <body>
 <main><h1>כל הצלילים של Deepshift</h1><p>לחיצה משמיעה את הצליל בעוצמה שלו במשחק. לא מתאים? כתוב לי את המספר.</p><p id="s">טוען...</p>'''+h+'''</main>
-<script src="../v2/sfx.js?v=5"></script>
+<script src="../v2/sfx.js?v=6"></script>
 <script>
 const SV='''+json.dumps(SV,separators=(',',':'))+''',B={},last={};let ac=null,bus=null;
 const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dc=new OC(1,64,44100),q=[];let left=0;

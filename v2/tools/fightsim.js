@@ -762,7 +762,7 @@ null,
   await ctx.addInitScript('window.__lockDpr=1;localStorage.clear()');const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+SRC+'?test');await p.waitForTimeout(1500);const X=c=>p.evaluate(c=>__t.X(c),c);await X('M.snd=0;'+BOT);
   console.log('| Encounter | Miner | Loadout | Bot | Won | Time (won) | HP left (won) | Sips / casts |\n|---|---|---|---|---|---|---|---|');
-  for(const run of RUNS.filter(r=>r.id.includes(f))){const enc=run.enc;await X(`tUnlock();M.snd=0;M.mana=0;startRun(${enc[2]})`);await p.waitForTimeout(700);
+  for(const run of RUNS.filter(r=>r.id.includes(f))){const enc=run.enc;await X(`tUnlock();M.snd=0;M.mana=0;tMine(${enc[2]})`);await p.waitForTimeout(700);
     const rs=[];for(let i=0;i<run.n;i++)rs.push(await X(`__simOne(${JSON.stringify({lo:LO[run.lo],st:ST[run.st],enc,bot:BOTS[run.bot]})})`));
     const W=rs.filter(r=>r.res==='won'),avg=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0,[e,m,l,b]=run.id.split(' | ');
     console.log(`| ${e} | ${m} | ${l} | ${b} | ${Math.round(100*W.length/rs.length)}% | ${W.length?avg(W.map(r=>r.t)).toFixed(0)+' s':'-'} | ${W.length?Math.round(100*avg(W.map(r=>r.hp/r.max)))+'%':'-'} | ${avg(rs.map(r=>r.pot)).toFixed(1)} / ${avg(rs.map(r=>r.spl)).toFixed(1)} |`);

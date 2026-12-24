@@ -171,6 +171,8 @@ def S():
     s['lever']=[mix(o('MECHLvr_LeverPull_OS_03',.2,d=.5,r=.8,lp=1700),wood('wood_click_mp',g=-6,at=.3))]
     s['lift']=[mix(o('CHAINMvmt_ChainsCreepy_OS_02',.6,d=1.15,r=.7,lp=1700,fi=.08,fo=.5,g=-5),o('WOODFric_LargeWoodMetalDrag_OS_01',.4,d=1.1,r=.75,lp=1100,fi=.08,fo=.5))]
     s['liftL']=[mix(big(r=.74,d=.45),dirt(0,r=.6,d=.4,g=-2),kick(1,r=.6,d=.2,g=-4),o('CHAINMvmt_ChainsCreepy_OS_02',2.2,d=.5,r=.7,lp=1500,g=-15,at=.14,fi=.04,fo=.3))]
+    # the gate of the lift's cage: iron, but heavy and soft; first it shuts, then it opens
+    s['gate']=[mix(o('DOORMetl_HatchClose_OS_01',.1,d=.4,r=.72,lp=1900,fo=.2),o('VEHMech_CarShiftStick_OS_01',d=.26,r=.8,lp=2400,g=-5,at=.03)),mix(o('DOORMetl_HatchOpen_OS_01',d=.32,r=.78,lp=2100,fo=.16),o('VEHMech_CarShiftStick_OS_01',d=.14,r=.95,lp=2600,g=-7))]
     s['anv']=[anvil(i,r=q) for i,q in ((0,1),(3,.98),(4,1.02),(6,1),(7,.97))]
     s['forge1']=[mix(anvil(i,r=q,d=.46),o('METLImpt_HammerAnvil_OS_01',d=.9,r=p,g=-2,fo=.6),o(N('FGHTImpt_Kick',1),d=.16,g=-8)) for i,q,p in ((0,.86,.95),(4,.9,1.02),(6,.84,.9))]
     s['tweet']=[e('tw1',d=2),e('tw2',d=2)]

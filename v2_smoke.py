@@ -48,7 +48,12 @@ with sync_playwright() as p:
         check(r, 'save key is deepshift-next only', keys == ['deepshift-next'])
 
         # floor 1: build a rig on the first vein
-        X("startRun(1)"); wait(900)
+        X("startRun(1)"); wait(500)
+        check(r, 'comes down in the cage', X("TRP&&TRP.lift") == 2)
+        for _ in range(40):
+            if not X("!!TRP"): break
+            wait(100)
+        check(r, 'steps out and trots to his vein', X("!TRP&&!!P.run&&P.goal===0"))
         X("P.x=F.veins[0].x-1.2;P.target=null"); pg.evaluate("()=>__t.snapCam()"); wait(300)
         X("M.coins=1e4;act('build')"); wait(200)
         check(r, 'rig built', X("M.fl[1][0][2]") >= 1)
