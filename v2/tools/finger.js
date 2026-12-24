@@ -1,0 +1,51 @@
+// What a finger does to the page itself. On an iPhone a finger that rests on something brings up Safari's magnifying glass, and two quick taps zoom, unless the page takes every touch for
+// itself; then no button gets a click from the browser any more, and the page has to give it one. This plays every button with real touches: a tap, a long hold, two quick taps, a tap and
+// then a hold, a finger that slides off, one that comes back, and a tap while another finger holds something.
+//   node v2/tools/finger.js [P|L|all] [part of a state's name] [--html file] [--act file]
+// Every line begins with ok or BAD; the last one is ALL GOOD or the number of BAD lines.
+const {chromium}=require('playwright'),path=require('path');
+const A=process.argv.slice(2),opt=n=>{const i=A.indexOf(n);return i<0?null:A.splice(i,2)[1]},html=opt('--html')||path.join(__dirname,'..','index.html'),ACT=opt('--act')||path.join(__dirname,'..','..','active','index.html'),[view='all',part='']=A;
+const VIEWS={P:[390,844],L:[844,390]};let bad=0;const say=(ok,...a)=>{if(!ok)bad++;console.log(ok?'ok ':'BAD',...a)};
+const mine="M.deep=4;M.gd={5:1};for(let i=1;i<=9;i++)M.fseen[i]=1;R.cash=1e12;",quiet="M.askNx=1e18;TSAY=null;SAY=null;townSay=()=>{};window.__calm=1;M.wd={};CR=null;M.tutF=1;M.pwTold=1;hintTick=()=>{};";
+// [name, ?go=, what to run, ms to wait]
+const STATES=[['valley, a door','town',"P.x=TOWN.B.find(b=>b.k==='forge').x;1",600],['the lift in the mine','mine',mine+"enterFloor(3,1);TRP=null;P.run=null;P.x=F.lift.x+.55;1",800],['the ladder','mine',mine+"enterFloor(3,1);TRP=null;P.run=null;P.x=F.gate.x+.85;1",900],
+  ['a rig','mine',mine+"enterFloor(3,1);TRP=null;P.run=null;F.veins[1].lv=7;P.x=F.veins[1].x-1.2;1",700],...['forge','vault','potions','training','lift'].map(k=>['room '+k,k,'1',1000]),['the hall','museum','1',900],['settings','settings','1',1200],
+  ['training game','strike','1',900],['training game, its end','strike','1',900],['the test menu','town',"document.getElementById('tst').click();1",400],['old fight','fight&vs=king','1',2600],
+  ['new fight','A:duo','1',1500],['the workbench','A:bench','1',1500],['new fight, won','A:won','1',2600]];
+(async()=>{const br=await chromium.launch();
+  for(const v of view==='all'?Object.keys(VIEWS):[view])for(const [name,go,js,ms] of STATES){if(part&&!name.includes(part))continue;const act=go.startsWith('A:'),[W,H]=VIEWS[v],ctx=await br.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+    try{await p.goto('file://'+(act?ACT:html)+'?test&go='+go.replace('A:',''));await p.waitForFunction(()=>(window.__t||window.__a)&&document.fonts.status==='loaded');await p.waitForTimeout(500);
+      if(!act){await p.evaluate(c=>__t.X(c),quiet+'1').catch(()=>0);if(name.endsWith('its end')){await p.waitForTimeout(3600);await p.evaluate(()=>__t.X('mgFail(mg);1'))}else await p.evaluate(c=>__t.X(c),js)}
+      if(name.endsWith('its end')){await p.waitForFunction(()=>{const r=document.getElementById('mgres');return r&&!r.classList.contains('hide')&&r.offsetWidth>0},null,{timeout:60000});await p.waitForTimeout(900)}
+      await p.waitForTimeout(ms);const cdp=await ctx.newCDPSession(p),T=(type,...pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id=0])=>({x,y,id}))}),w=ms=>p.waitForTimeout(ms);
+      // the page stands still, and a click is only counted, so that no button takes the next one away
+      const L=await p.evaluate(()=>{window.__freeze=1;window.__afrz=1;const box=q=>{for(;q&&q.nodeType===1;q=q.parentElement)if(q.scrollHeight>q.clientHeight+1&&/auto|scroll/.test(getComputedStyle(q).overflowY))return q;return null};window.__C=[];window.__S=[];window.__M=0;
+        addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.sl');__C.push([b?__E.indexOf(b):-1,e.detail]);e.stopImmediatePropagation();e.preventDefault()},true);addEventListener('contextmenu',()=>{__M++},true);
+        for(const k of['pointerdown','pointerup'])document.addEventListener(k,e=>e.stopImmediatePropagation(),true);
+        addEventListener('touchstart',e=>{__S.push([e.defaultPrevented,!!box(e.target)])});
+        const vis=e=>{for(let q=e;q&&q!==document.body;q=q.parentElement){const c=getComputedStyle(q);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.2)return false}const r=e.getBoundingClientRect();return r.width>3&&r.height>3&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(e).pointerEvents!=='none'};
+        window.__E=[...document.querySelectorAll('button')].filter(e=>vis(e)&&!e.disabled);
+        return __E.map((e,i)=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=Math.min(innerHeight-3,r.top+r.height/2),t=document.elementFromPoint(x,y);return {i,n:e.id||e.dataset.a||e.textContent.trim().slice(0,18)||e.className,x,y,r:[r.left,r.top,r.right,r.bottom],hit:!!t&&e.contains(t),roll:!!box(e)}}).filter(o=>o.hit)});
+      const count=async(o,fn)=>{await p.evaluate(()=>{__C.length=0;__S.length=0;__M=0});await fn();await w(40);return p.evaluate(i=>({n:__C.filter(c=>c[0]===i&&c[1]===1).length,all:__C.length,keep:__S.every(s=>s[0]||s[1]),m:__M,prs:document.querySelectorAll('.prs').length,sel:String(getSelection())}),o.i)};
+      const wrong=[];let tries=0;
+      // a place in the picture where no button lies, for the other finger
+      const free=await p.evaluate(L=>{for(let y=innerHeight*.5;y>60;y-=20)for(let x=30;x<innerWidth-20;x+=30){const e=document.elementFromPoint(x,y);let q=e;for(;q&&q.nodeType===1;q=q.parentElement)if(q.scrollHeight>q.clientHeight+1&&/auto|scroll/.test(getComputedStyle(q).overflowY))break;if(e&&!e.closest('button')&&!L.some(o=>x>o.r[0]-45&&x<o.r[2]+45&&y>o.r[1]-45&&y<o.r[3]+45)&&!(q&&q.nodeType===1))return [x,y]}return null},L);
+      for(const o of L){const q=[o.x,o.y],out=[Math.min(W-2,Math.max(2,o.r[0]>80?o.r[0]-60:o.r[2]+60)),o.y];
+        const G={tap:[1,async()=>{await T('touchStart',q);await w(30);await T('touchEnd')}],hold:[1,async()=>{await T('touchStart',q);await w(900);await T('touchEnd')}],twice:[2,async()=>{for(let i=0;i<2;i++){await T('touchStart',q);await w(25);await T('touchEnd');await w(60)}}],
+          'tap and hold':[2,async()=>{await T('touchStart',q);await w(25);await T('touchEnd');await w(80);await T('touchStart',q);await w(700);await T('touchEnd')}],'slides off':[0,async()=>{await T('touchStart',q);await w(30);for(let i=1;i<=4;i++)await T('touchMove',[q[0]+(out[0]-q[0])*i/4,q[1]]);await T('touchEnd')}],
+          'off and back':[1,async()=>{await T('touchStart',q);await w(20);for(const k of[.5,1,.5,0])await T('touchMove',[q[0]+(out[0]-q[0])*k,q[1]]);await T('touchEnd')}],...(free?{'with another finger down':[1,async()=>{await T('touchStart',[free[0],free[1],1]);await w(40);await T('touchStart',[free[0],free[1],1],[q[0],q[1],2]);await w(30);await T('touchEnd',[q[0],q[1],2]);await w(30);await T('touchEnd')}]}:{})};
+        for(const [k,[want,fn]] of Object.entries(G)){if(o.roll&&(k==='slides off'||k==='off and back'))continue;const live=()=>p.evaluate(i=>!__E[i].disabled,o.i);if(!await live())continue;tries++;const r=await count(o,fn),n=r.n,ex=k==='with another finger down'?r.all-n>1:r.all!==n;if(n!==want&&!await live())continue;if(n!==want||ex||!r.keep||r.m||r.prs||r.sel)wrong.push(`${o.n}: ${k} gave ${n} instead of ${want}${ex?', and '+(r.all-n)+' elsewhere':''}${r.keep?'':', the browser was let in'}${r.m?', a menu came':''}${r.prs?', it stays pressed':''}${r.sel?', text is marked':''}`)}}
+      // the picture itself: every touch on it is the page's own
+      let mine_=0,all=0;for(let y=20;y<H;y+=H/9)for(let x=16;x<W;x+=W/6){await p.evaluate(()=>{__S.length=0});await T('touchStart',[x,y]);await w(8);await T('touchEnd');const s=await p.evaluate(()=>__S[0]);if(s){all++;if(s[0]||s[1])mine_++}}
+      say(!wrong.length&&mine_===all&&!errs.length,v,name+':',`${L.length} buttons, ${tries} ways to press them, ${wrong.length} went wrong; ${all} other places, ${all-mine_} left to the browser${errs.length?'; '+errs[0]:''}`);for(const s of wrong.slice(0,8))console.log('      ',s);
+    }catch(e){say(0,v,name+':',e.message.split('\n')[0].slice(0,200))}
+    await ctx.close()}
+  // where something really scrolls the finger still scrolls it, and a tap there is one click
+  for(const v of view==='all'?['L']:[view]){if(part)break;const [W,H]=VIEWS[v],ctx=await br.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await ctx.newPage();await p.goto('file://'+html+'?test&go=town');await p.waitForFunction(()=>window.__t);await p.waitForTimeout(600);
+    const cdp=await ctx.newCDPSession(p),T=(type,...pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y])=>({x,y}))});
+    await p.evaluate(()=>{window.__c=0;const b=document.getElementById('sheet');b.innerHTML='<button class="btn gold" style="height:60px">first</button>'+'<p style="height:120px">text to scroll</p>'.repeat(9);document.getElementById('ov').classList.remove('hide');b.firstChild.addEventListener('click',()=>window.__c++)});await p.waitForTimeout(200);
+    const r=await p.evaluate(()=>{const q=document.getElementById('sheet').getBoundingClientRect(),b=document.querySelector('#sheet button').getBoundingClientRect();return [q.left+q.width/2,q.bottom-40,b.left+b.width/2,b.top+b.height/2]});
+    await T('touchStart',[r[2],r[3]]);await p.waitForTimeout(40);await T('touchEnd');await p.waitForTimeout(420);const c1=await p.evaluate(()=>window.__c);await T('touchStart',[r[2],r[3]]);await p.waitForTimeout(30);await T('touchEnd');await p.waitForTimeout(70);await T('touchStart',[r[2],r[3]]);await p.waitForTimeout(30);await T('touchEnd');await p.waitForTimeout(420);const c2=await p.evaluate(()=>window.__c);
+    await T('touchStart',[r[0],r[1]]);for(let i=1;i<=12;i++){await T('touchMove',[r[0],r[1]-i*14]);await p.waitForTimeout(16)}await T('touchEnd');await p.waitForTimeout(400);const s=await p.evaluate(()=>document.getElementById('sheet').scrollTop);
+    say(s>60&&c1===1&&c2===3,v,`a sheet that scrolls: moved by ${Math.round(s)} px; one tap ${c1} click, two quick ones ${c2-c1}`);await ctx.close()}
+  await br.close();console.log(bad?bad+' BAD':'ALL GOOD');process.exit(bad?1:0)})().catch(e=>{console.log('BAD',e.message);process.exit(1)});

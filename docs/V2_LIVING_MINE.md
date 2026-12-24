@@ -181,7 +181,7 @@ As read: he wants the link, and the page has to be up to date all the time (it a
 | The mole redrawn, cuter (his note 9 of 24 December) | pushed |
 | §6 the mole's own language | soon |
 | §6 the music fades instead of being cut | pushed in the game, on the combat page and in both earlier copies: silence within a tenth of a second, then the sound is put to rest, and a soft return (checked on recordings of the output; waiting for his word on his iPhone) |
-| §6 no magnifying glass on the iPhone | next |
+| §6 no magnifying glass on the iPhone | pushed in the game, on the combat page and in both earlier copies: the page keeps every touch to itself, no double-tap zoom either (`v2/tools/finger.js` presses every button in seven ways; waiting for his word on his iPhone) |
 | §5.1 drawn map of World 1, places, creatures, boss idea | then; nothing of the mine is built before he has seen it |
 | §7 Training Hall, Forge, then the test for the others | beside it |
 | Deepshift Testing (`testing/`): always the newest v2, everything unlocked, a save of its own | pushed |
