@@ -1,5 +1,7 @@
 # Deepshift v2: the core loop
 
+> **Overruled in part on 24 December 2026.** Daniel turned down the noise, the eyes in a crack and the three answers to them (poke, dig on, go up), and bait of any kind. The mine becomes a living place to explore; the tension comes from the trip itself. His message is in [`V2_LIVING_MINE.md`](V2_LIVING_MINE.md) and wins wherever the two disagree. The bag, bringing the haul up, the machines, what each material is for and the houses still stand.
+
 This is the plan for steps 3 and 4 of `V2_HARMONY.md` (24 December 2026). It decides what each part of the game is for. The page Daniel got is a short
 Hebrew version of it. Nothing here is final: what he says about it wins.
 

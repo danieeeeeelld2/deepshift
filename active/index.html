@@ -361,6 +361,10 @@ svg.tk{width:13px;height:13px;vertical-align:-2px}
 /* on a wide screen the sound button stands in the row as well, beside the gems, so that it hangs over nothing in a room */
 @media (min-width:760px) and (min-height:521px){#hud{grid-template-columns:1fr minmax(0,260px) 1fr}#hl{justify-self:start}#hr{flex-direction:row-reverse;justify-self:end;align-items:center;gap:8px}#snd{width:50px;height:50px;background-size:35px,auto}}
 #panel{padding:18px 20px 21px}#panel[data-k=gate] .up:not(:only-child){flex:.52}
+/* a plate is paper, for something to read. Where there is nothing but a button to press (a door, the ladder), the button stands on its own, in a size that carries it (Daniel, 2026-12-24) */
+#panel:is([data-k=b],[data-k=lad]){width:max-content;max-width:calc(100% - 20px);max-height:none!important;overflow:visible;padding:0;border:0;border-radius:0;background:none;box-shadow:none;bottom:calc(env(safe-area-inset-bottom) + 20px)}
+#panel[data-k=b] .btn{min-width:268px;min-height:64px;padding:0 30px;font-size:22.5px;border-radius:18px}
+#panel[data-k=lad]>.btns{margin:0;gap:12px}#panel[data-k=lad] .btn{min-width:154px;min-height:66px;font-size:20.5px;border-radius:18px}
 .btn small.coin{display:inline-flex;align-items:center;gap:4px}.btn small.coin::before{content:'';width:15px;height:15px;background:var(--coinico) center/contain no-repeat}
 #mgres{padding:26px 26px 28px}#mgres .btns{margin-top:12px}
 @media (min-width:1304px) and (min-height:521px){#mgres{left:calc(50% + 436px)}}
@@ -451,7 +455,7 @@ body.flow #hl,body.flow #hq{opacity:0}
   #panel .btn small.need{display:none}
   #panel>.btns .btn{min-width:200px}
   #panel>.lkeys,#panel>.cartg{grid-column:1/-1;margin:0}
-  #panel[data-k=b] .btn{min-width:260px}#panel:is([data-k=lift],[data-k=lad],[data-k=b]){display:block;width:max-content;max-width:calc(100% - 2*var(--sx) - 168px)}#panel[data-k=lad]>.btns{margin:0}#panel[data-k=lad] .btn{min-width:170px}#panel[data-k=gate] .up{flex:none;min-width:112px}#panel>.lkeys{flex-wrap:nowrap;justify-content:center}.lk{flex:0 1 52px;min-width:0;display:flex;justify-content:center}
+  #panel:is([data-k=lift],[data-k=lad],[data-k=b]){display:block;width:max-content;max-width:calc(100% - 2*var(--sx) - 168px)}#panel:is([data-k=lad],[data-k=b]){padding:0;bottom:calc(var(--pb) + 7px)}#panel[data-k=b] .btn{min-width:256px;height:62px;font-size:21.5px}#panel[data-k=lad] .btn{min-width:160px;height:62px;font-size:19px}#panel[data-k=gate] .up{flex:none;min-width:112px}#panel>.lkeys{flex-wrap:nowrap;justify-content:center}.lk{flex:0 1 52px;min-width:0;display:flex;justify-content:center}
   #panel>.cartg{gap:10px}
   #panel .cartg .btn{height:54px;min-height:0;padding:0 9px 1px;display:grid;grid-template-columns:auto auto;place-content:center;align-items:center;column-gap:8px;row-gap:2px;font-size:14px;white-space:nowrap}
   #panel .cartg .btn i{grid-row:2;grid-column:1/-1;margin:0;text-align:center}
@@ -1810,28 +1814,49 @@ function headHero(hx,hy,fy,o,skin,effort,blink,tm,sd,mv){
   if(effort){const m=SP([hx+.16,fy+.2,hx+.3,fy+.19,hx+.28,fy+.28,hx+.18,fy+.29]);fl(m,'#5e2a22');ink(m,.8)}
   else if(!o.must)stk(SO([hx+.15,fy+.21,hx+.22,fy+.235,hx+.3,fy+.2]),1);
   if(o.hat==='helmet')helmetDome(hx+.02,hy-.06,.92,o);else if(o.hat==='band')bandHat(hx,hy-.04,tm,sd,mv)}
-// the mole, waist up (0,0 is the edge he leans on): plump and dark, a big pink nose, soft brown eyes, and a tin helmet with a candle stuck on it.
+// the mole, waist up (0,0 is the edge he leans on): a round velvety head with a pale muzzle, a big pink nose and small black eyes, and a dented tin helmet
+// that is a little too small for him, with a tuft that never stays under it and a candle stuck on in its own wax.
 // o: lk where he looks (-1..1) · bl blink · gg giggling · sn a sniff · tk talking · car a carrot in his mouth
-function drawMole(o){const lk=(o.lk||0)*.04,y=o.br||0,ga=o.gg?Math.sin(o.gg*34)*.035:0;tf(0,0,1,()=>{
-  const bd=SP([-.2,.14,-.262,-.08,-.25,-.3+y,-.16,-.45+y,0,-.5+y,.16,-.45+y,.25,-.3+y,.262,-.08,.2,.14]);cel(bd,'#6e5a52',{sd:.055,dx:-.5,sc:'#54433d',hl:EL(-.13,-.33+y,.05,.022,-.7),hc:'#8a746a',ha:.8,lw:1});
-  g.save();g.clip(bd);fl(EL(lk*.6,.05,.16,.15),'#a88e80');g.restore();
-  fl(EL(lk*1.5,-.195+y,.125,.092),'#a88e80');[-1,1].forEach(d=>fl(EL(d*.145+lk*1.2,-.205+y,.036,.024),'rgba(224,132,120,.5)'));
-  // the mouth: a small smile with two front teeth, open when he talks or giggles
-  const mx=lk*1.8,my=-.158+y,op=o.gg?.034:o.tk?.012+.022*Math.abs(Math.sin(o.tk*11)):0;
-  if(op>.004&&!o.car){const m=SP([mx-.045,my-.008,mx,my-.002,mx+.045,my-.008,mx+.026,my+op,mx,my+op+.01,mx-.026,my+op]);fl(m,'#6a2c2a');ink(m,.6)}else stk(SO([mx-.05,my-.014,mx-.025,my+.003,mx,my-.006,mx+.025,my+.003,mx+.05,my-.014]),.7);
-  if(!o.car)[-1,1].forEach(d=>{const t=RPB([mx+(d<0?-.021:.001),my-.006,mx+(d<0?-.001:.021),my-.006,mx+(d<0?-.002:.02),my+.021,mx+(d<0?-.02:.002),my+.021],.005,.001,4);fl(t,'#f6ecd8');stk(t,.4)});
-  [-1,1].forEach(d=>[[-.205,-.018],[-.18,.012]].forEach(([yy,q])=>stk(SO([mx+d*.085,yy+y,mx+d*.18,yy+q+y]),.35)));
-  const n=EL(mx,-.236+y+(o.sn||0),.056,.044);cel(n,'#e39c98',{sd:.018,sc:'#c67c7a',lw:.9});fl(EL(mx-.018,-.252+y+(o.sn||0),.016,.01,-.4),'rgba(255,240,236,.85)');
-  if(o.car)tf(mx+.01,my+.004,1,()=>{carrot(1);},1.95);
-  [-1,1].forEach(d=>beastEye(d*.088+lk*1.4,-.302+y,.74,o.gg?'happy':o.bl?'blink':'open','#6e5a52',{d:-d,sk:0,rd:1}));
-  // the helmet and its candle
-  const hy=-.4+y,hm=new Path2D();hm.moveTo(-.185,hy);hm.bezierCurveTo(-.18,hy-.17,.18,hy-.17,.185,hy);hm.quadraticCurveTo(0,hy+.035,-.185,hy);hm.closePath();hm._bb=[-.185,hy-.13,.185,hy+.03];
-  cel(hm,'#a59c90',{sd:.045,dx:-.5,sc:'#7e766c',hl:EL(-.08,hy-.08,.045,.014,-.4),hc:'#cfc8bc',ha:.8,lw:.95});cel(SP([-.21,hy-.012,-.1,hy+.012,0,hy+.02,.1,hy+.012,.21,hy-.012,.2,hy+.02,.1,hy+.043,0,hy+.05,-.1,hy+.043,-.2,hy+.02]),'#8e857a',{sd:0,lw:.85});
-  const fk=Math.sin((o.t||0)*13)*.006+Math.sin((o.t||0)*7.7)*.004,cy=hy-.118;cel(RPB([-.021,cy-.07,.021,cy-.07,.023,cy+.034,-.023,cy+.034],.006,.002,3),'#efe4ca',{sd:.01,lw:.7});cel(EL(0,cy+.022,.042,.014),HCOL.brass,{sd:0,lw:.7});
-  stk(SO([0,cy-.076,.001,cy-.092]),.5);fl(SP([fk-.016,cy-.098,fk,cy-.155,fk+.016,cy-.098,0,cy-.084]),'#eeb04e');fl(EL(fk*.6,cy-.1,.007,.013),'#fff3cc');lglow(0,cy-.11,.2,'#e8a050',.34)
-  },ga)}
-// a broad pink digging paw with four pale claws, hanging over an edge; up: raised, claws in the air
-function molePaw(x,y,r,up){tf(x,y,1,()=>{const f=up?-1:1;[-.034,-.012,.012,.034].forEach((c,i)=>cel(PL([c-.011,.008*f,c+.011,.008*f,c+(i-1.5)*.004,.052*f]),'#f3e6cf',{sd:0,lw:.55}));cel(SP([-.056,-.03*f,-.034,-.062*f,.034,-.062*f,.056,-.03*f,.052,.012*f,.02,.022*f,-.02,.022*f,-.052,.012*f]),'#dfa79c',{sd:.014,lw:.85})},r||0)}
+//    lean his head on one side · hop how far the helmet flies off his head · fv how much his haste pulls the flame down
+const MOF={c:'#6e5a52',d:'#54433d',l:'#8a746a',m:'#ae9486',h:'#7d685e'};
+// a shut eye, thick in the middle and thin at its ends
+const shutEye=(x,y,w,h,t)=>{const p=new Path2D();p.moveTo(x-w,y+h*.5);p.quadraticCurveTo(x,y-h,x+w,y+h*.5);p.quadraticCurveTo(x,y-h+t*2,x-w,y+h*.5);p.closePath();return p};
+function drawMole(o){const lk=o.lk||0,y=o.br||0,ga=o.gg?Math.sin(o.gg*34)*.03:0,by=d=>a=>a.map((v,i)=>i%2?v+y:v+d);tf(0,0,1,()=>{
+  // shoulders, then the head: round cheeks with a little loose fur at the jaw
+  cel(SP([-.2,.14,-.222,.0,-.17,-.09,0,-.12,.17,-.09,.222,.0,.2,.14]),MOF.d,{sd:.03,dx:-.4});
+  const X=by(lk*.012),H=SP(X([-.13,-.435,-.055,-.462,.05,-.463,.13,-.437,.194,-.372,.231,-.285,.249,-.2,.243,-.158,.219,-.133,.228,-.094,.19,-.082,.165,-.034,.08,-.008,-.075,-.006,-.168,-.032,-.188,-.076,-.23,-.088,-.221,-.128,-.246,-.156,-.251,-.2,-.232,-.288,-.195,-.372]));
+  cel(H,MOF.c,{sd:.05,dx:-.5,sc:MOF.d});g.save();g.clip(H);
+  // the light of his candle on the brow, the pale muzzle, warm cheeks, and strokes of fur on the side away from the light
+  const mx=lk*.05;rglow(lk*.012-.04,-.36+y,.17,MOF.l,.75);
+  fl(SP(by(mx)([0,-.262,.05,-.248,.09,-.214,.13,-.185,.122,-.166,.142,-.144,.126,-.126,.13,-.103,.09,-.076,.03,-.06,-.03,-.06,-.09,-.076,-.128,-.1,-.128,-.124,-.144,-.14,-.124,-.163,-.132,-.183,-.09,-.214,-.05,-.248])),MOF.m);rglow(mx,-.05+y,.12,MOF.c,.6);
+  [-1,1].forEach(d=>rglow(d*.178+mx*.5,-.168+y,.062,'#e0806f',.34));
+  [[.188,-.335,.206,-.3,.214,-.262],[.163,-.318,.178,-.29,.184,-.26],[.222,-.232,.226,-.21,.222,-.188],[-.214,-.262,-.221,-.234,-.221,-.206]].forEach(a=>stk(SO(X(a)),.5,MOF.d));g.restore();ink(H,1);
+  [-1,1].forEach(d=>[[-.178,-.196,.205],[-.15,-.138,.19]].forEach(([a,b,l])=>stk(SO(by(0)([mx+d*.095,a,mx*.7+d*(.105+l*.5),(a+b)/2-.005,d*l+mx*.5,b])),.45,MOF.d)));
+  // the mouth: a small smile with one good tooth, open when he talks or giggles 
+  const my=-.136+y,mz=lk*.06,op=o.gg?.05:o.tk?.012+.03*Math.abs(Math.sin(o.tk*11)):0;
+  if(!o.car){if(op){const m=SP([mz-.044,my-.012,mz-.02,my-.001,mz,my-.005,mz+.02,my-.001,mz+.044,my-.012,mz+.035,my+op*.75,mz,my+op+.004,mz-.035,my+op*.75]);fl(m,'#6a2c2a');g.save();g.clip(m);fl(ELL(mz,my+op+.008,.027,.02),'#c4726a');g.restore();ink(m,.7)}
+    const T=RPB([mz-.016,my-.005,mz+.015,my-.005,mz+.013,my+.022,mz-.012,my+.023],.007,.002,4);fl(T,'#f6ecd8');stk(T,.5);
+    if(!op)stk(SO([mz-.056,my-.02,mz-.034,my-.001,mz-.006,my-.002,mz+.024,my-.001,mz+.054,my-.024]),.75)}
+  const nx=lk*.075,ny=-.217+y+(o.sn||0),N=ELL(nx,ny,.055,.0475);cel(N,'#e39c98',{sd:.018,sc:'#c67c7a',lw:.95});fl(ELL(nx-.018,ny-.016,.017,.0095,-.35),'rgba(255,240,236,.85)');
+  // the carrot: he holds it by its tip, and his tooth sits on it
+  if(o.car){stk(SO([mz-.05,my-.016,mz-.02,my+.006,mz+.022,my+.006,mz+.056,my-.02]),.75);tf(mz-.196,my-.016+(o.nib||0)*.3,.98,()=>carrot(1),-1.62+(o.nib||0));const T=RPB([mz-.014,my-.012,mz+.014,my-.012,mz+.012,my+.012,mz-.011,my+.013],.007,.002,4);fl(T,'#f6ecd8');stk(T,.5)}
+  [-1,1].forEach(d=>{const ex=d*.09+lk*.055,ey=-.28+y+(d<0?.002:0);fl(o.gg?shutEye(ex,ey,.043,.045,.014):o.bl?shutEye(ex,ey+.012,.041,-.029,-.012):ELL(ex,ey,.0335,.0405),EYEC)});
+  // the helmet
+  tf(-.02+lk*.03,-.405+y-(o.hop||0),.85,()=>{
+    tf(.1,.012+(o.hop||0),1,()=>{const T=SP([-.066,-.02,.04,-.03,.074,.004,.07,.046,.04,.066,.018,.05,-.012,.072,-.044,.05,-.06,.02]);fl(T,MOF.h);stk(T,.6,'#4a3a33');stk(SO([-.03,.016,-.022,.04,-.012,.06]),.5,MOF.d);stk(SO([.018,.012,.024,.034,.02,.05]),.5,MOF.d)});
+    const hm=new Path2D();hm.moveTo(-.182,.004);hm.bezierCurveTo(-.186,-.085,-.12,-.13,-.012,-.134);hm.bezierCurveTo(.1,-.138,.178,-.09,.182,.0);hm.quadraticCurveTo(0,.045,-.182,.004);hm.closePath();hm._bb=[-.186,-.136,.184,.03];
+    cel(hm,'#a59c90',{sd:.05,dx:-.5,sc:'#7e766c'});g.save();g.clip(hm);fl(ELL(-.095,-.078,.03,.018,-.65),'rgba(216,208,196,.55)');fl(SP([.075,-.098,.102,-.104,.128,-.08,.12,-.055,.092,-.062]),'#877e73');g.restore();stk(SO([.074,-.098,.086,-.07,.122,-.054]),.55,'#6a6158');
+    cel(SP([-.216,-.014,-.12,.01,0,.02,.12,.01,.216,-.016,.224,.006,.13,.036,0,.047,-.13,.037,-.224,.01]),'#8f867b',{sd:.008,lw:.95});
+    const cx=-.012,cy=-.128;cel(SP([cx-.054,cy+.014,cx-.034,cy-.014,cx+.034,cy-.014,cx+.054,cy+.012,cx+.046,cy+.036,cx+.03,cy+.026,cx+.014,cy+.044,cx-.004,cy+.026,cx-.034,cy+.032]),'#e9dcbc',{sd:.012,lw:.75});
+    cel(SP([cx-.024,cy-.05,cx-.008,cy-.058,cx+.014,cy-.052,cx+.025,cy-.044,cx+.026,cy+.002,cx,cy+.01,cx-.026,cy+.002]),'#efe4ca',{sd:.012,dx:-.4,lw:.8});
+    // (the flame stands upright however the helmet sits)
+    tf(cx+.002,cy-.054,1,()=>{const T=o.t||0,fk=Math.sin(T*13)*.006+Math.sin(T*7.7)*.004,q=1-(o.fv||0);stk(SO([0,.004,.001,-.014]),.55);lglow(0,-.035,.2,'#e8a050',.34);fl(SP([fk*.4-.018,-.018,fk,-.018-.06*q,fk*.4+.018,-.018,0,-.004]),'#eeb04e');fl(ELL(fk*.5,-.02,.008,.0135*Math.min(1,q)),'#fff3cc')},.13-lk*.05)},-.13+lk*.05)},ga+(o.lean||0))}
+// his hand: a digger's broad palm, four short fingers and pale claws, all under one outline. Hanging over an edge, or up in the air (then he shows the palm)
+function molePaw(x,y,r,up,v){tf(x,y,1.04,()=>{const f=up?-1:1,w=OLW/K,F=(up?[[-.047,.024,.34],[-.0165,.036,.11],[.0165,.036,-.11],[.047,.024,-.34]]:v?[[-.045,.02,.2],[-.0145,.033,.05],[.0165,.03,-.1],[.047,.018,-.3]]:[[-.047,.018,.3],[-.0165,.03,.1],[.0145,.033,-.05],[.045,.021,-.2]]).map(([a,l,q])=>{const s=-Math.sin(q),c=Math.cos(q)*f,x1=a+s*l,y1=.012*f+c*l,C=PL([x1-.0105,y1+.002*f,x1+s*.027,y1+c*.027,x1+.0105,y1+.002*f],1);C.closePath();return {a,x1,y1,C}}),
+    palm=SP([-.062,-.02*f,-.04,-.052*f,.0,-.06*f,.04,-.052*f,.062,-.02*f,.056,.02*f,.0,.03*f,-.056,.02*f]),fingers=k=>{const p=new Path2D();F.forEach(q=>{p.moveTo(q.a,-.004*f);p.lineTo(q.x1,q.y1)});g.lineCap='round';g.lineWidth=k;g.stroke(p)};
+  g.strokeStyle=OUT;g.lineJoin='round';g.lineWidth=w*1.5;g.stroke(palm);g.lineWidth=w*1.35;F.forEach(q=>g.stroke(q.C));fingers(.031+w*1.5);
+  F.forEach(q=>fl(q.C,'#f3e6cf'));g.strokeStyle='#dfa79c';fingers(.031);fl(palm,'#dfa79c');g.save();g.clip(palm);rglow(-.016,-.03*f,.06,'#efc0b4',.8);rglow(.04,.03*f,.06,'#c98a80',.5);g.restore();
+  if(up)fl(ELL(0,.004,.026,.02),'#edbdb0');[-.0305,0,.0305].forEach(a=>stk(SO([a*1.02,.008*f,a*1.12,.022*f,a*1.2,.034*f]),.5,'#8e4f48'))},r||0)}
 // a carrot, crown up at (0,0), its point down; the crown's leaves
 function carrot(leaf){if(leaf)[[-.055,-.13,-.35],[.05,-.14,.3],[0,-.17,0]].forEach(([x,y,k])=>cel(SP([0,.0,x*.55-.022,y*.55,x,y,x*.6+.026,y*.5]),'#7f9a4c',{sd:.012,dx:-.4,lw:.75}));
   cel(SP([-.046,.0,0,-.018,.046,.0,.038,.07,.012,.165,-.012,.165,-.038,.07]),'#d98842',{sd:.02,dx:-.5,sc:'#b86a30',lw:.8});stk(SO([-.03,.045,-.004,.05]),.4,'#a85e2a');stk(SO([.004,.09,.024,.086]),.4,'#a85e2a')}
@@ -2880,12 +2905,18 @@ function moleGlass(){const c=CIR(MDN.wx,MDN.wy,MDN.wr);fl(c,'#a7c0bf');g.save();
 const MSP={b:[MDN.bx,.76],c:[MDN.cx,.76],w:[MDN.wx,.77]},MNEXT={b:'c',c:'w',w:'b'},MBX=35.7,
   // he never comes up where the miner stands in front of him
   moleHid=k=>!window.__hideP&&Math.abs(P.x-(MBX+MSP[k][0]))<.64,moleSpot=k=>moleHid(k)?['b','w','c'].find(q=>!moleHid(q))||k:k;
-function moleNow(){const now=TI.now(),m=TI.ml,ob=x=>1+2.7*(x-1)**3+1.7*(x-1)**2;
-  if(!m){const c=(now+3)/9,n=Math.floor(c),f=(c-n)*9;if(TI.mlN!==n){TI.mlN=n;TI.mlS=moleSpot(n%3===2?'w':'b')}return {sp:TI.mlS,pk:f<.4?ob(f/.4):f<3.1?1:f<3.45?1-((f-3.1)/.35)**2:0,e:f,idle:1}}
-  if(m.gg!==undefined){const q=now-m.gg;if(q<.7)return {sp:m.sp,pk:1,e:now-m.t0,gg:q};if(q<.95)return {sp:m.sp,pk:1-((q-.7)/.25)**2,e:9,gg:q};if(q<1.25)return {sp:m.sp,pk:0,e:9};
+function moleNow(){const now=TI.now(),m=TI.ml,ob=x=>1+2.7*(x-1)**3+1.7*(x-1)**2,dn=(q,d)=>{const v=clamp(q/d,0,1);return {pk:1-v*v,dn:v}};
+  // by himself he first looks over the edge, to one side and to the other, before he comes up (at the window he is simply there)
+  if(!m){const c=(now+3)/9,n=Math.floor(c),f=(c-n)*9;if(TI.mlN!==n){TI.mlN=n;TI.mlS=moleSpot(n%3===2?'w':'b')}const r={sp:TI.mlS,idle:1};
+    if(r.sp==='w')return {...r,e:f,...(f<.4?{pk:ob(f/.4)}:f<3.1?{pk:1}:dn(f-3.1,.35))};
+    const e=f-1.3,q=1-clamp(f/.3,0,1);if(e<0)return {...r,e,pk:.79*(1-q*q*q),pe:f<.5?0:f<.82?-ease(clamp((f-.5)/.16,0,1)):-1+1.9*ease(clamp((f-.82)/.2,0,1)),bl:f>.84&&f<.96};
+    return {...r,e,...(e<.35?{pk:.79+.21*ob(e/.35)}:e<2.9?{pk:1}:dn(e-2.9,.35))}}
+  if(m.gg!==undefined){const q=now-m.gg;if(q<.7)return {sp:m.sp,pk:1,e:now-m.t0,gg:q};if(q<.95)return {sp:m.sp,...dn(q-.7,.25),e:9,gg:q};if(q<1.25)return {sp:m.sp,pk:0,e:9};
     const n=m.n+1;TI.ml={sp:moleSpot(n>=3?'b':MNEXT[m.sp]),t0:now,n:n>=3?0:n};snd('pop',.8);snd('mole');if(n>=3)townSay('mole',pick(MOLEF),3);return {sp:TI.ml.sp,pk:0,e:0}}
   const e=now-m.t0;if(TSAY&&TSAY.k==='mole'&&performance.now()<TSAY.end)m.T=e+.5;const T=m.T||4;
-  if(e<T)return {sp:m.sp,pk:e<.4?ob(e/.4):1,e,tk:m.T>e&&TSAY&&TSAY.k==='mole'?e:0};if(e<T+.35)return {sp:m.sp,pk:1-((e-T)/.35)**2,e};TI.ml=null;TI.mlE=now;return {sp:m.sp,pk:0,e:9}}
+  if(e<T)return {sp:m.sp,pk:e<.4?ob(e/.4):1,e,tk:m.T>e&&TSAY&&TSAY.k==='mole'?e:0};if(e<T+.35)return {sp:m.sp,...dn(e-T,.35),e};TI.ml=null;TI.mlE=now;return {sp:m.sp,pk:0,e:9}}
+// his helmet only lies on his head: it flies on for a moment when he stops at the top, and stays behind when he ducks
+const moleHop=(e,d)=>d?.05*Math.sin(Math.PI*Math.min(1,d*1.3)):e>.16&&e<.42?.03*Math.sin(Math.PI*(e-.16)/.26):e>.42&&e<.56?.012*Math.sin(Math.PI*(e-.42)/.14):0;
 function moleTap(wx,above){const s=moleNow(),x=wx-MBX,[sx]=MSP[s.sp],now=TI.now(),near=(k)=>k==='w'?Math.hypot(x-MDN.wx,above+MDN.wy)<.24:Math.abs(x-MSP[k][0])<.34&&above>-.15&&above<.72;
   if(s.pk>.35&&near(s.sp)){if(s.gg===undefined){petA('mole');snd('mole');if(TSAY&&TSAY.k==='mole')TSAY=null;const m=TI.ml||{sp:s.sp,t0:now-1,n:0};m.gg=now;TI.ml=m}return true}
   if(!near('b'))return false;if(TI.ml&&s.pk>0){snd('tock',.8);return true}
@@ -2893,23 +2924,27 @@ function moleTap(wx,above){const s=moleNow(),x=wx-MBX,[sx]=MSP[s.sp],now=TI.now(
 // up and talking, wherever he is
 function moleSay(l){const s=moleNow(),now=TI.now();TI.ml=s.pk>.6&&s.gg===undefined&&!moleHid(s.sp)?{sp:s.sp,t0:now-1,n:0}:{sp:moleSpot('b'),t0:now,n:0};snd('mole');townSay('mole',l,3.4)}
 function moleAnim(t){const s=moleNow(),pk=Math.max(0,s.pk),mx=MBX+MSP[s.sp][0],dx=P.x-mx,near=Math.abs(dx)<5&&!window.__hideP,
-    o={t,lk:near?clamp(dx/1.6,-1,1):Math.sin(s.e*1.7)*.9,bl:(t%3.1)<.13,gg:s.gg,sn:Math.sin(t*1.1)>.35?Math.sin(t*17)*.006:0,tk:s.tk,br:Math.sin(t*2.6)*.006};
+    o={t,lk:s.pe!==undefined?s.pe:near?clamp(dx/1.6,-1,1):Math.sin(s.e*1.7)*.9,bl:s.bl||(t%3.1)<.13,gg:s.gg,hop:moleHop(s.e,s.dn),fv:s.dn?-.35:s.e>0&&s.e<.22?.4:0,sn:Math.sin(t*1.1)>.35?Math.sin(t*17)*.006:0,tk:s.tk,br:Math.sin(t*2.6)*.006};
   // the burrow
-  if(s.sp==='b'&&pk>0){const hi=near&&!s.gg&&!s.tk&&s.e>.6&&s.e<2.2;g.save();g.clip(burrowP());tf(MDN.bx,.56*(1-pk)+.03,1,()=>drawMole(o));g.restore();
-    blit(moleLip(),MDN.bx,0);const pp=clamp(pk*1.6,0,1);if(pp>.3){const wd=dx>0?-1:1;molePaw(MDN.bx-wd*.16,-.035+(1-pp)*.12,-wd*.06);   // he waves with the paw the miner isn't standing in front of
-      if(hi){const wv=Math.sin(s.e*13)*.32,ax=MDN.bx+wd*.17,ay=-.06;limb([ax,ay,ax+wd*.07,ay-.09,ax+wd*.06+wv*.03,ay-.17],.06,'#6e5a52');molePaw(ax+wd*.06+wv*.05,ay-.2,wv,1)}else molePaw(MDN.bx+wd*.16,-.035+(1-pp)*.12,wd*.06)}}
+  if(s.sp==='b'&&pk>0){const pp=clamp(pk*1.6,0,1),py=-.035+(1-pp)*.12,wd=dx>0?-1:1,hi=near&&!s.gg&&!s.tk&&s.e>.6&&s.e<2.3,u=hi?ease(clamp((s.e-.6)/.24,0,1)*clamp((2.3-s.e)/.24,0,1)):0,
+      // his weight goes from one paw to the other as he looks about, and he pushes himself up with both
+      w8=Math.sin(s.e*1.7+.6)*(s.e>.5?1:0),pq=pk<1&&!s.dn?.012*Math.sin(Math.PI*clamp(pk,0,1)):0,PAW=d=>[MDN.bx+d*(.16+pq),py-Math.max(0,d*w8)*.007+pq*.5,d*(.06+.05*Math.max(0,d*w8)),0,d>0];let W=null;
+    g.save();g.clip(burrowP());tf(MDN.bx-wd*.035*u+w8*.008,.56*(1-Math.min(pk,1.035))+.012,1,()=>drawMole({...o,lean:-wd*.05*u+w8*.012}));
+    // he waves with the hand the miner isn't standing in front of: wrist first, then the hand opens, swings to and fro, and goes back to the edge
+    if(hi){const wv=Math.sin((s.e-.8)*12)*u,op=ease(clamp((s.e-.68)/.2,0,1)*clamp((2.24-s.e)/.2,0,1)),ax=MDN.bx+wd*.18;W=[ax+wd*.045*u+wv*.022,lerp(-.05,-.275,u)+Math.abs(wv)*.008,wv*.42+wd*(1-op)*2.5];limb([ax,.04,ax+wd*.05*u-wv*.006,lerp(-.02,-.12,u),W[0]-wv*.012,W[1]+.045],.06,'#7a665c')}g.restore();
+    blit(moleLip(),MDN.bx,0);if(pp>.3){molePaw(...PAW(-wd));if(W)molePaw(...W,1);else molePaw(...PAW(wd))}}
   else blit(moleLip(),MDN.bx,0);
-  // the window: he presses his face to the glass
-  if(s.sp==='w'&&pk>0){const c=CIR(MDN.wx,MDN.wy,MDN.wr);g.save();g.clip(c);fl(c,'#e2b765');tf(MDN.wx-(o.lk||0)*.02,MDN.wy+.182+(1-pk)*.3,.66,()=>drawMole(o));fl(PL([MDN.wx-.14,MDN.wy+.05,MDN.wx+.02,MDN.wy-.14,MDN.wx+.06,MDN.wy-.14,MDN.wx-.12,MDN.wy+.1]),'rgba(255,255,255,.22)');g.restore();stk(c,.85)}
+  // the window: his face behind the glass, the light on it well clear of his eyes
+  if(s.sp==='w'&&pk>0){const c=CIR(MDN.wx,MDN.wy,MDN.wr);g.save();g.clip(c);fl(c,'#e2b765');tf(MDN.wx-(o.lk||0)*.018,MDN.wy+.172+(1-pk)*.3,.685,()=>drawMole(o));fl(PL([MDN.wx+.02,MDN.wy+.14,MDN.wx+.14,MDN.wy-.01,MDN.wx+.14,MDN.wy+.06,MDN.wx+.07,MDN.wy+.14]),'rgba(255,255,255,.3)');g.restore();stk(c,.85)}
   // the carrot bed: he comes up in the middle of it with a carrot in his mouth
   const cu=s.sp==='c'&&pk>0;g.save();g.clip(rectP(MDN.cx-.5,-1,MDN.cx+.5,.02));[-.27,.27].forEach((x,i)=>tf(MDN.cx+x,-.072,1,()=>carrot(1),i?.1:-.08));if(!cu)tf(MDN.cx,-.086,1,()=>carrot(1),.02);g.restore();
-  if(cu){g.save();g.clip(rectP(MDN.cx-.5,-1.2,MDN.cx+.5,.0));tf(MDN.cx,.62*(1-pk)-.02,.94,()=>drawMole({...o,car:!s.gg}));g.restore();
+  if(cu){g.save();g.clip(rectP(MDN.cx-.5,-1.2,MDN.cx+.5,.0));tf(MDN.cx,.62*(1-pk)-.02,.94,()=>drawMole({...o,car:1,nib:s.gg?0:(t%2.3)<.8?Math.sin(t*22)*.05:0}));g.restore();
     if(s.e<.55)for(let i=0;i<7;i++){const a=-2.6+i*.35,q=s.e/.55,v=.5+(i%3)*.16;cel(EL(MDN.cx+Math.cos(a)*v*q,-.05+Math.sin(a)*v*q+.75*q*q,.028+.008*(i%2),.02),MSOIL,{sd:0,lw:.5})}}
-  blit(moleBed(),MDN.cx,0);if(cu&&pk>.6){molePaw(MDN.cx-.15,-.055,.08);molePaw(MDN.cx+.15,-.055,-.08)}}
+  blit(moleBed(),MDN.cx,0);if(cu&&pk>.6){molePaw(MDN.cx-.155,-.092,.08);molePaw(MDN.cx+.155,-.092,-.08,0,1)}}
 const moleLip=()=>sprite('mlip',[-.5,-.12,.5,.12],()=>{cel(SP([-.43,.06,-.36,-.02,-.2,-.055,.02,-.065,.22,-.05,.37,-.015,.43,.06,.2,.075,-.2,.075]),MSOIL,{sd:.03,dx:-.4,lw:.9});});
 // a tilled bed: three ridges of dark soil side by side, a carrot in each
 const moleBed=()=>sprite('mbed',[-.6,-.16,.6,.14],()=>{const p=new Path2D();p.moveTo(-.5,.07);p.bezierCurveTo(-.44,.0,-.4,-.062,-.28,-.066);p.bezierCurveTo(-.19,-.068,-.165,-.03,-.138,-.012);p.bezierCurveTo(-.11,-.03,-.085,-.08,.0,-.08);p.bezierCurveTo(.085,-.08,.11,-.03,.138,-.012);p.bezierCurveTo(.165,-.03,.19,-.068,.28,-.066);p.bezierCurveTo(.4,-.062,.44,.0,.5,.07);p.quadraticCurveTo(.0,.098,-.5,.07);p.closePath();p._bb=[-.5,-.08,.5,.09];
-  cel(p,'#83593a',{sd:.045,dx:-.3});[-1,1].forEach(d=>stk(SO([d*.138,-.012,d*.152,.022,d*.178,.062])));[[-.33,.0],[-.24,.045],[-.04,-.012],[.05,.04],[.25,-.002],[.35,.036]].forEach(([x,y])=>stk(SO([x-.026,y+.004,x,y-.01,x+.028,y+.003]),.5,'#5c3a22'))});
+  cel(p,'#83593a',{sd:.045,dx:-.3});[-1,1].forEach(d=>stk(SO([d*.138,-.012,d*.152,.022,d*.178,.062]),.65,'#4e3120'));[[-.33,.0],[-.24,.045],[-.04,-.012],[.05,.04],[.25,-.002],[.35,.036]].forEach(([x,y])=>stk(SO([x-.026,y+.004,x,y-.01,x+.028,y+.003]),.5,'#5c3a22'))});
 // ---------- POTIONS & SPELLS: a narrow, crooked apothecary. A painted shopfront with a window full of bottles, a jettied plaster floor
 // with a round window, a steep slate roof and a chimney that puffs coloured smoke; a flask sign hangs from an iron bracket ----------
 function footApoth(st){
@@ -5520,7 +5555,7 @@ function buildPanel(key){
   if(key[0]==='b'){const b=TOWN.B[+key.slice(1)];if(b.soon){panel.classList.add('hide');return}panel.innerHTML=`<button class="btn gold wide" style="margin:0" data-a="enter">Enter ${b.k==='apoth'?'':'the '}${b.n}</button>`}
   else if(key==='lift'){const ks=[0];for(let D=1;D<=M.deep;D++)ks.push(D);panel.innerHTML=`<h3 class="solo">Mine Lift</h3><div class="lkeys">`+ks.map(D=>`<button class="lk" data-a="lf${D}" aria-label="${D?'Floor '+D:'Up to town'}"><canvas></canvas></button>`).join('')+`</div>`;liftKeys()}
   else if(key==='lad'||key==='gate'){const u=F.D>1?`<button class="btn gold up" data-a="ladup">Go up<small>floor ${F.D-1}</small></button>`:'';
-    panel.innerHTML=key==='lad'?`<h3 class="solo">Ladder</h3><div class="btns">${u}<button class="btn gold" data-a="buyfl">Go down<small>floor ${F.D+1}</small></button></div>`:`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns">${u}<button class="btn gold" data-a="buyfl" id="pb"></button></div>`}
+    panel.innerHTML=key==='lad'?`<div class="btns">${u}<button class="btn gold" data-a="buyfl">Go down<small>floor ${F.D+1}</small></button></div>`:`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns">${u}<button class="btn gold" data-a="buyfl" id="pb"></button></div>`}
   else if(key==='cart'){panel.innerHTML=`<h3 class="solo" style="font-size:18px">Supply cart</h3><div class="cartg">`+RUPS.map((u,i)=>`<button class="btn" data-a="r${i}" id="rb${i}"></button>`).join('')+`</div>`}
   else if(key.endsWith('s')){panel.innerHTML=`<div class="row2"><h3 id="pt"></h3><button class="btn dark mode" data-a="mode" id="pm"></button></div><div class="sm" id="pi"></div><div class="btns"><button class="btn" data-a="up" id="pu"></button></div>`}
   else panel.innerHTML=`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns"><button class="btn" data-a="build" id="pb"></button></div>`;
