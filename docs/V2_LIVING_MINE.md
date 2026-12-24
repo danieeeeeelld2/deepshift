@@ -155,8 +155,8 @@ As read: measure the frequencies of every sound in the game as it is really hear
 
 | Point | State |
 |---|---|
-| The digging: brisk, natural, hands that never tangle | first after the button and the mole |
-| One arm length in every animation | with the digging |
+| The digging: brisk, natural, hands that never tangle | pushed. A new chop: one blow every 1.05 s instead of 1.5, both hands to be seen on the handle at every moment, his back does the work. Seven animators who had never seen the game chose the swing out of several; two more preferred the finished one to the old one without knowing which was which. The pay per second is the same (measured with all weapons) and two minutes of it are no louder |
+| One arm length in every animation | pushed: ladder (a narrower ladder that he can hold beside his head), fight blows of all weapons, throws, Ground Slam, Pickaxe Strike. His arms have one length in the code, so they cannot stretch any more |
 | The income per second stays the same everywhere: it shows what the machines bring, and nothing else | pushed |
 | §1 No noise, no eyes in a crack, no three answers: from floor 2 down somebody may live on a floor, on the path, for all to see (rats sniff, moles scrape for worms). It looks up when he is near and goes for him; an elite only stares and backs off, fighting it is his choice | pushed (until World 1 is built anew) |
 | The first fight comes on floor 2, by itself; the King can be fought by whoever reaches him | pushed |

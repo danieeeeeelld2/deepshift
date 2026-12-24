@@ -908,7 +908,7 @@ function satchelBag(){tf(-.37,-.2,1,()=>{[[-.08,-.15,.058],[.02,-.165,.052]].for
   const fp=SP([-.165,-.125,.045,-.145,.11,-.085,.09,.02,-.03,.045,-.16,.015]);cel(fp,'#9e7250',{sd:.02,lw:.85});stitch(SP([-.14,-.1,.035,-.12,.085,-.07,.07,.0,-.03,.02,-.135,-.005]),'#e0c8a0',.32,.02);
   cel(CIR(-.03,.03,.024),'#c6a25a',{sd:.008,lw:.7})})}
 function satchelStrap(){cel(SP([.06,-.6,.15,-.58,-.26,-.08,-.35,-.12]),'#6e4a30',{sd:.015,lw:.85})}
-function toolArt(k,len){if(k==='hammer')hammer(HAML);else if(k==='war')warhammer(.6);else if(k==='dagger')dagger(.36);else if(k==='bombE');else if(k==='bomb')tf(.14,0,1,()=>bombArt(.12));else pickaxe(len||.5)}
+function toolArt(k,len){if(k==='hammer')hammer(HAML);else if(k==='war')warhammer(.6);else if(k==='dagger')dagger(.36);else if(k==='bombE');else if(k==='bomb')tf(.14,0,1,()=>bombArt(.12));else pickaxe(len||.6)}
 function hammer(len){const hp=SO([-.12,0,len*.5,-.01,len,0]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.07+OLW*1.5/K;g.stroke(hp);g.strokeStyle='#97683e';g.lineWidth=.07;g.stroke(hp);
   const hd=SP([len-.06,-.15,len+.13,-.16,len+.15,.0,len+.13,.15,len-.06,.14,len-.08,0]);cel(hd,'#6f767f',{sd:.045,dx:-1,dy:0,sc:'#50565e',lw:1});stk(SO([len-.02,-.11,len+.09,-.12]),.4,'#b0b4b8')}
 // ---- the smith at his anvil. One layout, in the smith's own units (feet at 0,0, facing +x, drawn at his scale), shared by the town and the forge room:
@@ -1334,85 +1334,92 @@ function shovelBlade(){const p=new Path2D();p.moveTo(-.335,-.115);p.quadraticCur
   const c=PL([-.2,-.036,-.2,.036,-.36,.046,-.47,.012,-.47,-.012,-.36,-.046]);cel(c,'#767d85',{sd:.018,dx:-.4});fl(CIR(-.262,0,.013),'#c6cbcf')}
 /* ---- the miner's blows: real swings with his whole body. Key poses in his own units (feet at 0,0, facing +x), so a tool truly lands where it says.
 q runs 0..1: 0 the tool lands, .14 it comes loose, QR it rests on his shoulder, QW it is wound up behind his head, 1 it lands again.
-a pose: [lower fist x, y, the tool's angle in degrees (0 ahead, -90 up, -180 behind him), the upper fist's place on the handle, and x, y away from it]
-[lean, squash, hips forward, front foot forward, front foot up, head tilt] [the far hand holds too, he stands to strike, the near hand has let go of the tool]
+a pose: [the hand at the end of the handle x, y, the tool's angle in degrees (0 ahead, -90 up, -180 behind him), and x, y away from it for a near hand that has let go]
+[lean, squash, hips forward, front foot forward, front foot up, head tilt] [the far hand holds too, he stands to strike, the near hand has let go of the tool, how far up the handle his far hand sits, how far his beard swings]
+his arms have one length (AL in drawDwarf), so his hands pass BEHIND his head and beard and only the iron goes over his cap. His far hand runs up the handle as the tool goes up and down again as it falls.
 the Twin Daggers have a fist, an angle each instead: [front x, y, angle, far x, y, angle] ---- */
-const QR=.42,QW=.7,TW=(x,y,a,g,l=0,s=1,h=0,f=0,u=0,n=0)=>[x,y,a,g,0,0,l,s,h,f,u,n,1,1,0],DG=(x,y,a,X,Y,A,l=0,s=1,h=0,f=0,u=0,n=0)=>[x,y,a,X,Y,A,l,s,h,f,u,n,1,1,0],
-  // a full swing: the hands draw back behind his head and the body leans away, the hips go first, the head of the tool lags, whips over and lands with his weight on it
-  swingFull=(x,y,a)=>[[0,TW(x,y,a,.17,.19,.9,.11,.14,0,.05)],[.045,TW(x+.01,y+.03,a+3,.17,.23,.87,.12,.14,0,.07)],[.09,TW(x-.01,y-.01,a-5,.17,.2,.91,.11,.14,0,.05)],[.14,TW(x-.04,y-.05,a-10,.18,.17,.95,.09,.13,0,.03)],
-    [.22,TW(x-.05,y-.36,a-48,.2,.08,1.02,.04,.07,.03,-.02)],[.3,TW(.1,-.94,-97,.15,-.02,1.03,0,.02,.02,-.04)],[.36,TW(-.1,-.82,-125,.25)],[QR,TW(-.07,-.5,-142,.24)],
-    [.56,TW(-.32,-.7,-168,.26,-.12,.97,-.03,-.02,0,-.03)],[.66,TW(-.5,-.88,-196,.26,-.19,.98,-.06,-.04,.05,-.05)],[QW,TW(-.52,-.92,-204,.26,-.2,1,-.06,-.03,.06,-.05)],
-    [.8,TW(-.48,-1.22,-204,.24,-.12,1.04,-.02,.02,.07,-.04)],[.87,TW(-.02,-1.47,-178,.2,0,1.07,.03,.08,.06,-.02)],[.925,TW(.82,-1.36,-124,.17,.1,1.06,.06,.12,.03,.01)],[.965,TW(.9,-.96,-66,.16,.16,1.01,.09,.14,0,.02)],[1,TW(x,y,a,.17,.19,.9,.11,.14,0,.05)]],
-  // the same arc without the rest on the shoulder (one blow after another in the training game; its first half also gives the quick strikes)
-  swingWork=(x,y,a)=>[[0,TW(x,y,a,.16,.17,.93,.06,.1,0,.04)],[.05,TW(x,y+.02,a+2,.16,.19,.92,.06,.1,0,.05)],[.1,TW(x,y-.04,a-6,.16,.15,.95,.06,.1,0,.04)],[.17,TW(x+.1,y-.24,a-26,.17,.09,1,.04,.08)],
-    [.26,TW(x+.1,y-.64,a-64,.19,.03,1.02,.02,.05,0,-.02)],[.35,TW(.3,-1.1,-102,.18,-.01,1.03,.01,.03,0,-.03)],[.44,TW(-.08,-.98,-134,.21,-.04,1.02,0,.02,0,-.03)],[.53,TW(-.36,-.96,-160,.23,-.08,1.01,-.02,.02,0,-.03)],
-    [.62,TW(-.48,-.99,-178,.24,-.1,1,-.03,.02,.02,-.04)],[.68,TW(-.51,-1,-184,.24,-.1,1.01,-.03,.02,.02,-.04)],[.78,TW(-.44,-1.26,-182,.22,-.03,1.04,0,.05,.02,-.02)],[.86,TW(.04,-1.46,-152,.2,.03,1.05,.03,.08,.01,0)],[.93,TW(.82,-1.24,-88,.18,.1,1.01,.05,.1,0,.02)],[1,TW(x,y,a,.16,.17,.93,.06,.1,0,.04)]],
-  // digging, all day long. C: the lower fist and the handle's angle where the blow lands, T: the same at the top, p: how strong (0 steady, 1 a tap in time), pick: the point bites and stays in the rock
-  // (a hammer hops once and lies there). He hangs on the handle for a breath and presses its end down until the point comes free, lifts with his legs and back, close to his chest, while his upper hand
-  // slides up under the iron. At the height of his cap it rolls over and falls by its own weight, the hand slips down again and his knees give.
-  digClip=([x,y,a],[X,Y,A],p=0,pick=1,w=12)=>{
-  const R=Math.PI/180,S=v=>clamp(v,0,1),soft=v=>{v=S(v);return v*v*(3-2*v)},stop=v=>1-(1-S(v))**2,
-  // a smooth curve through [q,value] that closes on itself and never runs past a key
-  cyc=(K,q)=>{const n=K.length-1,D=i=>(K[(i+n)%n+1][1]-K[(i+n)%n][1])/(K[(i+n)%n+1][0]-K[(i+n)%n][0]),m=i=>{const u=D(i-1),v=D(i);return u*v<=0?0:2*u*v/(u+v)};
-    q-=Math.floor(q);let i=0;while(i<n-1&&q>K[i+1][0])i++;const h=K[i+1][0]-K[i][0],t=(q-K[i][0])/h;
-    return lerp(K[i][1],K[i+1][1],t*t*(3-2*t))+h*(m(i)*t*(1-t)*(1-t)-m(i+1)*t*t*(1-t))},
-  // where the point is, seen from the lower fist, at an angle b of the handle (the drawing is squashed with him); d: how far he has to bend for it (0 the rock, 1 a block at his feet)
-  pt=(b,s)=>[(.475*Math.cos(b*R)-.33*Math.sin(b*R))*(1+.8*(1-s)),(.475*Math.sin(b*R)+.33*Math.cos(b*R))*s],
-  d=S((y+pt(a,1)[1]+.28)/.26),Q=pick?.2:.13,
-  lean=q=>cyc([[0,.06+.075*d],[.055,.08+.05*p+.08*d],[.15,.078+.035*p+.075*d],[.29,.045+.04*d],[.45,-.002+.01*d],[.62,-.032],[.73,-.039],[.81,-.028+.01*d],[.91,.013+.045*d],[1,.06+.075*d]],q),
-  knees=q=>cyc([[0,.968-.03*d],[.055,.947-.035*p-.022*d],[.15,.95-.022*p-.024*d],[.29,.978-.018*d],[.45,.996-.006*d],[.62,1.003],[.73,1.004],[.81,1],[.91,.988-.012*d],[1,.968-.03*d]],q),
-  hips=q=>cyc([[0,.025-.075*d],[.055,.032+.012*p-.085*d],[.15,.02-.08*d],[.29,-.045*d],[.45,-.017-.015*d],[.62,-.025],[.73,-.025],[.81,-.015-.01*d],[.91,.007-.045*d],[1,.025-.075*d]],q),
-  nod=q=>cyc([[0,.004],[.05,.026+.02*p],[.12,.01],[.28,-.004],[.5,.006],[.73,.015],[.89,.013],[1,.004]],q),
-  f0=pt(a,knees(0)),
-  sits=q=>{if(!pick){const h=Math.sin(Math.PI*S(q/.12))*(.035+.02*p);return[x-h*.2,y-h,a-h*170]}
-    const b=a-(4+1.6*p)*(stop(q/.045)-.4*soft((q-.045)/.05))-(w+4*p)*soft((q-.065)/(Q-.065)),f=pt(b,knees(q)),k=.016*(1+p)*stop(q/.025);return[x+f0[0]+k*.35-f[0],y+f0[1]+k-f[1],b]},
-  L=sits(Q),
-  // the swing: heavy to get going, then gravity stops it. Each part turns round at a moment of its own, the iron first, the hands after it, so it rolls over the top and never stands still
-  turn=(q,q0,q1,u,v,e,n)=>{const k=S((q-q0)/(q1-q0));return q<q1?lerp(u,v,k**2.3*(3.3-2.3*k)):lerp(v,e,((q-q1)/(1-q1))**n)},
-  swing=q=>[turn(q,.27,.785,L[0],X,x,2.3)-.075*Math.sin(Math.PI*S((q-Q)/.46)**.75)**2,turn(q,Q,.77,L[1],Y,y,1.75),turn(q,Q+.01,.745,L[2],A,a,2.1)],
-  grip=q=>cyc([[0,.2],[.05,.2],[Q,.21],[.5,.285],[.77,.285],[.95,.2],[1,.2]],q),K=[];
-  // one key past the end, so that the curve through the keys does not slow down before the blow lands
-  for(let i=0;i<=81;i++){const q=i/80,t=q<=Q?sits(q):swing(q);K.push([q,TW(t[0],t[1],t[2],grip(q),lean(q),knees(q),hips(q),.11,0,nod(q))])}K.pt=[x+f0[0],y+f0[1]];return K},
-  // a quick strike: the short arc, then back to rest on the shoulder
-  swingQuick=(x,y,a)=>[...swingFull(x,y,a).filter(k=>k[0]<=QR),...swingWork(x,y,a).filter(k=>k[0]>=.6)],
+const QR=.42,QW=.7,RAD=Math.PI/180,TW=(x,y,a,g,l=0,s=1,h=0,f=0,u=0,n=0,k=0,b=0)=>[x,y,a,g,0,0,l,s,h,f,u,n,1,1,0,k,b],DG=(x,y,a,X,Y,A,l=0,s=1,h=0,f=0,u=0,n=0)=>[x,y,a,X,Y,A,l,s,h,f,u,n,1,1,0,0,0],
+  // a tool on his shoulder: the far hand holds the end of the handle before his chest, the near one swings free as he walks
+  CARRY=[-.215,-.245,-117,.24,0,0,0,1,0,0,0,0,1,0,1,0,0],
+  // values between keys [u, …], straight from one to the next
+  keysAt=(B,u)=>{let i=0;while(i<B.length-2&&u>B[i+1][0])i++;const t=(u-B[i][0])/(B[i+1][0]-B[i][0]);return B[i].slice(1).map((v,j)=>lerp(v,B[i+1][j+1],t))},
+  // the way of a tool through stations [hand x, y, the handle's angle]: one smooth curve, walked by the length that its iron covers, so that it never jerks. 0..1 -> [x, y, angle]
+  toolWay=(P,len=.6)=>{const n=P.length-1,at=u=>{const i=Math.min(n-1,Math.floor(u*n)),t=u*n-i,a=P[Math.max(0,i-1)],b=P[i],d=P[i+1],e=P[Math.min(n,i+2)];return b.map((v,j)=>.5*(2*v+(d[j]-a[j])*t+(2*a[j]-5*v+4*d[j]-e[j])*t*t+(3*v-a[j]-3*d[j]+e[j])*t*t*t))},L=[0];let z=null;
+    for(let i=0;i<=120;i++){const v=at(i/120),x=v[0]+len*Math.cos(v[2]*RAD),y=v[1]+len*Math.sin(v[2]*RAD);if(z)L.push(L[i-1]+Math.hypot(x-z[0],y-z[1])+.25*Math.hypot(v[0]-z[2],v[1]-z[3]));z=[x,y,v[0],v[1]]}
+    return s=>{s=clamp(s,0,1)*L[120];let i=0;while(i<119&&L[i+1]<s)i++;return at((i+(s-L[i])/(L[i+1]-L[i]||1))/120)}},
+  // one blow and back to the shoulder. c: where it lands [x, y, angle], w: wound up behind his head; lean, sq, hip, ft: his body as it lands, bl, bh: lean and hips wound up
+  swingOut=(c,w,{lean=.19,sq=.9,hip=.12,ft=.15,bl=-.2,bh=-.07}={})=>{const [X,Y,A]=c,[wx,wy,wa]=w,K=[],T=(q,p,k,...b)=>K.push([q,TW(...p,0,...b,k)]);
+    // it lands, his weight goes on into it, it gives a little
+    T(0,c,.27,lean,sq,hip,ft,0,-.02,);T(.045,[X+.01,Y+.03,A+4],.27,lean+.04,sq-.03,hip+.01,ft,0,0);T(.09,[X-.005,Y,A-3],.27,lean+.01,sq+.01,hip,ft,0,-.01);T(.14,[X-.03,Y-.06,A-12],.28,lean-.03,sq+.05,hip-.02,ft-.01,0,-.02);
+    // up close before his nose and over behind the cap, where his near hand lets go
+    T(.21,[X-.02,Y-.27,A-46],.33,.07,1.02,.04,.08,.03,-.02);T(.28,[X-.16,-.88,-84],.28,.02,1.02,.01,.03,.02,-.02);{const p=TW(.02,-.86,-108,.1,0,1.01,0,.01,0,-.02,.18);p[14]=.35;K.push([.345,p]);const r=CARRY.slice();r[13]=1;K.push([QR,r])}
+    // winding up: the tool goes back over his shoulder, his weight onto the back foot
+    T(.56,[lerp(-.12,wx,.6),lerp(-.5,wy,.6),lerp(-117,wa,.6)],.22,bl*.6,.98,bh*.5,-.02,0,-.01);T(.66,w,.27,bl*.95,.99,bh*.95,-.03,.04,0);T(QW,[wx-.02,wy+.01,wa-5],.27,bl,1,bh,-.03,.05,0);
+    // the blow: his hips first, his hands behind the cap, the iron over it and down before him
+    const dn=toolWay([[wx-.02,wy+.01,wa-5],[lerp(wx,-.1,.5),-.86,lerp(wa,-138,.6)],[.1,-.93,-114],[.6,-.9,-80],[X+.05,Y-.26,A-36],c]),B=[[0,bl,1,bh,-.03,.05,0],[.25,bl*.6,1.03,-.01,.03,.06,0],[.55,-.02,1.05,.05,.09,.05,0],[.8,.1,1,.09,.13,.02,-.02],[1,lean,sq,hip,ft,0,-.02]];
+    for(let i=1;i<=16;i++){const u=i/16;T(QW+.3*u,dn(u**1.25),keysAt([[0,.27],[.35,.17],[.5,.18],[.72,.33],[1,.27]],u)[0],...keysAt(B,u))}return K},
+  // one blow after another, without the rest on the shoulder (the training game): back up behind the cap, where he waits for the next tap
+  swingOn=(c,w,o)=>{const [X,Y,A]=c,K=swingOut(c,w,o).filter(k=>k[0]<=.1||k[0]>=.66),up=toolWay([[X-.01,Y-.03,A-6],[X+.03,Y-.24,A-38],[.3,-.92,-94],[lerp(.2,w[0],.5),-.88,-130],w]),B=[[0,.13,.95,.08,.11,0,.03],[.3,.05,1.02,.03,.06,.01,-.01],[.65,-.03,1.03,-.01,.02,.02,-.03],[1,o.bl*.95,.99,o.bh*.95,-.03,.04,-.05]];
+    for(let i=1;i<14;i++){const e=ease(i/14);K.push([.1+.04*i,TW(...up(e),0,...keysAt(B,e),keysAt([[0,.27],[.35,.33],[.65,.18],[1,.27]],e)[0])])}return K.sort((a,b)=>a[0]-b[0])},
+  // digging, all day long: a short chop with both hands in front of him, so that one always sees what they do. c: the hand at the end of the handle where the blow lands [x, y, angle], top: the same when he is ready to let it fall,
+  // p: 1 a blow after a tap in time, pick: 0 a hammer (nothing to pull out of the rock), d: how far he bends for it (0 the rock, 1 a block at his feet).
+  // It lands, the handle springs in his hands and his weight sinks after it; a press on the end of the handle works the point loose; then his back comes up and heaves it out, slowly at first. The iron goes no higher than it must, tips over and falls by its own weight.
+  // Every part has a clock of its own: hips and chest begin, the hands follow, the iron comes last. His eye and his lamp stay on the hole: the head turns back against the body.
+  digClip=(c,top,{p=0,pick=1,d=0}={})=>{const [X,Y,A]=top,S=v=>clamp(v,0,1),LEN=pick?.575:.66,TIP=pick?.33:.21,bend=.135+.1*d,lean=-.08,q1=pick?.21:.15,q2=.615,qh=.685,q3=.735,
+    // a smooth curve through [q, …] that closes on itself and never runs past a key
+    cyc=(K,q)=>{const n=K.length-1,W=i=>{const k=(i+n)%n;return K[k+1][0]-K[k][0]},D=(i,j)=>{const k=(i+n)%n;return(K[k+1][j]-K[k][j])/W(k)};q-=Math.floor(q);let i=0;while(i<n-1&&q>K[i+1][0])i++;const w=W(i),t=(q-K[i][0])/w;
+      return K[0].slice(1).map((_,z)=>{const j=z+1,m=i=>{const u=D(i-1,j),v=D(i,j),a=W(i-1),b=W(i),s=(u*b+v*a)/(a+b);return u*v<=0?0:Math.sign(s)*Math.min(Math.abs(s),3*Math.abs(u),3*Math.abs(v))};return lerp(K[i][j],K[i+1][j],t*t*(3-2*t))+w*(m(i)*t*(1-t)*(1-t)-m(i+1)*t*t*(1-t))})},
+    // where the point is, seen from that hand
+    off=a=>{const x=Math.cos(a*RAD),y=Math.sin(a*RAD);return[LEN*x-TIP*y,LEN*y+TIP*x]},P0=off(c[2]),pt=[c[0]+P0[0],c[1]+P0[1]],
+    held=q=>{if(!pick){const h=Math.sin(Math.PI*S(q/.1)),u=ease(S((q-.05)/(q1-.05)));return[c[0]-.012*u-.012*h,c[1]-.02*u-(.03+.02*p)*h,c[2]-6*u-3*h]}
+      const a=c[2]+(3.6+1.6*p)*Math.sin(Math.PI*S(q/.115))*(1-.35*S(q/.115))-(6+1.5*p)*ease(S((q-.095)/(q1-.095))),f=off(a),e=.016*(1+p)*Math.sin(Math.PI*S(q/.05));return[pt[0]-f[0]-e*Math.sin(a*RAD),pt[1]-f[1]+e*Math.cos(a*RAD),a]},L=held(q1),
+    tool=q=>{if(q<q1)return held(q);const t=ease(S((q-q1)/(q2-q1))),v=S((q-qh)/(1-qh)),k=S((q-qh+.05)/(1.05-qh));
+      return[lerp(lerp(L[0],X,t)-.09*t*(1-t),c[0],v*v)+.62*k*k*(1-k),lerp(lerp(L[1],Y,t**.92),c[1],v**1.8),q<q3?lerp(L[2],A,ease(S((q-q1)/(q3-q1)))**1.22):lerp(A,c[2],((q-q3)/(1-q3))**2)]},
+    // his body [q, lean, squash, hips, head, how far his beard swings after it], always a little ahead of his hands
+    B=[[0,bend,.96,.038,-.082-.05*d,-.05],[.045,bend+.022+.03*p,.93-.03*p,.047,-.074-.05*d,.085+.03*p],[.115,bend-.012,.953,.036,-.078-.05*d,-.035],[.2,bend+.004,.944,.03,-.08-.05*d,.012],[.32,.045+.05*d,.985,.002,-.034-.03*d,.03],[.44,-.02+.02*d,1.012,-.026,.014-.01*d,.045],[.56,lean*.95,1.018,-.04,.046,.024],[.66,lean,1.004,-.034,.046,-.012],[.76,lean*.35,.988,-.004,.012,-.05],[.865,.042+.03*d,.984,.024,-.03-.02*d,-.075],[.945,bend-.03,.978,.036,-.068-.04*d,-.07],[1,bend,.96,.038,-.082-.05*d,-.05]],
+    // how far up the handle his other hand is: it slides up to lift and back down as the iron falls
+    G=[[0,.29],[.13,.29],[.22,.3],[.37,.35],[.6,.355],[.74,.33],[.9,.29],[1,.29]],K=[];
+    for(let i=0;i<=97;i++){const q=i/96,t=q>1?tool(1).map((v,j)=>2*v-tool(1-1/96)[j]):q===1?c:tool(q),b=cyc(B,q);K.push([q,TW(...t,.045,b[0],b[1],b[2],.09,0,b[3],cyc(G,q)[0],b[4])])}
+    K.pt=pt;return K},
   DREADY=DG(.44,-.44,-38,-.4,-.4,-142),
-  BLOWS={war:swingFull(.76,-.31,0),pick:swingFull(.68,-.37,6),
+  BLOWS={war:swingOut([.72,-.3,-2],[-.46,-.7,-184],{lean:.2,hip:.14,ft:.17,bl:-.22}),pick:swingOut([.6,-.36,4],[-.46,-.7,-176]),
     // W at the rock, P after a tap in time, C at the block of ore on the path, which lies lower
-    pickW:digClip([.55,-.36,-28],[.76,-.65,-80]),pickP:digClip([.55,-.36,-28],[.76,-.65,-80],1),pickC:digClip([.47,-.3,-8],[.7,-.6,-76],0,1,9),warW:digClip([.55,-.4,-20],[.68,-.7,-80],0,0),warP:digClip([.55,-.4,-20],[.68,-.7,-80],1,0),warC:digClip([.42,-.34,-2],[.62,-.64,-76],0,0),
-    warQ:swingQuick(.7,-.34,0),pickQ:swingQuick(.62,-.4,6),rock:swingWork(.6,-.68,-22),
-    // daggers: a stab with the near hand, one with the far hand from behind the beard, and both at once from high
+    pickW:digClip([.62,-.46,-7],[.6,-.8,-75]),pickP:digClip([.62,-.46,-7],[.59,-.86,-80],{p:1}),pickC:digClip([.43,-.36,-1],[.55,-.77,-74],{d:1}),
+    warW:digClip([.58,-.41,-5],[.57,-.79,-76],{pick:0}),warP:digClip([.58,-.41,-5],[.56,-.85,-81],{p:1,pick:0}),warC:digClip([.39,-.33,3],[.52,-.76,-75],{pick:0,d:1}),
+    // the quick strikes of a chain are shorter; rock: the blow of the training game
+    warQ:swingOut([.66,-.33,-2],[-.38,-.74,-160],{lean:.16,sq:.93,hip:.1,ft:.13,bl:-.14,bh:-.05}),pickQ:swingOut([.56,-.4,2],[-.34,-.76,-150],{lean:.14,sq:.94,hip:.09,ft:.12,bl:-.12,bh:-.04}),
+    rock:swingOn([.51,-.64,-22],[-.4,-.77,-164],{lean:.15,sq:.95,hip:.07,ft:.1,bl:-.13,bh:-.04}),
+    // daggers: a stab with the near hand, one with the far hand from behind the beard, and both at once, one fist before his face and one behind his head
     dg0:[[0,DG(.92,-.44,-2,-.42,-.42,-150,.17,.97,.12,.16,0,.03)],[.06,DG(.95,-.45,0,-.43,-.42,-152,.19,.96,.13,.16,0,.04)],[.16,DG(.86,-.47,-6,-.42,-.41,-148,.14,.98,.1,.13,0,.02)],[.3,DG(.6,-.48,-26,-.41,-.40,-144,.05,1,.04,.06)],[QR,DREADY],
       [.6,DG(.24,-.48,-14,-.36,-.44,-140,-.07,1,-.05,0,0,-.03)],[QW,DG(.18,-.50,-8,-.32,-.46,-138,-.1,1,-.07,-.02,.03,-.04)],[.85,DG(.4,-.49,-4,-.37,-.44,-144,.02,1.02,0,.06,.03,-.01)],[1,DG(.92,-.44,-2,-.42,-.42,-150,.17,.97,.12,.16,0,.03)]],
-    dg1:[[0,DG(.34,-.38,-70,.9,-.50,-4,.2,.97,.13,.16,0,.04)],[.06,DG(.34,-.38,-70,.93,-.51,-2,.22,.96,.14,.16,0,.05)],[.16,DG(.36,-.38,-66,.8,-.54,-8,.15,.98,.1,.13,0,.03)],[.3,DG(.42,-.41,-50,.3,-.62,-60,.05,1,.04,.06)],[QR,DREADY],
-      [.6,DG(.46,-.42,-40,-.5,-.54,-118,-.08,1,-.05,0,0,-.03)],[QW,DG(.46,-.42,-42,-.54,-.60,-108,-.12,1,-.07,-.02,.03,-.04)],[.82,DG(.42,-.40,-52,-.28,-.77,-70,0,1.03,.02,.06,.03)],[.92,DG(.37,-.38,-62,.42,-.70,-34,.12,1,.08,.12,0,.02)],[1,DG(.34,-.38,-70,.9,-.50,-4,.2,.97,.13,.16,0,.04)]],
-    dg2:[[0,DG(.92,-.34,14,.8,-.54,4,.24,.9,.13,.18,0,.05)],[.06,DG(.93,-.33,18,.81,-.53,8,.27,.88,.14,.18,0,.06)],[.16,DG(.84,-.40,2,.7,-.54,-10,.18,.95,.1,.15,0,.03)],[.3,DG(.6,-.58,-30,0,-.68,-90,.04,1,.04,.06)],[QR,DREADY],
-      [.58,DG(.5,-.80,-62,-.46,-.78,-116,-.08,1,-.04,0,0,-.03)],[QW,DG(.52,-1.06,-86,-.6,-1.02,-100,-.14,1.05,-.05,-.02,.04,-.05)],[.84,DG(.7,-1.06,-62,-.1,-1.62,-84,0,1.07,.02,.06,.04,-.01)],[.93,DG(.88,-.72,-22,.66,-1.16,-48,.12,1,.08,.13,0,.02)],[1,DG(.92,-.34,14,.8,-.54,4,.24,.9,.13,.18,0,.05)]],
+    dg1:[[0,DG(.36,-.37,-70,.9,-.49,-4,.21,.96,.16,.18,0,.04)],[.06,DG(.36,-.37,-70,.93,-.5,-2,.23,.95,.17,.18,0,.05)],[.16,DG(.38,-.37,-66,.82,-.52,-8,.16,.98,.12,.14,0,.03)],[.3,DG(.42,-.41,-50,.12,-.4,-70,.05,1,.04,.06)],[QR,DREADY],
+      [.6,DG(.46,-.42,-40,-.5,-.52,-124,-.08,1,-.05,0,0,-.03)],[QW,DG(.46,-.42,-42,-.55,-.57,-116,-.13,1,-.07,-.02,.03,-.04)],[.82,DG(.43,-.40,-52,-.2,-.6,-76,0,1.03,.03,.06,.03)],[.92,DG(.39,-.38,-62,.44,-.56,-30,.13,1,.1,.13,0,.02)],[1,DG(.36,-.37,-70,.9,-.49,-4,.21,.96,.16,.18,0,.04)]],
+    dg2:[[0,DG(.92,-.34,14,.82,-.54,2,.24,.9,.16,.2,0,.02)],[.06,DG(.94,-.33,18,.84,-.53,6,.27,.88,.17,.2,0,.03)],[.16,DG(.84,-.39,2,.7,-.52,-10,.18,.95,.12,.16,0,.01)],[.3,DG(.58,-.46,-28,.06,-.38,-76,.04,1,.04,.06)],[QR,DREADY],
+      [.56,DG(.5,-.64,-50,-.5,-.6,-112,-.08,1,-.04,0,0,-.02)],[QW,DG(.52,-.86,-62,-.62,-.82,-88,-.15,1.03,-.06,-.02,.04,-.02)],[.79,DG(.62,-.8,-44,-.36,-.76,-74,-.05,1.04,0,.05,.05,-.01)],[.9,DG(.8,-.58,-14,.36,-.6,-24,.1,1.02,.09,.14,.02,0)],[1,DG(.92,-.34,14,.82,-.54,2,.24,.9,.16,.2,0,.02)]],
     // and one down into the block of ore on the path
     dgC:[[0,DG(.6,-.4,38,-.44,-.36,-152,.2,.9,.09,.12,0,.06)],[.05,DG(.61,-.385,40,-.45,-.35,-153,.22,.885,.095,.12,0,.07)],[.14,DG(.6,-.39,37,-.44,-.36,-152,.2,.9,.09,.12,0,.055)],[.24,DG(.57,-.43,28,-.43,-.38,-150,.15,.93,.07,.1,0,.03)],[.36,DG(.5,-.52,2,-.41,-.4,-146,.07,.98,.04,.08)],
       [.56,DG(.46,-.68,-26,-.39,-.42,-144,.0,1.015,0,.05,0,-.02)],[.74,DG(.45,-.74,-34,-.38,-.43,-143,-.03,1.025,-.01,.04,0,-.035)],[.82,DG(.45,-.745,-35,-.38,-.43,-143,-.03,1.025,-.005,.04,0,-.035)],[.92,DG(.52,-.62,-4,-.41,-.4,-147,.08,.98,.05,.09,0,.02)],[1,DG(.6,-.4,38,-.44,-.36,-152,.2,.9,.09,.12,0,.06)]]},
-  BGUARD=TW(.36,-.38,-80,.22,-.06,.97),DGUARD=DG(.5,-.58,-104,.38,-.54,-58,-.06,.97);
-// a tool on his shoulder: the far hand holds the end of the handle before his chest, the near one swings free as he walks
-const CARRY=[-.215,-.245,-117,.24,0,0,0,1,0,0,0,0,1,0,1];
+  BGUARD=TW(.34,-.3,-78,0,-.06,.97,0,0,0,0,.27),DGUARD=DG(.5,-.58,-104,.38,-.54,-58,-.06,.97);
 const BPS={};
-// the pose of this moment. o.q: where he is in the blow (QR: at rest) · o.q0, o.wk: winding up from q0, 0..1 · o.work steady work, o.quick a quick strike · o.dn which dagger (0 near, 1 far, 2 both) · o.gpa guard.
+// the pose of this moment. o.q: where he is in the blow (QR: at rest) · o.q0, o.wk: winding up from q0, 0..1 · o.work steady work, o.quick a quick strike · o.dn which dagger (0 near, 1 far, 2 both) · o.gpa guard · o.snap a blow that lands at once: he stands in it without easing in.
 // o.sm: his poses ease into each other (1: the player in the world; or a state object of its own)
 function blowPose(o,W){const dg=o.tool==='dagger',bm=o.tool==='bomb'||o.tool==='bombE',now=performance.now()/1000,q=o.q===undefined?null:o.q,S=typeof o.sm==='object'?o.sm:BPS,dt=clamp(now-(S.t||0),0,.1);let P,k;
   if(o.sm&&q!==null&&S.q!=null){const d=q-S.q;if(S.q>.75&&q<.25)S.w=(S.w||0)+1;else if(d<-.03||d>.06+6*dt)S.n=(S.n||0)+1}
   if(q!==null){const C=BLOWS[o.clip||(dg?'dg'+(o.low?'C':o.dn!==undefined?o.dn:(S.w||0)&1):(o.tool==='war'?'war':'pick')+(o.work?o.pow?'P':o.low?'C':'W':o.quick?'Q':''))];k='q'+S.n+(o.pow?'p':'');
-    if(o.wk!==undefined){const a=clipAt(C,o.q0),b=clipAt(C,QW);P=a.map((v,i)=>lerp(v,b[i],o.wk))}else P=clipAt(C,clamp(q,0,1));if(o.nr)P[0]-=o.nr;
+    if(o.wk!==undefined){const a=clipAt(C,o.q0),b=clipAt(C,QW);P=a.map((v,i)=>lerp(v,b[i],o.wk));if(!dg)P[1]-=.2*Math.sin(Math.PI*o.wk)*clamp((a[2]-b[2]-60)/70,0,1)}else P=clipAt(C,clamp(q,0,1));if(o.nr){P[0]-=o.nr;P[8]-=clamp(o.nr,-.14,.1)*.6;if(dg)P[3]-=clamp(o.nr,-.14,.1)*.6}
     // at rest he breathes, and his feet are free to walk
     if(q===QR&&!o.wk){k='r';if(!dg&&!bm){P=CARRY.slice();P[2]+=2.6*W.sn*W.cs*W.mw}P[1]+=W.br*.006;if(dg)P[4]+=W.br*.006;else P[2]+=W.br;P[6]+=W.lean;P[7]=W.sqy;P[13]=1-W.mw}}
   else if(o.gpa!==undefined){P=(dg?DGUARD:BGUARD).slice();k='g'}
-  else{P=dg?DREADY.slice():bm?[.003,-.375,-129,.24,0,0,0,1,0,0,0,0,0,0,0]:CARRY.slice();k='c';if(dg){P[0]-=.1*W.sn*W.mw;P[3]+=.1*W.sn*W.mw}else{P[1]+=W.br*.006*(1-W.mw);P[2]+=W.br*(1-W.mw)+2.6*W.sn*W.cs*W.mw}P[6]=W.lean;P[7]=W.sqy;P[13]=0}
+  else{P=dg?DREADY.slice():bm?[.003,-.375,-129,.24,0,0,0,1,0,0,0,0,0,0,0,0,0]:CARRY.slice();k='c';if(dg){P[0]-=.1*W.sn*W.mw;P[3]+=.1*W.sn*W.mw}else{P[1]+=W.br*.006*(1-W.mw);P[2]+=W.br*(1-W.mw)+2.6*W.sn*W.cs*W.mw}P[6]=W.lean;P[7]=W.sqy;P[13]=0}
   if(bm)P[12]=0;
-  if(o.sm){k+=o.tool;if(S.k!==k){S.o=S.p&&S.tl===o.tool&&dt<.09?S.p:null;S.k=k;S.t0=now;S.arc=o.work&&!o.clip&&!dg&&k[0]!==(S.kk||k[0])?q===null?-1:1:0;S.T=S.arc?.7:q!==null&&q!==QR?o.pow&&q<.03?.001:o.work&&S.low!==o.low?.24:.05:.12;S.kk=k[0];S.low=o.low}
-    const u=S.o?clamp((now-S.t0)/S.T,0,1):1;if(u<1){// off his shoulder: he draws the handle forward past his chin, his other hand comes up to it, and only then the iron turns over behind his cap. On the shoulder it goes the same way back
-    const A=S.arc,e=ease(u),w=(a,b)=>{const z=A>0?u:1-u,k=ease(clamp((z-a)/(b-a),0,1));return A>0?k:1-k},W=A?{0:w(0,.62),1:w(.12,.86),2:w(.3,1),14:w(.3,.66)}:0;P=P.map((v,i)=>lerp(i===2||dg&&i===5?turnTo(S.o[i],v):S.o[i],v,W&&W[i]!==undefined?W[i]:e))}S.p=P;S.q=q;S.t=now;S.tl=o.tool}
+  if(o.sm){k+=o.tool;if(S.k!==k){S.o=S.p&&S.tl===o.tool&&dt<.09?S.p:null;S.k=k;S.t0=now;S.arc=o.work&&!o.clip&&!dg&&k[0]!==(S.kk||k[0])?q===null?-1:1:0;S.T=S.arc?S.arc>0?.52:.6:q!==null&&q!==QR?o.pow&&q<.03||o.snap?.001:o.work&&S.low!==o.low?.24:.05:.12;S.kk=k[0];S.low=o.low}
+    const u=S.o?clamp((now-S.t0)/S.T,0,1):1;if(u<1){// off his shoulder: his hands go up first, then forward, so the iron passes over his cap and never gets lost behind his head; his other hand comes up to the end of the handle. On the shoulder it goes the same way back
+    const A=S.arc,e=ease(u),w=(a,b)=>{const z=A>0?u:1-u,k=ease(clamp((z-a)/(b-a),0,1));return A>0?k:1-k},W=A?{0:w(.2,.92),1:w(0,.62),2:w(.3,1),14:w(.12,.55),15:w(.1,.6)}:0,H=A?Math.max(.1,.8+(S.o[1]+P[1])/2):0;P=P.map((v,i)=>lerp(i===2||dg&&i===5?turnTo(S.o[i],v):S.o[i],v,W&&W[i]!==undefined?W[i]:e));P[1]-=H*Math.sin(Math.PI*u)}S.p=P;S.q=q;S.t=now;S.tl=o.tool}
   return P}
 // a throw: [his near hand x, y, lean, hips forward, front foot forward, head] on top of the pose he stands in
 const thrPose=(P,T)=>T?P.map((v,i)=>v+(i===6?T[2]:i===8?T[3]:i===9?T[4]:i===11?T[5]:0)):P;
 const LEG=.08;// how high the coat stands above the ground, so that the boots show
-function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,q}=P_,SM=o.hold==='hammer'&&o.smh!==undefined?smPose(o.smh):null,effort=o.tool&&(q!==null&&(o.work?!!o.pow&&(q<.2||q>.8):q>.66||q<.1)||q===null&&o.gpa!==undefined)||!!o.effort||!!(SM&&(SM.imp>.3||SM.u>1)),blink=o.blinkNow||(o.nb?false:P_.blink),mw=o.mw!==undefined?o.mw:(o.mv?1:0);
+function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,q}=P_,SM=o.hold==='hammer'&&o.smh!==undefined?smPose(o.smh):null,effort=o.tool&&(q!==null&&(o.work?!!o.pow&&(q<.2||q>.8):q>.66||q<.1)||q===null&&o.gpa!==undefined)||!!o.effort||!!(SM&&(SM.imp>.3||SM.u>1)),blink=o.blinkNow||(o.nb||o.work&&q>.5?false:P_.blink),mw=o.mw!==undefined?o.mw:(o.mv?1:0);
   const coat=o.coat||'#82483a',pants=o.pants||'#4e3e30',boots=o.boots||'#6e4e36',glove=o.glove||'#8a6040',bc=o.beard||'#b4aa9c';
   // smooth blend between idle and walk (no popping when starting/stopping)
   const sn=Math.sin(ph),cs=Math.cos(ph),jg=o.jog?1:0,walkBob=(.5-.5*Math.cos(ph*2))*(.055+.035*jg),idleBob=br*.007;
@@ -1435,17 +1442,17 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   if(ko){fhx=lerp(fhx,-.41,ko);fhy=lerp(fhy,-.085,ko);nhx=lerp(nhx,.27,ko);nhy=lerp(nhy,-.09,ko)}
   if(o.hands){const [B,N]=o.hands;fhx=B[0];fhy=B[1];nhx=N[0];nhy=N[1]}// both hands free: where they are, the far one first
   const arm=(S,x,y,back)=>{const ex=(S[0]+x)/2+(back?-.05:.05),ey=(S[1]+y)/2+.05;limb([S[0],S[1],ex,ey,x,y],.15,back?sh(coat,.08):coat,sh(coat,.16));return Math.atan2(y-ey,x-ex)};
-  // an arm in a blow is one tube from the shoulder to the fist: it gives way at the elbow when the fist is close and stretches a little at full reach
-  const reach=(S,x,y,back,el=back)=>{const dx=x-S[0],ey_=y-S[1],d=Math.hypot(dx,ey_)||1e-6,L=.4;let nx=-ey_/d,ny=dx/d;if(nx*(el?-.6:.6)+ny*.8<0){nx=-nx;ny=-ny}const b=d<L?Math.sqrt(L*L-d*d)*.42+.03:.03,w=.15*Math.pow(clamp(L*1.15/d,.5,1),.45),
+  // an arm in a blow is one tube from the shoulder to the fist, and it has one length (AL). Nearer than that it gives way at the elbow; when the hand is further off, his shoulder goes along under the beard, never the sleeve (the smith at his anvil keeps an arm of his own, just as Daniel praised it)
+  const AL=SM?.4:.42,reach=(S,x,y,back,el=back)=>{let dx=x-S[0],dy=y-S[1],d=Math.hypot(dx,dy)||1e-6;const go=SM?0:Math.min(Math.max(0,d-AL),back?.42:.16),w=SM?.15*Math.pow(clamp(AL*1.15/d,.5,1),.45):.15;S=[S[0]+dx/d*go,S[1]+dy/d*go];let nx=-dy/d,ny=dx/d;d-=go;if(nx*(el?-.6:.6)+ny*.8<0){nx=-nx;ny=-ny}const b=d<AL?Math.sqrt(AL*AL-d*d)*.42+.03:.03,
     ex=(S[0]+x)/2+nx*b,ey=(S[1]+y)/2+ny*b;limb([S[0],S[1],ex,ey,x,y],w,back?sh(coat,.08):coat,sh(coat,.16));return Math.atan2(y-ey,x-ex)};
   // both arms and the tool, behind his head and beard. The pose stands on the ground, so it is turned into the leaning body's own frame first.
   // o.thr: where the near fist is while he throws something; the far one keeps the tool on his shoulder
   const blow=()=>{const c=Math.cos(lean),n=Math.sin(lean),toT=(x,y)=>{x-=hs;y+=bob+.14;return[(x*c+y*n)/sqx,(-x*n+y*c)/sqy-.14]},out=(x,y)=>{x*=sqx;y=(y+.14)*sqy;return[x*c-y*n+hs,x*n+y*c-.14-bob]},D=a=>{const r=a*Math.PI/180-lean;return[Math.cos(r),Math.sin(r),r]},one=BP[12]<1,fre=(x,y)=>[lerp(fhx,x,BP[12]),lerp(fhy,y,BP[12])];
     if(o.tool==='dagger'){const F=o.thr?toT(o.thr[0],o.thr[1]):toT(BP[0],BP[1]),B=fre(...toT(BP[3],BP[4])),d=D(BP[2]),e=D(BP[5]),aB=reach(shB,B[0],B[1],1);tf(B[0],B[1],1,()=>dagger(.31),e[2]);fist(B[0],B[1],.115,aB,glove,1);const aF=reach(shF,F[0],F[1],0);if(!o.thr)tf(F[0],F[1],1,()=>toolArt(o.tool),d[2]);fist(F[0],F[1],.12,aF,glove,0);
       o.tip=[out(F[0]+d[0]*.4,F[1]+d[1]*.4),out(B[0]+e[0]*.35,B[1]+e[1]*.35)];return}
-    const d=D(BP[2]),H=toT(BP[0],BP[1]),B=one?fre(H[0],H[1]):H,F=o.thr?toT(o.thr[0],o.thr[1]):[lerp(H[0]+d[0]*BP[3]+BP[4],nhx,BP[14]),lerp(H[1]+d[1]*BP[3]+BP[5],nhy,BP[14])],on=BP[14]>.5,bomb=o.tool==='bomb'||o.tool==='bombE',T=bomb?F:[H[0]+d[0]*.06,H[1]+d[1]*.06],aB=reach(shB,B[0],B[1],1);
-    if(!on)fist(B[0],B[1],.115,aB,glove,1);tf(T[0],T[1],1,()=>toolArt(o.tool),d[2]);if(!on&&!one&&!bomb)tf(B[0],B[1],1,()=>{for(const x of [-.05,.003,.056])cel(RRc(x-.026,-.012,x+.026,.066,.024),sh(glove,.08),{sd:.012,lw:.8})},d[2]);// the fingertips of his far hand lie over the wood
-    if(on)fist(B[0],B[1],.115,aB,glove,0);const aF=(on&&!o.thr?arm:reach)(shF,F[0],F[1],0);fist(F[0],F[1],.12,aF,glove,0);const L=bomb?.14:o.tool==='war'?.6:.48;o.tip=[out(T[0]+d[0]*L,T[1]+d[1]*L)]};
+    const d=D(BP[2]),H=toT(BP[0],BP[1]),up=BP[15],HB=[H[0]+d[0]*up,H[1]+d[1]*up],B=one?fre(...HB):HB,F=o.thr?toT(o.thr[0],o.thr[1]):[lerp(H[0]+d[0]*BP[3]+BP[4],nhx,BP[14]),lerp(H[1]+d[1]*BP[3]+BP[5],nhy,BP[14])],on=BP[14]>.5,bomb=o.tool==='bomb'||o.tool==='bombE',T=bomb?F:[H[0]+d[0]*.06,H[1]+d[1]*.06],aB=reach(shB,B[0],B[1],1);
+    if(!on)fist(B[0],B[1],.115,aB,glove,1);tf(T[0],T[1],1,()=>toolArt(o.tool),d[2]);if(!on&&!one&&!bomb)tf(B[0],B[1],1,()=>{for(const x of [-.053,.004,.061])cel(RRc(x-.028,-.03,x+.028,.066,.026),sh(glove,.08),{sd:.014,lw:.85})},d[2]);// the fingertips of his far hand close over the wood
+    if(on)fist(B[0],B[1],.115,aB,glove,0);const aF=(on&&!o.thr?arm:reach)(shF,F[0],F[1],0);fist(F[0],F[1],.12,aF,glove,0);const L=bomb?.14:o.tool==='war'?.6:.58;o.tip=[out(T[0]+d[0]*L,T[1]+d[1]*L)]};
   if(o.pack==='dagger')tf(-.3,-.42,1,()=>toolArt('dagger'),1.15);else if(o.pack)tf(-.1,-.25,1,()=>o.pack===true?pickaxe(.46):toolArt(o.pack),-2.45)
   if(o.scarf){const w1=Math.sin(tm*5+sd)*.025+mw*.04;cel(SP([-.1,-.55,-.28,-.52-w1,-.42,-.46-w1*1.5,-.38,-.42,-.24,-.47,-.1,-.48]),o.scarf,{sd:.025,lw:.9})}
   if(o.tool==='bomb'||o.tool==='bombE')satchelBag();
@@ -1476,7 +1483,7 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
      // the charms he carries hang off this belt, either side of the beard's tip, in belt order
      if(o.charms&&o.charms.length){const XS=[-.28,-.19,-.1,.25,.33];let j=0;o.charms.forEach((c,i)=>{const n=c.g?2:1,x=n>1?(XS[j]+XS[j+1])/2:XS[j],R=n>1?.052:.042,sw=Math.sin(tm*2.2+i*1.7)*.08+(mw?Math.sin(ph*2+i)*.2:0);j+=n;
        tf(x,fy+.55+(x>0?.01:0),1,()=>{g.rotate(sw);const p=new Path2D();p.moveTo(0,-.02);p.lineTo(0,.03);g.lineCap='round';g.lineWidth=.028;g.strokeStyle=OUT;g.stroke(p);tf(0,.03+R,R,()=>miniCharm(c.k,c.lb,i))})})}}
-  const BRD=dwarfBeard(o,hx,fy,bc);
+  const sw=BP?BP[16]||0:0;if(sw){g.save();g.transform(1,0,sw,1,-sw*(fy+.06),0)}const BRD=dwarfBeard(o,hx,fy,bc);if(sw)g.restore();
   if(o.whistle){stk(SO([hx+.1,fy+.22,hx+.16,fy+.36,hx+.2,fy+.42]),.5);tf(hx+.21,fy+.45,1,()=>{cel(RPB([-.04,-.03,.07,-.035,.075,.03,-.04,.032],.015,.02,4),'#b8923e',{sd:.01,lw:.75});fl(EL(-.01,0,.014),'#5a4020')},.3)}
   const mc=o.must||sh(bc,.07);dwarfMust(hx,fy,mc,BRD);
   const nx=hx+.34,ny=fy+.04;cel(SP([nx-.1,ny-.06,nx+.0,ny-.12,nx+.12,ny-.06,nx+.15,ny+.05,nx+.08,ny+.13,nx-.04,ny+.13,nx-.11,ny+.05]),SKIN,{sd:.04,dx:-.4,sc:SKSH,lw:1});fl(EL(nx+.05,ny+.04,.06,.04),'rgba(190,96,86,.38)');
@@ -2351,9 +2358,9 @@ function roofCat(x,y,s,t,sl,mw=0,me=9){tf(x,y,s,()=>{const fur='#7c7269',dk='#56
 /* ===== round 8 features: power swing (G1), gold rush (G5), mine secrets (G6), rig fanfare (G10), welcome-back cart (G2), growing town (G7) ===== */
 // The ring and his blow are one thing: the tool lands at the very moment the ring meets the circle (PWG). ph: how far the ring has closed, n: which ring this is, tap: the last ring that had its tap,
 // hit: the last ring whose blow has landed, t: seconds of work since the last blow that paid, w: how full a blow that one was, ok: the last tap was in time, fl and y: the number of the last blow
-const PW={ph:0,n:0,tap:-1,hit:-1,t:0,w:1,streak:0},PWG=.79,PWS=PWG-.67,CHT=1.05;
+const PW={ph:0,n:0,tap:-1,hit:-1,t:0,w:1,streak:0},PWG=.79,PWS=PWG-.74,CHT=1.05;
 // each weapon has its own rhythm: T = seconds per ring and per blow, W = timing window, x = what a tap in time adds (in handYields), st/cb = streak bonus per hit and its cap
-const PWR={pick:{T:1.5,W:.075,x:6,st:.1,cb:1.5,lw:.03},hammer:{T:2.1,W:.1,x:17,st:0,cb:0,lw:.045,crack:1},dagger:{T:1,W:.075,x:4.65,st:.2,cb:1,lw:.022},bomb:{T:1.5,W:.075,x:0,st:.1,cb:1,lw:.03,rig:3.8}};
+const PWR={pick:{T:1.05,W:.107,x:4.2,st:.07,cb:1.5,lw:.03},hammer:{T:1.4,W:.143,x:11.4,st:0,cb:0,lw:.045,crack:1},dagger:{T:.7,W:.107,x:3.26,st:.14,cb:1,lw:.022},bomb:{T:1.05,W:.107,x:0,st:.07,cb:1,lw:.03,rig:2.66}};
 const pwr=()=>PWR[M.wpn]||PWR.pick,PWT=()=>pwr().T,PWW=()=>pwr().W*(F&&F.D===1&&(M.pwN||0)<6?1.8:1);// the first six taps may be a little off
 const pwR=ph=>.25+.95*(1-ph);
 function rushOn(v){const r=M.rush;return !!(r&&F&&F.D===r.D&&F.veins[r.i]===v&&Date.now()<r.end)}
@@ -2394,7 +2401,7 @@ const digPay=y=>{F.mined+=y;R.cash+=y};
 // a stretch of work at the rock: the ring closes while the tool goes up and falls
 function digStep(dt){const v=F.veins[cur],a=PW.ph,q0=digQ();P.face=v.x>P.x?1:-1;PW.t+=dt;PW.ph+=dt/PWT();
   if(a<PWG&&PW.ph>=PWG&&PW.hit!==PW.n)digLand(v);
-  {const q=digQ();if(q0<.2&&q>=.2&&PW.in)digLump(v,P.pow?3:1);if(q>.26&&q<.9)PW.in=0;if(q>.72)P.pow=0}
+  {const q=digQ();if(q0<.215&&q>=.215&&PW.in)digLump(v,P.pow?3:1);if(q>.28&&q<.9)PW.in=0;if(q>.72)P.pow=0}
   if(PW.ph>=1){PW.ph-=1;PW.n++}
   if(!M.pwTold&&F.D===1&&PW.n&&PW.ph>.1&&!SAY){M.pwTold=1;mSay('Tap when the ring meets the circle.',5)}}
 // a blow lands. It pays for the time since the last one, so its worth does not depend on the rhythm of the tool
@@ -2403,7 +2410,7 @@ function digLand(v,mute){const T=PWT(),n=Math.min(PW.t,T*1.2)/swingT(),y=handYie
 // a tap. One to a ring: in time it is a blow with his whole weight (a moment early, and the tool comes down at once; a moment late, and he drives it in deeper)
 function powerTap(v){const n=PW.n-(PW.ph<.15?1:0),ph=PW.ph,p=pwr();if(PW.tap>=n)return false;PW.tap=n;PW.t0=performance.now();
   if(n===PW.n&&Math.abs(ph-PWG)<=PWW()){PW.ok=1;let y0=0;const now=PW.hit!==n;if(now){PW.ph=PWG;y0=digLand(v,1)}else{const i=floats.indexOf(PW.fl);if(i>=0){floats.splice(i,1);y0=PW.y}}PW.streak++;M.pwN=(M.pwN||0)+1;rushHit(v);rEv('streak',{n:PW.streak});
-    const y=(p.rig?floorRate(F.D)*p.rig:handYield(v)*p.x)*PW.w*(1+.1*lvB('str'))*(1+Math.min(p.st*(PW.streak-1),p.cb))*rushMul(v)*toothMul();digPay(y);if(p.crack){F.crk={i:F.veins.indexOf(v),t:0};float(v.x+P.face*.35,2.2,'Crack!','#ffd36a')}minerXp(1.7*(1+v.t+Math.floor(F.D/10))*PW.w);P.pow=1;
+    const y=(p.rig?floorRate(F.D)*p.rig:handYield(v)*p.x)*PW.w*(1+.1*lvB('str'))*(1+Math.min(p.st*(PW.streak-1),p.cb))*rushMul(v)*toothMul();digPay(y);if(p.crack){F.crk={i:F.veins.indexOf(v),t:0};float(v.x+P.face*.35,2.2,'Crack!','#ffd36a')}minerXp(1.19*(1+v.t+Math.floor(F.D/10))*PW.w);P.pow=1;
     float(v.x-P.face*.2,1.7,'+'+fmt(y+y0),'#ffe08a',1);chips(hi(VROCK[v.t],.12),6,1.3);chips(VT[v.t].c,4,1.3);if(PW.streak>1&&p.st)float(v.x+P.face*.3,2.5,'Power x'+PW.streak,'#c6f08a');snd('pickP',now?1:.7);pluck(.5,PW.streak-1);return true}
   const lost=PW.streak>1;PW.ok=0;PW.streak=0;PW.miss={t0:PW.t0,s:lost?'Streak lost':n===PW.n&&ph<PWG?'Too early':'Too late',lost};snd('slip',lost?1:.75);return false}
 function drawPowerRing(t){if(!F||FT||!atWork()||cur>=100)return;const v=F.veins[cur];tf((v.x-camX)*U,GY-.62*U,U,()=>{const gr=pwR(PWG),done=PW.tap===PW.n,hit=!done&&Math.abs(PW.ph-PWG)<=PWW(),u=(performance.now()-(PW.t0||0))/1000,A=done?PW.ok?Math.max(0,1-u/.35):.3:PW.ph>PWG+PWW()?1-(PW.ph-PWG-PWW())/(1-PWG-PWW()):Math.min(1,(PW.ph-(PW.n?0:PWS))/.12),r=done&&PW.ok?gr*(1+.5*u):pwR(PW.ph);
@@ -3644,13 +3651,13 @@ function genFloor(D){
 /* ---------- sound: real recordings (CREDITS.md). The clips sit in sfx.js, which loads by itself after the first frame ---------- */
 // how loud each sound is in the mix. The clips themselves are all levelled alike; footsteps and small life stay far back,
 // and the sounds of a fight stay low, so that many of them at once never weigh on the ear
-const SV={stD:.085,stS:.085,stM:.1,stB:.15,stR:.07,land:.3,roll:.42,swL:.2,swM:.24,swH:.3,pick:.33,pickP:.46,glance:.34,slip:.24,crack:.5,rubble:.6,dig:.38,
+const SV={stD:.085,stS:.085,stM:.1,stB:.15,stR:.07,land:.3,roll:.42,swL:.2,swM:.24,swH:.3,pick:.31,pickP:.43,glance:.34,slip:.24,crack:.5,rubble:.6,dig:.38,
   hit:.5,hitH:.6,hitC:.62,cut:.46,ham:.6,block:.5,parry:.6,guard:.24,shbrk:.55,chg:.34,stag:.34,perf:.45,hurt:.36,eff:.18,puff:.12,
   ratA:.2,ratH:.15,ratD:.24,ratC:.26,bruA:.28,bruC:.26,bruH:.2,bruD:.32,kinA:.32,kinC:.3,kinH:.22,kinD:.4,kinL:.34,stomp:.45,
   boom:.62,splat:.42,fuse:.12,slam:.62,smoke:.4,stoneUp:.42,fire:.44,fireL:.62,cloud:.36,bolt:.56,zap:.36,heal:.46,drink:.42,glass:.3,
   ui:.28,no:.26,coin:.3,buy:.42,pay:.5,equip:.3,charm:.36,page:.38,unlock:.5,doorO:.36,doorC:.32,lever:.5,lift:.5,liftL:.6,gate:.34,anv:.31,forge1:.62,rig:.5,rigUp:.38,
   bubble:.2,rustle:.34,creak:.27,ladr:.3,bat:.09,tock:.36,snap:.45,thud:.45,flap:.34,mole:.26,pop:.4,cluck:.42,meow:.42,bell:.5,tweet:.22,
-  tic:.3,note:.5,good:.42,go:.5,gem:.42,joy:.45,lvl:.42,won:.7,lost:.62,relic:.7,rail:.4,nail:.5};
+  tic:.3,note:.46,good:.42,go:.5,gem:.42,joy:.45,lvl:.42,won:.7,lost:.62,relic:.7,rail:.4,nail:.5};
 // the pick in the rock, two or three times a second: strong and weak in turn, never twice the same, so that it is a rhythm and not a noise
 let KNK=0;const knock=()=>snd('pick',((KNK^=1)?.86:.56)+Math.random()*.16);
 const STUNE=new Set(['note','good','go','gem','joy','lvl','won','lost','relic','bell','perf']);// tuned sounds keep their pitch; the rest vary a little, so no two blows are alike
@@ -5732,7 +5739,7 @@ function update(dt){
     if(atWork()&&cur<100){if(PW.ph<0){PW.ph=PWG+.2;PW.t=0;PW.hit=PW.tap=PW.n}digStep(dt)}
     else if(atWork()){const c=F.chunk;PW.ph=-1;PW.in=0;P.swingT+=dt;P.face=c.x>P.x?1:-1;if(P.swingT>=CHT){P.swingT-=CHT;mineChunk(c)}}
     // he comes to the rock with the tool on his shoulder: the first blow starts from there
-    else{P.swingT=CHT*.42;P.pow=PW.in=0;PW.t=P.mv?0:PW.t+dt;PW.ph=PWS;PW.n=0;PW.tap=PW.hit=-1;PW.streak=0}
+    else{P.swingT=CHT*.26;P.pow=PW.in=0;PW.t=P.mv?0:PW.t+dt;PW.ph=PWS;PW.n=0;PW.tap=PW.hit=-1;PW.streak=0}
   }
   HSHK=Math.max(0,HSHK-dt);if(F&&F.crk&&(F.crk.t+=dt)>.9)F.crk=null;fxTick(dt);
   // while he walks, the picture leads a little to the side where a creature is: he sees it before it sees him
@@ -6089,7 +6096,8 @@ const MINI={
     draw(c,w,h,m){mgBg(c,w,h,'str',strBg);const L=strLay(w,h),{u,gy}=L,B=1.5*u;L.beams.forEach((b,i)=>tf(w/2+(b.lx??b.x)*u,gy,u,()=>lglow(0,-2.42,.5,'#ffd070',.5+.1*Math.sin(m.t*7+i))));
       const sm=this.smash||0,ro=sm>0?Math.min(1,sm/.45):0;if(sm>0)for(let i=0;i<3;i++){const e=1-ro,r=.56*u,ax=L.rx+(i-1)*r*(.4+e*1.6),ay=gy-r*.4+e*e*r*.6-Math.sin(e*Math.PI)*r*.5;tf(ax,ay,1,()=>facetRock(r*(.36-.05*i),i+3,NUGC.rock),e*(i-1)*1.4)}
       if(ro<.01||sm<=0){const sw_=1-this.ht*5,wob=sw_>.55?(sw_-.55)*.05*Math.sin(m.t*90):0;tf(L.rx+wob*u*1.2,gy+.04*u,B,()=>trainRock(this))}
-      drawChar(L.mx,gy+.05*u,u*.98,Object.assign(playerLook(),{face:1,tool:1,lampA:.8,sm:this.bp,clip:'rock',q:this.ht<.045?lerp(.86,.999,this.ht/.045):Math.min(.66,(this.ht-.045)/.26*.66)}))},
+      const ht=this.ht+(m.phase==='over'?m.ot:0),dn=m.phase==='over'?clamp((ht-.34)/.4,0,1):0;
+      drawChar(L.mx,gy+.05*u,u*.98,Object.assign(playerLook(),{face:1,tool:1,lampA:.8,sm:this.bp,clip:dn?'pickQ':'rock',snap:ht<.06,q:dn?QW:ht<.06?lerp(.875,.999,(ht/.06)**1.7):ht<.13?(ht-.06)/.07*.1:Math.min(.66,.1+(ht-.13)/.2*.56)},dn&&{q0:QR,wk:1-ease(dn)}))},
     light(w,h,m){const L=strLay(w,h);mineLight([...L.beams.map(b=>[w/2+(b.lx??b.x)*L.u,L.gy-2.45*L.u,2.9*L.u,1,1]),[L.mx+.22*L.u,L.gy-1.33*L.u,2.1*L.u,.9,.6],[L.rx,L.gy-.7*L.u,1.5*L.u,.8,.3]],mpal(1),.52)},
     ui(c,w,h,m){const L=strLay(w,h),a=m.phase==='over'?1-clamp((m.ot-.5)/.25,0,1):1;if(a<=0)return;g.save();g.globalAlpha=a;strGauge(L,this.zone());strPointer(strAt(L,this.pos),L.by);g.restore()}}),
   agi:()=>({dist:1,lane:1,lx:1,objs:[],spawn:.4,v:.45,stun:0,way:.2,
@@ -6640,8 +6648,8 @@ const RELIC={
     x1:'It turns over twice a fight.',x2:'While the dust runs, you heal 2% of your HP a second.',cel:'While the dust runs, every hit is a crit.',
     on:{low(e){hgTurn(e)},start(){FT.hgN=0}}},
   tooth:{n:'Gold Tooth',d:'Crits, in fights and in the mine, are {v}% stronger for each Epic-or-better (or Cursed) relic you carry.',vals:[20,25,30,40,50,65,60],sc:'mul',
-    x1:'Crits bite through armour.',x2:'Each perfect Power tap also pays 2 seconds of all your rigs.',cel:'Rare relics count as Epic for it.',
-    on:{streak(e){if(e.ln>=2){const c=allRate()*2;M.coins+=c;if(F)float(P.x,2.2,'+'+fmt(c),'#ffe08a')}}}},
+    x1:'Crits bite through armour.',x2:'Each perfect Power tap also pays 1.4 seconds of all your rigs.',cel:'Rare relics count as Epic for it.',
+    on:{streak(e){if(e.ln>=2){const c=allRate()*1.4;M.coins+=c;if(F)float(P.x,2.2,'+'+fmt(c),'#ffe08a')}}}},
   canary:{n:'Canary in a Cage',d:'While no creature lives on a floor, its rigs earn +{v}%.',vals:[50,65,80,100,125,160,150],sc:'mul',eco:1,
     x1:'It sings softly: 25% fewer creatures move in.',x2:'Time away pays 75% instead of 50%.',cel:'It keeps singing: the bonus holds even while a creature lives there.',
     mod:{nz:e=>e.ln>=1?.75:1,away:e=>e.ln>=2?1.5:1}},

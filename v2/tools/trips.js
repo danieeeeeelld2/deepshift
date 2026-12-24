@@ -11,7 +11,8 @@ const ok=(n,c,x)=>{if(!c)bad++;console.log(c?'ok  ':'BAD ',n,x!==undefined?JSON.
     // stands him on floor D, with floors to `deep` open; vn: the vein he worked at last on each floor
     p.set=async(D,deep,x,{gd='{5:1}',vn=''}={})=>{await p.X(`document.getElementById('tst').style.display='none';touchUI=true;M.askNx=1e18;SAY=null;mSay=()=>{};sayQ=()=>{};window.__calm=1;M.wd={};CR=null;M.deep=${deep};M.gd=${gd};for(let i=1;i<=12;i++)M.fseen[i]=1;R.cash=1e9;M.gems=500;${vn?`M.wv={${vn}};`:''}enterFloor(${D},1);TRP=null;P.run=null;F.bits=0;P.x=${x||'F.gate.x+.85'};P.target=null;P.goal=null;bdir=0;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));1`)};
     p.st=()=>p.X('({D:F?F.D:0,x:+P.x.toFixed(2),T:TRP?TRP.lift||9:0,cur,t:P.target,g:P.goal,mv:P.mv,run:!!P.run,deep:M.deep,hid:panel.classList.contains("hide")})');
-    p.btn=async s=>{const b=await p.evaluate(s=>{const e=document.querySelector('#panel '+s);if(!e||e.disabled)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,e.textContent]},s);if(b)await p.mouse.click(b[0],b[1]);return b};
+    // on a busy machine the first panel can take a moment longer than its time in the game
+    p.btn=async s=>{let b=null;for(let i=0;i<8&&!b;i++){if(i){await p.waitForTimeout(90);await p.run(.02)}b=await p.evaluate(s=>{const e=document.querySelector('#panel '+s);if(!e||e.disabled)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,e.textContent]},s)}if(b)await p.mouse.click(b[0],b[1]);return b};
     p.hold=(id,on)=>p.dispatchEvent('#'+id,on?'pointerdown':'pointerup',{pointerId:5,pointerType:'touch'});p.tick=async id=>{await p.hold(id,1);await p.run(.06);await p.hold(id,0)};
     p.tapAt=async(x,up)=>{const q=await p.X(`({x:(${x}-camX)*U,y:GY-${up}*U})`);await p.mouse.click(q.x,q.y)};
     p.key=(t,k)=>p.evaluate(([t,k])=>window.dispatchEvent(new KeyboardEvent(t,{key:k,bubbles:true,cancelable:true})),[t,k]);

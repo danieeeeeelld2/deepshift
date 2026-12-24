@@ -227,7 +227,7 @@ function aStun(f,T){if(f.dead)return;aCancel(f);f.stun=Math.max(f.stun,T)}
 function aSkill(i,free,pw){const p=A.p,k=free||LO.sk[i];if(!k||A.end)return 3;
   if(!free){if(p.cd[i]>AQ.wait)return 0;if(p.sta<ASK[k].st){aNo('No breath',ACO.say);return 0}if(aBusy()||p.roll||p.cast||p.hop||p.cd[i]>0||aLock())return 2;p.sta-=ASK[k].st;p.cd[i]=ASK[k].cd;p.sw=null;p.ch=null;A.lastSk=k}
   const crit=!!free&&aRl('trumpet').length>0,m=(pw||1)*(crit?aMul('trumpet')*aCritK():1)*aPow();
-  if(k==='slam'){A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-p.x)>2.5+aR(f)*.5)return;aStag(f,LO.w==='hammer'?.4:0);aDmg(f,25*m,{skill:1,crit,big:1,stopw:1,kb:.6*(Math.sign(f.x-p.x)||1)})});A.shake=Math.max(A.shake,8);A.fx.push({k:'slam',x:p.x,t:0});aBurst(p.x,.1,'#b89a78',14);snd('slam');if(!free){p.slam=.22;grunt()}}
+  if(k==='slam'){A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-p.x)>2.5+aR(f)*.5)return;aStag(f,LO.w==='hammer'?.4:0);aDmg(f,25*m,{skill:1,crit,big:1,stopw:1,kb:.6*(Math.sign(f.x-p.x)||1)})});A.shake=Math.max(A.shake,8);A.fx.push({k:'slam',x:p.x,t:-.06});aBurst(p.x,.1,'#b89a78',14);snd('slam');if(!free){p.slam=ASLT;grunt()}}
   else if(k==='smoke'){p.smoke=.85;p.smx=p.x;p.smD=0;p.inv=Math.max(p.inv,.45);if(!free){const room=d=>{const x=p.x+d*2.1;return x<.6||x>ALEN-.6?-1:Math.min(5,...A.foes.filter(aSolid).map(f=>Math.abs(f.x-x)))};const d=room(-p.face)>=room(p.face)?-p.face:p.face;p.hop={t:0,d:d*2.1}}aBurst(p.x,.6,'#a8a098',10);snd('smoke')}
   else if(k==='shield'){p.sh=p.shM=Math.round(25*(pw||1)*(crit?aMul('trumpet'):1));p.shT=6;snd('stoneUp');aBurst(p.x+p.face*.3,.8,'#a8a090',8)}
   else if(k==='det'){A.dyn.push({dir:p.face,t:0,m,crit,pw:pw||1,s:Math.random()*999|0});if(!free){p.thr=p.thrT=ATHX;p.thrK='det'}snd('swH',.6)}
@@ -238,7 +238,7 @@ function aCast(i){const p=A.p,k=LO.sp[i];if(!k)return 3;if(p.mana<ASP[k].m){aNo(
 function aSpell(k){const p=A.p;p.mana-=ASP[k].m;p.thrK=k;
   if(k==='fire'){const x=p.x+p.face*.92;A.shots.push({x,x0:x,y:.52,d:0,dir:p.face,t:0});p.thr=p.thrT=ATHR;snd('swH',.8)}
   else if(k==='wall'){A.wall={x:clamp(p.x+p.face*.85,.5,ALEN-.5),t:0,side:p.face};A.foes.forEach(f=>{if(aSolid(f)&&Math.abs(f.x-A.wall.x)<aR(f)+.2)f.x=clamp(A.wall.x+p.face*(aR(f)+.22),.4,ALEN-.4)});snd('stoneUp',1.15);aBurst(A.wall.x,.1,'#a59c8e',10)}
-  else if(k==='cloud'){p.thr=p.thrT=ATHR;aGasOut(clamp(p.x+p.face*.78,.6,ALEN-.6))}
+  else if(k==='cloud'){p.thr=p.thrT=ATHR;aGasOut(clamp(p.x+p.face*.78,.6,ALEN-.6),p.x+p.face*.96)}
   else{A.foes.forEach(f=>{if(!aSolid(f))return;A.zaps.push({x:f.x,y:aBody(f)*.5,t:0,s:Math.random()*9});aDmg(f,26*aPow(),{spell:1,big:1});if(!f.dead)aStun(f,AEN[f.k].boss?.3:.7);aSpark(f.x)});A.shake=Math.max(A.shake,7);snd('bolt')}}
 function aDrink(i){const p=A.p,k=p.pk[i];if(!k)return 3;if(p.potCd>0)return p.potCd<AQ.wait?2:0;if(k==='tonic'&&p.hp>=p.max)return 0;p.pk[i]=null;p.potCd=1;if(k==='tonic'){const h=Math.min(30,p.max-p.hp);p.hp+=h;aPop(p.x,1.4,'+'+Math.ceil(h),ACO.leaf,.34)}else{p[k]=15;aPop(p.x,1.36,POT[k].n+'!',ACO.good,.28,1);aBurst(p.x,.9,POT[k].c,8)}snd('drink');return 1}
 
@@ -347,7 +347,7 @@ function aFires(dt){const Q=AQ.fire;A.fires.forEach(z=>{z.t+=dt;if(z.t<Q.T-.3)A.
 /* ---- the Venom Cloud: he smashes a Glowcap on the ground, and its gas rolls out both ways and lies there for a while. Whoever breathes it fills with venom,
    coughs and slows down. And gas in a mine burns: any flame or spark that reaches it sets all of it off, from there to both ends ---- */
 const aGasW=z=>AQ.gas.w*eo(z.t/.55),aGasAt=x=>A.gas.find(z=>!z.lit&&z.t<AQ.gas.T-.6&&Math.abs(x-z.x)<aGasW(z));
-function aGasOut(x){A.gas.forEach(z=>z.t=Math.max(z.t,AQ.gas.T-.8));A.gas.push({x,t:0,s:Math.random()*999|0});aEmber(x,.12,13,'#8fe0a8');A.shake=Math.max(A.shake,3);snd('cloud',1.15,1,x)}
+function aGasOut(x,cx=x){A.gas.forEach(z=>z.t=Math.max(z.t,AQ.gas.T-.8));A.gas.push({x,t:0,s:Math.random()*999|0});aEmber(cx,.12,13,'#8fe0a8');A.shake=Math.max(A.shake,3);snd('cloud',1.15,1,x)}
 function aLight(z,x){const w=aGasW(z);if(z.lit||z.t>AQ.gas.T-.4)return;z.lit=1;z.ft=0;z.W=w;z.fx=clamp(x,z.x-w,z.x+w);z.hit=new Set();A.shake=Math.max(A.shake,10);snd('fireL',1.25,.9,z.fx);snd('boom',.75,.9,z.fx);[-.6,0,.6].forEach(k=>A.soot.push({x:z.x+k*w,t:0}))}
 // a flame or a spark at x, that reaches r to both sides
 function aSpark(x,r){A.gas.forEach(z=>{if(!z.lit&&Math.abs(x-z.x)<aGasW(z)+(r||0))aLight(z,x)})}
@@ -422,6 +422,8 @@ function aGlint(f){if(f.st!=='wind'||f.und||f.atk.dig)return;const left=f.windT-
   const x=(f.x+pt[0]*m*f.face-camX)*U,y=GY-pt[1]*m*U,q=Math.sin(Math.min(1,k*1.15)*Math.PI*.62);g.save();g.globalCompositeOperation='lighter';rglow(x,y,.34*U*q,'#fff2c8',.5);tf(x,y,U,()=>{g.rotate(k*.9);twinkle(0,0,sz*q,'#fffdf0');twinkle(0,0,sz*q,'#fffdf0')});g.restore()}
 // the ground that heaves over the digging King lifts him too
 function aMiner(t){const up=Math.max(0,...A.foes.map(f=>f.und&&!f.dead?moundUp(f,A.p.x):0));A.up=lerp(A.up||0,up,.35);if(A.up<.003){aMinerAt(t);return}g.save();g.translate(0,-A.up*U);aMinerAt(t);g.restore()}
+// the Ground Slam as one sees it: over his cap and down, his weight on it, then back up on his shoulder (seconds)
+const ASLT=.46;
 function aMinerAt(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook(),{tool:A.W.tool,face:p.face,fr:p.fr,mv:p.mv,mw:p.mw,sm:1,lampA:.9,lampC:ELC[LO.e]||null,glow:1,shc:'#080402',shA:.5});PKF=0;
   if(p.roll){const k=clamp(p.roll.t/AQ.roll.T,0,1),cy=GY-.48*U;tf(px,GY+.06*U,U,()=>shadowE(0,0,.42,.08,.4,'#080402'));
     g.save();g.translate(px,cy);g.rotate(p.roll.dir*TAU*eo(k));g.scale(1,.92);g.translate(-px,-cy);drawChar(px,GY+.1*U,U*.98,Object.assign(base,{shA:0,mv:false,mw:0,q:QR,lean:.12}));g.restore();
@@ -430,7 +432,7 @@ function aMinerAt(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook()
   const o={};const s=p.sw;
   if(A.end==='lost')Object.assign(o,koPose(A.endT,LO.w));
   else if(p.hurt>0){o.q=QR;o.lean=-.28}
-  else if(p.slam>0){o.q=.05;o.effort=1}
+  else if(p.slam>ASLT-.2||p.slam>0&&!s&&!p.ch&&!p.cast&&!(p.thr>0)&&!p.mv){const u=ASLT-p.slam;o.snap=u<.08;o.q=u<.08?lerp(.89,.999,(u/.08)**2):u<.2?lerp(0,.09,(u-.08)/.12):lerp(.09,QR,ease((u-.2)/(ASLT-.2)));o.effort=u<.22}
   else if(p.cast&&ATH[p.cast.k]||p.thr>0&&!p.cast&&!p.ch&&!s&&!p.hop){o.q=QR;o.thr=aThrow();o.effort=p.cast?p.cast.t>.1:p.thr>.1}
   else if(p.cast)o.gpa=1;
   else if(p.ch){const k=clamp(p.ch.t/A.W.hv.ch,0,1);o.q=QW;o.q0=p.ch.q0;o.wk=ease(Math.min(1,k*1.5));o.dn=2;o.lean=-.04*ease(k)+(k>=1?Math.sin(t*46)*.006:0);o.effort=1}
@@ -444,7 +446,7 @@ function aMinerAt(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook()
 const ATHR=.28,ATHK=[[0,[.5,-.88,-.01,0,0,-.03]],[.2,[.42,-.56,-.05,-.01,0,.01]],[.5,[-.04,-.17,-.12,-.05,.02,.03]],[.66,[-.12,-.19,-.13,-.06,.06,.03]],[.84,[.4,-.14,.04,.05,.13,.02]],[1,[.94,-.5,.17,.11,.17,-.02]]],
   ATHF=[[0,[.94,-.5,.17,.11,.17,-.02]],[.26,[.93,-.82,.2,.12,.17,-.05]],[.55,[.84,-.8,.14,.09,.15,-.03]],[1,[.5,-.34,.02,0,.04,0]]];
 // the Glowcap: lifted before his lamp, then smashed on the ground at his feet
-const ATHC=[[0,[.42,-.62,-.01,0,0,-.02]],[.3,[.6,-.98,-.07,-.03,0,-.04]],[.52,[.56,-1.2,-.12,-.05,.02,-.06]],[.66,[.68,-1.02,-.04,-.01,.06,-.03]],[1,[.76,-.1,.25,.1,.17,.07]]],
+const ATHC=[[0,[.42,-.5,-.01,0,0,-.02]],[.3,[.62,-.74,-.07,-.03,0,-.04]],[.52,[.6,-.88,-.12,-.05,.02,-.06]],[.66,[.7,-.8,-.04,-.01,.06,-.03]],[1,[.76,-.1,.25,.1,.17,.07]]],
   ATHD=[[0,[.76,-.1,.25,.1,.17,.07]],[.35,[.74,-.15,.23,.09,.16,.05]],[1,[.46,-.36,.02,0,.04,0]]],ATHX=.38,
   ATHT=[[0,[.44,-.44,0,0,0,0]],[.09,[.16,-.24,-.07,-.03,.01,.02]],[.24,[.84,-.42,.15,.08,.13,-.01]],[.42,[.9,-.7,.17,.09,.13,-.03]],[.68,[.78,-.6,.09,.05,.1,-.02]],[1,[.5,-.34,.02,0,.04,0]]],ATH={fire:[ATHK,ATHF],cloud:[ATHC,ATHD],det:[ATHT,ATHT]};
 // ago: the same a moment earlier
@@ -527,7 +529,7 @@ function aOver(t){const p=A.p,px0=(p.x-camX)*U;
   A.zaps.forEach(z=>{const a=1-z.t/.3,x0=(z.x-.5-camX)*U,y0=GY-(F.h+.3)*U,x1=(z.x-camX)*U,y1=GY-z.y*U;g.save();g.globalAlpha=a;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(x0,y0);for(let i=1;i<11;i++){const k=i/11;g.lineTo(lerp(x0,x1,k)+Math.sin(z.s+i*7.3)*16,lerp(y0,y1,k)+Math.cos(z.s+i*5.1)*.12*U)}g.lineTo(x1,y1);g.lineWidth=OLW*3.6;g.strokeStyle=INK;g.stroke();g.lineWidth=OLW*1.9;g.strokeStyle='#d8f2fa';g.stroke();g.globalCompositeOperation='lighter';g.lineWidth=OLW*5;g.strokeStyle='rgba(140,210,240,.25)';g.stroke();g.restore()});
   A.dyn.forEach(z=>aDynDraw(z,t));
   if(p.cast&&p.cast.k==='fire'){const k=clamp(p.cast.t/AQ.cast,0,1),[x,y]=aThrow(),hx=px0+x*.98*p.face*U,hy=GY+(.1+y*.98)*U;lglow(hx,hy,(.35+.4*k)*U,'#ffa040',.6);const P=aP3();aTongue(P,0,.04,.17+.13*k,.3+.2*k,clamp((aThrow(.025)[0]-x)*p.face*2.2,-.55,.55));tf(hx,hy,U,()=>aTongues(P))}
-  else if(p.cast&&p.cast.k==='cloud'){const [x,y]=aThrow(),q=aThrow(.03),hx=px0+x*.98*p.face*U,hy=GY+(.1+y*.98)*U;lglow(hx,hy-.16*U,.6*U,'#7ee8b8',.55);tf(hx,hy-.02*U,U,()=>{g.scale(p.face,1);g.rotate(clamp((x-q[0])*-1.5+(y-q[1])*2.2,-.7,1.1));capShroom(0,.2,.13,t,-1)})}
+  else if(p.cast&&p.cast.k==='cloud'){const fly=ease(clamp((p.cast.t/AQ.cast-.8)/.2,0,1)),h=aThrow(.2*AQ.cast*fly),q=aThrow(.03),x=lerp(h[0],.98,fly),y=lerp(h[1],-.06,fly),hx=px0+x*.98*p.face*U,hy=GY+(.1+y*.98)*U;lglow(hx,hy-.16*U,.6*U,'#7ee8b8',.55);tf(hx,hy-.02*U,U,()=>{g.scale(p.face,1);g.rotate(clamp((h[0]-q[0])*-1.5+(h[1]-q[1])*2.2,-.7,1.1)+fly*.9);capShroom(0,.2,.13,t,-1)})}
   else if(p.cast){const k=clamp(p.cast.t/AQ.cast,0,1),hx=(p.x+p.face*.42-camX)*U,hy=GY-1.0*U;g.save();g.globalCompositeOperation='lighter';rglow(hx,hy,(.3+.4*k)*U,SPELL[p.cast.k].c,.5);g.restore();tf(hx,hy,U*(.25+.25*k),()=>{g.scale(p.face,1);spellArt(p.cast.k)})}
   A.shots.forEach(s=>{const sx=(s.x-camX)*U,sy=GY-s.y*U;g.save();g.globalCompositeOperation='lighter';rglow(sx,sy,.8*U,'#ffa040',.5);g.restore();tf(sx,sy,U,()=>{g.scale(s.dir,1);aBall(.17,t+s.t)})});
   if(p.crit>0&&!p.roll){const px=(p.x-camX)*U;lglow(px+p.face*.3*U,GY-.8*U,.8*U,'#ffd27a',.18+.08*Math.sin(t*12))}
