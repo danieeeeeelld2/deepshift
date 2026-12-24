@@ -200,6 +200,7 @@ As read: each little stone of ore gets light and shade of its own, inside its ou
 | Training rewards one still wants after a hundred runs | with the prices |
 | Pickaxe Strike: a natural rock, cracks through the gold as well | pushed. Three boulders with little stones of gold in them; the cracks are the borders of the pieces, the rock breaks along them and falls apart, the next one rolls in |
 | Ore inside a rock lies in it: no shading, no shadow, in every rock of the game | pushed, first as broad beds of ore, which he did not like; now as little flat stones of ore, of every size and in different places in each rock: veins, stones in the wall, the block on the path, Pickaxe Strike |
+| Each stone of ore gets light and shade of its own, none on the rock round it | pushed: three strengths compared at the size of a phone, a little under the middle one taken; a faint shade on the rock round the stones was tried too and left out, it looked like a halo. The stones that lay on a seam of a wall stone or of the loose block moved off it |
 | A rock keeps its shape under a machine, no two dents | pushed: the very same rock with and without a machine, the drill works on its lit top and the bucket sets down there; the mark of his own pick fades as the pick goes up |
 | The ladder's creak that sounded wrong once it was lowered | pushed: a real old door, slow dry ticks |
 | The digging as a real swing from above down | pushed |
