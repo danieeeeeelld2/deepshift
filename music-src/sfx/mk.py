@@ -125,6 +125,8 @@ def S():
     s['puff']=[e('5-238492-A-23',0,d=.6,r=.9,hp=250,lp=3000,fi=.09,fo=.3),e('5-234335-A-23',.29,d=.42,r=.85,hp=250,lp=3000,fi=.09,fo=.22)]
     # --- creatures ---
     s['ratA']=[wee(2.7,d=.42),eep(2.35),mix(eep(2.3,d=.24),wee(2.8,d=.36,at=.12))]
+    # a bat startled by a finger: two or three thin, short chirps, far softer than a rat
+    s['bat']=[mix(eep(3.5,d=.1,fo=.06),eep(3.75,d=.12,at=.09,g=-2,fo=.07)),mix(eep(3.7,d=.09,fo=.06),eep(3.4,d=.09,at=.08,g=-3,fo=.06),eep(3.85,d=.13,at=.17,g=-4,fo=.08))]
     s['ratH']=[eep(2.5,d=.32),wee(2.9,d=.36),eep(2.25,d=.3)]
     s['ratD']=[gl(wee(2.6,d=.56),1.1,.62),gl(eep(2.2,d=.4),1.1,.6)]
     s['ratC']=[mix(eep(2.3,d=.28),eep(2.45,d=.28,at=.18),wee(2.7,d=.5,at=.36))]
@@ -186,6 +188,8 @@ def S():
     s['bubble']=[o('UIClick_CasualPopsConfirm_OS_01',d=.16,r=q) for q in (1,1.12,.9)]
     s['rustle']=[o('VEGELeaf_MovementThroughBushes_OS_01',a,d=d,fi=.02) for a,d in ((.28,.52),(3.64,.5),(4.97,.45))]
     s['creak']=[o('WOODFric_CreaksCreepy_OS_01',.24,d=.62,r=1.05,lp=2400,fi=.03,fo=.25),o('WOODFric_CreaksCreepy_OS_01',.24,d=.5,r=.9,lp=2200,fi=.03,fo=.22),o('WOODFric_CreaksCreepy_OS_01',.24,d=.56,r=.97,lp=2300,fi=.03,fo=.24)]
+    # the ladder takes his weight: a low, slow groan of old timber, like a heavy door (200 to 450 Hz)
+    s['ladr']=[o('WOODFric_CreaksCreepyReverb_OS_01',1.95,d=.8,r=.8,lp=1100,fi=.05,fo=.35),o('WOODFric_CreaksCreepy_OS_02',.42,d=.62,r=.6,lp=900,fi=.05,fo=.3),o('WOODFric_CreaksCreepyReverb_OS_02',.72,d=.85,r=.72,lp=1000,fi=.05,fo=.35)]
     s['tock']=[v(P+'varWood/wood_click_mp',d=.14),v(P+'varWood/wood_click3',d=.15),chop(3,d=.14)]
     s['snap']=[mix(o(N('GOREBone_BonesBreaking',2),d=.5,r=.85),o('VEGELeaf_MovementThroughBushes_OS_01',1.81,d=.6,g=-6,at=.05,fi=.02))]
     s['thud']=[mix(o('OBJBag_CanvasCaseDrop_OS_01',d=.3),o('WOODImpt_LargeWoodDrop_OS_01',d=.24,g=-5,lp=1500)),mix(o('OBJBag_ToolBagDrop_OS_01',d=.32),o(N('FEETHmn_ShoeDirtLand',1),d=.3,g=-6))]

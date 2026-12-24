@@ -62,8 +62,15 @@ with sync_playwright() as p:
         # floor 2 and the scripted first fight
         X("M.coins=1e7;nextFloor()"); wait(900)
         check(r, 'bought floor 2', X("M.deep") >= 2 and X("F.D") == 2)
-        X("wake(2);const w=curW();P.x=w.x-.95;startFight()"); wait(800)
-        check(r, 'first fight starts', X("!!FT"))
+        # the first creature is there when he climbs down, and comes for him by itself even if he only stands there
+        for i in range(90):
+            if X("!TRP&&!!curW()"): break
+            wait(100)
+        check(r, 'somebody lives on floor 2', X("!!curW()&&curW().tut===1"))
+        for i in range(220):
+            if X("!!FT"): break
+            wait(100)
+        check(r, 'first fight starts by itself', X("!!FT")); wait(1600)
         box = pg.evaluate("()=>{const b=document.getElementById('fst').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}")
         for i in range(6):
             pg.touchscreen.tap(box[0], box[1]); wait(260)

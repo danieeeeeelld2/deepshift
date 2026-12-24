@@ -9,7 +9,7 @@ async function open(br,v,go){const [width,height]=VIEWS[v],ctx=await br.newConte
   const cdp=await ctx.newCDPSession(p);await p.goto('file://'+html+'?test&go='+go);await p.waitForFunction(()=>window.__t&&__t.scene&&document.fonts.status==='loaded');await p.waitForTimeout(700);
   const X=c=>p.evaluate(c=>__t.X(c),c),T=(type,...pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id=0])=>({x,y,id}))}),W=ms=>p.waitForTimeout(ms);
   const mid=s=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.width?[r.left+r.width/2,r.top+r.height/2,r.width,r.height]:null},s);
-  await X("M.askNx=1e18;TSAY=null;SAY=null;townSay=()=>{};if(scene!=='hall'&&!/museum/.test(location.search))mSay=()=>{};mkWander=()=>{};wake=()=>{};addNoise=()=>{};M.tutF=1;M.said={};hintTick=()=>{};1");
+  await X("M.askNx=1e18;TSAY=null;SAY=null;townSay=()=>{};if(scene!=='hall'&&!/museum/.test(location.search))mSay=()=>{};window.__calm=1;M.wd={};CR=null;M.tutF=1;M.said={};hintTick=()=>{};1");
   // where he is at every frame and at every touch the page hears of: judged by the page's own order of things, so a slow machine can't make a good control look bad
   await p.evaluate(()=>{window.__tr=[];window.__ev=[];window.__fr=0;const f=()=>{__fr++;__tr.push([__fr,__t.P.x]);if(__tr.length>4000)__tr.splice(0,2000);requestAnimationFrame(f)};requestAnimationFrame(f);
     for(const k of ['pointerdown','pointerup','pointermove','blur'])addEventListener(k,e=>{__ev.push({k:k.replace('pointer',''),id:e.pointerId,f:__fr,x:__t.P.x})},true)});

@@ -107,7 +107,7 @@ As read: an eight-year-old can walk in, and from beginning to end it is clear to
 As read: whoever walks into the Forge for the first time cannot tell what he owns and improves (the Pickaxe) from what he buys (the Hammer), a number appears that nobody announced, and the plates 1, 2, 3 with "Save" say nothing. A shop must show what it is for, what I have, what I get and what it costs.
 
 **The supply cart as his second example (~14:36 UTC).** "עוד דבר, נגיד, עוד דוגמה כזאת, זה ה-supply cart. כרגע, תחשוב ששחקן מתקין את המשחק, הוא ישר רואה שאוקיי, צריך לקנות מכרות, אתה יודע, שיעשו לי ג'נרט לעוד כסף, הוא משחק, יכול לשחק כמה שעות, בלי לשים לב אפילו שיש את ה-supply cart בצד, שכאילו הוא שיפור, שכאילו הוא כאילו מחליט כמה כסף אתה מייצר, הוא כאילו הדבר שהכי מחליט כמה כסף אתה מייצר, שפתאום אתה שחקן משפר אותו, הוא עובר מכמה אלפים בשנייה למיליונים, זה פשוט לא, זה מרגיש מוזר, לא נחוץ, לא מאוזן, לא שום דבר."
-As read: what decides most about the income stands aside where one can miss it for hours, and then makes thousands into millions at a stroke. It feels strange, unneeded and unbalanced. The cart goes; what it gave belongs to the machines and the pick themselves, and grows step by step.
+As read: what decides most about the income stands aside where one can miss it for hours, and then makes thousands into millions at a stroke. It feels strange, unneeded and unbalanced. The cart goes. What it gave is not sold anywhere else either (his own words a moment later: money that only makes more money is a fake choice); the income is balanced without it.
 
 **No fake choices (~14:38 UTC). A rule for the whole game, "I want you to remember".** "עזוב, זה גם לא צריך להיות משהו שפשוט, אוקיי, אתה מרוויח עוד כסף, ואז אחרי זה בשביל להרוויח עוד כסף. זה פשוט כאילו, לא יודע, זה גימקי. זה כאילו גם, כי אם אתה לא משפר את זה, אז אתה יודע, אתה לא תרוויח כסף, אתה לא תרוויח הרבה, אתה לא תרוויח מספיק כסף. אז זה בחירה מזויפת. אני רוצה שתזכור שכל דבר שהוא בעצם מוביל לבחירה מזויפת, כי אתה לא באמת יכול לבחור של או לשפר את זה או לא לשפר את זה, אתה חייב לשפר את זה, וכאילו, אתה בכל זאת תשפר את זה עם כמות כסף, שאתה תעשי כמות כסף מסוימת. אז אין כאן באמת בחירה."
 As read: money that only makes more money is a gimmick. An upgrade one has to buy, and buys the moment the money is there, is no choice. The cart's effect is not to be sold somewhere else instead: it goes, and the income is balanced so that nothing is missing. The question for everything with a price: is there a sensible player who would say no, or take the other one? The levels of the machines have to answer it too.
@@ -133,10 +133,23 @@ As read: the wood that creaks as he climbs must be lower, like an old, heavy doo
 **The rock of Pickaxe Strike (~14:50 UTC).** "Yeah, Peacock Strike. נכון שאתה פוגע ש... שאתה פוגע באבן, שאתה כאילו פוגע, אז באבן מופיעים כזה קרקס, מופיעים סדקים. הסדקים צריכים גם להיות על הגולדן נגטס שיש בתוך האבן. כרגע יש סוג של באג כזה, שהם פשוט לא, כאילו הם מתנהגים כאילו הם לא חלק מהאבן. וכן, גם הם לא נראים, כאילו יש פשוט 4 ממוקמים באבן, וזה לא נראה מאוד טבעי, האבן הזאת, אני לא אוהב איך שהיא נראית כל כך."
 As read: in the training game Pickaxe Strike the cracks run through the stone but not through the gold in it, so the gold looks laid on. Four pieces placed in a rock do not look natural either; the rock needs a new drawing, with the gold grown into it.
 
+**Ore inside a rock (~14:51 UTC).** "אני לא חושב שצריך להיות שיידינג לנגץ שבתוך אבן, כאילו באורס שבתוך אבן, כאילו אם זה בתוך האבן למה יש לזה צל, כאילו זה בולט ממנה."
+As read: ore that sits inside a rock must not be shaded. A shadow makes it look as if it stuck out of the stone, and it lies in it. Holds for every rock with ore in it: the veins, the ore stones in the walls, the block on the path, Pickaxe Strike.
+
 **Deepshift Testing (~14:39 UTC).** "הייתי רוצה אולי שתעשה לי גם קובץ אה, חדש, שתקרא לו, במקום Deep Shift V2, תקרא לו Deep Shift Testing. וכרגע הוא יהיה עותק של ה... של הדיפ שיפט, כאילו שהוא תמיד יהיה עותק של הדיפ שיפט שיש לנו, אבל כאילו נראה מה הוא יהיה, הוא כרגע שהוא יהיה העותק של הדיפ שיפט הכי עדכני שלנו, אבל שיש לי כבר בו הכל unlocked."
 As read: a page of its own named Deepshift Testing, always the same as the newest game, with everything unlocked.
 
-**The Vault (~14:41 UTC).** "גם צריך לשנות את העיצוב של הכספת." (Asked back: the building outside, or the room and the safe inside?)
+**The Vault (~14:41 UTC).** "גם צריך לשנות את העיצוב של הכספת." And right after: "כאילו היא מאוד יפה, אבל זה פשוט נראה כמו רוק משחמט. כמו צריח משחמט, זה לא נראה, זה לא, אין, חוץ מהדלת אין שום דבר בזה שכזה אומר, אוקיי, זה כספת. זה לא אומר."
+As read: the Vault seen from the valley is very beautiful, but its shape is a chess rook. Apart from the door nothing about it says "vault". It joins the Training Hall and the Forge in §7: the building itself has to say it. What is beautiful about it stays.
+
+**Training that runs out of a point (~14:47 UTC).** "גם תרגיש חופשי לשנות כל דבר בטריינינג או משהו כזה שמרגיש שאם אתה משפר אותו יותר מדי, זה זה לא איזה משהו שמרגיש הכרחי, וכאילו נגיד אם אתה עכשיו משפר את האג'יליטי, אוקיי, אתה הולך יותר מהר, ואז אתה ממשיך לשחק בזה, אתה משפר את זה עוד ועוד ועוד ועוד ועוד, אז אוקיי, אתה נהיה ממש מהיר, ואז זהו, אתה לא רוצה להיות יותר מהיר, אז מה, אתה לא תשחק בזה יותר?"
+As read: free hand to change anything in the training whose reward stops being wanted. Nobody wants to walk ever faster, so the game that trains it dies. Each training game has to give something one still wants on the hundredth run.
+
+**The bats (~14:49 UTC).** "אז זה עושה שאתה יכול ללחוץ על הטלפים במערות וכזה, שהם כזה כמו הפרפרים בוואלי."
+As read (speech to text: "הטלפים" = "העטלפים"): the bats in the caves can be tapped, just like the butterflies in the valley.
+
+**A frequency check of every sound (~15:05 UTC, typed).** "frequency check לכל הסאונדים במשחק, וכל מה שאתה חושב שיש חשד שהוא יצרום לאוזן בזמן שכאילו הוא מתנגן, אז אתה תשנה אותו."
+As read: measure the frequencies of every sound in the game as it is really heard (level, repetition, several at once), and change whatever is suspected of grating on the ear.
 
 ## What became of it
 
@@ -144,8 +157,11 @@ As read: a page of its own named Deepshift Testing, always the same as the newes
 |---|---|
 | The digging: brisk, natural, hands that never tangle | first after the button and the mole |
 | One arm length in every animation | with the digging |
-| The income per second stays the same everywhere | with the supply cart |
-| The King can always be fought; no refunds for potions; a lower creak on the ladder | at once, one small push |
+| The income per second stays the same everywhere: it shows what the machines bring, and nothing else | pushed |
+| §1 No noise, no eyes in a crack, no three answers: from floor 2 down somebody may live on a floor, on the path, for all to see (rats sniff, moles scrape for worms). It looks up when he is near and goes for him; an elite only stares and backs off, fighting it is his choice | pushed (until World 1 is built anew) |
+| The first fight comes on floor 2, by itself; the King can be fought by whoever reaches him | pushed |
+| What is bought is bought: no refunds for potions | pushed |
+| The ladder groans low, like an old heavy door | pushed |
 | The Enter button without its plate (and the ladder's two buttons, which had nothing to read either) | pushed |
 | The mole redrawn, cuter (his note 9 of 24 December) | pushed |
 | §6 the mole's own language | soon |
@@ -153,7 +169,11 @@ As read: a page of its own named Deepshift Testing, always the same as the newes
 | §6 no magnifying glass on the iPhone | next |
 | §5.1 drawn map of World 1, places, creatures, boss idea | then; nothing of the mine is built before he has seen it |
 | §7 Training Hall, Forge, then the test for the others | beside it |
-| Deepshift Testing, everything unlocked | with the small push |
-| The Vault's design | waiting for his word: outside or inside |
+| Deepshift Testing (`testing/`): always the newest v2, everything unlocked, a save of its own | pushed |
+| Bats one can tap, like the butterflies in the valley | pushed |
+| A frequency check of every sound, and whatever grates is changed | next |
+| §7 The Vault from outside: still beautiful, but it must say "vault" and not "chess rook" | with the Training Hall and the Forge |
+| Training rewards one still wants after a hundred runs | with the prices |
 | Pickaxe Strike: a natural rock, cracks through the gold as well | after the digging |
+| Ore inside a rock lies in it: no shading, no shadow, in every rock of the game | with Pickaxe Strike |
 | Buying made plain, no fake choices: the supply cart out, the Forge first, then every price in the game | after the small things |

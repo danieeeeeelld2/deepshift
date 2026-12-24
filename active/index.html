@@ -556,7 +556,7 @@ const CURSES=[
   {k:'pricey',n:'Pricey parts',d:'rigs and supplies cost double'}];
 
 /* ---------- state ---------- */
-const KEY='deepshift-active';// v2's own key: the root game imports 'deepshift-v2' as its old save, so v2 never reads or writes that key
+const KEY='deepshift-active';// v2's own key: the root game imports 'deepshift-v2' as its old save, so v2 never reads or writes that key. TESTING: see testing/index.html
 // a link such as ?go=mole opens right at one thing, ready to try. It plays on a throwaway game: nothing is read from the browser's saves and nothing is written to them
 const GO=(/[?&]go=(\w+)/.exec(location.search)||[])[1]||'';
 // the head lamp takes the colour of the element worked into the weapon in hand: lens, glow, beam
@@ -2354,8 +2354,6 @@ const PW={ph:0,n:0,tap:-1,hit:-1,t:0,w:1,streak:0},PWG=.79,PWS=PWG-.67,CHT=1.05;
 // each weapon has its own rhythm: T = seconds per ring and per blow, W = timing window, x = what a tap in time adds (in handYields), st/cb = streak bonus per hit and its cap
 const PWR={pick:{T:1.5,W:.075,x:6,st:.1,cb:1.5,lw:.03},hammer:{T:2.1,W:.1,x:17,st:0,cb:0,lw:.045,crack:1},dagger:{T:1,W:.075,x:4.65,st:.2,cb:1,lw:.022},bomb:{T:1.5,W:.075,x:0,st:.1,cb:1,lw:.03,rig:3.8}};
 const pwr=()=>PWR[M.wpn]||PWR.pick,PWT=()=>pwr().T,PWW=()=>pwr().W*(F&&F.D===1&&(M.pwN||0)<6?1.8:1);// the first six taps may be a little off
-let HA=0;   // a running average of hand-mining coins per second, for the HUD
-function handPay(y){HA+=y/10}
 const pwR=ph=>.25+.95*(1-ph);
 function rushOn(v){const r=M.rush;return !!(r&&F&&F.D===r.D&&F.veins[r.i]===v&&Date.now()<r.end)}
 function rushMul(v){const r=M.rush;return rushOn(v)&&r.boost>Date.now()?10:1}
@@ -2391,7 +2389,7 @@ function lumpStep(p,dt){if(p.go&&p.t>p.go){const k=(p.t-p.go)/.3;if(!p.h)p.h=[p.
 function drawLumps(f){for(const p of parts)if(p.l&&!p.go===!f)tf((p.x-camX)*U,GY-(p.y+p.r*.7)*U,U*(p.h?1-.4*clamp((p.t-p.go)/.3,0,1):clamp((2.6-p.t)*8,0,1)),()=>nugget(0,0,p.r,p.l,p.n),p.a)}
 // chips off the rock: up and back toward him, few and slow
 function chips(c,n,k=1){const [x,y]=digTip();for(let i=0;i<n;i++)parts.push({x:x+rand(-.05,.05),y:y+rand(-.03,.05),vx:-P.face*rand(-.7,1)*k,vy:rand(1.2,2.2)*k,t:0,c,r:rand(.026,.05)})}
-const digPay=y=>{F.mined+=y;R.cash+=y;handPay(y)};
+const digPay=y=>{F.mined+=y;R.cash+=y};
 // a stretch of work at the rock: the ring closes while the tool goes up and falls
 function digStep(dt){const v=F.veins[cur],a=PW.ph,q0=digQ();P.face=v.x>P.x?1:-1;PW.t+=dt;PW.ph+=dt/PWT();
   if(a<PWG&&PW.ph>=PWG&&PW.hit!==PW.n)digLand(v);
@@ -2399,11 +2397,11 @@ function digStep(dt){const v=F.veins[cur],a=PW.ph,q0=digQ();P.face=v.x>P.x?1:-1;
   if(PW.ph>=1){PW.ph-=1;PW.n++}
   if(!M.pwTold&&F.D===1&&PW.n&&PW.ph>.1&&!SAY){M.pwTold=1;mSay('Tap when the ring meets the circle.',5)}}
 // a blow lands. It pays for the time since the last one, so its worth does not depend on the rhythm of the tool
-function digLand(v,mute){const T=PWT(),n=Math.min(PW.t,T*1.2)/swingT(),y=handYield(v)*rushMul(v)*n;PW.w=Math.min(1,PW.t/T);PW.t=0;PW.hit=PW.n;digDent(v);M.wv[F.D]=cur;rushHit(v);addNoise(F.D,NZ.swing*n);achGet('coin');rEv('swing');digPay(y);
+function digLand(v,mute){const T=PWT(),n=Math.min(PW.t,T*1.2)/swingT(),y=handYield(v)*rushMul(v)*n;PW.w=Math.min(1,PW.t/T);PW.t=0;PW.hit=PW.n;digDent(v);M.wv[F.D]=cur;rushHit(v);achGet('coin');rEv('swing');digPay(y);
   if(M.hard){M.hard=0;hardHit(v)}minerXp((1+v.t+Math.floor(F.D/10))*n);if(!mute){float(v.x+(P.face>0?-.65:.85),1.4,'+'+fmt(y));PW.fl=floats[floats.length-1];PW.y=y;chips(hi(VROCK[v.t],.12),3);chips(VT[v.t].c,1);knock()}return y}
 // a tap. One to a ring: in time it is a blow with his whole weight (a moment early, and the tool comes down at once; a moment late, and he drives it in deeper)
 function powerTap(v){const n=PW.n-(PW.ph<.15?1:0),ph=PW.ph,p=pwr();if(PW.tap>=n)return false;PW.tap=n;PW.t0=performance.now();
-  if(n===PW.n&&Math.abs(ph-PWG)<=PWW()){PW.ok=1;let y0=0;const now=PW.hit!==n;if(now){PW.ph=PWG;y0=digLand(v,1)}else{const i=floats.indexOf(PW.fl);if(i>=0){floats.splice(i,1);y0=PW.y}}PW.streak++;M.pwN=(M.pwN||0)+1;rushHit(v);addNoise(F.D,NZ.tap*(1+.1*Math.min(PW.streak,10)));rEv('streak',{n:PW.streak});
+  if(n===PW.n&&Math.abs(ph-PWG)<=PWW()){PW.ok=1;let y0=0;const now=PW.hit!==n;if(now){PW.ph=PWG;y0=digLand(v,1)}else{const i=floats.indexOf(PW.fl);if(i>=0){floats.splice(i,1);y0=PW.y}}PW.streak++;M.pwN=(M.pwN||0)+1;rushHit(v);rEv('streak',{n:PW.streak});
     const y=(p.rig?floorRate(F.D)*p.rig:handYield(v)*p.x)*PW.w*(1+.1*lvB('str'))*(1+Math.min(p.st*(PW.streak-1),p.cb))*rushMul(v)*toothMul();digPay(y);if(p.crack){F.crk={i:F.veins.indexOf(v),t:0};float(v.x+P.face*.35,2.2,'Crack!','#ffd36a')}minerXp(1.7*(1+v.t+Math.floor(F.D/10))*PW.w);P.pow=1;
     float(v.x-P.face*.2,1.7,'+'+fmt(y+y0),'#ffe08a',1);chips(hi(VROCK[v.t],.12),6,1.3);chips(VT[v.t].c,4,1.3);if(PW.streak>1&&p.st)float(v.x+P.face*.3,2.5,'Power x'+PW.streak,'#c6f08a');snd('pickP',now?1:.7);pluck(.5,PW.streak-1);return true}
   const lost=PW.streak>1;PW.ok=0;PW.streak=0;PW.miss={t0:PW.t0,s:lost?'Streak lost':n===PW.n&&ph<PWG?'Too early':'Too late',lost};snd('slip',lost?1:.75);return false}
@@ -3504,7 +3502,7 @@ function mineLight(lights,pl,A){const w=SW,h=SH,st=1/LSC,seen=lights.filter(([x,
   seen.forEach(([x,y,r,,wm])=>{if(!wm)return;const gr=wg.createRadialGradient(x,y,0,x,y,r*.8);gr.addColorStop(0,rgba(pl.lit,Math.min(.8,.55*wm)));gr.addColorStop(.6,rgba(pl.lit,.24*wm));gr.addColorStop(1,rgba(pl.lit,0));wg.fillStyle=gr;wg.fillRect(x-r,y-r,r*2,r*2)});
   g.save();g.globalCompositeOperation=LITE;put(wcv,v0,v1);g.restore()}
 /* ---- render the mine ----
-   In three parts, so that a change of floors can put two floors under one light: minePaint (everything painted; me draws the miner in his place), mineLamps with mineLight, mineAir (dust, eyes in the dark) */
+   In three parts, so that a change of floors can put two floors under one light: minePaint (everything painted; me draws the miner in his place), mineLamps with mineLight, mineAir (dust) */
 function renderMine(t){minePaint(t);const me=hisLamp(),L=mineLamps(),k=P.run?ease(P.run.q):0;
   // on the way to a far vein (trotCut) the lanterns fall behind, and for a moment there is nothing but him and the beam of his lamp
   if(k){L.forEach(l=>{l[3]*=1-k;if(l[4])l[4]*=1-k});me[2]*=1-.3*k;me[3]*=1-.85*k;me[4]*=1-.85*k}
@@ -3521,11 +3519,11 @@ function minePaint(t,me){const w=SW,h=SH,D=F.D,pl=mpal(D);
   F.beams.forEach((bm,i)=>{if(!bm.lamp)return;const px=((bm.lx??bm.x)-camX)*U;if(px<-U*2||px>w+U*2)return;tf(px,GY,U,()=>{lglow(0,-2.42,.5,'#ffd070',.5+.1*Math.sin(t*7+i))})});
   // wall crystal twinkles
   F.gl.forEach(([x,y,k,p])=>{const px=(x-camX)*U;if(px<-20||px>w+20)return;const tw=Math.sin(t*2+p);if(tw>.85)tf(px,GY,U,()=>twinkle(x-x,-y-.12,.07*(tw-.85)/.15*1.4,'#fffbe0'))});
-  mineLife(t);drawCrack(t);
+  mineLife(t);
   drawLift(t);drawCart(t);drawGate(t);
   F.veins.forEach(v=>{const px=(v.x-camX)*U;if(px>-1.6*U&&px<w+1.6*U)drawVein(v,t)});
   if(cur!==null&&cur<100){const v=F.veins[cur];tf((v.x-camX)*U,GY,U,()=>{g.save();g.scale(1,.16);rglow(0,.6,1.05,'#fff2a0',.28+.07*Math.sin(t*2.2));g.restore()})}
-  if(FT){drawFight(t);drawFightMine(t)}drawRocks(t);
+  if(FT){drawFight(t);drawFightMine(t)}else drawLiving(t);drawRocks(t);
   drawMineSecrets(t);drawPowerRing(t);
   drawLumps(0);if(me)me();else if(me===undefined)drawPlayer(true);drawChunk(t);drawLumps(1)}
 // lantern light: cool shadows, warm pools
@@ -3533,23 +3531,30 @@ function mineLamps(){const lights=[];F.beams.forEach(b=>{if(b.lamp)lights.push([
   if(gdOf(F.D)&&sealed(F.D)&&!(FT&&FT.w.g))lights.push([(F.gate.x-camX+.35)*U,GY-.7*U,1.7*U,.62,.3]);
   lights.push([(F.cart.x-camX+.39)*U,GY-1.35*U,1.75*U,.8,1],[(F.lift.x-camX)*U,GY+((LIN?LIN.dy:0)-1.4)*U,1.8*U,.9,.8]);{const o=F.D+1<=M.deep||(!sealed(F.D)&&canBuy(F.D+1));if(o)lights.push([(F.gate.x-camX)*U,GY-.6*U,1.7*U,.85,.7])}
   F.veins.forEach(v=>{if(v.lv||v.rich||v.t===3)lights.push([(v.x-camX)*U,GY-.95*U,(v.lv?1.7:1.25)*U,.8,v.t===3?0:.5])});
-  {const w=curW();if(FT)FT.foes.forEach(f=>{if(!f.dead)lights.push([(f.x-camX)*U,GY-.6*U,1.3*U,.75,f.el?.6:0])});else{const wd=curWd();if(wd&&(wd.w||wd.nz>.3))lights.push([(wd.x-camX)*U,GY-.6*U,(wd.w?1.3:1)*U,wd.w?.62:.4*Math.min(1,(wd.nz-.3)*3),wd.w&&wd.w.el?1:.15])}}
+  {const w=curW();if(FT)FT.foes.forEach(f=>{if(!f.dead)lights.push([(f.x-camX)*U,GY-.6*U,1.3*U,.75,f.el?.6:0])});else if(w)CR.m.forEach(m=>lights.push([(m.x-camX)*U,GY-.6*U,1.3*U,.62,m.el?1:.15]))}
   return lights}
 function mineAir(t){const w=SW,h=SH;
   // dust motes in the lamp light
   g.save();g.globalCompositeOperation='lighter';F.motes.forEach(([x,y,p])=>{const px=(x-camX+Math.sin(t*.3+p)*.3)*U,py=GY-((y+t*.05+p)%3.2)*U;if(px<0||px>w)return;
     const near=F.beams.some(b=>b.lamp&&Math.abs((b.lx??b.x)-x)<1.6)||Math.abs(x-P.x)<1.8;if(!near)return;g.fillStyle=`rgba(255,226,180,${.17+.13*Math.sin(t*3+p)})`;g.beginPath();g.arc(px,py,1.1,0,7);g.fill()});g.restore();
-  drawEyes(t);if(FT)drawFightUI(t);
+  if(FT)drawFightUI(t);
   if(F.time<10&&F.mined<F.quota&&!F.done){g.fillStyle=`rgba(200,30,20,${.1+.08*Math.sin(t*10)})`;g.fillRect(0,0,w,h)}
 }
 
 // a small brown bat, seen from the front; f: its wings, 1 up .. -1 down
 function bat(f){const w=new Path2D();for(const d of [-1,1]){w.moveTo(d*.12,-.1);w.quadraticCurveTo(d*.45,-.5*f-.16,d*.85,-.44*f-.1);w.quadraticCurveTo(d*1.25,-.44*f-.04,d*1.5,-.2*f+.1);w.quadraticCurveTo(d*1.22,-.12*f+.04,d*1.06,.3-.1*f);w.quadraticCurveTo(d*.84,.06-.08*f,d*.62,.32);w.quadraticCurveTo(d*.4,.12,d*.12,.26);w.closePath()}w._bb=[-1.5,-.6,1.5,.6];
   cel(w,'#5c4840',{sd:0});cel(SP([-.31,.04,-.31,-.16,-.38,-.56,-.12,-.33,.12,-.33,.38,-.56,.31,-.16,.31,.04,.2,.28,0,.36,-.2,.28]),'#8c7466',{sd:0});for(const d of [-1,1])fl(CIR(d*.13,-.05,.075),EYEC)}
-/* bats drifting near the ceiling and water drips from stalactites */
-function mineLife(t){const top=GY-3.2*U;
-  for(let i=0;i<2;i++){const L=F.len+6,bx=((t*(.55+i*.2)+i*9)%L)-3,px=(bx-camX)*U;if(px<-40||px>SW+40)continue;const py=top+(.55+.25*Math.sin(t*1.7+i*3)+i*.3)*U,fp=Math.sin(t*16+i*2);
-    tf(px,py,U*.18,()=>bat(.3+.7*fp))}
+// bats drift near the ceiling. One he taps starts up, swoops down and round and makes off with quick wings; after a while it drifts again (the butterflies of the valley do the same)
+const BATS=[0,1].map(()=>({ox:0,ph:0,t0:-9,dir:1,x:-99,a:-9})),BT={t:0};
+function bats(t){const now=TI.now(),dt=Math.min(.05,Math.max(0,now-BT.t)),L=F.len+6;BT.t=now;
+  BATS.forEach((b,i)=>{const e=now-b.t0,go=e>0&&e<2.8?ease((e-.16)/.4)*(1-e/2.8)**1.3:0,q=clamp((e-.1)/1.25,0,1),dive=Math.sin(Math.PI*q)**2;b.ox+=b.dir*dt*4.4*go;b.ph+=dt*22*go;
+    b.x=(((t*(.55+i*.2)+i*9+b.ox)%L)+L)%L-3;b.a=2.65-.25*Math.sin(t*1.7+i*3)-i*.3-(.62-.16*i)*dive+(e>0&&e<.16?.5*e:0);
+    const px=(b.x-camX)*U;if(px<-40||px>SW+40)return;const w=Math.sin(t*16+b.ph+i*2),up=e>0?clamp(1-Math.abs(e-.2)/.2,0,1):0;// wings high for the drop
+    tf(px,GY-b.a*U,U*.18,()=>bat(lerp(.3+.7*w,1.05,up)),b.dir*(.5*go-.5*dive*Math.cos(Math.PI*q)))})}
+function tapBat(wx,above){const now=TI.now(),hit=b=>Math.abs(b.x-wx)<.36&&Math.abs(b.a-above)<.32,b=BATS.find(hit);if(!b)return false;if(now-b.t0<.5)return true;
+  b.dir=b.x>=P.x?1:-1;b.t0=now;snd('bat',1,1,b.x);snd('flap',.3,1.5,b.x,.1);BATS.forEach(o=>{if(o!==b&&now-o.t0>2.8&&Math.abs(o.x-b.x)<1.3){o.t0=now+.16;o.dir=b.dir}});return true}
+/* the life of a floor that is only there to look at: the bats, and water dripping from the stalactites */
+function mineLife(t){const top=GY-3.2*U;bats(t);
   for(let i=0;i<F.stal.length;i+=4){const[x,l]=F.stal[i],px=(x-camX)*U;if(px<-10||px>SW+10||Math.abs(x-P.x)<.5||FT&&FT.foes.some(f=>Math.abs(f.x-x)<.9))continue;const ph=((t*.45+i*.37)%1),y0=top+l*U;
     if(ph<.75){const y=y0+ph*ph*3.2*U;if(y<GY)tf(px,y,U*.05,()=>{cel(SP([0,-1,.55,.1,0,.7,-.55,.1]),'#aee0ff',{sd:0,lw:.8})})}
     else{const k=(ph-.75)/.25;g.globalAlpha=1-k;tf(px,GY+.02*U,U,()=>{tf(0,0,.06+k*.16,()=>stk(EL(0,0,1,.3),.7,'#b8c8c4'))});g.globalAlpha=1}}}
@@ -3643,7 +3648,7 @@ const SV={stD:.085,stS:.085,stM:.1,stB:.15,stR:.07,land:.3,roll:.42,swL:.2,swM:.
   ratA:.2,ratH:.15,ratD:.24,ratC:.26,bruA:.28,bruC:.26,bruH:.2,bruD:.32,kinA:.32,kinC:.3,kinH:.22,kinD:.4,kinL:.34,stomp:.45,
   boom:.62,splat:.42,fuse:.18,slam:.62,smoke:.4,stoneUp:.42,fire:.44,fireL:.5,cloud:.36,bolt:.56,zap:.36,heal:.4,drink:.42,glass:.3,
   ui:.3,no:.26,coin:.3,buy:.42,pay:.5,equip:.4,charm:.42,page:.38,unlock:.6,doorO:.36,doorC:.32,lever:.5,lift:.5,liftL:.6,gate:.34,anv:.34,forge1:.62,rig:.5,rigUp:.38,
-  bubble:.2,rustle:.4,creak:.36,tock:.36,snap:.55,thud:.45,flap:.34,mole:.26,pop:.4,cluck:.42,meow:.42,bell:.6,tweet:.5,
+  bubble:.2,rustle:.4,creak:.36,ladr:.3,bat:.09,tock:.36,snap:.55,thud:.45,flap:.34,mole:.26,pop:.4,cluck:.42,meow:.42,bell:.6,tweet:.5,
   tic:.3,note:.5,good:.42,go:.5,gem:.42,joy:.45,lvl:.42,won:.7,lost:.62,relic:.7,rail:.4,nail:.5};
 // the pick in the rock, two or three times a second: strong and weak in turn, never twice the same, so that it is a rhythm and not a noise
 let KNK=0;const knock=()=>snd('pick',((KNK^=1)?.86:.56)+Math.random()*.16);
@@ -3657,7 +3662,7 @@ let SB=null,SBUS=null,SLIVE=0,SACT=0;const SLT={},STK={};
 const VOL=(()=>{try{const v=JSON.parse(localStorage.getItem('deepshift-sound'));if(v&&v.s>=0&&v.m>=0)return{s:Math.min(1,v.s),m:Math.min(1,v.m)}}catch(e){}return{s:.7,m:.7,n:1}})(),volGain=v=>v>0?(v/.7)**2:0;
 function volSet(k,v){VOL[k]=v;delete VOL.n;if(k==='s'&&SBUS)SBUS.gain.setTargetAtTime(volGain(v),ac.currentTime,.02)}
 function volKeep(){try{localStorage.setItem('deepshift-sound',JSON.stringify({s:+VOL.s.toFixed(3),m:+VOL.m.toFixed(3)}))}catch(e){}}
-function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='../v2/sfx.js?v=7';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
+function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='../v2/sfx.js?v=8';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
 // decoding needs no tap, so the very first tap can already be heard
 function sndDec(){if(SB||!window.SFXD)return;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc;try{dc=OC?new OC(1,64,44100):ac}catch(e){dc=ac}if(!dc)return;
   SB={};const D=window.SFXD,q=[];for(const k in D)D[k].forEach((b,i)=>q.push([k,i,b]));window.SFXD=null;
@@ -3727,6 +3732,8 @@ function nearest(){
   const gr=sealed(F.D)&&gdOf(F.D)?2.25:1.15;if(b===null&&Math.abs(P.x-F.gate.x)<gr)b=300;
   // half a step more or less changes nothing: what was in reach stays so until he has clearly left it, or stands before something else
   if(b===null&&cur!==null){const d=x=>Math.abs(P.x-x),m=.4;if(cur<100?F.veins[cur]&&d(F.veins[cur].x)<VSIDE+.1+m:cur===200?d(F.lift.x)<.95+m:cur===100?P.x>F.cart.x-2.4-m&&P.x<F.cart.x+1.15+m:cur===300&&d(F.gate.x)<gr+m)b=cur}
+  // an elite waits for him, so it has options of its own, unless the rock he is at is nearer
+  if(CR&&CR.w.el&&CR.F===F&&!(b!==null&&b<100&&b===cur&&P.st>DW)){const d=Math.abs(P.x-CR.w.x);if(d<(cur===400?2.3:1.9)&&(b===null||b>=100||d<bd||d<1.35&&bd>.5))b=400}
   return b;
 }
 function worldLen(){return scene==='town'?TOWN.len:scene==='hall'?hallLay().len:F.len}
@@ -3761,15 +3768,16 @@ function tapWorld(sx,sy){
   if(tapMineSecret(wx,above))return;
   cur=nearest();
   // of a creature and the rock he works on, the one nearer to the finger
-  const w=curW(),v=cur!==null&&cur<100?F.veins[cur]:null,dw=w&&above>-.1&&above<1.5?Math.abs(wx-w.x):9,dv=v&&above>-.1&&above<2.2?Math.abs(wx-v.x):9;
-  if(dw<.95&&dw<dv){const now=performance.now(),nc=carried().length;
-    // an elite: the miner says what it carries, once he has the eye for it, and what's at stake on his belt. A second tap means "go"
-    {const eye=w.el&&apprEye();if(w.el&&(nc||eye)&&!(w.wn&&now-w.wn<(eye?9000:6000))){w.wn=now;const a=eye?`That one carries ${prizeN(prizeOf(w))}.`:'That one glows.',b=nc?` If it beats me, I lose ${beltN(nc)}.`:'';mSay(a+b,eye?4.8:3.6);snd('stag',.35,1.4);return}}
+  const w=curW(),v=cur!==null&&cur<100?F.veins[cur]:null,dw=crHit(wx,above),dv=v&&above>-.1&&above<2.2?Math.abs(wx-v.x):9;
+  if(dw<.75&&dw<dv){
+    // an elite: the miner says first what it carries, once he has the eye for it, and what's at stake on his belt. A second tap means "go"
+    if(w.el&&cur!==400&&(carried().length||apprEye())&&!(w.wn&&performance.now()-w.wn<9000)){elSay(w,1);return}
     const sd=w.x>=P.x?1:-1;P.target=clamp(w.x-sd*(EN[w.k].range*(w.el?1.14:1)+.5),.5,F.len-.5);P.goal=400;return}
   if(dv<.95){if(atWork())powerTap(v);else if(!P.mv)P.st=DW;return}
   if(above<-.1)return;
   // the way down, and over its board the ladder up
   const gx=F.gate.x,gk=sealed(F.D)&&gdOf(F.D);
+  if(!(cur===300&&Math.abs(wx-gx)<.95)&&tapBat(wx,above))return;// in front of the signs he stands at, a press is meant for the signs
   if(wx>gx-1.05&&wx<gx+(gk?1.4:1.05)&&above<3.1){if(cur!==300)far(gx);else if(!P.mv){if(F.D>1&&Math.abs(wx-gx)<.75&&above>(sealed(F.D)&&!gk?1.7:2.09)&&!(gateLook().ok&&F.D>=M.deep&&above>2.45))ladderTo(-1);else if(gk)wakeGd();else if(sealed(F.D))gdSay();else ladderTo(1)}return}
   const o=[...F.veins.map(v=>[v.x,.85,v.lv?2.8:1.4,v]),[F.lift.x,.9,3.6,200],[F.cart.x,1.6,2.6,100]].find(o=>Math.abs(wx-o[0])<o[1]&&above<o[2]);
   if(o&&(typeof o[3]==='number'?cur!==o[3]:o[3]!==v))far(o[0])
@@ -3804,9 +3812,8 @@ const beltN=n=>n>2?`all ${n} charms on my belt`:n>1?'both charms on my belt':'th
 // how strong the guardian is next to you, as 1-3 skulls on its plaque: your time to beat it against how long you'd last
 function gdSkulls(D){const k=gdOf(D);if(!k)return 3;const e=EN[k],dps=pDmg()*(1.35+pCrit()*(CRIT-1))/pCyc(),ttk=(e.hp*1.35)/dps,inc=e.dmg*1.4/2.6*.6,surv=pMaxHp()/inc,r=surv/ttk;return r>=1?1:r>=.55?2:3}
 function gdSay(){const k=gdOf(F.D);if(!k){mSay(pick(['Caved in. No way past this yet.','Solid rock all the way down. Not yet.']),3.2);return}
-  if(!M.tutF){mSay('Something huge is asleep in there. Better learn to fight first.',4);return}
   const nc=carried().length;mSay(nc?`The ${EN[k].n}. If he beats me, I lose ${beltN(nc)}.`:`The ${EN[k].n}. He won't let anyone past him.`,4.2)}
-function wakeGd(){const k=gdOf(F.D);if(!k||!M.tutF||FT||!sealed(F.D))return;startFight({k,c:1,el:0,g:F.D,x:F.gate.x-.08})}
+function wakeGd(){const k=gdOf(F.D);if(!k||FT||!sealed(F.D))return;startFight({k,c:1,el:0,g:F.D,x:F.gate.x-.08})}
 const mxNeed=l=>Math.round(25*1.3**l);
 function minerXp(n){const m=M.mx;if(F)n*=ds(F.D)**.18;m.xp+=n;let up=0;while(m.xp>=mxNeed(m.lv)){m.xp-=mxNeed(m.lv);m.lv++;up++}
   if(up){snd('lvl');if(FT){FT.lvl=m.lv;return}if(F&&scene==='mine')float(P.x,2.2,'Miner Lv '+m.lv+'!','#c6f08a',1);else toast('Miner Lv '+m.lv+'!')}}
@@ -3820,8 +3827,7 @@ function enterFloor(D,byLift,dir){if(room)leaveRoom(1);const lad=byLift===2,lft=
   WD=F;P.x=5.05;P.face=1;P.target=null;P.goal=null;if(!lad)camX=0;pk=null;rDirty=true;
   if(lft)F.bits=1;else newBits();
   if(lft)rideIn(dir||1);else if(!lad&&M.wv[D]==null)besideVein();
-  // the first creature: floor 2 is already restless when you first reach it, so it wakes after a minute or so of work
-  if(!M.tutF&&D===2){const wd=wdOf(2);if(!wd.w)wd.nz=Math.max(wd.nz,.62)}
+  moveIn(D,byLift||1);
   if(!byLift)floorNews(D);save()}
 // harder steel from the Forge: the smith's bits are fitted on this floor's rigs when you arrive (by lift: when he has come to his vein), with the milestone fanfare
 function newBits(){const D=F.D,fd=M.forge.steel,df=M.dfit||(M.dfit={});if((df[D]||0)<fd&&F.veins.some(v=>v.lv)){const nw=performance.now();F.veins.forEach(v=>{if(v.lv){v.fan=nw;v.fanS=1;float(v.x,rigTop(v)+.5,'New bit!','#c6f08a',1)}});setTimeout(()=>mSay("The smith's new drill bits, fitted on every rig.",3.6),900)}df[D]=fd}
@@ -3983,7 +3989,7 @@ function tripSide(x,y,face,gy,o){const px=(x-camX)*U,h=Math.max(0,y-gy),ov=clamp
   PKF=M.forge.steel|0;g.save();g.translate(px,GY+(.1-y)*U);g.scale(o.sx||1,o.sy||1);
   drawChar(0,0,U*.98,Object.assign(playerLook(),{face,fr:o.fr||0,mv:false,mw:o.mw||0,sm:1,lampA:o.lamp,tool:null,pack:o.tool,hands:o.hands,lean:o.lean||0,glow:true,nb:1,shA:.001}));g.restore()}
 function tripStep(dt){const T=TRP,S=T.S;if(T.sz!==scrKey()){tripEnd();return}// the phone was turned: he is simply there
-  const q=T.t+=dt,s=(n,at,...a)=>{if(T.n<n&&q>=at){T.n=n;snd(...a)}};s(1,S.a,'stM',3);s(2,S.b-.02,'creak',.4,1.1);
+  const q=T.t+=dt,s=(n,at,...a)=>{if(T.n<n&&q>=at){T.n=n;snd(...a)}};s(1,S.a,'stM',3);s(2,S.b-.02,'ladr');
   if(T.asc){for(let j=0,u=1;j<T.m;j++){while(u>0&&climbW(1-u)*T.m<j+.05)u-=.01;s(3+j,S.b+(1-u)*(S.d-S.b),'stB',.8,1+.05*(j%3))}}else{s(3,S.c+.05,'roll',.3,.9);s(4,S.d-.04,'land',.4,.95)}
   if(!T.pic){camX+=(clamp(T.gx+.85-VW/2,0,Math.max(0,F.len-VW))-camX)*Math.min(1,dt*9);
     if(q>=S.p){if(T.asc)T.gt=gateTop(gateLook());T.D0=F.D;T.dk=mineDark();T.lamps=mineLamps();T.Hp=Math.round(T.H*U*dpr)/dpr;T.dy=T.asc?0:T.Hp;
@@ -4123,7 +4129,7 @@ function rideStep(dt){const T=TRP,S=T.S;if(T.sz!==scrKey()){if(T.lift===1)rideGo
   else{s(1,S.a-.03,'liftL');s(2,S.a,'gate',.8,1,undefined,0,1);s(3,S.c+.01,'stM',2);T.film=cageOn(q,1).film;if(q>=S.e)rideEnd()}}
 function rideGo(){const T=TRP;TRP=null;if(!T.D){goUp(1);return}enterFloor(T.D,1,T.dir);TRP.own=T.own;hud()}
 function rideEnd(){const T=TRP;TRP=null;P.x=T.x1;P.face=1;P.fr=2.2;P.mw=1;LND=performance.now();snd('land',.35,1.1);floorNews(F.D);const v=F.veins[M.wv[F.D]|0];
-  if(!T.own&&v)trotTo(clamp(v.x-VSIDE,.5,F.len-.5),M.wv[F.D]|0);
+  if(!T.own&&v){const x=clamp(v.x-VSIDE,.5,F.len-.5),w=curW();if(!w||w.x-3.6>x)trotTo(x,M.wv[F.D]|0);else if(w.x-3.6>P.x+.4)trotTo(w.x-3.6,null)}// somebody in his way: he stops where he sees it
   P.mv=P.target!==null}
 // he goes to a vein by himself, at a light trot. A way of more than a picture's width is cut short: the lanterns are left behind, for a moment he runs in the light of his own lamp, and when the next ones come up his vein is a few steps ahead. An arrow or a tap takes over at any moment
 const farWay=d=>d>Math.max(9.5,.8*VW+5.3);
@@ -5367,8 +5373,8 @@ function potArt(k){ICO(k)}
 function coinIco(){tf(0,0,1.12,()=>ICO.mini('coin'))}
 function manaDrop(){ICO('mana')}
 /* ---------- POTIONS & SPELLS: inside the alchemist's shop. The potion shelf on the wall, each bottle with its price tag; your belt on two pegs
-   with three pockets and two scroll loops; the spell book open on a lectern. Tap a bottle to read it and again to pocket it, a pocket to put
-   its bottle back, a corner of the book to turn the page, and the seal to learn the spell or ready it ---------- */
+   with three pockets and two scroll loops; the spell book open on a lectern. Tap a bottle to read it and again to pocket it, a pocket to
+   hear what is in it, a corner of the book to turn the page, and the seal to learn the spell or ready it ---------- */
 // The alchemist stands in front: beside the shelf on a wide screen, under the book and turned to it on a tall one. The book lies on a lectern where
 // there is room for one, else on a board (L.led) that is fixed to the wainscot's rail (L.wy: its middle)
 function apothLay(u,fy){const land=SW>SH,low=bkLow(),top=Math.round(hudBot())+10,sb=$('snd').getBoundingClientRect();let L;
@@ -5491,19 +5497,19 @@ function apBook(L,t){const B=L.book,V=room.ap,k=SPK[V.pg],S=SPELL[k],own=!!M.spl
     const p=new Path2D();p.moveTo(...pt(28,-4));p.quadraticCurveTo(...pt(18,8),...pt(18.5,18.5));p.quadraticCurveTo(...pt(8,18),...pt(-4,28));p.closePath();p._bb=[Math.min(ox,ox-d*24*z),y1-24*z,Math.max(ox,ox-d*24*z),y1];cel(p,'#e8d8b4',{sd:2,dx:d,lw:1})});g.restore();addHot(d<0?X0-6:x1-20-20*z,y1-44*z,40+20*z,24+44*z,()=>apFlip(d))});
   SPK.forEach((q,i)=>fl(CIR((x0+B.cx)/2+(i-1.5)*12*z,y1-15*z,(i===V.pg?3.6:2.6)*z),i===V.pg?'#6a3a2a':'rgba(106,58,42,.45)'));
   {const hh=Math.max(18*z,20);addHot(B.cx+8,sy-hh,B.w/2-30*z,2*hh,()=>apSeal(k))}}
-// a bottle bought flies from the shelf into its pocket; one put back flies home
+// a bottle bought flies from the shelf into its pocket
 function apFly(L,t){const V=room.ap,F=V.fly;if(!F)return;const e=(t-F.t0)/.42;if(e>=1){V.fly=null;return}const s=L.shelf,b=L.belt,ax=s.xs[POTK.indexOf(F.k)],ay=s.y-.38*s.S,bx=b.pk[F.to],by=apSag(b,bx)+3+.44*b.R,
-    k=F.dir>0?e:1-e,x=lerp(ax,bx,ease(k)),y=lerp(ay,by,ease(k))-Math.sin(Math.PI*k)*40,sc=lerp(s.S,1.5*b.R,ease(k));pic(F.k,x,y,s.S,()=>potArt(F.k),sc/s.S,Math.sin(Math.PI*k)*.5*F.dir)}
+    x=lerp(ax,bx,ease(e)),y=lerp(ay,by,ease(e))-Math.sin(Math.PI*e)*40,sc=lerp(s.S,1.5*b.R,ease(e));pic(F.k,x,y,s.S,()=>potArt(F.k),sc/s.S,Math.sin(Math.PI*e)*.5)}
 function apIdle(){if(!M.apV)return "Potions go in your pockets, three at most. Spells stay with you for good.";if(!pkN())return 'Empty pockets? Down there, one Tonic is the difference.';
-  return pkN()<3?'Tap a bottle to read it, again to pocket it.':'Full pockets. Tap one to put its bottle back.'}
+  return pkN()<3?'Tap a bottle to read it, again to pocket it.':'Full pockets! You are ready for anything down there.'}
 function apTapPot(k){const V=room.ap,P0=POT[k],pr=potPrice(k);
-  if(V.sel!==k){V.sel=k;V.cf=null;snd('glass');say(`${P0.n}. ${P0.d}\n${pkN()<3?(M.coins>=pr?'Tap it again to pocket it.':`${fmt(pr)} coins. Your rigs will get you there.`):'Your pockets are full. Tap one to put it back.'}`);return}
-  const i=M.pk.findIndex(p=>!p);if(i<0){say('Your pockets are full. Tap one to put it back.');room.shake=5;return}
+  if(V.sel!==k){V.sel=k;V.cf=null;snd('glass');say(`${P0.n}. ${P0.d}\n${pkN()<3?(M.coins>=pr?'Tap it again to pocket it.':`${fmt(pr)} coins. Your rigs will get you there.`):'All three pockets are full.'}`);return}
+  const i=M.pk.findIndex(p=>!p);if(i<0){say('All three pockets are full.');room.shake=5;return}
   if(M.coins<pr){say(`That's ${fmt(pr)} coins. Your rigs will get you there.`);room.shake=5;return}
-  M.coins-=pr;M.pk[i]={k,p:pr};V.fly={k,to:i,dir:1,t0:performance.now()/1000};V.bump[k]=performance.now()/1000;snd('buy');snd('glass',1,1,undefined,.16);save();
+  M.coins-=pr;M.pk[i]={k};V.fly={k,to:i,t0:performance.now()/1000};V.bump[k]=performance.now()/1000;snd('buy');snd('glass',1,1,undefined,.16);save();
   say(pkN()>=3?`${P0.n}, pocketed. That's all three.`:`${P0.n}, pocketed.`)}
 function apTapPocket(i){const V=room.ap,it=M.pk[i];if(!it){say(V.sel?'An empty pocket. Tap the bottle you want.':apIdle());return}
-  M.pk[i]=null;M.coins+=it.p||0;V.fly={k:it.k,to:i,dir:-1,t0:performance.now()/1000};snd('glass',.8);save();say(it.p?`${POT[it.k].n}, back on the shelf. Your coins too.`:`${POT[it.k].n}, back on the shelf.`)}
+  V.sel=it.k;V.cf=null;snd('glass',.8);say(`${POT[it.k].n}. ${POT[it.k].d}`)}
 function apTapScroll(j){const k=M.spE[j];if(!k){say(Object.keys(M.spl).length?'An empty loop. Turn to a spell you know and ready it.':'Learn a spell from the book, and its scroll goes here.');return}room.ap.pg=SPK.indexOf(k);room.ap.flip=performance.now()/1000;snd('page');say(`${SPELL[k].n}. ${SPELL[k].d}`)}
 function apFlip(d){const V=room.ap;V.pg=clamp(V.pg+d,0,SPK.length-1);V.cf=null;V.flip=performance.now()/1000;snd('page');const S=SPELL[SPK[V.pg]];say(`${S.n}. ${S.d}`)}
 function apSeal(k){const V=room.ap,S=SPELL[k];
@@ -5557,6 +5563,7 @@ function buildPanel(key){
   else if(key==='lad'||key==='gate'){const u=F.D>1?`<button class="btn gold up" data-a="ladup">Go up<small>floor ${F.D-1}</small></button>`:'';
     panel.innerHTML=key==='lad'?`<div class="btns">${u}<button class="btn gold" data-a="buyfl">Go down<small>floor ${F.D+1}</small></button></div>`:`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns">${u}<button class="btn gold" data-a="buyfl" id="pb"></button></div>`}
   else if(key==='cart'){panel.innerHTML=`<h3 class="solo" style="font-size:18px">Supply cart</h3><div class="cartg">`+RUPS.map((u,i)=>`<button class="btn" data-a="r${i}" id="rb${i}"></button>`).join('')+`</div>`}
+  else if(key==='foe')panel.innerHTML=`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns"><button class="btn gold" data-a="fight">Fight it</button></div>`;
   else if(key.endsWith('s')){panel.innerHTML=`<div class="row2"><h3 id="pt"></h3><button class="btn dark mode" data-a="mode" id="pm"></button></div><div class="sm" id="pi"></div><div class="btns"><button class="btn" data-a="up" id="pu"></button></div>`}
   else panel.innerHTML=`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns"><button class="btn" data-a="build" id="pb"></button></div>`;
 }
@@ -5564,7 +5571,7 @@ function updPanel(){
   if(scene==='hall'){panel.classList.add('hide');hint.style.display='none';pk=null;return}
   const off=()=>{panel.classList.add('hide');hint.style.display='none';pk=null};if(paused()||P.run){off();return}
   const t=cur;let key=null;
-  if(t!==null){if(scene==='town')key='b'+t;else if(t===100)key='cart';else if(t===200)key='lift';else if(t===300)key=F.D<M.deep&&F.D>1||performance.now()-LND>450?F.D<M.deep?'lad':'gate':null;/* what costs something never slides under a thumb that is still down */else if(t<100)key='v'+t+(F.veins[t].lv?'s':'n')}
+  if(t!==null){if(scene==='town')key='b'+t;else if(t===100)key='cart';else if(t===200)key='lift';else if(t===300){const dn=F.D<M.deep&&!sealed(F.D);key=dn&&F.D>1||performance.now()-LND>450?dn?'lad':'gate':null}else if(t===400)key='foe';/* what costs something never slides under a thumb that is still down */else if(t<100)key='v'+t+(F.veins[t].lv?'s':'n')}
   // what he only walks past says nothing. But a panel that is up stays up for as long as he is in reach of its thing, however he moves there
   if(scene==='mine'&&P.mv&&P.set==null&&(key===null||key!==pk)){off();return}
   if(key!==pk||(!key&&!panel.classList.contains('hide'))){pk=key;buildPanel(key)}
@@ -5573,7 +5580,7 @@ function updPanel(){
   if(scene==='town'||key==='lad')return;
   if(key==='gate'){const D=F.D+1,b=$('pb');$('pt').textContent='Floor '+D;
     if(sealed(F.D)){const k=gdOf(F.D);$('pt').textContent=k?EN[k].n:'Caved in';if(!k){$('pi').textContent=`Solid rock. No way below floor ${F.D} yet.`;if(b)b.remove();return}
-      const nc=carried().length;setH($('pi'),!M.tutF?'Learn to fight first: something stirs on floor 2.':nc?`Lose, and the ${nc>1?nc+' charms':'charm'} on your belt ${nc>1?'are':'is'} gone for good.`:`Beat him to open the way to floor ${D}.`);setH(b,'Wake him');b.disabled=!M.tutF;return}
+      const nc=carried().length;setH($('pi'),nc?`Lose, and the ${nc>1?nc+' charms':'charm'} on your belt ${nc>1?'are':'is'} gone for good.`:`Beat him to open the way to floor ${D}.`);setH(b,'Fight him');b.disabled=false;return}
     const c=floorCost(D),gm=floorGems(D),req=[];
     const OK='<svg class="tk" viewBox="0 0 16 16"><path d="M3 8.5 L6.5 12 L13 4" fill="none" stroke="#3e6a2e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',NO='<svg class="tk" viewBox="0 0 16 16"><path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="#8a3a2a" stroke-width="2.4" stroke-linecap="round"/></svg>';
     if(gm)req.push(`${gm} gems ${M.gems>=gm?OK:NO}`);
@@ -5581,6 +5588,7 @@ function updPanel(){
     setH(b,`Buy floor ${D}<small>${fmt(c)} coins${gm?' + '+gm+' gems':''}</small>`);b.disabled=!canBuy(D);return}
   if(key==='cart'){RUPS.forEach((u,i)=>{const b=$('rb'+i),l=u.k==='over'?R.over:R.ups[u.k],mx=u.max&&l>=u.max,c=rupCost(u);
     setH(b,`${u.sn}<span class="pr">${l&&u.k!=='over'?`<span class="lvb">${l}</span>`:''}<small${mx?'':' class="coin"'}>${mx?'Max':fmt(c)}</small></span>`);b.disabled=mx||M.coins<c});return}
+  if(key==='foe'){const w=CR.w,nc=carried().length;$('pt').textContent=(w.af?AFX[w.af].n+' ':'')+EN[w.k].n;setH($('pi'),(apprEye()?`It carries ${prizeN(prizeOf(w))}.`:'It guards a relic.')+(nc?` Lose, and the ${nc>1?nc+' charms':'charm'} on your belt ${nc>1?'are':'is'} gone for good.`:''));return}
   const v=F.veins[t],vt=VT[v.t];
   if(v.lv){const n=upN(v),c=upCost(v,n),nm=nextMs(v.lv);
     $('pt').textContent=`${vt.n} rig · Lv ${v.lv}`;setH($('pm'),(mode==='max'?'Max':'×'+mode)+' <svg class="tk" viewBox="0 0 16 16"><path d="M12.5 6 A5 5 0 1 0 13 10 M12.8 2.6 L12.6 6.2 L9.2 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
@@ -5592,7 +5600,7 @@ function updPanel(){
     {setH(b,`Build a drill rig<small>${fmt(c)} coins · mines ${fmt(rateAt(v,1))}/s</small>`);b.disabled=R.cash<c||F.done}}
 }
 // the next goal, as chalked on the lift room's board and said by the miner when idle
-function goalText(say){const D=M.deep+1;if(!M.tutF&&M.deep>=2)return say?'something stirs on floor 2. I can hear it':'something stirs on floor 2';
+function goalText(say){const D=M.deep+1;
   if(sealed(M.deep)){const k=gdOf(M.deep);return k?(say?`the ${EN[k].n}. He sleeps across the shaft on floor ${M.deep}`:`beat the ${EN[k].n}`):say?`nothing. Solid rock below floor ${M.deep}`:`solid rock below ${M.deep}`}
   const c=floorCost(D),gm=floorGems(D);return say?`floor ${D}. That's ${fmt(c)} coins${gm?` and ${gm} gems`:''}`:`floor ${D} · ${fmt(c)}${gm?` + ${gm} gems`:''}`}
 // what the miner mutters when you stand still for a while: [id, line, once]
@@ -5605,7 +5613,7 @@ function idleHint(){
     return ['goal','Next up: '+goalText(1)+'.']}
   if(scene==='mine'&&F){const D=F.D+1,anyRig=Object.values(M.fl).some(f=>f.some(v=>v[2]>0));
     if(!anyRig)return ['rig0',"A drill rig on one of these veins would keep digging while I'm away."];
-    if(D>M.deep&&sealed(F.D)&&gdOf(F.D)&&M.tutF)return ['gd'+F.D,`The ${EN[gdOf(F.D)].n} sleeps in that shaft. I'll wake him when I'm ready.`,1];
+    if(D>M.deep&&sealed(F.D)&&gdOf(F.D))return ['gd'+F.D,`The ${EN[gdOf(F.D)].n} sleeps in that shaft. The only way down is past him.`,1];
     if(D>M.deep&&canBuy(D)&&cur!==300)return ['buy'+D,`I can afford floor ${D}. The shaft's right beside the lift.`]}
   return null}
 let lastIn=performance.now();['pointerdown','keydown'].forEach(n=>addEventListener(n,()=>{lastIn=performance.now()},true));
@@ -5642,6 +5650,7 @@ function act(a){
   if(/^lf\d+$/.test(a)){const D=+a.slice(2);if(D===F.D){mSay(pick([`This is floor ${D}.`,`Already on floor ${D}.`]),2.2);snd('ui')}else rideTo(D);return}
   if(a==='buyfl'){if(sealed(F.D))wakeGd();else nextFloor();return}
   if(a==='ladup'){ladderTo(-1);return}
+  if(a==='fight'){if(cur===400&&!P.mv)startFight();return}
   if(a==='mode'){mode=mode===1?10:mode===10?'max':1;pk=null;updPanel();return}
   const v=cur!==null&&cur<100?F.veins[cur]:null;
   if(a==='build'&&v&&!v.lv){const c=buildCost(v);if(R.cash<c)return;R.cash-=c;v.lv=1;M.fl[F.D][cur][2]=1;rDirty=true;minerXp(3);burst(v.x,1,'#e8c27e',12);float(v.x,rigTop(v)+.5,'Rig built!','#c6f08a',1);snd('rig')}
@@ -5671,7 +5680,7 @@ function hud(){
   const mx=M.mx,pct=Math.min(100,mx.xp/mxNeed(mx.lv)*100);
   $('hq').style.visibility='visible';setH($('qt'),Math.floor(pct)+'%');setH($('tm'),'Miner Lv '+mx.lv);$('tm').classList.remove('low');
   $('qf').style.width=pct+'%';$('qb').classList.remove('met');$('desc').style.display='none';
-  const r1=$('hr1');setH($('c1'),runN(fmt(M.coins)));setH($('c1s'),runN(`+${fmt(allRate()+HA)}/s`));wide($('hl'),M.coins>=1e15);
+  const r1=$('hr1');setH($('c1'),runN(fmt(M.coins)));setH($('c1s'),runN(`+${fmt(allRate())}/s`));wide($('hl'),M.coins>=1e15);
   if(r1.dataset.ic!=='gem')r1.dataset.ic='gem';setH($('d1'),runN(fmt(M.gems)));setH($('d1s'),'gems');wide(r1,M.gems>=1e3);hudIcon('coin');
 }
 
@@ -5681,7 +5690,7 @@ function fxTick(dt){for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=d
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=9*dt;if(p.l?lumpStep(p,dt):p.t>.8||p.y<-.2)parts.splice(i,1)}}
 function update(dt){
   mvUpd();rushUpd();rT+=dt;M.coins+=allRate()*dt;for(let i=0;i<4;i++)M.ore[i]+=ORC[i]*dt;
-  wT+=dt;if(wT>1){noiseTick(wT);wT=0;achPoll()}
+  wT+=dt;if(wT>1){wT=0;achPoll()}
   if(mg){mgUpdate(dt);return}
   if(room){roomUpdate(dt);return}
   if(TRP){(TRP.lift?rideStep:tripStep)(dt);fxTick(dt);return}
@@ -5699,6 +5708,7 @@ function update(dt){
   if(P.mv){const f0=P.fr;P.fr+=dt*8.8*Math.sqrt((P.set!=null?2.6:spd)/2.4);if(footDown(f0,P.fr))snd(scene==='town'?'stD':scene==='hall'?'stS':'stM')}
   if(scene==='town')smithBeat();
   P.swing=Math.max(0,P.swing-dt*4.5);
+  if(scene==='mine'&&F){crStep(dt);if(FT)return;const wd=wdOf(F.D);if(!wd.w&&M.tutF&&(wd.wk=(wd.wk||0)+dt*rMul('nz'))>(wd.T=wd.T||rand(200,320)))moveIn(F.D)}
   cur=nearest();
   if(scene==='mine'&&F&&P.st>=DW+.1&&cur!==null&&cur<100&&Math.abs(P.x-F.veins[cur].x)<VNEAR)P.set=clamp(F.veins[cur].x+P.face*VGO,.5,F.len-.5);
   else if(scene==='mine'&&F&&P.st>=DW+.1&&cur===500&&F.chunk&&Math.abs(P.x-F.chunk.x)<.7)P.set=besideCh(P.face);
@@ -5710,9 +5720,10 @@ function update(dt){
     // he comes to the rock with the tool on his shoulder: the first blow starts from there
     else{P.swingT=CHT*.42;P.pow=PW.in=0;PW.t=P.mv?0:PW.t+dt;PW.ph=PWS;PW.n=0;PW.tap=PW.hit=-1;PW.streak=0}
   }
-  HA*=Math.exp(-dt/10);HSHK=Math.max(0,HSHK-dt);if(F&&F.crk&&(F.crk.t+=dt)>.9)F.crk=null;fxTick(dt);
-  if(CREV&&((CREV.t+=dt)>2.6||FT||P.mv||scene!=='mine'))CREV=null;
-  const len2=worldLen(),fx=CREV&&CREV.t<1.7?CREV.x:P.x,tgt=len2<=VW?(len2-VW)/2:clamp(Math.max(fx-VW/2,scene==='mine'&&cur===100?F.cart.x+1.35-VW:-9),0,len2-VW);/* at the supply cart the whole cart stays in the picture */camX+=(tgt-camX)*Math.min(1,dt*7);if(window.__camX!==undefined)camX=window.__camX;
+  HSHK=Math.max(0,HSHK-dt);if(F&&F.crk&&(F.crk.t+=dt)>.9)F.crk=null;fxTick(dt);
+  // while he walks, the picture leads a little to the side where a creature is: he sees it before it sees him
+  {let w=0;if(scene==='mine'&&CR&&CR.F===F&&(P.mv||P.st<1.4||CR.see||CR.w.tut)){const q=CR.w.x-P.x,a=Math.abs(q);w=Math.sign(q)*clamp(a+.75-VW/2,0,VW*.34)*ease((7.6-a)/2)}LEAD+=(w-LEAD)*Math.min(1,dt*3.4)}
+  const len2=worldLen(),tgt=len2<=VW?(len2-VW)/2:clamp(Math.max(P.x+LEAD-VW/2,scene==='mine'&&cur===100?F.cart.x+1.35-VW:-9),0,len2-VW);/* at the supply cart the whole cart stays in the picture */camX+=(tgt-camX)*Math.min(1,dt*7);if(window.__camX!==undefined)camX=window.__camX;
 }
 
 /* ---------- render ---------- */
@@ -6222,7 +6233,7 @@ const pCyc=()=>Math.max(.18,wpn().cyc/(1+.03*lvB('agi'))/(FT&&FT.haste>0?1.3:1)/
 const pParry=()=>Math.min(.55,(.17+.005*lvB('agi'))*rMul('parryW'));
 const pCrit=()=>Math.min(.6,.02*lvB('app')+rAdd('crit'));
 const lootMul=()=>1+.05*lvB('app');
-// Gold in Ore Sort: he can tell which relic an elite carries before he fights it. It is rolled when the creature wakes, by the same pure luck as ever, and a lost fight leaves it there
+// Gold in Ore Sort: he can tell which relic an elite carries before he fights it. It is rolled when the creature moves in, by the same pure luck as ever, and a lost fight leaves it there
 const apprEye=()=>medals('app')>=3,prizeOf=w=>w.rl||(w.rl=dropRoll()),prizeN=r=>r.lb==='br'?`a piece of the ${RELIC[r.k].n}`:aan(relName(r));
 const CRIT=2.2;
 // breath: the miner's one fighting resource, brass pips on his card. Guards, heavy swings, skills and the potion spend it;
@@ -6232,42 +6243,66 @@ const staMax=()=>5+Math.round(rAdd('sta')),STAR=.62,WBR=3,HVY=2;// WBR: behind t
 let FT=null;          // the fight in progress (null when none)
 const fui=$('fui');
 
-/* ---- wanderers: on floors you own, a creature crawls out of a wall every few minutes and waits for you ---- */
-/* ---- mining noise: working a floor makes noise. There is no bar: a crack creeps up the wall, dust sifts down, loose stones tremble.
-   When the noise is full, eyes glint in the crack and an encounter waits there. One per floor; it never interrupts anything ---- */
-const NZ={swing:.003,tap:.0145,rig:.0005};
-const nzMul=()=>rMul('nz');
+/* ---- the creatures of the mine ---- nothing calls them and no counter wakes them: from floor 2 down somebody may live on a floor. It goes to and fro about its place, stops, puts its nose to the ground,
+   and he comes upon it on his way. It looks up when he is near, and goes for him when he stays. An elite only stares: to attack that one is his own choice, because a lost fight costs him what hangs on his belt.
+   None of them ever comes to him while he stands and works */
 const AFX={shield:{n:'Shielded'},swift:{n:'Swift'},split:{n:'Splitting'}};
-function wdOf(D){const w=M.wd||(M.wd={});let o=w[D];if(!o||o.nz===undefined)o=w[D]={nz:0,w:o&&o.w||null,r:rand(.15,.85)};return o}
-// before the first fight, only floor 2 wakes (the scripted first creature)
-const noiseOk=D=>D>=1&&D<=M.deep&&(M.tutF||D===2);
-function addNoise(D,a){if(!noiseOk(D))return;const wd=wdOf(D);if(wd.w)return;const was=wd.nz;wd.nz=Math.min(1,wd.nz+a*nzMul());
-  if(wd.nz>=1)wake(D);else if(F&&F.D===D&&!FT&&wd.x!==undefined&&[.35,.6].some(q=>was<q&&wd.nz>=q))burst(offCam(wd.x)?P.x:wd.x,2.2,'#b8a68a',6)}
-// off screen: the crack is outside the camera's view
-const offCam=x=>x<camX+.4||x>camX+VW-.4;
-// the camera's reveal: when a creature wakes out of view, the camera glides to its crack, holds, and glides back
-let CREV=null;
-function wake(D){const wd=wdOf(D);wd.nz=1;wd.w=mkWander(D);if(F&&F.D===D&&!FT){wd.w.em=performance.now();snd('dig',.8,1,wd.w.x);if(wd.x!==undefined)burst(wd.x,.4,'#8a6f58',8);const off=wd.x!==undefined&&offCam(wd.x);if(off)CREV={x:wd.x,t:0};
-    if(!M.seenEyes){M.seenEyes=1;mSay(off?(wd.x>P.x?'Something is moving in a crack further down...':'Something is moving in a crack back that way...'):'Something is moving in that crack...',4.5)}}}
-const rigsOn=D=>{const f=M.fl&&M.fl[D];return f?f.filter(v=>v[2]>0).length:0};
-function noiseTick(s){if(!M.deep)return;for(let D=1;D<=M.deep;D++){const n=rigsOn(D);if(n)addNoise(D,NZ.rig*n*s)}}
-function mkWander(D){M.wn=(M.wn||0)+1;if(!M.tutF)return {k:'rat',c:1,el:0,tut:1,em:0};
+// who lives on a floor: w the creature (null: nobody), x its place there, gone: when the last one was beaten, wk: how long he has worked there since
+function wdOf(D){const w=M.wd||(M.wd={});return w[D]||(w[D]={w:null})}
+function mkWander(D){M.wn=(M.wn||0)+1;if(!M.tutF)return {k:'rat',c:1,el:0,tut:1};
   const el=M.wn===3||Math.random()<Math.min(.4,1/15*(1+.05*lvB('app'))),W=WORLD(D);let k='rat',c=1;
   // World 2's own creatures (Crystal Crawler, Shard Bat) come with Slice B; until then W2 uses the W1 mix
   if(W<=2){if(D>=2&&M.wn!==3&&Math.random()<(D===2?.25:.42))k='brute';else c=ri(1,Math.min(3,1+Math.ceil(D/2)))}
   if(el&&k==='rat')c=Math.min(c,M.wn===3?1:2);
   if(cursed('restless'))c=Math.max(c,2);
-  return {k,c,el:el?1:0,af:el?(M.wn===3?'shield':pick(Object.keys(AFX).filter(a=>!(a==='shield'&&EN[k].armor)))):null,em:0,...(el?{rl:dropRoll()}:{})}}
+  return {k,c,el:el?1:0,af:el?(M.wn===3?'shield':pick(Object.keys(AFX).filter(a=>!(a==='shield'&&EN[k].armor)))):null,...(el?{rl:dropRoll()}:{})}}
 // free stretches of wall: clear of the veins (by rv), the posts, the side tunnels, the lift, the cart, the shaft and the floor's secrets
 function wallFree(rv){const m=mineSec(),hi_=F.len-3.7,out=[];let x=4.9;
   [...F.veins.map(v=>[v.x,rv]),...F.veins.filter(v=>ms(v.lv)>2).map(v=>[v.x+v.sd*RIGX,.42]),...postsOf(F).map(p=>[p,.3]),...mouths(F).map(([x,w])=>[x,w+.34]),[F.cart.x,1.5],[F.gate.x,1.4],...(m.gx!==null?[[m.gx,.5]]:[])].sort((a,b)=>a[0]-a[1]-b[0]+b[1])
     .forEach(([c,r])=>{if(Math.min(c-r,hi_)>x+.02)out.push([x,Math.min(c-r,hi_)]);x=Math.max(x,c+r)});if(x<hi_)out.push([x,hi_]);return out}
-// the crack a creature comes out of sits low in one of them
-function placeCrack(wd){for(const rv of [1.15,1.05,.95,.8]){const free=wallFree(rv),sum=free.reduce((a,[p,q])=>a+q-p,0);if(sum<.12)continue;let d=clamp((wd.r-.15)/.7,0,1)*sum;for(const [p,q] of free){if(d<=q-p+1e-6){wd.x=p+d;return}d-=q-p}}wd.x=lerp(4.6,F.len-3.7,wd.r)}
-const curWd=()=>{if(!F||!M.deep||F.D>M.deep)return null;const wd=wdOf(F.D);if(wd.x===undefined||wd.fl!==F.len){placeCrack(wd);wd.fl=F.len}return wd};
-const curW=()=>{const wd=curWd();if(!wd||!wd.w)return null;wd.w.x=wd.x;return wd.w};
-// a won fight closes the crack; the next one opens somewhere else. A lost one leaves it waiting
-function wanderGone(D,won){if(!won)return;const wd=wdOf(D);wd.w=null;wd.nz=0;wd.x=undefined;wd.r=rand(.15,.85)}
+// a place to live: between two rocks, at least d away from where he is, and if there is room beyond the point past (so that nobody new stands between him and the vein he works at)
+function homeOf(from,past,d){for(const rv of [1.15,1.05,.95,.8]){const L=[];for(const [p,q] of wallFree(rv))for(let x=Math.max(p,7);x<=Math.min(q,F.len-5.4);x+=.2)if(Math.abs(x-from)>=d)L.push(x);
+    const B=L.filter(x=>x>past);if(L.length)return pick(B.length?B:L)}return null}
+// somebody moves in: on a floor he comes to for the first time, on one where nobody has lived for a while, or, now and then, somewhere out of his sight while he works.
+// by: how he comes (1 the lift, 2 the ladder, undefined: he is there). nz: a relic or a curse that makes it happen less or more often
+function moveIn(D,by){const wd=wdOf(D);if(wd.w||window.__calm||D<(M.tutF?1:2)||D>M.deep)return;const nz=rMul('nz'),new_=wd.gone===undefined,ask=D===2&&M.ask&&M.ask.id==='rats'&&!M.ask.ok;
+  if(by&&M.tutF&&!new_&&!ask&&((Date.now()-wd.gone)/1000<150/nz||Math.random()<.35**nz))return;
+  const v=F.veins[M.wv[D]|0],x=!M.tutF?F.gate.x+3.85:homeOf(by===2?F.gate.x+.85:by?F.lift.x+.62:P.x,Math.max(new_&&by?F.len*.36:0,by===1&&v?v.x+2.4:0),by?4.8:Math.max(4.8,VW/2+1));
+  if(x===null){wd.wk=Math.max(0,(wd.T||0)-20);return}const w=mkWander(D);if(!w)return;wd.w=w;wd.x=x;wd.wk=wd.T=0;wd.fl=F.len;CR=null;rDirty=true}
+// the ones who live on this floor, one by one: where each of them is and what it does just now. go: it walks, stop: it stands, sn: its nose is on the ground (a mole scrapes for worms), see: it has noticed him
+let CR=null,LEAD=0;
+const CSEE={rat:2.35,brute:2.05},CRSP={rat:.8,brute:.55};
+function crKeep(){const wd=F&&M.deep&&F.D<=M.deep?wdOf(F.D):null,w=wd&&wd.w;if(!w){CR=null;return null}if(CR&&CR.w===w&&CR.F===F)return CR;
+  if(wd.x===undefined||wd.fl!==F.len){wd.x=homeOf(P.x,0,4.8)??F.len/2;wd.fl=F.len}w.x=wd.x;
+  return CR={w,F,t:0,see:0,m:Array.from({length:w.c||1},(_,i)=>({k:w.k,i,el:w.el&&!i?1:0,sh:w.el&&!i&&w.af==='shield'?1:0,seed:rand(0,99),home:wd.x+i*.92,x:wd.x+i*.92,dy:.045*i,face:i%2?1:-1,st:w.tut?'sn':'stop',t:w.tut?9:rand(.3,1.6),walk:rand(0,6),sn:w.tut?1:0,up:0}))}}
+const curW=()=>{const c=crKeep();return c&&c.w};
+// what the miner says about an elite. When it only looks up he just notices what is special about it; the stake stands on its plate, or is said when he means to go for it from further off
+const elSay=(w,go)=>{const nc=go?carried().length:0,eye=apprEye();if(go)w.wn=performance.now();mSay((eye?`That one carries ${go?prizeN(prizeOf(w)):'a relic'}.`:'That one glows.')+(nc?` If it beats me, I lose ${beltN(nc)}.`:''),go&&eye?4.8:3);snd('stag',.35,1.4)};
+function crStep(dt){const c=crKeep();if(!c)return;const w=c.w,L=c.m,d=Math.min(...L.map(m=>Math.abs(m.x-P.x)));c.t+=dt;
+  // the very first one he meets: he sees it before it sees him, and if he keeps away, it comes to him
+  const see=w.tut?c.t>3?3.6:1.9:w.el?3:P.st>1.1?1.75:CSEE[w.k],hunt=w.tut&&c.t>5.5;
+  // he hears it before he sees it
+  if(!c.hrd&&d<6.6){c.hrd=1;if(!c.see)snd(w.k==='rat'?'ratA':'bruH',.5,1,w.x)}
+  if(d<see+(c.see?.6:0)){if(!c.see&&!c.dull){foeSnd(L[0],'A');if(w.el&&!FT&&!SAY)elSay(w)}c.see+=dt;if(w.el&&c.see>3.4)c.dull=1}else c.see=c.dull=0;
+  if(!w.el&&(c.see>.62||c.see&&d<1.75)){startFight(w);return}
+  if(w.tut&&!c.said){c.said=1;mSay("Something's alive down here.",3)}
+  L.forEach((m,i)=>{m.t-=dt;const a=m.walk,walk=(to,v)=>{const q=to-m.x;m.face=q>0?1:-1;if(Math.abs(q)<=v*dt){m.x=to;return 1}m.x+=Math.sign(q)*v*dt;m.walk+=dt*(m.k==='rat'?6.5:4.6)*(v/CRSP[m.k])**.5;paws(m,a,m.walk);return 0};
+    // one that doesn't go for him keeps clear of him: it backs off a step or two, its eyes on him
+    if(w.el&&Math.abs(m.x-P.x)<1.35&&Math.abs(m.x-m.home)<1.6){m.st='see';m.t=.6;m.face=P.x>m.x?1:-1;m.x-=m.face*1.7*dt;m.walk+=dt*6}
+    else if(c.see>.1*i&&!c.dull){m.st='see';m.face=P.x>m.x?1:-1;m.t=rand(.5,1)}
+    else if(hunt){m.st='go';walk(P.x,1.7)}
+    else{if(m.st==='go'&&walk(m.to,CRSP[m.k])){m.st='stop';m.t=rand(.6,1.8)}
+      if(m.t<=0&&m.st!=='go'){if(m.st!=='stop'){m.st='stop';m.t=rand(.6,1.6)}else if(Math.random()<.5){m.st='sn';m.t=rand(1.3,2.8)}else{m.st='go';m.to=m.home+(L.length>1?rand(-.24,.24):w.el?rand(-.45,.45):rand(-.85,.85))}}}
+    if(m.st==='sn'&&m.k==='brute'){if(Math.random()<dt*5)burst(m.x+.55*m.face,.08,'#8a6f58',1);if((m.sc=(m.sc||0)-dt)<0){m.sc=rand(.5,.8);snd('dig',.2,1.05,m.x)}}
+    m.sn+=((m.st==='sn'?1:0)-m.sn)*Math.min(1,dt*7);m.up+=((m.st==='see'?1:0)-m.up)*Math.min(1,dt*7)});
+  w.x=L.reduce((a,b)=>Math.abs(b.x-P.x)<Math.abs(a.x-P.x)?b:a).x}
+// is this press on one of them? how far from the nearest one's middle
+const crHit=(wx,above)=>{const c=crKeep();return c&&above>-.1&&above<(c.w.k==='rat'?1.15:1.5)?Math.min(...c.m.map(m=>Math.abs(m.x-wx))):9};
+function drawLiving(t){const c=crKeep();if(!c)return;c.m.forEach(m=>{const e=EN[m.k],dig=m.k==='brute'&&m.st==='sn';
+  drawFoe(m,m.x,m.face,{walk:m.walk,wind:m.k==='rat'?.3*m.up:0,sn:m.sn,dig,blow:m.k==='brute'&&m.st==='see'&&!m.el?{k:'swipe',c:.62*ease(m.up),h:0,n:0}:null});
+  if(m.sh)tf((m.x-camX)*U,GY+(.06+m.dy)*U,U*1.18*(e.sc||1),()=>{g.scale(m.face,1);glassBell(m.k,1)})})}
+// a won fight leaves the place empty until somebody else moves in; after a lost one the creature is still there
+function wanderGone(D,won){CR=null;if(!won)return;const wd=wdOf(D);wd.w=null;wd.x=undefined;wd.gone=Date.now();wd.wk=0;wd.T=0}
 
 /* ---- the miner talks: one short line in a bubble over his head, only when it matters ---- */
 let SAY=null,ZM=null,SAYQ=[];
@@ -6288,7 +6323,7 @@ function sayKeep(who){const R=[],a=(x,y0,y1,hw,w)=>{const p=(x-hw-camX)*U-9,q=(x
     {const two=upDown(sl,gdOf(F.D)),up=two?.22:0;a(gx,-2.2-up,-1.76,.62,5);if(!own&&!sl){a(gx,-1.73,-1.29,.42,4);if(canBuy(D))a(gx,-2.86-up,-2.28-up,.26,3)}}
     a(F.lift.x,-3.25,-2.87,.56,5);a(F.lift.x,-2.62,-2.28,.36,3);a(F.cart.x+.4,-2.2,-1.8,.86,5);
     F.veins.forEach((v,i)=>{a(v.x,-1.3,0,.8,i===cur?4:1.2);if(v.lv>0){const H=rigH(ms(v.lv));a(v.x,-H-.18,-H+.18,.38,4)}});F.beams.forEach(b=>{if(b.lx!==undefined)a(b.lx,-2.92,-2.36,.15,1)});if(sl&&gdOf(F.D))a(gx+.75,-1.05,0,.75,4);
-    {const w=FT?null:curW();if(w)a(w.x,-.5,.04,.42,6)}}
+    if(!FT&&crKeep())CR.m.forEach(m=>a(m.x,-EN[m.k].sp*1.12,.04,.5,6))}
   if(scene==='town'){[[3.6,-2.7,-2.24,.62],[10.55,-1.76,-1.3,.58],[6.18,-2.2,-1.5,.34],[14.4,-2.95,-2.54,.6],[18.3,-1.74,-1.4,.84],[19.8,-2.42,-1.62,.3],[25.56,-.5,-.14,.76],[29,-2.42,-2.02,.85]].forEach(([x,y0,y1,hw])=>a(x,y0,y1,hw,4));
     [['me',P.x,1.33,.46],['forge',TOWN.B[1].x+SMX0,1.03,.42],['lift',TMEN[0].x,1.13,.4],['train',TMEN[1].x,1.13,.42],['sweep',31,1.1,.7]].forEach(([k,x,h,hw])=>{if(k!==who&&x)a(x,-h,-h*.42,hw,k==='me'?7:5)})}
   if(scene==='hall'){const L=hallLay(),h=Math.max(L.fw/2,.38)+.02;L.aw.forEach(q=>a(q.x,-(q.y+L.fh/2+.14),-(q.y-L.fh/2-.07-L.ph),h,4));L.ex.forEach(e=>e.t==='door'?a(e.x,-1.5,0,.5,.8):e.t==='case'?a(e.x,-1.6,0,.64,3):a(e.x,-1.5,-.3,.46,3))}
@@ -6340,7 +6375,8 @@ function startFight(w){w=w||curW();if(!w||FT)return;const D=F.D,side=w.x>=P.x?1:
     flinch:0,shake:0,end:null,endT:0,gems:0,hint:'',hintT:0,kills:0,ring:null,pops:[],last:null,taps:0,parries:0,bombs:[],booms:[],x0:P.x,hop:null,wpn:M.wpn||'pick',cd:[0,0],lastSk:null,shT:-1,shK:0,sh:[0,1,2,3,4].map(()=>({y:-.25,v:0,w:0})),smoke:0,haste:0,cuts:0,zaps:[],fx:[],drops:[]};FT.hp=FT.max=pMaxHp();FT.sta=FT.staMax=staMax();
   for(let i=0;i<w.c;i++){const f=mkFoe(w.k,D,!!w.el&&i===0,i);if(w.c>1&&!f.el){f.max=f.hp=Math.round(f.max*PACK[Math.min(3,w.c)])}if(f.el&&w.af){f.af=w.af;if(w.af==='shield')f.sh=f.shMax=Math.round(f.max*.25)}if(w.tut)f.dmg*=.5;FT.foes.push(f)}
   P.face=side;P.target=null;P.goal=null;P.mv=false;cur=null;pk=null;SAY=null;panel.classList.add('hide');hint.style.display='none';
-  layFoes(true);FT.foes.forEach((f,i)=>{f.x=w.x;f.rise=w.g?1:-i*.3});
+  // each of them comes from where it stood
+  {const c=w.g?null:crKeep(),L=c&&c.w===w&&c.m.some(m=>Math.abs(m.x-w.x)<.02)?c.m:null;layFoes(true);FT.foes.forEach((f,i)=>{const m=L&&L[i];f.x=m?m.x:w.x+side*i*.6;f.rise=1;if(m)Object.assign(f,{seed:m.seed,walk:m.walk,dy:m.dy})});if(!w.g){FT.foes.sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x));layFoes(false)}}
   // a guardian wakes where he sleeps; the miner hops back out of his reach
   if(w.g){const e=EN[w.k];FT.hop={a:P.x,b:w.x-side*(e.range+.08),t:0,d:.42};FT.shake=6;snd('stomp');snd(w.k==='king'?'kinA':'bruA');burst(w.x,.5,'#8a6f58',16);burst(w.x+.4,.2,'#8a6f58',10)}fui.classList.remove('hide');fuiLayout();padIcon();skBtn(0);skBtn(1);Object.assign(FT,{pk0:pkN(),potCd:0,bers:0,skin:0,quick:0,wall:0,mana:M.mana||0,spl:M.spE.some(Boolean),spf:[]});fuiLayout();pkBtns();splBtns();fightMine(w);
   FT.rc={};rEv('start');
@@ -6404,8 +6440,8 @@ function breakFoe(f,sg,shat){if(f.dead)return;f.stg=0;if(sg<.05)return;stunFoe(f
 // the Daggers' heavy bursts every stack on the target at once: each Cut for a strike's worth, each Venom stack for five seconds of its poison
 function cashIn(f,fin){const c=f.cut||0,v=f.ven||0;if(!c&&!v)return;f.cut=0;f.ven=0;let d=c*pDmg()*1.3+v*elDmg()*4;if(fin)d*=1.5;
   strikeFoe(f,d,true,'cash');nearOthers(f,3).filter(o=>Math.abs(o.x-f.x)<1.3).forEach(o=>{strikeFoe(o,d*.3,false,'cash');o.hurt=Math.max(o.hurt,.7)});burst(f.x,EN[f.k].sp*.6,v?ELEM.venom.c:'#d86a50',14);pop(f,'Rupture!',v?'#c8e078':'#f0a080',.42);FT.shake=Math.max(FT.shake,5);rEv('cashin',{f,n:c+v})}
-// help arrives: a squeak that runs its course brings another rat up out of the burrow
-function callHelp(f){if(FT.end)return;const r=mkFoe(f.k,FT.D,false,FT.foes.length);r.max=r.hp=Math.round(r.max*PACK[3]);r.x=FT.w.x;r.rise=-.3;r.add=1;FT.foes.push(r);FT.calls++;layFoes(false);pop(f,'Help came!','#e8c890',.32);burst(FT.w.x,.3,'#8a6f58',10);snd('dig',.7);snd('ratA')}
+// help arrives: a squeak that runs its course brings another rat running
+function callHelp(f){if(FT.end)return;const r=mkFoe(f.k,FT.D,false,FT.foes.length);r.max=r.hp=Math.round(r.max*PACK[3]);r.x=clamp(FT.side>0?camX+VW+.7:camX-.7,.3,F.len-.3);r.rise=1;r.add=1;FT.foes.push(r);FT.calls++;layFoes(false);pop(f,'Help came!','#e8c890',.32);snd('ratA')}
 // breath: spend n pips, or puff and fail
 function spend(n){const ft=FT;if(!ft||n<=0)return true;if(ft.sta+1e-6<n){puff();return false}ft.sta-=n;ft.staT=.45;rEv('stam',{n});return true}
 function puff(){const ft=FT;ft.staX=1;const q=ft.t-(ft.puffT??-9)>1.6;ft.puffT=ft.t;/* one soft breath, then quiet however often it's tapped */if(q){snd('puff');fnum(P.x,1.75,'Out of breath!','#e8c890',.3);if(!M.tipSta){M.tipSta=1;ft.hint='Out of breath! Guards and heavy swings cost breath. It comes back.'}}}
@@ -6592,8 +6628,8 @@ const RELIC={
   tooth:{n:'Gold Tooth',d:'Crits, in fights and in the mine, are {v}% stronger for each Epic-or-better (or Cursed) relic you carry.',vals:[20,25,30,40,50,65,60],sc:'mul',
     x1:'Crits bite through armour.',x2:'Each perfect Power tap also pays 2 seconds of all your rigs.',cel:'Rare relics count as Epic for it.',
     on:{streak(e){if(e.ln>=2){const c=allRate()*2;M.coins+=c;if(F)float(P.x,2.2,'+'+fmt(c),'#ffe08a')}}}},
-  canary:{n:'Canary in a Cage',d:'While no encounter waits on a floor, its rigs earn +{v}%.',vals:[50,65,80,100,125,160,150],sc:'mul',eco:1,
-    x1:'It sings softly: mining noise builds 25% slower on every floor.',x2:'Time away pays 75% instead of 50%.',cel:'It keeps singing: the bonus holds even while an encounter waits.',
+  canary:{n:'Canary in a Cage',d:'While no creature lives on a floor, its rigs earn +{v}%.',vals:[50,65,80,100,125,160,150],sc:'mul',eco:1,
+    x1:'It sings softly: 25% fewer creatures move in.',x2:'Time away pays 75% instead of 50%.',cel:'It keeps singing: the bonus holds even while a creature lives there.',
     mod:{nz:e=>e.ln>=1?.75:1,away:e=>e.ln>=2?1.5:1}},
   oilcan:{n:'Rusty Oil Can',d:'Rigs that assist in a fight earn double for {v} minutes.',vals:[2,2.5,3,4,5,7,6],sc:'mul',eco:1,
     x1:'Oiled up, rigs below Lv 10 assist too.',x2:'Each rig assists twice.',cel:'Oiled rigs earn triple.'}};
@@ -6605,7 +6641,7 @@ const CURSE={
   glass:{n:'Glass Bones',d:'Every hit that lands takes 40% of your max HP.'},
   sever:{n:'Severed Guard',d:"You can't guard or parry. The guard pad is chained shut."},
   bankrupt:{n:'Bankrupt Hands',d:'While you carry it, rigs on every floor earn nothing.',mod:{rig:()=>0}},
-  restless:{n:'Restless Dark',d:'Creatures wake 3× faster on every floor, and always in groups.',mod:{nz:()=>3}},
+  restless:{n:'Restless Dark',d:'Creatures move in 3× faster on every floor, and always in groups.',mod:{nz:()=>3}},
   doom:{n:'Doom Pact',d:'Lose a fight and a random relic in your Vault is destroyed too.'},
   shatter:{n:'Shatter',d:'After every fight, a 1 in 15 chance it destroys itself.'},
   glutton:{n:'Glutton',d:'It takes two of your five belt slots.'},
@@ -7344,8 +7380,8 @@ function chunkSpot(x0){const m=mineSec(),ps=postsOf(F),big=[F.lift.x,F.gate.x,F.
       +(m.gc!==null&&Math.abs(x-m.gc)<.6?.8:0)+Math.max(0,1-Math.abs(x-px))*6+Math.max(0,l+.5-x,x-l-VW+.5)*8;
   let b=x0,bc=cost(x0);for(let i=1;i<76;i++)for(const s of [1,-1]){const x=x0+s*i*.04;if(x<.8||x>F.len-.8)continue;const c=cost(x);if(c<bc-1e-6){bc=c;b=x}}return b}
 // a blow on the block. The first one cracks it, the last one breaks its shell: the pieces fall over where it stood and stay there, and the ore comes free (the very lumps that showed in it)
-function mineChunk(c){const now=performance.now()/1000,s=P.x<c.x?-1:1,Y=y=>-chY()-y;c.n--;c.t=now;knock();addNoise(F.D,NZ.swing*3);for(let i=0;i<4;i++)parts.push({x:c.x-.03+s*.06+rand(-.05,.05),y:Y(-.3),vx:s*rand(-.5,1),vy:rand(1.1,1.9),t:0,c:i?'#a29381':VT[c.k].c,r:rand(.026,.046)});
-  if(c.n<=0){R.cash+=c.coins;F.mined+=c.coins;handPay(c.coins);M.ore[c.k]+=c.ore;float(c.x,1.25,'+'+fmt(c.coins));float(c.x,1.6,`+${fmt(c.ore)} ${ONAME[c.k]}`,'#f2c08a');CHN.forEach(([x,y,r,n],i)=>parts.push({x:c.x+x,y:Y(y+.05),vx:(x-.1)*rand(2.2,3.4),vy:rand(.4,1),t:0,l:OKND[c.k],n,r:r*(c.k===3?1.2:1),gy:Y(rand(-.02,.05)),go:.55+.07*i,a:0}));
+function mineChunk(c){const now=performance.now()/1000,s=P.x<c.x?-1:1,Y=y=>-chY()-y;c.n--;c.t=now;knock();for(let i=0;i<4;i++)parts.push({x:c.x-.03+s*.06+rand(-.05,.05),y:Y(-.3),vx:s*rand(-.5,1),vy:rand(1.1,1.9),t:0,c:i?'#a29381':VT[c.k].c,r:rand(.026,.046)});
+  if(c.n<=0){R.cash+=c.coins;F.mined+=c.coins;M.ore[c.k]+=c.ore;float(c.x,1.25,'+'+fmt(c.coins));float(c.x,1.6,`+${fmt(c.ore)} ${ONAME[c.k]}`,'#f2c08a');CHN.forEach(([x,y,r,n],i)=>parts.push({x:c.x+x,y:Y(y+.05),vx:(x-.1)*rand(2.2,3.4),vy:rand(.4,1),t:0,l:OKND[c.k],n,r:r*(c.k===3?1.2:1),gy:Y(rand(-.02,.05)),go:.55+.07*i,a:0}));
     F.deb=(F.deb||[]).slice(-7).concat([[-.19,-.13,.15,-.33,0],[.02,-.22,.115,-.06,.035],[.2,-.16,.13,.27,-.015],[-.05,-.31,.065,.12,.06],[-.23,-.06,.055,-.53,.03]].map(([x,y,r,x1,y1],i)=>({x:c.x+x,y,r,x1:c.x+x1,y1,s:(c.x*7+i*5|0)+3,a:rand(-.9,.9),t:now,T:.24+.05*i})));snd('crack',.7);snd('coin',1,1,undefined,.1);F.chunk=null;
     if(!M.chunkT){M.chunkT=1;mSay('Ore for the Forge. The smith will want that.',3.2)}}}
 function drawChunk(t){if(F&&F.deb&&scene==='mine')for(const d of F.deb){const u=(t-d.t)/d.T,k=clamp(u,0,1),b=clamp((u-1)/.55,0,1),x=(lerp(d.x,d.x1,k*.86+b*.14)-camX)*U;if(x<-U||x>SW+U)continue;tf(x,GY+(chY()+d.y1)*U,U,()=>{shadowE(0,0,d.r*1.25,d.r*.26,.42*k,'#140a06');tf(0,lerp(d.y,-d.r*.72,k)-Math.sin(Math.PI*k)*.07-Math.sin(Math.PI*b)*.025,1,()=>rockChunk(0,0,d.r,d.s%3?'#a29381':'#8f8171',mulb(d.s)),d.a*(1-(k*.8+b*.2)))})}
@@ -7458,7 +7494,7 @@ function fightUpd(dt){if(window.__frz)return;// test-only: freeze the fight for 
   const len=worldLen(),h=VW/2/ft.zf,s=ft.side,rk=al.length&&ft.rock&&!ft.rock.used?Math.max(0,(ft.rock.x-P.x)*s+.56-(far-.55)/2-h):0,cx=P.x+s*((far-.55)/2+Math.min(rk,Math.max(0,h-.62-(far-.55)/2))),tg=clamp(cx-VW/2,0,Math.max(0,len-VW));camX+=(tg-camX)*Math.min(1,dt*5);ft.cx=cx}
 function endFight(){const ft=FT,D=ft.D;FT=null;if(ft.spl)M.mana=Math.round(ft.mana);fui.classList.add('hide');document.body.classList.remove('flow');fuiLayout.k=null;pk=null;
   rEv('end',{won:ft.end==='won'});
-  if(ft.end==='won'){M.wins=(M.wins||0)+1;if(M.ask&&M.ask.id==='rats'&&D===2)M.ask.ok=1;if(ft.w.g&&slotsUsed()>=5)achGet('full5');dropChunk(ft);let line=ft.rd?dropLine(ft.rd.r):'';if(ft.w.tut){M.tutF=1;line='Noisy work wakes them up. Good to know.'}
+  if(ft.end==='won'){M.wins=(M.wins||0)+1;if(M.ask&&M.ask.id==='rats'&&D===2)M.ask.ok=1;if(ft.w.g&&slotsUsed()>=5)achGet('full5');dropChunk(ft);let line=ft.rd?dropLine(ft.rd.r):'';if(ft.w.tut){M.tutF=1;line="So that's who lives down here."}
     if(ft.w.g){const G=ft.w.g,first=!gdUp(G);(M.gd=M.gd||{})[G]=(M.gd[G]||0)+1;const q=[];if(first&&ft.w.k==='king'&&gainSkill('det')){q.push('He was sleeping on old blasting powder. Detonate is mine now!');skBtn(0);skBtn(1)}
       if(line)q.push(line);if(first)q.push(`The shaft is open. Floor ${G+1} is down there.`);line='';sayQ(q)}else wanderGone(D,true);
     carried().forEach(r=>{if(r.cu==='bound')r.bw=(r.bw||0)+1});
@@ -7511,7 +7547,7 @@ function ratArt(P){const fur=sick(P.fur||'#7c6a5c',P,.5),fur2=P.fur?sh(fur,.16):
   cel(B,fur,{sd:.09,dx:-.5,sc:fur2,lw:1});g.save();g.clip(B);fl(SP([-.15+st,-.0,-.12+st,-.1,-.02,-.135,.14,-.12,.25,-.05,.2,.02,0,.03]),belly);
   stk(SO([-.3,-.36,-.24,-.3]),.4,fur2);stk(SO([-.18,-.44,-.12,-.4]),.4,fur2);stk(SO([-.02,-.42,.03,-.37]),.4,fur2);g.restore();ink(B,1);
   // head: rises and the jaw drops on the wind-up
-  tf(.17,-.33,1,()=>{g.rotate(-.12*w);
+  tf(.17,-.33+.05*(P.sn||0),1,()=>{g.rotate(-.12*w+(P.sn||0)*(.62+.05*Math.sin(t*11)));
     {const c=T0.inverse().multiply(g.getTransform()).transformPoint(new DOMPoint(-.06,-.01));P.go=[c.x-.11,c.y+.34]}// where its shoulder has gone: the mark on the target follows it
     // one skull: snout, cheek and lower jaw are one shape with one outline, and the mouth is a cut in it that runs back to the cheek.
     // mo: how far the jaw is down (radians). It turns on the joint under the ear; the skin of the cheek and the throat goes along, the more the further forward it lies
@@ -7716,7 +7752,7 @@ function asOne(a,fn,dk,dc){if(a>.995&&!dk){fn();return}if(a<.005)return;const G=
 function fallK(d){const q=d/.62;return q<1?{k:q*q,sq:0}:{k:1-.07*Math.sin(Math.PI*Math.min(1,(d-.62)/.3)),sq:.1*Math.sin(Math.PI*Math.min(1,(d-.62)/.2))}}
 // a pack is not one rat three times: a little difference in fur and size (only to look at)
 const RATS=[['#7c6a5c',1],['#87715f',.95],['#6f6055',1.03]];
-function drawFoe(f,x,face,o){const e=EN[f.k],rv=f.k==='rat'?RATS[Math.abs(f.i|0)%3]:[0,1],P={fur:rv[0],curl:f.sh>0,t:performance.now()/1000+f.seed,br:performance.now()/1000*2.6+f.seed,wind:o.wind||0,lunge:o.lunge||0,hurt:o.hurt||0,walk:o.walk||0,dead:o.dead||0,stun:o.stun,atk:o.atk,seed:f.seed,arm:o.arm||0,rage:o.rage,brace:o.brace,call:o.call,blow:o.blow,dig:o.dig,front:o.front,air:o.air,vn:f.vn||0,burn:f.burn>0&&!o.dead};
+function drawFoe(f,x,face,o){const e=EN[f.k],rv=f.k==='rat'?RATS[Math.abs(f.i|0)%3]:[0,1],P={fur:rv[0],curl:f.sh>0,t:performance.now()/1000+f.seed,br:performance.now()/1000*2.6+f.seed,wind:o.wind||0,lunge:o.lunge||0,hurt:o.hurt||0,walk:o.walk||0,dead:o.dead||0,sn:o.sn||0,stun:o.stun,atk:o.atk,seed:f.seed,arm:o.arm||0,rage:o.rage,brace:o.brace,call:o.call,blow:o.blow,dig:o.dig,front:o.front,air:o.air,vn:f.vn||0,burn:f.burn>0&&!o.dead};
   if(o.front)P.pose=f._an&&f._an.q;else if(f.k!=='rat'){const n=P.t,dt=clamp(n-(f._wt||n),0,.1),mv=(o.walk||0)!==(f._wk||0);f._wt=n;f._wk=o.walk||0;f._st=clamp((f._st||0)+(mv?dt*7:-dt*5),0,1);P.step=f._st;P.pose=foePose(f,P,o.blow?o.blow.k+(o.blow.n||0):o.dig?'dig':o.brace?'brace':o.stun?'stun':'idle')}
   const sx=(x-camX)*U;if(sx<-2*U||sx>SW+2*U)return;
   const al=g.globalAlpha;g.save();g.globalAlpha=1;asOne(al,()=>tf(sx,GY+(.06+(f.dy||0))*U,U*(f.el?1.18:1)*(e.sc||1)*(f.sc||1)*rv[1],()=>{const sp=e.sp/(e.sc||1);
@@ -7732,31 +7768,9 @@ function drawFoe(f,x,face,o){const e=EN[f.k],rv=f.k==='rat'?RATS[Math.abs(f.i|0)
 // TRK: down to where the track reaches. Where there is no room for the whole of it the miner's plate covers all of it, sleepers' ends too
 const TRK=.84;
 function fightCam(){const z=FT.zf||1.3,q=ease(FT.zk),fx=FT.cx?clamp((FT.cx-camX)*U,SW*.25,SW*.75):SW/2,tp=fuiLayout.top||SH,gy=SW>SH?GY+.9*U*(z-1):Math.min(GY+.06*U,tp-7-(tp-(fuiLayout.vt||0)-13>=(3.2+TRK)*U*z-1?TRK:.3)*U*z);return {zf:1+(z-1)*q,ox:fx*(1-z)*q,oy:(gy-GY*z)*q}}
-// the waiting wanderer on this floor: its burrow, then the creature pacing and sniffing beside it
-// the crack on the wall: it creeps up as noise builds, widens at the foot, then opens; during a fight it is the burrow they came out of
-function crackPts(r){const s=r*997,m=[[0,0]];for(let i=1;i<=7;i++)m.push([(i%2?1:-1)*(.03+.035*sfr(s+i))+i*.01,-i*.17-sfr(s+9+i)*.03]);
-  const b1=[m[3]],b2=[m[5]];for(let i=1;i<=3;i++)b1.push([m[3][0]-i*.12,m[3][1]+(i%2?-.04:.03)+i*.015]);for(let i=1;i<=2;i++)b2.push([m[5][0]+i*.11,m[5][1]+(i%2?.04:-.03)-i*.02]);return [m,b1,b2]}
+// a crack that opens along a line of points: k says how much of it is there, w0 how wide it begins
 function crackLine(pts,k,w0){if(k<=0)return;const n=pts.length-1,e=k*n;g.save();g.lineJoin=g.lineCap='round';g.strokeStyle=OUT;
   for(let i=1;i<=n&&i-1<e;i++){const q=Math.min(1,e-(i-1)),a=pts[i-1],b=pts[i];g.lineWidth=OLW/K*(w0||1.7)*(1-.55*(i-1)/n);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(lerp(a[0],b[0],q),lerp(a[1],b[1],q));g.stroke()}g.restore()}
-function drawCrack(t){const wd=curWd();if(!wd)return;const nz=wd.nz||0,w=wd.w;if(nz<.12&&!w)return;const sx=(wd.x-camX)*U;if(sx<-2*U||sx>SW+2*U)return;
-  if(FT&&!FT.w.g){tf(sx,GY,U,()=>burrow(0,FT.w.k));return}
-  const k=clamp((nz-.12)/.6,0,1),wide=clamp((nz-.5)/.5,0,1),em=w?(w.em?clamp((performance.now()-w.em)/900,0,1):1):0,shake=nz>.6&&!w&&Math.sin(t*1.7+wd.r*9)>.35?1:0;
-  tf(sx,GY,U,()=>{const [m,b1,b2]=crackPts(wd.r);crackLine(m,k,1.8);crackLine(b1,clamp((k-.45)/.35,0,1),1.2);crackLine(b2,clamp((k-.65)/.3,0,1),1.1);
-    // the foot widens into a dark split, then opens into a hole when something waits inside
-    if(w){const r=(w.k==='brute'?.36:.27)*(.35+.65*ease(em)),h=new Path2D();h.moveTo(-r,0);h.bezierCurveTo(-r*1.02,-r*.95,r*1.02,-r*.95,r,0);h.quadraticCurveTo(0,r*.1,-r,0);h.closePath();cel(h,'#120a07',{sd:0,lw:1})}
-    else if(wide>0){const wv=.03+.07*wide;cel(SP([-wv,.005,-wv*.3,-.2-.12*wide,0,-.34-.1*wide,wv*.4,-.18,wv,.005]),'#120a07',{sd:0,lw:1})}
-    // loose stones at its foot; they tremble when the noise is near full
-    [[-.3,.07,0],[.27,.06,1],[.42,.045,2]].forEach(([x,s,i])=>{const j=shake?Math.sin(t*40+i*2)*.014:0;cel(EL(x+j,-s*.55,s,s*.78),i%2?'#7f5a41':'#9c7657',{sd:.02,lw:.65})})});
-  // dust sifting down from above the crack
-  if(nz>.35||w)for(let i=0;i<3;i++){const ph=(t*.42+i/3+wd.r)%1,a=.65*Math.min(1,(1-ph)*4)*Math.min(1,ph*6)*(w?.6:clamp((nz-.35)*4,0,1));if(a<=0)continue;
-    g.fillStyle=`rgba(205,186,152,${a.toFixed(3)})`;g.beginPath();g.arc(sx+(.06*(i-1)+Math.sin(ph*7+i)*.035)*U,GY-2.4*(1-ph)*U,.022*U,0,TAU);g.fill()}}
-// eyes in the dark: drawn over the lantern light so they glint in the black of the crack
-function drawEyes(t){if(FT)return;const w=curW();if(!w)return;const wd=curWd(),sx=(wd.x-camX)*U;if(sx<-U||sx>SW+U)return;const em=w.em?clamp((performance.now()-w.em)/900-.35,0,1):1;if(em<=0)return;
-  const big=w.k==='brute',n=Math.min(3,w.c),col=w.el?'#ffd25a':'#f6e7a0';
-  tf(sx,GY,U,()=>{if(w.el){g.save();g.globalCompositeOperation='lighter';rglow(0,-.15,.5,'#ffb840',.3+.08*Math.sin(t*3));g.restore()}
-    for(let i=0;i<n;i++){const ex=(i-(n-1)/2)*(big?.2:.13),ey=-.1-(i%2)*.045-(big?.04:0),bl=((t+i*1.3+wd.r*5)%3.4)<.13?.15:1,er=big?.026:.019;
-      g.globalAlpha=em;[-1,1].forEach(sd=>{g.fillStyle=col;g.beginPath();g.ellipse(ex+sd*er*1.7,ey,er,er*.8*bl,0,0,TAU);g.fill()});g.globalAlpha=1;
-      if(Math.sin(t*1.3+i*2.1+wd.r*7)>.985)twinkle(ex+er*1.7,ey-.02,.07,'#fffbe0')}})}
 function drawFight(t){const ft=FT;
   ft.foes.forEach(f=>{if(!f.boss)return;(f.holes||[]).forEach(x=>tf((x-camX)*U,GY,U,()=>burrow(0,'king')));if(f.und&&!f.dead)drawMound(f,t)});
   ft.drops.forEach(d=>{if(d.got)return;const k=d.fly>=0?clamp((d.t-d.fly)/.55,0,1):0,bo=d.t<.5?Math.abs(Math.sin(d.t*9))*(.5-d.t)*.6:0,x=lerp(d.x,P.x,ease(k)),y=lerp(.12+bo,1.2,ease(k))+Math.sin(Math.PI*k)*.6;
@@ -8063,7 +8077,7 @@ addEventListener('keyup',e=>{const k=kn(e);keys[k]=0;if(FT&&(k===' '||k==='Enter
 /* ---------- save and loop ---------- */
 function snap(){if(!document.hidden)M.lastT=Date.now();return {M,scene,fD:F?F.D:0,px:P.x}}// while hidden, lastT stays at the moment the app went away
 // time away (closed, or in the background without a reload): rigs fill the ore cart at 50% for up to 2 h
-function offPay(){if(!M.lastT)return '';const ea=(Date.now()-M.lastT)/1000;if(ea>5)noiseTick(ea);const el=Math.min(7200,ea);if(el>30){const gg=allRate()*el*.5*rMul('away');for(let i=0;i<4;i++)M.ore[i]+=ORC[i]*el*.5;if(gg>=1){M.cartC=(M.cartC||0)+gg;return `The rigs filled the ore cart by the lift while I was away: ${fmt(gg)} coins!`}}return ''}
+function offPay(){if(!M.lastT)return '';const ea=(Date.now()-M.lastT)/1000;const el=Math.min(7200,ea);if(el>30){const gg=allRate()*el*.5*rMul('away');for(let i=0;i<4;i++)M.ore[i]+=ORC[i]*el*.5;if(gg>=1){M.cartC=(M.cartC||0)+gg;return `The rigs filled the ore cart by the lift while I was away: ${fmt(gg)} coins!`}}return ''}
 function save(){if(!GO)try{localStorage.setItem(KEY,JSON.stringify({v2:1,d:snap()}))}catch(e){}}
 let dprCap=3,slowT=0,fpsAvg=.016;
 function resize(){dpr=Math.min(dprCap,devicePixelRatio||1);SW=innerWidth;SH=innerHeight;cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);
@@ -8113,14 +8127,14 @@ function start(d){
     delete M.greed;if(s.M.elN===undefined)M.elN=Object.keys(M.seen||{}).length?1:0;
     if(migr){M.coins=100;M.deep=1;M.at=1;M.fl={};M.lastT=0}
     M.deep=Math.max(1,M.deep|0);if(!M.cv31){M.charV=31;M.cv31=1}if(!M.cv2){M.charV=2;M.cv2=1}if(!M.ev2){M.eyeV=2;M.ev2=1}if(!M.fv4){M.fontV=4;M.fv4=1}
-    M.wd=Object.assign({},s.M.wd);for(const D in M.wd){const w=M.wd[D]&&M.wd[D].w;if(w)w.em=0}
+    M.wd=Object.assign({},s.M.wd);for(const D in M.wd){const w=M.wd[D]&&M.wd[D].w;if(w)delete w.wn}
     off=offPay();
     if(s.scene==='mine'&&s.fD>=1&&s.fD<=M.deep){mkR();scene='mine';F=R.F=genFloor(s.fD);WD=F;P.x=clamp(s.px||4.1,.5,F.len-.5);M.at=s.fD}}
   if(!WD){WD=TOWN;scene='town';P.x=TOWN.B[2].x-.9}
   resize();camX=clamp(P.x-VW/2,0,Math.max(0,worldLen()-VW));
   if(!M.intro){M.intro=1;save()}
   if(off)setTimeout(()=>mSay(off,5),900);
-  if(GO)goTo(GO);
+  if(GO)goTo(GO);else if(window.TESTING&&!s)tAll();
   requestAnimationFrame(t=>{last=t;loop(t)});
 }
 const hot=window.claude?.hot;
@@ -8132,6 +8146,10 @@ function tUnlock(){M.plq=1;SPK.forEach(k=>M.spl[k]=1);if(!M.spE.some(Boolean))M.
   M.ore=M.ore.map((n,i)=>Math.max(n,[2000,200,0,0][i]));M.ing.glow=Math.max(M.ing.glow||0,100);
   M.deep=Math.max(M.deep,5);for(let D=1;D<=5;D++){if(!M.fl[D])genFloor(D);if(D<5)M.fl[D].forEach(q=>q[2]=Math.max(q[2],12))}
   RA=null;rDirty=true;save();hud()}
+// Deepshift Testing (testing/index.html) is this very page with a save of its own, in which everything is there from the first moment. Only the King still sleeps, so that he can be fought
+function tAll(){tUnlock();hallFill();M.gd={};M.deep=10;M.pwTold=1;M.intro=1;
+  for(let D=1;D<=10;D++){if(!M.fl[D])genFloor(D);M.fseen[D]=1;M.fl[D].forEach((q,i)=>q[2]=Math.max(q[2],D<9?[40,25,60,12,30,20][i%6]:i%2?0:8))}
+  STATS.forEach(s=>{M.mgBest[s.k]=Math.max(M.mgBest[s.k]||0,MEDAL[s.k][2])});M.coins=Math.max(M.coins,1e10);M.gems=Math.max(M.gems,1e5);M.ore=M.ore.map(n=>Math.max(n,5000));M.askNx=Date.now()+12e4;rDirty=true;save();hud()}
 // the example builds: weapon, the two skills, and the belt in order (the Shaving Mirror copies the relic to its right)
 const TBUILDS=[
   {n:'Plague',w:'dagger',sk:['smoke','slam'],c:[['toad','r'],['tally','r'],['puff','r']]},
@@ -8147,32 +8165,34 @@ function tBuild(b){tUnlock();M.wpn=b.w;M.skE=b.sk.slice();const used=[];
 function tMine(D){if(room)leaveRoom();if(scene==='hall')leaveHall();if(mg)return;M.deep=Math.max(M.deep,D);startRun(D);TRP=null;besideVein();floorNews(D)}
 // where a ?go= link lands
 const GOTO={mine(){M.deep=5;M.askNx=Date.now()+6e4;M.fl[3]=[[0,0,0],[1,0,1],[0,1,12],[2,0,30],[3,0,60],[1,1,120],[2,0,250]];M.wv[3]=0;const at=new URLSearchParams(location.search).get('at');if(at==='lift'||at==='way')M.deep=3;if(at==='elite'){hallFill();M.carry=M.inv.slice(0,2).map(r=>r.id);M.mgBest.app=120}tMine(3);R.cash=1e9;rDirty=true;
-  if(at==='elite'){const wd=curWd();wd.r=0;placeCrack(wd);wd.w=Object.assign(mkWander(3),{k:'rat',c:1,el:1,tut:0,af:'shield',rl:dropRoll()})}
-  const x={lift:F.lift.x+.62,way:F.gate.x+.85,cart:F.cart.x-CSIDE,elite:F.veins[0].x-VSIDE}[at];if(x){P.x=x;camX=clamp(x-VW/2,0,Math.max(0,F.len-VW))}},town(){const b=TOWN.B.find(b=>b.k===new URLSearchParams(location.search).get('at'));if(!b)return;P.x=Math.max(.6,b.x-1.08);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));M.askNx=Date.now()+6e4},settings(){GOTO.town();setTimeout(setOpen,350)},forge(){enterRoom('forge')},vault(){hallFill();M.carry=M.inv.slice(0,3).map(r=>r.id);RA=null;enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},strike(){goGame('str')},cartrun(){goGame('agi')},oresort(){goGame('app')},brace(){goGame('end')},lift(){enterRoom('lift')},museum(){const j=new URLSearchParams(location.search).get('at')==='journal';hallFill();if(j)M.hallV=1;enterHall();if(!j)return;const e=HALL.ex.find(e=>e.t==='case');M.gd={};P.x=e.x-1.12;camX=clamp(P.x-VW/2,0,Math.max(0,HALL.len-VW));hallArrive('e'+e.i)},
+  if(at==='elite')putCr(3,{k:'rat',c:1,el:1,tut:0,af:'shield',rl:dropRoll()},F.gate.x+3.5);
+  const x={lift:F.lift.x+.62,way:F.gate.x+.85,cart:F.cart.x-CSIDE,elite:F.gate.x+2.05}[at];if(x){P.x=x;camX=clamp(x-VW/2,0,Math.max(0,F.len-VW))}},town(){const b=TOWN.B.find(b=>b.k===new URLSearchParams(location.search).get('at'));if(!b)return;P.x=Math.max(.6,b.x-(b.k==='mole'?2.1:1.08));P.face=1;camX=clamp((b.k==='mole'?b.x-.55:P.x)-VW/2,0,Math.max(0,TOWN.len-VW));M.askNx=Date.now()+6e4},settings(){GOTO.town();setTimeout(setOpen,350)},forge(){enterRoom('forge')},vault(){hallFill();M.carry=M.inv.slice(0,3).map(r=>r.id);RA=null;enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},strike(){goGame('str')},cartrun(){goGame('agi')},oresort(){goGame('app')},brace(){goGame('end')},lift(){enterRoom('lift')},museum(){const j=new URLSearchParams(location.search).get('at')==='journal';hallFill();if(j)M.hallV=1;enterHall();if(!j)return;const e=HALL.ex.find(e=>e.t==='case');M.gd={};P.x=e.x-1.12;camX=clamp(P.x-VW/2,0,Math.max(0,HALL.len-VW));hallArrive('e'+e.i)},
   // ?go=fight&vs=rats|mole|elite|king: right into a fight, where creatures really break out, with one of each potion. &w=hammer|dagger another weapon, &sp=wall|cloud|bolt that spell beside the Fireball
   // (his mana is full there and the trainer's two moves of the fist and the stones are on his belt, so all of it can be tried at once)
   fight(){const q=new URLSearchParams(location.search),v=q.get('vs')||'rats',s=q.get('sp');M.mana=MANA;M.skE=['slam','shield'];M.pk=['bers','skin','tonic'].map(k=>({k,p:0}));if(M.wpns[q.get('w')])M.wpn=q.get('w');if(SPELL[s]&&s!=='fire')M.spE=['fire',s];const[D,k,c,el]={rats:[4,'rat',3,0],mole:[4,'brute',1,0],elite:[3,'rat',1,1],king:[5]}[v]||[4,'rat',3,0];tMine(D);
-    setTimeout(()=>{SAY=null;if(v==='king'){P.x=F.gate.x+1.5;P.face=-1;P.target=null;wakeGd();return}const wd=curWd(),w=mkWander(D);Object.assign(w,{k,c,el,tut:0,af:el?(EN[k].armor?'swift':'shield'):null});wd.w=w;w.x=wd.x;P.target=null;P.x=wd.x+(wd.x>6?-1:1)*(EN[k].range*(el?1.14:1)+.5);P.face=wd.x>P.x?1:-1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));startFight(w)},700)},
-  mole(){tMine(4);setTimeout(()=>{const w=mkWander(4);Object.assign(w,{k:'brute',c:1,el:0,tut:0,x:P.x+2});wdOf(4).w=w;startFight(w)},900)}};
+    setTimeout(()=>{SAY=null;if(v==='king'){P.x=F.gate.x+1.5;P.face=-1;P.target=null;wakeGd();return}const x=F.veins[1].x-.4,w=putCr(D,{k,c,el,tut:0,af:el?(EN[k].armor?'swift':'shield'):null},x);P.target=null;P.x=x-EN[k].range*(el?1.14:1)-1.6;P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));startFight(w)},700)},
+  mole(){tMine(4);setTimeout(()=>startFight(putCr(4,{k:'brute',c:1,el:0,tut:0},P.x+2.6)),900)}};
 function goGame(k){enterRoom('train');openMini(k);mg.cd=2.6;mg.lastCd=3}
 function goTo(k){if(!GOTO[k])return;tUnlock();GOTO[k]()}
-function tWake(k,c,el){if(scene!=='mine'||!F||FT){mSay('Go down to a floor first.',3);return}const wd=wdOf(F.D);wake(F.D);wd.w=Object.assign(wd.w,{k,c,el,af:el?pick(Object.keys(AFX)):null});rDirty=true}
+function tWake(k,c,el){if(scene!=='mine'||!F||FT){mSay('Go down to a floor first.',3);return}putCr(F.D,{k,c,el,tut:0,af:el?pick(Object.keys(AFX)):null},P.x+(P.x<F.len-9?1:-1)*4.2)}
+// a creature of one's choice, right there
+function putCr(D,o,x){const wd=wdOf(D);wd.w=null;wd.w=Object.assign(mkWander(D)||{},o);wd.x=x;wd.fl=F.len;CR=null;rDirty=true;return curW()}
 function tMenu(){const box=document.createElement('div');box.id='tmenu';box.className='card';box.style.display='none';
   const sec=(t)=>{const h=document.createElement('div');h.className='tmh';h.textContent=t;box.appendChild(h)},
     btn=(t,fn,dark)=>{const b=document.createElement('button');b.className='btn '+(dark?'dark':'gold');b.textContent=t;b.onclick=()=>{box.style.display='none';fn()};box.appendChild(b)};
   sec('Everything');btn('Unlock all',()=>{tUnlock();mSay('Everything unlocked: 3 weapons, 4 skills, 4 spells, floors 1 to 5, gems, ore and full pockets.',5)});
   sec('Builds (unlocks all too)');TBUILDS.forEach(b=>btn(b.n,()=>tBuild(b)));
-  sec('Fights');btn('Burrow King',()=>{tUnlock();tMine(5);setTimeout(()=>{P.x=F.gate.x+2.05;P.target=null;P.face=-1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));setTimeout(()=>mSay('He sleeps across the shaft. Tap him to wake him.',4),2200)},300)});
+  sec('Fights');btn('Burrow King',()=>{tUnlock();tMine(5);setTimeout(()=>{P.x=F.gate.x+2.05;P.target=null;P.face=-1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));setTimeout(()=>mSay('He sleeps across the shaft. Tap him to fight him.',4),2200)},300)});
   btn('Rat group here',()=>tWake('rat',3,0),1);btn('Lone Brute here',()=>tWake('brute',1,0),1);btn('Elite here',()=>tWake(Math.random()<.5?'rat':'brute',1,1),1);
   sec('Potions & Spells');btn('Learn all spells',()=>{SPK.forEach(k=>M.spl[k]=1);if(!M.spE.some(Boolean))M.spE=['fire','bolt'];save();mSay("All four spells learned. Ready them at the shop's book.",4)});
   btn('Fill pockets',()=>{M.pk=[{k:'bers',p:0},{k:'skin',p:0},{k:'tonic',p:0}];save();mSay('Berserker Brew, Stoneskin Draught and a Tonic in your pockets.',4)},1);
   sec('Museum');btn('Fill Museum',()=>{hallFill();mSay('Every relic and a wall of achievements. Go and look.',4)});btn('Empty Museum',()=>{hallEmpty();mSay('The Museum is bare again.',3)},1);
-  sec('Save');btn('Fresh save',()=>{if(confirm('Start a fresh v2 save?')){localStorage.removeItem(KEY);location.reload()}},1);
+  sec('Save');btn('Fresh save',()=>{if(confirm(window.TESTING?'Start again, with everything unlocked?':'Start a fresh v2 save?')){localStorage.removeItem(KEY);location.reload()}},1);
   const close=document.createElement('button');close.className='btn dark';close.textContent='Close';close.onclick=()=>box.style.display='none';box.appendChild(close);
   document.body.appendChild(box);
   const t=document.createElement('button');t.id='tst';t.className='card';t.textContent='Test';t.onclick=()=>{box.style.display=box.style.display==='none'?'grid':'none'};$('hr').appendChild(t);
   const st=document.createElement('style');st.textContent='#tst{pointer-events:auto;font:700 17px/1 var(--tf);padding:4px 10px;min-height:40px}#tmenu{position:fixed;z-index:9;left:10px;top:calc(env(safe-area-inset-top) + 70px);width:min(340px,calc(100% - 86px));max-height:calc(100% - 150px);overflow:auto;padding:26px 22px 20px;gap:6px;grid-template-columns:1fr 1fr}@media (orientation:landscape){#tmenu{left:50%;transform:translateX(-50%);width:min(600px,calc(100% - 24px));max-height:calc(100% - 100px);top:calc(env(safe-area-inset-top) + 60px);grid-template-columns:1fr 1fr 1fr}}#tmenu .btn{min-height:44px;font-size:17px;line-height:1.05;padding:6px 8px}#tmenu .tmh{grid-column:1/-1;font:700 19px/1.1 var(--tf);margin-top:4px}';document.head.appendChild(st)}
-if(location.search.includes('test'))window.__t={tUnlock,tBuild,TBUILDS,tWake,tMine,get M(){return M},get R(){return R},get F(){return F},get P(){return P},startRun,endFloor,nextFloor,goUp,enterHall,leaveHall,hallFill,hallEmpty,hallLay,get HALL(){return HALL},get HC(){return HC},get JPG(){return JPG},floorCost,sealed,gdSkulls,wakeGd,canBuy,exitMini,act,enterRoom,openMini,get allRate(){return allRate()},handYield,floorRate,dirty(){rDirty=true},get TI(){return TI},get APL(){return APL},get room(){return room},get mg(){return mg},setCash:v=>{R.cash=v},tapWorld,get cur(){return cur},get scene(){return scene},get camX(){return camX},get GY(){return GY},get U(){return U},leaveRoom,X:c=>eval(c),get FT(){return FT},startFight,curW,noiseTick,addNoise,fStrike,fGuard,EN,snapCam(){const l=worldLen();camX=l<=VW?(l-VW)/2:clamp(P.x-VW/2,0,l-VW)}};
+if(location.search.includes('test'))window.__t={tUnlock,tBuild,TBUILDS,tWake,tMine,get M(){return M},get R(){return R},get F(){return F},get P(){return P},startRun,endFloor,nextFloor,goUp,enterHall,leaveHall,hallFill,hallEmpty,hallLay,get HALL(){return HALL},get HC(){return HC},get JPG(){return JPG},floorCost,sealed,gdSkulls,wakeGd,canBuy,exitMini,act,enterRoom,openMini,get allRate(){return allRate()},handYield,floorRate,dirty(){rDirty=true},get TI(){return TI},get APL(){return APL},get room(){return room},get mg(){return mg},setCash:v=>{R.cash=v},tapWorld,get cur(){return cur},get scene(){return scene},get camX(){return camX},get GY(){return GY},get U(){return U},leaveRoom,X:c=>eval(c),get FT(){return FT},startFight,curW,fStrike,fGuard,EN,snapCam(){const l=worldLen();camX=l<=VW?(l-VW)/2:clamp(P.x-VW/2,0,l-VW)}};
 /* =====================================================================
    THE WORKBENCH: the build screen. The miner stands at his bench in a nook of the mine, by lantern light. Boards of gear hang from an iron rail
    on rollers; what he takes lies on the bench in front of him. Everything is drawn in its own px, q css px each, so on every screen
