@@ -166,6 +166,12 @@ As read: an achievement shows a question mark until it is earned; in Deepshift T
 **The testing page (~17:52 UTC).** "תוכל לשלוח לי את גרסת הבדיקות? וכאילו, גם תעדכן אותה תוך כדי."
 As read: he wants the link, and the page has to be up to date all the time (it always loads the newest v2).
 
+**The digging, the ore and the rock under a machine (~20:00 UTC, typed).** "The mining animation doesnt have to match the circle timing, just make it look natural at the most natural pace" / "אני לא אוהב איך שהסלעים נראים עכשיו. תשאיר את זה שיש בפנים אבנים קטנות של הores פשוט הן לא צריכות הצללה. גם אני לא אוהב איך הסלע נראה ברגע שבונים עליו מכרה. הוא אמור לשמור את הצורה שלו בערך וגם אם לא לא אמורים להיות לו פשןט שני שקעים רנדומליים כשחוצבים אותו (עם מכרה)"
+As read: the swing gets the pace that is natural for it, whatever the ring does; the broad bands of ore go, the little stones of ore come back, flat and without shading; a rock keeps its shape when a machine is built over it, and nothing leaves dents in it.
+
+**Everything open in Testing (~20:10 UTC).** "שהכל שם unlocked."
+As read: in Deepshift Testing everything is unlocked (checked on the live page).
+
 ## What became of it
 
 | Point | State |
@@ -189,8 +195,9 @@ As read: he wants the link, and the page has to be up to date all the time (it a
 | A frequency check of every sound, and whatever grates is changed | pushed (all 253 takes measured at the level they are heard with, twice over; 59 of the 106 sounds changed at their source: rounder, lower, without the sharp edge; `music-src/sfx/ear.py` holds the limits and every new sound is held to them; the sounds page lets one compare now and before) |
 | §7 The Vault from outside: still beautiful, but it must say "vault" and not "chess rook" | with the Training Hall and the Forge |
 | Training rewards one still wants after a hundred runs | with the prices |
-| Pickaxe Strike: a natural rock, cracks through the gold as well | pushed. Three boulders with the gold grown through them; the cracks are the borders of the pieces, the rock breaks along them and falls apart, the next one rolls in |
-| Ore inside a rock lies in it: no shading, no shadow, in every rock of the game | pushed: veins, stones in the wall, the block on the path, Pickaxe Strike |
+| Pickaxe Strike: a natural rock, cracks through the gold as well | pushed. Three boulders with little stones of gold in them; the cracks are the borders of the pieces, the rock breaks along them and falls apart, the next one rolls in |
+| Ore inside a rock lies in it: no shading, no shadow, in every rock of the game | pushed, first as broad beds of ore, which he did not like; now as little flat stones of ore, of every size and in different places in each rock: veins, stones in the wall, the block on the path, Pickaxe Strike |
+| A rock keeps its shape under a machine, no two dents | pushed: the very same rock with and without a machine, the drill works on its lit top and the bucket sets down there; the mark of his own pick fades as the pick goes up |
 | The ladder's creak that sounded wrong once it was lowered | pushed: a real old door, slow dry ticks |
 | The digging as a real swing from above down | pushed |
 | A question mark on every achievement not earned yet; all of them open in Deepshift Testing, in older testing saves too | pushed |

@@ -2369,8 +2369,8 @@ digSee=()=>{const u=(performance.now()-(PW.vt||-1e9))/50;return u<1?lerp(PW.vq,1
 const digTip=()=>{const C=BLOWS[M.wpn==='hammer'?'warW':'pickW'].pt,k=M.wpn==='dagger'?[1.34,.36]:[C[0],-.1-C[1]*.98];return [P.x+P.face*(k[0]-digNr())*.98,k[1]]},
 // how much shorter he reaches: less room close to the middle of the rock, and a pick goes back into the hole it has made
 digNr=()=>{const v=F.veins[cur],n=nearR(P.x-v.x);if(M.wpn==='pick'&&v.dn)for(const d of v.dn){const m=BLOWS.pickW.pt[0]-(v.x+d[0]-P.x)*P.face/.98;if(d[2]===P.face&&Math.abs(m-n)<.09)return m}return n};
-// a blow of the pick makes its hole, or drives it deeper. A rock keeps the last three
-function digDent(v){if(M.wpn!=='pick')return;PW.in=1;const [x,y]=digTip(),d=v.dn&&v.dn.find(d=>Math.abs(v.x+d[0]-x)<.02);if(d)d[3]++;else{(v.dn=v.dn||[]).push([x-v.x,y,P.face,1]);if(v.dn.length>3)v.dn.shift()}}
+// a blow of the pick makes its hole, or drives it deeper. A rock has only the one he works in, and it is gone soon after he has left (Daniel, 2026-12-24: no dents that stay)
+function digDent(v){if(M.wpn!=='pick')return;PW.in=1;const [x,y]=digTip(),d=v.dn&&v.dn.find(d=>Math.abs(v.x+d[0]-x)<.02);if(d){d[3]++;d[4]=performance.now()}else v.dn=[[x-v.x,y,P.face,1,performance.now()]]}
 // the piece that comes loose with the point: it hops out, falls and rolls to his boots
 function digLump(v,k){const [x,y]=digTip();for(let i=0;i<k;i++)parts.push({x:x-P.face*(.06+.05*i),y:y+.02,vx:-P.face*rand(.45,.8)*(1+.35*i),vy:rand(.45,.8)+.35*i,t:0,l:OKND[v.t],n:Math.random()*99|0,r:rand(.055,.07),gy:-rand(.02,.06),to:P.x,a:0})}
 // loose lumps of ore on their way: those from the rock roll behind his boots (f 0), those from a block lie before him for a moment and hop into his bag (f 1: go says when)
@@ -3202,16 +3202,16 @@ function wallPlan(){if(F.wp)return F.wp;const D=F.D,R=mulb(D*733+41+(F.sd||0)),H
   const P=[];for(let i=0;i<(X1-X0)*4.2;i++){const r=rnd(.022,.056),x=rnd(X0,X1),y=rnd(.05,.27);if(y+r>.3||!free(x-r*1.6,-y-r,x+r*1.6,-y+r)||P.some(p=>Math.abs(p[0]-x)<(p[2]+r)*1.5+.05&&Math.abs(p[1]-y)<p[2]+r+.035))continue;P.push([x,y,r,R()<.5])}W.peb=P;
   for(let j=0;j<4;j++)for(let x=X0+(j%2)*.75;x<X1;x+=1.5){if(R()<.3)continue;const r=rnd(.1,.19),d=R()<.5?-1:1,cx=x+rnd(-.35,.35),y=1.22+j*.85+rnd(-.16,.16),tw=R()<.55?r*rnd(.5,.62):0;if(!free(cx-r*2.1,-y-r,cx+r*2.1,-y+r))continue;if(tw)W.soil.push([cx+d*r*1.3,y+r*.35,tw]);W.soil.push([cx,y,r])}
   F.gl=W.gl;return F.wp=W}
-// a stone in the wall that holds ore: a broken block, three of its faces meet in one corner (m), and a bed of ore (v: its line) runs through it from edge to edge
+// a stone in the wall that holds ore: a broken block, three of its faces meet in one corner (m), and little stones of ore lie in it (o: [x, y, size], never two of one size side by side: that looks like a pair of eyes)
 const OSTONE=[
-  {a:[-1.04,.12,-.86,-.5,-.34,-.86,.4,-.8,.92,-.42,1.08,.22,.62,.8,-.12,.9,-.78,.66],m:[-.2,-.3],v:[[-1.2,.98],[-.4,.44],[.02,.2],[.33,-.24],[.62,-1.2]]},
-  {a:[-1.08,-.12,-.6,-.76,.1,-.9,.7,-.66,1.04,-.02,.82,.6,.16,.9,-.6,.76,-.98,.36],m:[.12,-.36],v:[[-1.3,.26],[-.58,.24],[-.12,.16],[.2,.38],[.7,1.2]]},
-  {a:[-.96,.34,-1.02,-.3,-.5,-.84,.24,-.86,.9,-.5,1.02,.14,.68,.74,-.06,.84,-.7,.78],m:[-.06,-.26],v:[[-.84,-1.2],[-.52,-.34],[-.14,.04],[.14,.44],[.38,1.2]]}];
+  {a:[-1.04,.12,-.86,-.5,-.34,-.86,.4,-.8,.92,-.42,1.08,.22,.62,.8,-.12,.9,-.78,.66],m:[-.2,-.3],o:[[.4,-.32,.27],[-.36,.36,.2],[.16,.3,.12],[-.62,-.2,.11]]},
+  {a:[-1.08,-.12,-.6,-.76,.1,-.9,.7,-.66,1.04,-.02,.82,.6,.16,.9,-.6,.76,-.98,.36],m:[.12,-.36],o:[[-.4,.12,.26],[.58,.06,.17],[.1,.5,.13],[-.24,-.46,.1]]},
+  {a:[-.96,.34,-1.02,-.3,-.5,-.84,.24,-.86,.9,-.5,1.02,.14,.68,.74,-.06,.84,-.7,.78],m:[-.06,-.26],o:[[.42,.26,.25],[-.5,.3,.18],[.36,-.4,.13],[-.1,.5,.1]]}];
 function oreStone(x,y,r,kd,seed,d,c){const T=OSTONE[seed%3],q=1/r;tf(x,y,r,()=>{const X=a=>a.map((v,i)=>i%2?v*.95:v*1.06*d),a=X(T.a),m=X(T.m),p=RPB(a,.12,.014,seed+1),P=i=>[a[i*2],a[i*2+1]],e=sh(c,.32),face=(q,k)=>{const z=OPL(q.flat());z.closePath();fl(z,k)};
-  stoneBed(p,1);cel(p,c,{sd:0});g.save();g.clip(p);oreBed(kd,[[T.v.map(X),.17]],seed);
+  stoneBed(p,1);cel(p,c,{sd:0});g.save();g.clip(p);const O=T.o.map(([x,y,q])=>[...X([x,y]),q]);O.forEach((o,i)=>oreBit(o,kd,seed*5+i));
   // the light on its faces and the edges between them lie over stone and ore alike
   face([m,P(0),P(1),P(2),P(3),P(4)],'rgba(240,226,202,.16)');face([m,P(4),P(5),P(6)],rgba(sh(c,.42),.42));face([m,P(6),P(7),P(8),P(0)],rgba(sh(c,.42),.16));
-  [P(0),P(4),P(6)].forEach(q=>stk(OPL([...m,...q]),.45,e));g.restore();ink(p)})}
+  [P(0),P(4),P(6)].forEach(q=>stk(OPL([...m,...q]),.45,e));O.forEach((o,i)=>oreBit(o,kd,seed*5+i,1));g.restore();ink(p)})}
 // one crystal: a six-sided needle with a lit and a shaded side. It stands on (0,0) and points up
 function crystal(l,w,c){const b=l-w*1.7,p=OPL([-w,.08,-w,-b,-w*.2,-l,w,-b+w*.35,w,.08]);p.closePath();p._bb=[-w,-l,w,.08];const f=(a,q)=>{const z=OPL(a);z.closePath();fl(z,q)};
   cel(p,c,{sd:0});g.save();g.clip(p);f([-w*1.2,.1,-w*1.2,-l,-w*.2,-l,-w*.42,-b+w*.1,-w*.42,.1],hi(c,.3));f([w*.36,.1,w*.36,-b+w*.2,-w*.2,-l,w*1.3,-l,w*1.3,.1],sh(c,.2));g.restore();ink(p)}
@@ -3295,58 +3295,35 @@ function oreChip(t,c,rich,R){const o=ORE[t],s=c.s*(rich?1.4:1.15);
     else{const p=SP([-s,0,-s*.7,-s*.75,s*.15,-s*.95,s*.9,-s*.45,s*.85,s*.4,-s*.2,s*.65]);cel(p,o.c,{sd:s*.32,dx:.6,sc:o.s,hl:EL(-s*.25,-s*.45,s*.32,s*.18,-.4),hc:o.h,ha:.95,lw:.75});
       if(t===0){fl(EL(s*.45,s*.15,s*.18,s*.12),'#5fd0a8');fl(EL(-s*.5,s*.3,s*.12,s*.09),'#5fd0a8')}}
   },c.r*(t===3?.5:1))}
-/* ---- ore in a rock (Daniel, 2026-12-24): it is grown into the stone, so it has no hollow, no bulge, no shine and no shadow of its own. It is a bed: a sheet of ore that runs through the whole block,
-   from face to face, and bends exactly at the block's edges. The light, the edges and the cracks of the rock lie over both alike. Only a lump that has come loose is round and shaded (nugget).
-   oreBed(kd,Q,sd) paints beds; Q: [the line of the bed, half its thickness], the thickest last. bedLine(f,y0,k) finds that line on a rock with the faces of f (VFORM): y0 its height on the middle face, k which way it lies (LAY) ---- */
-const {oreBed,bedLine,rockFaces,rockEdges}=(()=>{
-  const inP=(p,fn)=>{g.save();g.clip(p);fn();g.restore()},poly=a=>{const p=OPL(a.flat());p.closePath();return p},
-    meet=(a,dx,dy,c,d)=>{const x4=d[0]-c[0],y4=d[1]-c[1],q=dx*y4-dy*x4;if(Math.abs(q)<1e-9)return null;const t=((c[0]-a[0])*y4-(c[1]-a[1])*x4)/q,u=((c[0]-a[0])*dy-(c[1]-a[1])*dx)/q;return{t,u,x:a[0]+t*dx,y:a[1]+t*dy,v:[x4,y4]}},
-    // how steeply it runs on the left, middle, right and top face
-    LAY=[{l:-.62,m:-.2,r:.34,t:-.42},{l:.02,m:.3,r:.62,t:.2},{l:-.1,m:-.42,r:-.2,t:-.5}];
-  function bedLine(f,y0,k){const[A,B,C,D]=f.r,[E,F_]=f.a,[G,H]=f.b,L=[B,E,F_,[F_[0],.4]],R=[C,G,H,[H[0],.4]],T=[[-1.3,A[1]-.12],A,B,C,D,[1.3,D[1]-.1]],S=LAY[k],
-      hit=(p,dx,dy,l)=>{let b=null;for(let i=0;i<l.length-1;i++){const q=meet(p,dx,dy,l[i],l[i+1]);if(q&&q.t>1e-4&&q.u>=-1e-6&&q.u<=1+1e-6&&(!b||q.t<b.t))b=q}return b};
-    let P0=null;for(let i=0;i<L.length-1&&!P0;i++){const q=meet([-2,y0],4,0,L[i],L[i+1]);if(q&&q.u>=0&&q.u<=1)P0=[q.x,q.y,q.v]}
-    const out=[],go=(s,fc)=>{let [x,y]=P0;for(let n=0;n<4;n++){const c=[],dy=s*S[fc],top=fc!=='t'&&hit([x,y],s,dy,T);if(top)c.push([top,'t']);if(fc==='m'){const e=hit([x,y],s,dy,s>0?R:L);if(e)c.push([e,s>0?'r':'l'])}
-      c.sort((a,b)=>a[0].t-b[0].t);if(!c.length||c[0][0].t>2){out.push([x+s*1.3,y+dy*1.3]);break}const [q,nx]=c[0];out.push([q.x,q.y,q.v]);x=q.x;y=q.y;fc=nx}};
-    if(!P0)return[];go(-1,'l');out.reverse();out.push(P0);go(1,'m');return out}
-  // a band along such a line. It pinches and swells, its sides wander a little
-  function band(N,w0,seed,rough,rd,sw){if(N.length<2)return null;const R=mulb(seed*71+5),A=[],B=[],ph=R()*7,fr=5+R()*2.5,at=x=>w0*(1+sw*Math.sin(x*fr+ph)+sw*.5*Math.sin(x*fr*2.3+ph*2));
-    for(let i=0;i<N.length;i++){const p=N[i],q=N[i+1],a=N[Math.max(0,i-1)],b=N[Math.min(N.length-1,i+1)],w=at(p[0]);let dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);dx/=l;dy/=l;let nx=-dy,ny=dx;
-      if(p[2]){const [ux,uy]=p[2],L=Math.hypot(ux,uy),c=(-dy*ux+dx*uy)/L||1;nx=ux/L/c;ny=uy/L/c;const m=Math.hypot(nx,ny);if(m>1.7){nx*=1.7/m;ny*=1.7/m}}
-      A.push([p[0]+nx*w,p[1]+ny*w]);B.push([p[0]-nx*w,p[1]-ny*w]);
-      if(q){const L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(1,Math.round(L/.085)),ex=(q[0]-p[0])/L,ey=(q[1]-p[1])/L;for(let j=1;j<=n;j++){const t=(j-.5+(R()-.5)*.6)/n,x=lerp(p[0],q[0],t),y=lerp(p[1],q[1],t),v=at(x),u=v*(1+(R()-.5)*2*rough),z=v*(1+(R()-.5)*2*rough);A.push([x-ey*u,y+ex*u]);B.push([x+ey*z,y-ex*z])}}}
-    const P=[...A,...B.reverse()],p=rd?RPB(P.flat(),rd,0,seed):poly(P);p.N=N;p.at=at;return p}
-  const line=(p,c,lw=.6)=>{g.save();g.lineJoin='round';g.lineWidth=OLW*2*lw/K;g.strokeStyle=OUT;g.stroke(p);g.restore();fl(p,c)},
-    // n places along a band: fn(x, y, the bed's direction there, half its thickness, how far off its middle -1..1)
-    along=(p,R,n,fn)=>{const N=p.N;for(let i=0;i<n;i++){const j=R()*(N.length-1)|0,a=N[j],c=N[j+1],t=R(),x=lerp(a[0],c[0],t),y=lerp(a[1],c[1],t),w=Math.max(.01,p.at(x)),l=Math.hypot(c[0]-a[0],c[1]-a[1])||1,o=(R()-.5)*1.8;fn(x-(c[1]-a[1])/l*o*w,y+(c[0]-a[0])/l*o*w,Math.atan2(c[1]-a[1],c[0]-a[0]),w,o)}},
-    blot=(x,y,a,r,n,sx,sy,R)=>{const q=[],c=Math.cos(a),s=Math.sin(a);for(let j=0;j<n;j++){const b=j/n*TAU,z=r*(.72+R()*.5),u=Math.cos(b)*z*sx,v=Math.sin(b)*z*sy;q.push(x+u*c-v*s,y+u*s+v*c)}return SP(q)};
-  const KIND={
-    // copper: patches of a darker and a lighter tone, short grain along the bed, green patina where it meets the stone
-    cu(Q,sd,R){const C=NUGC.cu,P=Q.map(([N,w],i)=>band(N,w,sd+3-i,w>.06?.3:.5,w>.06?.035:.02,w>.06?.42:.6));P.forEach(p=>line(p,C[0]));P.forEach((p,i)=>{const big=Q[i][1]>.06;inP(p,()=>{
-      along(p,R,big?6:2,(x,y,a,w)=>fl(blot(x,y,a,w*(.35+R()*.3),7,1.9,.7,R),rgba(R()<.6?C[1]:C[2],.2)));
-      along(p,R,big?12:4,(x,y,a,w)=>{const l=.03+R()*.05,c=Math.cos(a)*l,s=Math.sin(a)*l;stk(SO([x-c,y-s,x+(R()-.5)*.012,y+(R()-.5)*.012,x+c,y+s]),.5,rgba(R()<.6?C[2]:C[1],.6))});
-      along(p,R,big?7:3,(x,y,a,w,o)=>{const s=o<0?-1:1,d=(s*1.02-o)*w,L=.06+R()*.07;tf(x-Math.sin(a)*d,y+Math.cos(a)*d,1,()=>fl(SP([-L,-.006*s,-L*.4,-.026*s,L*.2,-.016*s,L*.7,-.03*s,L*1.1,0,L*.5,.03*s,-L*.6,.03*s]),'rgba(104,152,120,.95)'),a)})})})},
-    // silver: straight sheets, split across by its cleavage
-    ag(Q,sd,R){const C=NUGC.ag,P=Q.map(([N,w],i)=>band(N,w*(w>.06?.8:1),sd+3-i,w>.06?.24:.42,.01,w>.06?.48:.56));P.forEach(p=>line(p,'#bcc4cf'));P.forEach((p,i)=>inP(p,()=>along(p,R,Q[i][1]>.06?10:4,(x,y,a,w)=>{const l=w*2.6,q=a+.75+R()*.35,c=Math.cos(q)*l,s=Math.sin(q)*l,z=.05+R()*.06,u=Math.cos(a)*z,v=Math.sin(a)*z;
-      fl(poly([[x-c,y-s],[x+c,y+s],[x+c+u,y+s+v],[x-c+u,y-s+v]]),rgba(R()<.6?C[2]:C[1],.3));stk(OPL([x-c,y-s,x+c,y+s]),.35,rgba(C[1],.6))})))},
-    // gold in white quartz
-    au(Q,sd,R){const C=NUGC.au,P=Q.map(([N,w],i)=>band(N,w*1.12,sd+3-i,w>.06?.24:.5,w>.06?.03:.015,w>.06?.22:.55));P.forEach(p=>line(p,'#d8ccb6',.55));P.forEach((p,i)=>{const [N,w]=Q[i],big=w>.06;inP(p,()=>{
-      along(p,R,16,(x,y,a)=>{const l=.03+R()*.04,q=a+(R()-.5)*1.4,c=Math.cos(q)*l,s=Math.sin(q)*l;stk(OPL([x-c,y-s,x+c,y+s]),.35,'rgba(140,124,100,.55)')});
-      const G=band(N,w*(big?.68:.6),sd+17+i,.45,.03,big?.4:.7);line(G,C[0],.5);inP(G,()=>{along(G,R,big?4:1,(x,y,a,w)=>fl(blot(x,y,a,w*(.4+R()*.3),7,1.8,.7,R),rgba(C[1],.22)));along(G,R,8,(x,y,a)=>{const l=.02+R()*.03,c=Math.cos(a)*l,s=Math.sin(a)*l;stk(OPL([x-c,y-s,x+c,y+s]),.5,rgba(C[2],.8))})});
-      along(p,R,big?9:3,(x,y,a)=>{const q=blot(x,y,0,.012+R()*.02,6,1.3,.8,R);fl(q,C[0]);stk(q,.4,rgba(OUT,.8))})})})},
-    // crystal: a crack in the rock, its two walls grown full of points
-    gem(Q,sd,R){const C=NUGC.gem,P=Q.map(([N,w],i)=>band(N,w,sd+3-i,w>.06?.2:.4,0,w>.06?.3:.5));P.forEach(p=>line(p,sh(C[0],.24)));P.forEach(p=>inP(p,()=>{const N=p.N;for(let j=0;j<N.length-1;j++){const a=N[j],c=N[j+1],l=Math.hypot(c[0]-a[0],c[1]-a[1]),n=Math.max(2,Math.round(l/.085)),q=Math.atan2(c[1]-a[1],c[0]-a[0]);
-      for(let i=0;i<n;i++)for(const s of [1,-1]){const t=(i+.5*(s>0))/n,x=lerp(a[0],c[0],t),y=lerp(a[1],c[1],t),w=Math.max(.02,p.at(x)),an=q+s*(-.5+R()*.95),W=Math.min(w*.5,.036+R()*.02),H=w*(1.2+R()*.4),c0=tone(C[0],(R()-.5)*.16,0,(R()-.35)*.16);
-        tf(x-Math.sin(q)*s*w*1.02,y+Math.cos(q)*s*w*1.02,1,()=>{const z=poly([[-W,0],[-W,-H*.62],[0,-H],[W,-H*.62],[W,0]]);fl(z,c0);fl(poly([[-W,0],[-W,-H*.62],[0,-H],[-W*.2,-H*.55],[-W*.2,0]]),rgba(C[2],.4));stk(z,.4,rgba(OUT,.8))},s>0?an:an+Math.PI)}}}))}};
+/* ---- ore in a rock (Daniel, 2026-12-24): little stones of it lie in the face of the rock, cut flat with it: one plain colour and the outline, no hollow, no shine, no shadow of their own.
+   The light of the rock and its cracks lie over stone and ore alike. Only a lump that has come loose is round and shaded (nugget).
+   oreBit draws one [x, y, size], oreBits all of a rock; oreSpots(f, sizes, seed) finds a place for each on the faces of a rock (VFORM, BOUL), the big ones first: clear of its edges, its outline and each other, the small ones gladly beside a big one ---- */
+const OREF={cu:'#c4754b',ag:'#bfc5cd',au:'#d6ab4d',gem:'#84bcc3'};
+function oreBit([x,y,r],kd,sd,inkOnly){const R=mulb(sd*131+7),a0=R()*TAU,q=.8+R()*.16,n=kd==='gem'?6:kd==='ag'?5+(R()*2|0):7,P=[];
+  tf(x,y,1,()=>{for(let i=0;i<n;i++){const a=a0+(i+(R()-.5)*.5)/n*TAU,k=r*(.86+R()*.3);P.push(Math.cos(a)*k*1.12,Math.sin(a)*k*q)}
+    const p=kd==='gem'?OPL([-r*.62,r*.5,-r*.7,-r*.42,-r*.05,-r*1.12,r*.62,-r*.5,r*.66,r*.46,r*.1,r*.92]):kd==='ag'?PL(P):RPB(P,r*.34,.03,sd);if(kd==='gem')p.closePath();if(inkOnly){ink(p,.62);return}fl(p,OREF[kd]);
+    // what one knows it by: the straight split of silver, the edge of a crystal
+    if(r>.06&&kd!=='cu'&&kd!=='au'){g.save();g.clip(p);if(kd==='ag')stk(OPL([-r*.35,-r*1.2,r*.1,-r*.1,r*.75,r*1.1]),.45,sh(OREF.ag,.3));if(kd==='gem')stk(OPL([-r*.05,-r*1.12,-r*.1,-r*.2,r*.1,r*.92]),.45,sh(OREF.gem,.3));g.restore()}},kd==='gem'?(R()-.5)*1.7:0)}
+// all of them, with the rock's own light and its edges over them; their outline comes last, so that it is never faded
+const oreBits=(L,kd,sd,light)=>{L.forEach((o,i)=>oreBit(o,kd,sd+i));light();L.forEach((o,i)=>oreBit(o,kd,sd+i,1))};
+const {oreSpots,rockFaces,rockEdges}=(()=>{
+  const poly=a=>{const p=OPL(a.flat());p.closePath();return p},seg=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(a[0]+t*dx-x,a[1]+t*dy-y)};
+  function oreSpots(f,Z,sd,y1=-.09){const S=[],R=mulb(sd*53+29),O=[],[A,B,C,D]=f.r;for(let i=0;i<f.s.length;i+=2)S.push([f.s[i],f.s[i+1]]);
+    const L=[[A,B],[B,C],[C,D],[B,f.a[0]],[f.a[0],f.a[1]],[C,f.b[0]],[f.b[0],f.b[1]],[[-1.2,A[1]-.1],A],[D,[1.2,D[1]-.1]],...f.k.flatMap(k=>[[k[0],k[1]],[k[1],k[2]]])],
+      inside=(x,y)=>{let k=false;for(let a=0,b=S.length-1;a<S.length;b=a++)if((S[a][1]>y)!==(S[b][1]>y)&&x<(S[b][0]-S[a][0])*(y-S[a][1])/(S[b][1]-S[a][1])+S[a][0])k=!k;return k},
+      room=(x,y,r)=>y<y1-r*.6&&inside(x,y)&&S.every((a,i)=>seg(x,y,a,S[(i+1)%S.length])>r*1.1+.045)&&L.every(l=>seg(x,y,...l)>r*1.08+.018)&&O.every(o=>Math.hypot((o[0]-x)*.95,o[1]-y)>(o[2]+r)*1.14+.03)&&(f.f||[]).every(([a,q])=>Math.hypot(a-x,-q*.5-y)>q*1.15+r*1.15+.03);
+    Z.forEach((r,i)=>{let b=null,bc=1e9;for(let k=0;k<90;k++){const o=O.length&&R()<.5?O[R()*O.length|0]:null,q=R()*TAU,x=o?o[0]+Math.cos(q)*(o[2]+r)*(1.4+R()*.5):lerp(-.82,.82,R()),y=o?o[1]+Math.sin(q)*(o[2]+r)*(1.4+R()*.5):lerp(-1,-.08,R());if(!room(x,y,r))continue;
+        // the big ones keep apart from one another, and the lit top gets only a few
+        const c=(y<Math.min(B[1],C[1])?1.2:0)+(i<3?O.reduce((a,p)=>a+Math.max(0,.75-Math.hypot(p[0]-x,p[1]-y))*2,0):0)+R()*.5;if(c<bc){bc=c;b=[x,y,r]}}if(b)O.push(b)});return O}
   // the light on a rock with a lit top and three faces in front, and the edges between them: over the stone and its ore
   function rockFaces(f){const[A,B,C,D]=f.r,[E,F_]=f.a,[G,H]=f.b;fl(poly([A,B,C,D,[1.2,D[1]-.1],[1.2,-1.4],[-1.2,-1.4],[-1.2,A[1]-.1]]),'rgba(240,226,202,.3)');fl(poly([A,B,E,F_,[-1.2,.1],[-1.2,A[1]-.1]]),'rgba(240,226,202,.11)');fl(poly([D,C,G,H,[1.2,.1],[1.2,D[1]-.1]]),'rgba(44,30,24,.27)');
     const dk=g.createLinearGradient(0,-.3,0,.03);dk.addColorStop(0,'rgba(24,14,10,0)');dk.addColorStop(1,'rgba(24,14,10,.34)');fl(rectP(-1.2,-.3,1.2,.1),dk)}
   function rockEdges(f,c){const[A,B,C,D]=f.r,[E,F_]=f.a,[G,H]=f.b,e=rgba(sh(c,.34),.75);f.k.forEach(q=>{fl(poly(q),'rgba(60,40,30,.2)');stk(OPL([...q[0],...q[1],...q[2]]),.5,e)});
     stk(OPL([-1.2,A[1]-.1,...A,...B,...C,...D,1.2,D[1]-.1]),.55,e);stk(OPL([...B,...E,...F_]),.5,e);stk(OPL([...C,...G,...H]),.55,e)}
-  return{bedLine,rockFaces,rockEdges,oreBed:(kd,Q,sd)=>{const q=Q.filter(b=>b[0].length>1);if(q.length)KIND[kd](q,sd,mulb(sd*7+1))}}})();
-/* ---- an outcrop of ore: one block of rock whose faces share their edges (the same hand as the boulder in the training room), with beds of ore running through it.
+  return{oreSpots,rockFaces,rockEdges}})();
+/* ---- an outcrop of ore: one block of rock whose faces share their edges (the same hand as the boulder in the training room), with little stones of ore in it.
    s: its outline, r: the lower edge of its lit top, a and b: the two edges that run down its front from r[1] and r[2], f: the rubble at its foot.
-   Under a rig (VRIG) the crest is worn down where the drill and the bucket go in ---- */
+   A rig stands over the very same rock (Daniel, 2026-12-24) ---- */
 const VROCK=['#8f7260','#77737f','#87744f','#5d6a80'];
 // s: outline, r: the edge between its top and its front, a/b: the edges between the front's faces, k: the shaded sides of the crags on top (the first three points are their edge), f: loose stones, clear of the outline
 const VFORM=[
@@ -3359,23 +3336,17 @@ const VFORM=[
   {s:[-.83,.03,-.87,-.3,-.71,-.69,-.42,-.91,-.05,-.97,.25,-1.04,.56,-.89,.77,-.58,.88,-.24,.81,.03],r:[[-.7,-.54],[-.34,-.6],[.08,-.64],[.68,-.58]],a:[[-.46,-.27],[-.42,.03]],b:[[.26,-.32],[.16,.03]],
     k:[[[.25,-1.04],[.16,-.84],[.08,-.64],[.68,-.58],[.76,-.58],[.56,-.89]]],
     f:[[-.6,.07],[1.06,.07],[-1.07,.055]]}];
-// under a rig: the drill has cut a notch on the left (its middle at -.24), and in the wider one on the right (.24) the bucket sets down
-const VRIG=[
-  {s:[-.72,.03,-.735,-.2,-.675,-.53,-.56,-.77,-.46,-.92,-.41,-.87,-.362,-.71,-.12,-.7,-.09,-.86,-.045,-1.0,.03,-1.02,.075,-.92,.102,-.775,.375,-.765,.415,-.87,.49,-.9,.6,-.74,.685,-.5,.735,-.2,.72,.03],r:[[-.62,-.56],[-.27,-.5],[.15,-.52],[.64,-.55]],a:[[-.4,-.24],[-.46,.03]],b:[[.29,-.25],[.2,.03]],
-    k:[[[-.46,-.92],[-.47,-.7],[-.362,-.51],[-.362,-.71],[-.41,-.87]],[[.0,-1.01],[.0,-.78],[.07,-.52],[.102,-.52],[.102,-.775],[.075,-.92],[.03,-1.02]],[[.49,-.9],[.5,-.72],[.55,-.54],[.64,-.55],[.7,-.5],[.6,-.74]]],
-    f:[[-.48,.055]]},
-  {s:[-.72,.03,-.73,-.24,-.66,-.56,-.55,-.8,-.445,-.89,-.4,-.84,-.36,-.7,-.12,-.71,-.095,-.88,-.03,-1.05,.05,-.98,.078,-.88,.105,-.77,.375,-.77,.405,-.84,.47,-.87,.585,-.72,.69,-.46,.735,-.2,.72,.03],r:[[-.63,-.52],[-.2,-.51],[.22,-.49],[.65,-.52]],a:[[-.28,-.23],[-.34,.03]],b:[[.37,-.26],[.31,.03]],
-    k:[[[-.445,-.89],[-.45,-.68],[-.36,-.52],[-.36,-.7],[-.4,-.84]],[[-.03,-1.05],[-.02,-.76],[.05,-.51],[.105,-.5],[.105,-.77],[.078,-.88],[.05,-.98]],[[.47,-.87],[.48,-.68],[.55,-.51],[.65,-.52],[.7,-.46],[.585,-.72]]],
-    f:[[-.22,.055],[.24,.055]]}];
-// how its beds lie [the height of the main bed on the middle face, which way it lies, the height of the thin one]. A rich one has a broad bed and a second one that is nearly as good
-const VBED=[[-.3,0,-.6],[-.42,1,-.13],[-.2,2,-.52]];
-function outcrop(f,c,kd,rich,sd){const sil=RPB(f.s,.03,.012,sd),[y,k,y2]=VBED[f.bd!==undefined?f.bd:sd%3],R=mulb(sd*17+3);
+// the sizes of the stones of ore in it, the big ones first. A rich rock has more of them and bigger ones
+const VORE=[[.125,.1,.085,.072,.06,.05,.045,.038],[.15,.128,.112,.098,.085,.075,.062,.055,.048,.042,.036]];
+function outcrop(f,c,kd,rich,sd){const sil=RPB(f.s,.03,.012,sd),R=mulb(sd*17+3);
   shadowE(.02,.01,1.02,.1,.5,'#0a0503');cel(sil,c,{sd:.1,dx:-.5,lw:1.05});
-  g.save();g.clip(sil);oreBed(kd,rich?[[bedLine(f,y2,k),.066],[bedLine(f,y+(y<y2?-.03:.03),k),.15]]:[[bedLine(f,y2,k),.03],[bedLine(f,y,k),.1]],sd);rockFaces(f);rockEdges(f,c);g.restore();ink(sil,1.05);
+  g.save();g.clip(sil);oreBits(oreSpots(f,VORE[rich?1:0],sd),kd,sd*7,()=>{rockFaces(f);rockEdges(f,c)});g.restore();ink(sil,1.05);
   f.f.forEach(([x,r])=>rockStone(x,-r*.5,r,R()<.5?c:sh(c,.07),R,.8))}
+// the rock of a vein, and how high the middle of its lit top lies at x
+const vForm=v=>VFORM[((v.x*10)|0)%VFORM.length],onTop=(v,x)=>{const f=vForm(v),at=P=>{for(let i=1;i<P.length;i++)if(P[i][0]>=x)return lerp(P[i-1][1],P[i][1],(x-P[i-1][0])/(P[i][0]-P[i-1][0]));return P[P.length-1][1]},S=[];for(let i=0;i<f.s.length;i+=2)S.push([f.s[i],f.s[i+1]]);return[at(S.slice(2,-1))*v.hs,at(f.r)*v.hs]};
 const VSPR=new WeakMap();
-function veinSprite(v){const L=v.lv?1:0,key=v.t+'|'+(v.rich?1:0)+'|'+L+'|'+ART.key;let e=VSPR.get(v);if(!e||e.key!==key){const n=(v.x*10)|0,F_=L?VRIG:VFORM;
-  const s=mkSprite([-1.15,-1.3,1.15,.2],()=>{const k=L?1:v.hs;g.save();g.scale(1,k);outcrop(F_[n%F_.length],VROCK[v.t],['cu','ag','au','gem'][v.t],v.rich,n%23+1);g.restore()});
+function veinSprite(v){const key=v.t+'|'+(v.rich?1:0)+'|'+ART.key;let e=VSPR.get(v);if(!e||e.key!==key){const n=(v.x*10)|0;
+  const s=mkSprite([-1.15,-1.3,1.15,.2],()=>{g.save();g.scale(1,v.hs);outcrop(vForm(v),VROCK[v.t],OKND[v.t],v.rich,n%97+1);g.restore()});
   e={key,s};VSPR.set(v,e)}return e.s}
 /* drill rigs. One rope runs over the wheel: the drill hangs on its left end and drops into the rock, and the bucket on its right end brings up the ore at that same moment,
    which is when the rig pays. Each speed milestone (10/25/50/100/200) is a visibly finer machine. H is the height of the beam on its two posts */
@@ -3385,8 +3356,8 @@ const rigCol=T=>T>=5?'#e2bd55':T>=2?'#8b95aa':'#b97a48',RIGB='#d3a046',RIGI='#5f
 function rigLift(v,t){const n=RIGN[ms(v.lv)],q=(FT?t/RIGT*n+v.x:v.ft/RIGT*n)%1;return [q<.1?0:q<.76?ease((q-.1)/.66):q<.84?1:1-((q-.84)/.16)**2,q]}
 const RIGX=1.25,rigRod=(H,d)=>Math.atan2(.5-H+.98,d*(-RIGX+.08));// the boiler beside it (d: on which side), and the way its piston rod points
 const ibar=(x1,y1,x2,y2,w,c,o)=>{const l=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/l*w/2,ny=(x2-x1)/l*w/2,p=OPL([x1+nx,y1+ny,x2+nx,y2+ny,x2-nx,y2-ny,x1-nx,y1-ny]);p.closePath();p._bb=[Math.min(x1,x2)-w/2,Math.min(y1,y2)-w/2,Math.max(x1,x2)+w/2,Math.max(y1,y2)+w/2];cel(p,c,Object.assign({sd:.02,lw:.8},o||{}));return p};
-// what moves behind the rock's front: wheel, rope, drill and bucket
-function rigWorks(v,t){const T=ms(v.lv),H=rigH(T),wy=.5-H,r=RIGW,[h,q]=rigLift(v,t),up=h*.28,a=up/r,by=-.665-up,ky=-1.24+up,wc=T>=5?'#e2bd55':T>=4?RIGB:T>=2?'#7b828f':'#a86c3e',hot=T>=4,fit=(M.dfit||{})[F.D]||0;
+// what moves: wheel, rope, drill and bucket. The drill comes down on the lit top of the rock, and the bucket sets down there
+function rigWorks(v,t){const T=ms(v.lv),H=rigH(T),wy=.5-H,r=RIGW,[h,q]=rigLift(v,t),up=h*.2,a=up/r,[c1,e1]=onTop(v,-r),[c2,e2]=onTop(v,r),by=lerp(c1,e1,.52)-up,ky=lerp(c2,e2,.6)-.39+up,wc=T>=5?'#e2bd55':T>=4?RIGB:T>=2?'#7b828f':'#a86c3e',hot=T>=4,fit=(M.dfit||{})[F.D]||0;
   tf(0,wy,1,()=>{spokes(6,.04,r-.04,.045,a,T>=2?sh(wc,.1):'#8d5832');cel(RING(r,r-.068),wc,{sd:.03,lw:.95})});
   const rp=new Path2D();rp.moveTo(-r,by-.5);rp.lineTo(-r,wy);rp.arc(0,wy,r,Math.PI,TAU);rp.lineTo(r,ky-.13);cord(rp,.03,T>=2?'#8d929b':TWINE);
   // the drill: an iron rod with a wedge on its end
@@ -3427,8 +3398,8 @@ function drawRig(v,t,q,fan){const T=ms(v.lv),sd=v.sd||1,H=rigH(T),wy=.5-H,s=rigS
   if(!FT&&v.mt>0)v.mt=Math.max(0,v.mt-.08);const m=v.mt||0;
   if(fan){g.save();g.scale(1/U,1/U);blitR(s,0,0);g.restore()}else if(m>.02){blit(rigSprite(v,1),0,0);if(m<.98){const a=g.globalAlpha;g.globalAlpha=a*(1-m);blit(s,0,0);g.globalAlpha=a}}else blit(s,0,0);
   // chips and dust as the drill lands
-  if(q<.3){const e=q/.3*.42/Math.sqrt(RIGN[T]);[[-.62,1.3],[-.15,1.75],[.5,1.4]].forEach(([vx,vy],i)=>{const x=-RIGW+vx*e,y=-.8-vy*e+3.6*e*e;g.globalAlpha=Math.min(1,(.3-q)*9);tf(x,y,.04+.008*i,()=>cel(CHIP[i],i===1?ORE[v.t].c:VROCK[v.t],{sd:0,lw:.6}),e*6+i);g.globalAlpha=1})}
-  if(T>=3){const [h]=rigLift(v,t),a=h*.28/RIGW-2.3,px=Math.cos(a)*.13,py=wy+Math.sin(a)*.13,ra=rigRod(H,sd),bx=RIGX*sd,cx=bx-.08*sd+Math.cos(ra)*.3,cy=-.86+Math.sin(ra)*.3;
+  if(q<.3){const [c1,e1]=onTop(v,-RIGW),cy0=lerp(c1,e1,.52)-.03,e=q/.3*.42/Math.sqrt(RIGN[T]);[[-.62,1.3],[-.15,1.75],[.5,1.4]].forEach(([vx,vy],i)=>{const x=-RIGW+vx*e,y=cy0-vy*e+3.6*e*e;g.globalAlpha=Math.min(1,(.3-q)*9);tf(x,y,.04+.008*i,()=>cel(CHIP[i],i===1?ORE[v.t].c:VROCK[v.t],{sd:0,lw:.6}),e*6+i);g.globalAlpha=1})}
+  if(T>=3){const [h]=rigLift(v,t),a=h*.2/RIGW-2.3,px=Math.cos(a)*.13,py=wy+Math.sin(a)*.13,ra=rigRod(H,sd),bx=RIGX*sd,cx=bx-.08*sd+Math.cos(ra)*.3,cy=-.86+Math.sin(ra)*.3;
     ibar(px,py,cx,cy,.05,T>=5?'#fff0b4':'#aab1bc',{lw:.8});cel(CIR(px,py,.04),'#6b717d',{sd:0,lw:.75});
     const nd=-2.2+Math.sin(t*3.1)*.5+Math.sin(t*7.3)*.12;stk(OPL([bx,-.44,bx+Math.cos(nd)*.085,-.44+Math.sin(nd)*.085]),.7,'#b8402e');fl(CIR(bx,-.44,.02),OUT);smoke(bx+.05*sd,-1.3,t*1.4,4,.1)}
   if(T>=1)lglow(-.8*sd,-H+.4,.34,'#ffc862',.3+.05*Math.sin(t*6+v.x));
@@ -3440,8 +3411,8 @@ const DENT=[-.1,-.07,-.06,-.118,.015,-.135,.082,-.108,.1,-.062,.045,-.034,-.035,
 // the hole he works in now, if he works with a pick
 const dentNow=()=>{const v=(PW.in||digQ()>.9)&&atWork()&&cur<100&&F.veins[cur];return v&&v.dn&&M.wpn==='pick'?v.dn.find(d=>Math.abs(v.x+d[0]-digTip()[0])<.02):null};
 function drawVein(v,t){const px=(v.x-camX)*U;
-  let q=1;const fan=!!v.fan;if(v.lv&&!fan)tf(px,GY+.04*U,U,()=>{q=rigWorks(v,t)});
-  const s=veinSprite(v);blit(s,px,GY+.04*U);if(v.dn)tf(px,GY+.04*U,U,()=>v.dn.forEach(d=>drawDent(v,d)));
+  let q=1;const fan=!!v.fan;
+  const s=veinSprite(v);blit(s,px,GY+.04*U);if(v.lv&&!fan)tf(px,GY+.04*U,U,()=>{q=rigWorks(v,t)});if(v.dn&&v.dn[0]){const d=v.dn[0],a=clamp((3600-(performance.now()-d[4]))/700,0,1);if(!a)v.dn=null;else tf(px,GY+.04*U,U,()=>{g.save();g.globalAlpha=a;drawDent(v,d);g.restore()})}
   tf(px,GY+.04*U,U,()=>{
     if(v.t===3||v.rich){const p=(Math.sin(t*3+v.x)+1)/2;lglow(0,-.6,v.rich?1.2:.85,v.rich?'#ffe27a':'#62e6f6',(v.rich?.22:.16)+.1*p)}
     if(v.rich){const p=(t*1.3+v.x)%1;[[-.5,-.95],[.55,-.7],[0,-1.25],[.3,-1.05]].forEach(([x,y],i)=>{const q=(p+i*.27)%1,s2=.11*Math.sin(q*Math.PI);if(s2>.01)twinkle(x,y*v.hs,s2,'#fffbe0')})}
@@ -5778,18 +5749,18 @@ function mgShowRes(){const m=mg,r=m.res,k=m.k,u=MGU[k],st=M.st[k],nx=MEDAL[k].fi
     <div class="btns"><button class="btn dark" data-a="back">Done</button><button class="btn gold" data-a="again">Again</button></div>`;
   const cv=el.querySelector('canvas.medal');if(cv)paintIcon(cv,()=>medalArt(r.won,k),SW>SH&&SH<520?60:104);
   el.querySelector('[data-a="again"]').focus({preventScroll:true})}
-/* ---- the boulders of Pickaxe Strike (one of them stands in the hall's Strength corner): natural blocks, no two alike, with beds of gold grown through them.
-   Foot at 0,0, about 1.2 wide and .95 high. s, r, a, b, k: outline and faces, as in VFORM; bd: how its beds lie, as in VBED (without the third number it has one broad bed).
+/* ---- the boulders of Pickaxe Strike (one of them stands in the hall's Strength corner): natural blocks, no two alike, with little stones of gold in them.
+   Foot at 0,0, about 1.2 wide and .95 high. s, r, a, b, k: outline and faces, as in VFORM.
    c: where it comes apart. The cracks are the borders of the pieces it breaks into, so they run through stone and gold alike. The first one passes through BHIT, the place the pick hits (n: at which of its points);
    every other one begins at a point of an earlier crack [which crack, which point] and runs out of the rock. d: when it starts to open and how long it grows, both in parts of the whole job ---- */
 const BHIT=[-.19,-.32],BOUL=[
-  {s:[-.57,.02,-.63,-.2,-.56,-.5,-.4,-.78,-.12,-.96,.2,-.92,.44,-.72,.56,-.44,.62,-.16,.55,.02],r:[[-.47,-.6],[-.16,-.62],[.2,-.56],[.5,-.55]],a:[[-.27,-.3],[-.34,.03]],b:[[.31,-.25],[.23,.03]],k:[[[.2,-.92],[.14,-.74],[.2,-.56],[.5,-.55],[.53,-.5],[.44,-.72]]],bd:[-.29,0],
+  {s:[-.57,.02,-.63,-.2,-.56,-.5,-.4,-.78,-.12,-.96,.2,-.92,.44,-.72,.56,-.44,.62,-.16,.55,.02],r:[[-.47,-.6],[-.16,-.62],[.2,-.56],[.5,-.55]],a:[[-.27,-.3],[-.34,.03]],b:[[.31,-.25],[.23,.03]],k:[[[.2,-.92],[.14,-.74],[.2,-.56],[.5,-.55],[.53,-.5],[.44,-.72]]],
     c:[{n:2,p:[[-.9,-.27],[-.43,-.21],BHIT,[.05,-.43],[.3,-.37],[.9,-.47]]},{o:[0,3],d:[.16,.5],p:[[-.03,-.64],[.05,-.84],[0,-1.2]]},{o:[0,2],d:[.3,.4],p:[[-.12,-.15],[-.2,.2]]},{o:[0,4],d:[.36,.42],p:[[.24,-.17],[.31,.2]]},{o:[0,1],d:[.46,.45],p:[[-.38,-.49],[-.52,-.72],[-.9,-.9]]},{o:[0,4],d:[.52,.42],p:[[.33,-.6],[.52,-.74],[.9,-.92]]}]},
-  {s:[-.55,.02,-.62,-.24,-.55,-.46,-.42,-.6,-.28,-.82,.04,-.93,.3,-.97,.48,-.76,.57,-.42,.6,-.14,.53,.02],r:[[-.48,-.5],[-.08,-.6],[.26,-.58],[.51,-.56]],a:[[-.17,-.3],[-.26,.03]],b:[[.35,-.27],[.28,.03]],k:[[[.3,-.97],[.21,-.78],[.26,-.58],[.51,-.56],[.55,-.5],[.48,-.76]]],bd:[-.22,2,-.62],
+  {s:[-.55,.02,-.62,-.24,-.55,-.46,-.42,-.6,-.28,-.82,.04,-.93,.3,-.97,.48,-.76,.57,-.42,.6,-.14,.53,.02],r:[[-.48,-.5],[-.08,-.6],[.26,-.58],[.51,-.56]],a:[[-.17,-.3],[-.26,.03]],b:[[.35,-.27],[.28,.03]],k:[[[.3,-.97],[.21,-.78],[.26,-.58],[.51,-.56],[.55,-.5],[.48,-.76]]],
     c:[{n:2,p:[[-.9,-.5],[-.4,-.44],BHIT,[.07,-.25],[.27,-.42],[.9,-.62]]},{o:[0,3],d:[.2,.5],p:[[.11,-.5],[-.03,-.7],[.02,-1.2]]},{o:[0,3],d:[.3,.36],p:[[.14,-.1],[.08,.2]]},{o:[0,1],d:[.38,.45],p:[[-.35,-.2],[-.45,.2]]},{o:[0,4],d:[.5,.4],p:[[.35,-.2],[.9,-.04]]},{o:[0,4],d:[.56,.4],p:[[.31,-.7],[.4,-1.2]]}]},
-  {s:[-.58,.02,-.61,-.3,-.56,-.62,-.4,-.84,-.1,-.88,.16,-.96,.42,-.84,.55,-.56,.63,-.22,.56,.02],r:[[-.5,-.5],[-.22,-.56],[.1,-.6],[.54,-.52]],a:[[-.32,-.26],[-.28,.03]],b:[[.22,-.3],[.12,.03]],k:[[[.16,-.96],[.08,-.78],[.1,-.6],[.54,-.52],[.56,-.52],[.42,-.84]]],bd:[-.3,1,-.1],
+  {s:[-.58,.02,-.61,-.3,-.56,-.62,-.4,-.84,-.1,-.88,.16,-.96,.42,-.84,.55,-.56,.63,-.22,.56,.02],r:[[-.5,-.5],[-.22,-.56],[.1,-.6],[.54,-.52]],a:[[-.32,-.26],[-.28,.03]],b:[[.22,-.3],[.12,.03]],k:[[[.16,-.96],[.08,-.78],[.1,-.6],[.54,-.52],[.56,-.52],[.42,-.84]]],
     c:[{n:3,p:[[-.12,-1.2],[-.06,-.74],[-.24,-.54],BHIT,[-.05,-.15],[-.12,.2]]},{o:[0,3],d:[.18,.5],p:[[.07,-.42],[.29,-.3],[.9,-.4]]},{o:[0,2],d:[.26,.4],p:[[-.42,-.47],[-.9,-.58]]},{o:[1,2],d:[.44,.4],p:[[.25,-.12],[.34,.2]]},{o:[1,1],d:[.42,.5],p:[[.2,-.62],[.27,-.78],[.23,-1.2]]},{o:[0,3],d:[.58,.36],p:[[-.38,-.19],[-.9,-.08]]}]}];
-const boulBeds=f=>[...(f.bd[2]?[[bedLine(f,f.bd[2],f.bd[1]),.04]]:[]),[bedLine(f,f.bd[0],f.bd[1]),f.bd[2]?.098:.125]];
+const boulOre=i=>BOUL[i].o||(BOUL[i].o=oreSpots(BOUL[i],[.1,.082,.07,.06,.05,.042,.036,.03],i*3+4,-.05));
 // once for each boulder: the cracks in full (they waver), what they cut it into, and the arms in which they open
 const boulCut=i=>BOUL[i].cut||(BOUL[i].cut=(()=>{const B=BOUL[i],R=mulb(i*97+13),jag=P=>{const o=[P[0]],ix=[0];for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(Math.min(L,.6)/.1));for(let j=1;j<n;j++){const t=(j+(R()-.5)*.4)/n,w=(R()-.5)*.075;o.push([lerp(a[0],b[0],t)-(b[1]-a[1])/L*w,lerp(a[1],b[1],t)+(b[0]-a[0])/L*w])}ix.push(o.length);o.push(b)}return{o,ix}},
     L=[],arms=[];let P=[[[-.9,-1.2],[.9,-1.2],[.9,.2],[-.9,.2]]];
@@ -5801,18 +5772,18 @@ const boulCut=i=>BOUL[i].cut||(BOUL[i].cut=(()=>{const B=BOUL[i],R=mulb(i*97+13)
     P=P.filter(p=>p!==q).concat([[...run(a,b),...l.slice(1,-1).reverse()],[...run(b,a),...l.slice(1,-1)]]);
     if(!c.o){const h=J.ix[c.n];arms.push({p:l.slice(h),w:.036,s:0,d:.78},{p:l.slice(0,h+1).reverse(),w:.032,s:0,d:.4})}else arms.push({p:l,w:[.024,.019,.021,.017,.016][k-1],s:c.d[0],d:c.d[1]})});
   // a piece: its outline q, its own points inside the rock (e: they carry it when it lands), its middle c, and whether gold runs through it
-  const S=[];for(let k=0;k<B.s.length;k+=2)S.push([B.s[k],B.s[k+1]]);const beds=boulBeds(B).map(b=>b[0]);
-  const pcs=P.map(q=>{const e=[...q.filter(p=>inside(S,p)),...S.filter(p=>inside(q,p))],c=[0,1].map(z=>(Math.min(...e.map(p=>p[z]))+Math.max(...e.map(p=>p[z])))/2);let au=0;beds.forEach(l=>{for(let k=1;k<l.length;k++)for(let t=0;t<=1;t+=.1)if(inside(q,[lerp(l[k-1][0],l[k][0],t),lerp(l[k-1][1],l[k][1],t)])&&inside(S,[lerp(l[k-1][0],l[k][0],t),lerp(l[k-1][1],l[k][1],t)]))au++});const o=e.map(p=>[p,Math.atan2(p[1]-c[1],p[0]-c[0])]).sort((a,b)=>a[1]-b[1]).map(v=>v[0]);let ar=0;o.forEach((p,k)=>{const n=o[(k+1)%o.length];ar+=(p[0]*n[1]-n[0]*p[1])/2});return{q,o,c,e,ar:Math.abs(ar),au:au>3}});
+  const S=[];for(let k=0;k<B.s.length;k+=2)S.push([B.s[k],B.s[k+1]]);const ore=boulOre(i);
+  const pcs=P.map(q=>{const e=[...q.filter(p=>inside(S,p)),...S.filter(p=>inside(q,p))],c=[0,1].map(z=>(Math.min(...e.map(p=>p[z]))+Math.max(...e.map(p=>p[z])))/2);const au=ore.some(([x,y,r])=>[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]].some(([a,b])=>inside(q,[x+a*r,y+b*r])));const o=e.map(p=>[p,Math.atan2(p[1]-c[1],p[0]-c[0])]).sort((a,b)=>a[1]-b[1]).map(v=>v[0]);let ar=0;o.forEach((p,k)=>{const n=o[(k+1)%o.length];ar+=(p[0]*n[1]-n[0]*p[1])/2});return{q,o,c,e,ar:Math.abs(ar),au}});
   // the shards of a piece: cut across its longer side, as often as it is large. m: the halves of the plane it lies in, one after the other
   pcs.forEach(p=>{const cut=(o,m,d)=>{const dn=[];o.forEach((a,k)=>{const b=o[(k+1)%o.length],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.03));for(let j=0;j<n;j++)dn.push([lerp(a[0],b[0],j/n),lerp(a[1],b[1],j/n)])});let ar=0,cx=0,cy=0;o.forEach((a,k)=>{const b=o[(k+1)%o.length],w=a[0]*b[1]-b[0]*a[1];ar+=w/2;cx+=(a[0]+b[0])*w;cy+=(a[1]+b[1])*w});cx/=6*ar;cy/=6*ar;
-      if(Math.abs(ar)<.075||d>2)return[{m,e:dn,c:[cx,cy],au:p.au&&beds.some(l=>dn.some(v=>l.some((w,k)=>k&&w[0]>=v[0]&&l[k-1][0]<=v[0]&&Math.abs(lerp(l[k-1][1],w[1],(v[0]-l[k-1][0])/((w[0]-l[k-1][0])||1))-v[1])<.06)))}];
+      if(Math.abs(ar)<.075||d>2)return[{m,e:dn,c:[cx,cy],au:p.au&&ore.some(([x,y,r])=>dn.some(v=>Math.hypot(v[0]-x,v[1]-y)<r)||inside(dn,[x,y]))}];
       let xx=0,xy=0,yy=0;dn.forEach(([x,y])=>{xx+=(x-cx)**2;yy+=(y-cy)**2;xy+=(x-cx)*(y-cy)});const an=Math.atan2(2*xy,xx-yy)/2+(R()-.5)*.5,nx=Math.cos(an),ny=Math.sin(an),off=t=>.035*Math.sin(t*9+k0)+.02*Math.sin(t*23+k0*2),k0=R()*6,side=([x,y])=>(x-cx)*nx+(y-cy)*ny-off((x-cx)*-ny+(y-cy)*nx),
         line=[];for(let t=-.8;t<=.8001;t+=.055){const w=off(t);line.push([cx-ny*t+nx*w,cy+nx*t+ny*w])}
       return[1,-1].flatMap(z=>{const h=[];dn.forEach((a,k)=>{const b=dn[(k+1)%dn.length],A=side(a)*z,B=side(b)*z;if(A>=0)h.push(a);if(A*B<0){const t=A/(A-B);h.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)])}});return h.length<3?[]:cut(h,[...m,[...line,[cx-ny*.8+nx*z*2,cy+nx*.8+ny*z*2],[cx+ny*.8+nx*z*2,cy-nx*.8+ny*z*2]]],d+1)})};
     p.sh=cut(p.o,[],0)});
   return{S,arms,pcs}})());
 const boulSil=i=>RPB(BOUL[i].s,.04,.016,i*7+5);
-function boulArt(i){const f=BOUL[i],c='#8b7d6e',p=boulSil(i);cel(p,c,{sd:.1,dx:-.5,lw:1.05});g.save();g.clip(p);oreBed('au',boulBeds(f),i*3+4);rockFaces(f);rockEdges(f,c);g.restore();ink(p,1.05)}
+function boulArt(i){const f=BOUL[i],c='#8b7d6e',p=boulSil(i);cel(p,c,{sd:.1,dx:-.5,lw:1.05});g.save();g.clip(p);oreBits(boulOre(i),'au',i*11,()=>{rockFaces(f);rockEdges(f,c)});g.restore();ink(p,1.05)}
 // e, 0 to 1: how far it has cracked
 function boulCracks(i,e){if(e<=0)return;const W=lerp(.55,1.25,e),P=boulCut(i).arms.map(a=>crackArm(a.p,clamp((e-a.s)/a.d,0,1),a.w*W)).filter(Boolean);g.save();g.clip(boulSil(i));g.save();g.translate(.009,.011);P.forEach(p=>fl(p,'rgba(255,240,216,.3)'));g.restore();
   g.lineJoin='round';g.lineWidth=OLW*.4/K;g.strokeStyle=OUT;P.forEach(p=>{fl(p,OUT);g.stroke(p)});g.restore()}
@@ -7502,17 +7473,18 @@ function drawChunk(t){if(F&&F.deb&&scene==='mine')for(const d of F.deb){const u=
   if(h<1){tf(px,GY+(.05+(chY()-.05)*h)*U-Math.sin(h*Math.PI)*.6*U,U,()=>chunkArt(c.k,0,1),(h-1)*2.2*Math.sign(c.x-CHOP.x||1));return}
   if(CHOP&&CHOP.c===c&&!CHOP.d){CHOP.d=1;snd('thud',.5)}
   tf(px+(hit?Math.sin(t*60)*1.5:0),GY+chY()*U,U,()=>{chunkArt(c.k,4-2*c.n);if(Math.sin(t*2.4+c.x)>.8)twinkle(.12,-.19,.07,'#fff2c8')})}
-// a block broken out of the rock: it lies on one flat side, with a broad bed of ore through it. kd: the ore, cr: how many times it was hit
+// a block broken out of the rock: it lies on one flat side, full of little stones of ore. kd: the ore, cr: how many times it was hit
 function chunkArt(kd,cr,air){const K_=OKND[kd];if(!air)shadowE(.0,0,.38,.055,.5,'#140a06');
   const p=RP([-.27,.01,-.31,-.1,-.25,-.25,-.12,-.34,.06,-.33,.2,-.25,.28,-.11,.26,.01],.03),A=[-.26,-.22],B=[-.13,-.25],C=[.02,-.22],E=[-.18,.03],G=[.05,.03],f=(q,c)=>{const z=OPL(q.flat());z.closePath();fl(z,c)};
   cel(p,'#a29381',{sd:.05,dx:-.5,lw:1});g.save();g.clip(p);
-  // the bed of ore runs through it, broad, for that is why it is worth the trouble
-  tf(0,0,.36,()=>oreBed(K_,[[[[-1.1,-.12],[-.4,-.3,[-.05,.28]],[.09,-.5,[.03,.25]],[1,-.36]],.24]],kd+3));
+  // full of ore, for that is why it is worth the trouble
+  CHO.forEach((o,i)=>oreBit(o,K_,kd*9+i));
   f([A,B,C,[.4,-.3],[.4,-.6],[-.4,-.6]],'rgba(240,226,202,.34)');f([A,B,E,[-.5,.05],[-.5,-.3]],'rgba(240,226,202,.12)');f([C,G,[.5,.05],[.5,-.3]],'rgba(44,30,24,.26)');
   const e='rgba(58,42,34,.55)';stk(OPL([...A,...B,...C]),.5,e);stk(OPL([...B,...E]),.45,e);stk(OPL([...C,...G]),.45,e);
-  g.restore();
+  CHO.forEach((o,i)=>oreBit(o,K_,kd*9+i,1));g.restore();
   if(cr>0)crackLine([[-.13,-.33],[-.17,-.27],[-.13,-.21],[-.2,-.14],[-.17,-.09]],1,.9);if(cr>1)crackLine([[-.02,-.08],[-.09,-.1],[-.13,-.04],[-.19,-.05]],1,.8);ink(p)}
-// the lumps that come free when it breaks: [x, y, size, shape]
+// the stones of ore that show in it [x, y, size], and the lumps that come free when it breaks [x, y, size, shape]
+const CHO=[[-.03,-.13,.07],[.13,-.17,.055],[-.17,-.07,.045],[.12,-.06,.038],[-.11,-.285,.034],[.06,-.275,.03],[.2,-.1,.03]];
 const CHN=[[.09,-.315,.068,5],[.215,-.235,.07,3],[.015,-.21,.064,6],[.21,-.08,.068,1],[.12,-.175,.098,2],[.07,-.05,.054,4]];
 // the pockets: the strap of three on the combat bar, one bottle in each, as you packed them in town. A sip costs a pip of breath,
 // and the pockets share a short cooldown, so three Tonics can't be gulped at once
