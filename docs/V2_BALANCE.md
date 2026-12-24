@@ -12,7 +12,7 @@ Every number here is read from `v2/index.html`, as of 23 Dec 2026. Where a numbe
 | Minutes, digging 20% of the time | 2.5 | 5 | 9 | 14 | 24 | 34 | 53 | 84 | 138 |
 | Income when opened (60%) | 19/s | 114/s | 336/s | 925/s | 6.9K/s | 31K/s | 121K/s | 429K/s | 1.07M/s |
 
-- After that there is still something to want: steel level 10 after two hours, 18 after five, 24 after eight, and the rigs double seven or eight times.
+- After that there is still something to want: steel level 11 after two hours, 17 after five, 20 after eight, and the rigs double seven or eight times.
 - Walking, the length of a fight, the houses and the Museum are not counted, so a real first run takes longer.
 
 ## 2. Floors and the economy
@@ -31,15 +31,17 @@ Every number here is read from `v2/index.html`, as of 23 Dec 2026. Where a numbe
 
 ## 3. The miner
 
+Since 24 December 2026 everything in a fight is counted in tens (health, a hit, a creature's blow), so that every training run moves the number by whole steps. The measurements from before, in the later sections, are in the old, ten times smaller numbers.
+
 | Stat | Formula |
 |---|---|
-| HP | 100 × (1 + 0.1 × Endurance) |
-| Damage per hit | weapon damage × (1 + 0.08 × Strength) × (1 + 0.12 × hones) |
-| Time between hits | weapon cycle ÷ (1 + 0.03 × Agility), never under 0.18 s |
-| Perfect-parry window | 0.17 s + 0.005 s × Agility, at most 0.55 s. A guard lasts 0.55 s + the window; a hit inside the window is a perfect parry (no damage, the breath back, the creature reels open, and your next strike is a counter); later in the guard it's a block (a third of the blow, half of a heavy one). |
+| HP | 1,000 × 1.07^Endurance |
+| Damage per hit | weapon damage × 1.05^Strength × (1 + 0.12 × hones). A plain blow has no luck in it: it is the number on the station. |
+| Time between hits | weapon cycle ÷ 1.15, never under 0.18 s; the same for everybody |
+| Perfect-parry window | 0.2 s (relics can widen it, at most 0.55 s); the same for everybody. A guard lasts 0.55 s + the window; a hit inside the window is a perfect parry (no damage, the breath back, the creature reels open, and your next strike is a counter); later in the guard it's a block (a third of the blow, half of a heavy one). |
 | Breath | 5 pips; see §4. |
-| Crit chance | 2% × Appraisal, at most 60%. A perfect tap on the ring and a counter are always crits. Crits deal ×2.2. |
-| Loot | Gems from creatures × (1 + 0.05 × Appraisal). The chance that a creature is an elite is 1 in 15 × (1 + 0.05 × Appraisal), at most 40%: more relic rolls, never better odds. |
+| Crit chance | 10% for everybody, relics add to it, at most 60%. A perfect tap on the ring and a counter are always crits. Crits deal ×2.2. |
+| Loot | Gems from creatures × 1.05^Appraisal; what is left over from a whole gem is kept for the next creature. The chance that a creature is an elite is 1 in 12 for everybody. |
 | Medals | Each medal in a stat's game adds 2% to that stat's level everywhere. |
 | Potions | Three pockets. A potion costs 1 breath, and 6 s pass before the next one (see §10). |
 
@@ -62,12 +64,12 @@ Rebuilt in N1 (Daniel's playtest: "too easy, and it feels forced"). There are no
 
 | Weapon | Damage | Cycle | Heavy (hold) | Its decision |
 |---|---|---|---|---|
-| Pickaxe | 10.5 | 0.6 s | ×2.6 (0.6 s) | Keep the chain alive (perfect strikes add 2), then spend it on a finisher at the right moment. Also mines faster. |
-| Warhammer | 16 | 1.0 s | ×2.8 (0.8 s) | Each hit adds Stagger: tap 14%, crit 22%, counter 30% (half on guardians, ¾ on elites; Ground Slam +40%). The bar never stuns on its own. A heavy **breaks** it: a stun of 0.3 + 1.5 × the bar's fill. At a full bar it **Shatters**: a 2 s stun, ×1.5 damage, and it bites the stone hide ×3. Guardians reel half as long. The heavy cleaves 35% into the creature behind. |
-| Twin Daggers | 5.4 | 0.3 s | ×2 (0.45 s) | Every hit adds a Cut (2 on a crit), up to 24. With Venom, it adds Venom stacks instead, up to 30. A heavy **bursts** them all (Rupture): 1.3 × damage per Cut, or 4 × power per Venom stack, ×1.5 as a finisher. 30% sprays onto every creature within reach. Cuts fade 6 s after the last one. Venom ticks until you burst it: burst now, or keep stacking? |
-| Bomb Satchel (Slice B) | 17 | 0.72 s | throw | a charge blows 2 s after it's planted |
+| Pickaxe | 105 | 0.6 s | ×2.6 (0.6 s) | Keep the chain alive (perfect strikes add 2), then spend it on a finisher at the right moment. Also mines faster. |
+| Warhammer | 160 | 1.0 s | ×2.8 (0.8 s) | Each hit adds Stagger: tap 14%, crit 22%, counter 30% (half on guardians, ¾ on elites; Ground Slam +40%). The bar never stuns on its own. A heavy **breaks** it: a stun of 0.3 + 1.5 × the bar's fill. At a full bar it **Shatters**: a 2 s stun, ×1.5 damage, and it bites the stone hide ×3. Guardians reel half as long. The heavy cleaves 35% into the creature behind. |
+| Twin Daggers | 54 | 0.3 s | ×2 (0.45 s) | Every hit adds a Cut (2 on a crit), up to 24. With Venom, it adds Venom stacks instead, up to 30. A heavy **bursts** them all (Rupture): 1.3 × damage per Cut, or 4 × power per Venom stack, ×1.5 as a finisher. 30% sprays onto every creature within reach. Cuts fade 6 s after the last one. Venom ticks until you burst it: burst now, or keep stacking? |
+| Bomb Satchel (Slice B) | 170 | 0.72 s | throw | a charge blows 2 s after it's planted |
 
-- **Power** (for Venom, reactions and Rupture's Venom part): (1 + 0.08 × Strength) × hones × relics, the same for every weapon. Venom deals 0.7 × power per stack per second, and never scales with the creature's size, so it doesn't melt guardians.
+- **Power** (for Venom, reactions and Rupture's Venom part): 10 × 1.05^Strength × hones × relics, the same for every weapon. Venom deals 0.7 × power per stack per second, and never scales with the creature's size, so it doesn't melt guardians.
 - **Element reaction:** Venom + Shock (3+ of each) on one creature makes a **Blight Burst** whenever a heavy, Detonate or the next stack sets it off: (Venom + Shock) × 4 × power, and half of it to up to 3 creatures nearby. It clears both stacks.
 - **Hones:** +12% damage each, up to 10. A hone costs 20 × 1.55^level Copper, plus 4 × (level − 3) Silver from the 5th hone on.
 
@@ -88,8 +90,8 @@ HP grows ×1.3 a floor, and from floor 3 another ×1.1 a floor. Damage grows ×1
 
 | | Floor 1 | Floor 2 | Floor 3 | Floor 4 | Floor 5 |
 |---|---|---|---|---|---|
-| Tunnel Rat: HP / damage | 260 / 13.5 | 338 / 15.1 | 483 / 17.4 | 691 / 20.1 | 988 / 23.2 |
-| Mole Brute: HP / damage | 520 / 13.5 | 676 / 15.1 | 967 / 17.4 | 1,382 / 20.1 | 1,977 / 23.2 |
+| Tunnel Rat: HP / damage | 2,600 / 135 | 3,380 / 151 | 4,830 / 174 | 6,910 / 201 | 9,880 / 232 |
+| Mole Brute: HP / damage | 5,200 / 135 | 6,760 / 151 | 9,670 / 174 | 13,820 / 201 | 19,770 / 232 |
 
 - **Tunnel Rat**
   - **Bite:** 0.58 s wind-up.
@@ -107,7 +109,7 @@ HP grows ×1.3 a floor, and from floor 3 another ×1.1 a floor. Damage grows ×1
   - **Swift:** wind-ups ×0.8, gaps ×0.7, and it walks faster.
   - **Splitting:** when it dies it splits into two halves, each with 15% of its HP.
   - **The first elite** (the 3rd creature you meet) is always a lone Shielded rat.
-- **Burrow King** (floor 5): **6,500 HP** and **18 damage**, fixed. His moves are a swipe, a double swipe and a pound (×2, open 1.1 s). From his second phase he also braces (a heavy breaks it, and while braced he heals 1.2% a second). At 55% and 25% HP he digs down, two rats (×0.6 HP) climb out, and he erupts under you behind a red ring. Parry the eruption and he reels for 2.2 s.
+- **Burrow King** (floor 5): **65,000 HP** and **180 damage**, fixed. His moves are a swipe, a double swipe and a pound (×2, open 1.1 s). From his second phase he also braces (a heavy breaks it, and while braced he heals 1.2% a second). At 55% and 25% HP he digs down, two rats (×0.6 HP) climb out, and he erupts under you behind a red ring. Parry the eruption and he reels for 2.2 s.
 - **Perfect parry:** the creature reels open: 1.1 s for a rat, 1.5 s for a Brute, 1.2 s for the King, plus half of the move's own open time.
 - **Gems from a kill:** the creature's base (rat 1, Brute 3, King 20) × (1 + 0.35 × (floor − 1)), ×5 for an elite, × loot.
 - **Fights per floor:** one encounter at a time, woken by noise from hand swings, Power taps and rigs (also while you're away).
@@ -141,24 +143,25 @@ Each relic's number by label. Common, Rare, Epic, Legendary, Mythic and Celestia
 
 | | Pickaxe Strike | Cart Run | Ore Sort | Beam Brace |
 |---|---|---|---|---|
-| Raises | Strength: every blow lands harder, in a fight (+8% a level) and in the rock (Power taps +10%) | Agility: quicker blows and feet, more time to parry | Appraisal: what fights bring (gems +5% a level, more elites), and crits (+2%) | Endurance: health (+10% a level) |
+| Raises | Strength: every blow in a fight, ×1.05 a level | Agility: the coins of every blow at the rock, ×1.04 a level | Appraisal: the gems of beaten creatures, ×1.05 a level | Endurance: health, ×1.07 a level |
 | XP a minute (a decent player) | 310 | 315 | 325 | 300-330 |
 | Bronze / Silver / Gold | 15 / 35 / 60 hits | 200 / 500 / 800 m | 15 / 50 / 120 | 25 / 70 / 150 points |
 | Gold teaches | Ground Slam | Smoke Step | the eye: tap a waiting elite and the miner says which relic it carries | Rock Shield |
-| Unlock price | free | 8 gems | 25 gems | 60 gems |
+| Opens by itself on | floor 1 | floor 2 | floor 5 | floor 3 |
 
 - **Beam Brace** (since 2026-12-24 without a ring): cracks open in the rock and grow; one that bursts ends the run. He has four beams, each stays up 4.6 s. Points: 1 for a crack, 3 for two on one beam, 6 for three, 10 for four. The first two open close together right at the start; after that 0.8 new cracks a second, 0.045 more every second, at most 4.5; a crack takes 6.2 s to burst at the start and never less than 3.6 s; every 9 to 13 s (first after 15 s) the mountain pushes and 3 to 5 open at once. XP is 1.5 a point, so the numbers on the board go together. Measured with bots (median points): someone slow who covers one crack at a time 40, a beginner about 55, a decent player 143, one who waits for three 152, a very good one about 180, and someone very fast who covers every crack the moment it opens only 39: speed alone doesn't do it, joining cracks does.
-- XP for the next level: 36 × 1.17^level. Lv 5 takes about a minute of one game, Lv 10 about 3-4 minutes, Lv 20 about 16 and Lv 30 about 80.
-- Medal gates: a stat can't pass Lv 10 without Bronze in its game, Lv 20 without Silver, or Lv 30 without Gold.
-- The first swing after a training run hits visibly harder ("Harder!").
-- Training pays no coins by itself: Appraisal's +6% and Endurance's +5% a level went into harder steel (§7). A save from before that keeps what it had trained (`oldTrain`, `M.tc` and `M.tr`), so its mine earns as much as before.
+- **Why these four, and why they never run out** (Daniel, 24 December 2026: nobody wants to walk ever faster). Speed, chances and time windows end, so none of them is trained any more; every blow, every dig, every gem and every bit of health is worth a share more with each level, as creatures grow by a share with each floor. Endurance rises faster than Strength, or it would never be the right choice (a harder blow also ends the fight sooner); Agility rises slower, or his hands would leave the rigs behind. Three designers and two judges who had not seen the game worked on it.
+- XP for the next level: 36 × 1.17^level up to Lv 20 (832), and from there the same 832 for ever. Part of a level counts, so every run moves the number. A decent player makes about 300 XP a minute: after 10 good runs Lv 17 (hit ×2.3, health ×3.2, dig ×2, gems ×2.3), after 100 about Lv 50 (×11, ×29, ×7, ×11); from Lv 20 on every run adds the same share, about 1.5 to 2.5%.
+- Medals are for the pride of it. The gates of before (no level past 10, 20 and 30 without Bronze, Silver and Gold) and the hidden +2% a medal are gone: whoever couldn't win Gold got nothing for any later run.
+- The first dig after a run of Cart Run that moved the number shows it ("More coins!").
+- An older save is taken over once (`oldTrain`): whatever its levels gave in a fight, at the rock, in gems and in health, it has at least that now. What was trained when training still sold coins stays in `M.tc` and `M.tr`, the drills' old extra for hand digging in `M.tp`.
 - An elite's relic is rolled when it wakes (the odds of §5), and a lost fight leaves it there: with the eye you can go up, hang other relics, brew, or leave it.
 
 ## 7. The Forge (gems and ore)
 
 | What | What it brings | Price |
 |---|---|---|
-| Better drills (tap the anvil or the tag beside it) | all coins +60% a level, and hand mining another +25% | gems 12, 16, 20 ... (4 more each time), and 100, 200, 300 ... of every ore he has reached so far; the very first one costs gems only |
+| Better drills (tap the anvil or the tag beside it) | all coins +60% a level (his own digging follows the rigs) | gems 12, 14, 16, 18, 21, 24 ... (15% more each time, so that Appraisal always has something to pay for), and 100, 200, 300 ... of every ore he has reached so far; the very first one costs gems only |
 | Sharpen the weapon in his hand, up to ten times | +12% a hit | copper 50, 100, 150 ...; silver from the fifth time on; crystal from the eighth |
 | Warhammer, Twin Daggers | another way to fight | 30 gems and 140 copper; 40 gems and 100 copper |
 
