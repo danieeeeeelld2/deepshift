@@ -151,6 +151,21 @@ As read (speech to text: "הטלפים" = "העטלפים"): the bats in the cav
 **A frequency check of every sound (~15:05 UTC, typed).** "frequency check לכל הסאונדים במשחק, וכל מה שאתה חושב שיש חשד שהוא יצרום לאוזן בזמן שכאילו הוא מתנגן, אז אתה תשנה אותו."
 As read: measure the frequencies of every sound in the game as it is really heard (level, repetition, several at once), and change whatever is suspected of grating on the ear.
 
+**The new creak of the ladder (~17:47 UTC).** "הרעש של הסולם עכשיו נשמע כמו פלוץ."
+As read: made lower, the creak turned into one long hum. A wooden door creaks in slow, separate, dry ticks.
+
+**The digging, a third time (~17:48 UTC).** "וגם אנימציית החציבה עדיין היא נראית נורא, צריך יותר סווינג, כאילו," / "מלמעלה ולמטה." / "לא, לא, לא, לא. אני אומר, כרגע מה שהוא עושה, זה שהוא פשוט, במקום שיהיה סווינג של פיקקס כמו בן אדם נורמלי, מה שהוא עושה זה פשוט למתוח את הידיים שלו כמה שיותר קדימה ולהעלות אותם קצת למעלה ולמטה. זה נראה מוזר ברמות."
+As read: a real swing from above down, like a normal person with a pickaxe; never arms stretched forward that only go up and down a little.
+
+**The ore's shadow (~17:49 UTC).** "גם למה לא? לאורס יש צל בתוך האבן."
+As read: the ore still had a shadow inside the stone, also where he digs. It must have none anywhere.
+
+**Question marks in the Museum, and everything open in Testing (~17:51 UTC).** "גם על ה-achievements אמור להיות, סימן שאלה לפני שהם נפתחים." / "אבל בגרסה של דיפ שיפט טסטינג, כאילו, אתה יודע, זה של הטסטינג, אז שאתה יודע שהכל בו unlocked, אז שיהיה, אמ, אתה יודע, שיהיה הכל, שיהיה, אתה מבין?"
+As read: an achievement shows a question mark until it is earned; in Deepshift Testing all of them are open.
+
+**The testing page (~17:52 UTC).** "תוכל לשלוח לי את גרסת הבדיקות? וכאילו, גם תעדכן אותה תוך כדי."
+As read: he wants the link, and the page has to be up to date all the time (it always loads the newest v2).
+
 ## What became of it
 
 | Point | State |
@@ -174,6 +189,9 @@ As read: measure the frequencies of every sound in the game as it is really hear
 | A frequency check of every sound, and whatever grates is changed | pushed (all 253 takes measured at the level they are heard with, twice over; 59 of the 106 sounds changed at their source: rounder, lower, without the sharp edge; `music-src/sfx/ear.py` holds the limits and every new sound is held to them; the sounds page lets one compare now and before) |
 | §7 The Vault from outside: still beautiful, but it must say "vault" and not "chess rook" | with the Training Hall and the Forge |
 | Training rewards one still wants after a hundred runs | with the prices |
-| Pickaxe Strike: a natural rock, cracks through the gold as well | after the digging |
-| Ore inside a rock lies in it: no shading, no shadow, in every rock of the game | with Pickaxe Strike |
+| Pickaxe Strike: a natural rock, cracks through the gold as well | pushed. Three boulders with the gold grown through them; the cracks are the borders of the pieces, the rock breaks along them and falls apart, the next one rolls in |
+| Ore inside a rock lies in it: no shading, no shadow, in every rock of the game | pushed: veins, stones in the wall, the block on the path, Pickaxe Strike |
+| The ladder's creak that sounded wrong once it was lowered | pushed: a real old door, slow dry ticks |
+| The digging as a real swing from above down | pushed |
+| A question mark on every achievement not earned yet; all of them open in Deepshift Testing, in older testing saves too | pushed |
 | Buying made plain, no fake choices: the supply cart out, the Forge first, then every price in the game | the supply cart is out (pushed); the Forge and every other price together with the fixes of the review (`V2_REVIEW.md`) |

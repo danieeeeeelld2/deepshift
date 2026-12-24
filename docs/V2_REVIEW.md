@@ -83,7 +83,99 @@ Go back to the plan: the bosses, the rest of World 1, and what comes after. Each
 | Step | State |
 |---|---|
 | The step in hand first: the digging and one arm length in every animation | pushed |
-| 1. Five judges play | in work |
-| 2. Their one agreed list | waiting |
-| 3. The fixes, group by group | waiting |
+| 1. Five judges play | done: five kinds of player, new saves and later ones, up to floor 10 |
+| 2. Their one agreed list | done, below |
+| 3. The fixes, group by group | in work |
 | 4. The bug check | waiting |
+
+---
+
+## The agreed list of the five judges
+
+New numbers are untested.
+
+**1. Losing robs me (5)**
+- PROBLEM: I lose every charm, then wear junk.
+- CAUSE: Any lost fight takes the whole belt.
+- FIX: Ordinary creatures and the King take nothing. An elite takes and wears my finest charm, never a Mythic; its own prize is at least that grade, up to Legendary. Lose again, it takes the next. One win returns them all, nothing more. The first two charms work alone, and an empty belt can win them.
+- WATCH OUT: The missing charm must hurt.
+
+**2. Fights happen to me (5)**
+- PROBLEM: One step too far, dead in nine seconds.
+- CAUSE: Touching starts it; strength shows only by dying.
+- FIX:
+  - Three tempers, one look each: hunters come from the dark doorway, guards attack only up close, harmless ones lie down. Elites and the King never come.
+  - Growl, tag, two seconds, first blow. One at a time, never right after opening, buying or a knockout.
+  - Tag: "Falls in 22 blows. You in 6, unguarded."
+  - On a vein it blocks hand digging, not upgrades.
+  - Walking away ends ordinary fights and heals the creature; elites and the King hold me.
+  - Closing the game freezes the fight until I touch.
+- WATCH OUT: The tag counts, never judges.
+
+**3. Rich, with nothing to want (5)**
+- PROBLEM: After 20 minutes coins pile up.
+- CAUSE: Prices multiply, gains only add; potions follow my income.
+- FIX:
+  - Single levels to 10, then one button: "Lv 25: income x2".
+  - Doublings earn themselves back in 5, 20, 80, 320 minutes, later ones in 8 hours. My 5, 10, 20, 40 lets one night buy three everywhere (x8), not two (x4).
+  - Too dear? Each tap pays in a tenth.
+  - Potions: pay once per recipe, coins plus 10 Glowcap. Pockets refill after every fight.
+- WATCH OUT: Coins still die, only later.
+
+**4. What I buy for fights barely counts (4)**
+- PROBLEM: The King needs about 500 blows. Full honing and Venom saved about 400 of his 6,500 health; Fireball hits like one swing.
+- CAUSE: Nobody measured him against what I can own.
+- FIX: Honing 10 plus Strength 10 makes it about 250. A spell beats the strikes it costs and changes what the creature does: Fireball breaks off a blow, Stone Wall swallows one. Fights start with mana for one.
+- WATCH OUT: Parries decide, not shopping.
+
+**5. Ore and gems lead nowhere (4)**
+- PROBLEM: Full crates, and 3,500 gems for a Steel that adds 6%.
+- CAUSE: Ore's one buyer stops at level 10; Steel's gem price grows by half each time.
+- FIX:
+  - Steel 1: 12 gems, no ore. Each next one 4 more: Steel 15 costs 68, two per elite. A flat 12 gives ten per elite, and gems die next.
+  - From Steel 2, also every opened ore, rising evenly.
+  - Copper to floor 3, Silver to 6, Gold to 8, Crystal to 10.
+  - Steel never sharpens weapons; honing does.
+- WATCH OUT: The 20-hour crates buy two Steels, not ten.
+
+**6. The game doesn't say what I got (4)**
+- PROBLEM: "Sharper." By how much?
+- CAUSE: Only the anvil speaks in numbers.
+- FIX:
+  - Every purchase and training level: "Your blow: 14, now 17."
+  - A good training run fills a quarter of the bar to Lv 30, an eighth to 40, then half as much every ten levels. A quarter forever gives 20 levels an hour; personal bests dry up; floors end at 10.
+  - Delete the Miner level. The three lamps become rig, gem, creature.
+  - The bell rings only for my floor; the vein says "hit it on the beat".
+- WATCH OUT: One number each.
+
+**7. A night pays like lunch (4)**
+- PROBLEM: 2 hours or 48, same coins.
+- CAUSE: A silent limit.
+- FIX: Two hours at half speed, then quarter speed to the eighth: 2.5 hours of income, not one. The cart shows how full it is and waits at the lift where I wake.
+- WATCH OUT: Town loses a daily visit (explorer).
+
+**8. The newer fight's picture lies (4)**
+- PROBLEM: My hammer sits in his belly, unfelt.
+- CAUSE: Drawing and effect differ.
+- FIX: The drawn weapon is the reach. No bar over body or claw. One biter per side, never two glints together. Blinking means safe.
+- WATCH OUT: Only fighter played it. Retune hammer and daggers.
+
+**9. My thumb gets the wrong thing (3)**
+- PROBLEM: Hammering a rat buys a rig; doors ignore taps.
+- CAUSE: Everything shares one spot.
+- FIX: After a fight, spending buttons wake only after a step. Strike and Guard never wait. Fight never replaces Buy. Enter works along the whole house front.
+- WATCH OUT: Doors must not overlap.
+
+**10. New floors disappoint (3)**
+- PROBLEM: "Richer ore" is copper again; my blow falls from 91 to 17.
+- CAUSE: The blow follows this floor's rigs.
+- FIX: It never falls below the floor above. Cut buttons 11 and 12. Say "caved in below" before taking 589M.
+- WATCH OUT: First rigs matter even less.
+
+**Plain repairs:** "No mana", not "Out of breath". Tap reads a charm, drag moves it. Uncover the Copper crate. Museum needs "Back to town".
+
+**Protect:** the first rat; secret gems paying for the first "Clang!"; digging in rhythm; the sleeping King; "Your rig joins in!"; planning the belt; losing, preparing, winning.
+
+**Still open**
+- **Tenths.** Impatient, me: each adds a little income. Builder: nothing until full, one open frame. Smaller change: ours.
+- **Honing past 10.** Fighter: yes, or deep ore feeds no fight. Me: stop at 10. Smaller change: mine.
