@@ -259,6 +259,42 @@ The trap to avoid: the player gets stronger, the enemies' stats grow to match, a
 
 ---
 
+# Addition of the evening of 2026-12-23: everything carries weight
+
+> Spoken in Hebrew, word for word as it arrived (speech to text).
+
+לא, אתה צץ שם, כאילו, זה פשוט אתה צץ שם משום מקום, במקום שהאנימציה כזה, לא יודע, זה פייד אין משהו כזה, לא יודע.
+או לפחות שתעשה ספון על הדלת, אתה יודע, לא סתם על ה... ליד.
+
+צריך שיהיה בלנס וכאילו חלק משמעותי במשחק, לכל אחד כאילו מכל אחד מהאספקטים במשחק, לא רק לאיזה משהו, לנישה אחת שאנחנו מתמקדים, אלא הכל צריך להיות מטרה. וגם דבר שקשור לאחד מהאחרים. דברים שמדברים עליהם זה המיין, הפורג', המוזיאון, הוולט והבית ספלים, לכל אלה וגם לכל הפיצ'רים שבתוכם.
+
+מבין כל הפיצ'רים צריך להיות, שזה פשוט מתאים אחד לשני, שזה כאילו כל המשחק פשוט משתלב, אתה מבין? בלי להרגיש מאולץ, בלי שזה ירגיש כאילו למתכנת לא היה רעיונות למה לשים, אז הוא פשוט כאילו חיבר את זה בצורה מאוד כזה נוחה וכזה מוזרה. מבין?
+
+אני מוסיף איזשהו טוקן במשחק, איזה משהו כזה, זה לא יודע, איזה סוג של עופרת חדשה שאפשר לעשות טריידים. כאילו טריידינג. צריך כאילו לא רק המשהו הספציפי שעכשיו רק אתה תקדיש בשבילו, זה יהיה כאילו התרומה היחידה של החומר הזה. צריך שגם לכל חומר יהיה, אתה יודע, ממש, לא רק מחוץ לנישה שלו, יותר מטרה גם כללית כזאת, אבל גם כמה דברים ספציפיים, אתה מבין מה אני אומר? וזה תקף לכל אורין, והאורים, אני לא זוכר מה סיכמנו, אבל תעדכן אותי שאתה יודע מה סיכמנו לגבי אורים, איזה אורים זה יהיה ספציפית.
+
+תוסיף גם דגש חזק על כל דבר שהוא מוסיף למשחק, שישמר את האיכות הנוכחית של המשחק בו, שלא עכשיו יוסיף לי סלאקרים שיגררו את כל המשחק אחורה משום רק בגלל שהוא יתעצל, אתה יודע, לעבוד על אנימציה טובה ועיצוב כאילו יפה על ההתחלה.
+
+גם עבודה על האנימציות, כאילו, רוצה משהו ספציפי, אני רוצה כל פעם שיש אנימציה שיכולה להיות טיפה מסובכת, או שסביר שיהיה בה גליצ'ים, או שהיא נראית לא טבעית, אני רוצה תביא כמה agents כאילו שלא ראו את המשחק הזה אף פעם, ושיראו את האנימציה, ושכל אחד כאילו יביע את דעתו, ואם מחליטים שעושים לזה תיקון, אז כל אחד מביא גרסה שלו, והם משווים ביניהם איזה אחד עדיף, ואז כאילו זה יהיה האחד שנבחר. אתה מבין?
+
+גם שלא יהיה, אחד הדברים שאני לא אוהב בעיצוב גרפי זה כפילות אובייקטים. אם אני רואה נגיד אובייקט ששתי מטר לידו יש פשוט העתק הדבק בדיוק של אותו אובייקט, זה טיפה מוזר.
+
+וגם אם יש סתם אובייקטים כזה עם קווים עליהם, שכזה הקווים לא אומרים כלום, והם כזה, אם אתה מסתכל מרחוק זה נראה טוב, אבל אם מסתכל כאילו לפרטים זה פשוט נראה, זה נראה כאילו, ולא לא הגיוני, כאילו למה?
+
+זה מעדכן ל-V2, נכון?
+
+**How it is read:**
+
+1. **From floor to floor through the door in the mine:** he pops up out of nowhere, beside it. He has to arrive in a real animation, or at the very least right at the door. (The ride in the lift is good as it is.)
+2. **Every part of the game has weight.** The Mine, the Forge, the Museum, the Vault, Potions & Spells and every feature inside them: each is a goal of its own and hangs together with at least one of the others. Not only the part we happen to work on.
+3. **The features fit one another by nature**, never by a convenient bridge.
+4. **Trade:** something that can be traded, perhaps a new ore. It must not be good for that alone. The same goes for every material: a general use outside its own corner, and a few particular ones.
+5. **Whatever is added is as good as the rest of the game from its first version on**, in drawing and in animation. Nothing "for the start".
+6. **Animations go before a panel** (now a standing rule in `CLAUDE.md`).
+7. **No copies** of one object near each other, and **no lines that say nothing** (both in `CLAUDE.md`).
+8. All of this goes into v2.
+
+---
+
 ## Progress
 
 | Step | State |
@@ -271,6 +307,7 @@ The trap to avoid: the player gets stronger, the enemies' stats grow to match, a
 | 2c+. The characters (Daniel, same day, in Hebrew: "רציתי להגיד שהעיצוב של המשחק כבר ממש השתפר אבל זה מרגיש ששעיצוב הדמויות לא השתפר יחד איתו"): find what they lack beside the rest of the valley, a few directions side by side to him first, then the game | three directions sent (same clothes painted like the buildings; clothes of their own; also a build and headgear of their own); waiting for his pick. The cause found: buildings are painted once with a brush over every surface, characters are drawn live with smooth airbrush shading, and all of them wear one bell coat |
 | 2d. Music in v2 | pushed: "Morning in the Valley" (`music-src/town/morning.py`), G major, a loop of 118.7 s, all recorded instruments. The valley and its houses: the harp rolls, the flute has the tune, a French horn answers from far away, short strings, plucked bass and a hand drum lightly under them. The mine: the same bars, nearly only the harp. Both files run in step and fade into each other; in a fight the music drops by 10 dB. It starts after the first tap, stops when the app is left, and loads by itself after the start. Swapping it: `music-src/town/README.md`. The volume control comes with the settings |
 | 2e. Menu button and settings | pushed: the miner's shelf on two ropes, a lantern on a line for each volume (`/v2/?go=town`, the button under the gems) |
+| 2f. From floor to floor through the door (evening addition, 1) | in work |
 | 3. The forced-feature test and the one-page plan | in work |
 | 4. The core loop with the active combat, with the learning and difficulty curve of the addition above | waiting |
 | 5. The rest of the game, one area at a time, and the other animations | waiting |
