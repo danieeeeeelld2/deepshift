@@ -179,6 +179,37 @@ One at a time, 90 seconds apart, never on a timer.
 | The smith | 60 Copper (once you own a second weapon) | the three kit plates on the rack: a whole kit saved, and put on in one tap |
 | The lift man | win a fight on floor 2 (after the first fight) | one relic roll, as an elite's |
 
+## The fights in the mine since 25 December 2026 (the live combat)
+
+`node v2/tools/fightsim.js` plays the real fights with bots that press the game's own buttons: 30 fights a cell, Pickaxe, with what a player usually has on that floor. How often he wins, how long it takes, how much health is left. The curve is `FHD` in `v2/index.html`. **Sections 4, 5, 9 and 10 below describe the old standing fights and are history.**
+
+| Fight | newbie | weak | average | good |
+|---|---|---|---|---|
+| first rat | 100% · 4 s · 99% left | 100% · 3 s · 100% left | 100% · 4 s · 100% left | 100% · 3 s · 100% left |
+| F2 one rat | 100% · 6 s · 83% left | 100% · 6 s · 86% left | 100% · 6 s · 94% left | 100% · 5 s · 98% left |
+| F2 two rats | 100% · 11 s · 72% left | 100% · 11 s · 76% left | 100% · 11 s · 87% left | 100% · 9 s · 96% left |
+| F2 mole | 90% · 17 s · 59% left | 100% · 16 s · 71% left | 100% · 16 s · 80% left | 100% · 17 s · 90% left |
+| F3 two rats | 100% · 9 s · 74% left | 97% · 9 s · 78% left | 100% · 10 s · 82% left | 100% · 9 s · 96% left |
+| F3 three rats | 93% · 12 s · 69% left | 100% · 13 s · 69% left | 100% · 13 s · 74% left | 100% · 11 s · 90% left |
+| F3 mole | 93% · 17 s · 65% left | 97% · 16 s · 66% left | 100% · 16 s · 81% left | 100% · 16 s · 93% left |
+| F3 elite rat | 97% · 14 s · 60% left | 100% · 14 s · 72% left | 100% · 14 s · 83% left | 100% · 13 s · 92% left |
+| F4 three rats | 90% · 12 s · 60% left | 100% · 11 s · 67% left | 100% · 11 s · 76% left | 100% · 9 s · 93% left |
+| F4 mole | 87% · 16 s · 59% left | 100% · 15 s · 77% left | 100% · 14 s · 86% left | 100% · 14 s · 94% left |
+| F4 elite mole | 43% · 27 s · 44% left | 87% · 26 s · 69% left | 97% · 25 s · 73% left | 100% · 24 s · 81% left |
+| F5 three rats | 83% · 12 s · 71% left | 100% · 12 s · 77% left | 100% · 11 s · 88% left | 100% · 10 s · 95% left |
+| F5 mole | 93% · 17 s · 58% left | 100% · 16 s · 77% left | 100% · 15 s · 89% left | 100% · 15 s · 95% left |
+| F5 KING first try | 0% | 0% | 13% · 77 s · 50% left | 87% · 74 s · 65% left |
+| F5 KING prepared | 0% | 10% · 59 s · 59% left | 70% · 54 s · 51% left | 90% · 52 s · 66% left |
+| F6 three rats | 93% · 9 s · 69% left | 97% · 10 s · 70% left | 97% · 10 s · 78% left | 100% · 9 s · 74% left |
+| F6 mole | 97% · 13 s · 60% left | 100% · 12 s · 71% left | 97% · 11 s · 92% left | 100% · 11 s · 97% left |
+| F8 three rats | 87% · 10 s · 64% left | 97% · 10 s · 72% left | 93% · 10 s · 81% left | 97% · 9 s · 90% left |
+| F8 mole | 97% · 13 s · 60% left | 97% · 12 s · 68% left | 100% · 12 s · 72% left | 100% · 11 s · 69% left |
+| F8 elite mole | 33% · 31 s · 26% left | 50% · 28 s · 52% left | 90% · 27 s · 56% left | 100% · 26 s · 80% left |
+| F10 three rats | 87% · 11 s · 55% left | 97% · 10 s · 66% left | 93% · 9 s · 87% left | 93% · 10 s · 93% left |
+| F10 mole | 90% · 13 s · 63% left | 100% · 13 s · 66% left | 100% · 12 s · 82% left | 100% · 12 s · 94% left |
+
+These are the numbers before the build matters (`docs/V2_NEXT.md`, Part 1). They are measured again with every step of it.
+
 ## 9. Fight simulator (N1)
 
 `v2/tools/fightsim.js` runs fights in the game's own code, 60 steps a second of fight time, many at once. Run `node v2/tools/fightsim.js` (or add a filter such as `King`).

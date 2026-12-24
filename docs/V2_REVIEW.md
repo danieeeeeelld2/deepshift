@@ -94,7 +94,7 @@ Go back to the plan: the bosses, the rest of World 1, and what comes after. Each
 | B. What there is to want: rigs, steel, potions, the Forge at first sight | 3, 5 | pushed; two fresh judges read every tag and button as an eight-year-old and as a hard-nosed player, twice |
 | C. What I got for it, and training that keeps its point | 6 | pushed; three designers and two judges on what each training gives |
 | D. The night, and new floors | 7, 10 | pushed |
-| E. The active combat in the mine | 2 (walking away, tempers), 4, 8 | waiting; these three have one root, the old standing fight, so they are solved together |
+| E. The active combat in the mine | 2 (walking away, tempers), 4, 8 | the live combat runs in the mine, the old standing fight is gone: walking away, a fight that waits when the game is put aside, the first rat's lesson, a curve set with bots (E1, E2). What is left (what one buys for fights has to count, the drawn weapon is the reach, hammer and daggers) goes on inside Part 1 of `V2_NEXT.md` |
 
 **Where the fixes differ from the list, and why**
 
