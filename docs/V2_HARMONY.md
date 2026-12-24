@@ -313,6 +313,35 @@ The trap to avoid: the player gets stronger, the enemies' stats grow to match, a
 
 ---
 
+## Far more variety in the fights (24 December), word for word
+
+> גם הייתי רוצה שיהיה יותר תוכן לחימה מאשר רק ללכת במסדרונות באותו אורך שיש בהם קרבות. צריך הרבה הרבה יותר גיוון. תשאל אותי את השאלות שאתה צריך לפני שאתה מתחיל לעבוד עח זה
+
+He asked to be asked first. The questions, and his answers:
+
+| Question | His answer |
+|---|---|
+| Where should the new fights take place? (caves behind the wall, a new one every trip; every floor a place of its own; both) | None of the three, in his own words: "צריך משהו מעבר לזה. מעבר למסדרונות וחריצים. אפשר שיהיה גם במסדרונות אבל צריך משהו שמתעלה על כל זה ושירגיש לא repetitive. כמו שבterraria יש קרבות רק 2D אבל כל אחד מרגיש שונה לגמרי מהשני בכל מובן" |
+| How does the miner move in them? The roll stays exactly as it is. | **A jump button and platforms**, as in Dead Cells |
+| Which new creatures? | **Every world has creatures of its own** |
+| Which special fights, besides beating everybody in the room? | **A lair to rob, a chase, the defence of the machine** (not chosen: a fight on a moving cart or in the lift) |
+| Which big fights? (a giant that digs, a run for your life, a boss taken apart piece by piece, an invasion; each named after its example in Terraria) | "הקונספטים האלו טובים, אבל הם העתק ישיר של הבוסים מterraria." The ideas are good, but they must be **our own, not copies of Terraria's bosses** |
+| Can the pick break the rock itself, also in a fight? | **Places that break**: cracked walls, pillars, ledges. The rock stays drawn as it is |
+| 11 buttons today, 12 with the jump. What gives way? | **Fewer and bigger ones**: skills and spells share 2 buttons, one button for the bottles, 8 in all |
+| What does a defeat take? | "בנתיים אני נוטה לאופציה הראשונה אבל אני חושבשמערכת הרליקים צריכה שינוי בפני עצמה." For now: **one chance to take revenge** (the creature that beat him takes the relics and wears them; beat it on the next trip and all come back; lose again and they are gone for good) |
+| What is wrong with the relics today? | "יש הרבה רליקים, אבל כל אחד הוא פשוט דרך לגרום לך להוריד יותר. כך שיש שילוב אובייקטיבית הכי טוב ואין באמת מקום ליצירתיות כמו בslay the spire." |
+| How long is one adventure, from going down to coming back with the haul? | **3 to 5 minutes**, and one may leave in the middle |
+
+**How it is read:**
+
+1. A corridor may still be one kind of place. But no two kinds of fight may feel alike in any respect: the shape and size of the place, how one moves in it, who is in it and what they do, what one wants there, how it ends.
+2. The jump and the platforms go into the active combat. What he loves about it, above all the roll, keeps its timing, reach and feel.
+3. Big fights come out of this mine and this miner, and nobody should be able to say "that is the one from Terraria".
+4. A relic that only means more damage fails. A relic changes what one does, and which one is best has to depend on the rest, so that there is no best set.
+5. The gamble above and this belong together: both ask what waits down there and how far one dares to go. They are designed together and shown to him before they are built.
+
+---
+
 ## Progress
 
 | Step | State |
@@ -325,7 +354,7 @@ The trap to avoid: the player gets stronger, the enemies' stats grow to match, a
 | 2c+. The characters (Daniel, same day, in Hebrew: "רציתי להגיד שהעיצוב של המשחק כבר ממש השתפר אבל זה מרגיש ששעיצוב הדמויות לא השתפר יחד איתו"): find what they lack beside the rest of the valley, a few directions side by side to him first, then the game | three directions sent (same clothes painted like the buildings; clothes of their own; also a build and headgear of their own); waiting for his pick. The cause found: buildings are painted once with a brush over every surface, characters are drawn live with smooth airbrush shading, and all of them wear one bell coat |
 | 2d. Music in v2 | pushed: "Morning in the Valley" (`music-src/town/morning.py`), G major, a loop of 118.7 s, all recorded instruments. The valley and its houses: the harp rolls, the flute has the tune, a French horn answers from far away, short strings, plucked bass and a hand drum lightly under them. The mine: the same bars, nearly only the harp. Both files run in step and fade into each other; in a fight the music drops by 10 dB. It starts after the first tap, stops when the app is left, and loads by itself after the start. Swapping it: `music-src/town/README.md`. The volume control comes with the settings |
 | 2e. Menu button and settings | pushed: the miner's shelf on two ropes, a lantern on a line for each volume (`/v2/?go=town`, the button under the gems) |
-| 2f. From floor to floor through the door (evening addition, 1) | pushed: the way down. The miner crouches, hops over the curb, turns his back to us and slides down the ladder; the picture goes down with him, the next floor comes up under the track, and he brakes with his knees and hops out of its niche. About a second, one movement, no cut and no dark film. Every floor now has the shaft that the ladder comes down in, and a glimpse of the one that goes on below. Where the King sleeps or the way is full of rock he stops higher up, looks, and leaps out over it. Three fresh judges each built a version (the acting of one went into the shaft of another, with the hands of the third); three more looked at the result frame by frame. Then the lift, down in the mine: he hops into the cage, turns his back, the gate folds shut and the cage pulls away into the dark; on the other floor it stops with a soft spring, the gate folds back, he hops out and trots to the vein he worked at last. In the lift house he rides along in the cage too, up and down. It stays a cut in the dark, because Daniel turned a lift ride down. Three fresh judges looked at the first version frame by frame, two more compared it with the corrected one |
+| 2f. From floor to floor through the door (evening addition, 1), and up the ladder (24 December) | pushed: the way down. The miner crouches, hops over the curb, turns his back to us and slides down the ladder; the picture goes down with him, the next floor comes up under the track, and he brakes with his knees and hops out of its niche. About a second, one movement, no cut and no dark film. Every floor now has the shaft that the ladder comes down in, and a glimpse of the one that goes on below. Where the King sleeps or the way is full of rock he stops higher up, looks, and leaps out over it. Three fresh judges each built a version (the acting of one went into the shaft of another, with the hands of the third); three more looked at the result frame by frame. Then the lift, down in the mine: he hops into the cage, turns his back, the gate folds shut and the cage pulls away into the dark; on the other floor it stops with a soft spring, the gate folds back, he hops out and trots to the vein he worked at last. In the lift house he rides along in the cage too, up and down. It stays a cut in the dark, because Daniel turned a lift ride down. Three fresh judges looked at the first version frame by frame, two more compared it with the corrected one. And the way up: he leaps onto the ladder and climbs it hand over hand, one arm pulls while the other reaches past it, the picture comes up with him, and he hops out of the niche of the floor above. About two seconds. The button "Go up", a tap on the ladder or arrow up; it costs nothing. Three fresh judges compared three tempos and gave the one that went in 8, 7 and 8 of 10 |
 | 3. The forced-feature test and the one-page plan | done: `docs/V2_LOOP.md`. Two fresh players judged 79 and 97 things (about half belongs, a third belongs but not like this, the rest is forced), three critics took the first draft apart. The page went to Daniel on 24 December with one question (what a defeat takes) |
 | 4. The core loop with the active combat, with the learning and difficulty curve of the addition above | in work, in the order at the end of `docs/V2_LOOP.md` |
 | 5. The rest of the game, one area at a time, and the other animations | waiting |
