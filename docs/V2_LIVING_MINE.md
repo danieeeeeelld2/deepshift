@@ -172,6 +172,9 @@ As read: the swing gets the pace that is natural for it, whatever the ring does;
 **Everything open in Testing (~20:10 UTC).** "שהכל שם unlocked."
 As read: in Deepshift Testing everything is unlocked (checked on the live page).
 
+**The ore's own shading (~20:35 UTC, typed).** "לעשות הצללות בתוך הores עצמן (בין עצמן לעצמן) אבל לבין הores לבין הסלע. ואם כן, אז ממש בקטנה שיראה ריאליסטי"
+As read: each little stone of ore gets light and shade of its own, inside its outline; between the ore and the rock there is none, or at most the slightest hint, so that it looks real. (The word "not" is missing in his sentence; the second half says what is meant.)
+
 ## What became of it
 
 | Point | State |
@@ -200,5 +203,6 @@ As read: in Deepshift Testing everything is unlocked (checked on the live page).
 | A rock keeps its shape under a machine, no two dents | pushed: the very same rock with and without a machine, the drill works on its lit top and the bucket sets down there; the mark of his own pick fades as the pick goes up |
 | The ladder's creak that sounded wrong once it was lowered | pushed: a real old door, slow dry ticks |
 | The digging as a real swing from above down | pushed |
+| The digging at its own, most natural pace, whatever the ring does | pushed: a blow every 1.38 s instead of 1.15; up slowly, down three times as fast, a short rest in the rock that is never quite the same, a breath after seven to nine blows. Chosen out of five versions with an animator, a quarryman and a player who had never seen the game; the ring takes its time from the swing. The pay per second is the same |
 | A question mark on every achievement not earned yet; all of them open in Deepshift Testing, in older testing saves too | pushed |
 | Buying made plain, no fake choices: the supply cart out, the Forge first, then every price in the game | the supply cart is out (pushed); the Forge and every other price together with the fixes of the review (`V2_REVIEW.md`) |

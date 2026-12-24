@@ -1318,7 +1318,7 @@ a pose: [the hand at the end of the handle x, y, the tool's angle in degrees (0 
 [lean, squash, hips forward, front foot forward, front foot up, head tilt] [the far hand holds too, he stands to strike, the near hand has let go of the tool, how far up the handle his far hand sits, how far his beard swings]
 his arms have one length (AL in drawDwarf), so his hands pass BEHIND his head and beard and only the iron goes over his cap. His far hand runs up the handle as the tool goes up and down again as it falls.
 the Twin Daggers have a fist, an angle each instead: [front x, y, angle, far x, y, angle] ---- */
-const QR=.42,QW=.7,RAD=Math.PI/180,TW=(x,y,a,g,l=0,s=1,h=0,f=0,u=0,n=0,k=0,b=0)=>[x,y,a,g,0,0,l,s,h,f,u,n,1,1,0,k,b],DG=(x,y,a,X,Y,A,l=0,s=1,h=0,f=0,u=0,n=0)=>[x,y,a,X,Y,A,l,s,h,f,u,n,1,1,0,0,0],
+const QR=.42,QW=.7,DQT=[.178,.7,.78],RAD=Math.PI/180,TW=(x,y,a,g,l=0,s=1,h=0,f=0,u=0,n=0,k=0,b=0)=>[x,y,a,g,0,0,l,s,h,f,u,n,1,1,0,k,b],DG=(x,y,a,X,Y,A,l=0,s=1,h=0,f=0,u=0,n=0)=>[x,y,a,X,Y,A,l,s,h,f,u,n,1,1,0,0,0],
   // a tool on his shoulder: the far hand holds the end of the handle before his chest, the near one swings free as he walks
   CARRY=[-.215,-.245,-117,.24,0,0,0,1,0,0,0,0,1,0,1,0,0],
   // values between keys [u, …], straight from one to the next
@@ -1343,23 +1343,24 @@ const QR=.42,QW=.7,RAD=Math.PI/180,TW=(x,y,a,g,l=0,s=1,h=0,f=0,u=0,n=0,k=0,b=0)=
     for(let i=1;i<14;i++){const e=ease(i/14);K.push([.1+.04*i,TW(...up(e),0,...keysAt(B,e),keysAt([[0,.27],[.35,.33],[.65,.18],[1,.27]],e)[0])])}return K.sort((a,b)=>a[0]-b[0])},
   // digging, all day long (Daniel, 2026-12-24: a swing of a pickaxe as any normal person does it, from above down). c: the hand at the end of the handle where the blow lands [x, y, angle],
   // p: 1 a blow after a tap in time, pick: 0 a hammer (nothing to work loose), d: how far he bends for it (0 the rock, 1 a block at his feet).
-  // It lands close to him with bent arms, his weight sinks after it, he works the point loose (until q1). Then legs and back lift the tool up past his face and over his cap to behind his shoulder (q2), it hangs there for a moment and falls from q3 on, faster and faster.
+  // At his own pace, which is the most natural one: 1.38 seconds (Daniel, 2026-12-24), chosen with a hand at animation, a quarryman and a player who had never seen the game. It lands and stands still while his weight sinks after it; one short tug works
+  // the point loose and runs straight into the lift: legs and back lift, and the tool comes up after them, close to him, past his face and over his cap (heavy to start, then slower and slower: from q1 on), turns round behind his shoulder in a small loop, and falls in a wider curve, faster and faster (from q3 on). DQT: q1, when it is nearly up, q3.
   // His far hand runs high up the handle while the tool passes over his cap, so that a fist on the wood can be seen at every moment, and slides back down into the blow. His body is always a little ahead of his hands, and his eye stays on the hole.
-  digClip=(c,{p=0,pick=1,d=0}={})=>{const S=v=>clamp(v,0,1),LEN=pick?.575:.66,TIP=pick?.33:.21,q1=pick?.16:.13,q2=.565,q3=.675,w=[-.35,-.87,-147],w2=[w[0]-.012,w[1]+.012,w[2]-4],
+  digClip=(c,{p=0,pick=1,d=0}={})=>{const S=v=>clamp(v,0,1),LEN=pick?.575:.66,TIP=pick?.33:.21,[q1,,q3]=DQT,w=[-.355,-.905,-147],
     // a smooth curve through [q, …] that closes on itself and never runs past a key
     cyc=(K,q)=>{const n=K.length-1,W=i=>{const k=(i+n)%n;return K[k+1][0]-K[k][0]},D=(i,j)=>{const k=(i+n)%n;return(K[k+1][j]-K[k][j])/W(k)};q-=Math.floor(q);let i=0;while(i<n-1&&q>K[i+1][0])i++;const w=W(i),t=(q-K[i][0])/w;
       return K[0].slice(1).map((_,z)=>{const j=z+1,m=i=>{const u=D(i-1,j),v=D(i,j),a=W(i-1),b=W(i),s=(u*b+v*a)/(a+b);return u*v<=0?0:Math.sign(s)*Math.min(Math.abs(s),3*Math.abs(u),3*Math.abs(v))};return lerp(K[i][j],K[i+1][j],t*t*(3-2*t))+w*(m(i)*t*(1-t)*(1-t)-m(i+1)*t*t*(1-t))})},
     // where the point is, seen from that hand
     off=a=>{const x=Math.cos(a*RAD),y=Math.sin(a*RAD);return[LEN*x-TIP*y,LEN*y+TIP*x]},P0=off(c[2]),pt=[c[0]+P0[0],c[1]+P0[1]],
-    held=q=>{if(!pick){const h=Math.sin(Math.PI*S(q/.1)),u=ease(S((q-.04)/(q1-.04)));return[c[0]-.012*u-.012*h,c[1]-.02*u-(.03+.02*p)*h,c[2]-6*u-3*h]}
-      const a=c[2]+(3.6+1.6*p)*Math.sin(Math.PI*S(q/.1))*(1-.35*S(q/.1))-8*ease(S((q-.075)/(q1-.075))),f=off(a),e=.016*(1+p)*Math.sin(Math.PI*S(q/.05));return[pt[0]-f[0]-e*Math.sin(a*RAD),pt[1]-f[1]+e*Math.cos(a*RAD),a]},
-    up=toolWay([held(q1),[.45,-.66,-42],[.3,-.98,-90],[-.02,-1.04,-122],w]),dn=toolWay([w2,[-.15,-.99,-136],[.16,-1.06,-111],[.46,-.95,-75],[.57,-.76,-41],c]),
-    tool=q=>q<q1?held(q):q<q2?up(ease(S((q-q1)/(q2-q1))**.92)):q<q3?w.map((v,j)=>lerp(v,w2[j],ease((q-q2)/(q3-q2)))):dn(((q-q3)/(1-q3))**2),
+    held=q=>{if(!pick){const h=Math.sin(Math.PI*S(q/.07)),u=S((q-.085)/(q1-.085))**2;return[c[0]-.012*u-.012*h,c[1]-.02*u-(.03+.02*p)*h,c[2]-6*u-3*h]}
+      const a=c[2]+(3+1.6*p)*Math.sin(Math.PI*S(q/.06))-7*S((q-.085)/(q1-.085))**2,f=off(a),e=.016*(1+p)*Math.sin(Math.PI*S(q/.035));return[pt[0]-f[0]-e*Math.sin(a*RAD),pt[1]-f[1]+e*Math.cos(a*RAD),a]},
+    up=toolWay([held(q1),[.42,-.67,-46],[.27,-1.005,-93],[-.04,-1.085,-120],[-.285,-.99,-136],w]),dn=toolWay([w,[-.235,-.965,-147],[.09,-1.1,-120],[.44,-1.0,-80],[.575,-.775,-42],c]),
+    tool=q=>{const u=(q-q1)/(q3-q1);return q<q1?held(q):q<q3?up(1-(1-u)**3*(1+2.5*u)):dn(((q-q3)/(1-q3))**2.1)},
     // his body: [q, lean, squash, hips, head, how far his beard swings after it]
-    B=[[0,.2+.09*d,.93,.06,-.12-.04*d,-.06],[.045,.235+.09*d+.03*p,.895-.03*p,.075,-.115-.04*d,.1+.03*p],[.11,.185+.09*d,.925-.01*p,.06,-.12-.04*d,-.03],[.17,.17+.08*d,.94,.05,-.1-.04*d,0],[.29,.06+.03*d,1.005,.005,-.04,.04],[.42,-.07,1.02,-.03,.035,.06],[.56,-.15,1.015,-.055,.08,.02],[.67,-.16,.995,-.055,.085,-.015],[.75,-.085,.99,-.01,.05,-.05],[.86,.045+.02*d,.99,.04,-.025,-.09],[.95,.155+.06*d,.965,.06,-.095-.03*d,-.08],[1,.2+.09*d,.93,.06,-.12-.04*d,-.06]],
+    B=[[0,.2+.09*d,.935,.05,-.12-.04*d,-.06],[.04,.245+.09*d+.03*p,.885-.03*p,.045,-.115-.04*d,.1+.03*p],[.1,.215+.09*d,.915-.01*p,.05,-.12-.04*d,-.02],[.14,.2+.09*d,.9,.035,-.115-.04*d,0],[.19,.165+.07*d,.935,.045,-.095-.04*d,.01],[.28,.09+.04*d,.985,.03,-.04,.04],[.4,.0,1.02,.005,.03,.055],[.55,-.07,1.02,.005,.045,.04],[.68,-.115,1.0,.02,.075,.0],[.755,-.115,.985,.045,.075,-.02],[.83,-.05,.995,.07,.055,-.055],[.9,.055+.02*d,1.0,.07,.0,-.09],[.96,.15+.06*d,.97,.06,-.09-.03*d,-.085],[1,.2+.09*d,.935,.05,-.12-.04*d,-.06]],
     // how far up the handle his other hand is
-    G=[[0,.21],[.16,.24],[.3,.28],[.4,.36],[.54,.27],[.68,.25],[.8,.33],[.88,.34],[.95,.23],[1,.21]],K=[];
-    for(let i=0;i<=97;i++){const q=i/96,t=q>1?tool(1).map((v,j)=>2*v-tool(1-1/96)[j]):q===1?c:tool(q),b=cyc(B,q);K.push([q,TW(...t,.03,b[0],b[1],b[2],.1,0,b[3],cyc(G,q)[0],b[4])])}
+    G=[[0,.21],[.17,.23],[.3,.29],[.41,.36],[.6,.28],[.78,.25],[.87,.32],[.925,.34],[.97,.24],[1,.21]],K=[];
+    for(let i=0;i<=141;i++){const q=i/140,t=q>1?tool(1).map((v,j)=>2*v-tool(1-1/140)[j]):q===1?c:tool(q),b=cyc(B,q);K.push([q,TW(...t,.03,b[0],b[1],b[2],.1,0,b[3],cyc(G,q)[0],b[4])])}
     K.pt=pt;return K},
   DREADY=DG(.44,-.44,-38,-.4,-.4,-142),
   BLOWS={war:swingOut([.72,-.3,-2],[-.46,-.7,-184],{lean:.2,hip:.14,ft:.17,bl:-.22}),pick:swingOut([.6,-.36,4],[-.46,-.7,-176]),
@@ -1387,6 +1388,7 @@ function blowPose(o,W){const dg=o.tool==='dagger',bm=o.tool==='bomb'||o.tool==='
   if(o.sm&&q!==null&&S.q!=null){const d=q-S.q;if(S.q>.75&&q<.25)S.w=(S.w||0)+1;else if(d<-.03||d>.06+6*dt)S.n=(S.n||0)+1}
   if(q!==null){C=BLOWS[o.clip||(dg?'dg'+(o.low?'C':o.dn!==undefined?o.dn:(S.w||0)&1):(o.tool==='war'?'war':'pick')+(o.work?o.pow?'P':o.low?'C':'W':o.quick?'Q':''))];k='q'+S.n+(o.pow?'p':'');
     if(o.wk!==undefined){const a=clipAt(C,o.q0),b=clipAt(C,QW);P=a.map((v,i)=>lerp(v,b[i],o.wk));if(!dg)P[1]-=.2*Math.sin(Math.PI*o.wk)*clamp((a[2]-b[2]-60)/70,0,1)}else P=clipAt(C,clamp(q,0,1));if(o.nr){P[0]-=o.nr;P[8]-=clamp(o.nr,-.14,.1)*.6;if(dg)P[3]-=clamp(o.nr,-.14,.1)*.6}
+    if(o.ha){P[7]+=o.ha*.022;P[11]-=o.ha*.02}// he takes a breath over his tool
     // at rest he breathes, and his feet are free to walk
     if(q===QR&&!o.wk){k='r';if(!dg&&!bm){P=CARRY.slice();P[2]+=2.6*W.sn*W.cs*W.mw}P[1]+=W.br*.006;if(dg)P[4]+=W.br*.006;else P[2]+=W.br;P[6]+=W.lean;P[7]=W.sqy;P[13]=1-W.mw}}
   else if(o.gpa!==undefined){P=(dg?DGUARD:BGUARD).slice();k='g'}
@@ -1394,7 +1396,7 @@ function blowPose(o,W){const dg=o.tool==='dagger',bm=o.tool==='bomb'||o.tool==='
   if(bm)P[12]=0;
   if(o.sm){k+=o.tool;if(S.k!==k){S.o=S.p&&S.tl===o.tool&&dt<.09?S.p:null;S.k=k;S.t0=now;S.arc=o.work&&!o.clip&&!dg&&k[0]!==(S.kk||k[0])?q===null?-1:1:0;S.T=S.arc?S.arc>0?.45:.55:q!==null&&q!==QR?o.pow&&q<.03||o.snap?.001:o.work&&S.low!==o.low?.24:.05:.12;S.kk=k[0];S.low=o.low}
     const u=S.o?clamp((now-S.t0)/S.T,0,1):1;if(u<1){// from his shoulder the tool goes straight up to where it is wound up, and his other hand comes to the end of the handle. When he stops in front of him, it goes up and over his cap back to the shoulder
-    const A=S.arc,e=ease(u);if(A>0&&q<.62){P=clipAt(C,.62);if(o.nr){P[0]-=o.nr;P[8]-=clamp(o.nr,-.14,.1)*.6}}
+    const A=S.arc,e=ease(u);if(A>0&&q<DQT[1]){P=clipAt(C,DQT[1]);if(o.nr){P[0]-=o.nr;P[8]-=clamp(o.nr,-.14,.1)*.6}}
     const w=(a,b)=>1-ease(clamp((1-u-a)/(b-a),0,1)),W=A<0&&S.o[0]>0?{0:w(.2,.92),1:w(0,.62),2:w(.3,1),14:w(.12,.55),15:w(.1,.6)}:0,H=A<0&&S.o[0]>0?Math.max(.1,.8+(S.o[1]+P[1])/2):0;P=P.map((v,i)=>lerp(i===2||dg&&i===5?turnTo(S.o[i],v):S.o[i],v,W&&W[i]!==undefined?W[i]:e));P[1]-=H*Math.sin(Math.PI*u)}S.p=P;S.q=q;S.t=now;S.tl=o.tool}
   return P}
 // a throw: [his near hand x, y, lean, hips forward, front foot forward, head] on top of the pose he stands in
@@ -1854,8 +1856,8 @@ let _mwT=0;
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
   if(FT&&mine){asOne(FT.smoke>0?.45:1,()=>drawChar((P.x-camX)*U,GY+.1*U-(FT.hop?Math.sin(Math.PI*FT.hop.t)*.2*U:0),U*.98,Object.assign(playerLook(),fightPose(),{fr:P.fr,mv:false,mw:0,sm:1})));return}
   const mining=mine&&atWork(),chunk=mining&&cur===500;
-  const px=(P.x-camX)*U,lq=mine?(performance.now()-LND)/170:1,ld=lq<1?(lq<.24?ease(lq/.24):(1-(lq-.24)/.76)**2):0;PKF=M.forge.steel|0;const dn=mining&&!chunk&&dentNow(),dv=dn&&F.veins[cur];if(dn){g.save();const p=new Path2D(),k=(.6+.4*Math.min(1,dn[3]/3))*U,x=(dv.x+dn[0]-camX)*U,y=GY-dn[1]*U;p.rect(-9,-9,SW+18,SH+18);for(let i=0;i<LIP.length;i+=2)p[i?'lineTo':'moveTo'](x+LIP[i]*dn[2]*k,y+LIP[i+1]*k);p.lineTo(x+.13*dn[2]*k,y+.12*k);p.lineTo(x-.13*dn[2]*k,y+.12*k);p.closePath();g.clip(p,'evenodd')}
-  if(ld){g.save();g.translate(px,GY+.1*U);g.scale(1+.06*ld,1-.1*ld);g.translate(-px,-GY-.1*U)}drawChar(px,GY+.1*U,U*.98,Object.assign(playerLook(),{face:P.face,fr:P.fr,mv:P.mv,mw:P.mw,jog:scene==='town',sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),nr:chunk?clamp(.94-Math.abs(P.x-F.chunk.x),-.14,.24):mining?digNr():0,q:mining?chunk?clamp(P.swingT/CHT,0,1):digSee():null,work:1,pow:P.pow,low:chunk,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3}));if(ld)g.restore();if(dn){g.restore();tf((dv.x-camX)*U,GY+.04*U,U,()=>lipIn(dn,()=>stk(OPL(LIP),.95)))}
+  const px=(P.x-camX)*U,lq=mine?(performance.now()-LND)/170:1,ld=lq<1?(lq<.24?ease(lq/.24):(1-(lq-.24)/.76)**2):0;PKF=M.forge.steel|0;const dn=mining&&!chunk&&dentNow(),dv=dn&&F.veins[cur];if(dn){g.save();const p=new Path2D(),k=(.62)*U,x=(dv.x+dn[0]-camX)*U,y=GY-dn[1]*U;p.rect(-9,-9,SW+18,SH+18);for(let i=0;i<LIP.length;i+=2)p[i?'lineTo':'moveTo'](x+LIP[i]*dn[2]*k,y+LIP[i+1]*k);p.lineTo(x+.13*dn[2]*k,y+.12*k);p.lineTo(x-.13*dn[2]*k,y+.12*k);p.closePath();g.clip(p,'evenodd')}
+  if(ld){g.save();g.translate(px,GY+.1*U);g.scale(1+.06*ld,1-.1*ld);g.translate(-px,-GY-.1*U)}drawChar(px,GY+.1*U,U*.98,Object.assign(playerLook(),{face:P.face,fr:P.fr,mv:P.mv,mw:P.mw,jog:scene==='town',sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),nr:chunk?clamp(.94-Math.abs(P.x-F.chunk.x),-.14,.24):mining?digNr():0,q:mining?chunk?clamp(P.swingT/CHT,0,1):digSee():null,ha:mining&&!chunk&&PW.e>.2?Math.sin(Math.PI*clamp((digQ()-REST[0])/(REST[1]-REST[0]),0,1)):0,work:1,pow:P.pow,low:chunk,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3}));if(ld)g.restore();if(dn){g.restore();tf((dv.x-camX)*U,GY+.04*U,U,()=>lipIn(dn,()=>stk(OPL(LIP),.95)))}
 }
 
 /* ---------- shared props & building parts (local units, y up = negative) ---------- */
@@ -2337,11 +2339,12 @@ function roofCat(x,y,s,t,sl,mw=0,me=9){tf(x,y,s,()=>{const fur='#7c7269',dk='#56
     fl(PL([-.018,.022,.018,.022,0,.042]),'#c07a72');stk(SO([0,.042,0,.05]),.3,'#6e4a40');if(mw>.12){const mh=.012+.034*mw,mo=EL(0,.058+mh*.5,.022+.012*mw,mh);cel(mo,'#5a2a2a',{sd:0,lw:.55});g.save();g.clip(mo);fl(EL(0,.06+mh*1.1,.02,mh*.55),'#c46a6a');g.restore()}else stk(SO([-.028,.062,-.014,.07,0,.056,.014,.07,.028,.062]),.32,'#6e4a40');
     [[-1,-.01],[-1,.015],[1,-.01],[1,.015]].forEach(([d,o])=>stk(SO([d*.05,.045+o,d*.12,.04+o*1.6,d*.19,.03+o*2.4]),.22,'rgba(240,232,214,.85)'))},-sl*.85-.32*mw)},sl)}
 /* ===== round 8 features: power swing (G1), gold rush (G5), mine secrets (G6), rig fanfare (G10), welcome-back cart (G2), growing town (G7) ===== */
-// The ring and his blow are one thing: the tool lands at the very moment the ring meets the circle (PWG). ph: how far the ring has closed, n: which ring this is, tap: the last ring that had its tap,
+// His swing has the pace that is natural for it, and the ring takes its time from him (Daniel, 2026-12-24): the tool lands at the very moment the ring meets the circle (PWG). Between two rings he rests with the point in the rock, now a little shorter, now a little longer (e, in seconds),
+// and after seven to nine blows he takes a breath there (nb: how many are left until then): the ring itself always closes at the same speed. ph: how far the ring has closed, n: which ring this is, tap: the last ring that had its tap,
 // hit: the last ring whose blow has landed, t: seconds of work since the last blow that paid, w: how full a blow that one was, ok: the last tap was in time, fl and y: the number of the last blow
-const PW={ph:0,n:0,tap:-1,hit:-1,t:0,w:1,streak:0},PWG=.79,PWS=PWG-.74,CHT=1.15;
+const PW={ph:0,n:0,tap:-1,hit:-1,t:0,w:1,streak:0,e:0,nb:8},PWG=.79,PWS=PWG-1+DQT[1]-.32,CHT=1.38,REST=[.025,.085];
 // each weapon has its own rhythm: T = seconds per ring and per blow, W = timing window, x = what a tap in time adds (in handYields), st/cb = streak bonus per hit and its cap
-const PWR={pick:{T:1.15,W:.098,x:4.6,st:.07,cb:1.5,lw:.03},hammer:{T:1.4,W:.143,x:11.4,st:0,cb:0,lw:.045,crack:1},dagger:{T:.7,W:.107,x:3.26,st:.14,cb:1,lw:.022},bomb:{T:1.05,W:.107,x:0,st:.07,cb:1,lw:.03,rig:2.66}};
+const PWR={pick:{T:1.38,W:0.082,x:5.6,st:.085,cb:1.5,lw:.03},hammer:{T:1.55,W:0.129,x:12.6,st:0,cb:0,lw:.045,crack:1},dagger:{T:.7,W:.107,x:3.26,st:.14,cb:1,lw:.022},bomb:{T:1.05,W:.107,x:0,st:.07,cb:1,lw:.03,rig:2.66}};
 const pwr=()=>PWR[M.wpn]||PWR.pick,PWT=()=>pwr().T,PWW=()=>pwr().W*(F&&F.D===1&&(M.pwN||0)<6?1.8:1);// the first six taps may be a little off
 const pwR=ph=>.25+.95*(1-ph);
 function rushOn(v){const r=M.rush;return !!(r&&F&&F.D===r.D&&F.veins[r.i]===v&&Date.now()<r.end)}
@@ -2364,13 +2367,13 @@ function hardHit(v){const x=v.x-P.face*.15;burst(x,.55,'#ffd36a',16);burst(x,.45
 let HSHK=0;
 // where he is in his blow: 0 it lands, 1 it lands again
 const digQ=()=>(PW.ph-PWG+1)%1,
-// where the tool is drawn: after a tap a moment early the blow counts at once, and the tool still falls the rest of its way, in a twentieth of a second
-digSee=()=>{const u=(performance.now()-(PW.vt||-1e9))/50;return u<1?lerp(PW.vq,1,u):digQ()};
+// where the tool is drawn: after a tap a moment early the blow counts at once, and the tool still falls the rest of its way, in seven hundredths of a second
+digSee=()=>{const u=(performance.now()-(PW.vt||-1e9))/70;return u<1?lerp(PW.vq,1,u):digQ()};
 // where the head of his tool meets the rock: [x, height over the path]
 const digTip=()=>{const C=BLOWS[M.wpn==='hammer'?'warW':'pickW'].pt,k=M.wpn==='dagger'?[1.34,.36]:[C[0],-.1-C[1]*.98];return [P.x+P.face*(k[0]-digNr())*.98,k[1]]},
 // how much shorter he reaches: less room close to the middle of the rock, and a pick goes back into the hole it has made
 digNr=()=>{const v=F.veins[cur],n=nearR(P.x-v.x);if(M.wpn==='pick'&&v.dn)for(const d of v.dn){const m=BLOWS.pickW.pt[0]-(v.x+d[0]-P.x)*P.face/.98;if(d[2]===P.face&&Math.abs(m-n)<.09)return m}return n};
-// a blow of the pick makes its hole, or drives it deeper. A rock has only the one he works in, and it is gone soon after he has left (Daniel, 2026-12-24: no dents that stay)
+// a blow of the pick makes its hole, or drives it deeper. It is there with the blow and fades as the tool goes up: a rock never keeps a dent (Daniel, 2026-12-24)
 function digDent(v){if(M.wpn!=='pick')return;PW.in=1;const [x,y]=digTip(),d=v.dn&&v.dn.find(d=>Math.abs(v.x+d[0]-x)<.02);if(d){d[3]++;d[4]=performance.now()}else v.dn=[[x-v.x,y,P.face,1,performance.now()]]}
 // the piece that comes loose with the point: it hops out, falls and rolls to his boots
 function digLump(v,k){const [x,y]=digTip();for(let i=0;i<k;i++)parts.push({x:x-P.face*(.06+.05*i),y:y+.02,vx:-P.face*rand(.45,.8)*(1+.35*i),vy:rand(.45,.8)+.35*i,t:0,l:OKND[v.t],n:Math.random()*99|0,r:rand(.055,.07),gy:-rand(.02,.06),to:P.x,a:0})}
@@ -2382,17 +2385,17 @@ function drawLumps(f){for(const p of parts)if(p.l&&!p.go===!f)tf((p.x-camX)*U,GY
 function chips(c,n,k=1){const [x,y]=digTip();for(let i=0;i<n;i++)parts.push({x:x+rand(-.05,.05),y:y+rand(-.03,.05),vx:-P.face*rand(-.7,1)*k,vy:rand(1.2,2.2)*k,t:0,c,r:rand(.026,.05)})}
 const digPay=y=>{F.mined+=y;R.cash+=y};
 // a stretch of work at the rock: the ring closes while the tool goes up and falls
-function digStep(dt){const v=F.veins[cur],a=PW.ph,q0=digQ();P.face=v.x>P.x?1:-1;PW.t+=dt;PW.ph+=dt/PWT();
-  if(a<PWG&&PW.ph>=PWG&&PW.hit!==PW.n)digLand(v);
-  {const q=digQ();if(q0<.17&&q>=.17&&PW.in)digLump(v,P.pow?3:1);if(q>.21&&q<.9)PW.in=0;if(q>.3)P.pow=0}
+function digStep(dt){const v=F.veins[cur],a=PW.ph,q0=digQ();P.face=v.x>P.x?1:-1;PW.t+=dt;{const T=PWT(),z=(REST[1]-REST[0])*T;PW.ph+=dt/T*(q0>REST[0]&&q0<REST[1]?z/(z+PW.e*T/1.38):1)}
+  if(a<PWG&&PW.ph>=PWG){if(PW.hit!==PW.n)digLand(v);PW.e=--PW.nb>0?rand(-.03,.07):.3;if(PW.nb<1)PW.nb=7+Math.random()*3|0}
+  {const q=digQ();if(q0<.17&&q>=.17&&PW.in)digLump(v,P.pow?3:1);if(q>DQT[0]+.03&&q<.9)PW.in=0;if(q>DQT[0]+.1)P.pow=0}
   if(PW.ph>=1){PW.ph-=1;PW.n++}
   if(!M.pwTold&&F.D===1&&PW.n&&PW.ph>.1&&!SAY){M.pwTold=1;mSay('Tap when the ring meets the circle.',5)}}
 // a blow lands. It pays for the time since the last one, so its worth does not depend on the rhythm of the tool
-function digLand(v,mute){const T=PWT(),n=Math.min(PW.t,T*1.2)/swingT(),y=handYield(v)*rushMul(v)*n;PW.w=Math.min(1,PW.t/T);PW.t=0;PW.hit=PW.n;digDent(v);M.wv[F.D]=cur;rushHit(v);achGet('coin');rEv('swing');digPay(y);
+function digLand(v,mute){const T=PWT(),n=Math.min(PW.t,T*1.3)/swingT(),y=handYield(v)*rushMul(v)*n;PW.w=Math.min(1,PW.t/T);PW.t=0;PW.hit=PW.n;digDent(v);M.wv[F.D]=cur;rushHit(v);achGet('coin');rEv('swing');digPay(y);
   if(M.hard){M.hard=0;hardHit(v)}minerXp((1+v.t+Math.floor(F.D/10))*n);if(!mute){float(v.x+(P.face>0?-.65:.85),1.4,'+'+fmt(y));PW.fl=floats[floats.length-1];PW.y=y;chips(hi(VROCK[v.t],.12),3);chips(VT[v.t].c,1);knock()}return y}
 // a tap. One to a ring: in time it is a blow with his whole weight (a moment early, and the tool comes down at once; a moment late, and he drives it in deeper)
 function powerTap(v){const n=PW.n-(PW.ph<.15?1:0),ph=PW.ph,p=pwr();if(PW.tap>=n)return false;PW.tap=n;PW.t0=performance.now();
-  if(n===PW.n&&Math.abs(ph-PWG)<=PWW()){PW.ok=1;let y0=0;const now=PW.hit!==n;if(now){PW.vq=digQ();PW.vt=performance.now();PW.ph=PWG;y0=digLand(v,1)}else{const i=floats.indexOf(PW.fl);if(i>=0){floats.splice(i,1);y0=PW.y}}PW.streak++;M.pwN=(M.pwN||0)+1;rushHit(v);rEv('streak',{n:PW.streak});
+  if(n===PW.n&&Math.abs(ph-PWG)<=PWW()){PW.ok=1;let y0=0;const now=PW.hit!==n;if(now){PW.vq=digQ();PW.vt=performance.now();PW.ph=PWG;PW.e=rand(-.03,.07);y0=digLand(v,1)}else{const i=floats.indexOf(PW.fl);if(i>=0){floats.splice(i,1);y0=PW.y}}PW.streak++;M.pwN=(M.pwN||0)+1;rushHit(v);rEv('streak',{n:PW.streak});
     const y=(p.rig?floorRate(F.D)*p.rig:handYield(v)*p.x)*PW.w*(1+.1*lvB('str'))*(1+Math.min(p.st*(PW.streak-1),p.cb))*rushMul(v)*toothMul();digPay(y);if(p.crack){F.crk={i:F.veins.indexOf(v),t:0};float(v.x+P.face*.35,2.2,'Crack!','#ffd36a')}minerXp(1.19*(1+v.t+Math.floor(F.D/10))*PW.w);P.pow=1;
     float(v.x-P.face*.2,1.7,'+'+fmt(y+y0),'#ffe08a',1);chips(hi(VROCK[v.t],.12),6,1.3);chips(VT[v.t].c,4,1.3);if(PW.streak>1&&p.st)float(v.x+P.face*.3,2.5,'Power x'+PW.streak,'#c6f08a');snd('pickP',now?1:.7);pluck(.5,PW.streak-1);return true}
   const lost=PW.streak>1;PW.ok=0;PW.streak=0;PW.miss={t0:PW.t0,s:lost?'Streak lost':n===PW.n&&ph<PWG?'Too early':'Too late',lost};snd('slip',lost?1:.75);return false}
@@ -3407,13 +3410,13 @@ function drawRig(v,t,q,fan){const T=ms(v.lv),sd=v.sd||1,H=rigH(T),wy=.5-H,s=rigS
   if(T>=5){const p=.5+.5*Math.sin(t*4+v.x);lglow(0,-.9,1.2,'#ffe27a',.12+.08*p);for(let k=0;k<4;k++){const u=(t*.7+k*.25+v.x)%1,an=k*1.6+v.x;twinkle(Math.cos(an)*.7,-.4-u*1.6,.08*Math.sin(u*Math.PI),'#fffbe0')}}
 }
 // where the pick has bitten: a small hollow with a sharp lower rim, d: [x from the vein's middle, height over the path, side he came from, how deep by now]. Its lower rim (LIP) hides the end of the point
-const DENT=[-.1,-.07,-.06,-.118,.015,-.135,.082,-.108,.1,-.062,.045,-.034,-.035,-.04],LIP=[-.1,-.07,-.035,-.04,.045,-.034,.1,-.062],lipIn=(d,fn)=>tf(d[0],-.04-d[1],.6+.4*Math.min(1,d[3]/3),()=>{g.scale(d[2],1);fn()}),
+const DENT=[-.1,-.07,-.06,-.118,.015,-.135,.082,-.108,.1,-.062,.045,-.034,-.035,-.04],LIP=[-.1,-.07,-.035,-.04,.045,-.034,.1,-.062],lipIn=(d,fn)=>tf(d[0],-.04-d[1],.62,()=>{g.scale(d[2],1);fn()}),
   drawDent=(v,d)=>lipIn(d,()=>{const p=OPL(DENT);p.closePath();fl(p,sh(VROCK[v.t],.36));stk(OPL([.1,-.05,.045,-.018,-.035,-.024,-.085,-.048]),.5,'rgba(244,230,206,.5)');stk(OPL(LIP),.95)});
 // the hole he works in now, if he works with a pick
 const dentNow=()=>{const v=(PW.in||digQ()>.9)&&atWork()&&cur<100&&F.veins[cur];return v&&v.dn&&M.wpn==='pick'?v.dn.find(d=>Math.abs(v.x+d[0]-digTip()[0])<.02):null};
 function drawVein(v,t){const px=(v.x-camX)*U;
   let q=1;const fan=!!v.fan;
-  const s=veinSprite(v);blit(s,px,GY+.04*U);if(v.lv&&!fan)tf(px,GY+.04*U,U,()=>{q=rigWorks(v,t)});if(v.dn&&v.dn[0]){const d=v.dn[0],a=clamp((3600-(performance.now()-d[4]))/700,0,1);if(!a)v.dn=null;else tf(px,GY+.04*U,U,()=>{g.save();g.globalAlpha=a;drawDent(v,d);g.restore()})}
+  const s=veinSprite(v);blit(s,px,GY+.04*U);if(v.lv&&!fan)tf(px,GY+.04*U,U,()=>{q=rigWorks(v,t)});if(v.dn&&v.dn[0]){const d=v.dn[0],a=v===F.veins[cur]&&PW.in?1:clamp((950-(performance.now()-d[4]))/350,0,1);if(a)tf(px,GY+.04*U,U,()=>{g.save();g.globalAlpha=a;drawDent(v,d);g.restore()})}
   tf(px,GY+.04*U,U,()=>{
     if(v.t===3||v.rich){const p=(Math.sin(t*3+v.x)+1)/2;lglow(0,-.6,v.rich?1.2:.85,v.rich?'#ffe27a':'#62e6f6',(v.rich?.22:.16)+.1*p)}
     if(v.rich){const p=(t*1.3+v.x)%1;[[-.5,-.95],[.55,-.7],[0,-1.25],[.3,-1.05]].forEach(([x,y],i)=>{const q=(p+i*.27)%1,s2=.11*Math.sin(q*Math.PI);if(s2>.01)twinkle(x,y*v.hs,s2,'#fffbe0')})}
