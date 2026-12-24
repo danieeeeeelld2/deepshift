@@ -59,7 +59,7 @@ button.ch:after{content:"";flex:none;margin-inline-start:auto;width:14px;height:
 </head>
 <body>
 <main><h1>כל הצלילים של Deepshift</h1><p>לחיצה משמיעה את הצליל בעוצמה שלו במשחק. לא מתאים? כתוב לי את המספר.</p><p id="s">טוען...</p>'''+('<p>נקודה ירוקה: צליל שהשתנה בבדיקת התדרים. עם שני הכפתורים אפשר להשוות.</p><div class="sw"><button data-w="0" class="on">עכשיו</button><button data-w="1">קודם</button></div>' if OLD else '')+h+'''</main>
-<script src="../v2/sfx.js?v=9"></script>
+<script src="../v2/sfx.js?v=10"></script>
 <script>
 const SV='''+json.dumps(SV,separators=(',',':'))+''',B={},last={};let ac=null,bus=null;
 const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dc=new OC(1,64,44100),q=[];let left=0;

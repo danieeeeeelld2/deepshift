@@ -23,6 +23,8 @@
 - `4-181563-A-12.wav`: "Fire Crackling 01" by kingsrow, https://freesound.org/people/kingsrow/sounds/181563/
 - `5-219044-A-46.wav`: "Church Clock Strikes 12" by JarredGibb, https://freesound.org/people/JarredGibb/sounds/219044/
 - `4-232495-A-6.wav`: "Polish hen cackling.wav" by eksaa, https://freesound.org/people/eksaa/sounds/232495/
+- `3-94355-A-33.wav`: "Knakande dörr.wav" by Ryding, https://freesound.org/people/Ryding/sounds/94355/
+- `4-132839-A-33.wav`: "creak.door.wav" by UncleSigmund, https://freesound.org/people/UncleSigmund/sounds/132839/
 - `4-133047-C-5.wav`: "MAD CAT !.wav" by temawas, https://freesound.org/people/temawas/sounds/133047/
 - `5-234335-A-23.wav`: "Breath" by mcroce, https://freesound.org/people/mcroce/sounds/234335/
 - `5-238492-A-23.wav`: "3_Breath sport.wav" by mariiao2, https://freesound.org/people/mariiao2/sounds/238492/

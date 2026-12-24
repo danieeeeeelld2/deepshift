@@ -8,4 +8,4 @@
 - **Sound effects** (`sfx.js`): cut, layered, pitched and levelled from real recordings; the full list is in `music-src/sfx/sources.md`.
   - "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed as described above.
   - VSCO 2 Community Edition by Versilian Studios, CC0: harp, anvil, bells, marimba, glockenspiel, gong, ratchet and wood clicks.
-  - Freesound recordings, all CC0: gulps (SGAK), cats (tuberatanka, peridactyloptrix, philsapphire, temawas), hens (felix.blume, eksaa), a pig's snorts (tompallant), breaths (mcroce, nickrave, mariiao2), steps on gravel (Ryding), thunder (chrscrwfrd18), crackling fire (kingsrow), church clock (JarredGibb).
+  - Freesound recordings, all CC0: gulps (SGAK), cats (tuberatanka, peridactyloptrix, philsapphire, temawas), hens (felix.blume, eksaa), a pig's snorts (tompallant), breaths (mcroce, nickrave, mariiao2), steps on gravel and a creaking door (Ryding), another old door (UncleSigmund), thunder (chrscrwfrd18), crackling fire (kingsrow), church clock (JarredGibb).

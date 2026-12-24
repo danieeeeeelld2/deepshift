@@ -191,8 +191,11 @@ def S():
     s['bubble']=[o('UIClick_CasualPopsConfirm_OS_01',d=.16,r=q) for q in (1,1.12,.9)]
     s['rustle']=[o('VEGELeaf_MovementThroughBushes_OS_01',a,d=d,r=.72,lp=2600,hp=250,fi=.05,fo=.2) for a,d in ((.28,.4),(3.64,.38),(4.97,.36))]
     s['creak']=[o('WOODFric_CreaksCreepy_OS_01',.24,d=.62,r=.66,lp=1400,fi=.05,fo=.25),o('WOODFric_CreaksCreepy_OS_01',.24,d=.5,r=.58,lp=1300,fi=.05,fo=.22),o('WOODFric_CreaksCreepy_OS_01',.24,d=.56,r=.62,lp=1350,fi=.05,fo=.24)]
-    # the ladder takes his weight: a low, slow groan of old timber, like a heavy door (200 to 450 Hz)
-    s['ladr']=[o('WOODFric_CreaksCreepyReverb_OS_01',1.95,d=.8,r=.8,lp=1100,fi=.05,fo=.35),o('WOODFric_CreaksCreepy_OS_02',.42,d=.62,r=.6,lp=900,fi=.05,fo=.3),o('WOODFric_CreaksCreepyReverb_OS_02',.72,d=.85,r=.72,lp=1000,fi=.05,fo=.35)]
+    # the ladder takes his weight: one soft knock of the rung, then the old timber gives, like a heavy door on dry hinges. Two recordings that creak slowly by nature: one hears every tick
+    # (35 to 50 a second) and a dry pause after it, and the wood's body lies between 500 and 2000 Hz. A quick creak that is only pitched down and dulled becomes a hum of 100 to 250 Hz, and
+    # that sounds like a fart (Daniel, 24 December)
+    door=lambda n,a,d,r:gl(e(n,a,d=d,r=r,hp=260,lp=2100,fi=.04,fo=d*.55),1.1,.84)
+    s['ladr']=[mix(wood(w,r=q,g=-12),door(n,a,d,r)) for w,q,n,a,d,r in (('wood_click_mp',.5,'3-94355-A-33',.3,.4,.62),('wood_click3',.46,'4-132839-A-33',.9,.38,.64),('wood_click_mp',.46,'3-94355-A-33',.84,.38,.6))]
     s['tock']=[wood('wood_click_mp',r=.78,lp=2400,d=.16),wood('wood_click3',r=.76,lp=2400,d=.17),chop(3,d=.16,r=.78,lp=2400)]
     s['snap']=[mix(o(N('GOREBone_BonesBreaking',2),d=.5,r=.62,lp=2400),big(r=1.05,d=.2,g=-5),o('VEGELeaf_MovementThroughBushes_OS_01',1.81,d=.5,r=.75,lp=2400,g=-9,at=.05,fi=.03))]
     s['thud']=[mix(o('OBJBag_CanvasCaseDrop_OS_01',d=.3),o('WOODImpt_LargeWoodDrop_OS_01',d=.24,g=-5,lp=1500)),mix(o('OBJBag_ToolBagDrop_OS_01',d=.32),o(N('FEETHmn_ShoeDirtLand',1),d=.3,g=-6))]
