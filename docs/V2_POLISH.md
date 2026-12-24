@@ -51,6 +51,8 @@ Start a fresh agent that has never seen the game, its code or these messages. It
 
 ## 2. Buttons
 
+*(The dashed line was replaced on 24 December: Daniel asked for it to go, see `docs/V2_HARMONY.md`. The rest of this section stands.)*
+
 The dashed line around the text inside buttons (for example the yellow "Try again" button) **stays**. Daniel likes having it, but it's drawn badly in places. Check every button in the game:
 
 - **The dashed line stays fully inside the button.** On some buttons it crosses the edge, which looks like a mistake.

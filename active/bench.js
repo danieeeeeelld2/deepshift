@@ -113,10 +113,10 @@ function wbCrock(s){tf(0,0,s/100,()=>{const c='#8bb44c',d='#5f8936',l='#c3de86';
   const b=WV('M-32-17C-46-4-44 27-28 43C-14 48 14 48 28 43C44 27 46-4 32-17Z',-46,-17,46,48);WBL(b,'#a9714c',11,4,.12,.14);WIN(b,()=>{stk(SO([-43,12,0,18,43,12]),.8,'#7c4c30');stk(SO([-42,19,0,25,42,19]),.8,'#7c4c30');fl(EL(-25,3,5,12,.2),'rgba(255,226,190,.3)')});
   WBL(WV('M-37-20C-20-29 20-29 37-20C40-15 38-10 34-8C16-2-16-2-34-8C-38-10-40-15-37-20Z',-40,-29,40,-2),'#b98058',4,2.6,.12,.12);
   const g1=WV('M-28-18C-14-24 14-24 28-18C31-15 29-12 27-11C25-9 24-6 24 3C24 10 14 10 14 3C14-2 13-5 10-6L-6-6C-9-5-9-1-9 5L-9 19C-9 27-21 27-21 19L-21 0C-21-6-24-9-27-11C-30-13-31-15-28-18Z',-31,-24,31,27);cel(g1,c,{sd:4,dx:.7,sc:d,lw:1});fl(EL(-7,-16,12,2.4,-.04),l);fl(ELL(-17,12,1.7,6,0),l);fl(CIR(11,-13,2.6),l);ink(g1,1)})}
-// a skill: the round, stitched token you know from the fight. D: its width
+// a skill: the round token you know from the fight. D: its width
 function wbToken(k,D,lp){const r=D/2,p=CIR(0,0,r-.6);if(lp){const q=wbR(-5.6,-r-11,11.2,16,5);cel(q,WBC.leather,{sd:2,dx:.5,lw:1});fl(CIR(0,-r-6,3),'#33200f')}cel(p,'#c39c56',{sd:0,lw:1});const G=g.createRadialGradient(-r*.24,-r*.42,r*.06,0,0,r*1.1);G.addColorStop(0,'#e2c380');G.addColorStop(.6,'#c39c58');G.addColorStop(1,'#a07a3c');fl(p,G);
   g.save();g.clip(p);g.lineWidth=5;const E=g.createLinearGradient(0,-r,0,r);E.addColorStop(0,'rgba(255,246,222,.62)');E.addColorStop(.5,'rgba(255,246,222,.16)');E.addColorStop(.62,'rgba(43,29,22,.05)');E.addColorStop(1,'rgba(43,29,22,.34)');g.strokeStyle=E;g.stroke(p);g.restore();
-  const q=r-(D<72?5.4:7),n=Math.round(TAU*q/8.4),l=TAU*q/n;g.save();g.setLineDash([l*.56,l*.44]);g.lineCap='butt';g.lineWidth=1.4;g.strokeStyle='rgba(70,48,26,.55)';g.stroke(CIR(0,0,q));g.restore();ink(p,1);tf(0,0,D*.8,()=>ICO(k))}
+  ink(p,1);tf(0,0,D*.8,()=>ICO(k))}
 // a spell: its picture inked on parchment. w x h, n: its name below the picture
 function wbSheet(k,w,h,z,sd){wbPaper(-w/2,-h/2,w/2,h/2,sd,{rag:2.4});const ph=z?z.hg:h*.3,t=z?13:2.5,s=Math.min(w-(z?12:5),h-t-ph-(z?1:2.5));tf(0,-h/2+t+(h-t-ph)/2,s,()=>ICO(k));if(z)wbNmPut(z.N,k,0,h/2-ph/2-1.5)}
 const wbFs=(n,w,f)=>{const t=wbTw(n,f);return t>w?f*w/t:f};

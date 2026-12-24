@@ -1198,7 +1198,7 @@ From his playtest notes. These are in `v2/` only. The combat page (`active/`) an
 - **Birds.** A tapped bird sings one time in three (a real CC0 recording).
 
 - **Museum outside.** Daniel picked sketch A, the small temple (sketches kept in `docs/sketches/`). `bMuseum` draws it: three worn steps, four fluted columns, a paneled oak door under a fanlight, two show windows, a row of dentils and carved laurels. The clock in the gable is real: its hands show the player's own time (`museumClock`). The name is cut into the frieze in its own, fancier face (Cinzel Decorative), used only there.
-- **Space around text.** Every sign, plate, tag, button and HUD plaque keeps the same gap above and below its text, and text stays inside the stitched line. Canvas text is centred by its real capital height (`capR`), so it looks the same in every browser. New signs must follow this rule.
+- **Space around text.** Every sign, plate, tag, button and HUD plaque keeps the same gap above and below its text, and text keeps clear of the frame. Canvas text is centred by its real capital height (`capR`), so it looks the same in every browser. New signs must follow this rule.
 
 ### Daniel's answers (21 Dec 2026)
 These answer the first brief. Where the updated plan says otherwise, the plan wins: the Alchemist now gets its own spot because the Vault becomes real, and the first skills come from training medals.
