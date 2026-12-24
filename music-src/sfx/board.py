@@ -1,6 +1,7 @@
 # Writes sounds/index.html, the page where every sound of the game can be heard by its number, at the level it has in the game.
-# python3 music-src/sfx/board.py   (from the repo root; run it again after the levels in v2/index.html change)
-import re,json,os
+# python3 music-src/sfx/board.py          (from the repo root; run it again after the levels in v2/index.html change)
+# python3 music-src/sfx/board.py 4986f7c  the same, and the page gets a switch between now and that commit, for every sound that was changed since (sounds/old.js)
+import re,json,os,sys,subprocess
 sv=re.search(r"const SV=\{(.*?)\};",open('v2/index.html',encoding='utf-8').read(),re.S).group(1)
 SV={k:float(v) for k,v in re.findall(r"(\w+):([\d.]+)",sv)}
 G=[('הליכה',[('stD','בעיירה'),('stS','במוזיאון'),('stM','במכרה'),('stR','חולדה רצה'),('stB','יצור כבד צועד'),('land','ירידה לקומה')]),
@@ -13,11 +14,22 @@ G=[('הליכה',[('stD','בעיירה'),('stS','במוזיאון'),('stM','במ
 ('חיות ועצים',[('cluck','תרנגולת'),('meow','חתול'),('flap','ציפור ממריאה'),('tweet','ציוץ'),('mole','חפרפר'),('rustle','עלים'),('creak','שלט חורק'),('ladr','הסולם נאנק'),('bat','עטלף'),('tock','נקישה על עץ'),('snap','תפוח ניתק'),('thud','תפוח נופל'),('pop','קטיף')]),
 ('אימונים',[('tic','ספירה לאחור'),('go','יוצאים'),('note','מושלם'),('good','טוב'),('nail','קורה ננעצת'),('rail','עגלה על פסים')]),
 ('ניגונים קצרים',[('joy','הצלחה'),('lvl','עלייה ברמה'),('won','ניצחון'),('lost','הפסד'),('relic','רליק נדיר')])]
+OLD=None
+if len(sys.argv)>1:
+    sys.path.insert(0,'music-src/sfx');import ear
+    was=lambda p:subprocess.run(['git','show',sys.argv[1]+':'+p],capture_output=True,text=True,check=True).stdout
+    js=lambda t:json.loads(t[t.index('{'):t.rindex('}')+1])
+    SO={k:float(v) for k,v in re.findall(r"(\w+):([\d.]+)",re.search(r"const SV=\{(.*?)\};",was('v2/index.html'),re.S).group(1))};A,B=ear.bank(was('v2/sfx.js')),ear.bank(open('v2/sfx.js').read())
+    # what one can hear: a decibel and a half less or more in the sharp part, or in the whole
+    lv=lambda L,g:[max(ear.meas(y*g)[q] for y in L) for q in ('loud','harsh','click')]
+    CH=[k for k in B if k in A and any(abs(a-b)>1.5 for a,b in zip(lv(A[k],SO[k]),lv(B[k],SV[k])))];J=js(was('v2/sfx.js'))
+    OLD={'sv':{k:SO[k] for k in CH},'d':{k:J[k][:3] for k in CH}};open('sounds/old.js','w').write('window.OLD='+json.dumps(OLD,separators=(',',':'))+';\n');print(len(CH),'sounds were changed, %.0f KB'%(os.path.getsize('sounds/old.js')/1024),' '.join(CH))
+CH=set(OLD['d']) if OLD else set()
 n=0;h='';LATE=['bruC','kinC','slip','splat','gate'];tot=sum(len(l) for _,l in G)-len(LATE)# sounds added later are numbered after all the others, so a number never changes its sound
 for t,l in G:
     h+=f'<h2>{t}</h2><div class="g">'
     for k,s in l:
-        late=k in LATE;n+=not late;h+=f'<button data-k="{k}"><b>{tot+1+LATE.index(k) if late else n}</b><span>{s}</span></button>'
+        late=k in LATE;n+=not late;h+=f'<button{" class=ch" if k in CH else ""} data-k="{k}"><b>{tot+1+LATE.index(k) if late else n}</b><span>{s}</span></button>'
     h+='</div>'
 used={k for _,l in G for k,_ in l};print('not on the page:',sorted(set(SV)-used),'· unknown:',sorted(used-set(SV)))
 page='''<!DOCTYPE html>
@@ -39,24 +51,30 @@ h2{font-weight:400;font-size:28px;margin:24px 0 10px}
 button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border:3px solid #3a2c1e;border-radius:14px;background:#ead9b2;color:inherit;font:inherit;font-size:22px;line-height:1.1;text-align:right;cursor:pointer;touch-action:manipulation}
 button b{flex:none;min-width:34px;font-weight:400;font-size:27px;color:#7a4a1e;text-align:center}
 button.on{background:#f6e6b4}
+button.ch:after{content:"";flex:none;margin-inline-start:auto;width:14px;height:14px;border-radius:50%;background:#6f8a4a;border:2px solid #3a2c1e}
+.sw{position:sticky;top:0;z-index:2;display:flex;gap:10px;justify-content:center;padding:10px 0;background:#cdb98f}
+.sw button{justify-content:center;min-width:132px;min-height:48px}
+.sw button.on{background:#c9a24f}
 </style>
 </head>
 <body>
-<main><h1>כל הצלילים של Deepshift</h1><p>לחיצה משמיעה את הצליל בעוצמה שלו במשחק. לא מתאים? כתוב לי את המספר.</p><p id="s">טוען...</p>'''+h+'''</main>
-<script src="../v2/sfx.js?v=8"></script>
+<main><h1>כל הצלילים של Deepshift</h1><p>לחיצה משמיעה את הצליל בעוצמה שלו במשחק. לא מתאים? כתוב לי את המספר.</p><p id="s">טוען...</p>'''+('<p>נקודה ירוקה: צליל שהשתנה בבדיקת התדרים. עם שני הכפתורים אפשר להשוות.</p><div class="sw"><button data-w="0" class="on">עכשיו</button><button data-w="1">קודם</button></div>' if OLD else '')+h+'''</main>
+<script src="../v2/sfx.js?v=9"></script>
 <script>
 const SV='''+json.dumps(SV,separators=(',',':'))+''',B={},last={};let ac=null,bus=null;
 const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dc=new OC(1,64,44100),q=[];let left=0;
 for(const k in SFXD)SFXD[k].forEach(b=>q.push([k,b]));left=q.length;
+let was=0;const W={},wl=(k,g)=>{if(W[k])return g();const L=OLD.d[k];let m=L.length;W[k]=[];L.forEach((t,i)=>{const s=atob(t),a=new Uint8Array(s.length);for(let j=0;j<s.length;j++)a[j]=s.charCodeAt(j);const e=()=>{if(!--m)g()};dc.decodeAudioData(a.buffer,b=>{const c=b.getChannelData(0);let j=0;while(j<c.length&&Math.abs(c[j])<.012)j++;W[k][i]={b,o:Math.max(0,j-60)/b.sampleRate};e()},e)})};
 const fin=()=>{if(--left<=0)document.getElementById('s').textContent='הצעדים שקטים בכוונה.'};
 function nx(){const j=q.shift();if(!j)return;const s=atob(j[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
  const p=dc.decodeAudioData(a.buffer,b=>{const c=b.getChannelData(0);let i=0;while(i<c.length&&Math.abs(c[i])<.012)i++;(B[j[0]]=B[j[0]]||[]).push({b,o:Math.max(0,i-60)/b.sampleRate});fin();nx()},()=>{fin();nx()});if(p&&p.catch)p.catch(()=>{})}
 for(let i=0;i<5;i++)nx();
-document.querySelectorAll('button').forEach(e=>e.onclick=()=>{
+document.querySelectorAll('.sw button').forEach(e=>e.onclick=()=>{was=+e.dataset.w;document.querySelectorAll('.sw button').forEach(o=>o.classList.toggle('on',o===e));if(was&&!window.OLD){const s=document.createElement('script');s.src='old.js?v=1';document.head.appendChild(s)}});
+document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{
  if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(_){}
  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=5;c.attack.value=.003;c.release.value=.16;bus=ac.createGain();bus.connect(c).connect(ac.destination)}
- if(ac.state!=='running')ac.resume();const k=e.dataset.k,L=B[k];if(!L)return;const i=((last[k]??-1)+1)%L.length;last[k]=i;
- const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i].b;g.gain.value=SV[k];s.connect(g).connect(bus);s.start(0,L[i].o);e.classList.add('on');s.onended=()=>e.classList.remove('on')});
+ if(ac.state!=='running')ac.resume();const k=e.dataset.k,old=was&&window.OLD&&OLD.d[k],go=()=>{const L=old?W[k]:B[k];if(!L)return;const i=((last[k]??-1)+1)%L.length;last[k]=i;
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i].b;g.gain.value=old?OLD.sv[k]:SV[k];s.connect(g).connect(bus);s.start(0,L[i].o);e.classList.add('on');s.onended=()=>e.classList.remove('on')};old?wl(k,go):go()});
 </script>
 </body>
 </html>

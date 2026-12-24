@@ -165,13 +165,13 @@ As read: measure the frequencies of every sound in the game as it is really hear
 | The Enter button without its plate (and the ladder's two buttons, which had nothing to read either) | pushed |
 | The mole redrawn, cuter (his note 9 of 24 December) | pushed |
 | §6 the mole's own language | soon |
-| §6 the music fades instead of being cut | next |
+| §6 the music fades instead of being cut | pushed in the game, on the combat page and in both earlier copies: silence within a tenth of a second, then the sound is put to rest, and a soft return (checked on recordings of the output; waiting for his word on his iPhone) |
 | §6 no magnifying glass on the iPhone | next |
 | §5.1 drawn map of World 1, places, creatures, boss idea | then; nothing of the mine is built before he has seen it |
 | §7 Training Hall, Forge, then the test for the others | beside it |
 | Deepshift Testing (`testing/`): always the newest v2, everything unlocked, a save of its own | pushed |
 | Bats one can tap, like the butterflies in the valley | pushed |
-| A frequency check of every sound, and whatever grates is changed | next |
+| A frequency check of every sound, and whatever grates is changed | pushed (all 253 takes measured at the level they are heard with, twice over; 59 of the 106 sounds changed at their source: rounder, lower, without the sharp edge; `music-src/sfx/ear.py` holds the limits and every new sound is held to them; the sounds page lets one compare now and before) |
 | §7 The Vault from outside: still beautiful, but it must say "vault" and not "chess rook" | with the Training Hall and the Forge |
 | Training rewards one still wants after a hundred runs | with the prices |
 | Pickaxe Strike: a natural rock, cracks through the gold as well | after the digging |

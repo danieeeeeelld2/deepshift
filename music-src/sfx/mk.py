@@ -1,9 +1,12 @@
 # Builds the game's sound effects from real recordings. Each take is one or more recorded layers (a cut of a file, its pitch, its
 # filter, its level and its start), mixed, trimmed, levelled and written as a small mono MP3 inside sfx.js.
 # python3 music-src/sfx/mk.py v2/sfx.js   (the recordings are not in the repo: sources.md says where each one comes from)
+# Last of all every take goes through ear.guard(): what would grate on the ear at the level the game plays it (2 to 5.6 kHz, a ringing
+# line, a click) is taken down to the limits in ear.py. A recipe should come close to them by itself, or little of the sound is left.
 import numpy as np,soundfile as sf,json,base64,subprocess,os,sys,functools
 from concurrent.futures import ThreadPoolExecutor
 from scipy.signal import resample,butter,sosfilt
+from ear import guard,played,OFTEN
 HERE=os.path.dirname(os.path.abspath(__file__))
 OGG=os.environ.get('OGG',HERE+'/ogg/')
 ESC=os.environ.get('ESC',HERE+'/esc/')
@@ -70,15 +73,15 @@ mar=lambda n,**k:v(Q+f'Marimba/Marimba_hit_Outrigger_{n}_loud_01',**{**dict(d=.6
 # None of them breathes: Daniel heard the old charge as fast blowing, in and out
 paw=lambda q=1,at=0,g=-5:o(N('FEETHmn_ShoeDirtLand',1),d=.34,r=.72*q,lp=2600,g=g,at=at)
 claw=lambda i,q=1,at=0,g=-9,**k:gravel(i,**{**dict(d=.3,r=.9*q,hp=500,lp=3600,fi=.01,fo=.16,at=at,g=g),**k})
-eep=lambda r=1.75,**k:e('4-232495-A-6',1.10,**{**dict(d=.36,r=r,hp=420,lp=5600,fi=.008,fo=.14),**k})
-wee=lambda r=2.1,**k:e('4-133047-C-5',2.9,**{**dict(d=.4,r=r,hp=420,lp=5000,fi=.01,fo=.15),**k})
+eep=lambda r=1.45,**k:e('4-232495-A-6',1.10,**{**dict(d=.36,r=r,hp=380,lp=3800,fi=.012,fo=.14),**k})
+wee=lambda r=1.7,**k:e('4-133047-C-5',2.9,**{**dict(d=.4,r=r,hp=380,lp=3400,fi=.014,fo=.15),**k})
 def later(t,y):return np.concatenate([np.zeros(int(t*SR)),y])
-def climb(q,a=1.34,d=.86,r=2.05,g0=.85,g1=1.35,g=0):
+def climb(q,a=1.34,d=.86,r=1.62,g0=.85,g1=1.35,g=0):
     """one long squeal that climbs"""
-    return gl(e('4-133047-C-5',a,d=d,r=r*q,hp=420,lp=5600,fi=.04,fo=.1,g=g),g0,g1)
+    return gl(e('4-133047-C-5',a,d=d,r=r*q,hp=380,lp=3600,fi=.05,fo=.1,g=g),g0,g1)
 def charge(q,k=0):
     """a mole about to strike hard: the paws come down, the claws scrape the dirt, two short squeaks, then one long squeal that climbs until the blow"""
-    a,b=((1.55,1.85),(1.7,1.95))[k];return mix(paw(q),claw(0+k,q,.03),eep(a*q,d=.26,at=.1/q,g=-6),eep(b*q,d=.26,at=.31/q,g=-4),claw(2+k,q,.42/q,-12),later(.5/q,climb(q,g1=1.35+.07*k)))
+    a,b=((1.28,1.5),(1.4,1.58))[k];return mix(paw(q),claw(0+k,q,.03),eep(a*q,d=.26,at=.1/q,g=-6),eep(b*q,d=.26,at=.31/q,g=-4),claw(2+k,q,.42/q,-12),later(.5/q,climb(q,g1=1.35+.07*k)))
 def S():
     s={}
     # --- feet ---
@@ -101,73 +104,73 @@ def S():
     # a badly timed one slips off: earth rubs, nothing rings
     s['slip']=[mix(crumbs(i,d=.24,r=.85,g=-3,fi=.012),dirt(i,g=-4,r=.95,d=.14)) for i in (0,2,4)]
     # (only in a fight: a blow glances off stone armour)
-    s['glance']=[mix(o(N('METLImpt_MetalHitSurface',a),d=.16,r=q,hp=900),chop(b,r=1.1,g=-9)) for a,b,q in ((4,0,1.15),(5,1,1.3))]
+    s['glance']=[mix(o(N('METLImpt_MetalHitSurface',a),d=.16,r=q,hp=600,lp=2600,g=-3),chop(b,r=.9,g=-5,lp=3000),kick(b,g=-7)) for a,b,q in ((4,0,.95),(5,1,1.05))]
     s['crack']=[mix(o(N('GOREBone_SkullCracking',i),d=.5,r=.52,lp=1700,g=-3),big(r=.8,lp=1000,g=-3),dirt(i,r=.55,d=.4),crumbs(i,at=.12,g=-8),crumbs(i+2,at=.3,g=-12)) for i in (1,2)]
     s['rubble']=[mix(dirt(i,r=.55,d=.45),kick(i,r=.6,d=.22,g=-3),crumbs(i,d=.5,r=.6,g=-3,at=.05),crumbs(i+2,d=.45,r=.7,g=-7,at=.24)) for i in (1,2,3)]
-    s['dig']=[mix(crumbs(i,d=.42,r=.8,lp=1500,fi=.05,fo=.25),crumbs(i+3,d=.4,r=.9,lp=1500,at=.2,g=-3,fi=.05),dirt(i,r=.7,d=.3,g=-9,at=.05)) for i in range(3)]
+    s['dig']=[mix(crumbs(i,d=.42,r=.72,lp=1200,fi=.05,fo=.25),crumbs(i+3,d=.4,r=.8,lp=1200,at=.2,g=-3,fi=.05),dirt(i,r=.66,d=.34,g=-4,at=.04)) for i in range(3)]
     # --- blows on flesh ---
     slap=lambda i,**k:o(['OBJBag_CanvasCaseDrop_OS_01','FGHTImpt_PunchHarder_OS_01'][i%2],**{**dict(d=.13,lp=4200),**k})
     s['hit']=[mix(o(N('FGHTImpt_PunchRegular',i),d=.22,g=-1),slap(i,r=[1,1.12,.94,1.06,1.18,.9][i-1],g=-4),v(P+f'varWood/slapstick_quiet{1+i%2}',d=.07,r=.7,lp=3200,g=-10)) for i in range(1,7)]
     s['hitH']=[mix(o(N('FGHTImpt_PunchHarder',i),d=.3),o(N('FGHTImpt_Kick',i),d=.24,r=.82,g=-2),slap(1,r=.8,g=-3,d=.2),o('WOODImpt_LargeWoodDrop_OS_01',d=.2,r=1.1,lp=1800,g=-7)) for i in range(1,5)]
     s['hitC']=[mix(o('FGHTImpt_PunchHardest_OS_01',d=.32,lp=2600),slap(1,r=.86,g=-3,d=.2,lp=3400),o(N('FGHTImpt_Kick',1+i),d=.22,r=.8,g=-4),o(N('WEAPSwrd_Sword',1+i%2),d=.34,r=q,g=-19,lp=4200,fo=.24)) for i,q in ((0,.92),(1,1.05),(2,1.1))]
     s['cut']=[mix(o(N('WHSH_WhooshSmall',b),d=.18,r=1.12,g=-3,fi=.006),slap(1,d=.09,r=q,g=-3,lp=3600,at=.015),o(N('FGHTImpt_PunchRegular',c),d=.12,g=-4,lp=1800,at=.015),o(N('WEAPSwrd_Sword',a),d=.12,r=q,hp=600,lp=4400,g=-17)) for a,b,c,q in ((1,1,1,1.05),(1,2,3,1.18),(2,3,4,1.25),(1,1,5,.95))]
-    s['ham']=[mix(o(N('FGHTImpt_PunchHarder',i),d=.32,r=.85),o(N('FGHTImpt_Kick',i),d=.3,r=.66),o('METLImpt_BucketDrop_OS_01',d=.3,r=.8+.06*i,lp=2600,g=-6),slap(1,d=.2,r=.7,g=-3)) for i in (1,2,3)]
-    s['block']=[mix(o(N('METLImpt_MetalHitSurface',a),d=.36,r=q,g=-2,fo=.22),chop(b,r=.8,g=-3),o(N('FGHTImpt_Kick',c),d=.16,g=-4)) for a,b,c,q in ((2,0,1,.9),(4,1,2,.82),(5,2,3,.88))]
-    s['parry']=[mix(o('WEAPSwrd_SwordClash_OS_01',d=.75,r=q,fo=.5),o(N('METLImpt_MetalHitSurface',2),d=.5,r=1.1,g=-7,fo=.35),o(N('FGHTImpt_PunchHarder',2),d=.12,g=-7)) for q in (1.02,1.12)]
-    s['guard']=[mix(o(N('CLOTHMvmt_MovementWithGear',i),d=.4),o(N('METLImpt_MetalObjDrop',1),d=.1,r=1.3,g=-14,at=.05)) for i in (1,2)]
-    s['shbrk']=[mix(o(N('GOREBone_SkullCracking',i),d=.55,r=.75),o(N('METLImpt_MetalObjDrop',2+i),d=.4,r=.9,g=-7,at=.03),gravel(i,d=.5,r=.8,g=-3,at=.08),o(N('FGHTImpt_PunchHarder',i),d=.25,g=-3)) for i in (1,2)]
-    s['chg']=[mix(o('WEAPSwrd_SwordScrape_OS_02',.12,d=.4,r=1.1,fi=.02),v(Q+'Triangle6-Hit_v1_rr1_Sum',d=.5,r=.8,g=-11,fo=.4,at=.05))]
+    s['ham']=[mix(o(N('FGHTImpt_PunchHarder',i),d=.32,r=.82,lp=3000),o(N('FGHTImpt_Kick',i),d=.3,r=.66),o('METLImpt_BucketDrop_OS_01',d=.3,r=.72+.05*i,lp=1700,g=-7),slap(1,d=.2,r=.66,g=-5,lp=3000)) for i in (1,2,3)]
+    s['block']=[mix(o(N('METLImpt_MetalHitSurface',a),d=.36,r=q,g=-5,fo=.22,lp=2600),chop(b,r=.72,g=-2,lp=3000),o(N('FGHTImpt_Kick',c),d=.18,r=.85,g=-2)) for a,b,c,q in ((2,0,1,.8),(4,1,2,.74),(5,2,3,.78))]
+    s['parry']=[mix(o('WEAPSwrd_SwordClash_OS_01',d=.75,r=q,lp=3000,fo=.5),o(N('METLImpt_MetalHitSurface',2),d=.5,r=.9,g=-7,lp=2600,fo=.35),o(N('FGHTImpt_PunchHarder',2),d=.16,r=.8,g=-3)) for q in (.8,.86)]
+    s['guard']=[mix(o(N('CLOTHMvmt_MovementWithGear',i),d=.4,r=.85,lp=3000),o(N('METLImpt_MetalObjDrop',1),d=.1,r=1,lp=2600,g=-14,at=.05)) for i in (1,2)]
+    s['shbrk']=[mix(o(N('GOREBone_SkullCracking',i),d=.55,r=.62,lp=2600),o(N('METLImpt_MetalObjDrop',2+i),d=.4,r=.75,g=-10,lp=2400,at=.03),crumbs(i,d=.5,r=.7,g=-3,at=.08),big(r=.8,g=-3,at=.02),o(N('FGHTImpt_PunchHarder',i),d=.25,r=.8,g=-2)) for i in (1,2)]
+    s['chg']=[mix(harp(67,d=.8,lp=2600),harp(74,at=.06,d=.8,g=-2,lp=2600),o(N('WHSH_WhooshMedium',1),d=.3,r=.6,g=-9,fi=.08,lp=1600))]
     s['stag']=[mix(v(Q+'gongHit_p',d=.8,r=1.5,g=-2,fo=.6),o(N('GOREBone_SkullCracking',1),.13,d=.3,r=.9,g=-5))]
-    s['perf']=[mix(o(N('WHSH_WhooshMedium',2),d=.24,r=1.1,g=-4,fi=.008),glock('G6',g=-3,at=.02,d=.9),glock('C7',g=-7,at=.09,d=.9),v(Q+'Triangle6-Hit_v2_rr1_Sum',d=.8,g=-11,fo=.6,at=.02))]
+    s['perf']=[mix(o(N('WHSH_WhooshMedium',2),d=.24,r=.95,g=-6,fi=.01,lp=2600),harp(79,g=-1,at=.02,d=1),harp(86,at=.09,g=-2,d=1),glock('G6',g=-17,at=.02,d=.8,lp=5000))]
     # --- the miner's voice: an old man's low grunt, into his beard ---
     s['hurt']=[mix(o('VOXMale_'+q,a,d=.29,r=.8,lp=1800,fi=.018,fo=.15),o('OBJBag_CanvasCaseDrop_OS_01',d=.13,r=.8,lp=900,g=-9)) for q,a in (('Male01Death_OS_02',.05),('Male02Death_OS_03',.38),('Male01Death_OS_03',.04))]
     s['eff']=[o('VOXMale_Male02Hurt_OS_03',.03,d=.2,r=.74,lp=1900,fi=.014,fo=.1),o('VOXMale_Male02Hurt_OS_03',.03,d=.24,r=.68,lp=1700,fi=.02,fo=.13)]
     s['puff']=[e('5-238492-A-23',0,d=.6,r=.9,hp=250,lp=3000,fi=.09,fo=.3),e('5-234335-A-23',.29,d=.42,r=.85,hp=250,lp=3000,fi=.09,fo=.22)]
     # --- creatures ---
-    s['ratA']=[wee(2.7,d=.42),eep(2.35),mix(eep(2.3,d=.24),wee(2.8,d=.36,at=.12))]
+    s['ratA']=[wee(2.3,d=.42),eep(2.05),mix(eep(2,d=.24),wee(2.35,d=.36,at=.12))]
     # a bat startled by a finger: two or three thin, short chirps, far softer than a rat
     s['bat']=[mix(eep(3.5,d=.1,fo=.06),eep(3.75,d=.12,at=.09,g=-2,fo=.07)),mix(eep(3.7,d=.09,fo=.06),eep(3.4,d=.09,at=.08,g=-3,fo=.06),eep(3.85,d=.13,at=.17,g=-4,fo=.08))]
-    s['ratH']=[eep(2.5,d=.32),wee(2.9,d=.36),eep(2.25,d=.3)]
-    s['ratD']=[gl(wee(2.6,d=.56),1.1,.62),gl(eep(2.2,d=.4),1.1,.6)]
-    s['ratC']=[mix(eep(2.3,d=.28),eep(2.45,d=.28,at=.18),wee(2.7,d=.5,at=.36))]
-    s['bruA']=[mix(claw(0),eep(1.75,at=.12)),mix(claw(1),wee(2.1,at=.1)),mix(claw(3),eep(1.6,d=.2,at=.06),eep(1.95,at=.2))]
+    s['ratH']=[eep(2.15,d=.32),wee(2.4,d=.36),eep(1.95,d=.3)]
+    s['ratD']=[gl(wee(2.2,d=.56),1.1,.62),gl(eep(1.9,d=.4),1.1,.6)]
+    s['ratC']=[mix(eep(2,d=.28),eep(2.15,d=.28,at=.18),wee(2.3,d=.5,at=.36))]
+    s['bruA']=[mix(claw(0),eep(1.45,at=.12)),mix(claw(1),wee(1.7,at=.1)),mix(claw(3),eep(1.34,d=.2,at=.06),eep(1.6,at=.2))]
     s['bruC']=[charge(1),charge(1,1)]
-    s['bruH']=[eep(1.95,d=.24),wee(2.3,d=.3),eep(1.75,d=.24)]
-    s['bruD']=[mix(gl(eep(1.7,d=.4),1.12,.6),paw(.9,.22,-9)),mix(gl(wee(2,d=.5),1.1,.62),paw(.85,.24,-9))]
+    s['bruH']=[eep(1.6,d=.24),wee(1.85,d=.3),eep(1.45,d=.24)]
+    s['bruD']=[mix(gl(eep(1.42,d=.4),1.12,.6),paw(.9,.22,-6)),mix(gl(wee(1.65,d=.5),1.1,.62),paw(.85,.24,-6))]
     # the Burrow King is the same animal, only bigger, and he calls his rats with three squeaks
-    s['kinA']=[mix(claw(2,.8,g=-7),wee(1.62,d=.5,at=.14,lp=4000)),mix(claw(4,.8,g=-7),wee(1.7,d=.28,at=.1,lp=4200),wee(1.85,d=.4,at=.28,lp=4200))]
-    s['kinC']=[charge(.84),charge(.84,1)]
-    s['kinH']=[wee(1.75,d=.4,lp=4200),wee(1.9,d=.34,lp=4400),wee(1.68,d=.36,lp=4000)]
-    s['kinD']=[mix(gl(wee(1.9,d=.5,lp=4200),1.05,.6),gl(eep(1.75,d=.36),1,.6)*.6,paw(.7,.34,-7))]
-    s['kinL']=[mix(wee(1.9,d=.36),wee(2,d=.36,at=.24),wee(1.75,d=.6,at=.48))]
+    s['kinA']=[mix(claw(2,.8,g=-7),paw(.7,.02,-6),wee(1.26,d=.5,at=.14,lp=3000)),mix(claw(4,.8,g=-7),paw(.7,.02,-6),wee(1.3,d=.28,at=.1,lp=3000),wee(1.42,d=.4,at=.28,lp=3000))]
+    s['kinC']=[charge(.8),charge(.8,1)]
+    s['kinH']=[wee(1.36,d=.4,lp=3000),wee(1.46,d=.34,lp=3200),wee(1.3,d=.36,lp=3000)]
+    s['kinD']=[mix(gl(wee(1.5,d=.5,lp=3000),1.05,.6),gl(eep(1.4,d=.36),1,.6)*.6,paw(.7,.34,-4))]
+    s['kinL']=[mix(wee(1.5,d=.36,lp=3000),wee(1.58,d=.36,at=.24,lp=3000),wee(1.36,d=.6,at=.48,lp=3000))]
     s['stomp']=[mix(o(N('FGHTImpt_Kick',i),d=.3,r=.6),o('WOODImpt_LargeWoodDrop_OS_01',d=.36,r=.8,lp=2200),o(N('FEETHmn_ShoeDirtLand',i),d=.5,r=.6,g=-2),gravel(i,d=.45,r=.75,g=-6,at=.06)) for i in (1,2)]
     # --- blasts, skills, spells ---
     s['boom']=[mix(o('FGHTImpt_PunchHardest_OS_01',d=.4,r=.6),e('5-156999-A-19',1.18,d=1,r=q,g=-1,fi=.004,fo=.8),o(N('FGHTImpt_Kick',1),d=.3,r=.5),gravel(1,d=.5,r=.7,g=-8,at=.14)) for q in (1.15,1.35)]
-    s['fuse']=[o('VEGELeaf_MovementThroughBushes_OS_01',3.64,d=.46,r=1.7,hp=2500,fi=.02),o('VEGELeaf_MovementThroughBushes_OS_01',4.97,d=.42,r=1.8,hp=2500,fi=.02)]
+    s['fuse']=[o('VEGELeaf_MovementThroughBushes_OS_01',3.64,d=.42,r=1.4,hp=1700,lp=4800,fi=.03),o('VEGELeaf_MovementThroughBushes_OS_01',4.97,d=.38,r=1.45,hp=1700,lp=4800,fi=.03)]
     s['slam']=[mix(o('FGHTImpt_PunchHardest_OS_01',d=.4,r=.66),o(N('FGHTImpt_Kick',2),d=.34,r=.52),o('METLImpt_BucketDrop_OS_01',d=.34,r=.62,lp=1800,g=-6),gravel(3,d=.5,r=.65,g=-1,at=.05),gravel(4,d=.45,r=.8,g=-5,at=.24),o(N('GOREBone_SkullCracking',2),d=.4,r=.6,g=-6,at=.03))]
     s['smoke']=[mix(o('CLOTHFlp_FlagFlapping_LOOP_01',.03,d=.34,r=.8,fi=.01),o('HMNBrth_MaleBreathing_OS_01',1.09,d=.4,r=.7,g=-5,fi=.02),o(N('SWSH_Swoosh',2),d=.36,r=.75,g=-3))]
     s['stoneUp']=[mix(o('WOODFric_LargeWoodMetalDrag_OS_01',.5,d=.5,r=.8,lp=1800,fi=.02,fo=.2),o(N('FGHTImpt_Kick',4),d=.24,r=.7,at=.3),gravel(2,d=.42,r=.75,at=.05,g=-3),chop(1,r=.6,at=.32,g=-2))]
     s['fire']=[mix(o('CLOTHFlp_FlagFlapping_LOOP_01',2.77,d=.36,r=.72,fi=.01),o(N('SWSH_Swoosh',5),d=.4,r=.7),e('4-181563-A-12',.62,d=.24,r=.9,hp=600,g=-4,at=.08)),mix(o('CLOTHFlp_FlagFlapping_LOOP_01',1.56,d=.24,r=.66,fi=.01),o(N('SWSH_Swoosh',2),d=.4,r=.74),e('4-181563-A-12',1.28,d=.28,r=.9,hp=600,g=-4,at=.06))]
-    s['fireL']=[mix(o('FGHTImpt_PunchHarder_OS_01',d=.3,r=.7),o('CLOTHFlp_FlagFlapping_LOOP_01',.03,d=.34,r=.6,g=-1),e('4-181563-A-12',1.69,d=.3,hp=500,g=-5,at=.08),o(N('FGHTImpt_Kick',3),d=.24,r=.6,g=-2))]
+    s['fireL']=[mix(o('FGHTImpt_PunchHarder_OS_01',d=.34,r=.62,lp=1800),o('CLOTHFlp_FlagFlapping_LOOP_01',.03,d=.34,r=.52,g=-1,lp=1700),e('4-181563-A-12',1.69,d=.34,r=.85,hp=380,lp=2400,g=-7,at=.08,fi=.01),o(N('FGHTImpt_Kick',3),d=.28,r=.55,g=-1),big(r=.66,d=.4,g=-4))]
     s['cloud']=[mix(o('WATRBubl_WaterBubbles_LOOP_01',1.13,d=.62,r=.8,fi=.02,fo=.3),o('HMNBrth_MaleBreathing_OS_01',1.09,d=.4,r=.62,g=-4,fi=.03))]
     # venom bursts out of a creature: a deep bubble gives way, and something thick splashes
     s['splat']=[mix(o('UIClick_CasualPopsConfirm_OS_01',d=.18,r=.5,lp=1500,g=-1),o('GORESqsh_BloodSquishSlimy_OS_0'+f,a,d=.42,r=q,lp=3000,g=-4,at=.02,fi=.006,fo=.3),o(N('FGHTImpt_Kick',2),d=.16,r=.75,lp=900,g=-9)) for f,a,q in (('1',.06,.86),('3',.1,.92),('2',.18,.82))]
     s['bolt']=[mix(e('4-156993-A-19',.75,d=1.4,r=1.15,fo=1),o('GLASBrk_WindowPaneSmallBreak_OS_01',d=.2,r=1.3,g=-8),o(N('GOREBone_BonesBreaking',1),d=.3,r=1.3,g=-7),o('FGHTImpt_PunchHardest_OS_01',d=.3,r=.7,g=-3))]
-    s['zap']=[mix(o(N('GOREBone_BonesBreaking',3),.23,d=.16,r=1.5,hp=1200),o('UIClick_MetalClose_OS_01',d=.14,r=1.5,g=-8)),mix(o(N('GOREBone_BonesBreaking',2),.29,d=.16,r=1.6,hp=1200),o('UIClick_MetalClose_OS_01',d=.14,r=1.7,g=-8))]
-    s['heal']=[mix(o('HMNBrth_MaleBreathing_OS_01',.04,d=.7,r=.9,g=-3,fi=.08),glock('G5',at=.12,g=-4),glock('C6',at=.24,g=-5),mar('C6',at=.12,g=-6))]
+    s['zap']=[mix(o(N('GOREBone_BonesBreaking',3),.23,d=.16,r=1.15,hp=700,lp=3600),wood('wood_click_mp',r=.8,g=-4),kick(1,g=-6)),mix(o(N('GOREBone_BonesBreaking',2),.29,d=.16,r=1.2,hp=700,lp=3600),wood('wood_click3',r=.85,g=-4),kick(3,g=-6))]
+    s['heal']=[mix(o('HMNBrth_MaleBreathing_OS_01',.04,d=.7,r=.8,g=-6,fi=.12,lp=1500),harp(67,at=.1,g=-2,d=1.1,lp=3000),harp(72,at=.2,g=-2,d=1.2,lp=3000),harp(76,at=.31,g=-3,d=1.3,lp=3000))]
     s['drink']=[mix(o('GLASImpt_GlassBottleDrop_OS_01',d=.06,r=.8,g=-4),e('1-87565-A-29',2.79,d=.24,r=1.1,at=.08),e('1-87565-A-29',4.16,d=.26,r=1.12,at=.36)),mix(o('GLASImpt_GlassBottleDrop_OS_01',.19,d=.09,r=.85,g=-4),e('1-87565-A-29',1.39,d=.22,r=1.1,at=.09),e('1-87565-A-29',2.79,d=.24,r=1.2,at=.34))]
-    s['glass']=[o('GLASImpt_GlassBottleDrop_OS_01',d=.1,r=1.05),o('GLASImpt_GlassBottleDrop_OS_01',.19,d=.12,r=.95)]
+    s['glass']=[o('GLASImpt_GlassBottleDrop_OS_01',d=.12,r=.74,lp=3000,fi=.002),o('GLASImpt_GlassBottleDrop_OS_01',.19,d=.14,r=.68,lp=3000,fi=.002)]
     # --- hands and things ---
-    s['ui']=[o('UIClick_WoodConfirm_OS_01',d=.2),o('UIClick_WoodBack_OS_01',d=.16,r=1.1)]
+    s['ui']=[mix(o('UIClick_WoodConfirm_OS_01',d=.2,r=.72,lp=1900,fi=.002),wood('wood_click_mp',r=.62,g=-6)),mix(o('UIClick_WoodBack_OS_01',d=.18,r=.78,lp=1900,fi=.002),wood('wood_click3',r=.58,g=-6))]
     s['no']=[o('UIAlert_WoodError_OS_01',d=.36)]
     # coins fall into a leather pouch
     s['coin']=[mix(purse(a,g=-5),pouch(g=-1),kick(i,r=.9,g=-10)) for i,a in enumerate((.41,1.40,2.70))]
     s['buy']=[mix(purse(1.90,d=.24,g=-5),purse(2.95,at=.09,g=-7),pouch(at=.03),dirt(0,g=-7)),mix(purse(1.40,d=.24,g=-5),purse(.41,at=.1,g=-7),pouch(at=.02),dirt(1,g=-7))]
     s['pay']=[mix(*[purse(a,d=.22,at=.1*i,g=-4-1.5*i) for i,a in enumerate((1.92,.41,2.95,1.40))],pouch(at=.3),dirt(1,g=-6,at=.3))]
-    s['equip']=[mix(o('OBJBag_KnapsackLeatherClose_OS_01',.12,d=.5),o(N('METLImpt_MetalObjDrop',1),d=.16,r=1.2,g=-9,at=.12)),mix(o('OBJBag_KnapsackLeatherOpen_OS_01',.12,d=.45),o(N('METLImpt_MetalObjDrop',1),d=.14,r=1.35,g=-10,at=.2))]
-    s['charm']=[o('OBJKey_KeyDrop_OS_01',d=.36,r=1.02),o('OBJKey_KeyDrop_OS_02',d=.4,r=.9)]
+    s['equip']=[mix(o('OBJBag_KnapsackLeatherClose_OS_01',.12,d=.5,r=.88,lp=3200),o(N('METLImpt_MetalObjDrop',1),d=.16,r=.95,lp=2600,g=-11,at=.12)),mix(o('OBJBag_KnapsackLeatherOpen_OS_01',.12,d=.45,r=.88,lp=3200),o(N('METLImpt_MetalObjDrop',1),d=.14,r=1.02,lp=2600,g=-12,at=.2))]
+    s['charm']=[mix(o('OBJKey_KeyDrop_OS_01',d=.36,r=.74,lp=2800,fi=.003),pouch(d=.2,g=-6)),mix(o('OBJKey_KeyDrop_OS_02',d=.4,r=.68,lp=2800,fi=.003),pouch(d=.2,g=-6))]
     s['page']=[o('PAPRHndl_BookPageTurns_OS_01',a,d=d,fi=.01) for a,d in ((.32,.22),(2.02,.46),(.73,.5))]
-    s['unlock']=[mix(o('MECHLock_DoorUnlockKey_OS_02',.2,d=1.15),o('DOORMetl_HatchClose_OS_01',.09,d=.4,r=1.2,g=-9,at=.75))]
+    s['unlock']=[mix(o('MECHLock_DoorUnlockKey_OS_02',.2,d=1.15,r=.8,lp=2200,fi=.004),o('DOORMetl_HatchClose_OS_01',.09,d=.4,r=.85,lp=1800,g=-4,at=.92),kick(1,r=.6,d=.2,g=-6,at=.93))]
     # a house's door: the wooden latch lifts and the heavy leaf gives way; going out it falls softly into its frame. It is heard at every house, so nothing in it squeaks or rattles
     # (Daniel, 24 December: the old one, a bright front door with a creak over it, was terribly annoying)
     leaf=lambda f='Office',**k:o(f'DOORWood_{f}DoorClose_OS_01',**{**dict(d=.4,lp=850,fi=.03,fo=.26),**k})
@@ -178,46 +181,47 @@ def S():
     s['liftL']=[mix(big(r=.74,d=.45),dirt(0,r=.6,d=.4,g=-2),kick(1,r=.6,d=.2,g=-4),o('CHAINMvmt_ChainsCreepy_OS_02',2.2,d=.5,r=.7,lp=1500,g=-15,at=.14,fi=.04,fo=.3))]
     # the gate of the lift's cage: iron, but heavy and soft; first it shuts, then it opens
     s['gate']=[mix(o('DOORMetl_HatchClose_OS_01',.1,d=.4,r=.72,lp=1900,fo=.2),o('VEHMech_CarShiftStick_OS_01',d=.26,r=.8,lp=2400,g=-5,at=.03)),mix(o('DOORMetl_HatchOpen_OS_01',d=.32,r=.78,lp=2100,fo=.16),o('VEHMech_CarShiftStick_OS_01',d=.14,r=.95,lp=2600,g=-7))]
-    s['anv']=[anvil(i,r=q) for i,q in ((0,1),(3,.98),(4,1.02),(6,1),(7,.97))]
-    s['forge1']=[mix(anvil(i,r=q,d=.46),o('METLImpt_HammerAnvil_OS_01',d=.9,r=p,g=-2,fo=.6),o(N('FGHTImpt_Kick',1),d=.16,g=-8)) for i,q,p in ((0,.86,.95),(4,.9,1.02),(6,.84,.9))]
+    s['anv']=[anvil(i,r=q,lp=3600) for i,q in ((0,.94),(3,.92),(4,.96),(6,.94),(7,.91))]
+    s['forge1']=[mix(anvil(i,r=q,d=.46,lp=2400),o('METLImpt_HammerAnvil_OS_01',d=.9,r=p,g=-3,lp=2400,fo=.6),o(N('FGHTImpt_Kick',1),d=.2,r=.8,g=-3)) for i,q,p in ((0,.7,.76),(4,.74,.8),(6,.68,.72))]
     s['tweet']=[e('tw1',d=2),e('tw2',d=2)]
     # timber is set in place, two knocks with a mallet, and the rope takes the weight
     s['rig']=[mix(big(r=q,d=.4),dirt(i,r=.7,g=-5),wood('wood_click_f',r=.45,g=-4,at=.24),wood('wood_click_f2',r=.42,g=-5,at=.42),o('WOODFric_LargeWoodMetalDrag_OS_01',.5,d=.5,r=.7,lp=900,g=-12,at=.5,fi=.08,fo=.3)) for i,q in ((0,.9),(1,.82))]
     s['rigUp']=[mix(wood(a,r=q,g=-3),wood(b,r=q-.02,g=-3,at=.12),big(r=q+.38,d=.3,g=-2,at=.25)) for a,b,q in (('wood_click_mp','wood_click3',.62),('wood_click3','wood_click_mp',.56))]
     # --- wood, leaves, birds ---
     s['bubble']=[o('UIClick_CasualPopsConfirm_OS_01',d=.16,r=q) for q in (1,1.12,.9)]
-    s['rustle']=[o('VEGELeaf_MovementThroughBushes_OS_01',a,d=d,fi=.02) for a,d in ((.28,.52),(3.64,.5),(4.97,.45))]
-    s['creak']=[o('WOODFric_CreaksCreepy_OS_01',.24,d=.62,r=1.05,lp=2400,fi=.03,fo=.25),o('WOODFric_CreaksCreepy_OS_01',.24,d=.5,r=.9,lp=2200,fi=.03,fo=.22),o('WOODFric_CreaksCreepy_OS_01',.24,d=.56,r=.97,lp=2300,fi=.03,fo=.24)]
+    s['rustle']=[o('VEGELeaf_MovementThroughBushes_OS_01',a,d=d,r=.72,lp=2600,hp=250,fi=.05,fo=.2) for a,d in ((.28,.4),(3.64,.38),(4.97,.36))]
+    s['creak']=[o('WOODFric_CreaksCreepy_OS_01',.24,d=.62,r=.66,lp=1400,fi=.05,fo=.25),o('WOODFric_CreaksCreepy_OS_01',.24,d=.5,r=.58,lp=1300,fi=.05,fo=.22),o('WOODFric_CreaksCreepy_OS_01',.24,d=.56,r=.62,lp=1350,fi=.05,fo=.24)]
     # the ladder takes his weight: a low, slow groan of old timber, like a heavy door (200 to 450 Hz)
     s['ladr']=[o('WOODFric_CreaksCreepyReverb_OS_01',1.95,d=.8,r=.8,lp=1100,fi=.05,fo=.35),o('WOODFric_CreaksCreepy_OS_02',.42,d=.62,r=.6,lp=900,fi=.05,fo=.3),o('WOODFric_CreaksCreepyReverb_OS_02',.72,d=.85,r=.72,lp=1000,fi=.05,fo=.35)]
-    s['tock']=[v(P+'varWood/wood_click_mp',d=.14),v(P+'varWood/wood_click3',d=.15),chop(3,d=.14)]
-    s['snap']=[mix(o(N('GOREBone_BonesBreaking',2),d=.5,r=.85),o('VEGELeaf_MovementThroughBushes_OS_01',1.81,d=.6,g=-6,at=.05,fi=.02))]
+    s['tock']=[wood('wood_click_mp',r=.78,lp=2400,d=.16),wood('wood_click3',r=.76,lp=2400,d=.17),chop(3,d=.16,r=.78,lp=2400)]
+    s['snap']=[mix(o(N('GOREBone_BonesBreaking',2),d=.5,r=.62,lp=2400),big(r=1.05,d=.2,g=-5),o('VEGELeaf_MovementThroughBushes_OS_01',1.81,d=.5,r=.75,lp=2400,g=-9,at=.05,fi=.03))]
     s['thud']=[mix(o('OBJBag_CanvasCaseDrop_OS_01',d=.3),o('WOODImpt_LargeWoodDrop_OS_01',d=.24,g=-5,lp=1500)),mix(o('OBJBag_ToolBagDrop_OS_01',d=.32),o(N('FEETHmn_ShoeDirtLand',1),d=.3,g=-6))]
-    s['flap']=[mix(*[o(N('CLOTHMvmt_ClothingMovement',1+(i+j)%4),d=.09,r=1.5,hp=300,at=.07*i,g=-i*1.4) for i in range(7)]) for j in (0,1)]
-    s['mole']=[eep(2.2),wee(2.5,d=.34),mix(eep(2.1,d=.18),eep(2.4,d=.24,at=.13))]
-    s['pop']=[mix(o(N('FEETHmn_ShoeDirtRun',i),d=.2,r=1.1),o('UIClick_CasualPopsConfirm_OS_01',d=.14,r=.7,g=-4)) for i in (1,3)]
+    s['flap']=[mix(*[o(N('CLOTHMvmt_ClothingMovement',1+(i+j)%4),d=.11,r=1.1,hp=200,lp=2400,fi=.006,at=.075*i,g=-i*1.4) for i in range(7)]) for j in (0,1)]
+    s['mole']=[eep(1.7,lp=3000),wee(1.95,d=.34,lp=3000),mix(eep(1.62,d=.18,lp=3000),eep(1.85,d=.24,at=.13,lp=3000))]
+    s['pop']=[mix(o(N('FEETHmn_ShoeDirtRun',i),d=.2,r=.9,lp=2400),o('UIClick_CasualPopsConfirm_OS_01',d=.16,r=.6,g=-3)) for i in (1,3)]
     s['cluck']=[e('3-187549-A-6',a,d=d,fi=.006,hp=300) for a,d in ((.72,.15),(.94,.19),(.49,.11))]
     s['meow']=[e('5-256452-A-5',d=.82,hp=250),e('2-110010-A-5',d=.55,hp=250),e('5-214759-A-5',d=.75,hp=250)]
-    s['bell']=[mix(e('5-219044-A-46',1.56,d=2.6,hp=200,fo=1.6))]
+    s['bell']=[mix(e('5-219044-A-46',1.56,d=2.6,r=.8,hp=160,lp=1500,fi=.004,fo=1.8))]
     # --- little tunes ---
-    s['tic']=[o('CLOCKTick_ClockCreepy_OS_01',.585,d=.12),o('CLOCKTick_ClockCreepy_OS_01',1.115,d=.18)]
+    s['tic']=[mix(o('CLOCKTick_ClockCreepy_OS_01',.585,d=.12,r=.78,lp=2200),wood('wood_click_mp',r=.7,g=-7)),mix(o('CLOCKTick_ClockCreepy_OS_01',1.115,d=.18,r=.78,lp=2200),wood('wood_click3',r=.7,g=-7))]
     # what goes well is plucked on the harp: a run of perfects climbs its strings, take by take (C major without its fourth and seventh)
     s['note']=[harp(m,d=1.1) for m in (67,69,72,74,76,79,81,84,86)]
     s['good']=[mix(mar('G4',d=.45),mar('C6',r=.75,d=.3,g=-9))]
-    s['go']=[mix(mar('C6',d=.5),glock('C6',g=-4),mar('C4',d=.5,g=-3))]
+    s['go']=[mix(mar('C4',d=.6),mar('G4',d=.6,at=.03,g=-1),mar('B4',r=1.0595,d=.6,at=.06,g=-1))]
     s['gem']=[mix(harp(79,d=1,g=-1),harp(84,at=.09,d=1.2,g=-1),glock('C7',at=.09,g=-19,lp=6000))]
     s['joy']=[mix(harp(60,g=-3,d=1),harp(67,at=.08,g=-2,d=1),harp(72,at=.16,d=1.2),harp(76,at=.25,g=-1,d=1.4))]
     s['lvl']=[mix(*[harp(m,at=.085*i,g=-3+.4*i,d=1.5) for i,m in enumerate((55,60,64,67,72,76))])]
     s['won']=[o('MUSCStngr_VictoryMallet_OS_01',d=2.9,fo=1)]
     s['lost']=[o('MUSCStngr_LossMallet_OS_01',d=3.1,fo=1)]
-    s['relic']=[mix(o('UIMisc_BelltreeUp_OS_01',d=2.2,fo=1.2,g=-5),o('MUSCStngr_LevelUpOrchestral_OS_02',d=2.4,fo=1,at=.5))]
-    s['rail']=[mix(o(N('METLImpt_MetalHitSurface',4),d=.12,r=.7),o(N('METLImpt_MetalHitSurface',1),d=.12,r=.75,at=.09,g=-3)),mix(o(N('METLImpt_MetalHitSurface',4),d=.12,r=.66),o(N('METLImpt_MetalHitSurface',1),d=.12,r=.7,at=.1,g=-3))]
-    s['nail']=[mix(chop(i,r=q),o(N('METLImpt_MetalHitSurface',5),d=.1,r=1.3,g=-9)) for i,q in ((0,1),(1,.94),(2,1.05))]
+    s['relic']=[mix(o('UIMisc_BelltreeUp_OS_01',d=2.2,r=.8,lp=2800,fo=1.2,g=-9),o('MUSCStngr_LevelUpOrchestral_OS_02',d=2.4,fo=1,at=.5))]
+    s['rail']=[mix(o(N('METLImpt_MetalHitSurface',4),d=.12,r=.6,lp=1900),o(N('METLImpt_MetalHitSurface',1),d=.12,r=.64,at=.09,g=-3,lp=1900)),mix(o(N('METLImpt_MetalHitSurface',4),d=.12,r=.56,lp=1900),o(N('METLImpt_MetalHitSurface',1),d=.12,r=.6,at=.1,g=-3,lp=1900))]
+    s['nail']=[mix(chop(i,r=q,lp=3000,fi=.002),kick(i,g=-6),o(N('METLImpt_MetalHitSurface',5),d=.1,r=1,lp=2600,g=-10)) for i,q in ((0,.84),(1,.78),(2,.88))]
     return s
 def enc(y):
     r=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-ar','32000','-c:a','libmp3lame','-q:a','6','-write_xing','0','-id3v2_version','0','-f','mp3','-'],input=y.astype('<f4').tobytes(),capture_output=True,check=True);return r.stdout
 if __name__=='__main__':
-    out=sys.argv[1];only=set(sys.argv[2:]);s=S();T=[(k,i,fin(y)) for k,l in s.items() if not only or k in only for i,y in enumerate(l)]
+    out=sys.argv[1];only=set(sys.argv[2:]);s=S();PL=played();T=[(k,i,fin(y)) for k,l in s.items() if not only or k in only for i,y in enumerate(l)]
+    with ThreadPoolExecutor(4) as X:T=list(X.map(lambda t:(t[0],t[1],guard(t[2],PL.get(t[0],.4),OFTEN.get(t[0],'now'))),T))
     wav=os.environ.get('WAV');wav and os.makedirs(wav,exist_ok=True)
     with ThreadPoolExecutor(8) as X:B=list(X.map(lambda t:enc(t[2]),T))
     d={}
