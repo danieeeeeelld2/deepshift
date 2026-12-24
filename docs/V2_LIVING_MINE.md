@@ -175,6 +175,12 @@ As read: in Deepshift Testing everything is unlocked (checked on the live page).
 **The ore's own shading (~20:35 UTC, typed).** "לעשות הצללות בתוך הores עצמן (בין עצמן לעצמן) אבל לבין הores לבין הסלע. ואם כן, אז ממש בקטנה שיראה ריאליסטי"
 As read: each little stone of ore gets light and shade of its own, inside its outline; between the ore and the rock there is none, or at most the slightest hint, so that it looks real. (The word "not" is missing in his sentence; the second half says what is meant.)
 
+### Beam Brace (24 December, late evening, in English, word for word)
+
+> The beam brace game should not have to require you to press exactly at the right time. I say remove the circle and just put cracks that need to be fixed in time. Find a fun way to make up for the difficulty brought down in it.
+
+As read: no closing circle and no exact moment. A crack is a thing that grows, and whoever sees it and gets there in time has done it right. What made the game hard before was the timing; something that is fun in itself has to take its place, and it has to come out of the cracks and the braces.
+
 ## What became of it
 
 | Point | State |
@@ -206,4 +212,5 @@ As read: each little stone of ore gets light and shade of its own, inside its ou
 | The digging as a real swing from above down | pushed |
 | The digging at its own, most natural pace, whatever the ring does | pushed: a blow every 1.38 s instead of 1.15; up slowly, down three times as fast, a short rest in the rock that is never quite the same, a breath after seven to nine blows. Chosen out of five versions with an animator, a quarryman and a player who had never seen the game; the ring takes its time from the swing. The pay per second is the same |
 | A question mark on every achievement not earned yet; all of them open in Deepshift Testing, in older testing saves too | pushed |
-| Buying made plain, no fake choices: the supply cart out, the Forge first, then every price in the game | the supply cart is out (pushed); the Forge and every other price together with the fixes of the review (`V2_REVIEW.md`) |
+| Beam Brace without the circle: cracks that have to be braced in time, and a fun kind of difficulty | next |
+| Buying made plain, no fake choices: the supply cart out, the Forge first, then every price in the game | pushed: one look for "can" and one for "not yet" on every tag and button, the Forge says what is his and what he buys, potions are a recipe bought once, floors cost only coins. The training stations' prices go together with the new training rewards |

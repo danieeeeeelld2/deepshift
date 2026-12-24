@@ -91,14 +91,17 @@ Go back to the plan: the bosses, the rest of World 1, and what comes after. Each
 | Group of fixes | Points of the list | State |
 |---|---|---|
 | A. Losing, unwanted fights, wrong presses | 1, 2 in part, 9, the plain repairs | pushed |
-| B. What there is to want: rigs, steel, potions, the Forge at first sight | 3, 5 | next |
-| C. What I got for it, and training that keeps its point | 6 | waiting |
+| B. What there is to want: rigs, steel, potions, the Forge at first sight | 3, 5 | pushed; two fresh judges read every tag and button as an eight-year-old and as a hard-nosed player, twice |
+| C. What I got for it, and training that keeps its point | 6 | next |
 | D. The night, and new floors | 7, 10 | waiting |
 | E. The active combat in the mine | 2 (walking away, tempers), 4, 8 | waiting; these three have one root, the old standing fight, so they are solved together |
 
 **Where the fixes differ from the list, and why**
 
 - Point 1: Daniel chose the rule himself on 24 December (whoever beats him wears everything, one chance for revenge, then gone for good), so that is what is built. The judges want it softer: only elites take, only the finest charm, nothing for good. That is his to decide; he is asked.
+- Point 3: a rig's strides pay back four times slower each time, so that a rich player always has one worth waiting for; "each tap pays in a tenth" is not built, because it hides what a thing costs: instead the button fills up like a gauge while the coins come in.
+- Point 5: ore is needed for better drills, for sharpening and for the second weapon, so there is a choice about it. The training stations still cost gems until group C, where that price goes.
+- Not changed, because it is no price: the two circles of the digging ring look like thin guides to one judge (kept for the look at the ring in group C).
 - Point 7: the cart stays in the valley (Daniel's idea).
 
 ---

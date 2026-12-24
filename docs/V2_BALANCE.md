@@ -4,25 +4,26 @@ Every number here is read from `v2/index.html`, as of 23 Dec 2026. Where a numbe
 
 ## 1. Pacing
 
-**Economy sim** (`node v2/tools/sim.js v2`). A steady player: hand-mines the best vein on the deepest floor with about 60% perfect Power taps, buys each floor as soon as it can, and otherwise puts coins into the rig upgrade that pays back fastest. 40% of the gems from its fights and new floors go into harder steel (§7). Strength is added as a slow climb (no other training pays coins), and the guardian as a fixed 7 minutes. These are the medians of 12 runs; in brackets, where 20% and 80% of the runs stand.
+**Economy sim** (`node v2/tools/sim.js [hours] [share of digging]`). Since 24 December 2026 it plays with the game's own functions and prices. A steady player digs the best vein on the deepest floor for 60% of the time, with about 60% of his taps on the beat, buys each floor as soon as he can, and until then the rig that pays back soonest. 40% of the gems of his fights and new floors go into harder steel, Strength climbs slowly, and the guardian of floor 5 takes him seven minutes.
 
-| Floor bought | 2 | 3 | 4 | 5 | Burrow King beaten | 6 | 7 | 8 | 9 | 10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Minutes from a fresh save | 3 (1-3) | 4 (4-5) | 7 (6-7) | 9 (8-13) | 16 (16-20) | 41 (40-42) | 44 (43-45) | 93 (84-107) | 186 (170-195) | over 300 |
-| Income when bought (coins a second) | 58 | 316 | 862 | 3,513 | | 36,453 | 62,711 | 338K | 1.2M | |
+| Floor opened | 2 | 3 | 4 | 5 | 6 (after the King) | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|
+| Minutes, digging 60% of the time | 1.3 | 3.7 | 7.8 | 13 | 22 | 29 | 45 | 74 | 115 |
+| Minutes, digging 20% of the time | 2.5 | 5 | 9 | 14 | 24 | 34 | 53 | 84 | 138 |
+| Income when opened (60%) | 19/s | 114/s | 336/s | 925/s | 6.9K/s | 31K/s | 121K/s | 429K/s | 1.07M/s |
 
-- The sim does not count walking, the time a fight takes, the rooms in town or the Museum. A real first run should reach the Burrow King in about **25-40 minutes**, depending on how long you train before you try him.
-- **The target for the end of Slice B** (beating the Prism Golem) is about 4 hours, and **today's prices are too steep for it**: the sim buys floor 9 after about 3 hours and does not reach floor 10 within 5. (This page used to say 2 h 35 min for floor 10; that was the average of the few runs that got there.) World 2's prices are tuned when World 2 is built.
+- After that there is still something to want: steel level 10 after two hours, 18 after five, 24 after eight, and the rigs double seven or eight times.
+- Walking, the length of a fight, the houses and the Museum are not counted, so a real first run takes longer.
 
 ## 2. Floors and the economy
 
 | | Rule |
 |---|---|
-| Floor price | 3,000 for floor 2, then ×4 a floor inside a world and ×12 into a new world. Floor 3 costs 12,000, floor 4 48,000, floor 5 192,000, floor 6 2.3M, floor 7 9.2M, floor 8 36.9M, floor 9 147M, floor 10 590M. |
+| Floor price | Coins and nothing else: 3K, 15K, 60K, 250K for floors 2 to 5, then 3M, 20M, 120M, 700M and 4B for floors 6 to 10. |
 | Guardians | The last floor of each world is sealed until you beat its guardian; then the next floor can be bought. |
 | Depth | Every ore is worth ×1.45 more on each floor down. |
 | Ores | Copper ×1, Silver ×2.5, Gold ×6, Crystal ×4. World 1 is Copper, with an 8% Silver vein on floors 4-5. World 2 is Silver with Crystal (18% on floor 6, +4% a floor) and a 6% Gold vein on floors 9-10. A rich vein pays ×4. |
-| Rigs | A rig's rate doubles at Lv 10, 25, 50, 100 and 200. A Lv 10 rig also sends about 2 ore a minute to the Forge's crates (a rich vein twice that), also while you're away. |
+| Rigs | A rig grows a level at a time up to Lv 10, then in strides: 25, 50, 100, 200, 400 and so on, and every stride doubles what it earns. The first stride pays itself back in 5 minutes, each later one takes four times as long (`upMin`), so there is always one worth waiting for and none that has to be bought at once. Ore: up to Lv 10 a rig sends up a little, from there on 2 a minute at Lv 10 and as much again with every stride (`oreOf`), a rich vein twice that, also while you're away. |
 | Hand mining | The auto-swing earns a third of what the current floor's rigs earn (or the floor's base rate while it has no rigs). A perfect Power tap pays 5 swings with the Pickaxe, 14 with the Warhammer (a cracked vein) and 4 with the Daggers. |
 | Power ring | Pickaxe: a ring every 1.5 s, a 0.11 s window, the streak adds +10% a hit up to +150%. Warhammer: every 2.1 s, a 0.21 s window, no streak. Daggers: every 1 s, a 0.075 s window, +20% a hit up to +100%. On floor 1 the first 6 rings are 1.8× slower. |
 | Supply cart | Gone since 2026-12-24 (Daniel: an upgrade one has to buy as soon as the money is there is no choice, and it turned thousands a second into millions). Nothing sells what it sold, and the prices stay as they are: without it a player who digs steadily and buys sensibly reaches floor 2 after about 1 minute, floor 3 after 3, 4 after 6, 5 after 10, 6 after 20 (the King costs most of that), 7 after 25, 8 after 35, 9 after 50 and 10 after 65 to 80 minutes. With the cart the same player had billions after ten minutes. |
@@ -152,21 +153,17 @@ Each relic's number by label. Common, Rare, Epic, Legendary, Mythic and Celestia
 - Training pays no coins by itself: Appraisal's +6% and Endurance's +5% a level went into harder steel (§7). A save from before that keeps what it had trained (`oldTrain`, `M.tc` and `M.tr`), so its mine earns as much as before.
 - An elite's relic is rolled when it wakes (the odds of §5), and a lost fight leaves it there: with the eye you can go up, hang other relics, brew, or leave it.
 
-## 7. The Forge (gems)
+## 7. The Forge (gems and ore)
 
-| Upgrade | Effect | Price | Shows as |
-|---|---|---|---|
-| Harder steel (tap the anvil) | all coins +60% a level, and hand mining another +25% | 12 × 1.5^level, no end | brass ferrules on the pick's handle (Lv 1 and 3) and brass collars on every drill shaft (Lv 1, 3, 6), fitted on your next visit to each floor |
-
-It takes the place of the four old boards (Master pickaxe, Drill blueprints, Coin purse, Lucky lamp), which all did the same thing: more coins. It also carries what Appraisal and Endurance used to add to the coins (+50% a level became +60%). For the same gems it earns about what the best mix of the boards and that training earned:
-
-| Gems spent | The four boards: rigs / hand | Steel: rigs / hand |
+| What | What it brings | Price |
 |---|---|---|
-| 150 | ×2.7 / ×6.8 | ×3.4 / ×6.8 |
-| 600 | ×5.2 / ×15.6 | ×5.8 / ×17 |
-| 1,200 | ×6.8 / ×27 | ×6.4 / ×21 |
+| Better drills (tap the anvil or the tag beside it) | all coins +60% a level, and hand mining another +25% | gems 12, 16, 20 ... (4 more each time), and 100, 200, 300 ... of every ore he has reached so far; the very first one costs gems only |
+| Sharpen the weapon in his hand, up to ten times | +12% a hit | copper 50, 100, 150 ...; silver from the fifth time on; crystal from the eighth |
+| Warhammer, Twin Daggers | another way to fight | 30 gems and 140 copper; 40 gems and 100 copper |
 
-An old save gets steel for every gem it spent on the boards, never less income than before, and the rest back in gems (`oldForge`). The chance of a rich vein is 10%, +6% for each Prospector map.
+- Ore is the brake on purpose: it comes from the rigs, so better drills, a sharper weapon and a second weapon want the same crates, and he has to choose.
+- What a tag says: what a tap does, the number before and after, the price. Warm paper means he can have it now, grey paper not yet, and exactly what is missing is red. It is the same on every tag in the game; a button in the mine is green when he can pay and otherwise fills up from the left as the coins come in.
+- An old save got steel for every gem it had spent on the four boards of before, never less income than it had (`oldForge`).
 
 ## 8. Town asks
 
@@ -277,15 +274,15 @@ What it shows:
 
 ## 10. Potions and spells (N4)
 
-**Potions** are single-use and sit in 3 pockets. A sip costs 1 breath, and the pockets share a 6 s cooldown. A potion costs a fixed price or a few seconds of income, whichever is more.
+**Potions** sit in 3 pockets. A recipe is paid for once; from then on the bottle is his, and every pocket is full again after every fight (24 December 2026: a price for every bottle was a chore and no choice). So the choice is which three he carries. A sip costs 1 breath, and the pockets share a 6 s cooldown.
 
-| Potion | Effect | Price |
+| Potion | Effect | The recipe, once |
 |---|---|---|
-| Tonic | Heals 25% of your health | 40, or 20 s of income |
-| Berserker Brew | 15 s: you strike a third faster and a third harder, and blows hurt a quarter more | 120, or 45 s |
-| Stoneskin Draught | 10 s: every guard is a perfect parry, however early it is | 90, or 35 s |
+| Tonic | Heals 25% of your health | his from the start; on his first visit all three pockets are filled with it |
+| Stoneskin Draught | 10 s: every guard is a perfect parry, however early it is | 8K coins, 10 Glowcap |
+| Berserker Brew | 15 s: you strike a third faster and a third harder, and blows hurt a quarter more | 30K coins, 10 Glowcap |
 
-Each has a moment of its own: the Tonic undoes a mistake, the Berserker is for when a creature cannot hit back, the Stoneskin turns the next few blows into openings. (Until 23 Dec 2026 there were four: the Berserker and Quickdraw both only made you deal more, and the Stoneskin was a second Stone Wall. An old Quickdraw in a pocket is now a Berserker Brew.)
+Each has a moment of its own: the Tonic undoes a mistake, the Berserker is for when a creature cannot hit back, the Stoneskin turns the next few blows into openings.
 
 **Spells** are bought once and kept. Two can be readied. A spell costs half the price of a floor and spends mana.
 

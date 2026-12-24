@@ -1,53 +1,22 @@
-// Deepshift v2 economy sim: how long a steady player takes to buy each floor.
-// It copies the income formulas from v2/index.html (rigs, hand mining, Power taps, floor costs). Run: node v2/tools/sim.js
-// The player hand-mines the best vein on the deepest floor with ~60% perfect Power taps, buys the floor as soon as it
-// can, and otherwise puts coins into whichever rig upgrade pays back fastest. Training (Strength only: nothing else trained
-// pays coins) climbs slowly, the guardian is a fixed time. It prints the median of 12 runs, and where 20% and 80% of them stand.
-// The gems of its fights and new floors go 40% to the smith's anvil: harder steel, for the rigs and the hand (steelC, coinMult, pickMult).
-const E={depthG:1.45,hand0:.6,swing0:.45,rate0:1,cost0:80,up0:50,upG:1.25};
-const ds=D=>E.depthG**(D-1);
-const VTm=[1,2.5,6,4];                    // Copper, Silver, Gold, Crystal (v2 values)
-const ms=L=>[10,25,50,100,200].filter(m=>L>=m).length;
-const W=D=>Math.ceil(D/5);
-function mulb(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function veinType(D,r){const w=W(D),q=r();if(w===1)return D>=4&&q<.08?1:0;if(w===2)return D>=9&&q<.06?2:q<.18+.04*(D-6)?3:1;return 2}
-const CURVE={
-  old:D=>D<=1?0:500*2.4**(D-2)*(1+.004*(D-2))**(D-2),
-  v2:D=>{if(D<=1)return 0;const w=W(D);return FC2.c0*FC2.gIn**(D-2-(w-1))*FC2.jump**(w-1)}};
-let FC2={c0:3000,gIn:4,jump:12};   // the curve in v2/index.html (FC)
-const steelC=l=>Math.round(12*1.5**l),SHARE=.4;
-// gems a minute from fights on floor D: one fight every 100 s, 1.6 creatures of base 1.5, x1.27 for elites
-const gemRate=D=>D<2?0:.6*1.6*1.5*1.27*(1+.35*(D-1));
-function run(curve,seed,o={}){const r=mulb(seed);const S={t:0,coins:100,deep:1,fl:{},str:0,steel:0,gem:0,log:{}};
-  const mkF=D=>{const n=Math.min(10,5+Math.floor((D-1)/5));S.fl[D]=Array.from({length:n},()=>({m:VTm[veinType(D,r)]*(r()<.1?4:1),lv:0}))};mkF(1);
-  const coinMult=()=>1+.6*S.steel,drill=coinMult;
-  const rate=(D,v,L)=>L?E.rate0*ds(D)*v.m*L*2**ms(L)*drill():0;
-  const allRate=()=>{let s=0;for(const D in S.fl)for(const v of S.fl[D])s+=rate(+D,v,v.lv);return s};
-  const cost=(D,v)=>v.lv?E.up0*ds(D)*Math.sqrt(v.m)*E.upG**(v.lv-1):E.cost0*ds(D)*Math.sqrt(v.m);
-  // v2 hand model: the auto-swing earns max(the floor's base rate, a third of this floor's rigs); Strength raises Power taps only
-  const floorRate=D=>S.fl[D].reduce((a,v)=>a+rate(D,v,v.lv),0);
-  const hy=()=>{const D=S.deep,best=Math.max(...S.fl[D].map(v=>v.m));const early=E.hand0*4*ds(D)*best*coinMult(),prop=floorRate(D)*E.swing0/3;return Math.max(early,prop)};
-  const handRate=()=>(1+.25*S.steel)*hy()*(1/E.swing0+.67*.6*5*(1+.1*S.str)*1.4);
-  const gate=o.gate||{5:[5,3,3]};const train=o.train||720;let trained=0;
-  for(S.t=0;S.t<5*3600;S.t+=1){
-    S.str=Math.min(12,S.t/420);S.gem+=gemRate(S.deep)*SHARE/60;while(S.gem>=steelC(S.steel))S.gem-=steelC(S.steel++);
-    S.coins+=allRate()+handRate();
-    const D=S.deep+1,c=curve(D);
-    if(gate[S.deep]&&!S.log['g'+S.deep]){S.t+=o.gdT||420;S.log['g'+S.deep]=Math.round(S.t/60);continue}
-    if(S.coins>=c){S.coins-=c;S.gem+=Math.ceil(2*1.2**(D-1))*SHARE;S.deep=D;mkF(D);S.log[D]=Math.round(S.t/60);S.sec=S.sec||{};S.sec[D]=S.t;S.inc=S.inc||{};S.inc[D]=Math.round(allRate()+handRate());if(D>=11||o.stop===D)break;continue}
-    const need=(c-S.coins)/(allRate()+handRate());
-    if(need>40){let best=null,bv=0;for(const F in S.fl)for(const v of S.fl[F]){const k=cost(+F,v);if(k>S.coins)continue;const gain=rate(+F,v,v.lv+1)-rate(+F,v,v.lv),val=gain/k;if(val>bv){bv=val;best=[+F,v,k]}}
-      if(best){S.coins-=best[2];best[1].lv++}}}
-  S.log.inc=S.inc;S.log.sec=S.sec||{};return S.log}
-const which=process.argv[2]||'both';
-if(process.argv[3])FC2=Object.assign(FC2,JSON.parse(process.argv[3]));
-if(which!=='cal')for(const k of which==='both'?['old','v2']:[which]){const runs=Array.from({length:12},(_,i)=>run(CURVE[k],(i+1)*977)),keys=['2','3','4','5','g5','6','7','8','9','10'],q=(a,p)=>{a=a.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(p*a.length))]},m=x=>x>300?'over 300':x;
-  // a floor that a run did not reach in 5 hours counts as 301 minutes
-  console.log(k.padEnd(4),keys.map(x=>{const a=runs.map(r=>r[x]||301);return `${x}: ${m(q(a,.5))} (${m(q(a,.2))}-${m(q(a,.8))})`}).join('  '));
-  console.log('     inc/s',keys.filter(x=>x!=='g5').map(x=>`F${x} ${q(runs.map(r=>(r.inc||{})[x]||0),.5)}`).join(' '));
-  console.log('     costs',[2,3,4,5,6,7,8,9,10].map(D=>`F${D} ${Math.round(CURVE[k](D))}`).join(' '))}
-// calibrate: find each floor's cost so a steady player buys it at the target minute (one floor at a time)
-if(which==='cal'){const T={2:2,3:5,4:9,5:15,6:50,7:75,8:105,9:140,10:180};const C={};const cv=D=>C[D]!==undefined?C[D]:1e30;
-  for(let D=2;D<=10;D++){let lo=1,hi=1e14;for(let i=0;i<26;i++){const m=Math.sqrt(lo*hi);C[D]=m;const r=[1,2,3].map(s=>{const q=run(cv,s*977,{stop:D}).sec[D];return q===undefined?1e9:q});const avg=r.reduce((a,b)=>a+b)/3;if(avg>T[D]*60)hi=m;else lo=m}C[D]=Math.sqrt(lo*hi)}
-  console.log('cal',Object.entries(C).map(([d,c])=>`F${d} ${Math.round(c)}`).join(' '));
-  console.log('ratios',[3,4,5,6,7,8,9,10].map(D=>`F${D}/F${D-1} ${(C[D]/C[D-1]).toFixed(2)}`).join(' '))}
+// Deepshift v2 economy sim: how fast a steady player gets on. It plays with the game's own functions and prices (rigs, strides, floors, steel), so it never has to be brought up to date.
+//   node v2/tools/sim.js [hours] [share of the time he digs, .6] [html file] ['{"2":1,"3":4}' minutes to aim at: finds the floors' prices] ['{"6":2.6e6}' prices to try]
+// He digs the best vein of the deepest floor for that share of the time with about 60% of his taps on the beat, buys the next floor as soon as he can, and until then the rig that pays back
+// soonest. The gems of his fights and new floors go 40% into harder steel, Strength climbs slowly, and the guardian of floor 5 takes him seven minutes. Walking, fights and rooms are not counted.
+const {chromium}=require('playwright'),path=require('path');const [,,H='5',share='.6',file='',cal='',tryC='']=process.argv,html=path.resolve(file||path.join(__dirname,'..','index.html'));
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+html+'?test');await p.waitForFunction(()=>window.__t);await p.waitForTimeout(400);
+const out=await p.evaluate(a=>{window.__o=a;return __t.X(`(()=>{const O=window.__o,T=O.H*3600,V={},vein=D=>V[D]||(V[D]=(()=>{delete M.fl[D];const f=genFloor(D);return f.veins.map(v=>[v.t,v.rich?1:0])})());
+ const gemRate=D=>D<2?0:.6*1.6*1.5*1.27*(1+.35*(D-1)),mul=(t,r)=>VT[t].m*(r?4:1),sc=l=>steelR(l).gems;for(let D=1;D<=10;D++)vein(D);
+ const play=(cost,stop,full)=>{const L=[],at={},fl={1:vein(1).map(v=>[v[0],v[1],0])},K=[0,0,0,0,0,0,0,0,0,0,0,0];let t=0,king=0,gem=0,steel=0,coins=100,deep=1,rd=0,hand=0;
+  const cm=()=>1+.6*steel,rt=(D,v,l)=>E.rate0*ds(D)*mul(v[0],v[1])*rigInc(l)*cm(),all=()=>{let s=0;for(const D in fl)for(const v of fl[D])s+=v[2]?rt(+D,v,v[2]):0;return s};
+  const hy=()=>{const vs=fl[deep],am=vs.reduce((a,v)=>a+Math.sqrt(mul(v[0],v[1])),0)/vs.length,b=vs.reduce((a,v)=>mul(v[0],v[1])>mul(a[0],a[1])?v:a),m=mul(b[0],b[1]),fr=vs.reduce((a,v)=>a+(v[2]?rt(deep,v,v[2]):0),0);return Math.max(E.hand0*4*ds(deep)*m*cm(),fr*E.swing0/3*Math.sqrt(m)/am)*(1+.25*steel)};
+  const kc=(D,v)=>v[2]?upCostOf(D,v[0],v[1],v[2]):E.cost0*ds(D)*Math.sqrt(mul(v[0],v[1]));
+  for(;t<T;t++){const str=Math.min(12,t/420|0);gem+=gemRate(deep)*.4/60;while(gem>=sc(steel)){gem-=sc(steel);steel++}
+   if(t%5===0){rd=all();hand=hy()*(1/E.swing0+.67*.6*5*(1+.1*str)*1.4)*O.share}coins+=rd+hand;const c=deep<10?cost(deep+1):1e99;
+   if(deep===5&&!king)king=t+420;if(deep===5&&t<king&&coins>=c)continue;if(deep>=(stop||11))break;
+   if(coins>=c&&!(deep===5&&t<king)){coins-=c;gem+=Math.ceil(2*1.2**deep)*.4;deep++;fl[deep]=vein(deep).map(v=>[v[0],v[1],0]);at[deep]=t/60;L.push('F'+deep+' '+(t/60).toFixed(1)+' ('+fmt(all())+'/s, St '+steel+')');rd=all();continue}
+   const need=deep<10?(c-coins)/(rd+hand):1e9;if(need>20&&t%2===0){let best=null,bv=1/(need*.8);for(const D in fl)for(const v of fl[D]){const k=kc(+D,v),q=(rt(+D,v,v[2]?nextLv(v[2]):1)-(v[2]?rt(+D,v,v[2]):0))/k;if(q>bv&&k<=coins){bv=q;best=[v,k]}}if(best){coins-=best[1];best[0][2]=best[0][2]?nextLv(best[0][2]):1}}
+   if(full&&[1,2,3,5,8,12,20].includes(t/3600)){const lv={};for(const D in fl)for(const v of fl[D])lv[v[2]]=(lv[v[2]]||0)+1;L.push('['+t/3600+' h: '+fmt(all())+'/s, coins '+fmt(coins)+', steel '+steel+', rigs '+JSON.stringify(lv)+']')}}
+  return {at,s:L.join('  ')+'  | after '+(t/3600).toFixed(1)+' h: floor '+deep+', income '+fmt(all())+'/s, steel '+steel}};
+ const C=Object.assign({},O.tryC),cost=d=>C[d]!==undefined?C[d]:floorCost(d);if(!O.cal)return play(cost,0,1).s;
+ for(const D of Object.keys(O.cal).map(Number)){let b=null;for(let i=0;i<=110;i++){const m=2000*Math.pow(10,-0.6+i*.075);C[D]=m;const a=play(cost,D).at[D];if(a!==undefined&&(b===null||Math.abs(a-O.cal[D])<Math.abs(b[1]-O.cal[D])))b=[m,a];if(a!==undefined&&a>O.cal[D]*1.5||a===undefined&&i>20)break}C[D]=nice(b[0])}
+ return Object.entries(C).map(([d,c])=>'F'+d+' '+fmt(c)+' (now '+fmt(floorCost(+d))+')').join('  ')+'\\n'+play(cost,0,1).s+'\\n'+JSON.stringify(C)})()`)},{H:+H,cal:cal?JSON.parse(cal):null,tryC:tryC?JSON.parse(tryC):{},share:+share});console.log(out);await b.close()})().catch(e=>{console.log(e.message.slice(0,600));process.exit(1)});
