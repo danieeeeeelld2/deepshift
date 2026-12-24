@@ -93,7 +93,7 @@ Go back to the plan: the bosses, the rest of World 1, and what comes after. Each
 | A. Losing, unwanted fights, wrong presses | 1, 2 in part, 9, the plain repairs | pushed |
 | B. What there is to want: rigs, steel, potions, the Forge at first sight | 3, 5 | pushed; two fresh judges read every tag and button as an eight-year-old and as a hard-nosed player, twice |
 | C. What I got for it, and training that keeps its point | 6 | pushed; three designers and two judges on what each training gives |
-| D. The night, and new floors | 7, 10 | waiting |
+| D. The night, and new floors | 7, 10 | pushed |
 | E. The active combat in the mine | 2 (walking away, tempers), 4, 8 | waiting; these three have one root, the old standing fight, so they are solved together |
 
 **Where the fixes differ from the list, and why**
@@ -103,7 +103,7 @@ Go back to the plan: the bosses, the rest of World 1, and what comes after. Each
 - Point 5: ore is needed for better drills, for sharpening and for the second weapon, so there is a choice about it. The training stations cost nothing any more since group C: each opens on its floor.
 - Not changed, because it is no price: the two circles of the digging ring look like thin guides to one judge (kept for the look at the ring in group C).
 - Point 6: the Miner level is gone altogether (it did nothing but count), and so are levels, points and medal gates in the training: one number for each game, the same one that is seen in the mine, and every run moves it. Every number of a fight is ten times as big, so that it moves by whole steps. Bigger drills no longer raise hand digging a second time in secret.
-- Point 7: the cart stays in the valley (Daniel's idea).
+- Point 7: the cart stays in the valley (Daniel's idea). The miner says himself what came in, no plate in the sky.
 
 ---
 
