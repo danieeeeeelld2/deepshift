@@ -359,6 +359,58 @@ He asked to be asked first. The questions, and his answers:
 3. Both his hands can be seen while he walks, whatever he carries.
 4. The digging: the size of the swing was brought down the day before, and it still looks exaggerated. So the size alone is not the cause.
 
+## His notes of 24 December after playing on his phone, word for word
+
+**The money and the gems at the top:**
+
+> אני גם שמתי לב כשאתה נכנס למיינינג שיפט, אז יש לך את הכפתור, את האזור של כאילו איפה שאתה רואה כמה כסף יש לך, ואני שם לב שהמספר הזה משתנה, אז גם הגודל של האוטליין, כאילו הלבן, של הבקראונד הלבן הזה של הכפתור משתנה, וככה זה גם מזיז כל פעם שמשתנה לך הכסף את זה של היהלומים, זה כאילו מזיז אותו טיפה שמאלה וימינה כל פעם, אז תשנה את זה ככה שהגודל לא, כאילו זה לא יזיז את זה, קודם כל לא יזיז את הכפתור שליד, זה לא כפתור אבל כאילו אתה יודע את הדבר הזה של הג'יימס ליד, את המספר של הג'יימס, שלא יזיז את זה, וזהו כן.
+
+**The door between the floors, and the lift:**
+
+> גם שמתי לב, אם אתה בדלת, אם אתה נגיד בדלת של קומה, אם אתה בדלת של נגיד פלור 3, קודם כל יש שם השלט של פלור 3 זה רק שלט של למטה. זה לא שלט של למעלה, וגם כשאתה עומד על הכניסה, אז כאילו זה נותן לך את האופציות, זה נותן לך את שתי כפתורים של go up ו-go down, אבל אם אתה עדיין על האזור של הדלת, ואתה זז טיפה, אז זה מוריד את האופציות, וכאילו זה לא מחזיר אותן. זה כאילו, אם אתה על זה, ואתה זז טיפה, ואתה עדיין על זה, זה מוריד את האופציות.
+
+> גם זה ככה על המעלית, אם אתה באזור של המעלית ואתה זז טיפה, כאילו אם אתה זז טיפה, אז זה מוריד את האופציות של הקומות וכאילו הכל, אתה צריך כאילו לצאת משם ולחזור לשם בשביל שיופיעו עוד פעם האופציות, צריך שכל פעם שאתה באזור הזה, בדלת של המעלית, יהיה את האופציות.
+
+**The arrows and the presses:**
+
+> תוריד את הדבר הזה שברגע שאתה לוחץ, שברגע שאתה לוחץ בטלפון ספציפית, ברגע שאני לוחץ פעם אחת על חץ ימינה, זה פשוט כזה, זה ממשיך לזוז ימינה. זה כאילו ממשיך לזוז ימינה, וכאילו לא מפסיק. צריך להיות שזה כאילו, אתה יודע, על זה.
+
+> גם הדבר הזה, זה שכאילו, ברגע שאתה לוחץ פעם אחת, אז זה ממשיך לאותו כיוון שלחצת עליו, זה יוצר דיליי ברגע שאתה רוצה לשנות כיוון. אז כן, צריך לשנות את זה.
+
+> אין, זה הכל גליצ'י, אני שם לב עכשיו, כל פעם שאתה עובר ליד איזה מקום, אז זה פשוט כאילו, אני נגיד עובר על ה-supply cart, וזה מראה לי את האופציות של, אני יודע, לשפר את הפיקקס, ולעשות כל זה, ואז כשאני לוחץ על שיפור, במקום לשפר זה פשוט זז למקום שלחצתי עליו, זה כאילו לא קולט את זה, ובגלל שזזתי זה עכשיו פתאום לא מופיעות האופציות של ה-supply cart, זה כאילו גליצ'י.
+
+> ונראה לי בעיקר מה שעושה את כל הלאגים האלה, זה האופציה של הדבר הזה שברגע שאתה לוחץ על מקום, הדמות הולכת לשם. ככה הכפתורים, הם, זה כאילו גונב להם את האינפוטים, ככה שבמקום ללחוץ על כפתור מסוים, זה פשוט הולך למקום שמעל הכפתור הזה.
+
+> אני רוצה אז שתוסיף בשלבים של מה שאתה עושה, שבדיקה יסודית של באגים ושכל הכפתורים שההיטבוקס של הכפתורים הוא מדויק ושאין אובררייט של שתי היטבוקסים כאילו של אינפוט.
+
+**The look:**
+
+> צריך לעשות את המול טיפה יותר חמוד.
+
+> וגם דגש גדול על לעשות שהעיצוב של הדמויות לא ייראה AI, וגם לתת טיפה יותר כאילו טקסטורה לדברים, שלא ייראה AI, שיראה כזה מצויר ביד.
+
+> גם צריך כרגע כל פעם שיש הודעה, האוטליין שלה טיפה יותר רבה ממה שהוא צריך להיות.
+
+> אני רוצה לתת לך כאילו צ'ופר, כאילו תזכור, הדמות של הפורג' איך שהיא מעוצבת זה מצוין, גם האנימציה שלה עם הסדן, עשית את זה כמו שצריך.
+
+**The Forge's door:**
+
+> יש כזה סאונד של... כשאתה פותח את הדלת של הפורג' אז יש סאונד של דלת נפתחת שהוא מעצבן ברמות, וכן, הוא לא טוב.
+
+**The settings:**
+
+> וגם המניו בר, כאילו הקונספט שכזה אתה, הסליידר של הווליום וזה, של ה... שהוא אורות, זה חמוד, אבל זה גם עושה איזה לאגי, זה כאילו, יש פחות שליטה על זה, וגם אם אני רוצה להוסיף אחר כך דברים למניו, אז זה פשוט, זה לא ישאיר מקום לזה, כי שתי סליידרים האלה תופסים את כל ה… מסך של המניו. צריך גם להוסיף, להפוך, במקום של כפתור של מניו זה יהיה כפתור של הגדרות, כי זה מה שאנשים רגילים אליו. כבר, אתה מבין?
+
+**How they are read:**
+
+1. A number that runs may change nothing around it: every digit stands in a cell of the same width, every plate has the size of its widest number, and the picture on it stays where it is.
+2. The options belong to the place, not to the moment he arrives: they are there for as long as he is in reach, also after a small step. The sign at the ladder says both ways.
+3. An arrow is a walk for as long as a finger is on it, and not a moment longer, in the whole game: valley, mine and Museum. A press on the ground never walks him anywhere. This replaces "an arrow walks to the next stop" and "a tap on an exhibit walks him there" everywhere.
+4. Before every push that touches presses: `v2/tools/touch.js`, `v2/tools/boxes.js` and `v2/tools/trips.js` (what they check stands at the top of each), on the phone, on its side, on a small phone and on the desktop.
+5. "A little cuter", "a little more texture", "a little thinner": a touch, each in three strengths side by side, and the most natural one goes in. The smith of the Forge is the yardstick for every character and for every animation: he stays as he is.
+6. The settings: a gear, small rows that follow the finger exactly, and room for more rows later.
+7. The straw dummies beside the Training Hall get a design of their own, so that nothing in the valley can be taken for another game's.
+
 ---
 
 ## Progress
@@ -377,6 +429,15 @@ He asked to be asked first. The questions, and his answers:
 | 2g. Walking in the mine (24 December) | pushed: he walks at one even speed past everything for as long as an arrow is held, and works where he stops. The pick or hammer lies on his shoulder, the far hand holds it, the near one swings: both hands can be seen in every moment, also on the combat page. The panel is down while he walks, and the walking buttons no longer move with it |
 | 2h. The digging (24 December) | in work: the size of the swing is not the cause, a blow every .45 seconds without a pause is |
 | 2i. The dashed line on the buttons (24 December) | pushed: gone from every button, plate and panel in v2 and on the combat page |
+| 2j. Arrows, presses and options (24 December) | pushed: an arrow walks him only while it is held and turns him at once; no press on the ground walks him anywhere (the arrow that leads there answers instead); options stay while he is in reach, and a press beside them is swallowed. Tried with real touches on four screens |
+| 2k. Every button's hit area (24 December) | pushed: 35 screens on four sizes; lift keys, scrolls, book corners, bottle pockets and the roll's charges put right, two places that meet are parted in the middle. The settings' sliders are redone with 2n |
+| 2l. The plates at the top keep their size (24 December) | pushed: also the coin and the gem on them stay in place |
+| 2m. The sign at the ladder says both ways (24 December) | pushed: up in the first line, down in the second; skulls where a guardian sleeps; a tap on a line goes that way |
+| 2n. Settings with a gear (24 December) | waiting |
+| 2o. The Forge's door (24 December) | waiting |
+| 2p. Messages with a thinner outline (24 December) | waiting |
+| 2q. The mole a little cuter, characters and things that look drawn by hand (24 December) | waiting; it goes together with 2c+ |
+| 2r. The dummies at the Training Hall in our own design (24 December) | waiting |
 | 3. The forced-feature test and the one-page plan | done: `docs/V2_LOOP.md`. Two fresh players judged 79 and 97 things (about half belongs, a third belongs but not like this, the rest is forced), three critics took the first draft apart. The page went to Daniel on 24 December with one question (what a defeat takes) |
 | 4. The core loop with the active combat, with the learning and difficulty curve of the addition above | in work, in the order at the end of `docs/V2_LOOP.md` |
 | 5. The rest of the game, one area at a time, and the other animations | waiting |

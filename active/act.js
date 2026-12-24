@@ -126,7 +126,7 @@ const aPerfT=()=>AQ.roll.perf*aMul('fork');
 /* ---- input: the walk discs, Roll, Strike and the Fireball. A thumb can slide from one to the next ---- */
 const ACTL=[['mvL','L'],['mvR','R'],['fgd','roll'],['fst','strike'],['sp0','m0'],['sp1','m1'],['sk0','s0'],['sk1','s1'],['pk0','p0'],['pk1','p1'],['pk2','p2']];
 const aPtr=new Map();
-function aHitT(x,y){let best=null,bd=1e9;for(const [id,c] of ACTL){const r=$(id).getBoundingClientRect();if(!r.width)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2+10,d=(x-cx)**2+(y-cy)**2;if(d<=rad*rad&&d<bd){bd=d;best=c}}return best}
+function aHitT(x,y){let best=null,bd=1e9;for(const [id,c] of ACTL){const r=$(id).getBoundingClientRect();if(!r.width)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2+10,dy=y-cy,lo=id==='fgd'?14:0/* the charges under the roll are part of its button */,d=(x-cx)**2+(dy>0?Math.max(0,dy-lo):dy)**2;if(d<=rad*rad&&d<bd){bd=d;best=c}}return best}
 function aBtn(c,on){const id=(ACTL.find(q=>q[1]===c)||[])[0];if(id)$(id).classList.toggle(c==='L'||c==='R'?'on':'dn',!!on)}
 function aPress(c){if(!A||A.phase!=='fight')return;const I=A.in;
   if(c==='L'||c==='R'){I[c]=1;I.last=c==='L'?-1:1}else if(c==='strike'){I.st=1;I.stT=A.t;aStrike()}else{const r=aGo(c);I.q=r===2?{c,t:A.t}:null;aTell(c,r)}aBtn(c,1)}
@@ -679,6 +679,6 @@ function actStart(){M=freshMeta();M.wpn='pick';M.tutF=1;
 #abld,#snd{position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 10px)}#abld{right:calc(max(12px,env(safe-area-inset-right)) + 52px);min-height:44px;font-size:17px}#snd{right:max(12px,env(safe-area-inset-right));width:44px;height:44px;background-size:33px,auto}
 #wbgo{position:fixed;z-index:7;margin:0;padding:0;line-height:1;min-width:0;min-height:0}`;document.head.appendChild(st);
   addEventListener('resize',()=>{actSize();if(WB.on)wbSize()});actNew(1);actSize();aStart(1,!!GO&&GO!=='bench');if(GO==='out')A.p.hp=1;if(GO==='won')A.foes.forEach(f=>f.hp=1);
-  window.__a={ASP,ASK,get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)actStep(dt||1/60)},press:aPress,rel:aRel,start:aStart,set:aSet,WB,wbIn,wbFrom,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
+  window.__a={ASP,ASK,get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)actStep(dt||1/60)},press:aPress,rel:aRel,hit:(x,y,id)=>{const c=aHitT(x,y);return !!c&&ACTL.some(q=>q[0]===id&&q[1]===c)},start:aStart,set:aSet,WB,wbIn,wbFrom,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
   requestAnimationFrame(t=>{aLast=t;actLoop(t)})}
 actStart();

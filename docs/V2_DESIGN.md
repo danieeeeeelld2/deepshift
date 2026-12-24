@@ -239,7 +239,7 @@ Going down and up:
 
 Commuting in the mine:
 * Today: the shaft down is at the far right, the lift at the far left, and every new floor starts you at the lift. Buying floors means walking the whole corridor each time (about 15 seconds on F1, longer deeper down).
-* Fix: the sealed shaft to the next floor sits beside the lift cage, so the floor stretches out from the lift and you walk only to work. Tapping an arrow walks to the next stop and holding walks freely. Base speed goes up 50%. The lift returns you to the vein you were working.
+* Fix: the sealed shaft to the next floor sits beside the lift cage, so the floor stretches out from the lift and you walk only to work. Tapping an arrow walks to the next stop and holding walks freely (since 2026-12-24 an arrow walks only while it is held, everywhere). Base speed goes up 50%. The lift returns you to the vein you were working.
 
 Town errands:
 * Today: a lift → Forge → Training → lift round trip is about 20 seconds of walking plus 4 room changes.
@@ -557,7 +557,7 @@ Only the Museum changes for now. The Forge, Training Hall, lift room and the oth
 
 ### The room
 * A side-view hall, like a mine floor or the town, drawn to match the Museum's outside: warm limestone, columns, lamps and a polished floor. It's about 2 screens wide, so there's something to walk past but no long trip.
-* Controls are the same as in town and in the mine. Tap an arrow to walk to the next exhibit, and hold to walk freely. Tapping an exhibit walks the miner to it and shows its card.
+* Controls are the same as in town and in the mine. Tap an arrow to walk to the next exhibit, and hold to walk freely. Tapping an exhibit walks the miner to it and shows its card. (Since 2026-12-24: an arrow walks only while it is held; the exhibit he stops at opens its card, and a tap on one opens it from where he stands.)
 * The card is small and never covers the miner (the popup rule). It closes when he walks away.
 * Leaving: walk to the door, or tap it, and you're outside the Museum's door in town.
 * New since your last visit: an exhibit that's new gets the gold glint (flow rule 6), and the miner says a one-line reaction the first time he stops by it, such as "Found you in a Mole Brute, didn't I."
@@ -901,7 +901,7 @@ Nothing here is built yet: §5 asks to show the ore design first. The one N2 cha
 
 ### A5m: the Museum you walk through (21 Dec 2026)
 - **The Museum is a hall now.** Tapping the Museum in town walks you in through an arched door at the left end (you can see the town through it). The hall is warm limestone: pilasters with brass sconces, painted wallpaper over a dark panelled wainscot, a polished slab floor and a red runner. The old one-screen Museum room, its curator and the lectern are gone; the miner does the talking.
-- **Walking.** A tap on an arrow walks to the next exhibit; holding it walks freely. Tapping an exhibit or a frame walks you there, and he stops beside it, facing it, never on top of it. Walk out through the door, or tap it, and you come out at the Museum's door in town.
+- **Walking.** Since 2026-12-24 an arrow walks only while it is held. The exhibit he stops at opens its card, and a tap on an exhibit or a frame opens it from where he stands. Walk out through the door, or tap it, and you come out at the Museum's door in town.
 - **Cards.** Each exhibit opens a small parchment card. It goes above the exhibit if there's room, else below it, else beside it (in landscape), and never over the miner or his speech bubble. His bubble, in turn, moves down to his beard, or to his other side, if the card is in its way. The card closes when he walks off.
 - **Pedestals:** one per relic type (12), each with a velvet cushion and a brass plate.
   - A found relic stands on the cushion as the object itself. Legendary and up get a soft beam of light from above, Celestial shimmers, and Cursed smokes. The card gives the best label you've found, its first ability line, and where it is now: on your belt, in the Vault, or lost.
@@ -934,7 +934,7 @@ Nothing here is built yet: §5 asks to show the ore design first. The one N2 cha
 ### A7: flow and town life (21 Dec 2026)
 **Walking and arriving**
 - Walking is 50% faster (3.6 units a second), and in town the miner jogs (another 30%, with a bigger bob, lean and stride).
-- A tap on an arrow walks to the next stop: the next building in town; in the mine, the next vein, the cage, the supply cart, the sealed shaft or a waiting creature. Holding an arrow still walks freely.
+- (Until 2026-12-24 a tap on an arrow walked to the next stop. Now an arrow walks only while it is held, everywhere, and a tap on the ground walks nowhere.)
 - The miner works a vein from beside it (1.2 units to the side, facing it), never standing in front of it. If he stops on top of one, he steps to its side.
 - The lift brings you back to the vein you were last working on that floor. The big "Floor N" title shows only the first time you reach a floor.
 
