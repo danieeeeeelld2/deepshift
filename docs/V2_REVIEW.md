@@ -85,8 +85,21 @@ Go back to the plan: the bosses, the rest of World 1, and what comes after. Each
 | The step in hand first: the digging and one arm length in every animation | pushed |
 | 1. Five judges play | done: five kinds of player, new saves and later ones, up to floor 10 |
 | 2. Their one agreed list | done, below |
-| 3. The fixes, group by group | in work |
+| 3. The fixes, group by group | in work, see the next table |
 | 4. The bug check | waiting |
+
+| Group of fixes | Points of the list | State |
+|---|---|---|
+| A. Losing, unwanted fights, wrong presses | 1, 2 in part, 9, the plain repairs | pushed |
+| B. What there is to want: rigs, steel, potions, the Forge at first sight | 3, 5 | next |
+| C. What I got for it, and training that keeps its point | 6 | waiting |
+| D. The night, and new floors | 7, 10 | waiting |
+| E. The active combat in the mine | 2 (walking away, tempers), 4, 8 | waiting; these three have one root, the old standing fight, so they are solved together |
+
+**Where the fixes differ from the list, and why**
+
+- Point 1: Daniel chose the rule himself on 24 December (whoever beats him wears everything, one chance for revenge, then gone for good), so that is what is built. The judges want it softer: only elites take, only the finest charm, nothing for good. That is his to decide; he is asked.
+- Point 7: the cart stays in the valley (Daniel's idea).
 
 ---
 
