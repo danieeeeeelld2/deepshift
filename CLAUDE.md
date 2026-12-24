@@ -158,6 +158,7 @@ node v2/tools/touch.js all P                          # arrows, taps and options
 node v2/tools/boxes.js all --pics /tmp/boxes          # every button and tapping place on 35 screens; look at the pictures too
 node v2/tools/trips.js                                # ladder down, ladder up, lift
 node v2/tools/brace.js                                # Beam Brace with real touches: lines, taps, two fingers, an empty pile, a turned phone
+node v2/tools/news.js                                 # the training games: medals, levels and "New best!" clear of the sign, Done and the instruction
 node v2/tools/finger.js all                           # held, double and quick touches on every button; nothing may be left to the browser
 ```
 
