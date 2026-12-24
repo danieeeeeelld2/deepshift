@@ -308,7 +308,7 @@ The trap to avoid: the player gets stronger, the enemies' stats grow to match, a
 | 2d. Music in v2 | pushed: "Morning in the Valley" (`music-src/town/morning.py`), G major, a loop of 118.7 s, all recorded instruments. The valley and its houses: the harp rolls, the flute has the tune, a French horn answers from far away, short strings, plucked bass and a hand drum lightly under them. The mine: the same bars, nearly only the harp. Both files run in step and fade into each other; in a fight the music drops by 10 dB. It starts after the first tap, stops when the app is left, and loads by itself after the start. Swapping it: `music-src/town/README.md`. The volume control comes with the settings |
 | 2e. Menu button and settings | pushed: the miner's shelf on two ropes, a lantern on a line for each volume (`/v2/?go=town`, the button under the gems) |
 | 2f. From floor to floor through the door (evening addition, 1) | in work |
-| 3. The forced-feature test and the one-page plan | in work |
-| 4. The core loop with the active combat, with the learning and difficulty curve of the addition above | waiting |
+| 3. The forced-feature test and the one-page plan | done: `docs/V2_LOOP.md`. Two fresh players judged 79 and 97 things (about half belongs, a third belongs but not like this, the rest is forced), three critics took the first draft apart. The page went to Daniel on 24 December with one question (what a defeat takes) |
+| 4. The core loop with the active combat, with the learning and difficulty curve of the addition above | in work, in the order at the end of `docs/V2_LOOP.md` |
 | 5. The rest of the game, one area at a time, and the other animations | waiting |
 | 6. The final judge on a new save | waiting |
