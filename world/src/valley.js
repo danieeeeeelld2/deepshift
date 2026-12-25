@@ -1,0 +1,7 @@
+// the whole valley as one long picture, for the top of the map
+const {chromium}=require('playwright');
+(async()=>{const br=await chromium.launch(),p=await (await br.newContext({viewport:{width:3330,height:694},deviceScaleFactor:1})).newPage();p.on('pageerror',e=>console.log('PAGE',e.message));
+  await p.goto('file://'+require('path').resolve(__dirname,'../../v2/index.html')+'?test');await p.waitForFunction(()=>window.__t&&document.fonts.status==='loaded');await p.waitForTimeout(600);
+  console.log(await p.evaluate(()=>{window.__hideP=1;window.__lockDpr=1;window.__camX=0;return __t.X(`(()=>{const B=TOWN.B;TOWN.len=43;const X={vault:1.9,forge:5.75,lift:10.15,apoth:14.05,train:22.6,museum:29.5,altar:32.3,mole:34.95};B.forEach(b=>{if(X[b.k]!==undefined)b.x=X[b.k]});
+    TD.trees.splice(0,9,[16.75,1.06,3],[27.65,.84,4],[3.85,.8,5]);TD.lamps.splice(0,9,[8.1,1],[24.9,-1]);TMEN[0].x=12.0;TMEN[1].x=-60;drawCartCoins=function(){};BIRDS.forEach((b,i)=>b[0]=i?-60:12.7);SAY=null;say=function(){};TOWN.lv3=null;ART.key='';try{for(const k in TL)TL[k].id+='m'}catch(e){}resize();P.x=80;SAY=null;return JSON.stringify({U,GY,SW,SH,OLW,len:TOWN.len,vw:VW})})()`)}));
+  await p.addStyleTag({content:'body>*:not(canvas){visibility:hidden!important}'});await p.waitForTimeout(2600);await p.evaluate(()=>__t.X('SAY=null;1'));await p.waitForTimeout(150);await p.screenshot({path:(process.env.OUT||'/tmp/world')+'/valley.png'});await br.close()})();
