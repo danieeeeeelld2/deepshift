@@ -12,7 +12,7 @@ This page is that plan: what comes after what, and where every earlier request h
 |---|---|---|
 | 1 | The corrections of the rule check: a quick second tap never pays and never turns him round at a door, a turned phone in a fight, belt pictures on a slow phone, the King's plate and skulls, the Forge's numbers, one name for the held blow | ✓ pushed 25 December |
 | 2 | The town's mole speaks his own mole language, with a voice and gestures (asked for twice) | being built |
-| 3 | The last of the three lists of the rule check: whatever concerns things that stay | when it arrives |
+| 3 | The last of the three lists of the rule check: the ring of the digging never lies over his face, what better drills give is written like every other number ("+1 coin", not "+0.8"), the book in the potion shop keeps its words clear of each other on the smallest phones, he doesn't walk out of the picture at a floor's left end | ✓ pushed 25 December |
 
 ## B. The world, shown first (his step 1)
 

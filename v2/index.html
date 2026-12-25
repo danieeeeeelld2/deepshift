@@ -2394,7 +2394,7 @@ function powerTap(v){const ph=RG.ph,p=pwr();if(RG.tap===RG.n||ph<.15||ph>1)retur
     float(v.x-P.face*.2,1.7,'+'+fmt(y),'#ffe08a',1);if(RG.streak>1&&p.st)float(v.x+P.face*.3,2.5,'Power x'+RG.streak,'#c6f08a');pluck(.5,RG.streak-1);return true}
   const lost=RG.streak>1;RG.ok=RG.streak=0;RG.miss={t0:RG.t0,s:lost?'Streak lost':ph<PWG?'Too early':'Too late',lost};snd('slip',lost?1:.75);return false}
 // the ring lies on the middle of the rock; when he works from close by it moves to the free side of it, so that he never stands before it
-const ringX=v=>{const d=P.x-v.x;return v.x-Math.sign(d)*clamp(.88-Math.abs(d),0,.4)};
+const ringX=v=>{const d=P.x-v.x;return v.x-Math.sign(d)*clamp(1-Math.abs(d),0,.56)};
 function drawPowerRing(t){if(!F||FT||!atWork()||cur>=100)return;const v=F.veins[cur];tf((ringX(v)-camX)*U,GY-.62*U,U,()=>{const gr=pwR(PWG),ph=RG.ph,done=RG.tap===RG.n,hit=!done&&Math.abs(ph-PWG)<=PWW(),u=(performance.now()-RG.t0)/1000,ok=done&&RG.ok,A=done?ok?1-u/.35:0:ph>PWG+PWW()?1-(ph-PWG-PWW())/(1-PWG-PWW()):Math.min(1,ph/.12),r=ok?gr*(1+.5*u):pwR(ph);
   // two hoops, each with the outline of everything that carries a message: the gold one waits on the rock, the pale one closes on it. It shows once it is near the rock, so it never lies over rails and buttons
   const hoop=(r,w,c)=>{const p=CIR(0,0,r);g.lineWidth=w+1.42*MSGW*OLW/K;g.strokeStyle=OUT;g.stroke(p);g.lineWidth=w;g.strokeStyle=c;g.stroke(p)};
@@ -3831,7 +3831,7 @@ function enterFloor(D,byLift,dir){if(room)leaveRoom(1);const lad=byLift===2,lft=
 // harder steel from the Forge: the smith's bits are fitted on this floor's rigs when you arrive (by lift: when he has come to his vein), with the milestone fanfare
 function newBits(){const D=F.D,fd=M.forge.steel,df=M.dfit||(M.dfit={});if((df[D]||0)<fd&&F.veins.some(v=>v.lv)){const nw=performance.now();F.veins.forEach(v=>{if(v.lv){v.fan=nw;v.fanS=1;float(v.x,rigTop(v)+.5,'Better drill!','#c6f08a',1)}});setTimeout(()=>mSay("The smith's new drill bits, fitted on every rig.",3.6),900)}df[D]=fd}
 // at the vein he worked last on this floor, or at its first one
-function besideVein(){const v=F.veins[M.wv[F.D]|0];if(v){P.x=clamp(v.x-VSIDE,.5,F.len-.5);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW))}}
+function besideVein(){const v=F.veins[M.wv[F.D]|0];if(v){P.x=clamp(v.x-VSIDE,.8,F.len-.8);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW))}}
 function floorNews(D){if(!M.fseen[D]){M.fseen[D]=1;banner('Floor '+D,D===M.deep?'Your deepest floor':'Deepest: floor '+M.deep);snd('joy')}}
 function nextFloor(){
   const D=F.D+1;
@@ -4392,7 +4392,7 @@ function drawForgeRoom(t,u,fy){
 }
 // what the anvil offers stands beside it on a stake, so that nothing hides the anvil: better drills, how many coins a second they add, and the price. Tap the anvil or the tag to have them made.
 // On a low screen there is no floor free beside the anvil, and it stands before the wall between hearth and rack
-function steelTag(L,hp,u){const {hx,hy,hs}=L,l=M.forge.steel,a=allRate(),r=steelR(l),rows=['Better drills',a>0?`+${fmtP(a*.6/(1+.6*l))} coins/s`:'more coins'],q=((hp-.78)%1+1)%1/.8,sk=room.shake?rand(-room.shake,room.shake):0;
+function steelTag(L,hp,u){const {hx,hy,hs}=L,l=M.forge.steel,a=allRate(),r=steelR(l),rows=['Better drills',a>0?'+'+cps(fmtP(a*.6/(1+.6*l))):'more coins'],q=((hp-.78)%1+1)%1/.8,sk=room.shake?rand(-room.shake,room.shake):0;
   let fs=L.low?L.fs:Math.round(L.fs*.86);const wa=L.hr+1.13*u,wb=L.rk.x0-.06*L.rk.v-9,W=()=>Math.max(offerW(rows,{ore:r.ore},fs),offerW(rows,{ore:[0,0,0,0],gems:r.gems},fs)),rs=2+[r.gems,r.ore.some(n=>n)].filter(n=>n).length;
   if(L.low)while(fs>10&&W()>wb-wa)fs--;
   const tw=W(),cx=L.low?(wa+wb)/2:Math.min(SW-8-tw/2,Math.max(hx+(SMA.x+.3)*hs+8+tw/2,L.hr+.6*u+tw/2)),ft=L.low?L.fy+.1*u:hy+(L.land?.12:.035)*hs,b=ft-(L.low?.42:.24)*u,top=b-rs*Math.round(fs*1.24)-Math.round(fs*.42)-fs*.62;
@@ -5471,13 +5471,13 @@ function apBook(L,t){const B=L.book,V=room.ap,k=SPK[V.pg],S=SPELL[k],own=!!M.spl
   // the left page: the spell, painted
   tf((x0+B.cx)/2,y0+H*.44,H*.68,()=>spellArt(k));
   // the right page: its name, one line on what it does; at the foot its price, or a ribbon (take it along, or it is on the belt)
-  const rx=(B.cx+x1)/2+1.5*z,pw=x1-B.cx-18*z,fs=Math.round(clamp(H*.125,15,40)),cr=capR();let f2=Math.round(fs*.86);g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=INK;g.font=`700 ${fs+2}px ${FONT}`;g.fillText(S.n,rx,y0+H*.17+(fs+2)*cr);
-  // three lines at most: a longer text is set a little smaller
-  let ln;const wrap=()=>{g.font=`italic 600 ${f2}px ${FONT}`;ln=[];let l='';KTSAY[k].split(' ').forEach(w=>{const q=l?l+' '+w:w;if(g.measureText(q).width>pw&&l){ln.push(l);l=w}else l=q});ln.push(l)};for(wrap();ln.length>3&&f2>12;wrap())f2--;
-  g.fillStyle='#4a3424';g.textAlign='center';ln.forEach((s,i)=>g.fillText(s,rx,y0+H*.445+(i-(ln.length-1)/2)*f2*1.14+f2*cr));
-  const sy=Math.min(y1-H*.17,y1-36*z);// clear of the turned-up corner
+  const rx=(B.cx+x1)/2+1.5*z,pw=x1-B.cx-18*z,fs=Math.round(clamp(H*.125,15,40)),cr=capR();let f2=Math.round(fs*.86);g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=INK;g.font=`700 ${fs+2}px ${FONT}`;g.fillText(S.n,rx,y0+H*.15+(fs+2)*cr);
+  // it stands between the name and what is at the foot of the page: a longer text is set a little smaller until it fits
+  const sy=Math.min(y1-H*.18,y1-40*z),ta=y0+H*.15+(fs+2)*.56,tb=sy-Math.max(14.5*z,fs*.95+3);// the foot: clear of the turned-up corner
+  let ln;const wrap=()=>{g.font=`italic 600 ${f2}px ${FONT}`;ln=[];let l='';KTSAY[k].split(' ').forEach(w=>{const q=l?l+' '+w:w;if(g.measureText(q).width>pw&&l){ln.push(l);l=w}else l=q});ln.push(l)};for(wrap();(ln.length>3&&f2>12||ln.length*f2*1.14>tb-ta)&&f2>7;wrap())f2--;
+  g.fillStyle='#4a3424';g.textAlign='center';ln.forEach((s,i)=>g.fillText(s,rx,(ta+tb)/2+(i-(ln.length-1)/2)*f2*1.14+f2*cr));
   if(!own){const pr=splPrice(k),ok=M.coins>=pr,cf=V.cf===k;if(cf)lglow(rx,sy,34*z,'#ffd890',.6);priceTagC(rx,sy,pr,ok,fs-3,pw-30*z)}
-  else{const c=rd?'#c9a24a':'#7e9a6a',s=rd?'On your belt':'Take it';g.font=`700 ${fs-2}px ${FONT}`;const rw=(g.measureText(s).width+26*z)/z;
+  else{const c=rd?'#c9a24a':'#7e9a6a',s=rd?'On your belt':'Take it';g.font=`700 ${fs-2}px ${FONT}`;const rw=(g.measureText(s).width+24*z)/z;
     tf(rx,sy,z,()=>{const rb=PL([-rw/2,-11,rw/2,-11,rw/2-6,0,rw/2,11,-rw/2,11,-rw/2+6,0]);cel(rb,c,{sd:2,lw:1})});g.fillStyle=rd?'#3e2a1c':'#24301c';g.textAlign='center';g.fillText(s,rx,sy+(fs-2)*cr)}
   g.restore();
   // turned-up corners to turn the page, and a dot for every page
@@ -5735,7 +5735,7 @@ function update(dt){
   if(scene==='mine'&&F){crStep(dt);if(FT)return;const wd=wdOf(F.D);if(!wd.w&&M.tutF&&(wd.wk=(wd.wk||0)+dt*rMul('nz'))>(wd.T=wd.T||rand(200,320)))moveIn(F.D)}
   cur=nearest();
   if(scene==='mine'&&crCome()){if(!P.mv&&P.st>.2)P.face=CR.w.x>P.x?1:-1}
-  else if(scene==='mine'&&F&&P.st>=DW+.1&&cur!==null&&cur<100&&Math.abs(P.x-F.veins[cur].x)<VNEAR)P.set=clamp(F.veins[cur].x+P.face*VGO,.5,F.len-.5);
+  else if(scene==='mine'&&F&&P.st>=DW+.1&&cur!==null&&cur<100&&Math.abs(P.x-F.veins[cur].x)<VNEAR)P.set=clamp(F.veins[cur].x+P.face*VGO,.8,F.len-.8);
   else if(scene==='mine'&&F&&P.st>=DW+.1&&cur===500&&F.chunk&&Math.abs(P.x-F.chunk.x)<.7)P.set=besideCh(P.face);
   if(scene==='hall'){if(HC&&Math.abs(P.x-HC.px)>.3)HC=null;if(ix||P.roll)P.wk=1;else if(P.target!==null)P.wk=0;else if(P.wk&&P.st>.12){P.wk=0;if(!HC)hallStand()}if(ix<0&&P.x<=hallLay().ex[0].x-.36){leaveHall();return}}
   if(scene==='mine'&&F&&!F.done){
@@ -9495,7 +9495,7 @@ function fLoad(){LO={w:AW[M.wpn]?M.wpn:'pick',e:M.inf[M.wpn]==='venom'?'venom':n
 const relFit=L=>Object.assign(L.map(r=>({k:r.k,v:relV(r.k,r.lb),n:0})),{glass:L.some(r=>r.cu==='glass')}),fBelt=()=>relFit(carried());
 function startFight(w,came){w=w||curW();if(!w||FT||TRP||!F)return;const D=F.D,H=FHARD(D),side=w.x>=P.x?1:-1,c=w.g?null:crKeep(),L=c&&c.w===w&&c.m.some(m=>Math.abs(m.x-w.x)<.02)?c.m:null;
   fLoad();const n=pMaxHp();if(w.tut)H.w*=1.9;if(w.g){H.hp*=H.g[0];H.d*=H.g[1];H.gap*=H.g[2]}
-  A=FT=aNew({w,D,side,zk:0,phase:'fight',R:H,round:H.rd,dm:10*H.d*(w.tut?.5:w.own||1),lo:.05,hi:F.len-.05,k:fPow(),hs:n/100,rn:cursed('sever')?2:AQ.roll.n,pkf:M.forge.steel|0,edg:(M.wlv[M.wpn]||0)/HONEMAX,rel:fBelt(),onPw:k=>(M.used=M.used||{})[k]=1,cam:fCam,out:fOut,call:fCall,onKill:fKill,thud:fThud,
+  A=FT=aNew({w,D,side,zk:0,phase:'fight',R:H,round:H.rd,dm:10*H.d*(w.tut?.5:w.own||1),lo:.35,hi:F.len-.35,k:fPow(),hs:n/100,rn:cursed('sever')?2:AQ.roll.n,pkf:M.forge.steel|0,edg:(M.wlv[M.wpn]||0)/HONEMAX,rel:fBelt(),onPw:k=>(M.used=M.used||{})[k]=1,cam:fCam,out:fOut,call:fCall,onKill:fKill,thud:fThud,
     holds:!!(w.g||w.tut||w.own),soft:!w.g&&!w.el,drops:[],holes:[],gems:0,kills:0,les:w.tut?{s:0}:null,away:fAway(L?L[0].home:w.x),p:{x:P.x,face:P.roll?P.roll.dir:side,fr:P.fr,hp:n,max:n,roll:P.roll&&!w.g?{t:P.roll.t,dir:P.roll.dir,x0:P.x,perf:0}:null}});
   // each of them comes from where it stood
   kindsOf(w).forEach((k,i)=>{const el=w.el&&!i?1:0,m=L&&L[i],x=m?m.x:w.x+side*i*.9,f=aMkFoe(k,x,x>P.x?-1:1,0,10*H.hp*fPack(w.c,el),{el,i,boss:EN[k].boss||0,st:'walk',em:1,home:m?m.home:w.x+side*i*.9,wear:wornBy(w,i)});
@@ -9849,7 +9849,7 @@ function start(d){
     M.deep=Math.max(1,M.deep|0);if(!M.cv31){M.charV=31;M.cv31=1}if(!M.cv2){M.charV=2;M.cv2=1}if(!M.ev2){M.eyeV=2;M.ev2=1}if(!M.fv4){M.fontV=4;M.fv4=1}
     M.wd=Object.assign({},s.M.wd);const okT=L=>{const q=(L||[]).filter(r=>RELIC[r.k]);return q.length?q:null};for(const D in M.wd){const w=M.wd[D]&&M.wd[D].w;if(w){delete w.wn;if(w.tk)w.tk=okT(w.tk)}}if(M.gt)for(const D in M.gt)M.gt[D]=okT(M.gt[D])||[];
     off=offPay();
-    if(s.scene==='mine'&&s.fD>=1&&s.fD<=M.deep){mkR();scene='mine';F=R.F=genFloor(s.fD);WD=F;P.calm=performance.now()+4000;P.x=clamp(s.px||4.1,.5,F.len-.5);M.at=s.fD}}
+    if(s.scene==='mine'&&s.fD>=1&&s.fD<=M.deep){mkR();scene='mine';F=R.F=genFloor(s.fD);WD=F;P.calm=performance.now()+4000;P.x=clamp(s.px||4.1,.8,F.len-.8);M.at=s.fD}}
   if(!WD){WD=TOWN;scene='town';P.x=TOWN.B[2].x-.9}
   resize();camX=clamp(P.x-VW/2,0,Math.max(0,worldLen()-VW));
   if(!M.intro){M.intro=1;save()}

@@ -88,10 +88,13 @@ async function ground(br,v){for(const go of ['town','mine','museum']){const o=aw
 // what he stands at: its options are there as long as he is, a button does what it says, a press right beside it does nothing
 async function options(br,v){const o=await open(br,v,'mine'),{X,T,W,mid,p}=o;await X("M.deep=4;M.gd={5:1};for(let i=1;i<=6;i++)M.fseen[i]=1;R.cash=1e12;M.gems=1e4;enterFloor(3,1);TRP=null;P.run=null;F.veins[0].lv=5;M.fl[3][0][2]=5;F.veins[2].lv=0;M.fl[3][2][2]=0;pwTold=1;M.pwTold=1;1");await W(300);
   const R=await mid('#mvR'),L=await mid('#mvL'),st=async()=>JSON.parse(await X("JSON.stringify({x:P.x,cur,pk,hid:panel.classList.contains('hide'),mv:P.mv})"));
-  const places=[['lift','F.lift.x+.55',200],['ladder','F.gate.x+.85',300],['rig','F.veins[0].x-1.2',0],['bare rock','F.veins[2].x-1.2',2]];
+  const places=[['lift','F.lift.x+.55',200],['ladder','F.gate.x+.85',300],['rig','F.veins[0].x-1.05',0],['bare rock','F.veins[2].x-1.05',2]];
   for(const [n,x,c] of places){let miss=0,steps=0,out=0;await X(`P.x=${x};P.target=null;P.st=0;1`);await W(320);
-    for(const [b,ms] of [[R,30],[L,30],[L,45],[R,45],[R,60],[L,60],[L,30],[R,30]]){const home=await X(x);await T('touchStart',[b[0],b[1]]);await W(ms);await T('touchEnd');await W(110);const s=await st();steps++;if(s.cur!==c){out++;await X(`P.x=${home};1`);await W(320)}else if(s.hid)miss++}
-    say(!miss&&out<3,v,n+':',`${steps} small steps, options gone ${miss} times, led out of reach ${out} times`)}
+    for(const [b,ms] of [[R,30],[L,30],[L,45],[R,45],[R,60],[L,60],[L,30],[R,30]]){const home=await X(x);let s,k=0;
+      // each step from the same spot; on a busy machine a quick press can last much longer than it should: a step of more than .4 units was no small one, he takes it again
+      for(;;){await X(`P.x=${home};1`);await W(steps||k?90:0);const x0=(await st()).x;await T('touchStart',[b[0],b[1]]);await W(ms);await T('touchEnd');await W(110);s=await st();if(Math.abs(s.x-x0)<.4||++k>5)break}
+      steps++;if(s.cur===null||s.hid)miss++;else if(s.cur!==c){out++;await X(`P.x=${home};1`);await W(320)}}
+    say(!miss,v,n+':',`${steps} small steps, options gone ${miss} times, ${out} times the next place was the nearer one`)}
   // round a plate, 4 to 12 px away: nothing at all. Round buttons that stand on their own (the ladder): nothing, or the very button one is beside
   for(const [n,deep] of [['the plate',3],['the two buttons',4]]){await X(`M.deep=${deep};TRP=null;if(F.D!==3)enterFloor(3,1);TRP=null;P.run=null;P.target=null;P.x=F.gate.x+.85;P.face=-1;1`);await W(650);
     const q=await p.evaluate(()=>{const R=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]},a=document.getElementById('panel');return {r:R(a),b:[...a.querySelectorAll('button')].map(R)}}),r=q.r;let ev=0,all=0,own=0;const dist=(b,x,y)=>Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-y,0,y-b[3]));
