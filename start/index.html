@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Deepshift Start</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=2">
+<link rel="icon" href="../icons/icon-192.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deepshift Start">
+<style>html,body{margin:0;height:100%;background:#2a1a10}p{margin:0;padding:42vh 24px 0;text-align:center;font:700 20px/1.35 Georgia,serif;color:#ecd9b0}</style>
+</head>
+<body>
+<p id="msg"></p>
+<script>
+// Deepshift Start: the game as somebody sees it who has just installed it. Nothing of the game stands here: the page fetches the newest v2 each time it is opened and starts it
+// with STARTING set, which gives a brand-new game that is never saved (GO='new' in v2/index.html) and leaves every other save alone. Whoever leaves the page and comes back
+// begins again from the first moment. It needs a web server (GitHub Pages, python3 -m http.server); it does not open from file://
+(function(){
+  var msg=document.getElementById('msg');
+  function load(){msg.textContent='';
+    fetch('../v2/index.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw r.status;return r.text()}).then(function(s){
+      var put=function(a,b){if(s.indexOf(a)<0)throw 'missing: '+a;s=s.replace(a,function(){return b})};
+      put('<head>','<head><base href="../v2/"><script>window.STARTING=1;(function(){var away=0;document.addEventListener("visibilitychange",function(){if(document.hidden){away=1;document.documentElement.style.visibility="hidden"}else if(away)location.reload()});addEventListener("pageshow",function(e){if(e.persisted)location.reload()})})()<\/script>');
+      put('<title>Deepshift v2</title>','<title>Deepshift Start</title>');
+      put('href="manifest.webmanifest"','href="../start/manifest.webmanifest"');
+      put('content="Deepshift v2"','content="Deepshift Start"');
+      document.open();document.write(s);document.close();
+    }).catch(function(e){console.error(e);msg.textContent='The game could not be loaded. Tap to try again.';document.onclick=function(){document.onclick=null;load()}});
+  }
+  load();
+})();
+</script>
+</body>
+</html>
