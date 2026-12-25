@@ -3614,7 +3614,7 @@ function genFloor(D){
 // how loud each sound is in the mix. The clips themselves are all levelled alike; footsteps and small life stay far back,
 // and the sounds of a fight stay low, so that many of them at once never weigh on the ear
 const SV={stD:.085,stS:.085,stM:.1,stB:.15,stR:.07,land:.3,roll:.42,swL:.2,swM:.24,swH:.3,pick:.31,pickP:.43,glance:.34,slip:.24,crack:.5,rubble:.6,dig:.38,
-  hit:.5,hitH:.6,hitC:.62,cut:.46,ham:.6,block:.5,parry:.6,guard:.24,shbrk:.55,chg:.34,stag:.34,perf:.45,hurt:.36,eff:.18,puff:.12,
+  hit:.5,hitH:.6,hitC:.62,cut:.46,ham:.6,block:.5,parry:.6,guard:.24,shbrk:.55,chg:.34,stag:.34,perf:.45,hurt:.4,hurtH:.46,eff:.18,puff:.12,
   ratA:.2,ratH:.15,ratD:.24,ratC:.26,bruA:.28,bruC:.26,bruH:.2,bruD:.32,kinA:.32,kinC:.3,kinH:.22,kinD:.4,kinL:.34,stomp:.45,
   boom:.62,splat:.42,fuse:.12,slam:.62,smoke:.4,stoneUp:.42,fire:.44,fireL:.62,cloud:.36,bolt:.56,zap:.36,heal:.46,drink:.42,glass:.3,
   ui:.28,no:.26,coin:.3,buy:.42,pay:.5,equip:.3,charm:.36,page:.38,unlock:.5,doorO:.36,doorC:.32,lever:.5,lift:.5,liftL:.6,gate:.34,anv:.31,forge1:.62,rig:.5,rigUp:.38,
@@ -3632,7 +3632,7 @@ let SB=null,SBUS=null,SLIVE=0,SACT=0;const SLT={},STK={};
 const VOL=(()=>{try{const v=JSON.parse(localStorage.getItem('deepshift-sound'));if(v&&v.s>=0&&v.m>=0)return{s:Math.min(1,v.s),m:Math.min(1,v.m)}}catch(e){}return{s:.7,m:.7,n:1}})(),volGain=v=>v>0?(v/.7)**2:0;
 function volSet(k,v){VOL[k]=v;delete VOL.n;if(k==='s'&&SBUS)SBUS.gain.setTargetAtTime(volGain(v),ac.currentTime,.02)}
 function volKeep(){try{localStorage.setItem('deepshift-sound',JSON.stringify({s:+VOL.s.toFixed(3),m:+VOL.m.toFixed(3)}))}catch(e){}}
-function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='../v2/sfx.js?v=10';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
+function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='../v2/sfx.js?v=11';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
 // decoding needs no tap, so the very first tap can already be heard
 function sndDec(){if(SB||!window.SFXD)return;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc;try{dc=OC?new OC(1,64,44100):ac}catch(e){dc=ac}if(!dc)return;
   SB={};const D=window.SFXD,q=[];for(const k in D)D[k].forEach((b,i)=>q.push([k,i,b]));window.SFXD=null;
@@ -7978,7 +7978,7 @@ function aHitP(f,a){const p=A.p;f.hit=1;
   if(p.sh>0){const s=Math.min(p.sh,d);p.sh-=s;d-=s;aDmg(f,Math.max(1,s/A.hs*.5*aPow()),{thorn:1});aPop(p.x,1.36,'Blocked',ACO.say,.26,1);snd('block');if(p.sh<=0){p.shT=0;snd('shbrk',.8);aBurst(p.x,.8,'#a8a090',12)}if(d<=0){p.inv=.35;A.shake=Math.max(A.shake,4);return}}
   if(A.rel.glass)d=Math.max(d,p.max*.4);// a cursed relic: whatever gets through takes at least 40
   A.taken=(A.taken||0)+d;p.hp=Math.max(0,p.hp-d);if(A.pw)p.mana=Math.min(100,p.mana+10);p.inv=p.hi=.7;p.hurt=.3;p.sw=null;p.ch=null;p.swQ=0;p.cast=null;p.hop=null;p.kb=(Math.sign(p.x-f.x)||f.face)*a.kb;
-  A.shake=Math.max(A.shake,a.d>20?10:6);A.flash=.35;aPop(p.x,1.38,'-'+num(d),ACO.hurt,.33);snd('hurt',a.d>20?1.15:1);if(p.hp<=0)aEnd('lost')}
+  A.shake=Math.max(A.shake,a.d>20?10:6);A.flash=.35;aPop(p.x,1.38,'-'+num(d),ACO.hurt,.33);snd(a.d>20?'hurtH':'hurt');if(p.hp<=0)aEnd('lost')}
 function aStep(f,v,dt){const p=A.p,r=aR(f);let nx=f.x+v*dt;const mn=r+.28;if(A.wall&&A.wall.t<6){const w=A.wall.x,q=r+.2;if(Math.abs(nx-w)<q&&Math.abs(f.x-w)>=q-1e-3)nx=w+(f.x>w?q:-q)}
   if(!p.roll&&Math.abs(nx-p.x)<mn&&Math.abs(f.x-p.x)>=mn-1e-3)nx=p.x+(f.x>p.x?mn:-mn);
   A.foes.forEach(o=>{if(o===f||!aSolid(o))return;const m2=r+aR(o);if(Math.abs(nx-o.x)<m2&&Math.abs(f.x-o.x)>=m2-1e-3)nx=o.x+(f.x>o.x?m2:-m2)});
@@ -8740,7 +8740,7 @@ const GOTO={mine(){M.deep=5;M.askNx=Date.now()+6e4;M.fl[3]=[[0,0,0],[1,0,1],[0,1
   // the creature that beat him, with three of his charms on
   if(at==='thief'){hallFill();const tk=['toad','bell','canary','fork','mirror','tooth'].map(k=>M.inv.find(r=>r.k===k&&!r.cu)).filter(Boolean).slice(0,3);M.inv=M.inv.filter(r=>!tk.includes(r));M.carry=[];RA=null;putCr(3,{k:'brute',c:1,el:0,tut:0,af:null,tk},F.veins[0].x+1.5)}
   // somebody who lives there and sees him from afar
-  if(at==='rats'||at==='mole')putCr(3,at==='mole'?{k:'brute',c:1,el:0,tut:0,af:null}:{k:'rat',c:2,el:0,tut:0,af:null},F.veins[1].x+1.35)
+  if(at==='rats'||at==='mole'){putCr(3,at==='mole'?{k:'brute',c:1,el:0,tut:0,af:null}:{k:'rat',c:2,el:0,tut:0,af:null},Math.min(F.veins[1].x+1.35,P.x+CSEE()-.3));P.calm=performance.now()+1300}
   const x={lift:F.lift.x+.62,way:F.gate.x+.85,elite:F.gate.x+1.6,thief:F.gate.x+1.6}[at];if(x){P.x=x;camX=clamp(x-VW/2,0,Math.max(0,F.len-VW))}},town(){const at=new URLSearchParams(location.search).get('at');M.askNx=Date.now()+6e4;
   // back after a night away
   if(at==='night'){M.lastT=Date.now()-9*36e5;awaySay(offPay(),700);M.lastT=Date.now();P.x=CARTX-1.3;P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));return}

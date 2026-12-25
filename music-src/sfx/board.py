@@ -6,7 +6,7 @@ sv=re.search(r"const SV=\{(.*?)\};",open('v2/index.html',encoding='utf-8').read(
 SV={k:float(v) for k,v in re.findall(r"(\w+):([\d.]+)",sv)}
 G=[('הליכה',[('stD','בעיירה'),('stS','במוזיאון'),('stM','במכרה'),('stR','חולדה רצה'),('stB','יצור כבד צועד'),('land','ירידה לקומה')]),
 ('תנועה בקרב',[('roll','גלגול'),('swM','הנפת פיקקס'),('swL','הנפת פגיונות'),('swH','הנפה כבדה'),('eff','הכורה מתאמץ'),('guard','הרמת מגן'),('puff','נגמרה הנשימה'),('chg','מכה כבדה מוכנה')]),
-('מכות',[('hit','פיקקס פוגע'),('ham','פטיש פוגע'),('cut','פגיון חותך'),('hitH','מכה כבדה'),('hitC','מכה קריטית'),('glance','על שריון אבן'),('shbrk','שריון נשבר'),('crack','סדק גדול'),('stag','יצור מתנדנד'),('block','חסימה'),('parry','הדיפה מושלמת'),('perf','התחמקות מושלמת'),('hurt','הכורה נפגע')]),
+('מכות',[('hit','פיקקס פוגע'),('ham','פטיש פוגע'),('cut','פגיון חותך'),('hitH','מכה כבדה'),('hitC','מכה קריטית'),('glance','על שריון אבן'),('shbrk','שריון נשבר'),('crack','סדק גדול'),('stag','יצור מתנדנד'),('block','חסימה'),('parry','הדיפה מושלמת'),('perf','התחמקות מושלמת'),('hurt','הכורה נפגע'),('hurtH','הכורה נפגע ממכה כבדה')]),
 ('יצורים',[('ratA','חולדה תוקפת'),('ratH','חולדה נפגעת'),('ratC','חולדה קוראת לעזרה'),('ratD','חולדה נופלת'),('bruA','Mole Brute תוקף'),('bruC','Mole Brute מסתער'),('bruH','Mole Brute נפגע'),('bruD','Mole Brute נופל'),('kinA','Burrow King תוקף'),('kinC','Burrow King מסתער'),('kinH','Burrow King נפגע'),('kinL','Burrow King קורא לחולדות'),('kinD','Burrow King נופל'),('dig','יצור חופר'),('stomp','חבטה ברצפה')]),
 ('יכולות, לחשים ושיקויים',[('slam','Ground Slam'),('smoke','Smoke Step'),('stoneUp','Rock Shield, Stone Wall'),('boom','פיצוץ'),('fuse','פתיל'),('splat','רעל מתפוצץ'),('zap','ניצוצות'),('heal','Second Wind'),('fire','Fireball יוצא'),('fireL','Fireball פוגע'),('cloud','Venom Cloud'),('bolt','ברק'),('drink','שתיית שיקוי'),('glass','בקבוק')]),
 ('כרייה וכסף',[('pick','פיקקס על סלע'),('pickP','מכת כוח'),('slip','מכה שהחליקה'),('rubble','אבנים נופלות'),('rig','מקדחה נבנית'),('rigUp','מקדחה משתדרגת'),('coin','מטבע'),('pay','הרבה מטבעות'),('buy','קנייה'),('gem','אבן חן')]),
@@ -25,13 +25,16 @@ if len(sys.argv)>1:
     CH=[k for k in B if k in A and any(abs(a-b)>1.5 for a,b in zip(lv(A[k],SO[k]),lv(B[k],SV[k])))];J=js(was('v2/sfx.js'))
     OLD={'sv':{k:SO[k] for k in CH},'d':{k:J[k][:3] for k in CH}};open('sounds/old.js','w').write('window.OLD='+json.dumps(OLD,separators=(',',':'))+';\n');print(len(CH),'sounds were changed, %.0f KB'%(os.path.getsize('sounds/old.js')/1024),' '.join(CH))
 CH=set(OLD['d']) if OLD else set()
-n=0;h='';LATE=['bruC','kinC','slip','splat','gate'];tot=sum(len(l) for _,l in G)-len(LATE)# sounds added later are numbered after all the others, so a number never changes its sound
+n=0;h='';LATE=['bruC','kinC','slip','splat','gate','hurtH'];tot=sum(len(l) for _,l in G)-len(LATE)# sounds added later are numbered after all the others, so a number never changes its sound
 for t,l in G:
     h+=f'<h2>{t}</h2><div class="g">'
     for k,s in l:
         late=k in LATE;n+=not late;h+=f'<button{" class=ch" if k in CH else ""} data-k="{k}"><b>{tot+1+LATE.index(k) if late else n}</b><span>{s}</span></button>'
     h+='</div>'
 used={k for _,l in G for k,_ in l};print('not on the page:',sorted(set(SV)-used),'· unknown:',sorted(used-set(SV)))
+# sounds/hurt.js: other versions of the miner's voice, for Daniel to choose from (25 December 2026); without that file the page goes without them
+HU=os.path.exists('sounds/hurt.js')
+PICK='<h2 id="hurt">הקול כשהכורה נפגע</h2><p>כל לחיצה משמיעה את הבא בתור.</p><div class="g">'+''.join(f'<button data-h="{k}">{"<b>"+b+"</b>" if b else ""}<span>{t}</span></button>' for k,b,t in (('now','א','עכשיו במשחק'),('heavy','א','עכשיו, מכה כבדה'),('before','','איך שזה היה קודם'),('b','ב','גרסה אחרת: יותר מכה, פחות קול'),('c','ג','גרסה אחרת: נמוכה יותר'),('g','ד','רוטן לתוך הזקן (לא במשחק)')))+'</div>' if HU else ''
 page='''<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -58,23 +61,25 @@ button.ch:after{content:"";flex:none;margin-inline-start:auto;width:14px;height:
 </style>
 </head>
 <body>
-<main><h1>כל הצלילים של Deepshift</h1><p>לחיצה משמיעה את הצליל בעוצמה שלו במשחק. לא מתאים? כתוב לי את המספר.</p><p id="s">טוען...</p>'''+('<p>נקודה ירוקה: צליל שהשתנה בבדיקת התדרים. עם שני הכפתורים אפשר להשוות.</p><div class="sw"><button data-w="0" class="on">עכשיו</button><button data-w="1">קודם</button></div>' if OLD else '')+h+'''</main>
-<script src="../v2/sfx.js?v=10"></script>
-<script>
+<main><h1>כל הצלילים של Deepshift</h1><p>לחיצה משמיעה את הצליל בעוצמה שלו במשחק. לא מתאים? כתוב לי את המספר.</p><p id="s">טוען...</p>'''+('<p>נקודה ירוקה: צליל שהשתנה בבדיקת התדרים. עם שני הכפתורים אפשר להשוות.</p><div class="sw"><button data-w="0" class="on">עכשיו</button><button data-w="1">קודם</button></div>' if OLD else '')+PICK+h+'''</main>
+<script src="../v2/sfx.js?v=11"></script>
+'''+('<script src="hurt.js?v=1"></script>\n' if HU else '')+'''<script>
 const SV='''+json.dumps(SV,separators=(',',':'))+''',B={},last={};let ac=null,bus=null;
 const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dc=new OC(1,64,44100),q=[];let left=0;
 for(const k in SFXD)SFXD[k].forEach(b=>q.push([k,b]));left=q.length;
-let was=0;const W={},wl=(k,g)=>{if(W[k])return g();const L=OLD.d[k];let m=L.length;W[k]=[];L.forEach((t,i)=>{const s=atob(t),a=new Uint8Array(s.length);for(let j=0;j<s.length;j++)a[j]=s.charCodeAt(j);const e=()=>{if(!--m)g()};dc.decodeAudioData(a.buffer,b=>{const c=b.getChannelData(0);let j=0;while(j<c.length&&Math.abs(c[j])<.012)j++;W[k][i]={b,o:Math.max(0,j-60)/b.sampleRate};e()},e)})};
+let was=0;const W={},wl=(k,L,g)=>{if(W[k])return g();let m=L.length;W[k]=[];L.forEach((t,i)=>{const s=atob(t),a=new Uint8Array(s.length);for(let j=0;j<s.length;j++)a[j]=s.charCodeAt(j);const e=()=>{if(!--m)g()};dc.decodeAudioData(a.buffer,b=>{const c=b.getChannelData(0);let j=0;while(j<c.length&&Math.abs(c[j])<.012)j++;W[k][i]={b,o:Math.max(0,j-60)/b.sampleRate};e()},e)})};
 const fin=()=>{if(--left<=0)document.getElementById('s').textContent='הצעדים שקטים בכוונה.'};
 function nx(){const j=q.shift();if(!j)return;const s=atob(j[1]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
  const p=dc.decodeAudioData(a.buffer,b=>{const c=b.getChannelData(0);let i=0;while(i<c.length&&Math.abs(c[i])<.012)i++;(B[j[0]]=B[j[0]]||[]).push({b,o:Math.max(0,i-60)/b.sampleRate});fin();nx()},()=>{fin();nx()});if(p&&p.catch)p.catch(()=>{})}
 for(let i=0;i<5;i++)nx();
 document.querySelectorAll('.sw button').forEach(e=>e.onclick=()=>{was=+e.dataset.w;document.querySelectorAll('.sw button').forEach(o=>o.classList.toggle('on',o===e));if(was&&!window.OLD){const s=document.createElement('script');s.src='old.js?v=1';document.head.appendChild(s)}});
-document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{
+const wake=()=>{
  if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch(_){}
  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=5;c.attack.value=.003;c.release.value=.16;bus=ac.createGain();bus.connect(c).connect(ac.destination)}
- if(ac.state!=='running')ac.resume();const k=e.dataset.k,old=was&&window.OLD&&OLD.d[k],go=()=>{const L=old?W[k]:B[k];if(!L)return;const i=((last[k]??-1)+1)%L.length;last[k]=i;
- const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i].b;g.gain.value=old?OLD.sv[k]:SV[k];s.connect(g).connect(bus);s.start(0,L[i].o);e.classList.add('on');s.onended=()=>e.classList.remove('on')};old?wl(k,go):go()});
+ if(ac.state!=='running')ac.resume()},
+say=(e,k,L,v)=>{if(!L)return;const i=((last[k]??-1)+1)%L.length;last[k]=i;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i].b;g.gain.value=v;s.connect(g).connect(bus);s.start(0,L[i].o);e.classList.add('on');s.onended=()=>e.classList.remove('on')};
+document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{wake();const k=e.dataset.k;if(was&&window.OLD&&OLD.d[k])wl(k,OLD.d[k],()=>say(e,k,W[k],OLD.sv[k]));else say(e,k,B[k],SV[k])});
+document.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{wake();const h=e.dataset.h,k={now:'hurt',heavy:'hurtH'}[h];if(k)say(e,k,B[k],SV[k]);else wl('h_'+h,HURT[h].d,()=>say(e,'h_'+h,W['h_'+h],HURT[h].v))});
 </script>
 </body>
 </html>

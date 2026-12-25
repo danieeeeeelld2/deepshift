@@ -123,7 +123,7 @@ def S():
     s['stag']=[mix(v(Q+'gongHit_p',d=.8,r=1.5,g=-2,fo=.6),o(N('GOREBone_SkullCracking',1),.13,d=.3,r=.9,g=-5))]
     s['perf']=[mix(o(N('WHSH_WhooshMedium',2),d=.24,r=.95,g=-6,fi=.01,lp=2600),harp(79,g=-1,at=.02,d=1),harp(86,at=.09,g=-2,d=1),glock('G6',g=-17,at=.02,d=.8,lp=5000))]
     # --- the miner's voice: an old man's low grunt, into his beard ---
-    s['hurt']=[mix(o('VOXMale_'+q,a,d=.29,r=.8,lp=1800,fi=.018,fo=.15),o('OBJBag_CanvasCaseDrop_OS_01',d=.13,r=.8,lp=900,g=-9)) for q,a in (('Male01Death_OS_02',.05),('Male02Death_OS_03',.38),('Male01Death_OS_03',.04))]
+    import hurt;s['hurt']=hurt.ordinary();s['hurtH']=hurt.heavy()   # a recipe of its own, hurt.py: one old man, and the blow comes first
     s['eff']=[o('VOXMale_Male02Hurt_OS_03',.03,d=.2,r=.74,lp=1900,fi=.014,fo=.1),o('VOXMale_Male02Hurt_OS_03',.03,d=.24,r=.68,lp=1700,fi=.02,fo=.13)]
     s['puff']=[e('5-238492-A-23',0,d=.6,r=.9,hp=250,lp=3000,fi=.09,fo=.3),e('5-234335-A-23',.29,d=.42,r=.85,hp=250,lp=3000,fi=.09,fo=.22)]
     # --- creatures ---
