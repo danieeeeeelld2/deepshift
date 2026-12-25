@@ -18,7 +18,7 @@ This page is that plan: what comes after what, and where every earlier request h
 
 | | Step | State |
 |---|---|---|
-| 4 | One page: the drawn map of the first region with its mood, the light of a few regions side by side, two or three unusual fighting places, the ways in and out, what becomes of rigs, lift and floors. **Then his word** | in work |
+| 4 | One page: the drawn map of the first region with its mood, the light of a few regions side by side, two or three unusual fighting places, the ways in and out, what becomes of rigs, lift and floors. **Then his word** | ✓ shown 25 December (`world/`), waits for his word |
 
 ## C. While he looks at it: earlier requests that the new world doesn't touch
 
@@ -32,7 +32,7 @@ This page is that plan: what comes after what, and where every earlier request h
 
 | | Step |
 |---|---|
-| 8 | The jump, as good as the roll; the controls always there and no fight view any more (the four cream panels and the last "Fight him" button go the same way); light, depth and air; one fight that the place changes; its music |
+| 8 | The jump, as good as the roll; the controls always there and no fight view any more (the four cream panels and the last "Fight him" button go the same way); light, depth and air; one fight that the place changes; its music, made for its light |
 | 9 | Two or three fresh judges on this piece, their one agreed list, a bug check |
 
 ## E. The new build, tried small (his step 3)
@@ -46,7 +46,7 @@ This page is that plan: what comes after what, and where every earlier request h
 
 | | Step |
 |---|---|
-| 12 | Its places and who lives there: some leave him alone, some guard their young, some hunt another, some run away; several ways to deal with each; no two fights that one sentence could swap; secrets, each with a principle of its own |
+| 12 | Its places and who lives there (creatures that live only in this region; no map in the game that gives a place away before he gets there): some leave him alone, some guard their young, some hunt another, some run away; several ways to deal with each; no two fights that one sentence could swap; secrets, each with a principle of its own |
 | 13 | Its boss with a place and a tension of his own. The win rates of Part 4, the price of a lost fight, fighting him again |
 | 14 | The ores (Part 3): Copper, Iron, Gold, Crystal with the gems, Diamond; veins one finds, rigs as something he leaves behind; coins and what they are for in the long run |
 | 15 | The Forge: weapons, real choices, never a duty |
@@ -59,7 +59,7 @@ This page is that plan: what comes after what, and where every earlier request h
 |---|---|
 | 18 | "Could I do without it?" for everything in the game (Part 5 B) |
 | 19 | The old judges and a new one play again; every animation once more, townspeople and animals too; the full bug check on every screen until a round finds nothing |
-| 20 | The next region, and Daniel's own boss where it belongs |
+| 20 | The next region: its own light, music that fits it, creatures that live only there, a boss of its own; from about the first boss on it leaves the caves for more creative places. And Daniel's own boss where it belongs |
 | 21 | Marketing in depth, in the spirit of the game |
 
 ## What rests or falls away since the newest message, and why

@@ -7,7 +7,7 @@
 
 | Step (his order, at the end of the message) | State |
 |---|---|
-| 1. Show him first: a drawn map of the first region with its mood, small colour sketches of the light in a few regions, two or three unusual fighting places, how one gets in and out, how the rigs and the way down work now. **Wait for his word** | in work |
+| 1. Show him first: a drawn map of the first region with its mood, small colour sketches of the light in a few regions, two or three unusual fighting places, how one gets in and out, how the rigs and the way down work now. **Wait for his word** | shown on 25 December: the page `world/` (live: `/deepshift/world/`). Its first drafts are answered below; **the page as a whole waits for his word** |
 | 2. One small piece of that region, complete: the light, the jump, controls that are always there, one fight that the place changes, its music | after his word |
 | 3. The new build, tried small: two things that really differ, in fights that already exist | |
 | 4. The rest of the region with its boss, the Forge, the other buildings, the secrets | |
@@ -15,6 +15,32 @@
 Before each step the question that counts: *would a very judgmental player who has only just opened the game say "the creator had nothing to put here"?*
 
 Reports from now on: a few lines in simple Hebrew and a link that opens right there. No long silences.
+
+## What he said to the first drafts (25 December, about 15:50 UTC, with a picture of the well)
+
+Word for word:
+
+> הייתי רוצה אולי ה- אולי כן, שבכל אזור כזה שיש תאורה אחרת, שיהיה גם מוזיקה שמתאימה לתאורה.
+>
+> מה שתפס אותי מאוד זה באמת שהשתמשת בזה של הצבעים בדיוק כמו שאמרתי לך. וזה נראה כאילו באמת יש סיפור שמתרחש. במקומות האלה, זה נראה יפהפה. זה נראה יפהפה, אבל צריך לעשות גם בדיקה עיצובית, כי אני רואה כמה דברים שהם אוברלאפינג בעיצובים האלה, אז צריך לעשות בדיקה עיצובית כללית, על כל הדברים, אתה יודע.
+>
+> אבל אני רואה, יש כזו תמונה שאני רואה את כל העומק של כל המפה, זה לא יהיה ככה גם, לא יהיה את ה-view הזה במשחק, נכון? כי אם אתה רואה את הכל ישר, אז זה כאילו כבר מגלה לשחקן מה יהיה.
+>
+> אני דבק בסים של המערות וזה, זה לא חייב, זה יכול להיות כאילו הסים אולי של עד הבוס הראשון, אבל צריך להמשיך גם אתה יודע, צריך גם לסטות מזה לדברים כאילו יותר יצירתיים.
+>
+> בהמשך, אתה יודע, לא חייב עכשיו עדיין בסט עבודה הזה. עכשיו, רגע, עכשיו אתה עובד על כמה בוסים?
+>
+> אמ, אוקיי. וצריך גם שלכל לכל אזור גם יהיה entities כאילו חדשים מיוחדים שלו.
+
+What follows from it, for everything built from here on:
+
+* **Keep:** the colours of each place, and that every place looks as if a story were going on in it.
+* **Music that fits the light:** every region with a light of its own also has music of its own that goes with that light.
+* **Creatures of its own:** every region has new ones that live nowhere else.
+* **No view of the whole map in the game.** It would give away what is coming. A place is seen when he gets there. The map on the page is for Daniel alone.
+* **Caves are the theme until about the first boss.** After that it leaves the caves for more creative things. Later, not in this set of work.
+* **A design check of everything that is drawn:** nothing lies over something else by accident. Done for the page on 25 December; the same yardstick holds for every place that gets built: two shapes either clearly overlap or have a clear gap between them.
+* Bosses planned so far, as he was told: the Burrow King and his own with the yellow eyes; every other region gets one of its own.
 
 ---
 

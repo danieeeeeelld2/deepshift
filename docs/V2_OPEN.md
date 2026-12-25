@@ -6,7 +6,11 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 
 ## The world (his newest message, `V2_WORLD.md`), before everything else
 
-- **Show him first, then wait for his word:** a drawn map of the first region with its mood, colour sketches of the light in a few regions, two or three unusual fighting places, how one gets in and out, what becomes of the rigs, the lift and the floors.
+- **Shown on 25 December (the page `world/`), waits for his word:** the drawn map of the first region with its mood, the light of a few regions, three fighting places, how one gets in and out, what becomes of the rigs, the lift and the floors. Three questions went with it: is the post the heart of the game; who is his boss, a cat as big as a church or somebody else; is a place that has become his quiet for good, or do they sometimes come back.
+- **For every region (25 December, about 15:50 UTC):** music that fits its light, and new creatures that live only there.
+- **The whole map is never shown in the game:** it would give away what is coming.
+- **Caves until about the first boss,** then more creative places (later, not in this set of work).
+- **Nothing drawn over something else by accident:** the design check he asked for goes over every new place before he sees it.
 - Then one small piece complete (light, jump, controls that are always there, a fight that the place changes, its music); then two new things for his hands in fights that exist; then the rest of the region with its boss, the Forge, the other buildings (his word on each before it is built), the secrets.
 - His own boss: a dark cave, the miner gets scared, the ground to his left and right falls away until he stands on the last piece with a dark void all round, two glowing yellow eyes light up in the background, then the huge boss shows itself and one fights it across many platforms. A real boss, not an elite; it doesn't have to be the first. **Keep it safe.**
 - Relics and curses rest: no new ones, no more balancing. When the new build stands he sees both and decides. (What was ready for the curses' second round: a test that plays the same belts five ways and measures how a fight is played, and a first set of ideas.)
