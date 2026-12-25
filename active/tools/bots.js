@@ -16,12 +16,16 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
       const lf=f.windT-f.t;if(!pl.miss&&f.t>=Math.min(pl.react,f.windT*.8)&&__a.zone(p.x,f)&&lf<tl){tl=lf;th=f;th.pl=pl}}else plan.delete(f)});
     // a stone in the air that will come down on him: he rolls, unless he is about to strike it back
     (A.rocks||[]).forEach(z=>{if(z.back)return;let pl=plan.get(z);if(!pl){pl={miss:Math.random()<B.miss,th:Math.max(.05,B.th+G()*B.sd)};plan.set(z,pl)}const lf=z.T-z.t;if(!pl.miss&&z.t>=Math.min(B.react,z.T*.8)&&Math.abs(z.x1-p.x)<.55&&lf<tl&&!(st===0&&p.sw)){tl=lf;th={x:z.f.x,rock:z,pl}}});
+    // a wheel of cheese that rolls at him, or past him to somebody: he strikes it back, or rolls through it
+    let wh=null;A.foes.forEach(f=>{const w=f.wh;if(!w||w.st!=='roll'||w.hp||(p.x-w.x)*w.d<.2)return;let pl=plan.get(w);if(!pl||w.t<pl.t){pl={t:0,miss:Math.random()<B.miss,ret:Math.random()<B.use*.7,th:Math.max(.05,B.th+G()*B.sd)};plan.set(w,pl)}pl.t=w.t;const d=Math.abs(p.x-w.x),lf=(d-.46)/w.v;
+      if(pl.miss||w.t<Math.min(B.react,.4))return;if(pl.ret&&!live.some(o=>o!==f&&(o.x-p.x)*-w.d>0&&Math.abs(o.x-p.x)<d)){if(d<W.sw[0].reach+.3+w.v*W.sw[0].wu)wh=w}else if(lf<tl){tl=lf;th={x:w.x,rock:{x1:p.x},pl}}});
     // whom he goes for: the nearest one. Somebody who shoots from behind the others is worth a few steps to a player who looks
-    let near=null,nd=99,nw=99;live.forEach(f=>{if(f.und||f.fly&&f.fly.h>1.5)return;const d=Math.abs(f.x-p.x),w=d-(f.k==='pack'&&f.saw&&B.use>.6?1.6:0);if(w<nw){nw=w;nd=d;near=f}});
+    let near=null,nd=99,nw=99;live.forEach(f=>{if(f.und||f.fly&&f.fly.h>1.5)return;const d=Math.abs(f.x-p.x),w=d-(B.use>.6?f.k==='pack'&&f.saw?1.6:f.k==='cheese'?1.1:f.eat?1:0:0);if(w<nw){nw=w;nd=d;near=f}});
     const busy=p.roll||p.cast||p.hop||p.hurt>0;
     const fk=th&&!th.rock&&A.rel.find(q=>q.k==='fork');if(fk&&th.pl.pf===undefined){th.pl.pf=Math.random()<B.use*.8;th.pl.pt=fk.v*.5+G()*B.sd*.7}
     if(fk&&th.pl.pf&&tl<th.pl.th+.02&&(p.sw||A.t-Math.max(p.swEnd,p.swT??-9)<.31-tl+th.pl.pt||th.pl.dn))th.pl.pf=0;
-    if(fk&&th.pl.pf&&tl<.95&&!busy){if(st){__a.rel('strike');st=0;hold=0}mv(dirTo(th.x)!==p.face?dirTo(th.x):0);if(tl<=Math.max(.02,th.pl.pt)&&!th.pl.dn){th.pl.dn=1;P('strike')}}
+    if(wh&&!busy&&!st){mv(dirTo(wh.x)!==p.face?dirTo(wh.x):0);if(!p.sw)P('strike')}
+    else if(fk&&th.pl.pf&&tl<.95&&!busy){if(st){__a.rel('strike');st=0;hold=0}mv(dirTo(th.x)!==p.face?dirTo(th.x):0);if(tl<=Math.max(.02,th.pl.pt)&&!th.pl.dn){th.pl.dn=1;P('strike')}}
     else if(th&&tl<th.pl.th&&!busy){// dodge: through the creature or away, whichever ends out of reach
       if(st){__a.rel('strike');st=0;hold=0}
       if(p.rc>=1){const ok=d=>{const x=p.x+d*Q.roll.dist;return x>X0&&x<X1&&(th.rock?Math.abs(x-th.rock.x1)>.5:!__a.zone(x,th))};const a=dirTo(th.x),d=ok(a)?a:ok(-a)?-a:a;mv(d);P('roll');rolls++}}
@@ -43,6 +47,8 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
         else want=near.cut*2.5+near.ven*2.1>=Math.min(near.hp/K,42);
         // iron in front of him: only a charged blow tips it over
         if(near.tub&&LO.w!=='hammer'&&!(near.aside>0)&&!near.down&&(p.x-near.x)*near.face>0)want=1;
+        // somebody big with his mouth full: a charged blow knocks it out again
+        if(near.eat&&near.eat.t<.45&&near.k!=='rat')want=1;
         if(want&&!use('hv'))want=0}
       if(p.ch||hold){// charging
         if(!st){hold=0}else if(p.ch&&p.ch.t>=W.hv.ch){if(nd<W.hv.reach+r-.05){mv(0);__a.rel('strike');st=0;hold=0;heav++}else mv(face)}

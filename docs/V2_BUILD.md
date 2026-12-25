@@ -18,7 +18,7 @@ A thing that is best described as "does damage" is redesigned. No build is ever 
 | Ground Slam | throws everybody round him off their feet; what they carry flies off |
 | Fireball | reaches the far ones; nothing small crosses the burning ground |
 | Stone Wall | stops whoever runs and whatever flies; splits a pack |
-| Venom Cloud | creeps round every shell; who breathes it coughs, slows down and cannot be healed |
+| Venom Cloud | creeps round every shell; who breathes it coughs and slows down |
 | Lightning | everybody stands still, however far |
 | Smoke Step | he is gone; they strike at the smoke, and hit each other |
 | Rock Shield | for a few seconds what hits him flies back |
@@ -143,9 +143,21 @@ One bottle instead of three makes big fights harder, so the King was eased (`FHD
 - Three fresh agents watched strips of all this, and a fourth weighed what they said. The loudest fault was a shovel that somersaulted through the air by itself. It stays on the rat's back now, and in a fight the rat's teeth hold it from the first moment to the last.
 - Found on the way: creatures jumped back to their places when he came near the way down; rats got stuck behind a Pack Rat at its shovel; a Pack Rat could stand just outside the picture and do nothing.
 
+## Step 5: somebody who heals the others
+
+`v2/?go=fight&vs=bc&d=4` (a Mole Brute and a Cheese Rat), `v2/?go=mine&at=bc` (they live there and notice him), `v2/?go=fight&vs=brc&d=8` (deeper, with a rat).
+
+- **The Cheese Rat** (floor 4 on) pushes a wheel of cheese along. It does not heal by magic: it rolls the wheel to a friend who is hurt, the friend bites into it, and only when the mouthful is swallowed does the health come back. So everybody can see what happens and there is time to do something.
+- **Many answers, none of them needed:** be there first and stand in the way; strike the wheel back, and it knocks over whoever it meets; strike the eater before it swallows (a small one stops at any blow, a big one at a charged one, a Power, fire, a burst); melt the cheese with fire; stop it with the Stone Wall; go for the rat first; or hit so hard that a bite is not enough. The wheel has four bites, then it is eaten up.
+- Without a friend in need the rat bowls the wheel at him, and he can strike it back.
+- **At home** it gnaws at its own cheese, listens, and rolls the wheel until the nibble is underneath.
+- Measured with the healing switched on and off (60 fights a cell, floors 4 and 6, with a build and with the bare pickaxe): the bots win as often and as fast either way. They strike the wheel back or hit the eater, so most meals never happen (about one mouthful swallowed in four fights). So it is no lock. Whether it asks enough of somebody who ignores the rat is still open and belongs to the proof.
+- Three fresh agents judged it, two animators each brought a version of the four animations, a fourth agent chose. The moles and the King now really turn round instead of being mirrored through a thin line.
+- **The floors behind the King are harder** (`FHD`), as announced in step 3.
+
 ## Next
 
-1. A healer (the Cheese Rat) and ground one cannot stay on (the Shiver Mole), each in a fight of its own first.
+1. Ground one cannot stay on (the Shiver Mole), in a fight of its own first.
 2. The proof: Part 2, the kid test, and the honest relic test.
 
 Kept in mind from the critics of the first design: the Powers feel like a wizard's and could become a miner's (a tamping bar, a thrown lantern, a blasting whistle); a kid wants to press something big in the first five seconds; nobody likes to chase a thrower that runs for ever.

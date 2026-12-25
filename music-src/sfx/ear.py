@@ -7,11 +7,11 @@ import sys,os,re,json,base64,subprocess,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from scipy.signal import butter,sosfilt,sosfiltfilt,firwin,fftconvolve
 from scipy.ndimage import minimum_filter1d,uniform_filter1d
-SR=44100;ROOT=os.path.dirname(os.path.abspath(__file__))+'/../../'
+SR=44100;ROOT=os.environ.get('GAME',os.path.dirname(os.path.abspath(__file__))+'/../..')+'/'
 # how often one hears it, and what it may then reach (dB): the harsh band (2 to 5.6 kHz, over 30 ms), one ringing line above 1.9 kHz, a click's bright edge
 LIMIT={'always':(-35,-39,-27),'often':(-33,-37,-25),'blow':(-30.5,-36,-22),'now':(-31.5,-35.5,-24),'rare':(-30,-34,-22.5)}
 HOW={'always':'stD stS stM stB stR pick slip anv coin note dig ui bubble',
- 'often':'pickP crack rubble land roll swL swM swH guard eff hurt hurtH puff ratA ratH ratD bruA bruC bruH bruD no tic doorO doorC lever lift gate ladr page tock rail good thud perf mole bat stomp chg equip creak',
+ 'often':'pickP crack rubble land roll swL swM swH guard eff hurt hurtH puff ratA ratH ratD bruA bruC bruH bruD no tic doorO doorC lever lift gate ladr page tock rail good thud perf mole bat stomp chg equip creak knk munch',
  'blow':'hit hitH hitC cut ham block glance nail parry shbrk splat fireL slam boom bolt zap',
  'rare':'won lost relic unlock bell lvl joy kinD kinL kinC forge1 tweet meow'}
 OFTEN={k:c for c,l in HOW.items() for k in l.split()}
@@ -66,7 +66,7 @@ def guard(y,gain,how='now'):
     return y/gain
 def played():
     """every sound's level in the game, times the loudest it is ever asked for"""
-    t=[open(ROOT+p,encoding='utf-8').read() for p in ('v2/index.html','active/act.js','active/bench.js')];sv={k:float(v) for k,v in re.findall(r'(\w+):([\d.]+)',re.search(r'const SV=\{(.*?)\};',t[0],re.S).group(1))};V={}
+    t=[open(ROOT+p,encoding='utf-8').read() for p in ('v2/index.html','active/act.js')];sv={k:float(v) for k,v in re.findall(r'(\w+):([\d.]+)',re.search(r'const SV=\{(.*?)\};',t[0],re.S).group(1))};V={}
     for s in t:
         for k,v in re.findall(r"\bsnd\('(\w+)',([\d.]+)",s):V[k]=max(V.get(k,0),float(v))
         for k in re.findall(r"\bsnd\('(\w+)'\)",s):V[k]=max(V.get(k,0),1)

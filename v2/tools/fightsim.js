@@ -15,10 +15,11 @@ const ST={// what he has: at the very first fight, then on each floor when he ge
   f6:{str:8,end:7,h:5,pw:['slam','fire'],bt:'tonic',r:[['toad','c'],['tally','r']]},
   f7:{str:10,end:9,h:6,pw:['slam','fire'],bt:'tonic',r:[['toad','r'],['tally','r']]},
   f8:{str:12,end:11,h:7,pw:['slam','fire'],bt:'tonic',r:[['toad','r'],['tally','r'],['bell','c']]},
+  f9:{str:14,end:13,h:8,pw:['det','fire'],bt:'tonic',r:[['toad','r'],['tally','r'],['bell','r']]},
   f10:{str:16,end:15,h:9,pw:['det','fire'],bt:'tonic',r:[['toad','r'],['tally','r'],['bell','r']]}};
 const rat=(c,o)=>({k:'rat',c,el:0,...o}),mole=o=>({k:'brute',c:1,el:0,...o}),el=(k,af,c=1)=>({k,c,el:1,af});
 // a group in the letters of the game's own table (GRP, LIVE)
-const GR={r:'rat',b:'brute',p:'pack',t:'tub'},grp=s=>{const ks=[...s].map(c=>GR[c]);return {k:ks[0],c:ks.length,el:0,...(new Set(ks).size>1?{ks}:{})}};
+const GR={r:'rat',b:'brute',p:'pack',t:'tub',c:'cheese'},grp=s=>{const ks=[...s].map(c=>GR[c]);return {k:ks[0],c:ks.length,el:0,...(new Set(ks).size>1?{ks}:{})}};
 const J=[['first rat','first',1,rat(1,{tut:1})],
   ['F2 one rat','f2',2,rat(1)],['F2 two rats','f2',2,rat(2)],['F2 mole','f2',2,mole()],
   ['F3 two rats','f3',3,rat(2)],['F3 three rats','f3',3,rat(3)],['F3 mole','f3',3,mole()],['F3 elite rat','f3',3,el('rat','shield')],
@@ -27,7 +28,9 @@ const J=[['first rat','first',1,rat(1,{tut:1})],
   ['F6 three rats','f6',6,rat(3)],['F6 mole','f6',6,mole()],['F8 three rats','f8',8,rat(3)],['F8 mole','f8',8,mole()],['F8 elite mole','f8',8,el('brute','shield')],
   ['F10 three rats','f10',10,rat(3)],['F10 mole','f10',10,mole()],
   // whoever lives on the floors below (LIVE in the game)
-  ...[[3,'p','t','br'],[4,'tp','prr','brr'],[5,'trr'],[6,'bt'],[7,'tpr'],[8,'bpr'],[10,'btp','prr']].flatMap(([D,...L])=>L.map(s=>[`G${D} ${s}`,'f'+D,D,grp(s)])),
+  ...[[3,'p','t','br'],[4,'bc','tp','prr','brr'],[5,'rrc','trr'],[6,'bt','brc'],[7,'tc','tpr'],[8,'bpr','brc'],[9,'tcr','btc'],[10,'tpc','btp','prr']].flatMap(([D,...L])=>L.map(s=>[`G${D} ${s}`,'f'+D,D,grp(s)])),
+  // the same floors with one part of what he carries left out ("N6 bt bare"): deep down the pickaxe and the roll alone must not be enough
+  ...[[4,'brr'],[4,'bc'],[6,'bt'],[6,'brc'],[7,'tpr'],[8,'bpr'],[9,'btc'],[10,'btp']].flatMap(([D,g])=>['no relic','no bottle','no powers','bare'].map(no=>[`N${D} ${g} ${no}`,'f'+D,D,{...grp(g),no}])),
   // the first fight in which a build matters (v2/?go=fight&vs=tub), whole and with one part left out at a time
   ...['full','no relic','no bottle','no slam','no fire','no powers','bare'].map(v=>['KIT '+v,'k4',4,{k:'tub',c:1,el:0,kitv:v}])];
 const W=[['pick',''],['hammer',' hammer'],['dagger',' daggers']];
@@ -35,10 +38,10 @@ const W=[['pick',''],['hammer',' hammer'],['dagger',' daggers']];
   await p.goto('file://'+SRC+'?test&go=mine');await p.waitForFunction(()=>window.__t);await p.waitForTimeout(600);await p.addScriptTag({path:path.join(__dirname,'../../active/tools/bots.js')});
   await p.evaluate(FH=>{window.requestAnimationFrame=()=>0;const X=__t.X;if(FH)X('window.__fh='+FH+';FHARD=D=>window.__fh(D);1');X('snd=()=>{};mSay=()=>{};sayQ=()=>{};save=()=>{};dropChunk=()=>{};1');
     window.GAME={get A(){return __t.FT},get LO(){return X('LO')},get AQ(){return X('AQ')},get AW(){return X('AW')},press:c=>__t.press(c),rel:c=>__t.rel(c),step:(n,dt)=>__t.step(n,dt),zone:(x,f)=>X('aInZone')(x,f),r:f=>X('aR')(f),
-      start(S,q){const M=__t.M,kv=q.f.kitv||'full',no=kv==='bare'?['powers','bottle','relic']:kv.replace('no ','').split(' ');X('FT&&fightOff();0');M.wpn=q.w||'pick';M.wpns={pick:1,hammer:1,dagger:1};M.wlv={[M.wpn]:S.h};M.inf={};M.st.str={lv:S.str,xp:0};M.st.end={lv:S.end,xp:0};M.sk=['slam','smoke','shield','det'];M.spl={fire:1,wall:1,cloud:1,bolt:1};M.pe=S.pw.filter(k=>!no.includes(k)&&!no.includes('powers'));M.bt=no.includes('bottle')?null:S.bt;M.inv=[];M.carry=[];if(!no.includes('relic'))S.r.forEach(([k,lb],i)=>{M.inv.push({k,lb,id:900+i});M.carry.push(900+i)});M.gd={};M.gt={};M.tutF=1;M.wd={};M.tipH=9;
+      start(S,q){const M=__t.M,kv=q.f.kitv||q.f.no||'full',no=kv==='bare'?['powers','bottle','relic']:kv.replace('no ','').split(' ');X('FT&&fightOff();0');M.wpn=q.w||'pick';M.wpns={pick:1,hammer:1,dagger:1};M.wlv={[M.wpn]:S.h};M.inf={};M.st.str={lv:S.str,xp:0};M.st.end={lv:S.end,xp:0};M.sk=['slam','smoke','shield','det'];M.spl={fire:1,wall:1,cloud:1,bolt:1};M.pe=S.pw.filter(k=>!no.includes(k)&&!no.includes('powers'));M.bt=no.includes('bottle')?null:S.bt;M.inv=[];M.carry=[];if(!no.includes('relic'))S.r.forEach(([k,lb],i)=>{M.inv.push({k,lb,id:900+i});M.carry.push(900+i)});M.gd={};M.gt={};M.tutF=1;M.wd={};M.tipH=9;
         X('RA=null;1');if(!__t.F||__t.F.D!==q.D){M.deep=Math.max(M.deep,q.D);X(`mkR();enterFloor(${q.D},1);TRP=null;P.run=null;M.wd={};1`)}X('F.veins.forEach(v=>v.lv=0);1');const w={...q.f},F=__t.F;if(q.f.kitv)Object.assign(w,{k:'tub',own:1.2,more:[['pack',4,1],['rat',12,-1],['rat',12.6,-1],['rat',24,1],['rat',24.5,-1]]});const P=__t.P;P.x=w.g?F.gate.x+1.2:F.len*.45;P.face=1;w.x=w.g?F.gate.x-.08:P.x+3.2;
         X('window.__w=null;1');window.__w=w;if(!w.g){X(`M.wd[${q.D}]={w:window.__w,x:${w.x},fl:F.len};CR=null;1`)}__t.startFight(w,!w.g)},
       done(){X('FT&&fightOff();0')}}},process.env.FH||'');
-  const jobs=[];for(const [n,st,D,f] of J)for(const [w,wn] of W){if(w!=='pick'&&(D<3||n.startsWith('KIT')))continue;for(const b of ['newbie','weak','average','good']){const nm=n+wn;if((av[0]||'')!=='all'&&av[0]&&!nm.includes(av[0]))continue;if(!av[0]&&w!=='pick')continue;jobs.push([nm,b,ST[st],{D,f,w}])}}
+  const jobs=[];for(const [n,st,D,f] of J)for(const [w,wn] of W){if(w!=='pick'&&(process.env.PICK||D<3||/^(KIT|N)/.test(n)))continue;for(const b of ['newbie','weak','average','good']){const nm=n+wn;if((av[0]||'')!=='all'&&av[0]&&!av[0].split('|').some(q=>nm.includes(q)))continue;if(!av[0]&&w!=='pick')continue;jobs.push([nm,b,ST[st],{D,f,w}])}}
   const N=+av[1]||12,sh=+av[2]||0,ns=+av[3]||1;for(let i=sh;i<jobs.length;i+=ns){const [n,b,S,q]=jobs[i];const t0=Date.now(),o=await p.evaluate(([b,S,q,N])=>cell(b,S,q,N),[b,S,q,N]);console.log(String(i).padStart(3),n.padEnd(26),b.padEnd(8),`won ${String(o.win).padStart(3)}%  ${String(o.t??'-').padStart(3)} s  health left ${String(o.hp??'-').padStart(3)}%  rolls ${o.rolls} perfect ${o.perf} heavy ${o.heav} Powers ${o.sp}  ${o.stall?'STALLED '+o.stall:''}  ${o.mix}`)}
   if(er.length)console.log('ERRORS',er.slice(0,3));await br.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,500));process.exit(1)});
