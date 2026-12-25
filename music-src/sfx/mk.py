@@ -142,6 +142,9 @@ def S():
     s['kinC']=[charge(.8),charge(.8,1)]
     s['kinH']=[wee(1.36,d=.4,lp=3000),wee(1.46,d=.34,lp=3200),wee(1.3,d=.36,lp=3000)]
     s['kinD']=[mix(gl(wee(1.5,d=.5,lp=3000),1.05,.6),gl(eep(1.4,d=.36),1,.6)*.6,paw(.7,.34,-4))]
+    # the King asleep: a long breath in that flutters in his throat, a rest, and a soft one out. Take 1 stands in his tunnel, take 2 comes through the rock
+    sn=lambda lp,g:mix(e('5-234145-A-28',2.27,d=.93,r=.8,hp=90,lp=lp,fi=.3,fo=.16),e('5-234145-A-28',3.42,d=.75,r=.72,hp=120,lp=lp*1.5,g=g,at=1.5,fi=.22,fo=.6))
+    s['kinS']=[sn(1500,-9),sn(560,-13)]
     s['kinL']=[mix(wee(1.5,d=.36,lp=3000),wee(1.58,d=.36,at=.24,lp=3000),wee(1.36,d=.6,at=.48,lp=3000))]
     s['stomp']=[mix(o(N('FGHTImpt_Kick',i),d=.3,r=.6),o('WOODImpt_LargeWoodDrop_OS_01',d=.36,r=.8,lp=2200),o(N('FEETHmn_ShoeDirtLand',i),d=.5,r=.6,g=-2),gravel(i,d=.45,r=.75,g=-6,at=.06)) for i in (1,2)]
     # --- blasts, skills, spells ---

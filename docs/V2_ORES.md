@@ -1,4 +1,6 @@
-# Deepshift v2: what the ores are for (proposal, waiting for Daniel)
+# Deepshift v2: what the ores are for (an old proposal, out)
+
+**Out since 25 December 2026: Part 3 of `V2_NEXT.md` wins** (Copper, Iron, Gold, Crystal, Diamond). Kept only for its ideas.
 
 Nothing here is built. It answers §6 of `V2_POLISH.md` and replaces the first ore proposal in `V2_DESIGN.md`. A cynical tester looked for holes in the first draft; this version closes them.
 

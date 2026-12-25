@@ -117,28 +117,28 @@ HP grows ×1.3 a floor, and from floor 3 another ×1.1 a floor. Damage grows ×1
 
 ## 5. Relics
 
-Each relic's number by label. Common, Rare, Epic, Legendary, Mythic and Celestial are stronger versions of the same relic; the Cursed version is about 3× Common with a curse. Legendary, Mythic and Celestial also add the extra lines shown in the relic's card.
+Each relic's number by label. Common, Rare, Epic, Legendary, Mythic and Celestial are stronger versions of the same relic; the Cursed one is stronger than all of them and carries a curse. They work in a fight and nowhere else.
 
 | Relic | What the number is | Common | Rare | Epic | Legendary | Mythic | Celestial | Cursed |
 |---|---|---|---|---|---|---|---|---|
-| Toad in a Jar | Venom stacks per strike | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 3 |
-| Tally Stick | every Nth strike doubles the stacks | 10 | 9 | 8 | 7 | 6 | 5 | 4 |
-| Old Puffball | % of Venom that jumps on a kill | 100 | 130 | 160 | 200 | 240 | 300 | 300 |
-| Tuning Fork | % wider parry window | 50 | 65 | 80 | 100 | 120 | 150 | 150 |
-| Foreman's Handbell | % strength of the free skill | 60 | 75 | 90 | 110 | 130 | 160 | 180 |
-| Brass Ear Trumpet | % more on free casts (which crit) | 10 | 20 | 35 | 50 | 75 | 100 | 150 |
-| Penitent's Shackle | % damage per Cursed relic carried | 30 | 40 | 50 | 65 | 80 | 100 | 90 |
-| Shaving Mirror | % strength of the copied relic | 60 | 70 | 80 | 100 | 115 | 135 | 200 |
-| Coal-Dust Hourglass | seconds of half-speed rings | 5 | 6 | 7 | 8 | 10 | 12 | 15 |
-| Gold Tooth | % stronger crits per Epic+ or Cursed relic | 20 | 25 | 30 | 40 | 50 | 65 | 60 |
-| Canary in a Cage | % more from a quiet floor's rigs | 50 | 65 | 80 | 100 | 125 | 160 | 150 |
-| Rusty Oil Can | minutes of double pay for assisting rigs | 2 | 2.5 | 3 | 4 | 5 | 7 | 6 |
+| Toad in a Jar | how much venom it leaves (0 to 100) | 14 | 18 | 22 | 27 | 33 | 41 | 60 |
+| Tally Stick | every how-manyth hit | 11 | 10 | 9 | 8 | 7 | 6 | 5 |
+| Old Puffball | % of the beaten one's health, to each friend near it | 34 | 40 | 47 | 56 | 67 | 82 | 115 |
+| Tuning Fork | seconds the held press may come before the blow | .42 | .47 | .52 | .58 | .66 | .76 | 1.1 |
+| Foreman's Handbell | % strength of the free Power | 100 | 110 | 120 | 135 | 150 | 170 | 220 |
+| Brass Ear Trumpet | % strength of the roar | 60 | 70 | 80 | 92 | 106 | 125 | 190 |
+| Penitent's Shackle | how many times the harm he took | 1.6 | 1.9 | 2.2 | 2.5 | 2.9 | 3.6 | 5.2 |
+| Shaving Mirror | % of the blow the reflection deals | 35 | 40 | 46 | 52 | 60 | 72 | 110 |
+| Coal-Dust Hourglass | below this % of health | 40 | 45 | 50 | 55 | 60 | 65 | 85 |
+| Gold Tooth | seconds of gold | 6 | 7 | 8 | 9 | 10 | 12 | 16 |
+| Canary in a Cage | % of a Power it fills a second, after 4 s without a hit | 5 | 6 | 7 | 8.5 | 10 | 13 | 20 |
+| Rusty Oil Can | seconds they lie on the ground | 1.3 | 1.45 | 1.6 | 1.8 | 2 | 2.3 | 3 |
 
-**Drop table (every elite, guardian and ask roll; the same odds on every floor):** Common 55%, Rare 26%, Epic 11%, Cursed 3%, Broken 2.5%, Legendary 2%, Mythic 0.5%. Celestial never drops directly: it comes from forging 3 Broken pieces (Legendary or Mythic, with a small chance of Celestial) or from a 1% roll on a guardian kill.
+**Drop table (every elite and guardian; the same odds on every floor):** Common 55%, Rare 26%, Epic 11%, Cursed 3%, Broken 2.5%, Legendary 2%, Mythic 0.5%. Celestial never drops directly: it comes from forging 3 Broken pieces (Legendary or Mythic, with a small chance of Celestial) or from a 1% roll on a guardian. The third creature he ever meets is an elite with one of the three relics that change his roll (Toad, Oil Can, Mirror).
 
-**Curses (one per Cursed relic):** Glass Bones (every hit that lands takes 40% of your max HP), Severed Guard (no guard or parry), Bankrupt Hands (no rig income while carried), Restless Dark (creatures wake 3× faster, always in groups), Doom Pact (losing a fight also destroys a Vault relic), Shatter (1 in 15 after each fight that it breaks), Glutton (takes 2 belt slots), Bound (can't go back to the Vault until 10 wins in a row).
+**Curses (one per Cursed relic):** Glass Bones (a blow hurts half as much again), Bad Knee (two rolls instead of three), Bankrupt Hands (no rig income while he carries it), Restless Dark (creatures move in 3x faster, always in groups), Doom Pact (whoever beats him gets a relic from the Vault too), Shatter (1 in 15 after each fight that it breaks), Glutton (takes 2 belt slots), Bound (can't go back to the Vault until 10 wins in a row).
 
-**Belt:** 5 slots. Losing a fight destroys everything on the belt; the Vault is safe.
+**Belt:** 5 slots, one relic of a kind. Whoever beats him wears what he carried; he can win it back once, and lose it for good the second time. The Vault is safe.
 
 ## 6. Training
 
@@ -181,7 +181,7 @@ One at a time, 90 seconds apart, never on a timer.
 
 ## The fights in the mine since 25 December 2026 (the live combat)
 
-`node v2/tools/fightsim.js` plays the real fights with bots that press the game's own buttons: Pickaxe unless it says otherwise, with what a player usually has on that floor: a weapon sharpened as far as he can pay for it, two Powers, a bottle, a relic or two. How often he wins, how long it takes, how much health is left. The curve is `FHD` in `v2/index.html`. **Sections 4, 5, 9 and 10 below describe the old standing fights and are history.**
+`node v2/tools/fightsim.js` plays the real fights with bots that press the game's own buttons: Pickaxe unless it says otherwise, with what a player usually has on that floor: a weapon sharpened as far as he can pay for it, two Powers, a bottle, a relic or two. How often he wins, how long it takes, how much health is left. The curve is `FHD` in `v2/index.html`. **Sections 4, 9 and 10 describe the old standing fights and are history.**
 
 | Fight | newbie | weak | average | good |
 |---|---|---|---|---|
@@ -324,6 +324,19 @@ What the table says:
 - **Curses:** Glass Bones costs 10 to 27 of 100, Bad Knee about 5. Three Cursed relics with the worst curses play as well as three normal ones until floor 9 and fall far behind on floor 10 (75 to 27). Three whose price lies outside of the fight win more, as they should.
 - **Still too weak:** the Old Puffball, the Brass Ear Trumpet and the Gold Tooth alone on floor 9; the Berserker Brew against the King; Stone Wall, Smoke Step and Detonate beside the Fireball on floor 9.
 - **The King's gap is too wide:** with the usual gear the average player beats him 31 times of 100 (Warhammer 22, Daggers 27), well prepared 84 (86, 89). Part 4 asks for about 40 and 65.
+
+Not only the average player (won by a weak, an average and a very good one, 40 fights a cell, so ten points either way say nothing):
+
+| | weak | average | very good |
+|---|---|---|---|
+| Burrow King, full belt, normal training | 28 | 88 | 100 |
+| Burrow King, pickaxe and roll, twice the training | 0 | 5 | 70 |
+| floor 10, full belt, normal training | 38 | 80 | 100 |
+| floor 10, pickaxe and roll | 0 | 0 | 55 |
+| floor 10, the same, twice the training | 3 | 40 | 90 |
+| floor 10, the same, and a sharper pick | 8 | 45 | 93 |
+
+For the weak and the average player the build beats the training by far. For a very good one it does not yet: his skill makes up for the missing build. That is part of Part 4.
 
 The healer, 60 fights a cell: somebody who minds it (strikes the wheel back, goes for the rat, stops an eater) against somebody who pays no attention to it (`IGN=1`). Won by newbie, weak, average, good:
 

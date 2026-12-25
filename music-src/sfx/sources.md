@@ -26,6 +26,7 @@
 - `3-94355-A-33.wav`: "Knakande dörr.wav" by Ryding, https://freesound.org/people/Ryding/sounds/94355/
 - `4-132839-A-33.wav`: "creak.door.wav" by UncleSigmund, https://freesound.org/people/UncleSigmund/sounds/132839/
 - `4-133047-C-5.wav`: "MAD CAT !.wav" by temawas, https://freesound.org/people/temawas/sounds/133047/
+- `5-234145-A-28.wav`: "Dog Snores" by mingusassin, https://freesound.org/people/mingusassin/sounds/234145/
 - `5-234335-A-23.wav`: "Breath" by mcroce, https://freesound.org/people/mcroce/sounds/234335/
 - `5-238492-A-23.wav`: "3_Breath sport.wav" by mariiao2, https://freesound.org/people/mariiao2/sounds/238492/
 - `tw1.wav`, `tw2.wav`: two phrases of "Song thrush (pevchiy drozd)" by urupin, https://freesound.org/people/urupin/sounds/122616/
