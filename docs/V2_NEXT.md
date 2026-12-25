@@ -13,6 +13,22 @@ Daniel's words, complete and unchanged. **It wins over every older message and d
 | 6. The mole's expeditions | last |
 | Music (Daniel, the same night, in Hebrew: "תעשה גם שבmine זה מוזיקה שונה ובקרב גם שונה."): the mine has a piece of its own, "What the Lantern Finds", and the fights another one, "Boots in the Dark" | done, 25 December |
 
+## Notes of 25 December (Daniel, in Hebrew, word for word)
+
+> תעשה שהמפלצות רואות אותך מרחוק.
+> גם שהסאונד שהדמות נפגעת שהוא יהיה יותר טוב.
+> להילחם לא צריך להיות בחירה עם כפתור, בעיקר לא בשלבים הראשונים של המשחק.
+> וואי וואי, אני רואה שרטוטים, אתה עושה דברים שדמות עם אאוטליין תוקפת דמות בלי אאוטליין, זה לא אמור להיות ככה. אם אני רואה את זה נכון, אם לא, אז הכל טוב. אבל אתה, מה רציתי להגיד? ש... שבוא אחר כך נתפקס על איך לשווק את המשחק הזה לעומק, כאילו, לשווק אותו אחוז שילינג, אבל שיתאים לסגנון של המשחק, אתה יודע, להישען עדיין על הווייב הנוסטלגי והסוד אנד סול, שלא ירגיש מסחרי מדי באמת, אבל שכן יהיה מפורסם.
+
+| Note | State |
+|---|---|
+| The creatures see him from afar | They notice him at 4.7 to 6.6 units (a screen's width on an upright phone, elsewhere about the edge of the picture): the head comes up, they turn, bare their teeth, crouch and run at him, angry all the way and with feet that hold the ground; a tab at the edge shows who is coming and from where; at about 4 units the fight's view opens, on an upright phone at once, so that one sees them threaten. They move in out of sight of where he stands. Measured with somebody who digs and walks on: a fight every 2.5 to 3 minutes (before: every 5 to 8), none of them at an arrival |
+| Fighting is no choice with a button | No plate and no "Fight it" any more. Who guards something (an elite, or whoever wears his things) growls and stays; the miner says what is at stake; who stays on its ground has the fight, and until he strikes it he can walk away. The Burrow King is still woken at the way down with a press, because he sleeps right beside the lift and the ladder: he gets a place of his own with World 1 |
+| Everybody has the same outline | Checked close up: rat, Pack Rat, Mole Brute, Tub Mole, Burrow King and an elite, each of them standing, hurt, poisoned and stunned. One was wrong: the glass over a shielded elite lay on top of it and bleached its outline. The glass now has a far wall behind the creature and a near one that leaves the ink dark |
+| A better sound when the miner is hit | in work |
+| How to market the game, in depth, in its own nostalgic style | afterwards, as he says |
+
+
 ---
 
 # Deepshift v2: the next big message, everything in one
