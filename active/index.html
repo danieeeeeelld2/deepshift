@@ -3664,23 +3664,30 @@ function snd(k,v=1,r=1,x,dl=0,tk){if(!VOL.s||!ac||!SB||!SBUS||document.hidden||a
 // a run of perfect hits climbs the strings of a harp, one string at a time; from the ninth on it strolls among the upper ones, so that a long run never repeats one note
 let PLK=0;const pluck=(v,n)=>{if(n<9)PLK=Math.max(0,n|0);else{const d=[-2,-1,1,2][Math.random()*4|0];PLK=PLK+d<3||PLK+d>8?PLK-d:PLK+d}snd('note',v,1,undefined,0,PLK)};
 const tweet=()=>snd('tweet',1,1);
-/* ---------- music (music-src/town): one tune in two clothes, the whole band for the valley and its houses, a harp and a little flute for the mine.
-   Both files have the same bars and run in step, so on the way down one fades into the other in the middle of a phrase.
-   Another piece: replace the file, then set a = where its loop begins and len = how long the loop is, in seconds (raise ?v= too) ---------- */
-const MUS={town:{f:'../v2/music/town.mp3?v=1',a:.3,len:118.7,v:.26},mine:{f:'../v2/music/mine.mp3?v=1',a:.3,len:118.7,v:.24}};
-let MBUS=null,MUT=0;
+/* ---------- music (music-src/): three pieces for one band. The valley and its houses have the harp and the flute, the mine a piece of its own, and a fight another one.
+   Another piece: replace the file, then set a = where its loop begins and len = how long the loop is, in seconds, v = how loud (raise ?v= too).
+   at: the bars where a fight's music may begin, in seconds from the start of the loop. Every fight takes the next one, so that ten fights don't begin with the same ten seconds ---------- */
+const MUS={town:{f:'../v2/music/town.mp3?v=1',a:.3,len:118.7,v:.26},mine:{f:'../v2/music/mine.mp3?v=2',a:.3,len:135,v:.24},fight:{f:'../v2/music/fight.mp3?v=1',a:.3,len:80.7,v:.21,at:[.31,23.38,52.2]}};
+let MBUS=null,MUW='',MUP='';
 const musVol=()=>volGain(VOL.m);
 // a file is fetched and unpacked by itself, after the start. At 32 kHz it holds all of it that can be heard, in less of the phone's memory
 function musLoad(k){const m=MUS[k];if(m.st||location.protocol==='file:'||performance.now()<(m.no||0))return;m.st=1;
   fetch(m.f,{priority:'low'}).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc=ac;try{dc=new OC(2,64,32000)}catch(e){}
     const p=dc.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(()=>{})})).then(b=>{m.b=b}).catch(()=>{m.st=0;m.no=performance.now()+3e4})}
-// every frame: which of the two is heard, and how loud. In a fight the music steps far back, so that every warning is clear
-function musTick(low){if(!ac||!SBUS)return;const vol=musVol(),run=ac.state==='running',here=scene==='mine'?'mine':'town',k2=here==='mine'?'town':'mine',now=ac.currentTime;
-  if(vol>0&&run){musLoad(here);if(MUS[here].b)musLoad(k2)}
-  if(low===undefined)low=FT?.3:mg?.6:1;
-  for(const k in MUS){const m=MUS[k];if(!m.b)continue;
-    if(!m.g){if(!run||!vol)continue;if(!MBUS){MBUS=ac.createGain();MBUS.connect(sndOut())}if(!MUT)MUT=now;const s=ac.createBufferSource();m.g=ac.createGain();m.g.gain.value=0;m.w=0;s.buffer=m.b;s.loop=true;s.loopStart=m.a;s.loopEnd=m.a+m.len;s.connect(m.g);m.g.connect(MBUS);s.start(now,m.a+(now-MUT)%m.len)}
-    const w=k===here?m.v*vol*low:0;if(Math.abs(w-m.w)<1e-4)continue;const tau=SET.on&&m.on?.05:!vol?.12:!m.on&&w?1.1:w<m.w?k===here?.28:.7:FT?.28:.9;m.w=w;if(w)m.on=1;m.g.gain.setTargetAtTime(w,now,tau)}}
+// every frame: which piece is heard, and how loud. One goes before the next one comes, so that two tunes never play over each other; only a fight's begins at once.
+// A piece that is not heard rests, and goes on later from where it stopped: so the mine's has all its verses, however often a fight comes between
+function musTick(low,here){if(!ac||!SBUS)return;const vol=musVol(),run=ac.state==='running',now=ac.currentTime;
+  here=MUP=here||(scene!=='mine'?'town':FT&&!FT.end?'fight':'mine');
+  if(vol>0&&run)for(const k of here==='town'?['town','mine','fight']:here==='mine'?['mine','fight','town']:['fight','mine','town']){musLoad(k);if(MUS[k].st&&!MUS[k].b)break}
+  if(low===undefined)low=mg?.6:1;if(here==='fight'&&!MUS.fight.b){here='mine';low=.3}
+  const was=MUW,mv=was!==here;MUW=here;
+  for(const k in MUS){const m=MUS[k];if(!m.b)continue;const w=k===here?m.v*vol*low:0;
+    if(!m.s){if(!w||!run)continue;if(!MBUS){MBUS=ac.createGain();MBUS.connect(sndOut())}
+      const o=was==='fight'&&MUS.fight.s?.9:was&&k!=='fight'&&mv?.55:0,t=now+o+.02;if(m.at)m.p=m.at[m.n=((m.n??-1)+1)%m.at.length];
+      const s=m.s=ac.createBufferSource(),g=m.g=ac.createGain();s.buffer=m.b;s.loop=true;s.loopStart=m.a;s.loopEnd=m.a+m.len;g.gain.value=0;s.connect(g);g.connect(MBUS);s.start(t,m.a+(m.p||0));m.t=t-(m.p||0);m.w=w;m.q=0;
+      g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(w,t,k==='fight'?.015:m.p?.7:.3);continue}
+    if(!w&&m.q&&now>m.q){try{m.s.stop()}catch(e){}m.s.disconnect();m.g.disconnect();m.p=Math.max(0,m.q-m.t)%m.len;m.s=m.g=null;m.w=0;continue}
+    if(Math.abs(w-m.w)<1e-4)continue;const tau=SET.on&&w&&m.w?.05:!vol?.12:w<m.w?here==='fight'?.09:k==='fight'?.4:.22:mv?.7:.3;m.w=w;m.q=w?0:now+tau*7;m.g.gain.cancelScheduledValues(now);m.g.gain.setTargetAtTime(w,now,tau)}}
 // a foot comes down each time the stride is at its widest
 const footDown=(a,b)=>Math.floor(b/Math.PI-.5)>Math.floor(a/Math.PI-.5);
 // a creature's voice: A as it winds up, C before its heavy blow (a mole snorts and scrapes its claws), H when it's hurt (now and then, not at every blow), D as it falls
@@ -8511,7 +8518,7 @@ function setPlace(){const L=setLay(),e=$('set'),x=L.x-12,w=L.w+24,b=e.querySelec
 function setShow(r){const v=VOL[r.k],x=v*SET.L.tw,n=Math.round(100*v);r.kn.style.transform=`translate3d(${x}px,0,0)`;r.li.style.transform=`translate3d(${x-SET.L.tw-6.5}px,0,0)`;r.kn.children[1].style.opacity=v>0?.3+.7*v:0;r.e.setAttribute('aria-valuenow',n);r.e.setAttribute('aria-valuetext',n?n+'%':'off')}
 function setTo(r,v){v=v<.015?0:v>.985?1:v;if(v!==VOL[r.k]){volSet(r.k,v);setShow(r)}}
 // while the sign is down the loop calls only this. again: paints the still picture of the game once more, after the phone was turned
-function setTick(real,again){if(SET.re){SET.re=0;again();setPlace()}musTick(1)}
+function setTick(real,again){if(SET.re){SET.re=0;again();setPlace()}musTick(1,MUP)}
 addEventListener('resize',()=>{if(SET.on)SET.re=1});
 function setOpen(){if(SET.on||(!$('ov').classList.contains('hide')))return;const e=$('set');SET.on=1;SET.out=0;CLK.t0=SET.t0=CLK.now();mvOff();for(const k in keys)keys[k]=0;$('snd').blur();if(SET.hook)SET.hook();e.className='';document.body.classList.add('rest');setPlace();
   void e.offsetWidth;e.classList.add('in');SET.tm=setTimeout(()=>{if(SET.on)snd('tock',.7,.8)},265);if(document.body.classList.contains('kb'))SROW[0].e.focus({preventScroll:true})}
@@ -9233,7 +9240,7 @@ function pageLay(){AV.ct=INS.t+10;AV.card=Math.round(GY+aFl*U);actLayout();aHang
 function actLoop(now){if(SET.on){setTick(now,()=>actRender(performance.now()));requestAnimationFrame(actLoop);return}
   now-=CLK.z;const rdt=Math.min(.05,Math.max(0,(now-aLast)/1000));aLast=now;
   aFps+=(rdt-aFps)*.05;if(aFps>.026&&dprCap>2&&!document.hidden&&!window.__lockDpr){aSlowT+=rdt;if(aSlowT>2){dprCap=2;actSize();aSlowT=0}}else aSlowT=0;
-  if(A&&!window.__afrz)pageStep(rdt);actRender(now);actHud();musTick(A&&A.phase==='fight'&&!A.end?.3:1);requestAnimationFrame(actLoop)}
+  if(A&&!window.__afrz)pageStep(rdt);actRender(now);actHud();musTick(1,A&&A.phase==='fight'&&!A.end?'fight':undefined);requestAnimationFrame(actLoop)}
 // it comes out of its side tunnel: small and dark at the far end, on the tunnel's own floor, then out into the light and to its place
 function aOut(f,o){const [cx,w,H]=ACAVE.reduce((a,b)=>Math.abs(b[0]-f.x)<Math.abs(a[0]-f.x)?b:a),k=f.em,s=lerp(ADARK,1,k*(.45+.55*k)),m=w*(1-s)*.75,x=cx+clamp((camX+SW/2/U-cx)*(1-s)*.3,-m,m),sc=f.sc,dy=f.dy;
   // as long as it is inside, the stones of the mouth stand in front of it
@@ -9324,7 +9331,7 @@ function actStart(){M=freshMeta();M.wpn='pick';M.tutF=1;
 #abld,#snd{position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 10px)}#abld{right:calc(max(12px,env(safe-area-inset-right)) + 52px);min-height:44px;font-size:17px}#snd{right:max(12px,env(safe-area-inset-right));width:44px;height:44px;background-size:33px,auto}
 #wbgo{position:fixed;z-index:7;margin:0;padding:0;line-height:1;min-width:0;min-height:0}`;document.head.appendChild(st);
   addEventListener('resize',()=>{actSize();if(WB.on)wbSize()});actNew(1);actSize();aStart(1,!!GO&&GO!=='bench');if(GO==='out')A.p.hp=1;if(GO==='won')A.foes.forEach(f=>f.hp=1);
-  window.__a={ASP,ASK,get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)pageStep(dt||1/60)},press:aPress,rel:aRel,hit:(x,y,id)=>{const c=aHitT(x,y);return !!c&&ACTL.some(q=>q[0]===id&&q[1]===c)},start:aStart,set:aSet,WB,wbIn,wbFrom,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
+  window.__a={ASP,ASK,MUS,get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)pageStep(dt||1/60)},press:aPress,rel:aRel,hit:(x,y,id)=>{const c=aHitT(x,y);return !!c&&ACTL.some(q=>q[0]===id&&q[1]===c)},start:aStart,set:aSet,WB,wbIn,wbFrom,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
   requestAnimationFrame(t=>{aLast=t;actLoop(t)})}
 actStart();
 }

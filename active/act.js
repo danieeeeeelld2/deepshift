@@ -86,7 +86,7 @@ function pageLay(){AV.ct=INS.t+10;AV.card=Math.round(GY+aFl*U);actLayout();aHang
 function actLoop(now){if(SET.on){setTick(now,()=>actRender(performance.now()));requestAnimationFrame(actLoop);return}
   now-=CLK.z;const rdt=Math.min(.05,Math.max(0,(now-aLast)/1000));aLast=now;
   aFps+=(rdt-aFps)*.05;if(aFps>.026&&dprCap>2&&!document.hidden&&!window.__lockDpr){aSlowT+=rdt;if(aSlowT>2){dprCap=2;actSize();aSlowT=0}}else aSlowT=0;
-  if(A&&!window.__afrz)pageStep(rdt);actRender(now);actHud();musTick(A&&A.phase==='fight'&&!A.end?.3:1);requestAnimationFrame(actLoop)}
+  if(A&&!window.__afrz)pageStep(rdt);actRender(now);actHud();musTick(1,A&&A.phase==='fight'&&!A.end?'fight':undefined);requestAnimationFrame(actLoop)}
 // it comes out of its side tunnel: small and dark at the far end, on the tunnel's own floor, then out into the light and to its place
 function aOut(f,o){const [cx,w,H]=ACAVE.reduce((a,b)=>Math.abs(b[0]-f.x)<Math.abs(a[0]-f.x)?b:a),k=f.em,s=lerp(ADARK,1,k*(.45+.55*k)),m=w*(1-s)*.75,x=cx+clamp((camX+SW/2/U-cx)*(1-s)*.3,-m,m),sc=f.sc,dy=f.dy;
   // as long as it is inside, the stones of the mouth stand in front of it
@@ -177,6 +177,6 @@ function actStart(){M=freshMeta();M.wpn='pick';M.tutF=1;
 #abld,#snd{position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 10px)}#abld{right:calc(max(12px,env(safe-area-inset-right)) + 52px);min-height:44px;font-size:17px}#snd{right:max(12px,env(safe-area-inset-right));width:44px;height:44px;background-size:33px,auto}
 #wbgo{position:fixed;z-index:7;margin:0;padding:0;line-height:1;min-width:0;min-height:0}`;document.head.appendChild(st);
   addEventListener('resize',()=>{actSize();if(WB.on)wbSize()});actNew(1);actSize();aStart(1,!!GO&&GO!=='bench');if(GO==='out')A.p.hp=1;if(GO==='won')A.foes.forEach(f=>f.hp=1);
-  window.__a={ASP,ASK,get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)pageStep(dt||1/60)},press:aPress,rel:aRel,hit:(x,y,id)=>{const c=aHitT(x,y);return !!c&&ACTL.some(q=>q[0]===id&&q[1]===c)},start:aStart,set:aSet,WB,wbIn,wbFrom,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
+  window.__a={ASP,ASK,MUS,get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)pageStep(dt||1/60)},press:aPress,rel:aRel,hit:(x,y,id)=>{const c=aHitT(x,y);return !!c&&ACTL.some(q=>q[0]===id&&q[1]===c)},start:aStart,set:aSet,WB,wbIn,wbFrom,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
   requestAnimationFrame(t=>{aLast=t;actLoop(t)})}
 actStart();

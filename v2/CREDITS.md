@@ -4,7 +4,7 @@
 - **VAULT and TRAINING signs:** Cardo Bold, SIL Open Font License 1.1.
 - **MUSEUM sign:** Cinzel Decorative Bold, copyright (c) 2012 Natanael Gama, SIL Open Font License 1.1. The copy inside the page has only the five letters it needs and is embedded under another name, "DS Museum", as the licence asks.
 - **Bird song:** two short phrases of a real song thrush, from "Song thrush (pevchiy drozd)" by urupin, https://freesound.org/people/urupin/sounds/122616/, CC0 (public domain). Taken from the copy in the ESC-50 collection (clip 2-122616-A), trimmed and faded.
-- **Music** (`music/town.mp3`, `music/mine.mp3`): "Morning in the Valley", written for Deepshift and played with recorded instruments of VSCO 2 Community Edition by Versilian Studios, CC0 (https://github.com/sgossner/VSCO-2-CE).
+- **Music**: "Morning in the Valley" (`music/town.mp3`), "What the Lantern Finds" (`music/mine.mp3`) and "Boots in the Dark" (`music/fight.mp3`), written for Deepshift and played with recorded instruments of VSCO 2 Community Edition by Versilian Studios, CC0 (https://github.com/sgossner/VSCO-2-CE).
 - **Sound effects** (`sfx.js`): cut, layered, pitched and levelled from real recordings; the full list is in `music-src/sfx/sources.md`.
   - "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed as described above.
   - VSCO 2 Community Edition by Versilian Studios, CC0: harp, anvil, bells, marimba, glockenspiel, gong, ratchet and wood clicks.

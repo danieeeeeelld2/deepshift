@@ -11,7 +11,7 @@ Daniel's words, complete and unchanged. **It wins over every older message and d
 | 4. The bosses: win rates that fall, gear and skill both needed | a rule from now on; the Burrow King measured again with Part 1 |
 | 5. The Training Hall, then "could I do without it?" for the whole game | after Part 3 |
 | 6. The mole's expeditions | last |
-| Music (Daniel, the same night, in Hebrew: "תעשה גם שבmine זה מוזיקה שונה ובקרב גם שונה."): the mine has a piece of its own, and the fights another one | in work |
+| Music (Daniel, the same night, in Hebrew: "תעשה גם שבmine זה מוזיקה שונה ובקרב גם שונה."): the mine has a piece of its own, "What the Lantern Finds", and the fights another one, "Boots in the Dark" | done, 25 December |
 
 ---
 
