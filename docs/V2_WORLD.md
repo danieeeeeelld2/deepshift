@@ -42,6 +42,8 @@ What follows from it, for everything built from here on:
 * **A design check of everything that is drawn:** nothing lies over something else by accident. Done for the page on 25 December; the same yardstick holds for every place that gets built: two shapes either clearly overlap or have a clear gap between them.
 * Bosses planned so far, as he was told: the Burrow King and his own with the yellow eyes; every other region gets one of its own.
 
+**A question of his, 25 December, about 19:35 UTC** (English, with the picture of The Long Evening from the page): "will this be a walkable section". He was told: yes, that is the plan. Every light sketch on the page is a region he will really walk, jump and fight in, seen from the side like the rest of the game, with the tracks and the sun as depth behind him; the wire with the birds is meant to be climbed, the giant bird carries him on, down to the dark. Today it is only a drawing; the first region comes first. So whoever builds The Long Evening builds a place to walk in, never a backdrop.
+
 ---
 
 ## The message
