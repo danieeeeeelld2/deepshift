@@ -25,8 +25,8 @@ This page is that plan: what comes after what, and where every earlier request h
 | | Step |
 |---|---|
 | 5 | The Training Hall as one (Part 5 A): the new trainer; ✓ dummies of our own instead of the three snowmen (25 December: a log that always gets up again, the lift's old rope wheel with things from the scrap heap on it, an ore bucket in the hall); a new Endurance game out of three really different playable ones; every training with a point one can see on him |
-| 6 | The characters: the three directions once more with pictures and one question; the miner's walk with boots that grip the ground |
-| 7 | The houses from outside: Training Hall (no farm), Forge (the fire is its heart), Vault (no chess rook), then the test with covered signs for the others. Two or three ideas each, side by side, together with a few lines on what each house is for. **His word before they are built** |
+| 6 | The characters: beside The Long Evening they look goofy (25 December, 19:48 UTC), so they are drawn anew at that level, the miner first (three versions of him, fresh judges, one question to Daniel with pictures), then the others; the miner's walk with boots that grip the ground. **Done on the way:** the digging swing, shorter and brisker (25 December) |
+| 7 | The valley's light: a gentle balance between the valley as it was and The Long Evening, which keeps the upper hand (25 December, 22:46 UTC). Then the houses from outside: Training Hall (no farm), Forge (the fire is its heart), Vault (no chess rook), then the test with covered signs for the others. Two or three ideas each, side by side, together with a few lines on what each house is for. **His word before they are built** |
 
 ## D. One small piece of the first region, complete (his step 2, after his word on 4)
 
