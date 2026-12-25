@@ -9,7 +9,7 @@ window.BOT={
   masher:{react:9,th:0,sd:0,miss:1,use:0,tap:.12,mash:1}};
 window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn]:bn;__a.start(lo,round);const A=__a.A,LO=__a.LO,Q=__a.AQ,W=__a.AW[LO.w],K=A.k,X0=A.lo+.4,X1=A.hi-.4;
   const G=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v)};
-  let held=null,st=0,hold=0,next=0,plan=new Map(),decide=new Map(),n=0,rolls=0,perf=0,heav=0,sp=0;const mv=d=>{const w=d<0?'L':d>0?'R':null;if(w!==held){if(held)__a.rel(held);if(w)__a.press(w);held=w}},P=c=>{__a.press(c);__a.rel(c)};
+  let hs=0,held=null,st=0,hold=0,next=0,plan=new Map(),decide=new Map(),n=0,rolls=0,perf=0,heav=0,sp=0;const mv=d=>{const w=d<0?'L':d>0?'R':null;if(w!==held){if(held)__a.rel(held);if(w)__a.press(w);held=w}},P=c=>{__a.press(c);__a.rel(c)};
   const dirTo=x=>Math.sign(x-A.p.x)||1;
   for(let i=0;i<60*170&&!A.end;i++){const p=A.p,live=A.foes.filter(f=>!f.dead&&f.st!=='hide'&&f.st!=='emerge');
     let th=null,tl=9;live.forEach(f=>{if(f.st==='wind'&&f.zone&&!f.atk.dig){const key=f.hn||0;let pl=plan.get(f);if(!pl||pl.a!==f.atk||pl.key!==key){pl={a:f.atk,key,react:B.react*(.8+.4*Math.random()),miss:Math.random()<B.miss,th:Math.max(.02,B.th+G()*B.sd)};plan.set(f,pl)}
@@ -17,10 +17,13 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
     // a stone in the air that will come down on him: he rolls, unless he is about to strike it back
     (A.rocks||[]).forEach(z=>{if(z.back)return;let pl=plan.get(z);if(!pl){pl={miss:Math.random()<B.miss,th:Math.max(.05,B.th+G()*B.sd)};plan.set(z,pl)}const lf=z.T-z.t;if(!pl.miss&&z.t>=Math.min(B.react,z.T*.8)&&Math.abs(z.x1-p.x)<.55&&lf<tl&&!(st===0&&p.sw)){tl=lf;th={x:z.f.x,rock:z,pl}}});
     // a wheel of cheese that rolls at him, or past him to somebody: he strikes it back, or rolls through it
-    let wh=null;A.foes.forEach(f=>{const w=f.wh;if(!w||w.st!=='roll'||w.hp||(p.x-w.x)*w.d<.2)return;let pl=plan.get(w);if(!pl||w.t<pl.t){pl={t:0,miss:Math.random()<B.miss,ret:Math.random()<B.use*.7,th:Math.max(.05,B.th+G()*B.sd)};plan.set(w,pl)}pl.t=w.t;const d=Math.abs(p.x-w.x),lf=(d-.46)/w.v;
+    let wh=null;A.foes.forEach(f=>{const w=f.wh;if(!w||w.st!=='roll'||w.hp||(p.x-w.x)*w.d<.2)return;let pl=plan.get(w);if(!pl||w.t<pl.t){pl={t:0,miss:Math.random()<B.miss,ret:!B.ign&&Math.random()<B.use*.7,th:Math.max(.05,B.th+G()*B.sd)};plan.set(w,pl)}pl.t=w.t;const d=Math.abs(p.x-w.x),lf=(d-.46)/w.v;
       if(pl.miss||w.t<Math.min(B.react,.4))return;if(pl.ret&&!live.some(o=>o!==f&&(o.x-p.x)*-w.d>0&&Math.abs(o.x-p.x)<d)){if(d<W.sw[0].reach+.3+w.v*W.sw[0].wu)wh=w}else if(lf<tl){tl=lf;th={x:w.x,rock:{x1:p.x},pl}}});
+    // hot coals: a volley on its way to him, and the ground he stands on afterwards
+    const cl=A.coals||[];cl.forEach(z=>{if(z.st!=='roll'||z.v.hit||z.t<0)return;let pl=plan.get(z.v);if(!pl){pl={miss:Math.random()<B.miss,t0:A.t,th:Math.max(.05,B.th+G()*B.sd)};plan.set(z.v,pl)}const q=Math.abs(p.x-z.x0)/Math.max(.1,Math.abs(z.x1-z.x0)),lf=q>1?9:z.T*(1-Math.pow(1-q,1/1.5))-z.t;if(!pl.miss&&A.t-pl.t0>B.react*.6&&lf>-.02&&lf<tl){tl=lf;th={x:z.v.f.x,rock:{x1:p.x},pl}}});
+    const hot=cl.filter(z=>z.st==='lie'&&z.t<4.2),onH=hot.some(z=>Math.abs(z.x-p.x)<.36);hs=onH?hs+1/60:0;
     // whom he goes for: the nearest one. Somebody who shoots from behind the others is worth a few steps to a player who looks
-    let near=null,nd=99,nw=99;live.forEach(f=>{if(f.und||f.fly&&f.fly.h>1.5)return;const d=Math.abs(f.x-p.x),w=d-(B.use>.6?f.k==='pack'&&f.saw?1.6:f.k==='cheese'?1.1:f.eat?1:0:0);if(w<nw){nw=w;nd=d;near=f}});
+    let near=null,nd=99,nw=99;live.forEach(f=>{if(f.und||f.fly&&f.fly.h>1.5)return;const d=Math.abs(f.x-p.x),w=d-(B.ign&&f.k==='cheese'?-50:B.use>.6?f.k==='pack'&&f.saw?1.6:f.k==='cheese'?1.1:f.eat&&!B.ign?1:0:0);if(w<nw){nw=w;nd=d;near=f}});
     const busy=p.roll||p.cast||p.hop||p.hurt>0;
     const fk=th&&!th.rock&&A.rel.find(q=>q.k==='fork');if(fk&&th.pl.pf===undefined){th.pl.pf=Math.random()<B.use*.8;th.pl.pt=fk.v*.5+G()*B.sd*.7}
     if(fk&&th.pl.pf&&tl<th.pl.th+.02&&(p.sw||A.t-Math.max(p.swEnd,p.swT??-9)<.31-tl+th.pl.pt||th.pl.dn))th.pl.pf=0;
@@ -29,6 +32,10 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
     else if(th&&tl<th.pl.th&&!busy){// dodge: through the creature or away, whichever ends out of reach
       if(st){__a.rel('strike');st=0;hold=0}
       if(p.rc>=1){const ok=d=>{const x=p.x+d*Q.roll.dist;return x>X0&&x<X1&&(th.rock?Math.abs(x-th.rock.x1)>.5:!__a.zone(x,th))};const a=dirTo(th.x),d=ok(a)?a:ok(-a)?-a:a;mv(d);P('roll');rolls++}}
+    else if(!busy&&onH&&hs>B.react&&!B.mash){// off the coals, by the shorter way that nobody blocks
+      if(st){__a.rel('strike');st=0;hold=0}const a=Math.min(...hot.map(z=>z.x))-.42,b=Math.max(...hot.map(z=>z.x))+.42,bl=d=>live.some(f=>(f.x-p.x)*d>0&&Math.abs(f.x-p.x)<Math.abs((d<0?a:b)-p.x)+.8),d=a<X0?1:b>X1?-1:bl(-1)!==bl(1)?(bl(-1)?1:-1):p.x-a<b-p.x?-1:1;mv(d);if(p.rc>=2&&B.use>.5&&Math.abs((d<0?a:b)-p.x)>.5){P('roll');rolls++}}
+    else if(!busy&&near&&nd>1.5&&B.use>.5&&!th&&hot.some(z=>(z.x-p.x)*dirTo(near.x)>0&&Math.abs(z.x-p.x)<.75)){// coals between him and them: over them in a roll, or he strikes them away
+      if(st){__a.rel('strike');st=0;hold=0}const d=dirTo(near.x);if(p.rc>=2){mv(d);P('roll');rolls++}else{mv(p.face===d?0:d);if(!p.sw&&A.t>=next){P('strike');next=A.t+B.tap}}}
     else if(!busy&&A.nug&&A.nug.t>.4&&Math.abs(A.nug.x-p.x)<2.6&&B.use>.3&&(!th||tl>.45)){if(st){__a.rel('strike');st=0;hold=0}mv(dirTo(A.nug.x))}
     else if(!busy&&near){const r=__a.r(near),reach=W.sw[0].reach+r-.04,face=dirTo(near.x);
       const use=k=>{let q=decide.get(k);if(!q||A.t>q.t){q={t:A.t+.5,v:Math.random()<B.use};decide.set(k,q)}return q.v};
@@ -48,7 +55,7 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
         // iron in front of him: only a charged blow tips it over
         if(near.tub&&LO.w!=='hammer'&&!(near.aside>0)&&!near.down&&(p.x-near.x)*near.face>0)want=1;
         // somebody big with his mouth full: a charged blow knocks it out again
-        if(near.eat&&near.eat.t<.45&&near.k!=='rat')want=1;
+        if(near.eat&&near.eat.t<.45&&near.k!=='rat'&&!B.ign)want=1;
         if(want&&!use('hv'))want=0}
       if(p.ch||hold){// charging
         if(!st){hold=0}else if(p.ch&&p.ch.t>=W.hv.ch){if(nd<W.hv.reach+r-.05){mv(0);__a.rel('strike');st=0;hold=0;heav++}else mv(face)}

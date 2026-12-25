@@ -155,9 +155,20 @@ One bottle instead of three makes big fights harder, so the King was eased (`FHD
 - Three fresh agents judged it, two animators each brought a version of the four animations, a fourth agent chose. The moles and the King now really turn round instead of being mirrored through a thin line.
 - **The floors behind the King are harder** (`FHD`), as announced in step 3.
 
+## Step 6: ground one cannot stay on
+
+`v2/?go=fight&vs=s&d=5` (the Shiver Mole alone), `v2/?go=mine&at=s` (it lives there and notices him), `v2/?go=fight&vs=sb&d=7` (with a Mole Brute, the hardest pair it comes in).
+
+- **The Shiver Mole** (floor 5 on) is always cold. It wears a stolen sock as its cap and hugs a little iron stove. It puts its nose up, "ah... ah...", and sneezes into the stove: four hot coals fly out and roll to where he stands, and for five seconds nobody can stay there. One sees by their flames how long they still burn.
+- **Many answers, none of them needed:** go off to the side or roll through; strike the coals like anything else in the mine (a quick blow bats the nearest one, a charged blow all of them) and it gets them back; hit it hard while it says "ah... ah...", and it swallows the sneeze and has a black face; the Stone Wall stops them, the Smoke Step hops over them, the Ground Slam and a blast throw them off to all sides. Small creatures won't cross the coals and big ones burn on them, so with company they are a wall for both sides.
+- Who comes too close is shoved away with the whole stove.
+- **At home** it warms itself, shifts from one cold foot to the other, tends its fire and sleeps with its cheek on the warm lid.
+- With it came one rule for every creature: once beaten it is gone in a low puff of dust in the colour of the floor, and what it leaves lies in front of it. The Shiver Mole's stove stays standing and grows cold.
+- Two fresh agents, a young player and an animator, judged its animations twice; what they named was changed (a mouth that is a cut in one skull, both arms round the stove in the turn, a warning star that sits on what will hit him, coals that burn down in front of one's eyes).
+
 ## Next
 
-1. Ground one cannot stay on (the Shiver Mole), in a fight of its own first.
+1. Somebody who never touches the healer or its wheel: does he pay for it? If not, the healing gets stronger.
 2. The proof: Part 2, the kid test, and the honest relic test.
 
 Kept in mind from the critics of the first design: the Powers feel like a wizard's and could become a miner's (a tamping bar, a thrown lantern, a blasting whistle); a kid wants to press something big in the first five seconds; nobody likes to chase a thrower that runs for ever.

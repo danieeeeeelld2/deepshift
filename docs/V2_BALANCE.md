@@ -223,6 +223,13 @@ One at a time, 90 seconds apart, never on a timer.
 | F10 Tub Mole, Pack Rat, Cheese Rat | 63% · 20 s · 56% left | 83% · 19 s · 50% left | 96% · 19 s · 73% left | 92% · 18 s · 89% left |
 | F10 Mole Brute, Tub Mole, Pack Rat | 0% | 42% · 24 s · 50% left | 67% · 25 s · 68% left | 88% · 24 s · 78% left |
 | F10 Pack Rat, 2 rats | 63% · 13 s · 58% left | 71% · 12 s · 64% left | 100% · 12 s · 74% left | 100% · 12 s · 93% left |
+| Fight | newbie | weak | average | good |
+| F5 Shiver Mole | 79% · 12 s · 60% left | 96% · 11 s · 75% left | 100% · 11 s · 92% left | 100% · 11 s · 100% left |
+| F6 Shiver Mole, 2 rats | 79% · 17 s · 43% left | 58% · 17 s · 53% left | 100% · 17 s · 71% left | 100% · 16 s · 80% left |
+| F7 Shiver Mole, Mole Brute | 17% · 26 s · 50% left | 46% · 24 s · 57% left | 63% · 23 s · 65% left | 79% · 23 s · 81% left |
+| F8 Shiver Mole, Cheese Rat | 71% · 19 s · 58% left | 79% · 17 s · 71% left | 100% · 17 s · 78% left | 100% · 16 s · 86% left |
+| F9 Shiver Mole, 2 rats | 13% · 16 s · 29% left | 67% · 16 s · 40% left | 92% · 15 s · 68% left | 100% · 15 s · 79% left |
+| F10 Shiver Mole, Mole Brute | 21% · 24 s · 42% left | 33% · 23 s · 50% left | 71% · 23 s · 55% left | 96% · 21 s · 77% left |
 
 The same fights with one part missing at a time. "Bare" is the pickaxe and the roll with the same stats: enough at the beginning, nearly always too little from floor 8 on, whatever the stats.
 
@@ -252,6 +259,10 @@ The same fights with one part missing at a time. "Bare" is the pickaxe and the r
 | F10 Mole Brute, Tub Mole, Pack Rat, no bottle | 4% · 21 s · 32% left | 21% · 24 s · 38% left | 50% · 26 s · 59% left | – |
 | F10 Mole Brute, Tub Mole, Pack Rat, no powers | 4% · 31 s · 73% left | 17% · 30 s · 40% left | 33% · 33 s · 70% left | – |
 | F10 Mole Brute, Tub Mole, Pack Rat, bare | 0% | 0% | 21% · 46 s · 48% left | – |
+| F7 Shiver Mole, Mole Brute, no relic | 4% · 32 s · 36% left | 8% · 29 s · 15% left | 46% · 29 s · 57% left | 96% · 27 s · 80% left |
+| F7 Shiver Mole, Mole Brute, no bottle | 8% · 25 s · 52% left | 29% · 22 s · 49% left | 58% · 24 s · 56% left | 96% · 23 s · 71% left |
+| F7 Shiver Mole, Mole Brute, no powers | 8% · 26 s · 61% left | 33% · 29 s · 48% left | 88% · 27 s · 60% left | 92% · 26 s · 78% left |
+| F7 Shiver Mole, Mole Brute, bare | 0% | 0% | 21% · 36 s · 40% left | 79% · 37 s · 60% left |
 
 The healer, 60 fights a cell, with the healing switched on and off (won by newbie, weak, average, good):
 

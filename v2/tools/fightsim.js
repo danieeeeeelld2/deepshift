@@ -1,6 +1,7 @@
 // How hard the fights in the mine are. The bots of active/tools/bots.js play them in the real game: they press the game's own buttons and see what a player sees
 // (they start to roll some time after a blow is wound up, miss some, and use Powers and the bottle now and then).
 //   FH='D=>({hp,d,w,gap,rd})' tries other numbers than the game's (FHARD) without touching it.
+//   IGN=1: a player who pays no attention to the healer (never goes for it, never strikes its wheel, never stops an eater on purpose).
 //   node v2/tools/fightsim.js [part of a name] [fights per line] [shard shards] [--html file]
 // Bots: newbie (reacts late, misses half the blows), weak, average, good. A player's stage says what he has by then: Strength and Endurance, sharpening, Powers, a bottle, relics.
 const {chromium}=require('playwright');const path=require('path');const av=process.argv.slice(2),hi=av.indexOf('--html'),SRC=path.resolve(hi>=0?av.splice(hi,2)[1]:path.join(__dirname,'..','index.html'));
@@ -19,7 +20,7 @@ const ST={// what he has: at the very first fight, then on each floor when he ge
   f10:{str:16,end:15,h:9,pw:['det','fire'],bt:'tonic',r:[['toad','r'],['tally','r'],['bell','r']]}};
 const rat=(c,o)=>({k:'rat',c,el:0,...o}),mole=o=>({k:'brute',c:1,el:0,...o}),el=(k,af,c=1)=>({k,c,el:1,af});
 // a group in the letters of the game's own table (GRP, LIVE)
-const GR={r:'rat',b:'brute',p:'pack',t:'tub',c:'cheese'},grp=s=>{const ks=[...s].map(c=>GR[c]);return {k:ks[0],c:ks.length,el:0,...(new Set(ks).size>1?{ks}:{})}};
+const GR={r:'rat',b:'brute',p:'pack',t:'tub',c:'cheese',s:'shiver'},grp=s=>{const ks=[...s].map(c=>GR[c]);return {k:ks[0],c:ks.length,el:0,...(new Set(ks).size>1?{ks}:{})}};
 const J=[['first rat','first',1,rat(1,{tut:1})],
   ['F2 one rat','f2',2,rat(1)],['F2 two rats','f2',2,rat(2)],['F2 mole','f2',2,mole()],
   ['F3 two rats','f3',3,rat(2)],['F3 three rats','f3',3,rat(3)],['F3 mole','f3',3,mole()],['F3 elite rat','f3',3,el('rat','shield')],
@@ -28,9 +29,9 @@ const J=[['first rat','first',1,rat(1,{tut:1})],
   ['F6 three rats','f6',6,rat(3)],['F6 mole','f6',6,mole()],['F8 three rats','f8',8,rat(3)],['F8 mole','f8',8,mole()],['F8 elite mole','f8',8,el('brute','shield')],
   ['F10 three rats','f10',10,rat(3)],['F10 mole','f10',10,mole()],
   // whoever lives on the floors below (LIVE in the game)
-  ...[[3,'p','t','br'],[4,'bc','tp','prr','brr'],[5,'rrc','trr'],[6,'bt','brc'],[7,'tc','tpr'],[8,'bpr','brc'],[9,'tcr','btc'],[10,'tpc','btp','prr']].flatMap(([D,...L])=>L.map(s=>[`G${D} ${s}`,'f'+D,D,grp(s)])),
+  ...[[3,'p','t','br'],[4,'bc','tp','prr','brr'],[5,'rrc','trr','s'],[6,'bt','brc','srr'],[7,'tc','tpr','sb'],[8,'bpr','brc','sc'],[9,'tcr','btc','srr'],[10,'tpc','btp','prr','sb']].flatMap(([D,...L])=>L.map(s=>[`G${D} ${s}`,'f'+D,D,grp(s)])),
   // the same floors with one part of what he carries left out ("N6 bt bare"): deep down the pickaxe and the roll alone must not be enough
-  ...[[4,'brr'],[4,'bc'],[6,'bt'],[6,'brc'],[7,'tpr'],[8,'bpr'],[9,'btc'],[10,'btp']].flatMap(([D,g])=>['no relic','no bottle','no powers','bare'].map(no=>[`N${D} ${g} ${no}`,'f'+D,D,{...grp(g),no}])),
+  ...[[4,'brr'],[4,'bc'],[6,'bt'],[6,'brc'],[7,'tpr'],[7,'sb'],[8,'bpr'],[9,'btc'],[10,'btp']].flatMap(([D,g])=>['no relic','no bottle','no powers','bare'].map(no=>[`N${D} ${g} ${no}`,'f'+D,D,{...grp(g),no}])),
   // the first fight in which a build matters (v2/?go=fight&vs=tub), whole and with one part left out at a time
   ...['full','no relic','no bottle','no slam','no fire','no powers','bare'].map(v=>['KIT '+v,'k4',4,{k:'tub',c:1,el:0,kitv:v}])];
 const W=[['pick',''],['hammer',' hammer'],['dagger',' daggers']];
@@ -42,6 +43,7 @@ const W=[['pick',''],['hammer',' hammer'],['dagger',' daggers']];
         X('RA=null;1');if(!__t.F||__t.F.D!==q.D){M.deep=Math.max(M.deep,q.D);X(`mkR();enterFloor(${q.D},1);TRP=null;P.run=null;M.wd={};1`)}X('F.veins.forEach(v=>v.lv=0);1');const w={...q.f},F=__t.F;if(q.f.kitv)Object.assign(w,{k:'tub',own:1.2,more:[['pack',4,1],['rat',12,-1],['rat',12.6,-1],['rat',24,1],['rat',24.5,-1]]});const P=__t.P;P.x=w.g?F.gate.x+1.2:F.len*.45;P.face=1;w.x=w.g?F.gate.x-.08:P.x+3.2;
         X('window.__w=null;1');window.__w=w;if(!w.g){X(`M.wd[${q.D}]={w:window.__w,x:${w.x},fl:F.len};CR=null;1`)}__t.startFight(w,!w.g)},
       done(){X('FT&&fightOff();0')}}},process.env.FH||'');
+  if(process.env.IGN)await p.evaluate(()=>{for(const k in BOT)BOT[k].ign=1});
   const jobs=[];for(const [n,st,D,f] of J)for(const [w,wn] of W){if(w!=='pick'&&(process.env.PICK||D<3||/^(KIT|N)/.test(n)))continue;for(const b of ['newbie','weak','average','good']){const nm=n+wn;if((av[0]||'')!=='all'&&av[0]&&!av[0].split('|').some(q=>nm.includes(q)))continue;if(!av[0]&&w!=='pick')continue;jobs.push([nm,b,ST[st],{D,f,w}])}}
   const N=+av[1]||12,sh=+av[2]||0,ns=+av[3]||1;for(let i=sh;i<jobs.length;i+=ns){const [n,b,S,q]=jobs[i];const t0=Date.now(),o=await p.evaluate(([b,S,q,N])=>cell(b,S,q,N),[b,S,q,N]);console.log(String(i).padStart(3),n.padEnd(26),b.padEnd(8),`won ${String(o.win).padStart(3)}%  ${String(o.t??'-').padStart(3)} s  health left ${String(o.hp??'-').padStart(3)}%  rolls ${o.rolls} perfect ${o.perf} heavy ${o.heav} Powers ${o.sp}  ${o.stall?'STALLED '+o.stall:''}  ${o.mix}`)}
   if(er.length)console.log('ERRORS',er.slice(0,3));await br.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,500));process.exit(1)});

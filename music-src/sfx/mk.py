@@ -199,6 +199,11 @@ def S():
     s['tock']=[wood('wood_click_mp',r=.78,lp=2400,d=.16),wood('wood_click3',r=.76,lp=2400,d=.17),chop(3,d=.16,r=.78,lp=2400)]
     s['snap']=[mix(o(N('GOREBone_BonesBreaking',2),d=.5,r=.62,lp=2400),big(r=1.05,d=.2,g=-5),o('VEGELeaf_MovementThroughBushes_OS_01',1.81,d=.5,r=.75,lp=2400,g=-9,at=.05,fi=.03))]
     # the Cheese Rat: knuckles on a wheel of cheese (a real door, a little lower and duller), and a bite with a crust: a step in crisp snow, short
+    # the Shiver Mole: two little squeaks that climb, "ah... ah...", as long as it winds up; the sneeze, with the stove's door and a heap of coals; the sneeze it swallows; a boot on a hot coal
+    s['ahh']=[mix(gl(eep(1.3,d=.26,lp=2900),.94,1.1),later(.5,gl(eep(1.5,d=.36,lp=2900),.92,1.16))),mix(gl(wee(1.5,d=.26,lp=2800),.94,1.1),later(.52,gl(wee(1.74,d=.36,lp=2800),.92,1.15)))]
+    s['snz']=[mix(e('5-234335-A-23',a,d=.2,r=1.5,hp=420,lp=3000,fi=.004,fo=.14),gl(eep(1.75,d=.24,lp=3000,g=-3),1.2,.72),o('FGHTImpt_PunchHarder_OS_01',d=.2,r=.8,lp=1300,g=-3),o('DOORMetl_HatchClose_OS_01',d=.22,r=1.1,lp=1700,g=-8,at=.03),crumbs(i,at=.09,g=-6)) for i,a in ((0,.33),(3,.36))]
+    s['gulp']=[mix(e('1-87565-A-29',2.79,d=.26,r=.86,lp=2200),e('1-87565-A-29',4.16,d=.24,r=.74,lp=1800,at=.2,g=-3),o(N('FGHTImpt_Kick',2),d=.12,r=.7,lp=700,g=-8))]
+    s['sizz']=[mix(e('4-181563-A-12',a,d=.26,r=1.05,hp=500,lp=2800,fi=.01,fo=.18),o(N('FEETHmn_ShoeSnowWalk',i),d=.1,r=1.2,lp=2200,g=-6)) for i,a in ((1,.62),(3,1.28),(5,1.69))]
     s['knk']=[mix(o('DOORKnck_OfficeDoorKnock_OS_01',t,d=.17,r=.86,lp=1900),kick(i,d=.09,g=-9)) for i,t in enumerate((.0,.25,.51,.79))]
     s['munch']=[mix(o(N('FEETHmn_ShoeSnowWalk',i),d=.15,r=q,lp=2300,hp=160),o(N('FEETHmn_ShoeSnowWalk',j),d=.12,r=q*.92,lp=1700,g=-7,at=.21),dirt(i,d=.1,g=-9)) for i,j,q in ((1,3,1.04),(3,5,.98),(4,1,1.1))]
     s['thud']=[mix(o('OBJBag_CanvasCaseDrop_OS_01',d=.3),o('WOODImpt_LargeWoodDrop_OS_01',d=.24,g=-5,lp=1500)),mix(o('OBJBag_ToolBagDrop_OS_01',d=.32),o(N('FEETHmn_ShoeDirtLand',1),d=.3,g=-6))]
