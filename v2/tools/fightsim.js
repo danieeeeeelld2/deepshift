@@ -13,9 +13,12 @@ const ST={// what he has: at the very first fight, then on each floor when he ge
   f5:{str:5,end:4,h:3,pw:['slam','fire'],bt:'tonic',r:[['toad','c']]},
   f5b:{str:9,end:8,h:5,pw:['slam','fire'],bt:'tonic',r:[['toad','r'],['fork','r'],['bell','r']]},
   f6:{str:8,end:7,h:5,pw:['slam','fire'],bt:'tonic',r:[['toad','c'],['tally','r']]},
+  f7:{str:10,end:9,h:6,pw:['slam','fire'],bt:'tonic',r:[['toad','r'],['tally','r']]},
   f8:{str:12,end:11,h:7,pw:['slam','fire'],bt:'tonic',r:[['toad','r'],['tally','r'],['bell','c']]},
   f10:{str:16,end:15,h:9,pw:['det','fire'],bt:'tonic',r:[['toad','r'],['tally','r'],['bell','r']]}};
 const rat=(c,o)=>({k:'rat',c,el:0,...o}),mole=o=>({k:'brute',c:1,el:0,...o}),el=(k,af,c=1)=>({k,c,el:1,af});
+// a group in the letters of the game's own table (GRP, LIVE)
+const GR={r:'rat',b:'brute',p:'pack',t:'tub'},grp=s=>{const ks=[...s].map(c=>GR[c]);return {k:ks[0],c:ks.length,el:0,...(new Set(ks).size>1?{ks}:{})}};
 const J=[['first rat','first',1,rat(1,{tut:1})],
   ['F2 one rat','f2',2,rat(1)],['F2 two rats','f2',2,rat(2)],['F2 mole','f2',2,mole()],
   ['F3 two rats','f3',3,rat(2)],['F3 three rats','f3',3,rat(3)],['F3 mole','f3',3,mole()],['F3 elite rat','f3',3,el('rat','shield')],
@@ -23,6 +26,8 @@ const J=[['first rat','first',1,rat(1,{tut:1})],
   ['F5 three rats','f5',5,rat(3)],['F5 mole','f5',5,mole()],['F5 KING first try','f5',5,{k:'king',c:1,el:0,g:5}],['F5 KING prepared','f5b',5,{k:'king',c:1,el:0,g:5}],
   ['F6 three rats','f6',6,rat(3)],['F6 mole','f6',6,mole()],['F8 three rats','f8',8,rat(3)],['F8 mole','f8',8,mole()],['F8 elite mole','f8',8,el('brute','shield')],
   ['F10 three rats','f10',10,rat(3)],['F10 mole','f10',10,mole()],
+  // whoever lives on the floors below (LIVE in the game)
+  ...[[3,'p','t','br'],[4,'tp','prr','brr'],[5,'trr'],[6,'bt'],[7,'tpr'],[8,'bpr'],[10,'btp','prr']].flatMap(([D,...L])=>L.map(s=>[`G${D} ${s}`,'f'+D,D,grp(s)])),
   // the first fight in which a build matters (v2/?go=fight&vs=tub), whole and with one part left out at a time
   ...['full','no relic','no bottle','no slam','no fire','no powers','bare'].map(v=>['KIT '+v,'k4',4,{k:'tub',c:1,el:0,kitv:v}])];
 const W=[['pick',''],['hammer',' hammer'],['dagger',' daggers']];

@@ -120,23 +120,32 @@ A child's eye, an artist's and an animator's saw the screen for the first time. 
 - **Old saves lose nothing:** moves, spells, recipes and relics stay; the belt is filled from what was on it; what the Canary and the Gold Tooth used to earn outside of fights is paid out as a lasting bonus; the ore of the plates comes back.
 - Found on the way: a fight could end as if he had walked away, only because it had moved from its place. Now only somebody who turns his back and walks leaves.
 
-### Measured (16 to 32 fights a cell; won of 100 by a newbie, a weak, an average and a very good player; before -> now)
+### Measured on 25 December (32 fights a cell, the King 92; the pick; won of 100 by a newbie, a weak, an average and a very good player)
 
-| | before | now |
+| | before step 3 | now |
 |---|---|---|
 | first rat | 100 100 100 100 | 100 100 100 100 |
-| floor 3, mole | 97 100 97 100 | 81 100 100 100 |
-| floor 4, elite mole | 60 93 100 100 | 38 69 100 100 |
-| floor 5, three rats | 80 100 90 97 | 94 100 94 100 |
-| Burrow King, usual gear | 0 0 27 83 | 0 3 40 90 |
-| Burrow King, well prepared | 7 23 83 97 | 0 17 82 100 |
-| floor 8, elite mole | 30 70 100 100 | 31 44 94 100 |
+| floor 3, mole | 97 100 97 100 | 78 100 100 100 |
+| floor 4, elite mole | 60 93 100 100 | 38 78 97 100 |
+| floor 5, three rats | 80 100 90 97 | 88 100 100 100 |
+| Burrow King, usual gear | 0 0 27 83 | 0 2 34 92 |
+| Burrow King, well prepared | 7 23 83 97 | 1 33 87 100 |
+| floor 8, elite mole | 30 70 100 100 | 22 59 88 100 |
+| floor 10, mole | 73 100 100 100 | 88 91 100 100 |
 
-One bottle instead of three makes big fights harder, so the King was eased (`FHD.g`) until the usual gear wins about 40 of 100 for the average player. The whole table comes with Part 4.
+One bottle instead of three makes big fights harder, so the King was eased (`FHD.g`). With the usual gear the average player now beats him about 34 times in 100 with the pick, 37 with the hammer and 24 with the daggers (the goal of Part 4 is about 40). **What the table also says:** with rats and Mole Brutes alone the floors behind the King are no harder than the ones before him. That is what the new creatures are for.
+
+## Step 4: creatures that ask for more live on the floors
+
+- **The Tub Mole and the Pack Rat live in the mine like the others** and notice him from afar. Each has a day of its own: the Tub Mole lets its tub down over itself and sleeps, and one takes it for an old tub; the Pack Rat goes to its favourite stone, sniffs at it and rubs its cheek on it with its eyes shut.
+- **Who lives where is dealt like cards** (`LIVE`, `dealt`): each floor has a small shuffled pack of groups, never the same one twice in a row, so nobody meets the same thing five times by chance. A kind he has never met comes alone the first time. Deeper floors deal groups that belong together: rats in front of a Pack Rat, a Tub Mole that keeps him busy while stones fly.
+- **The King's crown sticks out of the ground while he digs.** It goes under just before the miner's boots, so one knows where he comes up.
+- Three fresh agents watched strips of all this, and a fourth weighed what they said. The loudest fault was a shovel that somersaulted through the air by itself. It stays on the rat's back now, and in a fight the rat's teeth hold it from the first moment to the last.
+- Found on the way: creatures jumped back to their places when he came near the way down; rats got stuck behind a Pack Rat at its shovel; a Pack Rat could stand just outside the picture and do nothing.
 
 ## Next
 
-1. The new creatures live on the floors; a healer; ground one cannot stay on.
+1. A healer (the Cheese Rat) and ground one cannot stay on (the Shiver Mole), each in a fight of its own first.
 2. The proof: Part 2, the kid test, and the honest relic test.
 
 Kept in mind from the critics of the first design: the Powers feel like a wizard's and could become a miner's (a tamping bar, a thrown lantern, a blasting whistle); a kid wants to press something big in the first five seconds; nobody likes to chase a thrower that runs for ever.
