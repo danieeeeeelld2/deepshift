@@ -12,7 +12,7 @@ rep("const KEY=window.TESTING?'deepshift-testing':'deepshift-next'","const KEY='
 rep('<title>Deepshift v2</title>','<title>Deepshift: active combat</title>')
 rep('<link rel="manifest" href="manifest.webmanifest">\n','')
 rep('<meta name="apple-mobile-web-app-title" content="Deepshift v2">','<meta name="apple-mobile-web-app-title" content="Deepshift Active">')
-rep("s.src='sfx.js?v=15'","s.src='../v2/sfx.js?v=15'")
+rep("s.src='sfx.js?v=16'","s.src='../v2/sfx.js?v=16'")
 rep("{f:'music/","{f:'../v2/music/",3)
 # v2's autosave, away-pay and sprite prebuild never run here
 line=re.search(r"setInterval\(save,4000\);addEventListener\('pagehide',save\);[^\n]*\n",src).group(0)

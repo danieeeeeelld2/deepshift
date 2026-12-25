@@ -24,7 +24,7 @@ This page is that plan: what comes after what, and where every earlier request h
 
 | | Step |
 |---|---|
-| 5 | The Training Hall as one (Part 5 A): the new trainer; dummies of our own instead of the three snowmen; a new Endurance game out of three really different playable ones; every training with a point one can see on him |
+| 5 | The Training Hall as one (Part 5 A): the new trainer; ✓ dummies of our own instead of the three snowmen (25 December: a log that always gets up again, the lift's old rope wheel with things from the scrap heap on it, an ore bucket in the hall); a new Endurance game out of three really different playable ones; every training with a point one can see on him |
 | 6 | The characters: the three directions once more with pictures and one question; the miner's walk with boots that grip the ground |
 | 7 | The houses from outside: Training Hall (no farm), Forge (the fire is its heart), Vault (no chess rook), then the test with covered signs for the others. Two or three ideas each, side by side, together with a few lines on what each house is for. **His word before they are built** |
 

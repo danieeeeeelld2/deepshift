@@ -71,7 +71,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 
 ## The Training Hall and "could I do without it?" (Part 5)
 
-- A new trainer, dummies of our own (today three alike stand side by side), a new Endurance game, a clear point for every training. Strength, Endurance and Appraisal are only numbers today: his body or his gear should show them.
+- A new trainer, a new Endurance game, a clear point for every training. (The dummies are done, 25 December.) Strength, Endurance and Appraisal are only numbers today: his body or his gear should show them.
 - The buildings: Training Hall, Forge (the fire as its heart, a massive chimney black with soot) and the Vault (today it looks like a chess rook) are redesigned from their architecture; Potions, the mole's house and the Sacrifice Machine get the same test with covered signs.
 - The Sacrifice Machine has no use: three relics of one rarity for a chance at one of the next, and lifting a curse for two Epic ones or better, were asked for. Until then it promises something that isn't there; so does the Mole Den.
 - The complete list of the game, each thing alone and in pairs: what could go unnoticed isn't part of the game.

@@ -438,7 +438,7 @@ He asked to be asked first. The questions, and his answers:
 | 2o. The Forge's door (24 December) | pushed: a wooden latch and a heavy leaf giving way, low and short, for every house; nothing in it squeaks or rattles any more. The hanging signs creak lower too |
 | 2p. Messages with a thinner outline (24 December) | pushed: bubbles, notes at the top, the floor's name, the line over a training game and the words over the figures have about 0.7 of the outline they had (`MSGW`) |
 | 2q. The mole a little cuter, characters and things that look drawn by hand (24 December) | waiting; it goes together with 2c+ |
-| 2r. The dummies at the Training Hall in our own design (24 December) | waiting |
+| 2r. The dummies at the Training Hall in our own design (24 December) | pushed 25 December: a log wedged into half a boulder that always gets up again, the lift's old rope wheel laid flat on a post with things from the scrap heap on hooks round it, an ore bucket full of stones in the hall; the archery target, the wooden swords, the weight rack and the fence are gone |
 | 3. The forced-feature test and the one-page plan | done: `docs/V2_LOOP.md`. Two fresh players judged 79 and 97 things (about half belongs, a third belongs but not like this, the rest is forced), three critics took the first draft apart. The page went to Daniel on 24 December with one question (what a defeat takes) |
 | 4. The core loop with the active combat, with the learning and difficulty curve of the addition above | in work, in the order at the end of `docs/V2_LOOP.md` |
 | 5. The rest of the game, one area at a time, and the other animations | waiting |

@@ -11,7 +11,7 @@ SR=44100;ROOT=os.environ.get('GAME',os.path.dirname(os.path.abspath(__file__))+'
 # how often one hears it, and what it may then reach (dB): the harsh band (2 to 5.6 kHz, over 30 ms), one ringing line above 1.9 kHz, a click's bright edge
 LIMIT={'always':(-35,-39,-27),'often':(-33,-37,-25),'blow':(-30.5,-36,-22),'now':(-31.5,-35.5,-24),'rare':(-30,-34,-22.5)}
 HOW={'always':'stD stS stM stB stR pick slip anv coin note dig ui bubble',
- 'often':'kinS pickP crack rubble land roll swL swM swH guard eff hurt hurtH puff ratA ratH ratD bruA bruC bruH bruD no tic doorO doorC lever lift gate ladr page tock rail good thud perf mole bat stomp chg equip creak knk munch sizz ahh',
+ 'often':'kinS pickP crack rubble land roll swL swM swH guard eff hurt hurtH puff ratA ratH ratD bruA bruC bruH bruD no tic doorO doorC lever lift gate ladr page tock rail good thud perf mole bat stomp chg equip creak knk munch sizz ahh dlog dfall dsack dboot dpot dbkt',
  'blow':'hit hitH hitC cut ham block glance nail parry shbrk splat fireL slam boom bolt zap horn',
  'rare':'won lost relic unlock bell lvl joy kinD kinL kinC forge1 tweet meow'}
 OFTEN={k:c for c,l in HOW.items() for k in l.split()}
