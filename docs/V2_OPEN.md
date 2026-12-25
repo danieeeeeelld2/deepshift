@@ -8,7 +8,6 @@ The order of the work stands in `V2_NEXT.md`. This file only makes sure that not
 
 | What | The question |
 |---|---|
-| "That you can always roll" | Outside a fight too, or no limit of three rolls inside a fight? |
 | Characters (23 December) | Which of the three directions of the pictures, and which character bothers him most |
 | A lost fight | Stay as he chose it (one chance for revenge, then the relics are gone) or become softer. It has to fit the number of tries a boss is meant to take |
 | The common resource of a fight | He asked for one resource that everything draws on. Today each Power fills on its own button. He was told, he has not said whether he likes it |

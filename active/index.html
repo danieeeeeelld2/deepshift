@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #mvL{left:10px}#mvR{right:10px}
 </style>
 
-<div id="mv"><button id="mvL" class="btn gold mvb" aria-label="Walk left"><svg viewBox="0 0 24 24"><path d="M16.4 3.4 Q11.2 7.2 6.5 11.4 Q5.8 12.1 6.6 12.9 Q11.3 17 16.1 20.8 Q17.8 21.3 17.3 19.5 Q13.4 15.8 10.1 12.3 Q13.4 8.5 17.6 5.1 Q17.9 3.2 16.4 3.4Z" fill="currentColor"/></svg></button><button id="mvR" class="btn gold mvb" aria-label="Walk right"><svg viewBox="0 0 24 24"><path d="M 7.6 3.4 Q 12.8 7.2 17.5 11.4 Q 18.2 12.1 17.4 12.9 Q 12.7 17 7.9 20.8 Q 6.2 21.3 6.7 19.5 Q 10.6 15.8 13.9 12.3 Q 10.6 8.5 6.4 5.1 Q 6.1 3.2 7.6 3.4 Z" fill="currentColor"/></svg></button></div>
+<div id="mv"><button id="mvL" class="btn gold mvb" aria-label="Walk left"><svg viewBox="0 0 24 24"><path d="M16.4 3.4 Q11.2 7.2 6.5 11.4 Q5.8 12.1 6.6 12.9 Q11.3 17 16.1 20.8 Q17.8 21.3 17.3 19.5 Q13.4 15.8 10.1 12.3 Q13.4 8.5 17.6 5.1 Q17.9 3.2 16.4 3.4Z" fill="currentColor"/></svg></button><button id="mvR" class="btn gold mvb" aria-label="Walk right"><svg viewBox="0 0 24 24"><path d="M 7.6 3.4 Q 12.8 7.2 17.5 11.4 Q 18.2 12.1 17.4 12.9 Q 12.7 17 7.9 20.8 Q 6.2 21.3 6.7 19.5 Q 10.6 15.8 13.9 12.3 Q 10.6 8.5 6.4 5.1 Q 6.1 3.2 7.6 3.4 Z" fill="currentColor"/></svg></button><button id="rl" class="btn dark fsk" aria-label="Roll"></button></div>
 <div id="panel" class="card hide"></div>
 <div id="hint" class="card" style="display:none"></div>
 <div id="toast"></div>
@@ -387,6 +387,9 @@ body.flow #hl{opacity:0}body.flow #hr1{margin-left:auto}body.flow #snd{margin-le
 }
 @media (orientation:landscape) and (max-height:520px){#back{left:0;right:0;margin:0 auto;width:max-content}}
 @media (orientation:landscape) and (max-height:520px) and (max-width:740px){#panel{padding:8px 18px 9px}#panel>.btns .btn{min-width:172px;padding:0 12px}#panel[data-k=gate] .up{min-width:96px}#panel .sm{font-size:12.5px}}
+/* the roll outside a fight: beside the right arrow, as in a fight it stands beside Strike; on a phone on its side, where the panel needs the row, right over it */
+#rl{display:none;top:6px;right:calc(max(12px,env(safe-area-inset-right)) + 79px);width:58px;height:58px}body:is(.fgt,.kit) #rl{display:none!important}
+@media (orientation:landscape) and (max-height:520px){#rl{top:-58px;right:calc(max(12px,env(safe-area-inset-right)) + 10px);width:50px;height:50px}}
 /* the roll's charges, small lights under its button */
 #fgd .rc{position:absolute;left:50%;transform:translateX(-50%);display:flex;pointer-events:none}#fgd .rc i{display:block;border-radius:50%;border:2.5px solid var(--ink);background:#714b2f;position:relative;overflow:hidden}
 #fgd .rc b{position:absolute;left:0;right:0;bottom:0;height:0;background:#d3ba84}#fgd .rc .on b{background:radial-gradient(circle at 38% 30%,#fffbea,#f4e2ae 62%,#e4c986)}#fgd .rc .on{animation:rcon .22s ease-out}@keyframes rcon{0%{transform:scale(.8)}60%{transform:scale(1.18)}}
@@ -1837,8 +1840,12 @@ function carrot(leaf){if(leaf)[[-.055,-.13,-.35],[.05,-.14,.3],[0,-.17,0]].forEa
   cel(SP([-.046,.0,0,-.018,.046,.0,.038,.07,.012,.165,-.012,.165,-.038,.07]),'#d98842',{sd:.02,dx:-.5,sc:'#b86a30',lw:.8});stk(SO([-.03,.045,-.004,.05]),.4,'#a85e2a');stk(SO([.004,.09,.024,.086]),.4,'#a85e2a')}
 function playerLook(){const c=M.charV|0,pv=(c>=31&&c<=34)||(c>=21&&c<=24)||(c>=1&&c<=4)?c:2;return pv===2?{pv:2,eyeOpt:M.eyeOpt||2,lampC:scene==='town'||scene==='hall'?null:ELC[M.inf[M.wpn]],charms:M.carry.length?carried().map(r=>({k:r.k,lb:r.lb,g:r.cu==='glutton'})):null}:{pv,eyeV:clamp(M.eyeV|0,1,3)||2}}
 let _mwT=0;
+// he rolls: one turn over himself, low over the ground. a: how much of the turn is done, minus to the left
+function rollArt(px,a,o){const cy=GY-.48*U;tf(px,GY+.06*U,U,()=>shadowE(0,0,.42,.08,o.shA,o.shc));
+  g.save();g.translate(px,cy);g.rotate(a*TAU);g.scale(1,.92);g.translate(-px,-cy);drawChar(px,GY+.1*U,U*.98,Object.assign(o,{shA:0,mv:false,mw:0,lean:.12}));g.restore()}
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
   if(FT&&mine){fightMiner();return}
+  rduDraw();if(P.roll){P.mw=0;gearOn();rollArt((P.x-camX)*U,P.roll.dir*rollAt(P.roll)/P.roll.D,Object.assign(playerLook(),{face:P.face,fr:P.fr,sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),q:mine?QR:null,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.4:.3}));return}
   const mining=mine&&atWork(),chunk=mining&&cur===500;
   const px=(P.x-camX)*U,lq=mine?(performance.now()-LND)/170:1,ld=lq<1?(lq<.24?ease(lq/.24):(1-(lq-.24)/.76)**2):0;gearOn();const dn=mining&&!chunk&&dentNow(),dv=dn&&F.veins[cur];if(dn){g.save();const p=new Path2D(),k=(.62)*U,x=(dv.x+dn[0]-camX)*U,y=GY-dn[1]*U;p.rect(-9,-9,SW+18,SH+18);for(let i=0;i<LIP.length;i+=2)p[i?'lineTo':'moveTo'](x+LIP[i]*dn[2]*k,y+LIP[i+1]*k);p.lineTo(x+.13*dn[2]*k,y+.12*k);p.lineTo(x-.13*dn[2]*k,y+.12*k);p.closePath();g.clip(p,'evenodd')}
   if(ld){g.save();g.translate(px,GY+.1*U);g.scale(1+.06*ld,1-.1*ld);g.translate(-px,-GY-.1*U)}drawChar(px,GY+.1*U,U*.98,Object.assign(playerLook(),{face:P.face,fr:P.fr,mv:P.mv,mw:P.mw,jog:scene==='town',sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),nr:chunk?clamp(.94-Math.abs(P.x-F.chunk.x),-.14,.24):mining?digNr():0,q:mining?chunk?clamp(P.swingT/CHT,0,1):PW.q:null,ha:mining&&!chunk&&PW.e>.2?Math.sin(Math.PI*clamp((PW.q-REST[0])/(REST[1]-REST[0]),0,1)):0,work:1,pow:P.pow,low:chunk,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3}));if(ld)g.restore();if(dn){g.restore();tf((dv.x-camX)*U,GY+.04*U,U,()=>lipIn(dn,()=>stk(OPL(LIP),.95)))}
@@ -3774,7 +3781,7 @@ function arrive(){
 }
 // in the mine the walking arrows keep one place, right over the tallest panel there is (a rig he can't pay for yet), so that they never move under his thumb while he walks past things. Measured once for a size of the screen
 const MVH={k:'',h:0};
-function panTall(){const k=SW+'x'+SH+'|'+ART.fontGen;if(MVH.k===k)return MVH.h;const d=panel.dataset.k;MVH.k=k;panel.dataset.k='v';panel.innerHTML=`<h3>Copper rig · Lv 99</h3><div class="sm">Mines 9.99K/s · rich vein</div><div class="btns"><button class="btn">Lv 100: income x2<small>9.99K coins · +999/s</small></button></div>`;
+function panTall(){const k=SW+'x'+SH+'|'+ART.fontGen;if(MVH.k===k)return MVH.h;const d=panel.dataset.k;MVH.k=k;panel.dataset.k='v';panel.innerHTML=`<h3>Copper rig · Lv 99</h3><div class="sm">Mines\u00a09.99K\u00a0coins/s ·\u00a0rich\u00a0vein ·\u00a0Lv\u00a010:\u00a0income\u00a0x2</div><div class="btns"><button class="btn">Upgrade to Lv 100<small>9.99K coins · +9.99K coins/s</small></button></div>`;
   MVH.h=panel.offsetHeight;MVH.w=panel.offsetWidth;MVH.b=panel.offsetTop+MVH.h;panel.innerHTML='';if(d)panel.dataset.k=d;pk=null;if(!panel.classList.contains('hide'))updPanel();return MVH.h}
 function mvPlace(){const mv=$('mv');if(!mv||!SH)return;if(SW>SH&&SH<=520){if(performance.now()-INS.at>400)insets();const y=SH-Math.max(8,INS.b-10)-73;if(mv._t!==y){mv._t=y;mv.style.top=y+'px'}return}let top=Math.round(Math.min(GY+.58*U,SH-150));if(scene==='mine'&&!paused()){const h=panTall(),bh=($('mvR')&&$('mvR').offsetHeight)||68;if(MVH.w>SW-2*(bh+18))top=Math.min(top,MVH.b-h-bh-8)}if(!panel.classList.contains('hide')){const pr=panel.getBoundingClientRect(),bh=($('mvR')&&$('mvR').offsetHeight)||68;if(pr.width&&pr.left<$('mvL').getBoundingClientRect().right+8)top=Math.min(top,Math.round(pr.top-bh-8));else if(pr.width&&pr.left>SW/2){const mh=Math.max(90,top-8-pr.top);if(panel._mh!==mh){panel._mh=mh;panel.style.maxHeight=mh+'px'}}}else if(hint.style.display!=='none'){const hr=hint.getBoundingClientRect(),bh=($('mvR')&&$('mvR').offsetHeight)||68;if(hr.width&&hr.left<SW-110)top=Math.min(top,Math.round(hr.top-bh-6))}top=Math.max(top,Math.round(GY-1.3*U));if(mv._t!==top){mv._t=top;mv.style.top=top+'px'}}
 function float(x,y,s,c,big){const f={x,y,s,c:c||'#ffe08a',t:0,big,u:0,up:0},near=floats.filter(q=>Math.abs(q.x-x)<.95).map(q=>[q,q.y+q.up+q.t*.7]).sort((a,b)=>a[1]-b[1]);
@@ -5676,14 +5683,24 @@ function hud(){
   if(r1.dataset.ic!=='gem')r1.dataset.ic='gem';setH($('d1'),runN(fmt(M.gems)));setH($('d1s'),'gems');wide(r1,M.gems>=1e3&&M.gems<ENDLESS/10);hudIcon('coin');
 }
 
+/* ---- the roll outside a fight (Daniel, 2026-12-25): the one of the fights, in the valley, the mine and the Museum, as often as he likes. From a stand it goes as far as in a fight;
+   out of a walk it takes his pace along and adds a little to it, so that he neither stops nor jerks where it ends. RLQ: when it was asked for; a press that comes a moment too early (he is still rolling) waits that long ---- */
+let RLQ=-1e9;const RLW=150,rollAsk=()=>{RLQ=performance.now()},rollAt=R=>R.v*R.t+(R.D-R.v*AQ.roll.T)*eo(R.t/AQ.roll.T);
+function rollGo(dir,v){RLQ=-1e9;P.roll={t:0,dir,v,D:v?v*AQ.roll.T+.7:AQ.roll.dist,at:F?F.D:0,sc:scene};P.face=dir;P.run=P.target=P.goal=P.set=null;if(scene!=='hall')for(let i=0;i<11;i++){const u=i/10;RDU.push({x:P.x-dir*(u*.62-.2),y:.05*Math.sin(Math.PI*u),vx:-dir*(u-.35)*.9+(v?dir*.5:0),vy:rand(.05,.2)*Math.sin(Math.PI*u),t:.1*u,r:.036+.034*Math.sin(Math.PI*(.12+.76*u))*rand(.8,1.2)})}snd('roll',.8)}
+// the dust his roll throws up, a low cloud in the colour of the ground, behind him
+const RDU=[];
+function rduStep(dt){for(let i=RDU.length-1;i>=0;i--){const q=RDU[i];q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-Math.min(1,dt*3);q.vy*=1-Math.min(1,dt*2);if(q.t>.8)RDU.splice(i,1)}}
+function rduDraw(){if(!RDU.length)return;const m=scene==='mine'&&F?mpal(F.D).floor:0,C=m?[mix(SOC.d[0],m,.62),mix(SOC.d[1],m,.45)]:['#c8a673','#dcc08c'],path=(d,e,f)=>{const p=new Path2D();RDU.forEach(q=>{const r=U*q.r*(1+1.3*eo(q.t/.7))*Math.min(1,(1-q.t/.8)*2.2,.45+q.t*9),x=(q.x-camX)*U+d*r,y=GY+.05*U-q.y*U+e*r;if(r>.5){p.moveTo(x+r*f,y);p.arc(x,y,r*f,0,TAU)}});return p};
+  g.save();g.globalAlpha*=.75*clamp((.8-RDU[RDU.length-1].t)/.4,0,1);fl(path(0,0,1),C[0]);fl(path(-.12,-.24,.84),C[1]);g.restore()}
 /* ---------- update ---------- */
 let wT=0;
-function fxTick(dt){for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.u+=(f.up-f.u)*Math.min(1,dt*16);if(f.t>1.1)floats.splice(i,1)}
+function fxTick(dt){rduStep(dt);for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.u+=(f.up-f.u)*Math.min(1,dt*16);if(f.t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=9*dt;if(p.l?lumpStep(p,dt):p.t>.8||p.y<-.2)parts.splice(i,1)}}
 function update(dt){
   if(!KT.home){mvUpd();rushUpd()}rT+=dt;M.coins+=allRate()*dt;for(let i=0;i<4;i++)M.ore[i]+=ORC[i]*dt;
   if(KT.home){ktUpd(dt);return}
   wT+=dt;if(wT>1){wT=0;achPoll()}
+  if(P.roll&&(mg||room||TRP||P.roll.sc!==scene||P.roll.at!==(F?F.D:0)))P.roll=null;
   if(mg){mgUpdate(dt);return}
   if(room){roomUpdate(dt);return}
   if(TRP){(TRP.lift?rideStep:tripStep)(dt);fxTick(dt);return}
@@ -5694,11 +5711,13 @@ function update(dt){
   if(P.run&&(P.target!==P.run.x||ix||scene!=='mine'))P.run=null;if(!P.run&&F&&F.bits){F.bits=0;newBits()}
   const spd=walkSpd()*(P.run?P.run.k:1),len=worldLen();P.mv=false;
   if(ix||P.target!==null||scene!=='mine')P.set=null;
-  if(ix){P.target=null;P.goal=null;P.x=clamp(P.x+ix*spd*dt,.5,len-.5);P.mv=true;P.face=ix>0?1:-1}
+  if(!P.roll&&performance.now()-RLQ<RLW)rollGo(ix||P.face,ix?spd:0);
+  if(P.roll){const R=P.roll,T=AQ.roll.T,a=rollAt(R),over=Math.max(0,R.t+dt-T);R.t=Math.min(T,R.t+dt);P.x=clamp(P.x+R.dir*(rollAt(R)-a+(ix===R.dir?spd*over:0)),.5,len-.5);P.mv=true;if(R.t>=T)P.roll=null}
+  else if(ix){P.target=null;P.goal=null;P.x=clamp(P.x+ix*spd*dt,.5,len-.5);P.mv=true;P.face=ix>0?1:-1}
   else if(P.target!==null){const d=P.target-P.x,st=spd*dt;if(Math.abs(d)<=st){P.x=P.target;P.target=null;arrive();if(FT)return}else{P.x+=Math.sign(d)*st;P.face=Math.sign(d);P.mv=true;if(P.run)trotCut(dt)}}
   else if(P.set!=null){const d=P.set-P.x,st=2.6*dt;if(Math.abs(d)<=st){P.x=P.set;P.set=null;P.st=DW}else{P.x+=Math.sign(d)*st;P.face=Math.sign(d);P.mv=true}}
   P.st=P.mv?0:P.st+dt;
-  if(P.mv){const f0=P.fr;P.fr+=dt*8.8*Math.sqrt((P.set!=null?2.6:spd)/2.4);if(footDown(f0,P.fr))snd(scene==='town'?'stD':scene==='hall'?'stS':'stM')}
+  if(P.mv&&!P.roll){const f0=P.fr;P.fr+=dt*8.8*Math.sqrt((P.set!=null?2.6:spd)/2.4);if(footDown(f0,P.fr))snd(scene==='town'?'stD':scene==='hall'?'stS':'stM')}
   if(scene==='town')smithBeat();
   P.swing=Math.max(0,P.swing-dt*4.5);
   if(scene==='mine'&&F){crStep(dt);if(FT)return;const wd=wdOf(F.D);if(!wd.w&&M.tutF&&(wd.wk=(wd.wk||0)+dt*rMul('nz'))>(wd.T=wd.T||rand(200,320)))moveIn(F.D)}
@@ -5706,7 +5725,7 @@ function update(dt){
   if(scene==='mine'&&crCome()){if(!P.mv&&P.st>.2)P.face=CR.w.x>P.x?1:-1}
   else if(scene==='mine'&&F&&P.st>=DW+.1&&cur!==null&&cur<100&&Math.abs(P.x-F.veins[cur].x)<VNEAR)P.set=clamp(F.veins[cur].x+P.face*VGO,.5,F.len-.5);
   else if(scene==='mine'&&F&&P.st>=DW+.1&&cur===500&&F.chunk&&Math.abs(P.x-F.chunk.x)<.7)P.set=besideCh(P.face);
-  if(scene==='hall'){if(HC&&Math.abs(P.x-HC.px)>.3)HC=null;if(ix)P.wk=1;else if(P.target!==null)P.wk=0;else if(P.wk&&P.st>.12){P.wk=0;if(!HC)hallStand()}if(ix<0&&P.x<=hallLay().ex[0].x-.36){leaveHall();return}}
+  if(scene==='hall'){if(HC&&Math.abs(P.x-HC.px)>.3)HC=null;if(ix||P.roll)P.wk=1;else if(P.target!==null)P.wk=0;else if(P.wk&&P.st>.12){P.wk=0;if(!HC)hallStand()}if(ix<0&&P.x<=hallLay().ex[0].x-.36){leaveHall();return}}
   if(scene==='mine'&&F&&!F.done){
     F.veins.forEach(v=>{if(!v.lv)return;const a=rate(v)*dt;F.mined+=a;v.acc+=a;v.ft+=dt;if(v.ft>=1.2){v.ft=0;if(v.acc>0&&!(P.run&&P.run.q))float(v.x+.3,rigTop(v)+.28,'+'+fmt(v.acc),'#ffe9a0');v.acc=0}});
     if(atWork()&&cur<100){if(PW.q<0)digFrom(.2);digStep(dt)}
@@ -8091,13 +8110,20 @@ function aRoll(){const p=A.p,I=A.in;if(p.roll&&AQ.roll.T-p.roll.t>.15)return 3;/
   if(aBusy()||p.roll||p.cast||p.hop||aLock())return 2;// not out of the blow itself
   const held=I.L&&I.R?I.last:I.R?1:I.L?-1:0,dir=held||(A.t-I.lastT<.3&&I.last?I.last:p.face);
   p.rc-=1;p.sw=null;p.ch=null;p.swQ=0;p.roll={t:0,dir,x0:p.x,perf:0};p.oil=null;p.face=dir;aBurst(p.x,.05,'#a89070',5);snd('roll');aToad();aMirror();return 1}
+// the last one has fallen: whatever he is in the middle of comes to its own end (he never stands frozen in a blow or upside down in a roll); it does nothing any more
+function aFinish(dt){const p=A.p,R=p.roll,h=p.hop,s=p.sw;
+  if(R){const T=AQ.roll.T,k0=eo(R.t/T);R.t=Math.min(T,R.t+dt);p.x+=R.dir*AQ.roll.dist*(eo(R.t/T)-k0);if(R.t>=T)p.roll=null}
+  else if(h){const k0=eo(h.t/.26);h.t=Math.min(.26,h.t+dt);p.x+=h.d*(eo(h.t/.26)-k0);if(h.t>=.26)p.hop=null}
+  else if(s){s.t+=dt;if(s.t>=s.W.wu+s.W.act+s.W.rec)p.sw=null}
+  else if(p.ch){p.ch.t=Math.min(p.ch.t,A.W.hv.ch)-dt;if(p.ch.t<=0)p.ch=null}// a blow held ready sinks back onto his shoulder
+  else if(p.cast&&(p.cast.t-=dt)<=0)p.cast=null}
 function aPlayer(dt){const p=A.p,I=A.in,W0=A.W;
   p.inv=Math.max(0,p.inv-dt);p.hi=Math.max(0,(p.hi||0)-dt);p.crit=Math.max(0,p.crit-dt);p.potCd=Math.max(0,p.potCd-dt);['bers','skin'].forEach(k=>p[k]=Math.max(0,p[k]-dt));
   p.smoke=Math.max(0,p.smoke-dt);if(p.shT>0){p.shT-=dt;if(p.shT<=0)p.sh=0}
   if(p.rc<A.rn&&!p.roll)p.rc=Math.min(A.rn,p.rc+dt/AQ.roll.cd);
   if(!A.end)aCharms(dt);
   if(p.kb){const s=Math.sign(p.kb)*Math.min(Math.abs(p.kb),dt*7);p.x+=s;p.kb-=s;if(Math.abs(p.kb)<1e-3)p.kb=0}
-  if(p.hurt>0||A.end){p.hurt=Math.max(0,p.hurt-dt);p.vx=0;p.mv=false;p.mw+=(0-p.mw)*Math.min(1,dt*11);aClampP();if(!p.hurt&&!A.end)aFree();return}
+  if(p.hurt>0||A.end){p.hurt=Math.max(0,p.hurt-dt);p.vx=0;p.mv=false;p.mw+=(0-p.mw)*Math.min(1,dt*11);if(A.end==='won'&&!p.hurt)aFinish(dt);aClampP();if(!p.hurt&&!A.end)aFree();return}
   if(A.in.q)aWaited();
   const dir=I.L&&I.R?I.last:I.R?1:I.L?-1:0;
   if(p.hop){const h=p.hop,k0=eo(h.t/.26);h.t=Math.min(.26,h.t+dt);p.x+=h.d*(eo(h.t/.26)-k0);aClampP(true);p.mv=false;p.mw=0;if(h.t>=.26){p.hop=null;aClampP();aFree()}return}
@@ -8657,8 +8683,7 @@ const ASLT=.46;
 const QIH=.925,QIQ=.922;// how far a blow comes down when it meets the iron of a tub
 function aMinerAt(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook(),{tool:A.W.tool,face:p.face,fr:p.fr,mv:p.mv,mw:p.mw,sm:1,lampA:.9,lampC:ELC[LO.e]||null,glow:1,shc:'#080402',shA:.5});PKF=A.pkf||0;EDG=A.edg||0;if(p.hotK>.05&&!p.mv&&!p.roll){base.mv=true;base.mw=p.hotK;base.fr=t*15}
   const refl=q=>{const R=A.refl;if(!R)return;const k=clamp(R.t/.16,0,1)*clamp((R.T-R.t)/.35,0,1);asOne(.66*k,()=>drawChar((R.x-camX)*U,GY+.1*U,U*.98,Object.assign({},base,{face:R.face,mv:false,mw:0,lampA:0,shA:0,glow:0},q)),.5,'186,220,236')};
-  if(p.roll){refl({q:QR});const k=clamp(p.roll.t/AQ.roll.T,0,1),cy=GY-.48*U;tf(px,GY+.06*U,U,()=>shadowE(0,0,.42,.08,.4,'#080402'));
-    g.save();g.translate(px,cy);g.rotate(p.roll.dir*TAU*eo(k));g.scale(1,.92);g.translate(-px,-cy);drawChar(px,GY+.1*U,U*.98,Object.assign(base,{shA:0,mv:false,mw:0,q:QR,lean:.12}));g.restore();
+  if(p.roll){refl({q:QR});const k=clamp(p.roll.t/AQ.roll.T,0,1),cy=GY-.48*U;rollArt(px,p.roll.dir*eo(k),Object.assign(base,{shA:.4,q:QR}));
     if(p.roll.perf){g.save();g.globalCompositeOperation='lighter';rglow(px,cy,.9*U,'#ffd27a',.35*(1-k));g.restore()}return}
   // the blow (v2's own key poses): he winds up from wherever he is, the tool comes over his head and lands at the very moment that counts, then he brings it back to his shoulder
   const o={};const s=p.sw;if(s&&s.qc===undefined&&s.t>=s.W.wu*.4)s.qc=LO.w!=='dagger'&&A.foes.some(f=>aSolid(f)&&aIron(f,p.x)&&(f.x-p.x)*p.face>0&&Math.abs(f.x-p.x)<s.W.reach+aR(f)+.1)?(s.W.heavy?QIH:QIQ):0;
@@ -9457,7 +9482,7 @@ const relFit=L=>Object.assign(L.map(r=>({k:r.k,v:relV(r.k,r.lb),n:0})),{glass:L.
 function startFight(w,came){w=w||curW();if(!w||FT||TRP||!F)return;const D=F.D,H=FHARD(D),side=w.x>=P.x?1:-1,c=w.g?null:crKeep(),L=c&&c.w===w&&c.m.some(m=>Math.abs(m.x-w.x)<.02)?c.m:null;
   fLoad();const n=pMaxHp();if(w.tut)H.w*=1.9;if(w.g){H.hp*=H.g[0];H.d*=H.g[1];H.gap*=H.g[2]}
   A=FT=aNew({w,D,side,zk:0,phase:'fight',R:H,round:H.rd,dm:10*H.d*(w.tut?.5:w.own||1),lo:.05,hi:F.len-.05,k:fPow(),hs:n/100,rn:cursed('sever')?2:AQ.roll.n,pkf:M.forge.steel|0,edg:(M.wlv[M.wpn]||0)/HONEMAX,rel:fBelt(),onPw:k=>(M.used=M.used||{})[k]=1,cam:fCam,out:fOut,call:fCall,onKill:fKill,thud:fThud,
-    holds:!!(w.g||w.tut||w.own),soft:!w.g&&!w.el,drops:[],holes:[],gems:0,kills:0,les:w.tut?{s:0}:null,away:fAway(L?L[0].home:w.x),p:{x:P.x,face:side,fr:P.fr,hp:n,max:n}});
+    holds:!!(w.g||w.tut||w.own),soft:!w.g&&!w.el,drops:[],holes:[],gems:0,kills:0,les:w.tut?{s:0}:null,away:fAway(L?L[0].home:w.x),p:{x:P.x,face:P.roll?P.roll.dir:side,fr:P.fr,hp:n,max:n,roll:P.roll&&!w.g?{t:P.roll.t,dir:P.roll.dir,x0:P.x,perf:0}:null}});
   // each of them comes from where it stood
   kindsOf(w).forEach((k,i)=>{const el=w.el&&!i?1:0,m=L&&L[i],x=m?m.x:w.x+side*i*.9,f=aMkFoe(k,x,x>P.x?-1:1,0,10*H.hp*fPack(w.c,el),{el,i,boss:EN[k].boss||0,st:'walk',em:1,home:m?m.home:w.x+side*i*.9,wear:wornBy(w,i)});
     if(m)Object.assign(f,{seed:m.seed,walk:m.walk,dy:m.dy,up:m.up,hd:m.hd,tc:m.tc||0,wh:m.wh,_cz:m._cz,_czT:m._czT,gr:came&&m.st!=='run'&&!w.tut?waitsFor(w)?c.near>2.05?.05:.16:clamp(NOTE(k)+.16*i+(m.bk||0)-c.see,.05,1.35):0,bt:(m.bk||0)+.13+.16*i-c.see,face:came&&!w.tut&&c.see<(m.bk||0)+.13+.16*i?m.face:f.face,_g:m._g,_an:m._an,_fc:m._fc,_ft:m._ft,_st:m._st,_wk:m._wk,_wt:m._wt,_tb:m._tb,nap:came?m.nap:0,stp:m.stp});if(el&&w.af){f.af=w.af;if(w.af==='shield')f.sh=f.shMax=Math.round(f.max*.25);if(w.af==='swift'){f.spk=1.3;f.wk=.86}}A.foes.push(f);(M.met||(M.met={}))[k]=1;if(k==='pack'&&m)A.loose.push({k:'flint',x:m.home,s:0,d:0,t:9,seed:m.seed,face:m.face,i:Math.floor(m.seed)%3})});
@@ -9465,7 +9490,7 @@ function startFight(w,came){w=w||curW();if(!w||FT||TRP||!F)return;const D=F.D,H=
   (w.more||[]).forEach(([k,t,s],i)=>A.foes.push(aMkFoe(k,w.x,-side,t,10*H.hp,{i:i+1,boss:0,from:s*side,home:w.x})));
   // one that came for him growls first: nothing strikes before he has seen who it is
   A.lastWind=came?1.1:w.g?1.4:.3;
-  P.face=side;P.target=P.goal=P.set=null;P.mv=false;cur=null;pk=null;SAY=null;SAYQ.forEach(clearTimeout);SAYQ=[];floats.length=0;$('banner').classList.add('go');panel.classList.add('hide');hint.style.display='none';
+  P.roll=null;P.face=side;P.target=P.goal=P.set=null;P.mv=false;cur=null;pk=null;SAY=null;SAYQ.forEach(clearTimeout);SAYQ=[];floats.length=0;$('banner').classList.add('go');panel.classList.add('hide');hint.style.display='none';
   // a guardian wakes where he sleeps; the miner hops back out of his reach
   if(w.g){A.p.hop={t:0,d:w.x-side*2.9-P.x};A.shake=8;snd('stomp');snd('kinA');burst(w.x,.5,'#8a6f58',16);burst(w.x+.4,.2,'#8a6f58',10)}
   $('fpf').style.width='100%';fui.classList.remove('hide');document.body.classList.add('fgt');fgtLay();fTake();fightMine(w);snd('guard');save()}
@@ -9500,7 +9525,7 @@ const FHOLD=new Set();
 function fgtLay(){if(!FT)return;insets();const V=fView(),low=aLow();document.body.classList.toggle('flow',low);HB.t=0;AV.ct=low?INS.t+10:hudBot()+8;AV.card=Math.round(V.gy+V.fl*V.u);actLayout();actHud()}
 function fTake(){const kl=keys.ArrowLeft||keys.a,kr=keys.ArrowRight||keys.d,m=[...MVP];mvOff();aPtr.clear();m.forEach(([id,d])=>{if(!d)return;const c=d<0?'L':'R';FHOLD.add(id);aPtr.set(id,c);aPress(c)});if(kl)aPress('L');if(kr)aPress('R')}
 // the fight is over: the mine has its picture, its buttons and his fingers back
-function fightOff(){const m=[...aPtr].filter(([,c])=>c==='L'||c==='R');aPtr.clear();ACTL.forEach(q=>aBtn(q[1],0));FT=A=null;ZM=null;AFT=performance.now();P.calm=AFT+4000;pk=null;
+function fightOff(){const m=[...aPtr].filter(([,c])=>c==='L'||c==='R'),pr=A&&!A.end&&A.p.roll;if(pr)P.roll={t:pr.t,dir:pr.dir,v:0,D:AQ.roll.dist,at:F.D,sc:scene};aPtr.clear();ACTL.forEach(q=>aBtn(q[1],0));FT=A=null;ZM=null;AFT=performance.now();P.calm=AFT+4000;pk=null;
   fui.classList.add('hide');document.body.classList.remove('flow','fgt','fout');fLook();
   ['mvL','mvR'].forEach(id=>{const e=$(id);e.style.cssText='';delete e.dataset.dc;round(e,70,'gold')});$('mv')._t=null;m.forEach(([id,c])=>{FHOLD.add(id);MVP.set(id,c==='L'?-1:1)});mvSet();mvUpd();mvPlace()}
 {const its=()=>FT||KT.tr,on=()=>its()&&!SET.on&&$('ov').classList.contains('hide'),back=()=>{if(!FT||!FT.rest)return false;FT.rest=0;return true};
@@ -9686,7 +9711,7 @@ function setShut(){if(!SET.on||SET.off)return;SET.off=1;clearTimeout(SET.tm);vol
     if(v.key==='Escape'||v.key==='Enter'&&i<n){v.preventDefault();if(!v.repeat)setShut()}
     else if(v.key==='ArrowDown'||v.key==='ArrowUp'){v.preventDefault();document.body.classList.add('kb');F[i<0?0:clamp(i+(v.key==='ArrowDown'?1:-1),0,n)].focus()}
     else if(d!==undefined&&i<n){v.preventDefault();document.body.classList.add('kb');const r=SROW[Math.max(0,i)];if(i<0)r.e.focus();setTo(r,clamp(Math.round((VOL[r.k]+d)*20)/20,0,1));if(r.done&&!v.repeat)r.done(VOL[r.k])}},true)}
-cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){const d=mvNear(e.clientX,e.clientY);if(d){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}mvDown(e,d);return}}if(room&&!mg&&$('ov').classList.contains('hide')){if(room.ptr&&room.v&&room.v.dg)return;room.ptr={y:e.clientY,x:e.clientX,s:room.fs||0,id:e.pointerId};room.dragged=false;return}if(FT)return;if(TRP){if(TRP.pic&&!TRP.lift){const y=(GY+TRP.dy-(TRP.asc?TRP.Hp:0)-e.clientY)/U;if(Math.abs(camX+e.clientX/U-TRP.gx)<1.05&&y>-.1)TRP.nx=y>2.09?-1:1}return}if(!paused()&&!nearPanel(e.clientX,e.clientY))tapWorld(e.clientX,e.clientY)});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){const d=mvNear(e.clientX,e.clientY);if(d){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}mvDown(e,d);return}if(rlNear(e.clientX,e.clientY)){e.preventDefault();RLP.add(e.pointerId);rollAsk();return}}if(room&&!mg&&$('ov').classList.contains('hide')){if(room.ptr&&room.v&&room.v.dg)return;room.ptr={y:e.clientY,x:e.clientX,s:room.fs||0,id:e.pointerId};room.dragged=false;return}if(FT)return;if(TRP){if(TRP.pic&&!TRP.lift){const y=(GY+TRP.dy-(TRP.asc?TRP.Hp:0)-e.clientY)/U;if(Math.abs(camX+e.clientX/U-TRP.gx)<1.05&&y>-.1)TRP.nx=y>2.09?-1:1}return}if(!paused()&&!nearPanel(e.clientX,e.clientY))tapWorld(e.clientX,e.clientY)});
 cv.addEventListener('pointermove',e=>{HMP=e.pointerType==='mouse'?{x:e.clientX,y:e.clientY}:null;if(FT)return;if(room&&room.ptr){const dy=e.clientY-room.ptr.y;if(Math.abs(dy)>8)room.dragged=true;
   // a charm in the Vault comes along with the finger, a little above it so that it can be seen
   if(room.k==='vault'&&room.v&&room.ptr.id===e.pointerId){const V=room.v;if(!V.dg&&Math.hypot(dy,e.clientX-room.ptr.x)>8){const h=hotAt(room.ptr.x,room.ptr.y);if(h&&h.ch){V.dg={id:h.ch,up:e.pointerType==='mouse'?0:26};V.sel=h.ch;snd('ui',.6)}room.dragged=true}if(V.dg){V.dg.x=e.clientX;V.dg.y=e.clientY}}if(room.dragged&&room.fmax)room.fs=clamp(room.ptr.s-dy,0,room.fmax)}});
@@ -9706,13 +9731,18 @@ function nearPanel(x,y){const on=!panel.classList.contains('hide');if(on){const 
   else if(PNB.t===1e18)PNB.t=performance.now()+350;const r=PNB.r;return !!r&&performance.now()<PNB.t&&x>r[0]&&x<r[2]&&y>r[1]&&y<r[3]}
 function mvNear(x,y,m=18){if($('mv').style.display==='none')return 0;for(const [id,d] of [['mvL',-1],['mvR',1]]){const r=$(id).getBoundingClientRect();if(Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)<r.width/2+m)return d}return 0}
 // a thumb wanders a little while it holds; one that has clearly slid off the arrow lets go of it, and gets hold of it again when it comes back
-addEventListener('pointermove',e=>{if(!MVP.has(e.pointerId))return;const d=mvNear(e.clientX,e.clientY,55);if(d!==MVP.get(e.pointerId)){MVP.set(e.pointerId,d);mvSet()}},true);
-['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(MVP.delete(e.pointerId))mvSet()},true));addEventListener('blur',mvOff);
+// a thumb that has pressed Roll and slides back onto an arrow walks on
+const RLP=new Set();
+function rlNear(x,y){const r=$('rl').getBoundingClientRect();return !!r.width&&Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)<r.width/2+(nearPanel(x,y)?3:14)}
+addEventListener('pointermove',e=>{if(RLP.has(e.pointerId)){const d=mvNear(e.clientX,e.clientY,0);if(d){RLP.delete(e.pointerId);MVP.set(e.pointerId,d);mvSet()}return}if(!MVP.has(e.pointerId))return;const d=mvNear(e.clientX,e.clientY,55);if(d!==MVP.get(e.pointerId)){MVP.set(e.pointerId,d);mvSet()}},true);
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{RLP.delete(e.pointerId);if(MVP.delete(e.pointerId))mvSet()},true));addEventListener('blur',mvOff);
 cv.addEventListener('pointerleave',()=>{HMP=null});
 function bindMv(el,d){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{el.setPointerCapture(e.pointerId)}catch(_){}mvDown(e,d)});el.addEventListener('contextmenu',e=>e.preventDefault())}
 bindMv($('mvL'),-1);bindMv($('mvR'),1);
+{const el=$('rl');el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();RLP.add(e.pointerId);rollAsk()});el.addEventListener('contextmenu',e=>e.preventDefault())}
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchUI){touchUI=true}},true);
-function mvUpd(){const show=touchUI&&(!paused()||!!TRP)&&!JPG;const el=$('mv');el.style.display=show?'block':'none';if(!show&&bdir)mvOff()}
+function mvUpd(){const show=touchUI&&(!paused()||!!TRP)&&!JPG;const el=$('mv'),q=$('rl'),w=q.offsetWidth;el.style.display=show?'block':'none';q.style.display=show?'flex':'none';
+  if(w&&q._w!==w){q._w=w;round(q,w,'wood');paintIcon(ensureCv('rl'),()=>ICO('roll'),icoPx(w))}if(!show&&bdir)mvOff()}
 const MOVE=['ArrowLeft','ArrowRight','a','d'];
 const kn=e=>e.code&&/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():e.key.length===1?e.key.toLowerCase():e.key;
 addEventListener('keydown',e=>{const k=kn(e);
@@ -9720,6 +9750,7 @@ addEventListener('keydown',e=>{const k=kn(e);
   if(room){if(room.k==='stop'||room.k==='result'){if(room.k==='result'&&(k==='Enter'||k===' '))leaveRoom();else if(room.k==='stop'){if(/^[1-3]$/.test(k)&&R.opts[+k-1])chooseTunnel(+k-1);else if(k==='u')goUp()}return}if(k==='ArrowDown'||k==='s')leaveRoom();else if(/^[1-4]$/.test(k)){const n=+k-1;if(room.k==='forge'){if(!n)steelBuy()}else if(room.k==='train')trainTap(n);else liftGo(n===0?1:M.deep)}return}
   if(!$('ov').classList.contains('hide')){if(k==='Escape'&&sheetClosable)closeOv();return}
   if(FT){e.preventDefault();return}
+  if(k==='k'||k==='Shift'){if(!e.repeat)rollAsk();return}
   if(scene==='hall'&&(k==='ArrowDown'||k==='s')){leaveHall();e.preventDefault();return}
   // the ladder: up and down, and on to the next floor while the key is held
   if(scene==='mine'&&F&&['ArrowUp','w','ArrowDown','s'].includes(k)){const d=k==='ArrowUp'||k==='w'?-1:1;e.preventDefault();if(TRP){if(!TRP.lift)TRP.nx=d}else if(cur===300&&!paused())ladderTo(d);return}
