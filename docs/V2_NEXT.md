@@ -5,12 +5,13 @@ Daniel's words, complete and unchanged. **It wins over every older message and d
 | Part | State |
 |---|---|
 | The step in hand first: the live combat in the mine | see `V2_REVIEW.md`, group E |
-| 1. The build: Powers, bottles, a dozen relics, a build screen that shows | next |
+| 1. The build: Powers, bottles, a dozen relics, a build screen that shows | in work, see `V2_BUILD.md`. Step 1, one fight with two Powers, one bottle and one relic, and the same fight without: built |
 | 2. Every feature against everything without it | with Part 1, and after every later change |
 | 3. The ores: Copper, Iron, Gold, Crystal, Diamond | after that |
 | 4. The bosses: win rates that fall, gear and skill both needed | a rule from now on; the Burrow King measured again with Part 1 |
 | 5. The Training Hall, then "could I do without it?" for the whole game | after Part 3 |
 | 6. The mole's expeditions | last |
+| Music (Daniel, the same night, in Hebrew: "תעשה גם שבmine זה מוזיקה שונה ובקרב גם שונה."): the mine has a piece of its own, and the fights another one | in work |
 
 ---
 

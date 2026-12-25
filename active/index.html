@@ -376,8 +376,10 @@ body.flow #hl{opacity:0}body.flow #hr1{margin-left:auto}body.flow #snd{margin-le
 #fpk .pk .sc{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;pointer-events:none}#fpk .pk .sc i{display:block;width:7px;height:7px;border-radius:50%;background:#f6c24a;border:2px solid var(--ink)}#fpk .pk.poor .sc i{background:#6e4a2c}
 #fpk .pk:disabled canvas{filter:saturate(.8) brightness(.84)}#fpk .pk.poor canvas{filter:saturate(.3) brightness(.8)}#fpk canvas{pointer-events:none;position:relative}
 .spl .mf{position:absolute;inset:4.7px;border-radius:50%;background:linear-gradient(to top,rgba(74,128,196,.8),rgba(140,196,234,.74) var(--m,0%),transparent 0);pointer-events:none}
-.spl canvas{position:relative}.spl:not(.rdy) canvas{filter:saturate(.8) brightness(.88)}.spl.rdy{box-shadow:0 2px 12px 6px rgba(168,222,242,.8)}
+.spl canvas{position:relative}.spl:not(.rdy) canvas{filter:saturate(.8) brightness(.88)}.spl.rdy{box-shadow:0 1px 7px 4px rgba(168,222,242,.8)}
 #fp .mb{height:8px;margin-top:4px;position:relative}#fp .mb i{background:linear-gradient(#a2d5f6,#3b88d7)}#fp .mb b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
+/* one bar for his two powers: each of them takes one half */
+#fp .mb.two{height:12px}#fp .mb.two::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:var(--ink)}
 #fp.nar .nm{display:none}
 /* ---- a phone on its side ---- one low row of plates on top (coins and gems on the left, level and sound on the right), so that the middle stays free for whatever he stands at,
    and one low row at the bottom: the walking buttons in the two corners and the panel between them, all under the floor's line. --pb and --sx keep them clear of the phone's rounded corners */
@@ -3490,8 +3492,8 @@ function minePaint(t,me){const w=SW,h=SH,D=F.D,pl=mpal(D);
   drawLift(t);drawGate(t);
   F.veins.forEach(v=>{const px=(v.x-camX)*U;if(px>-1.6*U&&px<w+1.6*U)drawVein(v,t)});
   if(cur!==null&&cur<100){const v=F.veins[cur];tf((v.x-camX)*U,GY,U,()=>{g.save();g.scale(1,.16);rglow(0,.6,1.05,'#fff2a0',.28+.07*Math.sin(t*2.2));g.restore()})}
-  fBoards();if(FT)fightPaint(t);else drawLiving(t);drawRocks(t);
-  drawMineSecrets(t);drawPowerRing(t);
+  fBoards();drawMineSecrets(t);if(FT)fightPaint(t);else drawLiving(t);drawRocks(t);
+  drawPowerRing(t);
   drawLumps(0);if(me)me();else if(me===undefined)drawPlayer(true);drawChunk(t);drawLumps(1)}
 // lantern light: cool shadows, warm pools
 function mineLamps(){const lights=[];F.beams.forEach(b=>{if(b.lamp)lights.push([((b.lx??b.x)-camX)*U,GY-2.45*U,2.9*U,1,1])});
@@ -3622,7 +3624,7 @@ const STUNE=new Set(['note','good','go','gem','joy','lvl','won','lost','relic','
 // a beaten miner drops onto his seat, and his tool falls behind him (the times are those of koPose)
 const koSnd=()=>{snd('thud',1,.9,undefined,.38);snd('tock',.6,.85,undefined,.49)};
 // a creature's feet, with the rhythm of its legs
-const paws=(f,w0,w1)=>{if(footDown(w0,w1))snd(f.k==='rat'?'stR':'stB',f.k==='king'?1.4:1,f.k==='king'?.85:1,f.x)};
+const paws=(f,w0,w1)=>{if(footDown(w0,w1))snd(aSmall(f)?'stR':'stB',f.k==='king'?1.4:1,f.k==='king'?.85:1,f.x)};
 let SB=null,SBUS=null,SLIVE=0,SACT=0;const SLT={},STK={};
 // how loud: of the phone, not of a save, so every page of the game shares it. .7 is the loudness the game was mixed at, 0 is off
 const VOL=(()=>{try{const v=JSON.parse(localStorage.getItem('deepshift-sound'));if(v&&v.s>=0&&v.m>=0)return{s:Math.min(1,v.s),m:Math.min(1,v.m)}}catch(e){}return{s:.7,m:.7,n:1}})(),volGain=v=>v>0?(v/.7)**2:0;
@@ -3682,7 +3684,7 @@ function musTick(low){if(!ac||!SBUS)return;const vol=musVol(),run=ac.state==='ru
 // a foot comes down each time the stride is at its widest
 const footDown=(a,b)=>Math.floor(b/Math.PI-.5)>Math.floor(a/Math.PI-.5);
 // a creature's voice: A as it winds up, C before its heavy blow (a mole snorts and scrapes its claws), H when it's hurt (now and then, not at every blow), D as it falls
-function foeSnd(f,w){const p=f.k==='rat'?'rat':f.k==='king'?'kin':'bru',n=performance.now();if(w==='H'){if(n-(f.vcT||0)<1100||Math.random()<.4)return;f.vcT=n}if(w==='C'&&p==='rat')w='A';snd(p+w,1,(f.el?.92:1)*(f.kid?1.25:1),f.x)}
+function foeSnd(f,w){const p=f.k==='rat'||f.k==='pack'?'rat':f.k==='king'?'kin':'bru',n=performance.now();if(w==='H'){if(n-(f.vcT||0)<1100||Math.random()<.4)return;f.vcT=n}if(w==='C'&&p==='rat')w='A';snd(p+w,1,(f.el?.92:1)*(f.kid?1.25:1),f.x)}
 // his own grunt as he swings hard: not every time
 function grunt(v=1){const n=performance.now();if(n-(grunt.t||-9e9)<2200)return;grunt.t=n;snd('eff',v)}
 // in town the smith's hammer rings when you stand near his forge, as it touches the bar
@@ -6366,6 +6368,8 @@ const JOURNAL=['',
 const EN={
   rat:{n:'Tunnel Rat',range:1.25,gems:1,sp:.76,sc:1.22},
   brute:{n:'Mole Brute',big:1.3,range:1.55,gems:3,sp:1.12,sc:1},
+  pack:{n:'Pack Rat',range:3.2,gems:1,sp:.76,sc:1.22},
+  tub:{n:'Tub Mole',big:1.3,range:1.55,gems:4,sp:1.12,sc:1},
   king:{n:'Burrow King',boss:1,big:1.7,range:1.95,gems:20,sp:1.68,sc:1.5}};
 /* ---- what he and they are worth in the mine. Everything of a fight is counted in tens (a new miner has 1,000 health and hits for 110); the engine's own numbers are the combat page's ---- */
 const pMaxHp=()=>Math.round(1000*trn('end')*rMul('hp'));
@@ -6419,7 +6423,7 @@ function moveIn(D,by){const wd=wdOf(D);if(wd.w||window.__calm||D<(M.tutF?1:2)||D
   if(x===null){wd.wk=Math.max(0,(wd.T||0)-20);return}const w=mkWander(D);if(!w)return;wd.w=w;wd.x=x;wd.wk=wd.T=0;wd.fl=F.len;CR=null;rDirty=true}
 // the ones who live on this floor, one by one: where each of them is and what it does just now. go: it walks, stop: it stands, sn: its nose is on the ground (a mole scrapes for worms), see: it has noticed him
 let CR=null,LEAD=0;
-const CSEE={rat:2.35,brute:2.05},CRSP={rat:.8,brute:.55};
+const CSEE={rat:2.35,brute:2.05,pack:3,tub:2.05},CRSP={rat:.8,brute:.55,pack:.8,tub:.5};
 function crKeep(){const wd=F&&M.deep&&F.D<=M.deep?wdOf(F.D):null,w=wd&&wd.w;if(!w){CR=null;return null}if(CR&&CR.w===w&&CR.F===F)return CR;
   if(wd.x===undefined||wd.fl!==F.len){wd.x=homeOf(P.x,0,4.8)??F.len/2;wd.fl=F.len}w.x=wd.x;
   return CR={w,F,t:0,see:0,m:Array.from({length:w.c||1},(_,i)=>({k:w.k,i,wear:wornBy(w,i),el:w.el&&!i?1:0,sh:w.el&&!i&&w.af==='shield'?1:0,seed:rand(0,99),home:wd.x+i*.92,x:wd.x+i*.92,dy:.045*i,face:i%2?1:-1,st:w.tut?'sn':'stop',t:w.tut?9:rand(.3,1.6),walk:rand(0,6),sn:w.tut?1:0,up:0}))}}
@@ -7302,20 +7306,25 @@ function wornCord(P,L,a,b,R,o){const at=o.at||((x,y)=>[x,y]),A=[at(a[0],a[1]),at
   if(o.back){ln(B);return}ln(A);const n=L.length,t=P.t||0,k0=o.k0||.42,st=n>1?(o.k1||1)-k0:0;
   L.map((r,i)=>[r,n>1?k0+st*i/(n-1):(k0+(o.k1||1))/2+.08,i]).forEach(([r,u,i])=>{const [x,y]=Q(A,Math.min(1,u)),q=R*(i%2?.94:1.04),j=Math.sin(t*2.1+i*1.9)*.07+Math.sin((P.walk||0)*1.0+i)*.1+(P.lunge||0)*.3-(P.wind||0)*.14;
     tf(x,y,1,()=>{g.rotate(j-(o.turn||0));fl(CIR(.006,1.15*q,q*.8),'rgba(30,18,10,.2)');tf(0,1.0*q,q,()=>relicCharm(r.k,r.lb,{seed:i,glow:n<3}))})})}
-function ratArt(P){const fur=sick(P.fur||'#7c6a5c',P,.5),fur2=P.fur?sh(fur,.16):sick('#68584c',P,.5),belly=sick('#b49c84',P,.45),pink=sick('#c8928a',P,.5),w=P.wind||0,l=P.lunge||0,hu=P.hurt||0,wk=P.walk||0,t=P.t||0,dd=P.dead||0;
-  const fl_=dd?fallK(dd):null,up_=dd?Math.min(1,dd/.62):0;shadowE(.02-.2*up_,0,.44,.07,.34*(1-.45*Math.sin(Math.PI*up_))*(P.air?1-.7*Math.min(1,P.air[0]):1),'#1a0e08');
-  const pc=P.atk==='pounce',T0=g.getTransform();g.save();if(P.air){g.translate(0,-.28-P.air[0]);g.rotate(-P.air[1]);g.translate(0,.28)}g.translate(l*(pc?.5:.26)-hu*.07,pc?-l*(1-l)*.6:0);if(dd){g.translate(-.08-.22*up_,-.06*up_-1.5*up_*(1-up_));g.scale(1+.6*fl_.sq,1-fl_.sq);g.translate(0,-.28);g.rotate(-Math.PI*up_);g.translate(.08,.28)}
+function ratArt(P){const fur=sick(P.fur||'#7c6a5c',P,.5),fur2=P.fur?sh(fur,.16):sick('#68584c',P,.5),belly=sick('#b49c84',P,.45),pink=sick('#c8928a',P,.5),w=P.wind||0,l=P.lunge||0,hu=P.hurt||0,wk=P.walk||0,t=P.t||0,dd=P.dead||0,pr=P.pack;
+  const fl_=dd?fallK(dd):{sq:0},up_=dd?Math.min(1,dd/.62):P.over||0,ov=!dd&&up_>0;shadowE(.02-.2*up_,0,.44,.07,.34*(1-.45*Math.sin(Math.PI*up_))*(P.air?1-.7*Math.min(1,P.air[0]):1),'#1a0e08');
+  const pc=P.atk==='pounce',T0=g.getTransform();g.save();if(P.air){g.translate(0,-.28-P.air[0]);g.rotate(-P.air[1]);g.translate(0,.28)}if(P.sq)g.scale(1+.5*P.sq,1-P.sq);const gat=P.gat||0;g.translate(l*(pc?.5:.26)-hu*.07,pc?-l*(1-l)*.6:0);if(up_){g.translate(-.08-.22*up_,-.01*up_-(ov?.7:1.5)*up_*(1-up_));g.scale(1+.6*fl_.sq,1-fl_.sq);g.translate(0,-.28);g.rotate(-Math.PI*up_);g.translate(.08,.28)}
   // rear on the hind feet for the wind-up, stretch long for the bite; for a pounce it crouches flat and springs
   g.translate(-.2,0);if(pc){g.rotate(.07*w-.1*l+.1*hu);g.scale(1+.08*w+.15*l,1-.2*w+.015*Math.sin((P.br||0)))}else{g.rotate(-.2*w+.08*l+.1*hu);g.scale(1+.12*l,1-.06*l+.015*Math.sin((P.br||0)))}g.translate(.2,0);
-  const st=Math.sin(wk)*.05,st2=Math.sin(wk+Math.PI)*.05;
+  const st=ov?Math.sin(t*23)*.075:Math.sin(wk)*.05,st2=ov?Math.sin(t*23+2.2)*.075:Math.sin(wk+Math.PI)*.05;
   // tail: long and bare, swishing; drawn first, behind the rump
   const tw=Math.sin(t*2.4+(P.seed||0))*.05+w*.06;
-  taper(up_?[-.34,-.12,-.5,lerp(-.1,-.2,up_),-.66,lerp(-.16,-.38,up_),-.8,lerp(-.1,-.52,up_),-.92,lerp(-.04,-.53,up_)]:P.curl?[-.34,-.1,-.48,-.05,-.59,-.09,-.63+tw*.2,-.19,-.57+tw*.3,-.27,-.5+tw*.3,-.25]:[-.34,-.12,-.5,-.1+tw*.4,-.66,-.16+tw,-.8,-.1+tw*.6,-.9,-.04-tw*.4],.07,.018,pink,{sd:.01});
+  if(pr){// a Pack Rat's tail is a bush
+    const Z=up_?[-.3,-.17,-.5,-.2,-.68,-.3,-.92,-.46]:[-.28,-.2,-.56,-.06+tw*.2,-.8,-.2+tw*.5,-.74+tw,-.58+tw*.4],at=u=>{const v=1-u,a=v*v*v,b=3*v*v*u,c=3*v*u*u,d=u*u*u;return [a*Z[0]+b*Z[2]+c*Z[4]+d*Z[6],a*Z[1]+b*Z[3]+c*Z[5]+d*Z[7]]},
+      side=(s,T)=>{const o=[];for(let i=0;i<=48;i++){const u=i/48,[x,y]=at(u),[x2,y2]=at(Math.min(1,u+.01)),[x1,y1]=at(Math.max(0,u-.01)),l=Math.hypot(x2-x1,y2-y1)||1,k=T.findIndex(e=>u<e),a=k<0?T[T.length-1]:k?T[k-1]:0,e=k<0?1:T[k],m=k<0?.95:.92+.3*((u-a)/(e-a))**2,w=(.036*(1-u)+(s>0?.05:.066)*Math.sin(Math.PI*u**.8)**.75)*m;o.push([x+s*(y2-y1)/l*w,y-s*(x2-x1)/l*w])}return o},
+      A_=side(1,[.66,.84]),B_=side(-1,[.45,.65,.83]),b=new Path2D();A_.concat(B_.reverse()).forEach(([x,y],i)=>i?b.lineTo(x,y):b.moveTo(x,y));b.closePath();
+    cel(b,mix(fur,'#5c4a3c',.2),{sd:.05,dx:-.4,sc:mix(fur2,'#4a3a30',.25),lw:.95});g.save();g.clip(b);[[.38,.012,.52,.02],[.6,-.012,.74,-.008]].forEach(([u,a,v,c])=>{const [x,y]=at(u),[X,Y]=at(v);stk(SO([x+a,y+a*.5,(x+X)/2+(a+c)*.6,(y+Y)/2+a*.4,X+c,Y+c*.5]),.5,sh(fur2,.14))});g.restore();ink(b,.95)}
+  else taper(up_?[-.34,-.12,-.5,lerp(-.1,-.2,up_),-.66,lerp(-.16,-.38,up_),-.8,lerp(-.1,-.52,up_),-.92,lerp(-.04,-.53,up_)]:P.curl?[-.34,-.1,-.48,-.05,-.59,-.09,-.63+tw*.2,-.19,-.57+tw*.3,-.27,-.5+tw*.3,-.25]:[-.34,-.12,-.5,-.1+tw*.4,-.66,-.16+tw,-.8,-.1+tw*.6,-.9,-.04-tw*.4],.07,.018,pink,{sd:.01});
   // a leg is one shape: it grows out of the fur of the body, narrows down to the ankle and stands on a small bare foot. Far legs are darker and have an edge all round
   const edge=(o,k)=>{g.lineWidth=OLW*.71*(k||1)/K;g.strokeStyle=OUT;g.lineJoin='round';g.lineCap='round';g.stroke(o)};
-  const leg=(hx,hy,kx,ky,fx,w0,w1,far)=>{const ay=-.045,n=10,L=[],R=[],c=far?sh(fur,.14):mix(fur,fur2,.3),k0=far?0:4;
+  const leg=(hx,hy,kx,ky,fx,w0,w1,far)=>{fx=lerp(fx,hx+.03,.55*gat);const ly=ov?up_*(.1+.045*Math.sin(t*23+fx*11)):.075*gat,ay=-.045+ly,n=10,L=[],R=[],c=far?sh(fur,.14):mix(fur,fur2,.3),k0=far?0:4;
     for(let i=0;i<=n;i++){const u=i/n,v=1-u,x=v*v*hx+2*v*u*kx+u*u*fx,y=v*v*hy+2*v*u*ky+u*u*ay,dx=v*(kx-hx)+u*(fx-kx),dy=v*(ky-hy)+u*(ay-ky),l=Math.hypot(dx,dy)||1,w=lerp(w0,w1,1-Math.pow(1-u,1.8))/2;L.push([x+dy/l*w,y-dx/l*w]);R.push([x-dy/l*w,y+dx/l*w])}
-    cel(SP([fx-.034,-.004,fx-.034,-.036,fx+.005,-.054,fx+.055,-.045,fx+.09,-.02,fx+.076,.0,fx+.02,.005]),far?mix(pink,'#5a3630',.4):pink,{sd:0,lw:.75});
+    cel(SP([fx-.034,-.004+ly,fx-.034,-.036+ly,fx+.005,-.054+ly,fx+.055,-.045+ly,fx+.09,-.02+ly,fx+.076,ly,fx+.02,.005+ly]),far?mix(pink,'#5a3630',.4):pink,{sd:0,lw:.75});
     const side=(p,k)=>{L.slice(k).forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));const a=L[n],b=R[n];p.quadraticCurveTo(a[0],a[1]+.018,(a[0]+b[0])/2,(a[1]+b[1])/2+.018);p.quadraticCurveTo(b[0],b[1]+.018,b[0],b[1]);R.slice(k).reverse().forEach(([x,y])=>p.lineTo(x,y));return p},o=side(new Path2D(),k0),f=side(new Path2D(),0);f.closePath();if(far){edge(o,2);fl(f,c);return}
     const q=g.createLinearGradient(hx,hy,lerp(hx,fx,.45),lerp(hy,ay,.45));q.addColorStop(0,rgba(c,0));q.addColorStop(1,c);fl(f,q);if(PAINT){g.save();g.clip(f);g.globalAlpha*=.28;fl(rectP(-1,hy*.55,1,.1),brushPat());g.restore()}edge(o)};
   leg(-.2,-.14,-.22,-.09,-.2+st2,.1,.05,1);leg(.12,-.14,.12,-.08,.14+st,.08,.042,1);
@@ -7323,13 +7332,15 @@ function ratArt(P){const fur=sick(P.fur||'#7c6a5c',P,.5),fur2=P.fur?sh(fur,.16):
   const B=SP([-.38,-.09,-.43,-.25,-.34,-.43,-.13,-.52,.07,-.49,.2,-.41,.25,-.25,.19,-.09,.03,-.04,-.21,-.03]);
   cel(B,fur,{sd:.09,dx:-.5,sc:fur2,lw:1});g.save();g.clip(B);fl(SP([-.15+st,-.0,-.12+st,-.1,-.02,-.135,.14,-.12,.25,-.05,.2,.02,0,.03]),belly);
   stk(SO([-.3,-.36,-.24,-.3]),.4,fur2);stk(SO([-.18,-.44,-.12,-.4]),.4,fur2);stk(SO([-.02,-.42,.03,-.37]),.4,fur2);g.restore();ink(B,1);
+  // the shovel it carries: the end of the handle between its teeth, the rest over its back
+  if(P.shov)shovelAt(P.shov[0],P.shov[1],P.shov[2],SVL/1.27);
   if(P.wear)wornCord(P,P.wear,[.05,-.49,-.21,-.3,-.03,-.235],[-.03,-.235,.09,-.19,.18,-.27],.088,{back:1});
   // head: rises and the jaw drops on the wind-up
   tf(.17,-.33+.05*(P.sn||0),1,()=>{g.rotate(-.12*w+(P.sn||0)*(.62+.05*Math.sin(t*11)));
     {const c=T0.inverse().multiply(g.getTransform()).transformPoint(new DOMPoint(-.06,-.01));P.go=[c.x-.11,c.y+.34]}// where its shoulder has gone: the mark on the target follows it
     // one skull: snout, cheek and lower jaw are one shape with one outline, and the mouth is a cut in it that runs back to the cheek.
     // mo: how far the jaw is down (radians). It turns on the joint under the ear; the skin of the cheek and the throat goes along, the more the further forward it lies
-    const mo=Math.max(.6*w,.5*l,.2*hu*(1-w)),J=(x,y,k=1)=>{const c=Math.cos(mo*k),s=Math.sin(mo*k),dx=x-.03,dy=y+.02;return[.03+dx*c-dy*s,-.02+dx*s+dy*c]},op=mo>.05,q=Math.min(1,mo/.6);
+    const mo=Math.max(.6*w,.5*l,.2*hu*(1-w),P.ston!==undefined?.44:0),J=(x,y,k=1)=>{const c=Math.cos(mo*k),s=Math.sin(mo*k),dx=x-.03,dy=y+.02;return[.03+dx*c-dy*s,-.02+dx*s+dy*c]},op=mo>.05,q=Math.min(1,mo/.6);
     const cn=J(.178-.014*q,.05,.5),N=[-.045,.03],C=J(.265,.109),Q=J(.055,.13,.5),B2=u=>[(1-u)*(1-u)*N[0]+2*u*(1-u)*Q[0]+u*u*C[0],(1-u)*(1-u)*N[1]+2*u*(1-u)*Q[1]+u*u*C[1]];
     const H=SP([-.06,-.08,.02,-.18,.14,-.2,.28,-.125,.385,-.05,.436,-.004,.424,.034,.392,.055,.345,.058,.28,lerp(.051,.046,q),lerp(.232,.214,q),lerp(.05,.052,q),
       cn[0]+.012*q,cn[1]-.012*q,cn[0]-.004*q,cn[1],cn[0]+.008*q,cn[1]+.014*q,
@@ -7337,22 +7348,23 @@ function ratArt(P){const fur=sick(P.fur||'#7c6a5c',P,.5),fur2=P.fur?sh(fur,.16):
     if(op){const a=[.375,.05],b=J(.372,.07),m=new Path2D(),u=[lerp((a[0]+b[0])/2,cn[0],.3),lerp((a[1]+b[1])/2,cn[1],.3)];m.moveTo(cn[0]-.01,cn[1]);m.lineTo(.2,.03);m.lineTo(...a);m.quadraticCurveTo(...u,...b);m.lineTo(...J(.24,.08));m.lineTo(...J(.15,.07,.7));m.closePath();cel(m,'#6a2e2a',{sd:0,lw:.9});
       g.save();g.clip(m);fl(SP([...J(.15,.045,.7),...J(.21,.034),...J(.262,.036),...J(.284,.054),...J(.25,.085),...J(.14,.08,.7)]),'#b8686a');g.restore();
       cel(SP([...J(.33,.07),...J(.332,.034),...J(.34,.01),...J(.36,.008),...J(.368,.036),...J(.37,.07)]),'#e6d6b4',{sd:0,lw:.7})}
+    if(P.ston!==undefined)tf(...J(.385,.012,.55),.9,()=>flint(P.ston));
     cel(H,fur,{sd:.05,dx:-.5,sc:fur2,lw:1});
     // the upper teeth come out from under the lip and, with the mouth shut, rest on the lower lip
     {const L=[.436,-.004,.424,.034,.392,.055,.345,.058,.28,lerp(.051,.046,q)],c=SO(L);g.save();{const k=new Path2D(c);k.lineTo(.28,.3);k.lineTo(.5,.3);k.lineTo(.5,-.004);k.closePath();g.clip(k)}
       cel(SP([.342,.04,.379,.04,.381,.066,.374,.087+.02*q,.352,.089+.02*q,.343,.066]),'#e6d6b4',{sd:0,lw:.7});g.restore();g.save();g.beginPath();g.rect(.328,.0,.07,.08);g.clip();ink(c,1);g.restore()}
     cel(EL(.43,-.012,.034,.03),pink,{sd:.01,lw:.75});
     // ear: round, pink inside; it lies back when the rat bites or squeals
-    tf(.03,-.12,1,()=>{cel(EL(0,-.05,.075,.085,-.3),fur,{sd:.02,lw:.9});fl(EL(.005,-.045,.045,.055,-.3),pink)},-.5*q);
+    tf(.03,-.12,pr?1.42-.24*up_:1,()=>{cel(EL(0,-.05,.075,.085,-.3),fur,{sd:.02,lw:.9});fl(EL(.005,-.045,.045,.055,-.3),pink)},-.5*q);
     // eye: a bead (squeezed shut when hurt or stunned); the lid comes down toward the nose when it means it
-    if(hu>.35||P.stun||dd)stk(SO([.18,-.075,.21,-.06,.24,-.075]),.9,'#2a1a14');else{const a=[.176,-.102],b=[.25,lerp(-.1,-.074,q)],k=q>.12;g.save();if(k){g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(.27,0);g.lineTo(.15,0);g.closePath();g.clip()}fl(EL(.21,-.075,.028,.03),'#2a1a14');fl(EL(.202,lerp(-.087,-.079,q),.009),'rgba(255,240,220,.85)');g.restore();if(k)stk(SO([...a,(a[0]+b[0])/2,(a[1]+b[1])/2-.004,...b]),.8)}
+    if(hu>.35||P.stun||dd||ov)stk(SO([.18,-.075,.21,-.06,.24,-.075]),.9,'#2a1a14');else{const a=[.176,-.102],b=[.25,lerp(-.1,-.074,q)],k=q>.12;g.save();if(k){g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(.27,0);g.lineTo(.15,0);g.closePath();g.clip()}fl(EL(.21,-.075,.028,.03),'#2a1a14');fl(EL(.202,lerp(-.087,-.079,q),.009),'rgba(255,240,220,.85)');g.restore();if(k)stk(SO([...a,(a[0]+b[0])/2,(a[1]+b[1])/2-.004,...b]),.8)}
     // whiskers: they grow from the pad of the upper lip and pass above and below the nose
-    [[.348,-.022,.4,-.062,.5,-.108],[.352,.006,.43,.036,.545,.046],[.346,.024,.408,.066,.48,.124]].forEach(a=>stk(SO(a),.35));
+    [[.348,-.022,.4,-.062,.5,-.108],[.352,.006,.43,.036,.545,.046],[.346,.024,.408,.066,.48,.124]].forEach((a,i)=>{if(!i||P.ston===undefined)stk(SO(a),.35)});
     // a squeak for help: rings of sound roll out of its open mouth
     if(P.call){g.save();g.lineCap='round';for(let i=0;i<3;i++){const q=(t*1.8+i/3)%1,r=.06+.26*q,a=new Path2D();a.arc(.36,.06,r,-.7,.7);g.globalAlpha=Math.min(1,(1-q)*2);g.lineWidth=OLW*2.2/K;g.strokeStyle=OUT;g.stroke(a);g.lineWidth=OLW/K;g.strokeStyle='#f3e6c8';g.stroke(a)}g.restore()}});
-  {const x=-.15+st,c=mix(fur,fur2,.3),q=g.createLinearGradient(0,-.29,0,-.15),f=new Path2D('M-.13 -.31'),a=(p,go)=>{p[go?'moveTo':'lineTo'](-.12,-.3);p.bezierCurveTo(-.03,-.27,-.02,-.13,x+.03,-.06);p.quadraticCurveTo(x+.026,-.03,x,-.027);p.quadraticCurveTo(x-.026,-.03,x-.031,-.048)},o=new Path2D();
+  g.save();g.translate(.03*gat,-.05*gat);{const x=-.15+st,c=mix(fur,fur2,.3),q=g.createLinearGradient(0,-.29,0,-.15),f=new Path2D('M-.13 -.31'),a=(p,go)=>{p[go?'moveTo':'lineTo'](-.12,-.3);p.bezierCurveTo(-.03,-.27,-.02,-.13,x+.03,-.06);p.quadraticCurveTo(x+.026,-.03,x,-.027);p.quadraticCurveTo(x-.026,-.03,x-.031,-.048)},o=new Path2D();
     cel(SP([x-.034,-.004,x-.034,-.036,x+.005,-.054,x+.055,-.045,x+.09,-.02,x+.076,.0,x+.02,.005]),pink,{sd:0,lw:.75});
-    a(o,1);a(f,1);f.lineTo(x-.05,-.07);f.lineTo(-.24,-.1);f.lineTo(-.26,-.24);f.closePath();q.addColorStop(0,rgba(c,0));q.addColorStop(1,c);fl(f,q);if(PAINT){g.save();g.clip(f);g.globalAlpha*=.28;fl(rectP(-1,-.18,1,.1),brushPat());g.restore()}edge(o)}
+    a(o,1);a(f,1);f.lineTo(x-.05,-.07);f.lineTo(-.24,-.1);f.lineTo(-.26,-.24);f.closePath();q.addColorStop(0,rgba(c,0));q.addColorStop(1,c);fl(f,q);if(PAINT){g.save();g.clip(f);g.globalAlpha*=.28;fl(rectP(-1,-.18,1,.1),brushPat());g.restore()}edge(o)}g.restore();
   leg(.13,-.22,.16,-.12,.19+st2*.8+l*.08,.12,.046);
   if(P.wear)wornCord(P,P.wear,[.05,-.49,-.21,-.3,-.03,-.235],[-.03,-.235,.09,-.19,.18,-.27],.088,{k0:.24,k1:1});
   g.restore()}
@@ -7433,11 +7445,11 @@ function bruteArt(P){const kg=!!P.king,fur=sick(kg?'#5c4a42':'#73594a',P,.5),fur
   // the body bends: nothing moves at the ground, the shoulders carry the whole lean
   const bend=(x,y)=>{const X=x*kx,Y=y*ky,u=clamp((-y-.02)/.95,0,1),w=u*u*(3-2*u),a=ln*w,c=Math.cos(a),n=Math.sin(a),k=clamp(-y/.35,0,1);return [X*c-(Y+.18)*n+q[13]*k,X*n+(Y+.18)*c-.18,a]};
   const B2=a=>{const r=[];for(let i=0;i<a.length;i+=2){const p=bend(a[i],a[i+1]);r.push(p[0],p[1])}return r},at=(x,y,fn,k)=>{const p=bend(x,y);tf(p[0],p[1],1,fn,p[2]*(k===undefined?1:k))};
-  const fr=P.front;if(!fr)shadowE(dd?lerp(q[13]*.5,-.24,fallK(dd).k):q[13]*.5,0,dd?lerp(.62,.8,fallK(dd).k):.62,.09,.38,'#1a0e08');
+  const fr=P.front;if(!fr)shadowE(dd?lerp(q[13]*.5,-.24,fallK(dd).k):P.over?-.2*P.over:q[13]*.5,0,dd?lerp(.62,.8,fallK(dd).k):.62,.09,.38,'#1a0e08');
   {const m=bend(-.04,-.55);P.go=[m[0]+.04-hu*.08,m[1]+.55]}// where the middle of its body has gone
-  g.save();g.translate(-hu*.08,0);if(dd){const F_=fallK(dd);g.translate(-.36+.5*F_.k,-.2*F_.k);g.rotate(-1.46*F_.k);g.scale(1-F_.sq,1+.5*F_.sq);g.translate(.36,0)}
+  g.save();g.translate(-hu*.08,0);if(dd||P.over){const F_=dd?fallK(dd):{k:P.over*.86,sq:0};g.translate(-.36+.5*F_.k,(dd?-.2:-.03)*F_.k);g.rotate(-1.46*F_.k);g.scale(1-F_.sq,1+.5*F_.sq);g.translate(.36,0)}
   // stumpy hind leg and a wide foot, planted
-  const wk=Math.sin(P.walk||0)*.05*(P.step===undefined?1:P.step),hp=bend(-.2,-.34);
+  const wk=P.over?Math.sin(t*19)*.07:Math.sin(P.walk||0)*.05*(P.step===undefined?1:P.step),hp=bend(-.2,-.34);
   if(!fr)cel(EL(.17-wk,-.04,.15,.055),mix(paw,'#5e382c',.32),{sd:.01,lw:.9}),limb([hp[0],hp[1],-.23+wk,-.12],.2,sh(fur,.12),sh(fur,.2)),cel(EL(-.2+wk,-.035,.17,.06),sh(paw,.1),{sd:.01,lw:.9});
   // a paw: four long claws that spread as it is raised and close as they rake
   const spade=(x,y,ang,dark,sp,fl2)=>tf(x,y,1,()=>{const c=dark?sh(paw,.1):paw,cc=dark?sh(claw,.12):claw;g.rotate(ang);g.scale(1+.05*fl2,1-.12*fl2);
@@ -7488,6 +7500,81 @@ function bruteArt(P){const kg=!!P.king,fur=sick(kg?'#5c4a42':'#73594a',P,.5),fur
     if(kg){stk(SO([.42,-1.04,.455,-.975,.5,-.9]),.5,'#d2b49a');tf(.27,-1.095,1,kingCrown,-.18)}},.72)}
   if(fr||near.top<jaw)near.dr();
   g.restore();P.tip=tip}
+/* ---- the Tub Mole: it has made its home under an upturned ore tub whose back is broken out. In front one sees iron, a pair of paws and a snout under the rim; behind, its rump ---- */
+// its poses: [tilt (below 0: the front goes up), forward, down, how far the snout is out, how far the body hangs out of the tub, feet off the ground, kicking, mouth]
+const TBREST=[-.05,0,0,.85,0,0,0,0],TBCLIP={
+  // it draws back with its head down, rubs one foot, and rams
+  ram:[[0,TBREST],[.35,[.05,-.06,.03,.5,0,0,0,0]],[.7,[.13,-.27,.06,.1,0,0,0,0]],[1,[.18,-.36,.08,0,0,0,0,0]],[1.5,[.1,-.08,.05,0,0,0,0,.4]],[2,[.1,.27,.04,.1,0,0,0,1]],[2.25,[.17,.22,.05,.2,0,0,0,.5]],[2.6,[-.12,.02,.02,.7,0,0,0,0]],[3,TBREST]],
+  // it rears up with the tub on its back, belly and paws in the air, and lets itself fall: the rim bites into the ground, and its hind feet are left kicking
+  drop:[[0,TBREST],[.22,[.1,.02,.07,.5,0,0,0,0]],[.6,[-.5,.03,-.02,1,.1,.35,.1,.4]],[1,[-.86,.06,-.05,1.25,.17,.55,.2,.9]],[1.5,[-.42,.1,-.12,1.1,.12,.6,0,1]],[2,[.64,.1,-.17,-.1,0,1,.6,.3]],[2.14,[.56,.1,-.13,-.1,0,1,1,.2]],[2.5,[.6,.1,-.16,-.1,0,1,1,.2]],[2.75,[.2,.02,-.1,.3,0,.6,.4,0]],[3,TBREST]]},
+  TBTIP=[-1.2,.3,-.2,1.1,.2,1,.6,.5],TBDEAD=[.03,0,.43,-.5,0,0,0,0];
+function tubPose(f,o,t){const b=o.blow,D=f.dead,key=D?'d':o.tip?'t':b?b.k+(b.n||0):'w';let q=D?TBDEAD:o.tip?TBTIP:b?clipAt(TBCLIP[b.k],b.c):TBREST;q=q.slice();
+  if(b&&b.h&&b.c<=1&&b.k==='ram')q[1]-=.02*b.h;if(o.hide){q[3]-=.75*o.hide;q[2]+=.07*o.hide}
+  const s=f._tb||(f._tb={k:key,q,o:null,t});if(s.k!==key){const up=s.k==='t'&&!D;s.k=key;s.o=s.q;s.t=t;s.T=D?.26:key==='t'?.2:up?.4:.16}const u=s.o?clamp((t-s.t)/s.T,0,1):1;if(u>=1)s.o=null;
+  if(o.slip&&key==='t'&&t-s.t<.3){const v=(t-s.t)/.3,M=[-.34,.02,-.1,.9,.06,.75,1.6,.9],B=s.b||(s.b=s.o||TBREST);if(v<.45)return s.q=B.map((x,i)=>lerp(x,M[i],ease(v/.45)));return s.q=M.map((x,i)=>lerp(x,TBTIP[i],((v-.45)/.55)**2))}if(key!=='t')s.b=null;
+  // as it falls back it goes faster and faster, and rocks once when it lands
+  const e=key==='t'||D?u*u:ease(u);if(s.o)q=q.map((v,i)=>lerp(s.o[i],v,e));else if(key==='t'){const a=t-s.t-s.T;q[0]+=.2*Math.exp(-a*5)*Math.sin(a*16)}
+  return s.q=q}
+const TBWD=[['#8c6b50','#a5845f'],['#7f6350','#9c7a57'],['#91745a','#86664b']],TBNO=[[-.05,-.09,.06,-.09,-.02,.1],[.05,.1,.05,-.1,-.06,.03,.08,.03],[-.05,-.05,0,-.1,.05,-.05,-.05,.09,.06,.09]];
+// the tub itself, upside down: rim below, wheels on top. n: which one of them, wh: how far its wheels have turned
+function oreTub(n,wh,fl_){const ir='#6c7178',[c,pc]=TBWD[n%3],R=mulb(n*31+5),riv=(x,y)=>{fl(CIR(x,y,.019),'#34373c');fl(CIR(x-.006,y-.006,.008),'#a4aab2')};
+  // axles and wheels: iron, one of them a little out of true
+  [[-.2,-1.325],[.31,-1.31]].forEach(([x,y],i)=>{cel(OPL2([x-.055,-1.17,x+.055,-1.17,x+.035,y,x-.035,y]),'#4c5056',{sd:0,lw:.9});tf(x,y,1,()=>{cel(CIR(0,0,.142),'#5d6269',{sd:.03,lw:1});fl(CIR(0,0,.098),'#3a3532');for(let k=0;k<4;k++){const a=k*Math.PI/4;const p=new Path2D();p.moveTo(-Math.cos(a)*.1,-Math.sin(a)*.1);p.lineTo(Math.cos(a)*.1,Math.sin(a)*.1);stk(p,1.1,'#5d6269')}ink(CIR(0,0,.098),.8);cel(CIR(0,0,.034),'#8b9198',{sd:0,lw:.8})},(wh||0)+i*.5)});
+  // the side: three boards, snapped off behind, each in its own way
+  const J=[[-.5,-.42,-.47,-.52,-.56,-.6,-.45,-.655],[-.33,-.665,-.41,-.76,-.31,-.82,-.36,-.915],[-.5,-.925,-.43,-1.02,-.5,-1.1,-.46,-1.2]],j=n%3,rear=[J[0],J[1],J[2]].map((a,i)=>a.map((v,k)=>k%2?v:v+(((n+i)%3)-1)*.035)).flat(),
+    B=OPL2([.5,-1.165,.64,-.47,...rear]);
+  cel(B,c,{sd:.07,dx:-.45,lw:1.05});g.save();g.clip(B);
+  [[-.655,-.665],[-.92,-.915]].forEach(([a,b])=>stk(OPL([-.6,a,.7,b]),.85));
+  [[-.35,-.55,.3,-.555],[-.3,-.79,.45,-.79],[-.4,-1.05,.35,-1.045]].forEach(q=>grainOn(R,...q,.09,sh(c,.17),4));
+  // what is left of the number on its side: painted when the tub still stood on its wheels
+  tf(.25,-.79,1.05,()=>{if(fl_)g.scale(-1,1);g.globalAlpha*=.72;const a=TBNO[j];stk(OPL(a),1.9,'#d8cbaa')},Math.PI+.06);
+  // a board nailed over a hole
+  {const [x,y,a]=[[-.17,-1.03,.13],[-.12,-.55,-.1],[-.2,-.8,.2]][j];tf(x,y,1,()=>{cel(OPL2([-.17,-.062,.16,-.07,.175,.058,-.155,.066]),pc,{sd:.03,dx:-.4,lw:.9});grainOn(R,-.12,0,.12,0,.05,sh(pc,.22),2);[[-.12,-.02],[.13,.012]].forEach(([u,v])=>fl(CIR(u,v,.014),'#3f3630'))},a)}
+  g.restore();ink(B,1.05);
+  // iron: the band down the front corner, one round the middle, and the rim it stands on
+  cel(OPL2([.4,-1.175,.515,-1.175,.655,-.47,.535,-.47]),ir,{sd:.03,dx:-.4,lw:1});[[.47,-1.08],[.525,-.8],[.572,-.56]].forEach(([x,y])=>riv(x,y));
+  cel(OPL2([-.03,-1.19,.055,-1.19,.085,-.45,-.01,-.45]),ir,{sd:.02,dx:-.4,lw:.95});[[.014,-1.09],[.032,-.6]].forEach(([x,y])=>riv(x,y));
+  cel(OPL2([-.45,-1.235,.5,-1.21,.52,-1.135,-.46,-1.155]),'#5b4636',{sd:.02,lw:.95});
+  const rim=OPL2([-.53,-.475,.675,-.525,.69,-.43,-.525,-.38]);cel(rim,sh(ir,.06),{sd:.03,dx:-.4,lw:1.05});[[-.4,-.434],[.28,-.462]].forEach(([x,y])=>riv(x,y))}
+function tubArt(P){const fur=sick(P.fur||'#73594a',P,.5),fur2=sick('#5a4539',P,.45),belly=sick('#a2826c',P,.5),paw=sick('#c79c80',P,.45),claw='#e6dccb',q=P.pose,hu=P.hurt||0,t=P.t||0,w=P.walk||0,st=P.step||0,[rot0,dx,dy,pk,out,lg,kick,mo]=q,
+    rot=rot0+.035*Math.sin(w)*st+.018*Math.sin(P.br||0)*(1-lg)+(P.ring||0)*.07*Math.sin(t*70)-.05*hu,H=[-.3,-.25],c=Math.cos(rot),s=Math.sin(rot),X=dx-hu*.05,Y=dy-.03*Math.abs(Math.sin(w))*st,
+    G=(x,y)=>{const u=x-H[0],v=y-H[1];return [H[0]+X+u*c-v*s,H[1]+Y+u*s+v*c]},inG=fn=>{g.save();g.translate(H[0]+X,H[1]+Y);g.rotate(rot);g.translate(-H[0],-H[1]);fn();g.restore()};
+  const bx=0;// on its back it slides up into the tub
+  shadowE(X*.7+(rot<-1?-.28:.04),0,.74,.1,.4,'#1a0e08');P.go=[X*.6,0];{const q=G(.66,-.56);P.tip=[q,q]}g.save();if(rot<-.5||P.dead){g.beginPath();g.rect(-3,-4,6,4.05);g.clip()}
+  // a short leg: out of the body down to a broad foot that steps, or hangs in the air and kicks. fore: a digging paw with claws
+  const leg=(jx,jy,fx,ph,far,fore)=>{const l1=lg;{const lg=fore&&rot>.2?0:l1;const J=G(jx+bx*(fore?.6:1),jy+out*.8),a=w+ph,k=Math.sin(t*(P.dead?0:19)+ph*2.1)*kick,gx=fx+X*.35+Math.sin(a)*.1*st,gy=-.045-Math.max(0,Math.cos(a))*.075*st,L=fore?.3:.29,an=rot+Math.PI/2+(fore?-.25:.2)+k*.5,F=[lerp(gx,J[0]+Math.cos(an)*L,lg),lerp(gy,J[1]+Math.sin(an)*L,lg)];F[1]=Math.min(F[1],-.045);
+    const fa=lerp(0,an-Math.PI/2+(fore?.5:.2),lg),cc=far?mix(paw,'#5e382c',.32):paw,f1=far?sh(fur,.16):fur;
+    limb([J[0],J[1],lerp(J[0],F[0],.55)+.02,lerp(J[1],F[1],.5),F[0]-.02*Math.cos(fa),F[1]-.03],fore?.17:.2,f1,sh(f1,.14));
+    tf(F[0],F[1],fore?1.24:1,()=>{if(fore){[[-.035,.03],[.0,.05],[.035,.035]].forEach(([y,l])=>cel(SP([.06,y-.024,.13+l,y-.02,.205+l,y+.012,.14+l,y+.022,.06,y+.024]),far?sh(claw,.14):claw,{sd:.008,lw:.75}));cel(SP([-.1,-.055,.02,-.078,.1,-.045,.115,.01,.07,.05,-.05,.055,-.12,.02]),cc,{sd:.025,lw:.95})}
+      else{cel(SP([-.12,-.02,-.08,-.065,.04,-.07,.15,-.035,.17,.015,.1,.045,-.08,.047]),cc,{sd:.02,lw:.95});if(!far)[.075,.12].forEach(x=>stk(SO([x,-.028,x+.018,.0,x+.012,.03]),.45,sh(cc,.24)))}},fa)}};
+  leg(-.2,-.3,-.18,Math.PI,1,0);leg(.4,-.34,.46,0,1,1);
+  inG(()=>{g.translate(bx,out);
+    // its short tail and the round rump that never fits in
+    taper([-.72,-.66,-.82,-.67,-.89,-.72,-.93,-.79],.085,.03,sick('#b98478',P,.5),{sd:.012,lw:.9});
+    const B=SP([-.44,-.2,-.66,-.27,-.78,-.5,-.74,-.8,-.52,-1.0,-.05,-1.02,.36,-.86,.5,-.56,.46,-.28,.12,-.17,-.18,-.155]);cel(B,fur,{sd:.1,dx:-.5,sc:fur2,lw:1.05});g.save();g.clip(B);
+    fl(SP([-.5,-.12,-.36,-.29,0,-.35,.4,-.4,.6,-.3,.5,-.05]),belly);[[-.7,-.62,-.63,-.54],[-.66,-.42,-.58,-.36],[-.6,-.82,-.53,-.74],[-.52,-.56,-.46,-.48]].forEach(a=>stk(SO(a),.45,fur2));
+    if(out>.05)[[-.05,-.26,.0,-.21],[.2,-.3,.25,-.24],[.05,-.36,.1,-.31]].forEach(a=>stk(SO(a),.4,sh(belly,.2)));g.restore();ink(B,1.05);
+    // the head: a cone that looks out under the rim, whatever the tub does
+    if(!P.dead&&!(rot>.4&&pk<0))tf(.36+(pk-1)*.3,-.33,1,()=>{const m=clamp(mo,0,1);if(m>.12)cel(SP([.24,.05,.42,.06,.55,.045,.5,.06+.075*m,.36,.09+.07*m,.24,.1]),'#5a2a26',{sd:0,lw:.8});
+      const h=SP([-.1,-.17,.12,-.205,.32,-.175,.5,-.09,.62,-.02,.6,.05,.44,.085,.2,.11,-.06,.12]);cel(h,fur,{sd:.05,dx:-.5,sc:fur2,lw:1});g.save();g.clip(h);fl(SP([.2,.13,.3,.045,.46,.03,.6,.02,.6,.12]),sh(belly,.05));g.restore();ink(h,1);
+      moleNose(.625,-.015,.056);const sx=P.stun||P.dead||hu>.35?'blink':'open';beastEye(.33,-.08,.62,sx,fur,P.rage?{c:'#a5432c'}:null);if(sx==='open')stk(SO([.25,-.115,.33,-.15,.41,-.118]),1,fur2)},-rot*(rot<0?.5:.2))});
+  leg(-.38,-.28,-.36,0,0,0);
+  if(P.dead){const y=clamp((P.dead-.35)*3,0,1);if(y>0)tf(.7+.06*y,-.05,1,()=>{[[-.03,.03],[.005,.05],[.04,.03]].forEach(([y,l])=>cel(SP([.06,y-.024,.13+l,y-.02,.205+l,y+.012,.14+l,y+.022,.06,y+.024]),claw,{sd:.008,lw:.75}));cel(SP([-.16,-.05,.02,-.07,.1,-.04,.115,.01,.07,.05,-.05,.05,-.16,.04]),paw,{sd:.025,lw:.95})},.12)}
+  else leg(.24,-.32,.27,Math.PI,0,1);
+  inG(()=>oreTub(P.no|0,w*.5+(P.wh||0),P.flip));g.restore()}
+/* ---- the see-saw of the Pack Rat: a stolen shovel over a stone. a: its tilt, st: a stone lies on the blade ---- */
+const SVL=.86;function shovelArt(){const h=new Path2D();h.moveTo(-.3,0);h.quadraticCurveTo(.25,-.02,.72,.012);cord(h,.058,'#97683e');cel(SP([.68,-.075,.76,-.085,.79,0,.77,.09,.69,.085,.715,.0]),'#6d4c33',{sd:.015,lw:.9});shovelBlade()}
+const SAWST=[[-.12,-.055,-.05,-.115,.055,-.11,.125,-.045,.115,.05,.02,.1,-.09,.075],[-.11,-.075,.01,-.12,.11,-.07,.125,.035,.045,.1,-.07,.095,-.125,.02],[-.125,-.03,-.075,-.1,.04,-.12,.12,-.055,.1,.065,-.01,.105,-.1,.06]];
+function flint(i){const c=['#9a9086','#a39a8a','#8d8a86'][i%3],q=SP(SAWST[i%3],.55);cel(q,c,{sd:.05,dx:-.5,lw:1});g.save();g.clip(q);stk(SO([-.05,-.09,.0,-.02,-.02,.1]),.5,sh(c,.28));fl(SP([-.1,-.06,-.03,-.1,.03,-.085,-.03,-.05]),'rgba(240,236,226,.35)');g.restore()}
+// held by the end of its handle at x, y; d: which way its blade points (radians, 0 is forward, 3/2 pi straight up)
+function shovelAt(x,y,d,s){tf(x,y,s,()=>{if(Math.cos(d)>0)g.scale(1,-1);g.translate(-.76,0);shovelArt()},d-Math.PI)}
+// u: how far the stone under it has come up out of the ground
+function sawArt(a,st,i,u=1){shadowE(0,.02,.6,.07,.32*(.4+.6*u),'#1a0e08');
+  g.save();if(u<1){g.beginPath();g.rect(-2,-3,4,3.03);g.clip()}tf(0,-.215+.15*(1-u),SVL,()=>{g.scale(-1,1);g.translate(-.02,0);shovelArt()},a);g.restore();
+  if(u<1){const h=.1*Math.sin(Math.PI*Math.min(1,.35+u*.65));cel(SP([.28,.035,.34,.035-h*.7,.43,.035-h,.52,.035-h*.75,.62,.035-h*.95,.72,.035-h*.5,.8,.035]),'#8a6248',{sd:.02,lw:.9})}
+  if(st)tf(Math.cos(a)*.44+Math.sin(a)*.1,-.215+Math.sin(a)*.44-Math.cos(a)*.1,1,()=>flint(i),a*.5);
+  sawStone(u)}
+function sawStone(u=1){g.save();if(u<1){g.beginPath();g.rect(-1,-2,2,2.035);g.clip();g.translate(0,.2*(1-u))}boulder([-.2,.03,-.215,-.06,-.13,-.165,-.02,-.2,.1,-.175,.19,-.08,.205,.03],[-.19,-.07,-.03,-.12,.12,-.15,.1,-.175,-.02,-.2,-.13,-.165],[-.03,-.12,.03,.03,.205,.03,.19,-.08,.12,-.15],'#8b7d6e');g.restore()}
 // the nose of the wild moles: one round pink knob at the tip of the snout
 function moleNose(x,y,r){cel(CIR(x,y,r),'#d8958f',{sd:r*.34,sc:'#b97672',lw:.9});fl(EL(x-r*.3,y-r*.38,r*.28,r*.19,-.4),'rgba(255,240,236,.75)')}
 function kingCrown(){const c=PL([-.15,.04,-.15,-.03,-.12,-.12,-.065,-.035,0,-.15,.065,-.035,.12,-.12,.15,-.03,.15,.04]);cel(c,'#c4824a',{sd:.03,dx:-.5,sc:'#9a5e34',lw:.95});
@@ -7533,14 +7620,17 @@ function asOne(a,fn,dk,dc){if(a>.995&&!dk){fn();return}if(a<.005)return;const G=
 function fallK(d){const q=d/.62;return q<1?{k:q*q,sq:0}:{k:1-.07*Math.sin(Math.PI*Math.min(1,(d-.62)/.3)),sq:.1*Math.sin(Math.PI*Math.min(1,(d-.62)/.2))}}
 // a pack is not one rat three times: a little difference in fur and size (only to look at)
 const RATS=[['#7c6a5c',1],['#87715f',.95],['#6f6055',1.03]];
-function drawFoe(f,x,face,o){const e=EN[f.k],rv=f.k==='rat'?RATS[Math.abs(f.i|0)%3]:[0,1],P={fur:rv[0],curl:f.sh>0,t:performance.now()/1000+f.seed,br:performance.now()/1000*2.6+f.seed,wind:o.wind||0,lunge:o.lunge||0,hurt:o.hurt||0,walk:o.walk||0,dead:o.dead||0,sn:o.sn||0,stun:o.stun,atk:o.atk,seed:f.seed,arm:o.arm||0,rage:o.rage,brace:o.brace,call:o.call,blow:o.blow,dig:o.dig,front:o.front,air:o.air,vn:f.vn||0,burn:f.burn>0&&!o.dead,wear:f.wear&&f.wear.length?f.wear:null};
-  if(o.front)P.pose=f._an&&f._an.q;else if(f.k!=='rat'){const n=P.t,dt=clamp(n-(f._wt||n),0,.1),mv=(o.walk||0)!==(f._wk||0);f._wt=n;f._wk=o.walk||0;f._st=clamp((f._st||0)+(mv?dt*7:-dt*5),0,1);P.step=f._st;P.pose=foePose(f,P,o.blow?o.blow.k+(o.blow.n||0):o.dig?'dig':o.brace?'brace':o.stun?'stun':'idle')}
+const isRat=k=>k==='rat'||k==='pack',inTub=f=>f.k==='tub'&&f.tub!==0;
+function drawFoe(f,x,face,o){const e=EN[f.k],rv=f.k==='rat'?RATS[Math.abs(f.i|0)%3]:f.k==='pack'?['#a08a6a',1.04]:[0,1],P={fur:rv[0],curl:f.sh>0,t:performance.now()/1000+f.seed,br:performance.now()/1000*2.6+f.seed,wind:o.wind||0,lunge:o.lunge||0,hurt:o.hurt||0,walk:o.walk||0,dead:o.dead||0,sn:o.sn||0,stun:o.stun,atk:o.atk,seed:f.seed,arm:o.arm||0,rage:o.rage,brace:o.brace,call:o.call,blow:o.blow,dig:o.dig,front:o.front,air:o.air,vn:f.vn||0,burn:f.burn>0&&!o.dead,wear:f.wear&&f.wear.length?f.wear:null,over:o.over||0,pack:f.k==='pack',shov:o.shov,ston:o.ston,sq:o.sq,gat:o.gat,no:Math.floor((f.seed||0)*7)%9,ring:(f.clk||0)*4};
+  if(o.front)P.pose=f._an&&f._an.q;else if(!isRat(f.k)){const n=P.t,dt=clamp(n-(f._wt||n),0,.1),mv=(o.walk||0)!==(f._wk||0);f._wt=n;f._wk=o.walk||0;f._st=clamp((f._st||0)+(mv?dt*7:-dt*5),0,1);P.step=f._st;if(inTub(f))P.pose=tubPose(f,{...o,dead:P.dead},n);else P.pose=foePose(f,P,o.blow?o.blow.k+(o.blow.n||0):o.dig?'dig':o.brace?'brace':o.stun?'stun':'idle')}
+  // it turns round: for a few frames one sees it short, from the front, and the heavy tub comes last
+  let tw=1;{const n=performance.now()/1000;if(f._fc===undefined)f._fc=face;if(f._fc!==face){f._fc=face;f._ft=n}const u=(n-(f._ft??-9))/(inTub(f)?.26:.13);if(u<1&&!P.dead)tw=u<.5?-lerp(1,.4,ease(u*2)):lerp(.4,1,ease(u*2-1))}P.flip=face*tw<0;
   const sx=(x-camX)*U;if(sx<-2*U||sx>SW+2*U)return;
   const al=g.globalAlpha;g.save();g.globalAlpha=1;asOne(al,()=>tf(sx,GY+(.06+(f.dy||0))*U,U*(f.el?1.18:1)*(e.sc||1)*(f.sc||1)*rv[1],()=>{const sp=e.sp/(e.sc||1);
     if(f.el&&!o.dead&&!o.front){const tt=P.t;g.save();g.globalCompositeOperation='lighter';rglow(0,-sp*.55,sp*1.05,'#e8b860',.22+.06*Math.sin(tt*3));g.restore()}
-    g.save();g.scale(face,1);P.king=f.k==='king';(f.k==='rat'?ratArt:bruteArt)(P);if(!o.front){if(P.tip)f._tip=P.tip;const q=(f.el?1.18:1)*(e.sc||1)*(f.sc||1)*rv[1];f._go=[P.go[0]*face*q,P.go[1]*q]}g.restore();if(o.front)return;
+    g.save();g.scale(face*tw,1);P.king=f.k==='king';(isRat(f.k)?ratArt:inTub(f)?tubArt:bruteArt)(P);if(!o.front){if(P.tip)f._tip=P.tip;const q=(f.el?1.18:1)*(e.sc||1)*(f.sc||1)*rv[1];f._go=[P.go[0]*face*q,P.go[1]*q]}g.restore();if(o.front)return;
     if(o.flash)lglow(0,-sp*.5,sp*.95,'#fff0d0',o.flash*6);
-    if(o.stun){const tt=P.t;for(let i=0;i<3;i++){const a=tt*3+i*TAU/3;twinkle(Math.cos(a)*.22,-sp*1.05-.12+Math.sin(a)*.05,.07,'#ffe6a0')}}
+    if(o.stun||o.star){const tt=P.t;for(let i=0;i<3;i++){const a=tt*3+i*TAU/3;twinkle(Math.cos(a)*.22,-sp*1.05-.12+Math.sin(a)*.05,.07,'#ffe6a0')}}
     if(f.el&&!o.dead){const tt=P.t;g.save();g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const k=(tt*.5+i/4)%1;g.globalAlpha=Math.sin(k*Math.PI)*.8;twinkle(Math.sin(i*2.3+tt)*.3,-k*sp*1.4,.045,'#ffe6a0')}g.restore();g.globalAlpha=1}}));g.restore()}
 // a crack that opens along a line of points: k says how much of it is there, w0 how wide it begins
 function crackLine(pts,k,w0){if(k<=0)return;const n=pts.length-1,e=k*n;g.save();g.lineJoin=g.lineCap='round';g.strokeStyle=OUT;
@@ -7606,7 +7696,7 @@ const AW={
 const AEDGE={sharp:{n:'Sharp edge',d:'Every blow of your weapon hits 12% harder.'},venom:{n:'Venom edge',d:'Strikes add venom, which bites for as long as you keep it fed. Daggers burst it.'}};
 const AEN={
   // darts in, bites with a long lunge, then hops back out of reach. From round 2 it also pounces from afar
-  rat:{n:'Tunnel Rat',hp:145,spd:2.6,r:.34,want:1.3,bar:[.82,.88],h:1.12,sp:.76,stag:.34,
+  rat:{n:'Tunnel Rat',small:1,hp:145,spd:2.6,r:.34,want:1.3,bar:[.82,.88],h:1.12,sp:.76,stag:.34,
     atk:[{k:'bite',wind:.52,act:.16,rec:.6,lunge:1.3,z:[.1,1.75],reach:1.7,d:12,kb:.5,p:1},
       {k:'pounce',atk:'pounce',wind:.85,act:.26,rec:.95,lunge:2.5,z:[.4,3],reach:3,min:1.9,d:17,kb:.8,p:.5,open:1,rd:2}]},
   // slow and heavy; plain blows don't stop it. A pound shakes a wide stretch in front of it, then leaves it stuck and open
@@ -7614,13 +7704,27 @@ const AEN={
     atk:[{k:'swipe',atk:'swipe',wind:.75,act:.16,rec:.62,z:[.1,1.5],reach:1.42,d:17,kb:.6,p:.6},
       {k:'double',atk:'swipe',wind:.75,act:.16,rec:.7,n:2,gn:.42,z:[.1,1.5],reach:1.42,d:14,kb:.35,p:.3,rd:3,el:1},
       {k:'pound',atk:'pound',wind:1.05,act:.18,rec:1.3,z:[.1,2.1],reach:1.9,d:27,kb:1.1,p:.4,open:1}]},
+  // it has got hold of a shovel and lays it over a stone as a see-saw: a stone on the blade, a leap onto the handle, and up it flies. The first time he comes close
+  // it takes the shovel in its teeth and is off to set it up again; the second time it is out of breath and bites
+  pack:{n:'Pack Rat',hp:130,spd:2.3,r:.36,want:3.6,near:1.7,bar:[.98,1.62],h:1.12,sp:.76,stag:.34,small:1,
+    atk:[{k:'leap',atk:'leap',wind:1,act:.1,rec:1.3,z:[0,0],reach:5.6,shot:1,d:15,kb:.4,p:1}],
+    bare:[{k:'bite',wind:.55,act:.16,rec:.65,lunge:1,z:[.1,1.5],reach:1.45,d:10,kb:.4,p:1}]},
+  // it lives under an upturned ore tub. Quick blows from the front only ring on it; behind, its rump sticks out, and it turns slowly. A heavy blow tips the tub back, and once the rim
+  // has bitten into the ground it is stuck there, kicking
+  tub:{n:'Tub Mole',hp:440,spd:1,r:.6,want:1.15,bar:[1.86,2.3],h:1.5,sp:1.12,poise:1,stag:.17,turn:.72,
+    atk:[{k:'ram',atk:'ram',touch:1.2,wind:.72,act:.18,rec:.65,lunge:.95,z:[.1,1.95],reach:1.75,d:15,kb:1.5,p:.5},
+      {k:'drop',atk:'drop',wind:1.1,act:.14,rec:1.7,z:[.1,1.75],reach:1.55,d:25,kb:1,p:.5,open:1}],
+    bare:[{k:'swipe',atk:'swipe',wind:.75,act:.16,rec:.62,z:[.1,1.5],reach:1.42,d:15,kb:.6,p:.6},
+      {k:'pound',atk:'pound',wind:1.05,act:.18,rec:1.3,z:[.1,2.1],reach:1.9,d:23,kb:1.1,p:.4,open:1}]},
   king:{n:'Burrow King',hp:2100,spd:1.25,r:.8,want:1.5,bar:[2.04,2.86],h:1.92,sp:1.68,poise:2,stag:.09,boss:1,
     atk:[{k:'swipe',atk:'swipe',wind:.75,act:.16,rec:.55,z:[.1,2.05],reach:1.95,d:18,kb:.7,p:.45},
       {k:'double',atk:'swipe',wind:.72,act:.16,rec:.7,n:2,gn:.42,z:[.1,2.05],reach:1.95,d:15,kb:.4,p:.35},
       {k:'pound',atk:'pound',wind:1.1,act:.18,rec:1.35,z:[.1,2.9],reach:2.6,d:28,kb:1.2,p:.3,open:1},
       {k:'dig',dig:1,wind:.5,act:.1,rec:.1,z:[0,0],reach:99,min:2.2,d:0,kb:0,p:.45}],
     erupt:{k:'erupt',atk:'pound',wind:.85,act:.16,rec:1.2,z:[-.95,.95],round:1,reach:9,d:24,kb:.9,open:1}}};
-function aMkFoe(k,x,face,delay,sc,o){o=o||{};const e=AEN[k],hp=Math.round(e.hp*sc*(o.el?1.8:1)*(o.hpk||1));return Object.assign({k,x,face,hp,max:hp,st:'hide',t:-delay,em:0,seed:Math.random()*9,atk:null,zone:null,hit:0,stun:0,hurt:0,flash:0,burn:0,burnT:0,ven:0,venT:0,venK:0,cut:0,stg:0,stgT:-9,dead:0,deadT:0,walk:0,back:0,open:0,lag:1,kb:0,el:0,sc:1,vn:0,cof:0,cofT:0,windT:1,ph:0},o)}
+function aMkFoe(k,x,face,delay,sc,o){o=o||{};const e=AEN[k],hp=Math.round(e.hp*sc*(o.el?1.8:1)*(o.hpk||1));return Object.assign({k,x,face,hp,max:hp,st:'hide',t:-delay,em:0,seed:Math.random()*9,atk:null,zone:null,hit:0,stun:0,hurt:0,flash:0,burn:0,burnT:0,ven:0,venT:0,venK:0,cut:0,stg:0,stgT:-9,dead:0,deadT:0,walk:0,back:0,open:0,lag:1,kb:0,el:0,sc:1,vn:0,cof:0,cofT:0,windT:1,ph:0,down:0,d0:0,dT:0,felT:-9,tub:k==='tub'?1:0,aside:0,tn:0,tool:k==='pack'?1:0,saw:null,hy:0},o)}
+// a small one can be thrown about and won't set foot in a fire
+const aSmall=f=>!!AEN[f.k].small;
 const aR=f=>AEN[f.k].r*(f.el?1.12:1)*(f.sc<1?.92:1),aSz=f=>(f.el?1.18:1)*(f.sc<1?.9:1),aBarY=f=>(f.by??AEN[f.k].bar[0])*aSz(f),aWordY=f=>aBarY(f)+(f.ven>=1||f.cut>=1?.98:.6),aBody=f=>AEN[f.k].h*aSz(f);
 const aRl=k=>A.rel.filter(q=>q.k===k),aMul=k=>aRl(k).reduce((m,q)=>m*(1+q.v/100),1),aLn=(k,n)=>aRl(k).some(q=>q.ln>=n);
 // A.k: how strong he is (1 on the combat page), A.hs: his health against a hundred
@@ -7630,7 +7734,7 @@ const aPerfT=()=>AQ.roll.perf*aMul('fork');
 
 // a new fight; o says what is different from the plain one, o.p what is different about him
 function aNew(o){const hs=o.hs||1;return Object.assign({t:0,round:1,R:null,phase:'ready',end:null,endT:0,card:0,slow:0,stop:0,shake:0,flash:0,lastWind:-9,dm:1,lo:0,hi:11,k:1,hs:1,vary:0,rn:AQ.roll.n,half:0,hgN:0,lastSk:null,tl:0,stat:{},rel:[],W:AW[LO.w],
-    foes:[],shots:[],fires:[],gas:[],booms:[],dyn:[],spl:[],soot:[],pops:[],parts:[],zaps:[],fx:[],puffs:[],wall:null,in:{L:0,R:0,st:0,stT:0,last:0,lastT:-9,q:null}},o,
+    foes:[],shots:[],rocks:[],oil:[],loose:[],fires:[],gas:[],booms:[],dyn:[],spl:[],soot:[],pops:[],parts:[],zaps:[],fx:[],puffs:[],wall:null,in:{L:0,R:0,st:0,stT:0,last:0,lastT:-9,q:null}},o,
   {p:Object.assign({x:0,vx:0,face:1,hp:AQ.hp*hs,max:AQ.hp*hs,sta:AQ.sta,rc:o.rn||AQ.roll.n,mana:AQ.mana0,sw:null,swQ:0,swN:0,swEnd:-9,ch:null,roll:null,cast:null,hurt:0,inv:0,crit:0,fr:0,mv:false,mw:0,kb:0,idle:0,
       cd:[0,0],sh:0,shT:0,smoke:0,smx:0,smD:0,hop:null,bers:0,skin:0,quick:0,pk:LO.pk.slice(),potCd:0},o.p)})}
 
@@ -7672,25 +7776,25 @@ function aRoll(){const p=A.p,I=A.in;if(p.roll&&AQ.roll.T-p.roll.t>.15)return 3;/
   if(p.rc<1){if((1-p.rc)*AQ.roll.cd<AQ.wait)return 2;if(A.t-(A.noT2??-9)>1.6)snd('puff');A.noT2=A.noR=A.t;return 0}// none left: the three circles shake, with one soft sigh
   if(aBusy()||p.roll||p.cast||p.hop||aLock())return 2;// not out of the blow itself
   const held=I.L&&I.R?I.last:I.R?1:I.L?-1:0,dir=held||(A.t-I.lastT<.3&&I.last?I.last:p.face);
-  p.rc-=1;p.sw=null;p.ch=null;p.swQ=0;p.roll={t:0,dir,x0:p.x,perf:0};p.face=dir;aBurst(p.x,.05,'#a89070',5);snd('roll');return 1}
+  p.rc-=1;p.sw=null;p.ch=null;p.swQ=0;p.roll={t:0,dir,x0:p.x,perf:0};p.oil=null;p.face=dir;aBurst(p.x,.05,'#a89070',5);snd('roll');return 1}
 function aPlayer(dt){const p=A.p,I=A.in,W0=A.W;
   p.inv=Math.max(0,p.inv-dt);p.hi=Math.max(0,(p.hi||0)-dt);p.crit=Math.max(0,p.crit-dt);p.potCd=Math.max(0,p.potCd-dt);['bers','skin','quick'].forEach(k=>p[k]=Math.max(0,p[k]-dt));p.cd=p.cd.map(c=>Math.max(0,c-dt));
   p.smoke=Math.max(0,p.smoke-dt);if(p.shT>0){p.shT-=dt;if(p.shT<=0)p.sh=0}
   if(p.sta<AQ.sta&&!p.roll&&!p.ch)p.sta=Math.min(AQ.sta,p.sta+dt/AQ.staR);
   if(p.rc<A.rn&&!p.roll)p.rc=Math.min(A.rn,p.rc+dt/AQ.roll.cd);
-  if(!A.end)p.mana=Math.min(100,p.mana+(AQ.manaT+(A.half>0&&aLn('hglass',3)?20:0))*dt);if(A.half>0&&!A.end&&aLn('hglass',2))p.hp=Math.min(p.max,p.hp+p.max*.02*dt);
+  if(!A.end)p.mana=Math.min(100,p.mana+((A.pw?0:AQ.manaT)+(A.half>0&&aLn('hglass',3)?20:0))*dt);if(A.half>0&&!A.end&&aLn('hglass',2))p.hp=Math.min(p.max,p.hp+p.max*.02*dt);
   if(!A.end&&!A.half&&A.hgN<(aLn('hglass',1)?2:1)&&p.hp>0&&p.hp<p.max*.3){const h=aRl('hglass');if(h.length){A.hgN++;A.half=Math.max(...h.map(q=>q.v));aPop(p.x,1.8,'The dust runs!',ACO.good,.3,1);snd('stag',.9,.7)}}
   if(p.kb){const s=Math.sign(p.kb)*Math.min(Math.abs(p.kb),dt*7);p.x+=s;p.kb-=s;if(Math.abs(p.kb)<1e-3)p.kb=0}
   if(p.hurt>0||A.end){p.hurt=Math.max(0,p.hurt-dt);p.vx=0;p.mv=false;p.mw+=(0-p.mw)*Math.min(1,dt*11);aClampP();if(!p.hurt&&!A.end)aFree();return}
   if(A.in.q)aWaited();
   const dir=I.L&&I.R?I.last:I.R?1:I.L?-1:0;
   if(p.hop){const h=p.hop,k0=eo(h.t/.26);h.t=Math.min(.26,h.t+dt);p.x+=h.d*(eo(h.t/.26)-k0);aClampP(true);p.mv=false;p.mw=0;if(h.t>=.26){p.hop=null;aClampP();aFree()}return}
-  if(p.roll){const R=p.roll,T=AQ.roll.T,k0=eo(R.t/T);R.t=Math.min(T,R.t+dt);p.x+=R.dir*AQ.roll.dist*(eo(R.t/T)-k0);aClampP(true);p.mv=false;p.mw=0;
+  if(p.roll){const R=p.roll,T=AQ.roll.T,k0=eo(R.t/T);R.t=Math.min(T,R.t+dt);p.x+=R.dir*AQ.roll.dist*(eo(R.t/T)-k0);aClampP(true);if(R.t>.02){if(p.oil)p.oil.x1=p.x;else{const q=A.pw&&aRl('oilcan')[0];if(q){A.oil.forEach(z=>{if(!z.lit)z.t=Math.max(z.t,z.T-.4)});A.oil.push(p.oil={x0:p.x-R.dir*.12,x1:p.x,d:R.dir,t:0,T:5,n:0,v:q.v,s:Math.random()*999|0})}}}p.mv=false;p.mw=0;
     if(R.t>=T){p.roll=null;aClampP();aFree()}return}
   if(p.cast){p.cast.t+=dt;p.vx=0;p.mv=false;if(p.cast.t>=AQ.cast){const k=p.cast.k;p.cast=null;aSpell(k);aFree()}return}
   let spdK=1;
   if(p.sw){const s=p.sw,W=s.W;s.t+=dt*aFast();const a0=W.wu+W.act*AQ.hitAt,a1=W.wu+W.act;
-    if(s.t>=a0&&s.t<a1+dt)aHits(s,W);
+    if(s.t>=a0&&s.t<a1+dt){aHits(s,W);if(W.heavy&&!s.spk){s.spk=1;aOilSpark(p.x+p.face*W.reach*.8);aOilSpark(p.x+p.face*.35)}}
     if(s.t>=a1){p.swEnd=A.t;const h=aHold(),fin=s.t>=a1+W.rec;if(p.swQ&&(fin||!(W.big&&W0.chain)&&s.t>=a1+W.rec*.35))aSwing(p.swN);else if(h&&s.t>=a1+W.rec*.5){p.sw=null;aCharge()}else if(fin)p.sw=null}
     spdK=p.sw&&p.sw.t<a1?W0.mv:W0.mv2}
   else if(p.ch){const f0=p.ch.t>=W0.hv.ch;p.ch.t+=dt*aFast();spdK=.4;if(!f0&&p.ch.t>=W0.hv.ch)snd('chg')}
@@ -7704,9 +7808,14 @@ const aSolid=f=>!f.dead&&f.st!=='hide'&&f.st!=='emerge'&&!f.und;
 function aClampP(roll){const p=A.p;if(!roll)A.foes.forEach(f=>{if(!aSolid(f))return;const d=p.x-f.x,mn=aR(f)+.28;if(Math.abs(d)<mn){p.x=f.x+(d>=0?1:-1)*mn;if(p.vx*(d>=0?-1:1)>0)p.vx=0}});p.x=clamp(p.x,A.lo+.45,A.hi-.45)}
 function aNear(){let b=null,bd=1e9;A.foes.forEach(f=>{if(!aSolid(f))return;const d=Math.abs(f.x-A.p.x);if(d<bd){bd=d;b=f}});return b}
 // how a creature's back is left alone and its front is not: see aInZone below
-function aHits(s,W){const p=A.p;A.foes.forEach(f=>{if(!aSolid(f)||s.hit.has(f))return;const rel=(f.x-p.x)*p.face,r=aR(f);if(rel>-r*.6&&rel<W.reach+r){s.hit.add(f);aStruck(f,W,p.face,s)}})}
+function aHits(s,W){const p=A.p;A.rocks.forEach(z=>{const d=(z.x-p.x)*p.face;if(!z.back&&d>-.35&&d<W.reach+.35&&z.y<1.8)aReturn(z)});A.foes.forEach(f=>{if(!aSolid(f)||s.hit.has(f))return;const rel=(f.x-p.x)*p.face,r=aR(f);if(rel>-r*.6&&rel<W.reach+r){s.hit.add(f);aStruck(f,W,p.face,s)}})}
 // a weapon blow: its own damage, then what the weapon does with it, then the relics that listen to strikes
-function aStruck(f,W,side,s){const p=A.p,w=LO.w;const crit=p.crit>0||!!s.crit||A.half>0;if(p.crit>0){p.crit=0;s.crit=1}
+// what is he hitting: the iron tub, or the mole in it? Its belly shows while it rears up, and when the tub is tipped back
+const aBelly=f=>f.aside>0||!!f.down||f.st==='wind'&&f.atk.k==='drop'&&f.t>f.windT*.3,aIron=(f,x)=>!!f.tub&&(x-f.x)*f.face>0&&!aBelly(f);
+function aTip(f,T){const bl=aBelly(f);aCancel(f);f.aside=f.asT=T;f.dg=0;f.stun=Math.max(f.stun,T);f.open=Math.max(f.open,T);A.stop=Math.max(A.stop,.09);A.shake=Math.max(A.shake,7);if(bl)return;snd('ham',.9,.62,f.x);snd('glance',.7,.7,f.x);aPop(f.x,aWordY(f),'Bong!',ACO.good,.34,1)}
+function aStruck(f,W,side,s){const p=A.p,w=LO.w;
+  if(f.tub&&(p.x-f.x)*f.face>0){if(W.heavy)aTip(f,1.9);else if(!aBelly(f)){f.dg=(f.dg||0)+(W.stag?.4:0);if(f.dg>=1)aTip(f,1.6);else{f.clk=.22;A.stop=Math.max(A.stop,W.lt?.02:.05);A.shake=Math.max(A.shake,2);snd('glance',W.lt?.6:1,.85,f.x);aBurst(p.x+p.face*Math.min(W.reach,Math.abs(f.x-p.x)-.2),.7,'#ffd98a',W.lt?2:5);
+    if(W.cut&&LO.e!=='venom')f.cut=Math.min(AQ.cutMax,f.cut+1);aDmg(f,Math.min(W.d*aPow()*.14,f.max/15),{strike:1,lt:1,clank:1});return}}}const crit=p.crit>0||!!s.crit||A.half>0;if(p.crit>0){p.crit=0;s.crit=1}
   let d=W.d*aPow()*(LO.e==='sharp'?1.12:1),word=null;const stg=f.stg;
   if(W.brk){aThud(f.x,1.3);// the Warhammer's heavy spends the Stagger bar
     if(stg>.2){const full=stg>=.99;d*=1+1.1*stg+(full?.6:0);f.stg=0;word=full?'Shatter!':'Break!';const T=(.5+1.5*stg+(full?.5:0))*(AEN[f.k].boss?.55:1);aDmg(f,d*(crit?aCritK():1)*(f.open>0?AQ.open:1),{crit,big:1,heavy:1,strike:1,kb:W.kb*side,word});if(!f.dead){aStun(f,T);f.open=Math.max(f.open,T)}aAfter(f,W,crit);return}}
@@ -7725,55 +7834,101 @@ function aRupture(f,k,dl){const n=f.cut,v=f.ven;if(n+v<1)return;const q=Math.rou
 // something heavy comes down at x
 const aThud=(x,r)=>{if(A.thud)A.thud(x,r)};
 function aStun(f,T){if(f.dead)return;aCancel(f);f.stun=Math.max(f.stun,T)}
+// off its feet: it lies there open until it is up again. Then it plants its feet, so nobody is held on the ground for ever
+function aDown(f,T){if(f.dead||f.und)return false;if(A.t-f.felT<4.5){aStun(f,.3);return false}aStun(f,T);f.felT=A.t+T;f.open=Math.max(f.open,T);f.down=1;f.dT=T;f.d0=0;return true}
+// what it holds, or hides under, flies off and stays where it falls. From then on it is a mole or a rat like any other
+function aTear(f,s){const o={x:f.x,s,t:0,seed:f.seed,face:f.face,el:f.el};if(f.tub){f.tub=0;f.aside=0;f.sc=.92;A.loose.push({...o,k:'tub',d:1.7});snd('shbrk',.9,.7,f.x)}
+  else if(f.tool){if(f.saw)o.x=f.saw.x;f.tool=0;f.saw=f.dash=null;A.loose.push({...o,k:'shovel',d:1.2})}}
+// the shovel and the stone it lies on
+const SAW=1,LEAP=.48;// from the rat on its place to the middle of the see-saw; how far its leap carries it
+// how long the shovel takes over its head and down. Packed up, the same way back, and the stone stays where it was
+const SWT=.34,PKT=.24;
+function aPackUp(f){const w=f.saw;f.sT=0;f.ld=0;if(!w)return;f.pk={t:A.t,d:w.face};f.saw=null;if(w.u>.5)A.loose.push({k:'stone',x:w.x,s:0,d:0,t:9,seed:f.seed,face:w.face,el:f.el});if(w.st)A.loose.push({k:'flint',x:w.x+w.face*.44,s:w.face,d:.25,t:.3,seed:f.seed,face:w.face,i:w.i});const L=A.loose.filter(z=>z.k==='stone'||z.k==='flint');if(L.length>4)A.loose.splice(A.loose.indexOf(L[0]),1)}
+// where it has its shovel: over its back, on the way over its head to the ground, or on the way back
+function aShovel(f){const C=[.589,-.286,3.5],q=f.pk&&A.t-f.pk.t<PKT?(A.t-f.pk.t)/PKT:1;if(q<1){const u=ease(q),d=f.pk.d===f.face,B=d?[.35,-.31,6.65]:[-.35,-.31,2.77];return [lerp(B[0],C[0],u),lerp(B[1],C[1],u)-.12*Math.sin(Math.PI*u),lerp(B[2],C[2],u)]}
+  const k=clamp((f.sT||0)/SWT,0,1);if(!k)return C;const u=k<.25?-.09*Math.sin(Math.PI*k/.5):lerp(-.09,1,((k-.25)/.75)**1.8);return [lerp(C[0],.35,Math.max(0,u)),lerp(C[1],-.29,Math.max(0,u))-.12*Math.sin(Math.PI*clamp(u,0,1)),lerp(C[2],6.78,u)]}
+const aHome=f=>f.saw.x-f.saw.face*SAW;
+/* ---- stones in the air: up from the see-saw in an arc, to where he was going as it let go. A strike sends one back ---- */
+function aWhip(f,a){const p=A.p,w=f.saw;if(!w)return;w.st=0;const x0=w.x+w.face*.5,x1=clamp((p.x-x0)*w.face<.35?x0+w.face*2.7:p.x+clamp(p.vx*.3,-.9,.9),A.lo+.3,A.hi-.3),D=Math.abs(x1-x0),T=.5+.06*D;w.t=0;A.rocks.push({f,a,x0,y0:.42,x1,y1:.4,h:.95+.12*D,x:x0,y:.42,t:0,T,r:f.seed*3,s:f.seed*9|0});snd('swM',1,.8,x0);snd('thud',.6,1.2,f.x)}
+function aReturn(z){const f=z.f.dead?A.foes.filter(aSolid).sort((a,b)=>Math.abs(a.x-z.x)-Math.abs(b.x-z.x))[0]:z.f,on=!!(f&&f.saw&&!f.fly&&f.st==='rec'&&f.atk&&f.atk.shot);z.back=1;z.x0=z.x;z.y0=z.y;z.to=f;z.on=on;z.x1=on?f.saw.x+f.saw.face*.45:f?f.x:z.x+A.p.face*3;z.y1=on?.42:.45;z.h=.3;z.t=0;z.T=.18+.055*Math.abs(z.x1-z.x);
+  A.stop=Math.max(A.stop,.08);A.shake=Math.max(A.shake,4);snd('hitH',.9,1.15,z.x);aPop(z.x,1.55,'Right back!',ACO.good,.32,1)}
+function aRocks(dt){const p=A.p;A.rocks.forEach(z=>{z.t+=dt;const k=Math.min(1,z.t/z.T);if(z.back&&z.to&&!z.on&&!z.to.dead)z.x1=z.to.x;z.x=lerp(z.x0,z.x1,k);z.y=lerp(z.y0,z.y1,k)+z.h*4*k*(1-k);z.r+=dt*8*(z.back?-1.7:1);
+    const smash=()=>{z.done=1;aBurst(z.x,Math.max(.1,z.y),'#9a8c7c',7)};
+    if(z.back){if(k<1)return;smash();snd('rubble',.5,1.2,z.x);const f=z.to;if(!f||!aSolid(f))return;aDmg(f,38*aPow(),{skill:1,big:1,stopw:1});if(f.dead)return;
+      // it comes down on the blade, and this time the rat is on the end that goes up
+      if(z.on&&f.saw&&f.st==='rec'){f.x+=f.face*LEAP;f.st='walk';f.atk=null;aFling(f,-f.saw.face*.5,1.8,1.4);snd('swM',1,1.1,f.x)}else if(aSmall(f))aFling(f,Math.sign(f.x-p.x)*.7,.4);return}
+    const w=A.wall;if(w&&w.t<6&&z.y<1.45&&Math.abs(z.x-w.x)<.2){smash();snd('rubble',.5,1.2,z.x);return}
+    if(Math.abs(z.x-p.x)<.34&&z.y<1.15&&k>.3){if(aPInv()){const R=p.roll;if(R&&!R.perf&&R.t<=aPerfT()+.05){R.perf=1;aPerf(z.f)}}else if(p.sh>0){aReturn(z);return}else{smash();snd('rubble',.4,1.2,z.x);aHitP(z.f,{...z.a,round:1});return}}
+    if(k>=1){smash();snd('rubble',.35,1.3,z.x)}});A.rocks=A.rocks.filter(z=>!z.done);A.foes.forEach(f=>{const w=f.saw;if(!w)return;if(w.u<1){w.u=Math.min(1,w.u+dt/.3);w.a=lerp(.5,.37,w.u)+.05*Math.sin(w.u*9)*(1-w.u);return}const on=!f.fly&&f.atk&&f.atk.shot&&(f.st==='act'||f.st==='rec'&&f.t<f.atk.rec-.11);w.a+=clamp((on?-.37:.37)-w.a,-dt*(on?16:7),dt*(f.fly?18:5))})}
+/* ---- oil: his roll leaves a trail (the Rusty Oil Can). Whoever sets foot in it goes down, slides on and bowls the small ones over; two falls, and it is smeared away. Fire lights it, and so do the sparks of a heavy blow ---- */
+const aOilAt=(z,x,r)=>x>Math.min(z.x0,z.x1)-r&&x<Math.max(z.x0,z.x1)+r,aOilOn=z=>!z.lit&&z.n<2&&z.t<z.T-.4;
+function aOils(dt){A.oil.forEach(z=>{z.t+=dt;if(z.n>=2&&!z.lit)z.t=Math.max(z.t,z.T-.4);if(!aOilOn(z)||z.t<.16)return;
+    if(A.fires.some(q=>q.t<AQ.fire.T-.4&&aOilAt(z,q.x,AQ.fire.w*.7))||A.foes.some(f=>f.burn>0&&aSolid(f)&&!f.fly&&aOilAt(z,f.x,.1))){aOilFire(z);return}
+    A.foes.forEach(f=>{if(z.n>=2||!aSolid(f)||f.fly||f.down||!aOilAt(z,f.x,.12)||A.t-f.felT<4.5)return;const s=f.face;if(!aDown(f,z.v*(AEN[f.k].boss?.4:1)))return;z.n++;f.slide=s*(aSmall(f)?2.4:2.9);
+      aPop(f.x,aWordY(f),'Whoops!',ACO.good,.3,1);snd('splat',.8,1,f.x);snd('slip',1,1,f.x);f.slp=1;aBurst(f.x+s*.3,.05,'#2f2830',9,1)})});A.oil=A.oil.filter(z=>z.t<z.T)}
+function aOilFire(z){z.lit=1;z.t=Math.max(z.t,z.T-2.6);const a=Math.min(z.x0,z.x1),b=Math.max(z.x0,z.x1),n=Math.max(1,Math.round((b-a)/.9));for(let i=0;i<=n;i++)A.fires.push({x:lerp(a,b,i/n),t:AQ.fire.T-2.5+.06*i,s:Math.random()*999|0,oil:1});snd('fireL',1.1,1,(a+b)/2);A.shake=Math.max(A.shake,5);
+  A.foes.forEach(f=>{if(aSolid(f)&&!f.fly&&aOilAt(z,f.x,.45)){aDmg(f,14*aPow(),{fire:1,spell:1,big:1});if(!f.dead)aAlight(f)}})}
+const aOilSpark=x=>A.oil.forEach(z=>{if(aOilOn(z)&&aOilAt(z,x,.35))aOilFire(z)});
+// what flew off: in a high arc, a small bounce, then it rolls out or stands there
+const aLooseAt=z=>{const T=.8,k=Math.min(1,z.t/T),r=1-Math.exp(-Math.max(0,z.t-T)*3.2),b=clamp((z.t-T)/.26,0,1);return {x:clamp(z.x+z.s*(z.d*k+(z.k==='tub'?.7*r:0)),A.lo+.5,A.hi-.5),y:k<1?4*1.35*k*(1-k)+.3*(1-k):.16*4*b*(1-b),k,roll:r}};
+function aLooses(dt){A.loose.forEach(z=>{const a=z.t;z.t+=dt;if(a<.8&&z.t>=.8&&z.k!=='flint'){const q=aLooseAt(z);snd(z.k==='tub'?'ham':'pick',z.k==='tub'?.8:.9,z.k==='tub'?.7:1,q.x);if(z.k==='tub')A.shake=Math.max(A.shake,5);aBurst(q.x,.06,'#a89070',6)}})}
 
 /* ---- skills: two slots with cooldowns ---- */
 const aBreath=k=>aLn('trumpet',3)?0:SKILL[k].st;
-function aSkill(i,free,pw){const p=A.p,k=free||LO.sk[i];if(!k||A.end)return 3;
-  if(!free){if(p.cd[i]>AQ.wait)return 0;if(p.sta<aBreath(k)){aNo('No breath',ACO.say);return 0}if(aBusy()||p.roll||p.cast||p.hop||p.cd[i]>0||aLock())return 2;p.sta-=aBreath(k);p.cd[i]=SKILL[k].cd;p.sw=null;p.ch=null;A.lastSk=k}
+// the Ground Slam lands: everything it does begins at the point of the pick, in the moment it meets the ground
+function aSlam(m,crit){const p=A.p,x=p.x+p.face*.8;A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-p.x)>2.5+aR(f)*.5)return;const s=Math.sign(f.x-p.x)||p.face;aStag(f,LO.w==='hammer'?.4:0);aDmg(f,20*m,{skill:1,crit,big:1,stopw:1,kb:aSmall(f)?0:.6*s});if(f.dead)return;aTear(f,s);if(aSmall(f))aFling(f,s*1.9,.85,.7);else aDown(f,AEN[f.k].boss?.45:1.3)});
+  A.shake=Math.max(A.shake,8);A.fx.push({k:'slam',x,t:0});aBurst(x,.04,'#b89a78',14);snd('slam');aThud(p.x,2.4)}
+function aSkill(i,free,pw,paid){const p=A.p,k=paid||free||LO.sk[i];if(!k||A.end)return 3;
+  if(!free&&!paid){if(p.cd[i]>AQ.wait)return 0;if(p.sta<aBreath(k)){aNo('No breath',ACO.say);return 0}if(aBusy()||p.roll||p.cast||p.hop||p.cd[i]>0||aLock())return 2;p.sta-=aBreath(k);p.cd[i]=SKILL[k].cd;p.sw=null;p.ch=null;A.lastSk=k}
   const crit=(!!free||aLn('trumpet',3))&&aRl('trumpet').length>0,m=(pw||1)*(crit?aMul('trumpet')*aCritK():1)*aPow();
-  if(k==='slam'){A.foes.forEach(f=>{if(!aSolid(f)||Math.abs(f.x-p.x)>2.5+aR(f)*.5)return;aStag(f,LO.w==='hammer'?.4:0);aDmg(f,25*m,{skill:1,crit,big:1,stopw:1,kb:.6*(Math.sign(f.x-p.x)||1)})});A.shake=Math.max(A.shake,8);A.fx.push({k:'slam',x:p.x,t:-.06});aBurst(p.x,.1,'#b89a78',14);snd('slam');aThud(p.x,2.4);if(!free){p.slam=ASLT;grunt()}}
+  if(k==='slam'){if(free)aSlam(m,crit);else{p.slam=ASLT;p.slamA={t:.075,m,crit};grunt()}}
   else if(k==='smoke'){p.smoke=.85;p.smx=p.x;p.smD=0;p.inv=Math.max(p.inv,.45);if(!free){const room=d=>{const x=p.x+d*2.1;return x<A.lo+.6||x>A.hi-.6?-1:Math.min(5,...A.foes.filter(aSolid).map(f=>Math.abs(f.x-x)))};const d=room(-p.face)>=room(p.face)?-p.face:p.face;p.hop={t:0,d:d*2.1}}aBurst(p.x,.6,'#a8a098',10);snd('smoke')}
   else if(k==='shield'){p.sh=p.shM=Math.round(25*A.hs*(pw||1)*(crit?aMul('trumpet'):1));p.shT=6;snd('stoneUp');aBurst(p.x+p.face*.3,.8,'#a8a090',8)}
   else if(k==='det'){A.dyn.push({dir:p.face,t:0,m,crit,pw:pw||1,s:Math.random()*999|0});if(!free){p.thr=p.thrT=ATHX;p.thrK='det'}snd('swH',.6)}
   if(free){if(aLn('trumpet',2))p.cd=p.cd.map((c,j)=>LO.sk[j]===k?c:0);aPop(p.x,1.8,SKILL[k].n+'!',ACO.good,.28,1);pluck(.6,2)}return 1}
 /* ---- spells: a short gesture, then the spell goes off, and only then the mana is spent: a blow in between costs him the spell, not the mana ---- */
-function aCast(i){const p=A.p,k=LO.sp[i];if(!k)return 3;if(p.mana<SPELL[k].mana){aNo('No mana',ACO.say);return 0}
-  if(aBusy()||p.roll||p.cast||p.hop||p.sw&&p.sw.t<p.sw.W.wu+p.sw.W.act)return 2;p.sw=null;p.ch=null;p.cast={t:0,k};p.swQ=0;snd(k==='fire'?'fire':'page');return 1}
+const aCost=k=>SPELL[k]?SPELL[k].mana:50;
+function aCast(i){const p=A.p,k=LO.sp[i];if(!k)return 3;if(p.mana<aCost(k)){aNo('Not yet',ACO.say);return 0}
+  if(aBusy()||p.roll||p.cast||p.hop||p.sw&&p.sw.t<p.sw.W.wu+p.sw.W.act)return 2;p.sw=null;p.ch=null;if(SKILL[k]){p.mana-=aCost(k);p.swQ=0;aSkill(0,0,1,k);return 1}p.cast={t:0,k};p.swQ=0;snd(k==='fire'?'fire':'page');return 1}
 function aSpell(k){const p=A.p;p.mana-=SPELL[k].mana;p.thrK=k;
   if(k==='fire'){const x=p.x+p.face*.92;A.shots.push({x,x0:x,y:.52,d:0,dir:p.face,t:0});p.thr=p.thrT=ATHR;snd('swH',.8)}
   else if(k==='wall'){A.wall={x:clamp(p.x+p.face*.85,A.lo+.5,A.hi-.5),t:0,side:p.face};A.foes.forEach(f=>{if(aSolid(f)&&Math.abs(f.x-A.wall.x)<aR(f)+.2)f.x=clamp(A.wall.x+p.face*(aR(f)+.22),A.lo+.4,A.hi-.4)});snd('stoneUp',1.15);aBurst(A.wall.x,.1,'#a59c8e',10)}
   else if(k==='cloud'){p.thr=p.thrT=ATHR;aGasOut(clamp(p.x+p.face*.78,A.lo+.6,A.hi-.6),p.x+p.face*.96)}
   else{A.foes.forEach(f=>{if(!aSolid(f))return;A.zaps.push({x:f.x,y:aBody(f)*.5,t:0,s:Math.random()*9});aDmg(f,26*aPow(),{spell:1,big:1});if(!f.dead)aStun(f,AEN[f.k].boss?.3:.7);aSpark(f.x)});A.shake=Math.max(A.shake,7);snd('bolt')}}
-function aDrink(i){const p=A.p,k=p.pk[i];if(!k)return 3;if(p.potCd>0)return p.potCd<AQ.wait?2:0;if(k==='tonic'&&p.hp>=p.max)return 0;p.pk[i]=null;p.potCd=1;if(k==='tonic'){const h=Math.min(30*A.hs,p.max-p.hp);p.hp+=h;aPop(p.x,1.4,'+'+num(Math.ceil(h)),ACO.leaf,.34)}else{p[k]=15;aPop(p.x,1.36,POT[k].n+'!',ACO.good,.28,1);aBurst(p.x,.9,POT[k].c,8)}snd('drink');return 1}
+function aDrink(i){const p=A.p,k=p.pk[i];if(!k)return 3;if(p.potCd>0)return p.potCd<AQ.wait?2:0;if(k==='tonic'&&p.hp>=p.max)return 0;p.pk[i]=null;p.potCd=1;if(k==='tonic'){const h=Math.min((A.pw?40:30)*A.hs,p.max-p.hp);p.hp+=h;aPop(p.x,1.4,'+'+num(Math.ceil(h)),ACO.leaf,.34)}else{p[k]=15;aPop(p.x,1.36,POT[k].n+'!',ACO.good,.28,1);aBurst(p.x,.9,POT[k].c,8)}snd('drink');return 1}
 
 /* ---- the creatures ---- */
 // what a blow sounds like: the weapon's own hit, a spell's burst, or a stone's knock (a blast and bursting venom have a sound of their own: mute); and the creature cries out now and then
-function aHitSnd(f,o){const w=LO.w;if(o.strike){if(o.crit)snd('hitC',1,1,f.x);snd(w==='hammer'?'ham':w==='dagger'?'cut':o.big?'hitH':'hit',o.crit?.7:1,1,f.x)}else if(o.thorn)snd('glance',1,1,f.x);else if(!o.mute&&(o.burst||o.skill))snd('hitH',.7,1,f.x);
+function aHitSnd(f,o){const w=LO.w;if(o.clank)return;if(o.strike){if(o.crit)snd('hitC',1,1,f.x);snd(w==='hammer'?'ham':w==='dagger'?'cut':o.big?'hitH':'hit',o.crit?.7:1,1,f.x)}else if(o.thorn)snd('glance',1,1,f.x);else if(!o.mute&&(o.burst||o.skill))snd('hitH',.7,1,f.x);
   if(f.hp>0)foeSnd(f,'H')}
 function aDmg(f,d,o){if(f.dead||f.und)return;const e=AEN[f.k],bar=aBarY(f),tick=o.burn||o.venom;d=Math.max(1,Math.round(d*(tick||!A.vary?1:rand(.92,1.08))));if(f.sh>0&&!tick){const q=Math.min(f.sh,d);f.sh-=q;d-=q;A.stop=Math.max(A.stop,AQ.stop);A.shake=Math.max(A.shake,3);f.flash=.1;snd(f.sh>0?'glance':'shbrk',1,1,f.x);if(f.sh<=0){aPop(f.x,aWordY(f),'Shield broken!',ACO.say,.3,1);aBurst(f.x,aBody(f)*.6,'#cfe0f0',12)}else aPop(f.x,bar+.27,num(q),'#b8cce0',.28);if(d<=0){if(o.strike)A.p.mana=Math.min(100,A.p.mana+Math.min(20,q*AQ.manaD/aPow()));return}}
   f.lag=Math.max(f.lag,f.hp/f.max);f.hp-=d;if(!tick){f.flash=o.lt?.08:.12;f.hurt=1}else if(o.venom){aBub(f);if(aLn('toad',3))A.p.hp=Math.min(A.p.max,A.p.hp+d*.1)}
   const src=o.venom?'venom':o.burn?'burn':o.burst?'burst':o.skill?'skill':o.spell?'spell':o.thorn?'thorn':o.heavy?'heavy':'strike';A.stat[src]=(A.stat[src]||0)+d;
   if(tick)aTick(f,o.burn?'burn':'ven',d,bar+(f.ven>=1||f.cut>=1?.62:.27));else aPop(f.x,bar+(f.ven>=1||f.cut>=1?.62:.27),num(d),o.crit?ACO.crit:o.burst?(o.ven?ACO.leaf:ACO.hurt):f.open>0?ACO.good:ACO.num,o.burst?clamp(.3+d/600/A.k,.33,.46):o.crit?.42:o.lt?.26:.31);
-  if(!tick){if(o.strike)A.p.mana=Math.min(100,A.p.mana+Math.min(20,d*AQ.manaD/aPow()));A.stop=Math.max(A.stop,o.lt?.018:o.big||o.crit?.08:AQ.stop);A.shake=Math.max(A.shake,o.lt?1.5:o.big?7:3);if(o.fire)aEmber(f.x,aBody(f)*.5,6);else if(!o.ven)aBurst(f.x,aBody(f)*.5,f.k==='rat'?'#8a7666':'#7e6352',o.lt?3:o.big?10:6);aHitSnd(f,o)}
+  if(!tick){if(o.strike)A.p.mana=Math.min(100,A.p.mana+Math.min(20,d*(A.pw?.25:AQ.manaD)/aPow()));A.stop=Math.max(A.stop,o.lt?.018:o.big||o.crit?.08:AQ.stop);A.shake=Math.max(A.shake,o.lt?1.5:o.big?7:3);if(o.fire)aEmber(f.x,aBody(f)*.5,6);else if(!o.ven&&!o.clank)aBurst(...(o.strike&&f.tub?[f.x+(Math.sign(A.p.x-f.x)||1)*.66,o.heavy?1.15:.85]:[f.x,aBody(f)*.5]),aSmall(f)?'#8a7666':'#7e6352',o.lt?3:o.big?10:6);aHitSnd(f,o)}
   if(o.word)aPop(f.x,aWordY(f),o.word,ACO.good,.32,1);else if(o.crit&&o.strike)aPop(f.x,aWordY(f),'Crit!',ACO.crit,.3,1);
   if(o.crit&&aLn('trumpet',1)&&A.p.hp>0)A.p.hp=Math.min(A.p.max,A.p.hp+A.p.max*.01);
   if(o.kb)f.kb+=o.kb*(e.poise===2?.1:e.poise?.3:1);
   // what stops a wind-up: a heavy blow, a crit, Ground Slam, a Fireball, a blast. Then it braces for a few seconds, so it can't be held for ever. The King shrugs all of it off
   const stop=o.heavy||o.stopw||o.fire||(o.crit&&o.strike&&(!e.poise||aLn('tooth',1)));
   if(f.st==='wind'&&e.poise!==2){if(stop&&A.t-(f.sp||-9)>AQ.stopCd){f.stun=Math.max(f.stun,.55);f.fl=f.sp=A.t;aPop(f.x,aWordY(f),'Stopped!',ACO.good,.3,1);aCancel(f)}}
-  else if(f.st==='walk'&&!tick&&e.poise!==2&&A.t-(f.fl||-9)>AQ.flinchCd&&(!e.poise||o.big)){f.stun=Math.max(f.stun,o.big?.38:.16);f.fl=A.t}
-  if(f.hp<=0){f.hp=0;f.dead=1;f.deadT=0;f.st='dead';f.burn=0;f.zone=null;f.stun=0;aBurst(f.x,aBody(f)*.5,'#c8b49a',14);foeSnd(f,'D');if(f.k!=='rat')snd('stomp',.7,1,f.x);
+  else if(f.st==='walk'&&!tick&&!o.clank&&!f.down&&e.poise!==2&&A.t-(f.fl||-9)>AQ.flinchCd&&(!e.poise||o.big)){f.stun=Math.max(f.stun,o.big?.38:.16);f.fl=A.t}
+  if(f.hp<=0){f.hp=0;f.dead=1;f.deadT=0;f.st='dead';f.burn=0;f.zone=null;f.stun=0;aBurst(f.x,aBody(f)*.5,'#c8b49a',14);foeSnd(f,'D');if(!aSmall(f))snd('stomp',.7,1,f.x);
     const v=f.ven;if(v>0)aRl('puff').forEach(q=>{const L=A.foes.filter(x=>x!==f&&aSolid(x)).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x));(q.ln>=2?L:L.slice(0,1)).forEach(to=>{aVenom(to,v*q.v/100);A.puffs.push({x:to.x,y:aBody(to)*.6,t:0});if(q.ln>=1)aDmg(to,v*2*aPow(),{burst:1,ven:1});if(q.ln>=3)aDmg(to,f.max*.2,{burst:1,ven:1})});if(L.length)aPop(f.x,1,'Puff!',ACO.leaf,.28,1)});f.ven=0;f.cut=0;if(A.onKill)A.onKill(f)}}
-function aCancel(f){if(f.st==='wind'||f.st==='act'){f.st='walk';f.t=0;f.zone=null;f.atk=null;f.hn=0}}
+function aCancel(f){if(f.st==='wind'||f.st==='act'){if(f.atk&&f.atk.k==='leap'){f.hy=aLeapY(f);f.x+=f.face*LEAP*clamp((f.t/f.windT-.45)/.55,0,1)}f.st='walk';f.t=0;f.zone=null;f.atk=null;f.hn=0}}
+// how high the Pack Rat is on its leap: it creeps back, crouches, and is up and down again; its feet meet the handle at the very moment the stone flies
+const aLeapY=f=>{if(f.st!=='wind'||f.atk.k!=='leap')return 0;const k=clamp((f.t/f.windT-.45)/.55,0,1);return .95*4*k*(1-k)};
 // does a blow reach him? Only in front of the creature: its back is always safe, however close he stands. An eruption reaches both ways
 const aInZone=(x,f)=>{const z=f.zone;return !!z&&(f.atk&&f.atk.round?x>=z[0]&&x<=z[1]:(x-z[0])*f.face>=0&&(x-z[0])*f.face<=z[1]+.12)};
 // how long it winds up: by the floor, a swift one less, and one that is numb with a toad's venom longer
 const aWd=f=>A.R.w*(f.wk||1)*(f.ven>0&&aLn('toad',2)?1+Math.min(.3,.01*f.ven):1);
+// when the blows that are already on their way will land, in seconds from now. Nobody begins one that would land in the same moment: every blow can be answered
+const aEta=f=>f.windT-f.t+(f.atk.shot?.75:0),aClash=q=>A.foes.some(f=>f.st==='wind'&&!f.und&&!f.dead&&Math.abs(aEta(f)-q)<.42)||A.rocks.some(z=>!z.back&&Math.abs(z.T-z.t-q)<.42);
 function aWind(f,a){f.st='wind';f.t=0;f.atk=a;f.hit=f.miss=0;f.hn=0;A.lastWind=A.t;f.windT=a.wind*aWd(f);aZone(f);if(!a.round)foeSnd(f,a.k==='pound'?'C':'A');if(a.dig||a.round)snd('dig',1,1,f.x)}
 // where the blow will land is fixed as the wind-up starts: [from, length ahead], or both edges for an eruption
 function aZone(f){const a=f.atk;f.zone=a.round?[f.x+a.z[0],f.x+a.z[1]]:[f.x+f.face*a.z[0],(a.z[1]-a.z[0])*(f.el?1.1:1)]}
 function aPerfect(f){const p=A.p,R=p.roll;if(!R||R.perf||R.t>aPerfT())return;if(!(aInZone(R.x0,f)||aInZone(p.x,f)))return;R.perf=1;f.miss=1;aPerf(f)}
-function aPerf(f){const p=A.p;A.perfN=(A.perfN||0)+1;A.slow=AQ.slowT;p.rc=Math.min(A.rn,p.rc+1);p.mana=Math.min(100,p.mana+AQ.manaPerf);p.crit=AQ.critT;aPop(p.x,1.4,'Perfect!',ACO.good,.34,1);snd('perf');
+function aPerf(f){const p=A.p;A.perfN=(A.perfN||0)+1;A.slow=AQ.slowT;p.rc=Math.min(A.rn,p.rc+1);p.mana=Math.min(100,p.mana+(A.pw?20:AQ.manaPerf));p.crit=AQ.critT;aPop(p.x,1.4,'Perfect!',ACO.good,.34,1);snd('perf');
   if(aLn('fork',1))p.cd=p.cd.map(c=>Math.max(0,c-1));if(aLn('fork',2))p.rc=A.rn;if(aLn('fork',3))A.foes.forEach(o=>{if(aSolid(o))aDmg(o,22*aPow(),{skill:1})});
   aRl('bell').forEach(q=>{if(q.ln>=1&&p.hp>0)p.hp=Math.min(p.max,p.hp+p.max*.03);if(q.ln>=3)p.mana=100;if(q.ln>=2){const o=LO.sk.find(k=>k!==(A.lastSk||LO.sk[0])&&k!=='smoke');if(o)aSkill(0,o,q.v/100)}const k=A.lastSk||LO.sk[0];if(k&&k!=='smoke')aSkill(0,k,q.v/100);else if(k)A.p.inv=Math.max(A.p.inv,.6)})}
 function aHitP(f,a){const p=A.p;f.hit=1;
@@ -7782,36 +7937,40 @@ function aHitP(f,a){const p=A.p;f.hit=1;
   let d=a.d*A.dm*(f.dk||1)*(f.el?1.15:1)*(p.bers>0?1.15:1)*(p.skin>0?.5:1)*rand(.92,1.08);d=Math.max(1,Math.round(d));
   if(p.sh>0){const s=Math.min(p.sh,d);p.sh-=s;d-=s;aDmg(f,Math.max(1,s/A.hs*.5*aPow()),{thorn:1});aPop(p.x,1.36,'Blocked',ACO.say,.26,1);snd('block');if(p.sh<=0){p.shT=0;snd('shbrk',.8);aBurst(p.x,.8,'#a8a090',12)}if(d<=0){p.inv=.35;A.shake=Math.max(A.shake,4);return}}
   if(A.rel.glass)d=Math.max(d,p.max*.4);// a cursed relic: whatever gets through takes at least 40
-  A.taken=(A.taken||0)+d;p.hp=Math.max(0,p.hp-d);p.inv=p.hi=.7;p.hurt=.3;p.sw=null;p.ch=null;p.swQ=0;p.cast=null;p.hop=null;p.kb=(Math.sign(p.x-f.x)||f.face)*a.kb;
+  A.taken=(A.taken||0)+d;p.hp=Math.max(0,p.hp-d);if(A.pw)p.mana=Math.min(100,p.mana+10);p.inv=p.hi=.7;p.hurt=.3;p.sw=null;p.ch=null;p.swQ=0;p.cast=null;p.hop=null;p.kb=(Math.sign(p.x-f.x)||f.face)*a.kb;
   A.shake=Math.max(A.shake,a.d>20?10:6);A.flash=.35;aPop(p.x,1.38,'-'+num(d),ACO.hurt,.33);snd('hurt',a.d>20?1.15:1);if(p.hp<=0)aEnd('lost')}
 function aStep(f,v,dt){const p=A.p,r=aR(f);let nx=f.x+v*dt;const mn=r+.28;if(A.wall&&A.wall.t<6){const w=A.wall.x,q=r+.2;if(Math.abs(nx-w)<q&&Math.abs(f.x-w)>=q-1e-3)nx=w+(f.x>w?q:-q)}
   if(!p.roll&&Math.abs(nx-p.x)<mn&&Math.abs(f.x-p.x)>=mn-1e-3)nx=p.x+(f.x>p.x?mn:-mn);
   A.foes.forEach(o=>{if(o===f||!aSolid(o))return;const m2=r+aR(o);if(Math.abs(nx-o.x)<m2&&Math.abs(f.x-o.x)>=m2-1e-3)nx=o.x+(f.x>o.x?m2:-m2)});
-  f.x=clamp(nx,A.lo+.4,A.hi-.4);const w0=f.walk;f.walk+=Math.abs(v)*dt*7;if(footDown(w0,f.walk))snd(f.k==='rat'?'stR':'stB',f.k==='king'?1.4:1,f.k==='king'?.85:1,f.x)}
+  f.x=clamp(nx,A.lo+.4,A.hi-.4);const w0=f.walk;f.walk+=Math.abs(v)*dt*7;if(footDown(w0,f.walk))snd(aSmall(f)?'stR':'stB',f.k==='king'?1.4:1,f.k==='king'?.85:1,f.x)}
 const pickW=a=>{let r=Math.random()*a.reduce((s,q)=>s+q.p,0);for(const q of a){r-=q.p;if(r<=0)return q}return a[a.length-1]};
 // small ones won't set foot in a fire: they run out of it, or wait at its edge. A mole just walks through
-function aWalk(f,v,dt){if(f.k==='rat')for(const z of A.fires){if(z.t>AQ.fire.T-.35)continue;const w=AQ.fire.w+aR(f)*.55,d=f.x-z.x,s=Math.sign(d)||-Math.sign(v)||1;if(Math.abs(d)<w-.02){f.face=s;aShove(f,s*AEN.rat.spd*1.35*dt);return}if(v*s<0&&Math.abs(d+v*dt)<w)return}aStep(f,v,dt)}
+function aWalk(f,v,dt){if(aSmall(f))for(const z of A.fires){if(z.t>AQ.fire.T-.35)continue;const w=AQ.fire.w+aR(f)*.55,d=f.x-z.x,s=Math.sign(d)||-Math.sign(v)||1;if(Math.abs(d)<w-.02){f.face=s;aShove(f,s*AEN.rat.spd*1.35*dt);return}if(v*s<0&&Math.abs(d+v*dt)<w)return}aStep(f,v,dt)}
 // it won't be held up: the others move along with it
-function aShove(f,dx){const s=Math.sign(dx);let x=clamp(f.x+dx,A.lo+.4,A.hi-.4),r=aR(f);f.x=x;f.walk+=Math.abs(dx)*7;A.foes.filter(o=>o!==f&&o.k==='rat'&&aSolid(o)&&(o.x-x)*s>=-.05).sort((a,b)=>(a.x-b.x)*s).forEach(o=>{const m=r+aR(o);if((o.x-x)*s<m){o.x=clamp(x+s*m,A.lo+.4,A.hi-.4);x=o.x;r=aR(o)}else x=1e9*s})}
+function aShove(f,dx){const s=Math.sign(dx);let x=clamp(f.x+dx,A.lo+.4,A.hi-.4),r=aR(f);f.x=x;f.walk+=Math.abs(dx)*7;A.foes.filter(o=>o!==f&&aSmall(o)&&aSolid(o)&&(o.x-x)*s>=-.05).sort((a,b)=>(a.x-b.x)*s).forEach(o=>{const m=r+aR(o);if((o.x-x)*s<m){o.x=clamp(x+s*m,A.lo+.4,A.hi-.4);x=o.x;r=aR(o)}else x=1e9*s})}
 // thrown: a small one flies over the others in an arc, away from him, and runs on when it lands
 const aAir=f=>{if(!f.fly)return 0;const k=Math.min(1,f.fly.t/f.fly.T);return f.fly.h*4*k*(1-k)};
-function aFling(f,dx,h){f.fly={t:0,T:.26+.3*h,dx,h};f.kb=0;if(f.dead)return;f.stun=0;f.st='walk';f.t=0;f.zone=f.atk=null;f.hn=0;f.back=.5}
-function aFly(f,dt){const q=f.fly,k0=q.t/q.T;q.t+=dt;const k=Math.min(1,q.t/q.T);f.x=clamp(f.x+q.dx*(k-k0),A.lo+.4,A.hi-.4);f.walk+=dt*24;if(k<1)return;f.fly=null;aBurst(f.x,.06,'#a89070',4);snd('stR',2,.9,f.x);if(!f.dead)aShove(f,Math.sign(q.dx)*.001)}
+function aFling(f,dx,h,st){f.ld=0;f.fly={t:0,T:.26+.3*h,dx,h,st:st&&A.t-f.felT>=4.5?st:0};f.dash=null;f.down=0;f.kb=0;if(f.dead)return;f.stun=0;f.st='walk';f.t=0;f.zone=f.atk=null;f.hn=0;f.back=.5}
+function aFly(f,dt){const q=f.fly,k0=q.t/q.T;q.t+=dt;const k=Math.min(1,q.t/q.T);f.x=clamp(f.x+q.dx*(k-k0),A.lo+.4,A.hi-.4);f.walk+=dt*24;if(k<1)return;f.fly=null;aBurst(f.x,.06,'#a89070',4);snd('stR',2,.9,f.x);if(!f.dead){aShove(f,Math.sign(q.dx)*.001);if(q.st){f.back=0;if(aDown(f,q.st))f.d0=.2}}}
 function aFoe(f,dt){const e=AEN[f.k],p=A.p;if(f.fly)aFly(f,dt);
-  if(f.dead){const a=f.deadT;f.deadT+=dt;if(a<.43&&f.deadT>=.43&&f.k!=='rat'){aBurst(f.x-f.face*(f.k==='king'?.5:.3),.06,'#9c7657',f.k==='king'?14:9);A.shake=Math.max(A.shake,f.k==='king'?7:3)}return}
+  if(f.dead){const a=f.deadT;f.deadT+=dt;if(a<.43&&f.deadT>=.43&&!aSmall(f)){aBurst(f.x-f.face*(f.k==='king'?.5:.3),.06,'#9c7657',f.k==='king'?14:9);A.shake=Math.max(A.shake,f.k==='king'?7:3)}return}
   f.vn+=(clamp(f.ven/22,0,1)-f.vn)*Math.min(1,dt*7);f.hurt=Math.max(0,f.hurt-dt*4);f.flash=Math.max(0,f.flash-dt);f.lag=Math.max(f.hp/f.max,f.lag-dt*.6);
   if(f.kb&&!f.und){const s=Math.sign(f.kb)*Math.min(Math.abs(f.kb),dt*6);aStep(f,s/dt,dt);f.kb-=s;if(Math.abs(f.kb)<1e-3)f.kb=0}
   if(f.burn>0){if(Math.random()<dt*9)aEmber(f.x+rand(-.25,.25),aBody(f)*.7,1);f.burn-=dt;f.burnT+=dt;if(f.burnT>=.5){f.burnT-=.5;aDmg(f,AQ.fire.burnD*aPow(),{burn:1});if(f.dead)return}}
   if(f.ven>0&&!f.und){f.venT-=dt;f.venK+=dt;if(f.venK>=.5){f.venK-=.5;aDmg(f,f.ven*AQ.venD*aPow(),{venom:1});if(f.dead)return;if(f.venT<=0)f.ven=Math.max(0,f.ven-2)}}
   if(f.stg>0&&f.stg<1&&A.t-f.stgT>3)f.stg=Math.max(0,f.stg-dt*.12);
   if(f.st==='hide'){// round 1: the Brute waits for the rat to fall (or for a while to pass)
-    if(f.wait&&A.t<14&&A.foes.some(o=>o!==f&&!o.dead))return;f.t+=dt;if(f.t>=0){f.st='emerge';f.t=0}return}
-  if(f.st==='emerge'){f.em=Math.min(1,f.em+dt/.8);const w0=f.walk;f.walk+=dt*e.spd*6;if(footDown(w0,f.walk))snd(f.k==='rat'?'stR':'stB',f.k==='king'?1.4:1,f.k==='king'?.85:1,f.x);f.face=Math.sign(p.x-f.x)||f.face;if(f.em>=1){f.st='walk';f.t=0}return}
+    if(f.wait&&A.t<14&&A.foes.some(o=>o!==f&&!o.dead))return;f.t+=f.from&&A.foes.every(o=>o.dead||o.st==='hide')?dt*5:dt;if(f.t>=0){f.st='emerge';f.t=0;if(f.from){let x=p.x+f.from*(VW/2+1);if(x<A.lo+.6||x>A.hi-.6)x=p.x-f.from*(VW/2+1);f.x=clamp(x,A.lo+.6,A.hi-.6);f.home=f.x;f.st='walk';f.face=Math.sign(p.x-f.x)||1}}return}
+  if(f.st==='emerge'){f.em=Math.min(1,f.em+dt/.8);const w0=f.walk;f.walk+=dt*e.spd*6;if(footDown(w0,f.walk))snd(aSmall(f)?'stR':'stB',f.k==='king'?1.4:1,f.k==='king'?.85:1,f.x);f.face=Math.sign(p.x-f.x)||f.face;if(f.em>=1){f.st='walk';f.t=0}return}
   if(f.fly)return;
   if(A.half>0)dt*=.5;
   f.open=Math.max(0,f.open-dt);
   // the King calls two rats at 60% and again at 30%
   if(f.k==='king'&&f.hp<f.max*(f.ph?.3:.6)&&f.ph<2&&!f.und&&f.st==='walk'){f.ph++;const s=A.R.hp;const [x0,x1]=A.call(f);A.foes.push(aMkFoe('rat',x0,1,.1,s,{hpk:.6,sc:.85}),aMkFoe('rat',x1,-1,.7,s,{hpk:.6,sc:.85}));aPop(f.x,aBarY(f)+.3,'He calls his rats!',ACO.hurt,.28,1);snd('kinL');snd('ratC',1,1,undefined,.5);f.t=-.4}
+  f.clk=Math.max(0,(f.clk||0)-dt);f.hy=Math.max(0,f.hy-5*dt);if(f.aside>0){f.aside=Math.max(0,f.aside-dt);if(!f.aside)f.back=.35}
+  if(f.down){f.d0+=dt;if(f.slide){const x=f.x;aStep(f,f.slide,dt);f.slide*=1-2.6*dt;if(Math.abs(f.slide)<.15||Math.abs(f.x-x)<1e-5)f.slide=0;
+      // on its back over the oil: whoever small stands in the way is bowled over
+      A.foes.forEach(o=>{if(o!==f&&aSolid(o)&&!o.fly&&!o.down&&aSmall(o)&&Math.abs(o.x-f.x)<aR(o)+aR(f)+.06&&Math.abs(f.slide)>.4){aDmg(o,10*aPow(),{burst:1});if(!o.dead)aFling(o,Math.sign(f.slide)*1.1,.5)}})}if(f.d0>=f.dT){f.down=0;f.slide=0;f.slp=0;if(f.tub)f.back=.35}}
   if(f.stun>0){f.stun-=dt;return}
   const gas=aGasAt(f.x),spd=e.spd*(f.spk||1)*(gas?AQ.gas.slow:1);if(aCough(f,gas,dt))return;
   if(f.st==='under'){f.t+=dt;const d=p.x-f.x;f.x=clamp(f.x+Math.sign(d)*Math.min(Math.abs(d),3*dt),A.lo+.8,A.hi-.8);if(f.t>.7&&(Math.abs(d)<.15||f.t>1.8)){aWind(f,e.erupt)}return}
@@ -7819,16 +7978,19 @@ function aFoe(f,dt){const e=AEN[f.k],p=A.p;if(f.fly)aFly(f,dt);
   if(A.quit&&f.st==='walk'){const d=(f.home??f.x)-f.x;if(Math.abs(d)>.05){f.face=Math.sign(d);aStep(f,f.face*Math.min(e.spd*.7,Math.abs(d)/dt),dt)}return}
   if(f.st==='walk'){
     if(f.back>0){f.back-=dt;aWalk(f,-Math.sign(dx||1)*spd*1.3,dt);return}
-    f.face=Math.sign(dx)||f.face;
+    // the tub turns slowly: whoever rolls past it has its rump before him for a moment; the second time in a row it is quicker
+    if(f.tub&&dx&&Math.sign(dx)!==f.face){f.tn+=dt;if(f.tn<(A.t-(f.tnT??-9)<4?.42:e.turn))return;f.tnT=A.t}f.tn=0;
+    f.face=Math.sign(dx)||f.face;if(f.tool&&aPack(f,dx,dist,dt))return;const want=e.bare&&f.k==='pack'?1.15:e.want;
     // a blow when you are in reach, and never in the same breath as another creature's
-    if(!A.end&&!A.hold&&A.t-A.lastWind>A.R.gap&&f.t>(f.k==='rat'?.25:.4)*A.R.w){const ok=e.atk.filter(q=>dist<=q.reach*(f.el?1.08:1)&&dist>=(q.min||0)&&(!q.rd||A.round>=q.rd||(q.el&&f.el)));if(ok.length&&!(ok[0].min&&Math.random()>dt*1.5)){aWind(f,pickW(ok));return}}
-    if(dist>e.want+.05)aWalk(f,Math.sign(dx)*spd,dt);else if(dist<e.want-.35)aWalk(f,-Math.sign(dx)*spd*.6,dt);else if(f.k==='rat'&&A.fires.length)aWalk(f,0,dt);
+    if(!A.end&&!A.hold&&A.t-A.lastWind>A.R.gap&&f.t>(aSmall(f)?.25:.4)*A.R.w){const ok=(e.bare&&!f.tub?e.bare:e.atk).filter(q=>dist<=q.reach*(f.el?1.08:1)&&dist>=(q.min||0)&&(!q.rd||A.round>=q.rd||(q.el&&f.el)));if(ok.length&&!(ok[0].min&&Math.random()>dt*1.5)){const m=pickW(ok);if(!aClash(m.wind*aWd(f))){aWind(f,m);return}}}
+    if(dist>want+.05)aWalk(f,Math.sign(dx)*spd,dt);else if(dist<want-.35)aWalk(f,-Math.sign(dx)*spd*.6,dt);else if(aSmall(f)&&A.fires.length)aWalk(f,0,dt);
     return}
-  if(f.st==='wind'){if(f.und&&Math.random()<dt*22){aBurst(f.x+rand(-.45,.45),.12,'#9c7657',2);A.shake=Math.max(A.shake,2.5)}
-    if(f.t>=f.windT){f.st='act';f.t=0;f.hit=f.miss=0;if(a.k==='pound'){aThud(f.x+f.face*1.2,1.7);A.shake=Math.max(A.shake,6);snd('stomp',1,1,f.x);for(let i=0;i<5;i++)aBurst(f.x+f.face*(.7+(a.z[1]-.7)*i/4),.05,'#b09878',3)}if(a.dig){f.und=1;f.st='under';f.zone=null;f.atk=null;f.stun=0;aBurst(f.x,.1,'#9c7657',18);return}
+  if(f.st==='wind'){if(a.shot){const k=f.t/f.windT;if(k<.45&&dist<1.35){aCancel(f);return}if(f.t>=f.windT&&Math.abs(p.x-f.x-f.face*LEAP)<.62){f.hy=.3;aFling(f,-f.face*.7,.5);snd('swM',.7,1.2,f.x);foeSnd(f,'H');return}}
+    if(f.und&&Math.random()<dt*22){aBurst(f.x+rand(-.45,.45),.12,'#9c7657',2);A.shake=Math.max(A.shake,2.5)}
+    if(f.t>=f.windT){f.st='act';f.t=0;f.hit=f.miss=0;if(a.shot){f.hit=1;aWhip(f,a)}if(a.touch)aBurst(f.x-f.face*.45,.04,'#9c7657',6);if(a.k==='drop'){aThud(f.x+f.face*.9,1.5);A.shake=Math.max(A.shake,6);snd('stomp',1,1,f.x);snd('ham',.6,.6,f.x);aBurst(f.x+f.face*.85,.05,'#b09878',9)}if(a.k==='pound'){aThud(f.x+f.face*1.2,1.7);A.shake=Math.max(A.shake,6);snd('stomp',1,1,f.x);for(let i=0;i<5;i++)aBurst(f.x+f.face*(.7+(a.z[1]-.7)*i/4),.05,'#b09878',3)}if(a.dig){f.und=1;f.st='under';f.zone=null;f.atk=null;f.stun=0;aBurst(f.x,.1,'#9c7657',18);return}
       if(a.round){f.und=0;aBurst(f.x,.1,'#9c7657',22);A.shake=Math.max(A.shake,9);snd('slam',1,1,f.x);aThud(f.x,1.9);aClampP()}aPerfect(f)}return}
   if(f.st==='act'){if(a.lunge&&!f.hit){const nx=f.x+f.face*a.lunge/a.act*dt;f.x=clamp(nx,A.lo+.4,A.hi-.4);const w=A.wall;if(w&&w.t<6&&(w.x-f.x)*f.face<aR(f)&&(w.x-f.x)*f.face>-.5){f.hit=1;f.x=w.x-f.face*(aR(f)+.2);A.wall=null;aBurst(w.x,.5,'#a59c8e',16);snd('rubble',1,1,w.x)}}
-    if(!f.hit&&!f.miss&&f.t<=Math.max(AQ.land,a.lunge?a.act:0)+.06&&aInZone(p.x,f)){if(aPInv())aPerfect(f);else if(p.smoke<=0||p.smD)aHitP(f,a)}
+    if(!f.hit&&!f.miss&&f.t<=Math.max(AQ.land,a.lunge?a.act:0)+.06&&(!a.touch||Math.abs(p.x-f.x)<a.touch||f.t>=a.act-dt)&&aInZone(p.x,f)){if(aPInv())aPerfect(f);else if(p.smoke<=0||p.smD){aHitP(f,a);if(a.touch){f.clk=.3;A.stop=Math.max(A.stop,.07);snd('ham',.35,.8,f.x)}}}
     // a blow that lands in the smoke he left behind is a Perfect, and it readies both skills
     if(p.smoke>0&&!p.smD&&f.st==='act'&&aInZone(p.smx,f)){p.smD=1;p.cd=[0,0];aPerf(f)}
     if(f.st==='act'&&f.t>=a.act){
@@ -7836,10 +7998,24 @@ function aFoe(f,dt){const e=AEN[f.k],p=A.p;if(f.fly)aFly(f,dt);
       if(a.lunge){const d=aR(f)+.28;if(!aPInv()&&Math.abs(f.x-p.x)<d)f.x=clamp(p.x-f.face*d,A.lo+.4,A.hi-.4)}}return}
   if(f.st==='rec'){if(f.t>=a.rec){f.st='walk';f.t=0;f.zone=null;f.atk=null;if(f.k==='rat')f.back=.45}}}
 
+// the Pack Rat's own way. true: that is what it does now; false: he is too close for the see-saw, and it is out of breath, so it bites
+function aPack(f,dx,dist,dt){const e=AEN.pack,p=A.p,s=Math.sign(dx)||1,w=f.saw;
+  if(f.dash){const q=f.dash.x-f.x;f.dash.t+=dt;if(Math.abs(q)<.12||f.dash.t>1.7){f.dash=null;f.t=0;return true}f.face=Math.sign(q);aShove(f,f.face*Math.min(Math.abs(q),e.spd*2.1*dt));return true}
+  if(A.end)return !!w;
+  if(dist<e.near){if(f.fled)return false;f.fled=1;aPackUp(f);foeSnd(f,'A');const x=f.x-s*2.7;
+    if(x>A.lo+.8&&x<A.hi-.8)f.dash={x,t:0};else{const to=clamp(p.x+s*4,A.lo+.8,A.hi-.8);aFling(f,(p.x-f.x)+s*1.1,1.45);f.back=0;f.dash={x:to,t:0}}return true}
+  if(!w){f.sT=(f.sT||0);if(dist>4.5&&!f.sT){aWalk(f,s*e.spd,dt);return true}f.sT+=dt;if(f.sT>=SWT){const x=f.x+s*SAW;f.saw={x,face:s,a:.5,st:0,i:0,u:0};f.sT=0;f.ld=0;f.t=0;f.lyT=-9;A.loose=A.loose.filter(z=>z.k!=='stone'||Math.abs(z.x-x)>.5);aBurst(x+s*.3,.03,'#9c7657',6);snd('rubble',.3,1.4,f.x);snd('thud',.5,1.1,f.x)}return true}
+  if(w.face!==s||dist>5.6){aPackUp(f);return true}
+  if(w.u<1){if(Math.random()<dt*24)aBurst(w.x+rand(-.15,.15),.03,'#9c7657',1);return true}
+  // it brings the next stone in its teeth, lays it on the blade and runs back to its end
+  const go=(x,v)=>{const h=x-f.x;if(Math.abs(h)<.05)return true;f.face=Math.sign(h);aWalk(f,Math.sign(h)*Math.min(v,Math.abs(h)/dt),dt);return false};
+  if(!w.st){if(!f.ld){f.ld=1;f.ldT=A.t;w.i=(w.i+1)%3}if(A.t-f.ldT<.28)return true;if(f.ld===2){if(A.t-f.lyT>=.12){w.st=1;f.ld=0;f.t=0;snd('tic',.6,.8,f.x)}return true}if(go(w.x-s*.16,e.spd)){f.ld=2;f.lyT=A.t}return true}
+  if(A.t-f.lyT<.24)return true;const h=aHome(f)-f.x;f.face=s;if(Math.abs(h)>.05){aWalk(f,Math.sign(h)*Math.min(e.spd,Math.abs(h)/dt),dt);return true}
+  f.face=s;const a=e.atk[0];if(!A.hold&&A.t-A.lastWind>A.R.gap&&f.t>.3*A.R.w&&f.x>camX+.25&&f.x<camX+VW-.25&&!aClash(a.wind*aWd(f)+.75))aWind(f,a);return true}
 /* ---- the Fireball: bowled low over the ground. It bursts on the first creature it meets, or where it comes down, and the ground there goes on burning ---- */
 function aShots(dt){const Q=AQ.fire;A.shots.forEach(s=>{s.t+=dt;s.d+=Q.v*dt;s.x=s.x0+s.dir*s.d;const q=Math.min(1,s.d/Q.far);s.y=.52*(1-q*q)+.34*Math.sin(Math.PI*q);if(Math.random()<dt*40)aEmber(s.x,s.y,1);
   if(q<1&&s.x>A.lo+.3&&s.x<A.hi-.3&&!A.foes.some(f=>aSolid(f)&&Math.abs(f.x-s.x)<aR(f)+.15))return;s.done=1;aBlaze(clamp(s.x+s.dir*.15,A.lo+.5,A.hi-.5),s.y,s.dir)});A.shots=A.shots.filter(s=>!s.done)}
-function aBlaze(x,y,dir){const Q=AQ.fire,s=Math.random()*999|0;A.booms.push({x,y:Math.max(.62,y),t:0,s});A.fires.push({x,t:0,s});if(A.fires.length>3)A.fires.shift();A.soot.push({x,t:0});A.shake=Math.max(A.shake,9);snd('fireL',1.15,1,x);snd('boom',.6,1.1,x);aEmber(x,y,16);
+function aBlaze(x,y,dir){const Q=AQ.fire,s=Math.random()*999|0;A.booms.push({x,y:Math.max(.62,y),t:0,s});A.fires.push({x,t:0,s});{const L=A.fires.filter(z=>!z.oil);if(L.length>3)A.fires.splice(A.fires.indexOf(L[0]),1)}A.soot.push({x,t:0});A.shake=Math.max(A.shake,9);snd('fireL',1.15,1,x);snd('boom',.6,1.1,x);aEmber(x,y,16);
   A.foes.forEach(f=>{const d=Math.abs(f.x-x),s=Math.sign(f.x-A.p.x)||dir;if(!aSolid(f)||d>Q.R+aR(f)*.5)return;const big=AEN[f.k].poise,n=1-.45*Math.min(1,d/Q.R);aDmg(f,Q.d*aPow(),{fire:1,spell:1,big:1,kb:big?s*.9:0});if(!big)aFling(f,s*1.45*n,.62*n);if(!f.dead)aAlight(f)});A.stop=Math.max(A.stop,.1)}
 /* ---- Detonate: a bundle of dynamite with a burning fuse, tossed at their feet. The bang comes a blink after the press, quick enough to stop a blow.
    It sets off all the venom and Cuts in whoever it hits, and gas ---- */
@@ -7868,7 +8044,7 @@ function aGases(dt){const Q=AQ.gas;A.gas.forEach(z=>{z.t+=dt;if(!z.lit){A.fires.
 // in the gas: a gulp of venom at once and more with every breath. It stops to cough now and then, but never in the middle of a blow; the King coughs only behind his paw
 function aCough(f,z,dt){const Q=AQ.gas;f.cofT=Math.max(0,f.cofT-dt);if(z){if(z!==f.gz){f.gz=z;aVenom(f,Q.v0);f.gk=0;f.cofT=Math.min(f.cofT,rand(.05,.5))}f.gk+=dt;if(f.gk>=.5){f.gk-=.5;aVenom(f,Q.v)}
     if(f.st==='walk'&&f.cofT<=0&&!f.back&&!AEN[f.k].boss){f.cof=Q.cof;f.cofT=Q.cofCd*rand(.85,1.2);if(A.t-(A.cfT||-9)>.8){A.cfT=A.t;snd(f.k==='rat'?'ratH':'bruH',.5,f.k==='rat'?1.1:.95,f.x)}}}
-  if(f.cof<=0)return false;const k0=f.cof;f.cof-=dt;[.4,.14].forEach(q=>{if(k0>q&&f.cof<=q)A.puffs.push({x:f.x+f.face*(f.k==='rat'?.52:.8),y:f.k==='rat'?.27:.84,t:0,c:f.face})});return f.st==='walk'}
+  if(f.cof<=0)return false;const k0=f.cof;f.cof-=dt;[.4,.14].forEach(q=>{if(k0>q&&f.cof<=q)A.puffs.push({x:f.x+f.face*(isRat(f.k)?.52:inTub(f)?1:.8),y:isRat(f.k)?.27:inTub(f)?.3:.84,t:0,c:f.face})});return f.st==='walk'}
 // venom at work: a bubble or two swell on its back and pop
 function aBub(f){const n=1+(f.ven>=12)+(f.ven>=26);for(let i=0;i<n;i++)A.parts.push({x:f.x+rand(-.3,.3)*aSz(f),y:aBody(f)*rand(.42,.66),vx:rand(-.08,.08),vy:rand(.35,.6),t:-.09*i,b:rand(.045,.07)+.012*n})}
 // two that landed on one spot drift apart; whoever is about to strike stands still
@@ -7887,7 +8063,7 @@ function aPopsUpd(dt){const L=A.pops,at=p=>p.y+p.up+p.t*ARISE;L.forEach(p=>{p.t+
   A.pops=L.filter(p=>p.t<1.15)}
 // sparks (and the spores of a Glowcap, in a colour of their own): they glow, drift up and go out
 function aEmber(x,y,n,c){for(let i=0;i<n;i++){const a=rand(.05,.95)*Math.PI,v=n>2?rand(1.2,3.4):rand(.2,.7);A.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v+.4,t:0,c,e:rand(.022,.04)})}}
-function aBurst(x,y,c,n){for(let i=0;i<n;i++){const a=rand(.2,.8)*Math.PI,v=rand(1.6,3.6);A.parts.push({x,y,vx:Math.cos(a)*v*(Math.random()<.5?-1:1),vy:Math.sin(a)*v,t:0,c,r:rand(.04,.075)})}if(A.parts.length>120)A.parts.splice(0,A.parts.length-120)}
+function aBurst(x,y,c,n,o){for(let i=0;i<n;i++){const a=rand(.2,.8)*Math.PI,v=rand(1.6,3.6);const vx=Math.cos(a)*v*(Math.random()<.5?-1:1),vy=Math.sin(a)*v;A.parts.push({x:x+vx*.05,y:y+vy*.05,vx,vy,t:0,c,o,r:rand(.04,.075)})}if(A.parts.length>120)A.parts.splice(0,A.parts.length-120)}
 function aParts(dt){A.parts.forEach(q=>{q.t+=dt;if(q.b){if(q.t>0){q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.t>.55)q.t=9}return}q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.e){q.vx*=1-2.2*dt;q.vy+=(.9-q.vy)*2.2*dt;return}q.vy-=12*dt;if(q.y<0){q.y=0;q.vy*=-.3;q.vx*=.6}});A.parts=A.parts.filter(q=>q.t<.8)}
 function aCam(dt){const p=A.p;if(A.card&&A.camE!==undefined){camX+=(A.camE-camX)*Math.min(1,dt*6);return}let tx=p.x+p.face*.4;const th=A.foes.find(f=>aSolid(f)&&(f.st==='wind'||f.st==='act'))||aNear();
   if(th&&Math.abs(th.x-p.x)<VW*.9)tx=lerp(tx,(p.x+th.x)/2,.5);const goal=A.cam(tx-VW/2);camX+=(goal-camX)*Math.min(1,dt*5)}
@@ -7897,41 +8073,51 @@ function aEnd(k){if(A.end)return;A.end=k;A.endT=0;A.foes.forEach(f=>{f.zone=null
 function actStep(rdt){A.shake=Math.max(0,A.shake-rdt*30);A.flash=Math.max(0,A.flash-rdt);aPopsUpd(rdt);
   if(A.stop>0){A.stop-=rdt;return}
   let dt=rdt;if(A.slow>0){A.slow-=rdt;dt*=AQ.slowK}
-  if(A.phase==='fight'){A.t+=dt;aPlayer(dt);A.half=Math.max(0,A.half-dt);A.foes.forEach(f=>{aFoe(f,dt);const b=AEN[f.k].bar,up=(f.st==='wind'&&!f.atk.dig)||f.st==='act'?1:0;f.by=(f.by??b[0])+(b[up]-(f.by??b[0]))*Math.min(1,dt*(up?9:6))});aApart(dt);aShots(dt);aDyns(dt);aFires(dt);aGases(dt);if(A.wall&&(A.wall.t+=dt)>6.25)A.wall=null;if(!A.end&&A.foes.every(f=>f.dead))aEnd('won')}
-  aParts(dt);aCam(dt);[['zaps',.3],['fx',.6],['puffs',1.1]].forEach(([k,T])=>{A[k].forEach(z=>z.t+=dt);A[k]=A[k].filter(z=>z.t<T)});if(A.p.slam>0)A.p.slam-=dt;if(A.p.thr>0)A.p.thr-=dt;
+  if(A.phase==='fight'){A.t+=dt;aPlayer(dt);A.half=Math.max(0,A.half-dt);A.foes.forEach(f=>{aFoe(f,dt);const b=AEN[f.k].bar,up=(f.st==='wind'&&!f.atk.dig)||f.st==='act'?1:0;f.by=(f.by??b[0])+(b[up]-(f.by??b[0]))*Math.min(1,dt*(up?9:6))});aApart(dt);aShots(dt);aRocks(dt);aOils(dt);aLooses(dt);aDyns(dt);aFires(dt);aGases(dt);if(A.wall&&(A.wall.t+=dt)>6.25)A.wall=null;if(!A.end&&A.foes.every(f=>f.dead))aEnd('won')}
+  aParts(dt);aCam(dt);[['zaps',.3],['fx',.6],['puffs',1.1]].forEach(([k,T])=>{A[k].forEach(z=>z.t+=dt);A[k]=A[k].filter(z=>z.t<T)});if(A.p.slam>0)A.p.slam-=dt;{const q=A.p.slamA;if(q&&(q.t-=dt)<=0){A.p.slamA=null;aSlam(q.m,q.crit)}}if(A.p.thr>0)A.p.thr-=dt;
   if(A.end)A.endT+=rdt}
 
 /* ---- drawing ---- */
 // a blow is read from the body: it winds up, holds there trembling, and its claws or teeth glint just before it lands
 const aWK=f=>clamp(f.t/f.windT,0,1);
 // whoever is still in a side tunnel stands behind everyone who is already out
-function aFoesDraw(t){[...A.foes].sort((a,b)=>(a.st==='emerge'?a.em:2)-(b.st==='emerge'?b.em:2)).forEach(f=>{if(f.st==='hide')return;if(f.dead&&f.deadT>1.6)return;if(f.und)return;const a=f.atk;let wind=0,lunge=0,jx=0;
-  if(f.st==='wind'){const k=aWK(f);wind=ease(Math.min(1,k/.7));if(k>.7)jx=Math.sin(t*55)*.012*(1+(f.k==='rat'?0:.6))}
+function aFoesDraw(t){[...A.foes].sort((a,b)=>(a.st==='emerge'?a.em:2)-(b.st==='emerge'?b.em:2)).forEach(f=>{if(f.st==='hide')return;if(f.dead&&f.deadT>1.6)return;if(f.und)return;const a=f.atk;let wind=0,lunge=0,jx=0,air=null,ston,over=0;
+  if(f.st==='wind'){const k=aWK(f);wind=ease(Math.min(1,k/.7));if(k>.7)jx=Math.sin(t*55)*.012*(1+(isRat(f.k)?0:.6))}
   else if(f.st==='act'){wind=1;lunge=clamp(f.t/Math.min(a.act,.12),0,1)}else if(f.st==='rec'){lunge=a&&a.open?1-clamp((f.t-a.rec+.3)/.3,0,1):Math.max(0,1-f.t/.3)}
   if(a&&a.dig){wind=wind*.6;lunge=0}
   // a mole's blow, from the first gathering to the paw back at rest. The second blow of a double comes from the other arm
-  let blow=null;if(f.k!=='rat'&&a&&!a.dig&&!f.dead&&(f.st==='wind'||f.st==='act'||f.st==='rec')){const k=a.atk==='pound'?'pound':'swipe',n=f.st==='rec'?(a.n||1)-1:f.hn||0,act=f.st==='act';
+  let blow=null;if(!isRat(f.k)&&a&&!a.dig&&!f.dead&&(f.st==='wind'||f.st==='act'||f.st==='rec')){const k=inTub(f)?a.k:a.atk==='pound'?'pound':'swipe',n=f.st==='rec'?(a.n||1)-1:f.hn||0,act=f.st==='act';
     blow=Object.assign(f.st==='wind'?blowAt(k,{left:Math.max(1e-4,f.windT-f.t),T:n?a.gn*A.R.w:f.windT}):blowAt(k,{since:f.t+(act?0:a.act),rec:a.rec,stuck:a.open?a.rec+(act?a.act:0)-f.t:undefined}),{k,n,far:n%2})}
   if(f.cof>0&&!f.dead){const q=1-f.cof/AQ.gas.cof;f.hurt=Math.max(f.hurt,.85*Math.abs(Math.sin(q*TAU)));jx=.02*Math.sin(q*TAU*2)*f.face}
-  const o={blow,dig:!!(a&&a.dig&&f.st==='wind'),wind:a&&a.lunge&&f.st==='act'?Math.max(0,1-lunge*1.5):wind,lunge,hurt:f.hurt,walk:f.walk,dead:f.dead?clamp(f.deadT/.7,0,1):0,air:f.fly?[aAir(f),f.dead?0:.6*Math.sin(Math.PI*Math.min(1,f.fly.t/f.fly.T))]:null,stun:f.stun>0||f.open>0,atk:a&&(a.dig?'pound':a.atk),flash:f.flash};
-  const ga=f.dead?1-clamp((f.deadT-1.15)/.35,0,1):1;g.globalAlpha=ga;
-  if(f.st==='emerge')A.out(f,o);else drawFoe(f,f.x+jx,f.face,o);
-  if(f.sh>0&&!f.dead)tf((f.x+jx-camX)*U,GY+(.06+(f.dy||0))*U,U*1.18*(EN[f.k].sc||1)*f.sc,()=>{g.scale(f.face,1);g.translate(-f.hurt*.07,0);glassBell(f.k,f.sh/f.shMax)});f._fr=blow&&!f.dead&&blow.c>1.25&&blow.c<2.7&&!blow.far?o:null;g.globalAlpha=1})}
+  // the Pack Rat on its leap: it creeps back, crouches, is up and down again onto the end of the handle, stays there to watch its stone, and hops off
+  if(a&&a.shot&&!f.dead){const k=f.t/f.windT,q=clamp((k-.45)/.55,0,1);jx=0;lunge=0;
+    if(f.st==='wind'){wind=k<.45?.55*ease(k/.45):.3*(1-q);jx=(k<.45?-.09*ease(k/.45):lerp(-.09,LEAP,q))*f.face;if(q>0)air=[aLeapY(f)+.3*q,.5*(1-2*q)]}
+    else{const e=f.st==='act'?0:f.t,h=clamp((e-(a.rec-.26))/.26,0,1);wind=e?.34*(1-h):0;jx=lerp(LEAP,0,ease(h))*f.face;air=[(f.st==='act'?.3*(1-clamp(f.t/.06,0,1)):0)+.07*(1-h)+.22*4*h*(1-h),0]}}
+  else if(f.hy>0)air=[f.hy,0];
+  if(f.fly){const k=Math.min(1,f.fly.t/f.fly.T);air=[aAir(f),f.dead?0:f.fly.st?Math.PI*k*(f.fly.h>1.5?3:1):.6*Math.sin(Math.PI*k)]}
+  if(f.down)over=Math.min(1,f.d0/.2)*(1-ease(clamp((f.d0-f.dT+.3)/.3,0,1)));
+  f._lx=f._ly=0;let sq=0,gat=0,sn=0;const bu=(t,T)=>t>=0&&t<T?Math.sin(Math.PI*t/T):0;if(f.k==='pack'){if(f.ld&&A.t-f.ldT>.14)ston=f.saw?f.saw.i:0;if(f.saw)sn=Math.max(f.ld?.95*bu(A.t-f.ldT,.28):0,.6*bu(A.t-f.lyT,.24));if(f.sT>0)sn=.35*bu(f.sT-.14,.3)}
+  if(a&&a.shot&&!f.dead&&f.st==='wind'){const k=f.t/f.windT,q=clamp((k-.45)/.55,0,1);sq=q<=0?.3*ease(clamp((k-.2)/.22,0,1)):q<.16?lerp(.3,-.16,q/.16):q<.8?lerp(-.16,.02,(q-.16)/.3>1?1:(q-.16)/.3):0;gat=bu(q-.12,.8)}else if(a&&a.shot&&!f.dead){const e=f.st==='act'?f.t:f.t+a.act;sq=.26*Math.exp(-e*9)*Math.cos(e*14);if(f.st==='rec'){const h=clamp((f.t-(a.rec-.26))/.26,0,1);sq+=.16*bu(f.t-(a.rec-.36),.12);gat=.7*bu(h,1)}}
+  if(air&&!f.fly){f._ly=air[0];f._lx=a&&a.shot?jx:0}
+  const o={over,ston,shov:f.k==='pack'&&f.tool===1&&!f.saw?aShovel(f):0,sq,gat,sn,star:f.down&&f.d0>.3&&f.d0<f.dT-.3,slip:f.slp,tip:f.down&&f.d0<f.dT-.3||f.aside>.3,blow,dig:!!(a&&a.dig&&f.st==='wind'),wind:a&&a.lunge&&f.st==='act'?Math.max(0,1-lunge*1.5):wind,lunge,hurt:f.hurt,walk:f.walk,dead:f.dead?clamp(f.deadT/.7,0,1):0,air,stun:!f.down&&(f.stun>0||f.open>0&&!(a&&a.k==='drop')),atk:a&&(a.dig?'pound':a.atk),flash:f.flash};
+  const ga=f.dead?1-clamp((f.deadT-1.15)/.35,0,1):1;if(f.st==='emerge')A.out(f,o);else asOne(ga,()=>drawFoe(f,f.x+jx,f.face,o));
+  if(f.sh>0&&!f.dead)tf((f.x+jx-camX)*U,GY+(.06+(f.dy||0))*U,U*1.18*(EN[f.k].sc||1)*f.sc,()=>{g.scale(f.face,1);g.translate(-f.hurt*.07,0);glassBell(f.k,f.sh/f.shMax)});f._fr=blow&&!inTub(f)&&!f.dead&&blow.c>1.25&&blow.c<2.7&&!blow.far?o:null})}
 // the arm that strikes passes in front of the miner, the rest of the creature stays behind him. Only the part that crosses him is painted again: past his lamp it already lies in the light
 function aArmsFront(){const p=A.p;A.foes.forEach(f=>{if(f._fr&&!f.und&&(f.st==='wind'||f.st==='act'||f.st==='rec')){const d=Math.sign(f.x-p.x)||1,x0=(p.x-camX)*U;f._fr.front=1;g.save();g.beginPath();g.rect(d>0?x0-2*U:x0-.56*U,-1e4,2.56*U,2e4);g.clip();drawFoe(f,f.x,f.face,f._fr);g.restore()}})}
 // where the glint sits: a mole's raised claws, a rat's eye
-function aGlint(f){if(f.st!=='wind'||f.und||f.atk.dig)return;const left=f.windT-f.t,T=.3;if(left>T)return;const k=1-left/T,e=AEN[f.k],m=(EN[f.k].sc||1)*(f.el?1.18:1)*f.sc,sz=f.k==='rat'?.15:.2,pt=f.k==='rat'?(f.atk.k==='pounce'?[.47,.3]:[.29,.6]):(tp=>[tp[0],-tp[1]-.06/m])((f._tip||[[-.1,-1.5],[-.1,-1.5]])[f.atk.atk!=='pound'&&(f.hn||0)%2?0:1]);
-  const x=(f.x+pt[0]*m*f.face-camX)*U,y=GY-pt[1]*m*U,q=Math.sin(Math.min(1,k*1.15)*Math.PI*.62);g.save();g.globalCompositeOperation='lighter';rglow(x,y,.34*U*q,'#fff2c8',.5);tf(x,y,U,()=>{g.rotate(k*.9);twinkle(0,0,sz*q,'#fffdf0');twinkle(0,0,sz*q,'#fffdf0')});g.restore()}
+function aGlint(f){if(f.st!=='wind'||f.und||f.atk.dig)return;const left=f.windT-f.t,T=.3;if(left>T)return;const k=1-left/T,e=AEN[f.k],m=(EN[f.k].sc||1)*(f.el?1.18:1)*f.sc,sz=isRat(f.k)?.15:.2,w=f.atk.shot&&f.saw,pt=isRat(f.k)?(f.atk.k==='pounce'?[.47,.3]:[.29,.6]):(tp=>[tp[0],-tp[1]-.06/m])((f._tip||[[-.1,-1.5],[-.1,-1.5]])[f.atk.atk!=='pound'&&(f.hn||0)%2?0:1]);
+  const x=((w?w.x+w.face*(Math.cos(w.a)*.44+Math.sin(w.a)*.1):f.x+pt[0]*m*f.face)-camX)*U,y=GY-(w?.165-Math.sin(w.a)*.44+Math.cos(w.a)*.1:pt[1]*m)*U,q=Math.sin(Math.min(1,k*1.15)*Math.PI*.62);g.save();g.globalCompositeOperation='lighter';rglow(x,y,.34*U*q,'#fff2c8',.5);tf(x,y,U,()=>{g.rotate(k*.9);twinkle(0,0,sz*q,'#fffdf0');twinkle(0,0,sz*q,'#fffdf0')});g.restore()}
 // the ground that heaves over the digging King lifts him too
 function aMiner(t){const up=Math.max(0,...A.foes.map(f=>f.und&&!f.dead?moundUp(f,A.p.x):0));A.up=lerp(A.up||0,up,.35);if(A.up<.003){aMinerAt(t);return}g.save();g.translate(0,-A.up*U);aMinerAt(t);g.restore()}
 // the Ground Slam as one sees it: over his cap and down, his weight on it, then back up on his shoulder (seconds)
 const ASLT=.46;
+const QIH=.925,QIQ=.922;// how far a blow comes down when it meets the iron of a tub
 function aMinerAt(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook(),{tool:A.W.tool,face:p.face,fr:p.fr,mv:p.mv,mw:p.mw,sm:1,lampA:.9,lampC:ELC[LO.e]||null,glow:1,shc:'#080402',shA:.5});PKF=A.pkf||0;
   if(p.roll){const k=clamp(p.roll.t/AQ.roll.T,0,1),cy=GY-.48*U;tf(px,GY+.06*U,U,()=>shadowE(0,0,.42,.08,.4,'#080402'));
     g.save();g.translate(px,cy);g.rotate(p.roll.dir*TAU*eo(k));g.scale(1,.92);g.translate(-px,-cy);drawChar(px,GY+.1*U,U*.98,Object.assign(base,{shA:0,mv:false,mw:0,q:QR,lean:.12}));g.restore();
     if(p.roll.perf){g.save();g.globalCompositeOperation='lighter';rglow(px,cy,.9*U,'#ffd27a',.35*(1-k));g.restore()}return}
   // the blow (v2's own key poses): he winds up from wherever he is, the tool comes over his head and lands at the very moment that counts, then he brings it back to his shoulder
-  const o={};const s=p.sw;
+  const o={};const s=p.sw;if(s&&s.qc===undefined&&s.t>=s.W.wu*.4)s.qc=LO.w!=='dagger'&&A.foes.some(f=>aSolid(f)&&aIron(f,p.x)&&(f.x-p.x)*p.face>0&&Math.abs(f.x-p.x)<s.W.reach+aR(f)+.1)?(s.W.heavy?QIH:QIQ):0;
   if(A.end==='lost')Object.assign(o,koPose(A.endT,LO.w));
   else if(p.hurt>0){o.q=QR;o.lean=-.28}
   else if(p.slam>ASLT-.2||p.slam>0&&!s&&!p.ch&&!p.cast&&!(p.thr>0)&&!p.mv){const u=ASLT-p.slam;o.snap=u<.08;o.q=u<.08?lerp(.89,.999,(u/.08)**2):u<.2?lerp(0,.09,(u-.08)/.12):lerp(.09,QR,ease((u-.2)/(ASLT-.2)));o.effort=u<.22}
@@ -7939,7 +8125,7 @@ function aMinerAt(t){const p=A.p,px=(p.x-camX)*U,base=Object.assign(playerLook()
   else if(p.cast)o.gpa=1;
   else if(p.ch){const k=clamp(p.ch.t/A.W.hv.ch,0,1);o.q=QW;o.q0=p.ch.q0;o.wk=ease(Math.min(1,k*1.5));o.dn=2;o.lean=-.04*ease(k)+(k>=1?Math.sin(t*46)*.006:0);o.effort=1}
   else if(s){const W=s.W,Tp=W.wu+W.act*AQ.hitAt,Ts=Math.min(.13,Tp*.62),Tw=Tp-Ts,r=(s.t-Tp)/(W.wu+W.act+W.rec-Tp),h=W.big?.34:.22;o.quick=!W.big;o.dn=W.heavy?2:s.i;
-    if(s.t<Tw){o.q=QW;o.q0=s.q0;o.wk=ease(s.t/Tw);if(W.big)o.effort=1}else if(s.t<Tp)o.q=lerp(QW,.999,Math.pow((s.t-Tw)/Ts,1.15));else o.q=r<h?lerp(0,.12,r/h):lerp(.12,QR,clamp((r-h)/(1-h),0,1))}
+    if(s.t<Tw){o.q=QW;o.q0=s.q0;o.wk=ease(s.t/Tw);if(W.big)o.effort=1}else if(s.t<Tp)o.q=lerp(QW,s.qc||.999,Math.pow((s.t-Tw)/Ts,1.15));else if(s.qc)o.q=r<h*1.3?s.qc-.035*Math.sin(Math.PI*r/h/1.3):QR;else o.q=r<h?lerp(0,.12,r/h):lerp(.12,QR,clamp((r-h)/(1-h),0,1))}
   else o.q=QR;
   p.lq=s||p.ch?o.q:QR;
   const me=q=>drawChar(px,GY+.1*U,U*.98,Object.assign(base,o,q));asOne(p.smoke>.3?.3:1,me);if(p.hi>0&&!A.end&&Math.sin(p.hi*42)>0)asOne(1,()=>me({lampA:0,shA:0}),.4,'214,74,44');p.tip=base.tip;
@@ -7991,7 +8177,7 @@ function aBoom(b,k){const R=b.R||AQ.fire.B,q=mulb(b.s*31+9),L=Array.from({length
     const cy=C[0][1],lobes=(m,dx,dy,in_)=>{const p=new Path2D(),w=in_||1,ca=in_?Math.cos(1.9):1,sa=in_?Math.sin(1.9):0;C.forEach(([x,y,r])=>{const s=r*m,X=(x*ca-(y-cy)*sa)*w+dx*r,Y=cy+(x*sa+(y-cy)*ca)*w+dy*r;if(s<.01)return;p.moveTo(X+s,Y);p.arc(X,Y,s,0,TAU)});return p},O=lobes(1,0,0),sm=clamp((k-.3)/.22,0,1);
     silU(O,'!'+mix('#dd7430','#8a7462',sm));g.save();g.clip(O);if(sm>0)fl(lobes(.8,-.1,-.16),`rgba(163,142,122,${sm.toFixed(2)})`);const y1=1-ease(clamp((k-.22)/.3,0,1)),y2=1-ease(clamp((k-.14)/.24,0,1));if(sm<1){const G=g.createRadialGradient(-.1*R,cy-.12*R,.1*R,0,cy,R);G.addColorStop(0,`rgba(255,206,110,${.5*(1-sm)})`);G.addColorStop(.6,'rgba(255,170,70,0)');G.addColorStop(1,`rgba(150,44,20,${.34*(1-sm)})`);fl(O,G)}if(y1>.03)fl(lobes(.86*y1,0,.03,.84*y1),AFC[1]);if(y2>.03)fl(lobes(.7*y2,0,.05,.62*y2),AFC[2]);g.restore()})}
 function aFireBack(t){A.soot.forEach(b=>{const k=Math.min(1,b.t/.12)*clamp((9-b.t)/3,0,1);tf((b.x-camX)*U,GY+.045*U,U,()=>{shadowE(0,0,AQ.fire.w*.95,.13,.62*k,'#160b06');shadowE(.1,.01,AQ.fire.w*.5,.08,.5*k,'#0e0704')})});A.fires.forEach(z=>aGround(z,t,0));A.gas.forEach(z=>aGasDraw(z,t,0))}
-function aFireFront(t){A.fires.forEach(z=>aGround(z,t,1));A.gas.forEach(z=>aGasDraw(z,t,1))}
+function aFireFront(t){aRocksDraw();A.fires.forEach(z=>aGround(z,t,1));A.gas.forEach(z=>aGasDraw(z,t,1))}
 /* ---- the gas: one low bank of billows. Its line runs over their tops from end to end, none runs along the ground. The billows breathe, and at the end each one sinks away on its own.
    Where the flame has passed there is no gas any more, only fire ---- */
 function aGasDraw(z,t,front){const Q=AQ.gas,R=mulb(z.s*13+(front?41:7)),n=front?17:12,W=z.lit?z.W:aGasW(z),a0=Math.min(1,z.t/.45),roll=1-clamp(z.t/.8,0,1),H=Q.h*(front?.62:1),L=[];
@@ -8010,7 +8196,20 @@ function aGasDraw(z,t,front){const Q=AQ.gas,R=mulb(z.s*13+(front?41:7)),n=front?
 function aGasFire(z,t,front){const Q=AQ.gas,R=mulb(z.s*17+(front?5:3)),n=front?9:11,P=aP3();let any=0;for(let i=0;i<n;i++){const a=R(),b=R(),c=R(),x=((i+.5)/n*2-1+(a-.5)*.14)*z.W,q=(z.ft-Math.abs(z.x+x-z.fx)/Q.run)/Q.burn;if(q<=0||q>=1)continue;any=1;const k=Math.min(1,q/.16)*Math.pow(1-q,.75);aTongue(P,x,(front?.07:0)+.04*c,(front?.34:.5)*(.75+.5*a)*(.6+.4*k),(front?.62:1.25)*(.7+.5*b)*k,.16*Math.sin(t*9+i*1.7))}
   if(any)tf((z.x-camX)*U,GY,U,()=>aTongues(P))}
 /* ---- the Stone Wall, the green cloud, the slam's ring and the blast: v2's own effects ---- */
-function aWorldFx(t){const p=A.p,w=A.wall;aFireBack(t);
+// oil on the ground: a wet dark trail with drops beside it, drawn out as he rolls. When it has been trodden on or dries, it draws together
+const ODROP=SP([0,-1.05,.22,-.35,.55,.3,.38,.78,0,.92,-.38,.78,-.55,.3,-.22,-.35]);
+function aOilDraw(z){const k=z.lit?clamp((z.T-z.t)/2.6,0,1)*.6:clamp((z.T-z.t)/.4,0,1),a=Math.min(z.x0,z.x1),b=Math.max(z.x0,z.x1),L=b-a;if(k<=0||L<.1)return;const R=mulb(z.s*7+3),n=Math.max(3,Math.round(L/.24)),T=[],B=[];
+  for(let i=0;i<=n;i++){const u=i/n,e=Math.sin(Math.PI*clamp(.09+u*.82,0,1))**.45,h=(.042+.05*R())*e*k;T.push([a+u*L+(R()-.5)*.05,-h]);B.unshift([a+u*L+(R()-.5)*.05,h*1.05])}
+  tf(-camX*U,GY+.075*U,U,()=>{const p=SP([...T,...B].flat(),.9);cel(p,'#3b2f29',{sd:0,lw:.9});g.save();g.clip(p);for(let i=0;i<n;i++){const u=(i+.3+R()*.4)/n,x=a+u*L;fl(EL(x,-.022*k-.012*R(),.075+.05*R(),.011),i%3===1?'rgba(196,170,206,.5)':'rgba(222,226,232,.5)')}g.restore();ink(p,.9);
+    for(let i=0;i<Math.round(L*2.2);i++){const x=a+R()*L,s=R()<.5?-1:1;if(k>.5)cel(EL(x,s*(.1+.025*R()),.026+.02*R(),.013),'#3b2f29',{sd:0,lw:.7})}})}
+function aLooseDraw(z){const q=aLooseAt(z);if(z.k==='stone'||z.k==='flint'){tf((z.x-camX+(z.k==='flint'?.3*z.s*(q.k<1?q.k:1):0))*U,GY+.05*U,U,()=>{shadowE(0,.01,z.k==='stone'?.27:.13,.04,.3,'#1a0e08');g.scale(z.face,1);if(z.k==='stone')sawStone();else tf(0,-.09-(q.k<1?.3*(1-q.k)**1.5:0),.9,()=>flint(z.i),1+2*q.k)});return}tf((q.x-camX)*U,GY+.05*U,U*(z.el?1.18:1),()=>{shadowE(0,.01,z.k==='tub'?.66:.3,.08,.36*(1-.6*Math.min(1,q.y)),'#1a0e08');
+  if(z.k==='tub'){const a=z.s*z.face*Math.PI*(q.k<1?3*eo(q.k)**1:3);g.scale(z.face,1);tf(0,-q.y-lerp(.8,.68,q.k),1,()=>{g.translate(-.05,.8);oreTub(Math.floor((z.seed||0)*7)%9,q.roll*4)},a)}
+  // the shovel comes down blade first and stands there, trembling for a moment
+  else{const a=-Math.PI/2+.22+(q.k<1?-z.s*TAU*1.25*(1-q.k):.14*Math.exp(-(z.t-.8)*5)*Math.sin((z.t-.8)*30));g.save();if(q.k>=1){g.beginPath();g.rect(-3,-4,6,4.03);g.clip()}tf(0,-q.y-lerp(.3,.46,q.k),SVL,shovelArt,a);g.restore()}})}
+function aGroundFx(t){A.oil.forEach(aOilDraw);A.loose.forEach(aLooseDraw);A.foes.forEach(f=>{const w=f.saw;if(w&&!f.dead||w&&f.deadT<1.2)tf((w.x-camX)*U,GY+.05*U,U*(f.el?1.15:1),()=>{g.scale(w.face,1);sawArt(w.a,w.st,w.i,w.u)})})}
+// a stone in the air, and the mark of its shadow where it will come down
+function aRocksDraw(){A.rocks.forEach(z=>{const k=Math.min(1,z.t/z.T);if(!z.back)tf((z.x1-camX)*U,GY+.06*U,U,()=>shadowE(0,0,.12+.2*k,.035+.04*k,.25+.35*k,'#120a06'));tf((z.x-camX)*U,GY-z.y*U,U*1.12,()=>flint(z.s%3),z.r)})}
+function aWorldFx(t){const p=A.p,w=A.wall;aGroundFx(t);aFireBack(t);
   if(w){const up=Math.min(1,w.t/.22),fd=clamp((6.25-w.t)/.25,0,1);g.save();g.globalAlpha=fd;g.beginPath();g.rect(-1e4,-1e4,2e4,1e4+GY+.02*U);g.clip();tf((w.x-camX)*U,GY+(1-up)*1.1*U,U,()=>{g.scale(w.side,1);[[-.05,-.11,.17,.11],[.14,-.1,.11,.1],[.02,-.31,.18,.1],[-.08,-.51,.12,.1],[.11,-.51,.11,.1],[.01,-.71,.16,.1],[-.03,-.89,.12,.085]].forEach(([x,y,rx,ry],i)=>
     cel(RPB([x-rx,y-ry*.8,x+rx,y-ry,x+rx*.95,y+ry*.9,x-rx*.95,y+ry],.04,.012,i+2),['#a59c8e','#9a9184','#aca395'][i%3],{sd:.03,dx:.5,lw:1}))});g.restore()}
   A.puffs.forEach(z=>{if(z.c)return;const k=z.t/1.1;tf((z.x-camX)*U,GY-(z.y+.42-.26*k)*U,U*(.85+.2*k),()=>{g.globalAlpha=Math.max(0,1-k*k)*.85;cel(PUFF([-.26,0,.21,.05,-.08,.23,.28,-.02,.19,.08,.1,.19]),'#9ac25c',{sd:.07,dx:-.5,lw:1});g.globalAlpha=1})});
@@ -8036,9 +8235,9 @@ function aOver(t){const p=A.p,px0=(p.x-camX)*U;
   A.shots.forEach(s=>{const sx=(s.x-camX)*U,sy=GY-s.y*U;g.save();g.globalCompositeOperation='lighter';rglow(sx,sy,.8*U,'#ffa040',.5);g.restore();tf(sx,sy,U,()=>{g.scale(s.dir,1);aBall(.17,t+s.t)})});
   if(p.crit>0&&!p.roll){const px=(p.x-camX)*U;lglow(px+p.face*.3*U,GY-.8*U,.8*U,'#ffd27a',.18+.08*Math.sin(t*12))}
   A.parts.forEach((q,i)=>{if(q.b){if(q.t<0||q.t>.55)return;const k=q.t/.55,r=q.b*U*(k<.82?.45+.55*eo(k/.82):1.15),x=(q.x-camX)*U,y=GY-q.y*U;g.globalAlpha=k<.82?1:.5;g.lineWidth=OLW*.8;g.strokeStyle=OUT;const c=CIR(x,y,r);g.stroke(c);fl(c,'#a6c95e');fl(CIR(x-r*.3,y-r*.35,r*.3),'#e6f3b8');g.globalAlpha=1;return}
-    const a=1-q.t/.8;if(a<.2)return;if(q.e){const x=(q.x-camX)*U,y=GY-q.y*U;const r=q.e*U*(.5+.5*a);g.globalAlpha=.4*a;fl(CIR(x,y,r*2.2),q.c?'!'+q.c:'!#ff9a3c');g.globalAlpha=1;fl(CIR(x,y,r),q.c?'!#e4f8d4':'!#ffd88a');return}tf((q.x-camX)*U,GY-q.y*U,U*q.r*1.3*Math.min(1,a*2.2),()=>{g.rotate(q.t*9+i);cel(CHIP[i%3],q.c,{sd:0,lw:.7})})});
+    const a=1-q.t/.8;if(a<.2)return;if(q.e){const x=(q.x-camX)*U,y=GY-q.y*U;const r=q.e*U*(.5+.5*a);g.globalAlpha=.4*a;fl(CIR(x,y,r*2.2),q.c?'!'+q.c:'!#ff9a3c');g.globalAlpha=1;fl(CIR(x,y,r),q.c?'!#e4f8d4':'!#ffd88a');return}tf((q.x-camX)*U,GY-q.y*U,U*q.r*1.3*Math.min(1,a*2.2),()=>{if(q.o){g.rotate(Math.atan2(-q.vx,-q.vy));cel(ODROP,q.c,{sd:0,lw:.7});fl(CIR(-.2,.35,.17),'rgba(226,226,238,.75)');return}g.rotate(q.t*9+i);cel(CHIP[i%3],q.c,{sd:0,lw:.7})})});
   // creature health: a small bar over each one, with a pale lag where the last blows landed
-  const bars=[];A.foes.forEach(f=>{if(!aSolid(f))return;const w=Math.round((f.k==='king'?1.6:f.k==='brute'?1.05:.78)*U),h=Math.max(8,Math.round(U*.085)),x=Math.round((f.x-camX)*U-w/2);let y=Math.round(GY-(aBarY(f)+aAir(f))*U-6);if(x+w<0||x>SW)return;
+  const bars=[];A.foes.forEach(f=>{if(!aSolid(f))return;const w=Math.round((f.k==='king'?1.6:isRat(f.k)?.78:1.05)*U),h=Math.max(8,Math.round(U*.085)),x=Math.round((f.x+(f._lx||0)-camX)*U-w/2);let y=Math.round(GY-(aBarY(f)+aAir(f)+(f._ly||0))*U-6);if(x+w<0||x>SW)return;
     // two creatures side by side: the second bar steps up, so they never run into each other
     let up=0;for(let i=0;i<4&&bars.some(q=>x<q[0]+q[1]+8&&x+w+8>q[0]&&Math.abs(y-up-q[2])<h+8);i++)up+=h+9;bars.push([x,w,y-up]);f.lift=f.lift===undefined?up:f.lift+(up-f.lift)*.22;y=Math.round(y-f.lift);
     const bar=(xx,ww,c)=>{if(ww<=0)return;g.fillStyle=c;g.beginPath();g.roundRect(xx,y,ww,h,3);g.fill()};
@@ -8049,7 +8248,7 @@ function aOver(t){const p=A.p,px0=(p.x-camX)*U;
     aMarks(f,x+w/2,y-.24*U);f.top=(GY-y+3)/U+(f.ven>=1||f.cut>=1?.42:0);
     if(f.open>0){g.save();g.globalCompositeOperation='lighter';rglow(x+w/2,y+h/2,w*.6,'#ffd27a',.25+.1*Math.sin(t*10));g.restore()}});
   A.tab=[0,0];[-1,1].forEach(d=>{let n=0;A.foes.filter(f=>{const sx=(f.x-camX)*U;return aSolid(f)&&(d<0?sx<-.1*U:sx>SW+.1*U)}).sort((a,b)=>Math.abs(a.x-A.p.x)-Math.abs(b.x-A.p.x)).forEach(f=>{const wd=f.st==='wind'||f.st==='act',h=clamp(U*.5,32,44),w=h*1.02,pu=wd?1+.07*Math.sin(t*18):1,y=GY-1.95*U-n++*(h+8);A.tab[d<0?0:1]=h*1.32+12;
-    tf(d<0?8:SW-8,y,pu,()=>{const e=h*.3,q=new Path2D();q.moveTo(-d*(e+w/2),-h/2);[[e+w,-h/2,e+w,0,5],[e+w,h/2,e,h/2,5],[e,h/2,0,0,5],[0,0,e,-h/2,3],[e,-h/2,e+w/2,-h/2,5]].forEach(([a,b,c,f,r])=>q.arcTo(-d*a,b,-d*c,f,r));q.closePath();q._bb=[-(e+w),-h/2,e+w,h/2];cel(q,wd?'#dd6a4c':'#e6d0a4',{sd:0,lw:1});const s=h*.8;g.save();g.translate(-d*(e+w/2-1),h*.02);g.scale(-d,1);pic('edge'+f.k,0,0,s*1.3,()=>f.k==='rat'?tf(-.02,.02,.77,()=>ICO('rat',1)):f.k==='king'?tf(-.02,.075,.68,()=>ICO('mole',1)):tf(-.02,.02,.75,()=>ICO('mole')));g.restore()})})});
+    tf(d<0?8:SW-8,y,pu,()=>{const e=h*.3,q=new Path2D();q.moveTo(-d*(e+w/2),-h/2);[[e+w,-h/2,e+w,0,5],[e+w,h/2,e,h/2,5],[e,h/2,0,0,5],[0,0,e,-h/2,3],[e,-h/2,e+w/2,-h/2,5]].forEach(([a,b,c,f,r])=>q.arcTo(-d*a,b,-d*c,f,r));q.closePath();q._bb=[-(e+w),-h/2,e+w,h/2];cel(q,wd?'#dd6a4c':'#e6d0a4',{sd:0,lw:1});const s=h*.8;g.save();g.translate(-d*(e+w/2-1),h*.02);g.scale(-d,1);pic('edge'+f.k,0,0,s*1.3,()=>isRat(f.k)?tf(-.02,.02,.77,()=>ICO('rat',1)):f.k==='king'?tf(-.02,.075,.68,()=>ICO('mole',1)):tf(-.02,.02,.75,()=>ICO('mole')));g.restore()})})});
   A.booms.forEach(b=>aBoom(b,b.t/(b.T||AQ.fire.boom)));A.spl.forEach(aSplash);
   A.pops.forEach(q=>{const pp=q.t<.12?1+.5*(1-q.t/.12):q.t>.85?Math.max(0,1-(q.t-.85)/.25):1;if(pp<=0)return;tf(q.X??(q.x-camX)*U,GY-(q.y+q.up+q.t*ARISE)*U,U*pp,()=>txt(q.s,0,0,q.sz,q.c,{st:true,stw:OLW*1.6}))});
   if(A.flash>0){g.fillStyle=`rgba(200,40,20,${(A.flash*.35).toFixed(3)})`;g.fillRect(0,0,SW,SH)}}
@@ -8065,7 +8264,7 @@ function aLights(t,lights){const p=A.p;lights.push([(p.x-camX+.22*p.face)*U,GY-1
 /* ---- the controls and your card: v2's own fight buttons, laid out for one thumb ---- */
 const aSlots=()=>[...LO.sk.map((k,i)=>'sk'+i),...LO.sp.map((k,i)=>'sp'+i)];
 function aRolls(b,d,gap){let e=b.querySelector('.rc');if(!e){e=document.createElement('span');e.className='rc';e.innerHTML='<i><b></b></i>'.repeat(A.rn);b.appendChild(e)}const sp=Math.round(d*.34),R=b.offsetWidth/2+gap+d/2,m=(A.rn-1)/2;e.style.top=`calc(100% + ${gap}px)`;e.style.gap=sp+'px';[...e.children].forEach((q,i)=>{q.style.width=q.style.height=d+'px';q.style.top=(Math.sqrt(Math.max(0,R*R-((i-m)*(d+sp))**2))-R).toFixed(1)+'px'})}
-function actLayout(){const {port,m,S}=aPads(),land=!port,Gd=Math.round(S*.8),dk=land?60:66,sl=aSlots(),nP=LO.pk.length;
+function actLayout(){const {port,m,S}=aPads(),land=!port,Gd=Math.round(S*.8),dk=land?60:66,sl=aSlots(),nP=LO.pk.length,pH=A&&A.pw?60:48,pW=nP*(pH-6)+12;
   // on its side, a phone's notch and rounded corners push the edge in
   const IL=Math.max(0,INS.l-m),IR=Math.max(0,INS.r-m);
   const pos=(id,side,b,w,left)=>{const e=$(id);side+=left?IL:IR;e.style.width=e.style.height=w+'px';e.style.top='auto';e.style.bottom=`calc(env(safe-area-inset-bottom) + ${b}px)`;e.style[left?'right':'left']='auto';e.style[left?'left':'right']=side+'px';e.style.display='';round(e,w,/^s[kt]|^fst|^mv/.test(id)?'gold':'wood')};
@@ -8073,16 +8272,16 @@ function actLayout(){const {port,m,S}=aPads(),land=!port,Gd=Math.round(S*.8),dk=
   ['sk0','sk1','sp0','sp1'].forEach(id=>$(id).style.display='none');const st=$('fpk'),fp=$('fp'),n=Math.max(1,sl.length),row=sl.slice().reverse();let sw;
   const strap=(l,b,w,h)=>{st.style.display=nP?'':'none';if(nP)Object.assign(st.style,{width:w+'px',height:h+'px',left:l+IL+'px',right:'auto',top:'auto',bottom:`calc(env(safe-area-inset-bottom) + ${b}px)`})};
   if(land){// on its side everything sits under the floor line, so no button ever covers the fight; your health goes to the top left
-    const l=m+2*dk+22,pw=nP*42+12,r=m+S+Gd+20;strap(l,m+(S-48)/2,pw,48);sw=Math.round(clamp((SW-IL-IR-r-l-(nP?pw+12:0)-6)/n-6,38,54));row.forEach((id,i)=>pos(id,r+i*(sw+6),m+(S-sw)/2,sw));
+    const l=m+2*dk+22,pw=pW,r=m+S+Gd+20;strap(l,m+(S-pH)/2,pw,pH);sw=Math.round(clamp((SW-IL-IR-r-l-(nP?pw+12:0)-6)/n-6,38,54));row.forEach((id,i)=>pos(id,r+i*(sw+6),m+(S-sw)/2,sw));
     Object.assign(fp.style,{left:m+IL+'px',right:'auto',width:aPlateW()+'px',top:AV.ct+'px',bottom:'auto'})}
   else{// upright: skills and spells over Strike, the pockets over Walk
-    sw=Math.min(56,Math.floor((SW-2*m-(nP?nP*42+18:0)-10)/n-6));const b1=m+S+10;row.forEach((id,i)=>pos(id,m+i*(sw+6),b1,sw));strap(m,b1+(sw-48)/2,nP*42+12,48);
+    sw=Math.min(aPads().sw,Math.floor((SW-2*m-(nP?pW+6:0)-10)/n-6));const b1=m+S+10;row.forEach((id,i)=>pos(id,m+i*(sw+6),b1,sw));strap(m,b1+(sw-pH)/2,pW,pH);
     Object.assign(fp.style,{left:m+'px',right:'auto',width:(SW-2*m)+'px',bottom:'auto',top:AV.card+'px'})}
   paintIcon(ensureCv('fst'),()=>ICO(LO.w),Math.round(.9*icoPx(S)));
   paintIcon(ensureCv('fgd'),()=>ICO('roll'),icoPx(Gd));
   LO.sk.forEach((k,i)=>{const b=$('sk'+i);paintIcon(ensureCv2(b),()=>skIcon(k),icoPx(sw));b._lit=0;costDots(b,SKILL[k].st);b.setAttribute('aria-label',SKILL[k].n)});
-  LO.sp.forEach((k,i)=>{const b=$('sp'+i);paintIcon(ensureCv2(b),()=>spellArt(k),icoPx(sw));b.setAttribute('aria-label',SPELL[k].n)});
-  [0,1,2].forEach(i=>{const b=$('pk'+i),k=LO.pk[i];b.style.display=k?'':'none';if(k){paintIcon(ensureCv2(b),()=>tf(0,.045,.98,()=>potArt(k)),38);b.setAttribute('aria-label',POT[k].n)}});
+  LO.sp.forEach((k,i)=>{const b=$('sp'+i);paintIcon(ensureCv2(b),()=>SPELL[k]?spellArt(k):skIcon(k),icoPx(sw));b.setAttribute('aria-label',(SPELL[k]||SKILL[k]).n)});
+  [0,1,2].forEach(i=>{const b=$('pk'+i),k=LO.pk[i];b.style.display=k?'':'none';if(k){paintIcon(ensureCv2(b),()=>tf(0,.045,.98,()=>potArt(k)),A&&A.pw?48:38);b.setAttribute('aria-label',POT[k].n)}});
   $('fgd').setAttribute('aria-label',`Roll, ${A.rn} charges`);$('fst').setAttribute('aria-label','Strike: tap, hold for a heavy');
   }
 // your plate is short on a phone on its side (no "/ 100"), so that the timber frame beside it stands free
@@ -8093,10 +8292,10 @@ const ACDH=66;
 function aFrame(){const {port,m,S,sw}=aPads(),pads=SH-INS.b-m-S-(port?10+sw:0)-10-(port?ACDH+12:0);let u=port?clamp(SW/5.55,54,112):clamp(SW/13,48,132),h=3.2,gy=0,fl=.9;const FR=port?[[92,.9],[92,.3],[56,.3],[18,.3]]:[[120,.88],[84,.88],[84,.34],[34,.34],[12,.34]];
   for(const fr of FR){const top=INS.t+fr[0];fl=fr[1];let room=pads-fl*u-top;if(room<3.2*u){if(fr===FR[FR.length-1]){u=(pads-top)/(3.2+fl);room=3.2*u}else continue}
     h=clamp(room/u,3.2,port?4.3:3.8);gy=Math.round(top+(room-h*u)/2+h*u);break}return {u,h,gy,fl}}
-const aPads=()=>{const port=SH>SW,m=port?14:10;return {port,m,S:port?Math.min(112,Math.round(SW*.29)):84,sw:56}};
+const aPads=()=>{const port=SH>SW,m=port?14:10;return {port,m,S:port?Math.min(112,Math.round(SW*.29)):84,sw:A&&A.pw?70:56}};
 function actHud(){if(!A)return;const p=A.p;setH($('fph'),num(Math.ceil(p.hp))+(aLow()?'':' / '+num(p.max)));$('fpf').style.width=(100*p.hp/p.max).toFixed(1)+'%';$('fp').classList.toggle('low',p.hp<p.max*.3);
   const sb=$('fsta');sb.classList.toggle('out',A.t-(A.noB??-9)<.32);if(sb.childElementCount!==AQ.sta)sb.innerHTML='<i><b></b></i>'.repeat(AQ.sta);[...sb.children].forEach((q,i)=>{const h=(100*clamp(p.sta-i,0,1)).toFixed(0)+'%';if(q.firstChild.style.height!==h)q.firstChild.style.height=h});
-  $('fmb').style.display=LO.sp.length?'':'none';$('fmf').style.width=p.mana.toFixed(1)+'%';LO.sp.forEach((k,i)=>{const b=$('sp'+i),q=clamp(p.mana/SPELL[k].mana,0,1);b.querySelector('.mf').style.setProperty('--m',(100*q).toFixed(1)+'%');b.classList.toggle('rdy',q>=1)});
+  $('fmb').style.display=LO.sp.length?'':'none';$('fmb').classList.toggle('two',!!A.pw);$('fmf').style.width=p.mana.toFixed(1)+'%';LO.sp.forEach((k,i)=>{const b=$('sp'+i),q=clamp(p.mana/aCost(k),0,1);b.querySelector('.mf').style.setProperty('--m',(100*q).toFixed(1)+'%');b.classList.toggle('rdy',q>=1)});
   LO.sk.forEach((k,i)=>{const b=$('sk'+i),q=p.cd[i]/SKILL[k].cd;b.querySelector('.cd').style.setProperty('--p',(100*q).toFixed(1)+'%');b.classList.toggle('cool',q>0);b.classList.toggle('poor',p.sta<SKILL[k].st);
     if(k==='det'){const l=q<=0&&!A.end&&aLoaded()?1+((A.t*9|0)%3):0,c=b.querySelector('canvas');if(b._lit!==l&&c&&c.width){b._lit=l;paintIcon(c,()=>skIcon(k,l),c.width/Math.min(3,window.devicePixelRatio||1))}}});
   LO.pk.forEach((k,i)=>{$('pk'+i).disabled=!p.pk[i]});
@@ -8119,12 +8318,14 @@ function fLoad(){LO={w:AW[M.wpn]?M.wpn:'pick',e:M.inf[M.wpn]==='venom'?'venom':n
 function fBelt(){const c=nCurse(),R=relAct(),L=R.map(e=>({k:e.k,v:e.k==='shackle'&&e.ln>=3?e.v*2:e.v,ln:e.ln,cu:e.cu,n:0}));L.curses=c;L.count=carried().length;L.glass=cursed('glass');
   L.tooth=toothMul()*R.reduce((m,e)=>m*(e.k==='shackle'&&e.ln>=1?1+.1*c:1),1);return L}
 function startFight(w,came){w=w||curW();if(!w||FT||TRP||!F)return;const D=F.D,H=FHARD(D),side=w.x>=P.x?1:-1,c=w.g?null:crKeep(),L=c&&c.w===w&&c.m.some(m=>Math.abs(m.x-w.x)<.02)?c.m:null;
-  fLoad();const n=pMaxHp();if(w.tut)H.w*=1.9;if(w.g){H.hp*=H.g[0];H.d*=H.g[1];H.gap*=H.g[2]}
-  A=FT=aNew({w,D,side,zk:0,phase:'fight',R:H,round:H.rd,dm:10*H.d*(w.tut?.5:1),lo:.05,hi:F.len-.05,k:fPow(),hs:n/100,rn:cursed('sever')?1:AQ.roll.n,pkf:M.forge.steel|0,rel:fBelt(),cam:fCam,out:fOut,call:fCall,onKill:fKill,thud:fThud,
-    holds:!!(w.el||w.g||w.tut||wears(w)),soft:!w.g&&!w.el,drops:[],holes:[],gems:0,kills:0,les:w.tut?{s:0}:null,p:{x:P.x,face:side,fr:P.fr,hp:n,max:n}});
+  fLoad();const kit=w.kit;if(kit)LO={w:'pick',e:null,sk:[],sp:kit.pw,pk:kit.pk};const n=pMaxHp();if(w.tut)H.w*=1.9;if(w.g){H.hp*=H.g[0];H.d*=H.g[1];H.gap*=H.g[2]}
+  A=FT=aNew({w,D,side,zk:0,phase:'fight',R:H,round:H.rd,dm:10*H.d*(w.tut?.5:w.kit?w.kit.d:1),lo:.05,hi:F.len-.05,k:fPow(),hs:n/100,rn:cursed('sever')?1:AQ.roll.n,pkf:M.forge.steel|0,rel:kit?Object.assign(kit.rel.slice(),{curses:0,count:0,tooth:1}):fBelt(),pw:kit?1:0,cam:fCam,out:fOut,call:fCall,onKill:fKill,thud:fThud,
+    holds:!!(w.el||w.g||w.tut||kit||wears(w)),soft:!w.g&&!w.el,drops:[],holes:[],gems:0,kills:0,les:w.tut?{s:0}:null,p:{x:P.x,face:side,fr:P.fr,hp:n,max:n,mana:kit?100:AQ.mana0}});
   // each of them comes from where it stood
   for(let i=0;i<(w.c||1);i++){const el=w.el&&!i?1:0,m=L&&L[i],x=m?m.x:w.x+side*i*.9,f=aMkFoe(w.k,x,x>P.x?-1:1,0,10*H.hp*fPack(w.c,el),{el,i,boss:EN[w.k].boss||0,st:'walk',em:1,home:m?m.home:w.x+side*i*.9,wear:wornBy(w,i)});
     if(m)Object.assign(f,{seed:m.seed,walk:m.walk,dy:m.dy});if(el&&w.af){f.af=w.af;if(w.af==='shield')f.sh=f.shMax=Math.round(f.max*.25);if(w.af==='swift'){f.spk=1.3;f.wk=.86}}A.foes.push(f)}
+  // whoever comes later: [who, when, from which side of the picture (1: behind the first one)]
+  (w.more||[]).forEach(([k,t,s],i)=>A.foes.push(aMkFoe(k,w.x,-side,t,10*H.hp,{i:i+1,boss:0,from:s*side,home:w.x})));
   // one that came for him growls first: nothing strikes before he has seen who it is
   A.lastWind=came?1.1:w.g?1.4:.3;
   P.face=side;P.target=P.goal=P.set=null;P.mv=false;cur=null;pk=null;SAY=null;SAYQ.forEach(clearTimeout);SAYQ=[];floats.length=0;$('banner').classList.add('go');panel.classList.add('hide');hint.style.display='none';
@@ -8200,7 +8401,7 @@ function fKill(f){const ft=FT,H=ft.R;ft.kills++;ft.lkx=f.x;if(f.kid)return;
   if(f.af==='split'){aPop(f.x,aWordY(f)+.2,'It splits!',ACO.hurt,.3,1);[-1,1].forEach((s,i)=>ft.foes.push(aMkFoe(f.k,clamp(f.x+s*.3,.5,ft.hi-.5),-s,0,10*H.hp*.3,{sc:.72,kid:1,dk:.5,i:f.i,st:'walk',em:1,home:f.home,dy:.045*i,stun:.45,kb:s*.45})))}
   save()}
 /* ---- the mine fights with him: rigs near the fight throw a lump of ore each, and whatever comes down hard enough under the loose boulder brings it down, on whoever stands there ---- */
-function fightMine(w){const ft=FT,oe=oilE(),low=oe&&oe.ln>=1;ft.rigs=[];ft.ore=[];
+function fightMine(w){const ft=FT,oe=oilE(),low=oe&&oe.ln>=1;ft.rigs=[];ft.ore=[];if(w.kit)return;
   F.veins.forEach((v,i)=>{const lv=v.lv||0;if((lv>=10||low&&lv>=1)&&Math.abs(v.x-w.x)<=5)ft.rigs.push({i,x:v.x,k:v.t||0,at:0,done:0})});
   ft.rigs.sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x));if(oe&&oe.ln>=2)ft.rigs=ft.rigs.concat(ft.rigs.map(r=>({...r})));ft.rigs.forEach((r,j)=>r.at=3+j*2.6+rand(0,1));
   // one that still hangs there from an earlier fight will do
@@ -8494,9 +8695,13 @@ const GOTO={mine(){M.deep=5;M.askNx=Date.now()+6e4;M.fl[3]=[[0,0,0],[1,0,1],[0,1
   const b=TOWN.B.find(b=>b.k===at);if(!b)return;P.x=Math.max(.6,b.x-(b.k==='mole'?2.1:1.08));P.face=1;camX=clamp((b.k==='mole'?b.x-.55:P.x)-VW/2,0,Math.max(0,TOWN.len-VW))},settings(){GOTO.town();setTimeout(setOpen,350)},forge(){enterRoom('forge')},vault(){hallFill();M.carry=M.inv.slice(0,3).map(r=>r.id);RA=null;enterRoom('vault')},potions(){enterRoom('apoth')},training(){enterRoom('train')},strike(){goGame('str')},cartrun(){goGame('agi')},oresort(){goGame('app')},brace(){goGame('end')},lift(){enterRoom('lift')},museum(){const j=new URLSearchParams(location.search).get('at')==='journal';hallFill();if(j)M.hallV=1;enterHall();if(!j)return;const e=HALL.ex.find(e=>e.t==='case');M.gd={};P.x=e.x-1.12;camX=clamp(P.x-VW/2,0,Math.max(0,HALL.len-VW));hallArrive('e'+e.i)},
   // ?go=fight&vs=rats|mole|elite|king: right into a fight, where creatures really break out, with one of each potion. &w=hammer|dagger another weapon, &sp=wall|cloud|bolt that spell beside the Fireball
   // (the trainer's two moves, Ground Slam and Rock Shield, are on his belt, so all of it can be tried at once)
-  fight(){const q=new URLSearchParams(location.search),v=q.get('vs')||'rats',s=q.get('sp');M.skE=['slam','shield'];M.pk=['bers','skin','tonic'].map(k=>({k,p:0}));if(M.wpns[q.get('w')])M.wpn=q.get('w');if(SPELL[s]&&s!=='fire')M.spE=['fire',s];const[D,k,c,el]={rats:[4,'rat',3,0],mole:[4,'brute',1,0],elite:[3,'rat',1,1],king:[5]}[v]||[4,'rat',3,0];tMine(D);
+  fight(){const q=new URLSearchParams(location.search),v=q.get('vs')||'rats',s=q.get('sp');
+    // vs=tub: the first fight in which a build matters: two powers on one bar, one bottle, one relic, with what a miner really has on floor 4. &bare=1: the same fight with only the pickaxe and the roll
+    if(v==='tub'){const bare=q.get('bare');M.wpn='pick';M.wlv={pick:2};M.inf={};M.st.str={lv:4,xp:0};M.st.end={lv:3,xp:0};M.carry=[];RA=null;tMine(4);
+      setTimeout(()=>{SAY=null;P.x=clamp(F.len*.42,3,F.len-6);const w=putCr(4,{k:'tub',c:1,el:0,tut:0,...KITF(bare)},P.x+3);P.target=null;P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));startFight(w)},700);return}M.skE=['slam','shield'];M.pk=['bers','skin','tonic'].map(k=>({k,p:0}));if(M.wpns[q.get('w')])M.wpn=q.get('w');if(SPELL[s]&&s!=='fire')M.spE=['fire',s];const[D,k,c,el]={rats:[4,'rat',3,0],mole:[4,'brute',1,0],elite:[3,'rat',1,1],king:[5]}[v]||[4,'rat',3,0];tMine(D);
     setTimeout(()=>{SAY=null;if(v==='king'){P.x=F.gate.x+1.5;P.face=-1;P.target=null;wakeGd();return}const x=F.veins[1].x-.4,w=putCr(D,{k,c,el,tut:0,af:el?'shield':null},x);P.target=null;P.x=x-EN[k].range*(el?1.14:1)-1.6;P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));startFight(w);if(q.has('sp'))FT.p.mana=100},700)},
   mole(){tMine(4);setTimeout(()=>startFight(putCr(4,{k:'brute',c:1,el:0,tut:0},P.x+2.6)),900)}};
+const KITF=bare=>({kit:bare?{d:1.2,pw:[],pk:[],rel:[]}:{d:1.2,pw:['slam','fire'],pk:['tonic'],rel:[{k:'oilcan',v:1.2,ln:0,n:0}]},more:[['pack',4,1],['rat',12,-1],['rat',12.6,-1],['rat',24,1],['rat',24.5,-1]]});
 function goGame(k){enterRoom('train');openMini(k);mg.cd=2.6;mg.lastCd=3}
 // a link without a place of its own here opens a brand-new game with nothing unlocked: ?go=new
 function goTo(k){if(!GOTO[k])return;tUnlock();GOTO[k]()}

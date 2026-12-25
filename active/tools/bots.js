@@ -14,12 +14,15 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
   for(let i=0;i<60*170&&!A.end;i++){const p=A.p,live=A.foes.filter(f=>!f.dead&&f.st!=='hide'&&f.st!=='emerge');
     let th=null,tl=9;live.forEach(f=>{if(f.st==='wind'&&f.zone&&!f.atk.dig){const key=f.hn||0;let pl=plan.get(f);if(!pl||pl.a!==f.atk||pl.key!==key){pl={a:f.atk,key,react:B.react*(.8+.4*Math.random()),miss:Math.random()<B.miss,th:Math.max(.02,B.th+G()*B.sd)};plan.set(f,pl)}
       const lf=f.windT-f.t;if(!pl.miss&&f.t>=Math.min(pl.react,f.windT*.8)&&__a.zone(p.x,f)&&lf<tl){tl=lf;th=f;th.pl=pl}}else plan.delete(f)});
-    let near=null,nd=99;live.forEach(f=>{if(f.und)return;const d=Math.abs(f.x-p.x);if(d<nd){nd=d;near=f}});
+    // a stone in the air that will come down on him: he rolls, unless he is about to strike it back
+    (A.rocks||[]).forEach(z=>{if(z.back)return;let pl=plan.get(z);if(!pl){pl={miss:Math.random()<B.miss,th:Math.max(.05,B.th+G()*B.sd)};plan.set(z,pl)}const lf=z.T-z.t;if(!pl.miss&&z.t>=Math.min(B.react,z.T*.8)&&Math.abs(z.x1-p.x)<.55&&lf<tl&&!(st===0&&p.sw)){tl=lf;th={x:z.f.x,rock:z,pl}}});
+    // whom he goes for: the nearest one. Somebody who shoots from behind the others is worth a few steps to a player who looks
+    let near=null,nd=99,nw=99;live.forEach(f=>{if(f.und||f.fly&&f.fly.h>1.5)return;const d=Math.abs(f.x-p.x),w=d-(f.k==='pack'&&f.saw&&B.use>.6?1.6:0);if(w<nw){nw=w;nd=d;near=f}});
     const busy=p.roll||p.cast||p.hop||p.hurt>0;
     if(th&&tl<th.pl.th&&!busy){// dodge: through the creature or away, whichever ends out of reach
       if(st){__a.rel('strike');st=0;hold=0}
       const smk=LO.sk.indexOf('smoke');if(smk>=0&&p.cd[smk]<=0&&Math.random()<B.use*.5){P('s'+smk);sk++}
-      else if(p.rc>=1){const ok=d=>{const x=p.x+d*Q.roll.dist;return x>X0&&x<X1&&!__a.zone(x,th)};const a=dirTo(th.x),d=ok(a)?a:ok(-a)?-a:a;mv(d);P('roll');rolls++}}
+      else if(p.rc>=1){const ok=d=>{const x=p.x+d*Q.roll.dist;return x>X0&&x<X1&&(th.rock?Math.abs(x-th.rock.x1)>.5:!__a.zone(x,th))};const a=dirTo(th.x),d=ok(a)?a:ok(-a)?-a:a;mv(d);P('roll');rolls++}}
     else if(!busy&&near){const r=__a.r(near),reach=W.sw[0].reach+r-.04,face=dirTo(near.x);
       const use=k=>{let q=decide.get(k);if(!q||A.t>q.t){q={t:A.t+.5,v:Math.random()<B.use};decide.set(k,q)}return q.v};
       // potions, skills, spells
@@ -28,13 +31,15 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
         if(p.hp<p.max*.55&&pi('tonic')>=0&&p.potCd<=0&&use('pt'))P('p'+pi('tonic'));
         else if(nd<2&&A.t>2.5&&p.potCd<=0&&use('pb'))for(const k of ['bers','quick','skin'])if(pi(k)>=0&&!p[k]&&(k!=='skin'||p.hp<p.max*.75)){P('p'+pi(k));break}
         if(!th||tl>.5){LO.sk.forEach((k,j)=>{if(p.cd[j]>0||p.sta<1||!use(k))return;if(k==='slam'&&nd<2.2){P('s'+j);sk++}else if(k==='shield'&&nd<2){P('s'+j);sk++}else if(k==='det'&&nd<1.9&&near.hp>30*K&&(near.ven+near.cut>=8||(LO.w!=='dagger'&&LO.e!=='venom'))){if(face!==p.face)return;P('s'+j);sk++}});
-          if(!(p.slam>0))LO.sp.forEach((k,j)=>{if(p.mana<__a.SPELL[k].mana||p.cast||!use(k))return;if(k==='fire'&&(face!==p.face||nd>5||near.hp<15*K))return;if(k==='wall'&&nd>2.5)return;if(k==='cloud'&&(nd>2.6||A.gas&&A.gas.some(z=>!z.lit&&z.t<4)))return;P('m'+j);sp++})}}
+          if(!(p.slam>0))LO.sp.forEach((k,j)=>{if(p.mana<(__a.cost?__a.cost(k):__a.SPELL[k].mana)||p.cast||!use(k))return;if(k==='slam'){const n=live.filter(f=>!f.fly&&Math.abs(f.x-p.x)<2.3).length;if(n<2&&!(near.tub&&nd<2.2&&!(near.aside>0)))return}if(k==='fire'&&(face!==p.face||nd>5||near.hp<15*K))return;if(k==='wall'&&nd>2.5)return;if(k==='cloud'&&(nd>2.6||A.gas&&A.gas.some(z=>!z.lit&&z.t<4)))return;P('m'+j);sp++})}}
       const dead=th&&tl<th.pl.th+.12;
       // the heavy, by weapon
       let want=0;if(p.sta>=1&&!B.mash&&near.st!=='under'){const wl=near.st==='wind'?near.windT-near.t:0,T=W.hv.ch+W.hv.wu+.08;
         if(LO.w==='pick')want=(near.stun>.35||near.open>.6)||(wl>T+.05&&wl<T+.6&&near.k!=='king');
         else if(LO.w==='hammer')want=near.stg>=.95||(near.stg>.55&&wl>T&&near.k!=='king');
         else want=near.cut*2.5+near.ven*2.1>=Math.min(near.hp/K,LO.e==='venom'?70:42);
+        // iron in front of him: only a charged blow tips it over
+        if(near.tub&&LO.w!=='hammer'&&!(near.aside>0)&&!near.down&&(p.x-near.x)*near.face>0)want=1;
         if(want&&!use('hv'))want=0}
       if(p.ch||hold){// charging
         if(!st){hold=0}else if(p.ch&&p.ch.t>=W.hv.ch){if(nd<W.hv.reach+r-.05){mv(0);__a.rel('strike');st=0;hold=0;heav++}else mv(face)}

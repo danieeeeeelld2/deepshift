@@ -421,3 +421,13 @@ How many rounds in a row before the first loss (24 climbs a cell; the first six 
 | Twin Daggers | 15.7, 16.7 | 11.3, 11.8 | 7.7, 8.3 |
 
 The differences are within the noise of 12 climbs, so the fights are as hard as they were.
+
+**The new build, first fight** (25 Dec 2026, `node v2/tools/fightsim.js KIT 60`, floor 4, Tub Mole, Pack Rat and rats, same stats in every row). Won of 100:
+
+| His kit | newbie | weak | average | very good |
+|---|---|---|---|---|
+| Ground Slam, Fireball, Tonic, Rusty Oil Can | 38 | 68 | 93 | 100 |
+| without the relic | 12 | 57 | 93 | 100 |
+| without the bottle | 15 | 47 | 82 | 100 |
+| without both Powers | 12 | 50 | 80 | 100 |
+| pickaxe and roll only | 0 | 2 | 20 | 90 |
