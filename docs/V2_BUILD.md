@@ -5,7 +5,7 @@ His words are in `V2_NEXT.md`. This page says what we make of them, what is buil
 ## Four kinds of things, one job each
 
 - **Weapon**: how he fights. Its edge belongs to it.
-- **Two Powers**: skills and spells become one kind of thing. Two buttons, one blue bar. The bar is full when a fight begins and each Power takes half of it. It fills again when he hits, when he rolls Perfectly, and a little when he is hit; never by waiting.
+- **Two Powers**: skills and spells become one kind of thing. Two buttons, and each fills by itself, right there on the button (since step 7; before that they shared one blue bar). Both are full when a fight begins. They fill again when he hits with quick blows, when he rolls Perfectly, and a little when he is hit; never by waiting and never by a held blow.
 - **Bottles**: a few, one button.
 - **Relics**: odd things on his belt that change what his own moves do.
 
@@ -63,7 +63,7 @@ They understood every story without a word; what they disliked is cured: the Sla
 
 - **The screen starts with the weapon and grows.** Nothing is shown before he owns it: no empty lists, no grey rows. A belt with what he wears, one line of plain words, and the tray only when there is something to choose from.
 - **It shows instead of explaining.** Tap a thing and he does it in the mine above, against practice creatures the miners knocked together. Another relic, another scene. "Try it" lets the player do it himself against them; nothing can be lost there.
-- **Skills and spells are one thing now, Powers:** eight of them, two on the belt, one blue bar.
+- **Skills and spells are one thing now, Powers:** eight of them, two on the belt.
 - **The edge of a weapon is no longer a list of its own.**
 - **Twelve relics**, each changes what one of his own moves does, seen in the very next fight:
 
@@ -72,14 +72,14 @@ They understood every story without a word; what they disliked is cured: the Sla
 | Toad in a Jar | he rolls, and the toad spits venom at the nearest one |
 | Tally Stick | every so-manyth hit sends its creature flying, into everybody behind it |
 | Old Puffball | whoever dies bursts over its friends |
-| Tuning Fork | a strike a blink before a creature's blow turns it aside and counts as a Perfect |
+| Tuning Fork | he holds his blow just as a creature's comes, and knocks it aside; it counts as a Perfect |
 | Foreman's Handbell | a Perfect roll works his last Power once more, weaker |
-| Brass Ear Trumpet | his backswing hits whoever stands behind him |
+| Brass Ear Trumpet | a held blow roars ahead, through everybody in its way |
 | Penitent's Shackle | what he loses, every creature loses several times over |
 | Shaving Mirror | he rolls, and his reflection stays behind and strikes when he does |
 | Coal-Dust Hourglass | while he is badly hurt, creatures move at half speed |
 | Gold Tooth | a crit knocks a nugget loose; fetch it, and for some seconds everything is a crit |
-| Canary in a Cage | a while without a scratch and it sings; that fills the bar |
+| Canary in a Cage | a while without a scratch and it sings; that fills his Powers |
 | Rusty Oil Can | his roll leaves oil; they slip, and fire lights it |
 
 - **Bottles are drunk**, and what they do is seen on him: stone-grey under Stoneskin, red under Berserker.
@@ -113,7 +113,7 @@ A child's eye, an artist's and an animator's saw the screen for the first time. 
 ## Step 3: the same in v2
 
 - **One place for choosing: his belt in the lift house**, on a board on the wall, with everything he really takes along on it. A tap opens the choosing screen of the combat page, with only what he owns. The Forge lost its three kit plates (they did the same job).
-- **Skills and spells are Powers** everywhere: two on the belt, one blue bar that is full at the start. Four came from training, four are in the book of the potion shop.
+- **Skills and spells are Powers** everywhere: two on the belt, full at the start. Four came from training, four are in the book of the potion shop.
 - **A station's first medal teaches its move** (it was the third). A move one gets after thirty runs is a move most never see.
 - **One bottle** instead of three pockets, full again after every fight. The Tonic is a present at the first visit to the potion shop, which has the same belt on the wall.
 - **Relics work in the fight and nowhere else**, one of a kind at a time. The third creature he meets always guards one of the three that show at once (toad, oil can, mirror).
@@ -166,8 +166,34 @@ One bottle instead of three makes big fights harder, so the King was eased (`FHD
 - With it came one rule for every creature: once beaten it is gone in a low puff of dust in the colour of the floor, and what it leaves lies in front of it. The Shiver Mole's stove stays standing and grows cold.
 - Two fresh agents, a young player and an animator, judged its animations twice; what they named was changed (a mouth that is a cut in one skull, both arms round the stove in the turn, a warning star that sits on what will hit him, coals that burn down in front of one's eyes).
 
+## Step 7: the tests of Part 2, and what they changed
+
+`v2/?go=fight&vs=king` (the Burrow King with what a well prepared miner has by then) and `v2/?go=fight&vs=king&bare=1` (twice the training and a sharper pick, but nothing else).
+
+Bots that press the game's own buttons played every feature against everything except it, at four places: floor 4, the Burrow King, floor 9, floor 10. All the numbers, before and after, are in `V2_BALANCE.md`.
+
+**What made no difference, or the wrong one, before:**
+
+- With twice the training and nothing but the pickaxe he won more than with everything on his belt (83, 97 and 100 of 100). So training made the build pointless.
+- Some Powers beside the Fireball, the Tuning Fork, the Handbell, the Trumpet and the Gold Tooth changed next to nothing.
+- One curse (Bad Knee) was as good as a sure loss, and so were three Cursed relics.
+- Quick blows, held blows or a mix: nearly the same, and with the daggers deep down only quick blows worked.
+
+**What changed:**
+
+- **Training adds the same step every level** (Strength and Endurance; it used to grow on top of itself). No old save lost anything: whatever a level gave, it still gives.
+- **A held blow is the big moment.** On somebody who is stuck (its big blow has missed, it lies, sits or stands dazed) it does many times its harm, once for every opening. The Strike button lights up when it is time, and he says so the first times.
+- **Quick blows fill the Powers, held blows don't.** That is the reason to mix them, and it lies in the fight, not in a bonus for switching.
+- **Each Power fills by itself, on its own button.** The blue bar and the four small circles over it are gone. Each Power is a bigger moment.
+- **Bottles:** the Tonic heals to the brim, under Berserker every tap is worth a held blow, under Stoneskin nothing knocks him back or out of his swing.
+- **Relics:** the Tuning Fork knocks a blow aside when he holds Strike just as it comes; through the Ear Trumpet a held blow roars ahead (with a real horn); the Handbell, the Gold Tooth, the Puffball, the Oil Can, the Toad and the Tally Stick were made stronger.
+- **Two curses are a price now and no sentence:** Bad Knee leaves two rolls instead of three, Glass Bones makes every blow half as bad again.
+- **The big creatures show that they are stuck:** a pound that misses drives the claws into the ground, and one sees it tug at them.
+
+**Two fresh viewers**, an animator and an eleven-year-old, watched the new moments frame by frame. They named: a clang hidden behind the word and a paw that went on through him, claws stuck in nothing, a huge blow that looked like a small one, a cloud of smoke that fell into circles, a roar that looked like tusks. All of it was drawn anew.
+
 ## Next
 
-1. The proof: Part 2, the kid test, and the honest relic test.
+1. The proof by people who have never seen it: the kid test, and the honest relic test.
 
 Kept in mind from the critics of the first design: the Powers feel like a wizard's and could become a miner's (a tamping bar, a thrown lantern, a blasting whistle); a kid wants to press something big in the first five seconds; nobody likes to chase a thrower that runs for ever.

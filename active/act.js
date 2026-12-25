@@ -1,22 +1,21 @@
 /* =====================================================================================
    ACTIVE COMBAT (deepshift/active/): only the fights, so they can be tuned before they go into v2.
    One floor. The miner runs left and right, strikes, rolls, and fights with everything v2 has: three
-   weapons, venom, four skills, four spells, four potions and ten relics, all open from the start.
+   weapons, venom, eight Powers, three bottles and a dozen relics, all open from the start.
    Before a fight you choose a build and what to fight. A blow is read from the creature's body only:
    it winds up, holds, and its claws or teeth glint just before it lands.
    A roll goes through blows. You have three, shown as three circles under the button, and each comes back
-   in 1.5 seconds; a roll just as a blow lands is Perfect: slow motion, that roll back, mana, and the next
-   strike crits. Heavy blows and skills cost breath, the four circles beside your name.
+   in 1.5 seconds; a roll just as a blow lands is Perfect: slow motion, that roll back, and the next
+   strike crits. A held blow is worth it when somebody is stuck: the Strike button is lit then.
    It reuses v2's art kit, a World 1 floor, the miner and the creatures. v2's own loop never starts,
    and only the chosen build is remembered.
    Source: `python3 active/build.py` (from the repo root) inlines this file into a copy of
    v2/index.html and writes active/index.html. Rebuild after v2's art changes.
    ===================================================================================== */
 save=function(){};
-POT.quick={n:'Quickdraw',c:'#e8f070',d:'For 15 seconds you strike a third faster.'};// only in this fight: v2's shop no longer sells it
 // five kits to try quickly, by link only (?go=bench&kit=1 to 5): the game itself never names or suggests a build
 const ABLD=[
-  {w:'dagger',sp:['cloud','det'],pk:['quick'],r:['toad','puff','oilcan']},
+  {w:'dagger',sp:['cloud','det'],pk:['bers'],r:['toad','puff','oilcan']},
   {w:'hammer',sp:['shield','slam'],pk:['skin'],r:['shackle','fork','trumpet']},
   {w:'pick',sp:['slam','fire'],pk:['tonic'],r:['oilcan','tally','mirror']},
   {w:'hammer',sp:['wall','fire'],pk:['bers'],r:['mirror','shackle','hglass']},
@@ -40,7 +39,7 @@ function aFoeSet(R){const s=R.hp,v=LO.vs,a=ALEN;
   if(v==='king')return [aMkFoe('king',a-2.1,-1,.6,s)];
   return [aMkFoe('rat',a-1.6,-1,.5,s),aMkFoe('brute',1.6,1,1.9,s)]}
 function actNew(round){F=arenaFloor(2);WD=F;scene='mine';const R=ARND(round);
-  A=aNew({round,R,vs:LO.vs,dm:R.d,hi:ALEN,vary:1,cam:aCamAt,out:aOut,call:()=>[.9,ALEN-.9],rel:ktBelt(),p:{x:ALEN/2,mana:100}});
+  A=aNew({round,R,vs:LO.vs,dm:R.d,hi:ALEN,vary:1,cam:aCamAt,out:aOut,call:()=>[.9,ALEN-.9],rel:ktBelt(),p:{x:ALEN/2}});
   A.foes=aFoeSet(R);if(round===1&&LO.vs==='duo')A.foes[1].wait=1;
   camX=aCamAt(A.p.x-VW/2)}
 addEventListener('pointerdown',e=>{if(KT.home||e.target.closest&&e.target.closest('#acard,#wbgo,#kttry,#abld,#snd,#set'))return;e.stopPropagation();e.preventDefault();const c=aHitT(e.clientX,e.clientY);aPtr.set(e.pointerId,c);if(c)aPress(c)},true);

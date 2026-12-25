@@ -8,7 +8,7 @@ G=[('הליכה',[('stD','בעיירה'),('stS','במוזיאון'),('stM','במ
 ('תנועה בקרב',[('roll','גלגול'),('swM','הנפת פיקקס'),('swL','הנפת פגיונות'),('swH','הנפה כבדה'),('eff','הכורה מתאמץ'),('guard','הרמת מגן'),('puff','נגמרה הנשימה'),('chg','מכה כבדה מוכנה')]),
 ('מכות',[('hit','פיקקס פוגע'),('ham','פטיש פוגע'),('cut','פגיון חותך'),('hitH','מכה כבדה'),('hitC','מכה קריטית'),('glance','על שריון אבן'),('shbrk','שריון נשבר'),('crack','סדק גדול'),('stag','יצור מתנדנד'),('block','חסימה'),('parry','הדיפה מושלמת'),('perf','התחמקות מושלמת'),('hurt','הכורה נפגע'),('hurtH','הכורה נפגע ממכה כבדה')]),
 ('יצורים',[('ratA','חולדה תוקפת'),('ratH','חולדה נפגעת'),('ratC','חולדה קוראת לעזרה'),('ratD','חולדה נופלת'),('knk','דפיקה על גלגל גבינה'),('munch','יצור אוכל גבינה'),('ahh','חפרפרת התנור לפני עיטוש'),('snz','חפרפרת התנור מתעטשת'),('gulp','העיטוש נבלע'),('sizz','דורכים על גחלת'),('bruA','Mole Brute תוקף'),('bruC','Mole Brute מסתער'),('bruH','Mole Brute נפגע'),('bruD','Mole Brute נופל'),('kinA','Burrow King תוקף'),('kinC','Burrow King מסתער'),('kinH','Burrow King נפגע'),('kinL','Burrow King קורא לחולדות'),('kinD','Burrow King נופל'),('dig','יצור חופר'),('stomp','חבטה ברצפה')]),
-('יכולות, לחשים ושיקויים',[('slam','Ground Slam'),('smoke','Smoke Step'),('stoneUp','Rock Shield, Stone Wall'),('boom','פיצוץ'),('fuse','פתיל'),('splat','רעל מתפוצץ'),('zap','ניצוצות'),('heal','Second Wind'),('fire','Fireball יוצא'),('fireL','Fireball פוגע'),('cloud','Venom Cloud'),('bolt','ברק'),('drink','שתיית שיקוי'),('glass','בקבוק')]),
+('יכולות, לחשים ושיקויים',[('slam','Ground Slam'),('smoke','Smoke Step'),('stoneUp','Rock Shield, Stone Wall'),('boom','פיצוץ'),('fuse','פתיל'),('splat','רעל מתפוצץ'),('zap','ניצוצות'),('heal','Second Wind'),('fire','Fireball יוצא'),('fireL','Fireball פוגע'),('cloud','Venom Cloud'),('bolt','ברק'),('horn','החצוצרה: השאגה של מכה טעונה'),('drink','שתיית שיקוי'),('glass','בקבוק')]),
 ('כרייה וכסף',[('pick','פיקקס על סלע'),('pickP','מכת כוח'),('slip','מכה שהחליקה'),('rubble','אבנים נופלות'),('rig','מקדחה נבנית'),('rigUp','מקדחה משתדרגת'),('coin','מטבע'),('pay','הרבה מטבעות'),('buy','קנייה'),('gem','אבן חן')]),
 ('עיירה וחדרים',[('anv','הנפח עובד'),('forge1','הנפח מכין הזמנה'),('doorO','דלת נפתחת'),('doorC','דלת נסגרת'),('lever','ידית המעלית'),('lift','מעלית נוסעת'),('liftL','מעלית נעצרת'),('gate','שער המעלית'),('bell','פעמון הבהלה לזהב'),('page','דף'),('charm','רליק על החגורה'),('equip','ציוד'),('unlock','מנעול נפתח'),('ui','כפתור'),('no','אי אפשר'),('bubble','בועת דיבור')]),
 ('חיות ועצים',[('cluck','תרנגולת'),('meow','חתול'),('flap','ציפור ממריאה'),('tweet','ציוץ'),('mole','חפרפר'),('rustle','עלים'),('creak','שלט חורק'),('ladr','הסולם נאנק'),('bat','עטלף'),('tock','נקישה על עץ'),('snap','תפוח ניתק'),('thud','תפוח נופל'),('pop','קטיף')]),
@@ -25,7 +25,7 @@ if len(sys.argv)>1:
     CH=[k for k in B if k in A and any(abs(a-b)>1.5 for a,b in zip(lv(A[k],SO[k]),lv(B[k],SV[k])))];J=js(was('v2/sfx.js'))
     OLD={'sv':{k:SO[k] for k in CH},'d':{k:J[k][:3] for k in CH}};open('sounds/old.js','w').write('window.OLD='+json.dumps(OLD,separators=(',',':'))+';\n');print(len(CH),'sounds were changed, %.0f KB'%(os.path.getsize('sounds/old.js')/1024),' '.join(CH))
 CH=set(OLD['d']) if OLD else set()
-n=0;h='';LATE=['bruC','kinC','slip','splat','gate','hurtH','knk','munch','ahh','snz','gulp','sizz'];tot=sum(len(l) for _,l in G)-len(LATE)# sounds added later are numbered after all the others, so a number never changes its sound
+n=0;h='';LATE=['bruC','kinC','slip','splat','gate','hurtH','knk','munch','ahh','snz','gulp','sizz','horn'];tot=sum(len(l) for _,l in G)-len(LATE)# sounds added later are numbered after all the others, so a number never changes its sound
 for t,l in G:
     h+=f'<h2>{t}</h2><div class="g">'
     for k,s in l:
@@ -62,7 +62,7 @@ button.ch:after{content:"";flex:none;margin-inline-start:auto;width:14px;height:
 </head>
 <body>
 <main><h1>כל הצלילים של Deepshift</h1><p>לחיצה משמיעה את הצליל בעוצמה שלו במשחק. לא מתאים? כתוב לי את המספר.</p><p id="s">טוען...</p>'''+('<p>נקודה ירוקה: צליל שהשתנה בבדיקת התדרים. עם שני הכפתורים אפשר להשוות.</p><div class="sw"><button data-w="0" class="on">עכשיו</button><button data-w="1">קודם</button></div>' if OLD else '')+PICK+h+'''</main>
-<script src="../v2/sfx.js?v=13"></script>
+<script src="../v2/sfx.js?v=14"></script>
 '''+('<script src="hurt.js?v=1"></script>\n' if HU else '')+'''<script>
 const SV='''+json.dumps(SV,separators=(',',':'))+''',B={},last={};let ac=null,bus=null;
 const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dc=new OC(1,64,44100),q=[];let left=0;

@@ -5,8 +5,8 @@ Daniel's words, complete and unchanged. **It wins over every older message and d
 | Part | State |
 |---|---|
 | The step in hand first: the live combat in the mine | see `V2_REVIEW.md`, group E |
-| 1. The build: Powers, bottles, a dozen relics, a build screen that shows | in work, see `V2_BUILD.md`. Step 1, one fight with two Powers, one bottle and one relic, and the same fight without: built. Step 2, the choosing screen that shows things live, eight Powers and twelve relics, on the combat page: built. Step 3, the same in v2: built. Step 4, the Tub Mole and the Pack Rat live on the floors: built. Step 5, the Cheese Rat heals the others with its wheel: built. Step 6, the Shiver Mole and its hot coals, ground one can't stay on: built. Next: the proof |
-| 2. Every feature against everything without it | with Part 1, and after every later change |
+| 1. The build: Powers, bottles, a dozen relics, a build screen that shows | in work, see `V2_BUILD.md`. Step 1, one fight with two Powers, one bottle and one relic, and the same fight without: built. Step 2, the choosing screen that shows things live, eight Powers and twelve relics, on the combat page: built. Step 3, the same in v2: built. Step 4, the Tub Mole and the Pack Rat live on the floors: built. Step 5, the Cheese Rat heals the others with its wheel: built. Step 6, the Shiver Mole and its hot coals, ground one can't stay on: built. Step 7, what the tests of Part 2 changed: built. Next: the proof by people who have never seen it |
+| 2. Every feature against everything without it | first full round done, 25 December: what it changed is step 7 in `V2_BUILD.md`, the numbers before and after are in `V2_BALANCE.md`. Again after every later change |
 | 3. The ores: Copper, Iron, Gold, Crystal, Diamond | after that |
 | 4. The bosses: win rates that fall, gear and skill both needed | a rule from now on; the Burrow King measured again with Part 1 |
 | 5. The Training Hall, then "could I do without it?" for the whole game | after Part 3 |
@@ -27,6 +27,19 @@ Daniel's words, complete and unchanged. **It wins over every older message and d
 | Everybody has the same outline | Checked close up: rat, Pack Rat, Mole Brute, Tub Mole, Burrow King and an elite, each of them standing, hurt, poisoned and stunned. One was wrong: the glass over a shielded elite lay on top of it and bleached its outline. The glass now has a far wall behind the creature and a near one that leaves the ink dark |
 | A better sound when the miner is hit | Pushed. The old one had no blow in it, swelled in late and held one vowel. Now the blow comes first (fist, boot, coat), and 40 ms later the air it knocks out of him: "oof", "ugh", "ow", "egh", with a pitch that falls; a heavy blow has two longer ones of its own (`hurtH`). One man's recorded voice throughout, measured to stand clear of a fight on a phone. The recipe is `music-src/sfx/hurt.py`. Nobody but Daniel can judge it by ear: `sounds/#hurt` lets him compare it with the old one and two other versions |
 | How to market the game, in depth, in its own nostalgic style | afterwards, as he says |
+
+## Exploring, and bosses that each break the rules in their own way (Daniel, 25 December, noon)
+
+Daniel typed: "אז תעשה את זה. ובשלב שאתה מגיע לזה, כאילו אתה יכול גם לשאול אותי שאלות, כאילו, לקח את הזמן." What "it" is, he had just said aloud on a voice call. What follows is a summary of the call's transcript, which nobody checked, so ask him about whatever matters before building on it:
+
+- A great many enemies and a great many bosses, special ones among them, that don't all follow one principle: one of them suddenly enormous, and it doesn't move at all. Each should be really exciting and new to fight.
+- Elites and bosses are two things; a boss is something above an elite.
+- He explores: not only in the area of the mine with its rigs, but in areas where he can really explore, jump, and climb about on platforms, as in Dead Cells.
+- A boss has a place dedicated to it, a whole area; in some of them one can't leave. Not every boss is like that: each has something special of its own, and one of them is really a chase.
+- It need not all be moles and rats. That is the beginning; the deeper he gets, the more bizarre it becomes, little by little.
+- Turned down on the same call, as a gimmick: a giant golem of the ores he has mined, which steals from his store and grows while he breaks pieces off it.
+
+**When:** with World 1 as a living place and the fights that come after it, in the order of the parts above (Part 4 still says: no new bosses yet). **Before building it, ask him questions**; he offered that himself and said to take the time.
 
 
 ---

@@ -213,6 +213,8 @@ def S():
     s['cluck']=[e('3-187549-A-6',a,d=d,fi=.006,hp=300) for a,d in ((.72,.15),(.94,.19),(.49,.11))]
     s['meow']=[e('5-256452-A-5',d=.82,hp=250),e('2-110010-A-5',d=.55,hp=250),e('5-214759-A-5',d=.75,hp=250)]
     s['bell']=[mix(e('5-219044-A-46',1.56,d=2.6,r=.8,hp=160,lp=1500,fi=.004,fo=1.8))]
+    # the ear trumpet's roar: a real horn, short and low, on top of the thump of the blow
+    s['horn']=[mix(v('Brass/F Horn/sus/MOHorn_sus_'+n,d=.5,lp=1500,fi=.012,fo=.3),kick(i,g=-5),dirt(i,g=-9)) for i,n in ((1,'A#1_v3_1'),(2,'D#1_v3_1'),(3,'A#1_v2_1'))]
     # --- little tunes ---
     s['tic']=[mix(o('CLOCKTick_ClockCreepy_OS_01',.585,d=.12,r=.78,lp=2200),wood('wood_click_mp',r=.7,g=-7)),mix(o('CLOCKTick_ClockCreepy_OS_01',1.115,d=.18,r=.78,lp=2200),wood('wood_click3',r=.7,g=-7))]
     # what goes well is plucked on the harp: a run of perfects climbs its strings, take by take (C major without its fourth and seventh)

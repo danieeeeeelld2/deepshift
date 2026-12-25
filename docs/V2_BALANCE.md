@@ -35,8 +35,8 @@ Since 24 December 2026 everything in a fight is counted in tens (health, a hit, 
 
 | Stat | Formula |
 |---|---|
-| HP | 1,000 × 1.07^Endurance |
-| Damage per hit | weapon damage × 1.05^Strength × (1 + 0.12 × hones). A plain blow has no luck in it: it is the number on the station. |
+| HP | 1,000 × (1 + 0.07 × Endurance); the same step every level since 25 December 2026 (it was 1.07^Endurance) |
+| Damage per hit | weapon damage × (1 + 0.05 × Strength) × (1 + 0.12 × hones) (it was 1.05^Strength). A plain blow has no luck in it: it is the number on the station. |
 | Time between hits | weapon cycle ÷ 1.15, never under 0.18 s; the same for everybody |
 | Perfect-parry window | 0.2 s (relics can widen it, at most 0.55 s); the same for everybody. A guard lasts 0.55 s + the window; a hit inside the window is a perfect parry (no damage, the breath back, the creature reels open, and your next strike is a counter); later in the guard it's a block (a third of the blow, half of a heavy one). |
 | Breath | 5 pips; see §4. |
@@ -181,88 +181,149 @@ One at a time, 90 seconds apart, never on a timer.
 
 ## The fights in the mine since 25 December 2026 (the live combat)
 
-`node v2/tools/fightsim.js` plays the real fights with bots that press the game's own buttons: 24 fights a cell (the King 60), Pickaxe, with what a player usually has on that floor: a weapon sharpened as far as he can pay for it, two Powers, a bottle, a relic or two. How often he wins, how long it takes, how much health is left. The curve is `FHD` in `v2/index.html`. **Sections 4, 5, 9 and 10 below describe the old standing fights and are history.**
+`node v2/tools/fightsim.js` plays the real fights with bots that press the game's own buttons: Pickaxe unless it says otherwise, with what a player usually has on that floor: a weapon sharpened as far as he can pay for it, two Powers, a bottle, a relic or two. How often he wins, how long it takes, how much health is left. The curve is `FHD` in `v2/index.html`. **Sections 4, 5, 9 and 10 below describe the old standing fights and are history.**
 
 | Fight | newbie | weak | average | good |
 |---|---|---|---|---|
-| first rat | 100% · 4 s · 97% left | 100% · 4 s · 100% left | 100% · 3 s · 100% left | 100% · 3 s · 100% left |
-| F2 one rat | 100% · 6 s · 85% left | 100% · 6 s · 89% left | 100% · 6 s · 95% left | 100% · 6 s · 97% left |
-| F2 two rats | 100% · 12 s · 76% left | 100% · 11 s · 79% left | 100% · 10 s · 91% left | 100% · 10 s · 94% left |
-| F2 mole | 96% · 17 s · 67% left | 100% · 17 s · 75% left | 100% · 17 s · 87% left | 100% · 16 s · 97% left |
-| F3 two rats | 100% · 12 s · 67% left | 100% · 12 s · 77% left | 100% · 12 s · 84% left | 100% · 11 s · 97% left |
-| F3 three rats | 96% · 13 s · 69% left | 100% · 13 s · 73% left | 100% · 13 s · 85% left | 100% · 12 s · 83% left |
-| F3 mole | 88% · 19 s · 51% left | 83% · 18 s · 66% left | 100% · 18 s · 80% left | 100% · 18 s · 94% left |
-| F3 elite rat | 83% · 18 s · 48% left | 100% · 17 s · 75% left | 100% · 17 s · 82% left | 100% · 15 s · 94% left |
-| F4 three rats | 88% · 12 s · 65% left | 100% · 12 s · 67% left | 100% · 11 s · 80% left | 100% · 11 s · 95% left |
-| F4 mole | 83% · 15 s · 65% left | 100% · 15 s · 63% left | 100% · 14 s · 89% left | 100% · 14 s · 95% left |
-| F5 KING first try | 0% | 2% · 51 s · 30% left | 35% · 51 s · 51% left | 95% · 50 s · 72% left |
-| F5 KING prepared | 2% · 36 s · 36% left | 23% · 36 s · 33% left | 78% · 35 s · 61% left | 100% · 36 s · 79% left |
-| F6 three rats | 79% · 14 s · 44% left | 88% · 14 s · 64% left | 96% · 14 s · 73% left | 100% · 12 s · 91% left |
-| F6 mole | 54% · 19 s · 54% left | 88% · 19 s · 65% left | 100% · 18 s · 80% left | 100% · 17 s · 90% left |
-| F8 three rats | 67% · 13 s · 52% left | 88% · 12 s · 68% left | 100% · 13 s · 79% left | 100% · 13 s · 94% left |
-| F8 mole | 29% · 20 s · 33% left | 88% · 18 s · 76% left | 96% · 18 s · 68% left | 100% · 18 s · 90% left |
-| F10 three rats | 63% · 12 s · 61% left | 83% · 12 s · 70% left | 96% · 12 s · 80% left | 100% · 12 s · 87% left |
-| F10 mole | 58% · 18 s · 50% left | 71% · 18 s · 47% left | 92% · 17 s · 69% left | 100% · 16 s · 86% left |
-| F3 Pack Rat | 100% · 6 s · 83% left | 100% · 6 s · 88% left | 100% · 5 s · 95% left | 100% · 5 s · 99% left |
-| F3 Tub Mole | 100% · 13 s · 69% left | 100% · 12 s · 77% left | 100% · 12 s · 86% left | 100% · 12 s · 98% left |
-| F3 Mole Brute, rat | 63% · 19 s · 54% left | 83% · 19 s · 61% left | 100% · 18 s · 81% left | 100% · 17 s · 90% left |
-| F4 Mole Brute, Cheese Rat | 75% · 20 s · 59% left | 100% · 18 s · 66% left | 100% · 18 s · 77% left | 100% · 18 s · 85% left |
-| F4 Tub Mole, Pack Rat | 92% · 16 s · 64% left | 100% · 14 s · 78% left | 100% · 14 s · 86% left | 100% · 13 s · 92% left |
-| F4 Pack Rat, 2 rats | 92% · 12 s · 68% left | 100% · 12 s · 77% left | 100% · 12 s · 85% left | 100% · 9 s · 91% left |
-| F4 Mole Brute, 2 rats | 21% · 18 s · 30% left | 71% · 17 s · 49% left | 88% · 17 s · 71% left | 96% · 16 s · 85% left |
-| F5 2 rats, Cheese Rat | 100% · 13 s · 71% left | 96% · 12 s · 76% left | 100% · 13 s · 76% left | 100% · 13 s · 77% left |
-| F5 Tub Mole, 2 rats | 58% · 16 s · 55% left | 75% · 17 s · 64% left | 100% · 16 s · 68% left | 100% · 16 s · 77% left |
-| F6 Mole Brute, Tub Mole | 29% · 26 s · 29% left | 46% · 25 s · 60% left | 88% · 24 s · 75% left | 100% · 24 s · 78% left |
-| F6 Mole Brute, rat, Cheese Rat | 25% · 22 s · 44% left | 58% · 21 s · 63% left | 88% · 25 s · 60% left | 100% · 24 s · 85% left |
-| F7 Tub Mole, Cheese Rat | 79% · 19 s · 58% left | 92% · 18 s · 66% left | 100% · 20 s · 79% left | 100% · 17 s · 84% left |
-| F7 Tub Mole, Pack Rat, rat | 25% · 18 s · 44% left | 79% · 19 s · 60% left | 100% · 18 s · 68% left | 100% · 18 s · 88% left |
-| F8 Mole Brute, Pack Rat, rat | 21% · 21 s · 34% left | 54% · 21 s · 46% left | 83% · 21 s · 78% left | 100% · 21 s · 82% left |
-| F8 Mole Brute, rat, Cheese Rat | 33% · 22 s · 56% left | 67% · 22 s · 55% left | 92% · 22 s · 67% left | 100% · 21 s · 80% left |
-| F9 Tub Mole, Cheese Rat, rat | 42% · 19 s · 42% left | 75% · 20 s · 61% left | 88% · 20 s · 60% left | 100% · 17 s · 82% left |
-| F9 Mole Brute, Tub Mole, Cheese Rat | 4% · 27 s · 66% left | 33% · 28 s · 40% left | 75% · 27 s · 56% left | 92% · 26 s · 79% left |
-| F10 Tub Mole, Pack Rat, Cheese Rat | 63% · 20 s · 41% left | 83% · 19 s · 49% left | 88% · 20 s · 79% left | 100% · 18 s · 85% left |
-| F10 Mole Brute, Tub Mole, Pack Rat | 0% | 42% · 24 s · 50% left | 67% · 25 s · 68% left | 88% · 24 s · 78% left |
-| F10 Pack Rat, 2 rats | 63% · 13 s · 58% left | 71% · 12 s · 64% left | 100% · 12 s · 74% left | 100% · 12 s · 93% left |
-| Fight | newbie | weak | average | good |
-| F5 Shiver Mole | 88% · 12 s · 64% left | 75% · 11 s · 72% left | 100% · 11 s · 93% left | 100% · 10 s · 100% left |
-| F6 Shiver Mole, 2 rats | 79% · 17 s · 43% left | 58% · 17 s · 53% left | 100% · 17 s · 71% left | 100% · 16 s · 80% left |
-| F7 Shiver Mole, Mole Brute | 17% · 24 s · 81% left | 71% · 24 s · 59% left | 88% · 24 s · 57% left | 100% · 23 s · 85% left |
-| F8 Shiver Mole, Cheese Rat | 71% · 16 s · 50% left | 96% · 18 s · 66% left | 100% · 18 s · 78% left | 100% · 17 s · 82% left |
-| F9 Shiver Mole, 2 rats | 13% · 16 s · 29% left | 67% · 16 s · 40% left | 92% · 15 s · 68% left | 100% · 15 s · 79% left |
-| F10 Shiver Mole, Mole Brute | 13% · 22 s · 47% left | 46% · 22 s · 54% left | 92% · 23 s · 65% left | 100% · 21 s · 88% left |
+| first rat | 100% · 5 s · 99% left | 100% · 6 s · 99% left | 100% · 7 s · 99% left | 100% · 9 s · 100% left |
+| F2 one rat | 100% · 9 s · 86% left | 100% · 9 s · 87% left | 100% · 12 s · 91% left | 100% · 12 s · 98% left |
+| F2 two rats | 100% · 13 s · 80% left | 100% · 13 s · 83% left | 100% · 15 s · 84% left | 100% · 15 s · 96% left |
+| F2 mole | 98% · 15 s · 70% left | 100% · 14 s · 79% left | 100% · 15 s · 87% left | 100% · 17 s · 95% left |
+| F3 two rats | 100% · 11 s · 72% left | 100% · 12 s · 82% left | 100% · 14 s · 89% left | 100% · 13 s · 98% left |
+| F3 three rats | 93% · 15 s · 63% left | 100% · 14 s · 76% left | 100% · 16 s · 89% left | 100% · 17 s · 93% left |
+| F3 mole | 100% · 12 s · 74% left | 100% · 11 s · 89% left | 100% · 10 s · 92% left | 100% · 10 s · 95% left |
+| F3 elite rat | 95% · 18 s · 50% left | 98% · 18 s · 74% left | 100% · 18 s · 86% left | 100% · 17 s · 93% left |
+| F4 three rats | 95% · 13 s · 78% left | 100% · 13 s · 78% left | 100% · 14 s · 80% left | 100% · 15 s · 82% left |
+| F4 mole | 100% · 14 s · 76% left | 100% · 13 s · 87% left | 100% · 13 s · 89% left | 100% · 13 s · 83% left |
+| F4 elite mole | 73% · 26 s · 63% left | 93% · 22 s · 76% left | 98% · 21 s · 81% left | 100% · 20 s · 85% left |
+| F5 three rats | 93% · 14 s · 68% left | 95% · 13 s · 85% left | 100% · 14 s · 83% left | 100% · 16 s · 84% left |
+| F5 mole | 93% · 15 s · 77% left | 100% · 14 s · 85% left | 100% · 13 s · 87% left | 100% · 14 s · 84% left |
+| F6 three rats | 80% · 17 s · 70% left | 93% · 18 s · 73% left | 100% · 19 s · 75% left | 100% · 19 s · 87% left |
+| F6 mole | 85% · 23 s · 64% left | 93% · 21 s · 75% left | 100% · 21 s · 86% left | 100% · 21 s · 89% left |
+| F8 three rats | 70% · 17 s · 65% left | 95% · 17 s · 73% left | 100% · 17 s · 80% left | 100% · 17 s · 94% left |
+| F8 mole | 68% · 25 s · 67% left | 70% · 23 s · 83% left | 95% · 23 s · 87% left | 100% · 20 s · 98% left |
+| F8 elite mole | 8% · 55 s · 18% left | 43% · 52 s · 50% left | 65% · 49 s · 64% left | 83% · 45 s · 81% left |
+| F10 three rats | 50% · 16 s · 61% left | 88% · 15 s · 76% left | 98% · 15 s · 77% left | 100% · 14 s · 98% left |
+| F10 mole | 60% · 25 s · 53% left | 78% · 22 s · 83% left | 88% · 22 s · 85% left | 100% · 18 s · 96% left |
+| F3 Pack Rat | 100% · 7 s · 79% left | 100% · 6 s · 88% left | 100% · 6 s · 92% left | 100% · 5 s · 100% left |
+| F3 Tub Mole | 100% · 10 s · 82% left | 100% · 8 s · 89% left | 100% · 8 s · 95% left | 100% · 7 s · 94% left |
+| F3 Mole Brute, rat | 78% · 18 s · 65% left | 98% · 18 s · 74% left | 100% · 15 s · 87% left | 100% · 17 s · 91% left |
+| F4 Mole Brute, Cheese Rat | 95% · 18 s · 75% left | 100% · 16 s · 83% left | 100% · 17 s · 87% left | 100% · 17 s · 92% left |
+| F4 Tub Mole, Pack Rat | 100% · 14 s · 73% left | 100% · 12 s · 90% left | 100% · 15 s · 91% left | 100% · 15 s · 95% left |
+| F4 Pack Rat, 2 rats | 100% · 13 s · 77% left | 98% · 13 s · 80% left | 100% · 15 s · 84% left | 100% · 14 s · 87% left |
+| F4 Mole Brute, 2 rats | 70% · 19 s · 54% left | 95% · 18 s · 62% left | 98% · 16 s · 87% left | 100% · 17 s · 93% left |
+| F5 2 rats, Cheese Rat | 98% · 14 s · 75% left | 100% · 14 s · 83% left | 100% · 15 s · 82% left | 100% · 12 s · 76% left |
+| F5 Tub Mole, 2 rats | 80% · 18 s · 69% left | 95% · 17 s · 73% left | 100% · 17 s · 75% left | 100% · 15 s · 92% left |
+| F5 Shiver Mole | 100% · 11 s · 77% left | 100% · 10 s · 88% left | 100% · 9 s · 95% left | 100% · 9 s · 97% left |
+| F6 Mole Brute, Tub Mole | 30% · 30 s · 46% left | 75% · 26 s · 75% left | 100% · 25 s · 76% left | 98% · 23 s · 93% left |
+| F6 Mole Brute, rat, Cheese Rat | 50% · 28 s · 52% left | 88% · 26 s · 68% left | 83% · 27 s · 67% left | 100% · 25 s · 76% left |
+| F6 Shiver Mole, 2 rats | 58% · 22 s · 44% left | 78% · 20 s · 70% left | 95% · 22 s · 82% left | 100% · 21 s · 85% left |
+| F7 Tub Mole, Cheese Rat | 68% · 23 s · 72% left | 93% · 20 s · 81% left | 100% · 20 s · 85% left | 98% · 21 s · 75% left |
+| F7 Tub Mole, Pack Rat, rat | 63% · 22 s · 51% left | 80% · 21 s · 63% left | 88% · 23 s · 84% left | 100% · 24 s · 86% left |
+| F7 Shiver Mole, Mole Brute | 33% · 31 s · 46% left | 70% · 28 s · 62% left | 83% · 27 s · 79% left | 98% · 27 s · 85% left |
+| F8 Mole Brute, Pack Rat, rat | 33% · 29 s · 52% left | 60% · 26 s · 56% left | 83% · 25 s · 78% left | 98% · 25 s · 84% left |
+| F8 Mole Brute, rat, Cheese Rat | 20% · 25 s · 61% left | 75% · 26 s · 60% left | 88% · 27 s · 82% left | 100% · 27 s · 85% left |
+| F8 Shiver Mole, Cheese Rat | 80% · 21 s · 60% left | 85% · 19 s · 77% left | 98% · 22 s · 72% left | 100% · 22 s · 79% left |
+| F9 Tub Mole, Cheese Rat, rat | 30% · 24 s · 79% left | 60% · 22 s · 72% left | 93% · 23 s · 73% left | 95% · 21 s · 81% left |
+| F9 Mole Brute, Tub Mole, Cheese Rat | 10% · 27 s · 24% left | 35% · 28 s · 62% left | 75% · 29 s · 72% left | 83% · 27 s · 67% left |
+| F9 Shiver Mole, 2 rats | 43% · 19 s · 57% left | 68% · 18 s · 57% left | 88% · 17 s · 73% left | 98% · 17 s · 89% left |
+| F10 Tub Mole, Pack Rat, Cheese Rat | 63% · 24 s · 64% left | 60% · 20 s · 68% left | 88% · 24 s · 66% left | 85% · 22 s · 80% left |
+| F10 Mole Brute, Tub Mole, Pack Rat | 13% · 28 s · 69% left | 30% · 27 s · 55% left | 75% · 28 s · 70% left | 98% · 23 s · 92% left |
+| F10 Pack Rat, 2 rats | 68% · 16 s · 73% left | 88% · 15 s · 79% left | 100% · 13 s · 82% left | 100% · 13 s · 98% left |
+| F10 Shiver Mole, Mole Brute | 10% · 28 s · 69% left | 33% · 28 s · 53% left | 75% · 25 s · 73% left | 100% · 22 s · 91% left |
+| F5 Burrow King at once | 0% | 2% · 63 s · 7% left | 15% · 70 s · 41% left | 77% · 70 s · 74% left |
+| F5 Burrow King at once, hammer | 0% | 0% | 15% · 79 s · 46% left | 89% · 74 s · 69% left |
+| F5 Burrow King at once, daggers | 0% | 0% | 20% · 69 s · 52% left | 76% · 67 s · 72% left |
+| F5 Burrow King, usual gear | 0% | 7% · 71 s · 29% left | 31% · 68 s · 50% left | 86% · 64 s · 75% left |
+| F5 Burrow King, usual gear, hammer | 0% | 6% · 80 s · 34% left | 22% · 71 s · 55% left | 86% · 66 s · 74% left |
+| F5 Burrow King, usual gear, daggers | 0% | 4% · 75 s · 64% left | 27% · 72 s · 48% left | 83% · 68 s · 71% left |
+| F5 Burrow King, prepared | 4% · 44 s · 45% left | 29% · 40 s · 49% left | 84% · 41 s · 69% left | 100% · 39 s · 86% left |
+| F5 Burrow King, prepared, hammer | 7% · 48 s · 43% left | 32% · 44 s · 58% left | 86% · 46 s · 71% left | 99% · 44 s · 92% left |
+| F5 Burrow King, prepared, daggers | 3% · 45 s · 45% left | 24% · 42 s · 50% left | 89% · 42 s · 78% left | 99% · 38 s · 85% left |
 
-The same fights with one part missing at a time. "Bare" is the pickaxe and the roll with the same stats: enough at the beginning, nearly always too little from floor 8 on, whatever the stats.
+(40 fights a cell, the King 100. The bots like to walk up to a creature with the blow already drawn, so a single rat takes them longer than it takes a player.)
 
-| One part missing | newbie | weak | average | good |
+### Every feature against everything without it (Part 2 of `V2_NEXT.md`, 25 December 2026)
+
+How often the average player wins, of 100, **before → after** the changes of step 7 in `V2_BUILD.md` (60 fights a cell before, 100 after; the same cell measured twice can differ by about 7 either way, so only bigger differences say something). Floor 4: a Mole Brute and two rats. The Burrow King, for somebody well prepared. Floor 9: a Mole Brute, a Pack Rat and a rat, for somebody with the gear of floor 8. Floor 10: a Mole Brute, a Tub Mole and a Pack Rat. The deeper floors were made harder on purpose, so that a missing part can be felt there. Measure it again with `node v2/tools/fightsim.js "P boss" 100` (`P early`, `P middle`, `P late`).
+
+| What he carries | floor 4 | Burrow King | floor 9 | floor 10 |
 |---|---|---|---|---|
-| F4 Mole Brute, 2 rats, no relic | 42% · 19 s · 28% left | 50% · 20 s · 51% left | 83% · 22 s · 57% left | 100% · 19 s · 82% left |
-| F4 Mole Brute, 2 rats, no bottle | 29% · 17 s · 32% left | 63% · 16 s · 35% left | 83% · 17 s · 53% left | 100% · 16 s · 82% left |
-| F4 Mole Brute, 2 rats, no powers | 13% · 22 s · 48% left | 42% · 22 s · 41% left | 96% · 21 s · 61% left | 100% · 20 s · 82% left |
-| F4 Mole Brute, 2 rats, bare | 0% | 4% · 28 s · 10% left | 54% · 27 s · 58% left | 96% · 28 s · 77% left |
-| F6 Mole Brute, Tub Mole, no relic | 0% | 33% · 28 s · 37% left | 83% · 28 s · 60% left | 100% · 28 s · 87% left |
-| F6 Mole Brute, Tub Mole, no bottle | 8% · 25 s · 14% left | 38% · 25 s · 57% left | 75% · 25 s · 64% left | 100% · 24 s · 65% left |
-| F6 Mole Brute, Tub Mole, no powers | 4% · 28 s · 84% left | 29% · 30 s · 36% left | 88% · 29 s · 53% left | 100% · 27 s · 73% left |
-| F6 Mole Brute, Tub Mole, bare | 0% | 4% · 34 s · 100% left | 33% · 40 s · 29% left | 100% · 38 s · 62% left |
-| F7 Tub Mole, Pack Rat, rat, no relic | 13% · 23 s · 39% left | 67% · 21 s · 50% left | 67% · 23 s · 56% left | 100% · 23 s · 72% left |
-| F7 Tub Mole, Pack Rat, rat, no bottle | 21% · 20 s · 33% left | 54% · 19 s · 41% left | 96% · 18 s · 65% left | 92% · 18 s · 70% left |
-| F7 Tub Mole, Pack Rat, rat, no powers | 29% · 22 s · 42% left | 71% · 22 s · 55% left | 88% · 22 s · 69% left | 100% · 21 s · 86% left |
-| F7 Tub Mole, Pack Rat, rat, bare | 4% · 34 s · 9% left | 8% · 27 s · 19% left | 46% · 29 s · 39% left | 96% · 28 s · 72% left |
-| F8 Mole Brute, Pack Rat, rat, no relic | 4% · 25 s · 52% left | 25% · 24 s · 53% left | 50% · 27 s · 41% left | 96% · 25 s · 79% left |
-| F8 Mole Brute, Pack Rat, rat, no bottle | 13% · 21 s · 52% left | 50% · 21 s · 51% left | 88% · 21 s · 51% left | 96% · 20 s · 88% left |
-| F8 Mole Brute, Pack Rat, rat, no powers | 13% · 26 s · 32% left | 33% · 25 s · 53% left | 67% · 25 s · 57% left | 100% · 25 s · 76% left |
-| F8 Mole Brute, Pack Rat, rat, bare | 0% | 0% | 17% · 35 s · 20% left | 79% · 36 s · 57% left |
-| F9 Mole Brute, Tub Mole, Cheese Rat, no relic | 0% | 0% | 46% · 35 s · 58% left | 88% · 34 s · 65% left |
-| F9 Mole Brute, Tub Mole, Cheese Rat, no bottle | 0% | 17% · 29 s · 46% left | 58% · 28 s · 57% left | 83% · 26 s · 72% left |
-| F9 Mole Brute, Tub Mole, Cheese Rat, no powers | 0% | 13% · 37 s · 36% left | 54% · 39 s · 61% left | – |
-| F9 Mole Brute, Tub Mole, Cheese Rat, bare | 0% | 0% | 4% · 55 s · 18% left | – |
-| F10 Mole Brute, Tub Mole, Pack Rat, no relic | 0% | 13% · 32 s · 17% left | 38% · 30 s · 60% left | – |
-| F10 Mole Brute, Tub Mole, Pack Rat, no bottle | 4% · 21 s · 32% left | 21% · 24 s · 38% left | 50% · 26 s · 59% left | – |
-| F10 Mole Brute, Tub Mole, Pack Rat, no powers | 4% · 31 s · 73% left | 17% · 30 s · 40% left | 33% · 33 s · 70% left | – |
-| F10 Mole Brute, Tub Mole, Pack Rat, bare | 0% | 0% | 21% · 46 s · 48% left | – |
-| F7 Shiver Mole, Mole Brute, no relic | 4% · 32 s · 36% left | 8% · 29 s · 15% left | 46% · 29 s · 57% left | 96% · 27 s · 80% left |
-| F7 Shiver Mole, Mole Brute, no bottle | 8% · 25 s · 52% left | 29% · 22 s · 49% left | 58% · 24 s · 56% left | 96% · 23 s · 71% left |
-| F7 Shiver Mole, Mole Brute, no powers | 8% · 26 s · 61% left | 33% · 29 s · 48% left | 88% · 27 s · 60% left | 92% · 26 s · 78% left |
-| F7 Shiver Mole, Mole Brute, bare | 0% | 0% | 21% · 36 s · 40% left | 79% · 37 s · 60% left |
+| everything, Pickaxe | 98 → **98** | 85 → **90** | 92 → **67** | 58 → **75** |
+| the same with the Warhammer | 100 → **97** | 85 → **85** | 82 → **72** | 58 → **62** |
+| the same with the Twin Daggers | 95 → **99** | 77 → **90** | 85 → **61** | 65 → **70** |
+| with the venom edge | 98 → **100** | 88 → **87** | 78 → **75** | 58 → **73** |
+| weapon never sharpened | 98 → **100** | 45 → **65** | 58 → **46** | 23 → **28** |
+| no training at all | 93 → **97** | 17 → **36** | 22 → **25** | 3 → **13** |
+| half the training | 87 → **97** | 50 → **66** | 48 → **49** | 20 → **38** |
+| no Powers | 85 → **95** | 63 → **64** | 73 → **38** | 42 → **61** |
+| no bottle | 85 → **92** | 65 → **57** | 83 → **49** | 62 → **51** |
+| no relics | 93 → **100** | 52 → **23** | 60 → **47** | 40 → **40** |
+| only the Pickaxe and the roll | 57 → **67** | 10 → **0** | 12 → **2** | 13 → **5** |
+| the same, trained twice as much | – → **76** | – → **3** | – → **17** | – → **32** |
+| the same, and a sharper pick (before: twice the training) | 88 → **85** | 83 → **13** | 97 → **20** | 100 → **40** |
+
+| How he plays | floor 4 | Burrow King | floor 9 | floor 10 |
+|---|---|---|---|---|
+| never rolls | 8 → **29** | 0 → **9** | 0 → **0** | 0 → **0** |
+| presses without thinking | 0 → **0** | 0 → **0** | 0 → **0** | 0 → **0** |
+| Pickaxe, only quick blows | 98 → **99** | 78 → **81** | 87 → **60** | 63 → **67** |
+| Pickaxe, only charged blows | 95 → **99** | 83 → **80** | 87 → **64** | 52 → **57** |
+| Warhammer, only quick | 100 → **100** | 92 → **74** | 83 → **60** | 68 → **58** |
+| Warhammer, only charged | 95 → **100** | 88 → **89** | 82 → **63** | 50 → **60** |
+| Daggers, only quick | 90 → **97** | 75 → **78** | 77 → **68** | 67 → **67** |
+| Daggers, only charged | 87 → **100** | 85 → **90** | 62 → **63** | 25 → **63** |
+
+| Powers | floor 4 | Burrow King | floor 9 | floor 10 |
+|---|---|---|---|---|
+| Fireball alone | 97 → **96** | 85 → **87** | 83 → **54** | 68 → **72** |
+| Ground Slam + Fireball | 97 → **100** | 83 → **82** | 83 → **67** | 65 → **75** |
+| Stone Wall + Fireball | 95 → **100** | 97 → **91** | 78 → **58** | 67 → **64** |
+| Venom Cloud + Fireball | 98 → **95** | 78 → **82** | 88 → **64** | 68 → **70** |
+| Lightning + Fireball | 100 → **99** | 92 → **86** | 93 → **64** | 80 → **85** |
+| Smoke Step + Fireball | 97 → **96** | 78 → **86** | 92 → **56** | 65 → **80** |
+| Rock Shield + Fireball | 98 → **96** | 97 → **93** | 92 → **75** | 75 → **77** |
+| Detonate + Fireball | 97 → **100** | 95 → **82** | 87 → **58** | 65 → **75** |
+
+| The one bottle | floor 4 | Burrow King | floor 9 | floor 10 |
+|---|---|---|---|---|
+| none | 85 → **92** | 65 → **57** | 83 → **49** | 62 → **51** |
+| Healing Tonic | 95 → **100** | 77 → **78** | 90 → **67** | 65 → **75** |
+| Berserker Brew | 90 → **97** | 77 → **55** | 87 → **65** | 65 → **76** |
+| Stoneskin | 100 → **100** | 83 → **82** | 88 → **62** | 67 → **65** |
+
+| One relic alone | floor 4 | Burrow King | floor 9 | floor 10 |
+|---|---|---|---|---|
+| none | 93 → **100** | 52 → **23** | 60 → **47** | 40 → **40** |
+| Toad | 98 → **99** | 78 → **41** | 73 → **51** | 53 → **56** |
+| Tally Stick | 92 → **100** | 72 → **35** | 55 → **50** | 60 → **49** |
+| Old Puffball | 90 → **99** | 70 → **25** | 55 → **41** | 42 → **49** |
+| Tuning Fork | 92 → **99** | 55 → **51** | 67 → **53** | 42 → **39** |
+| Foreman's Handbell | 95 → **97** | 48 → **31** | 50 → **59** | 40 → **45** |
+| Brass Ear Trumpet | 95 → **100** | 48 → **36** | 68 → **37** | 38 → **48** |
+| Penitent's Shackle | 100 → **100** | 62 → **26** | 80 → **62** | 65 → **60** |
+| Hand Mirror | 93 → **100** | 73 → **30** | 75 → **56** | 55 → **54** |
+| Coal-Dust Hourglass | 95 → **100** | 65 → **32** | 80 → **58** | 60 → **54** |
+| Gold Tooth | 92 → **99** | 52 → **35** | 62 → **39** | 35 → **54** |
+| Canary in a Cage | 90 → **96** | 40 → **29** | 77 → **49** | 58 → **54** |
+| Leaky Oil Can | 100 → **100** | 77 → **58** | 83 → **59** | 35 → **47** |
+
+| Cursed relics | floor 4 | Burrow King | floor 9 | floor 10 |
+|---|---|---|---|---|
+| three normal ones | 98 → **98** | 85 → **90** | 92 → **67** | 58 → **75** |
+| one of them cursed: Glass Bones | 87 → **96** | 60 → **63** | 77 → **57** | 78 → **52** |
+| one of them cursed: Bad Knee | 55 → **99** | 12 → **84** | 10 → **62** | 2 → **71** |
+| all three cursed, with curses that hurt in the fight | 93 → **95** | 2 → **85** | 7 → **64** | 3 → **27** |
+| all three cursed, with curses that cost something elsewhere | 97 → **100** | 82 → **98** | 92 → **76** | 90 → **91** |
+
+What the table says:
+
+- **The build counts now.** With nothing but the pickaxe he wins two of three fights on floor 4 and hardly any from the King on. Twice the training and a sharper pick bring that to 13, 20 and 40, where normal training with a full belt wins 90, 67 and 75.
+- **Each missing part costs** a clear share from the King on: the relics most at the King (90 to 23), the Powers most on floor 9 (67 to 38), the bottle everywhere from the King on.
+- **Mixing quick and held blows** is a little better than either alone on floors 9 and 10 (on average over the three weapons 68 against 63 and 62) and clearly better than pressing without thinking. Against the King only held blows do just as well (86 against 88), so there is no reason to mix in that one fight yet.
+- **Curses:** Glass Bones costs 10 to 27 of 100, Bad Knee about 5. Three Cursed relics with the worst curses play as well as three normal ones until floor 9 and fall far behind on floor 10 (75 to 27). Three whose price lies outside of the fight win more, as they should.
+- **Still too weak:** the Old Puffball, the Brass Ear Trumpet and the Gold Tooth alone on floor 9; the Berserker Brew against the King; Stone Wall, Smoke Step and Detonate beside the Fireball on floor 9.
+- **The King's gap is too wide:** with the usual gear the average player beats him 31 times of 100 (Warhammer 22, Daggers 27), well prepared 84 (86, 89). Part 4 asks for about 40 and 65.
 
 The healer, 60 fights a cell: somebody who minds it (strikes the wheel back, goes for the rat, stops an eater) against somebody who pays no attention to it (`IGN=1`). Won by newbie, weak, average, good:
 
@@ -274,7 +335,7 @@ The healer, 60 fights a cell: somebody who minds it (strikes the wheel back, goe
 
 So with the pickaxe and the roll alone the rat asks for an answer: a player who has the skill to give one loses about a quarter of his fights more if he doesn't. With two Powers, a bottle and relics the fight is over before the cheese counts: the build is one of the answers. A mouthful gives back about half of a rat and two fifths of a Mole Brute (80 and 240 health at the base numbers, 55 and 150 before); that is what one sees, the wins hardly move with it, because whoever eats does not strike.
 
-The King's goals (`docs/V2_NEXT.md`, Part 4) are about 40 of 100 for the average player on the first try and 65 prepared. He is at about 35 and 78, and gets his last tuning with Part 4.
+The King's goals (`docs/V2_NEXT.md`, Part 4) are about 40 of 100 for the average player with the usual gear and 65 prepared; he gets his last tuning with Part 4.
 
 ## 9. Fight simulator (N1)
 

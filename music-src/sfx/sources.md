@@ -32,6 +32,9 @@
 
 ## vsco/
 
+- `Brass/F Horn/sus/MOHorn_sus_A#1_v2_1.wav`
+- `Brass/F Horn/sus/MOHorn_sus_A#1_v3_1.wav`
+- `Brass/F Horn/sus/MOHorn_sus_D#1_v3_1.wav`
 - `Percussion/BellTree_Stroke2_v1_Sum.wav`
 - `Percussion/Glock/glock_medium_C6.wav`
 - `Percussion/Glock/glock_medium_C7.wav`

@@ -12,7 +12,7 @@ SR=44100;ROOT=os.environ.get('GAME',os.path.dirname(os.path.abspath(__file__))+'
 LIMIT={'always':(-35,-39,-27),'often':(-33,-37,-25),'blow':(-30.5,-36,-22),'now':(-31.5,-35.5,-24),'rare':(-30,-34,-22.5)}
 HOW={'always':'stD stS stM stB stR pick slip anv coin note dig ui bubble',
  'often':'pickP crack rubble land roll swL swM swH guard eff hurt hurtH puff ratA ratH ratD bruA bruC bruH bruD no tic doorO doorC lever lift gate ladr page tock rail good thud perf mole bat stomp chg equip creak knk munch sizz ahh',
- 'blow':'hit hitH hitC cut ham block glance nail parry shbrk splat fireL slam boom bolt zap',
+ 'blow':'hit hitH hitC cut ham block glance nail parry shbrk splat fireL slam boom bolt zap horn',
  'rare':'won lost relic unlock bell lvl joy kinD kinL kinC forge1 tweet meow'}
 OFTEN={k:c for c,l in HOW.items() for k in l.split()}
 # ISO 226, 60 phon: how loud a tone has to be to sound as loud as 60 dB at 1 kHz
