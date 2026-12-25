@@ -1,5 +1,5 @@
 # Builds active/index.html: v2's page (art kit, miner, creatures, World 1 floor) with v2's own game switched off
-# and the active-combat prototype (active/act.js, and its build screen active/bench.js) booted in its place. Run from the repo root: python3 active/build.py
+# and the active-combat prototype (active/act.js) booted in its place. Run from the repo root: python3 active/build.py
 import re,sys
 src=open('v2/index.html',encoding='utf-8').read()
 act=open(sys.argv[1] if len(sys.argv)>1 else 'active/act.js',encoding='utf-8').read()

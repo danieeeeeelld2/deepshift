@@ -110,11 +110,33 @@ Still to look at in Part 2: the Shackle is far too strong against a pack for a b
 
 A child's eye, an artist's and an animator's saw the screen for the first time. A second tap took a thing off the belt: now a tap never takes anything away. In the scene two relics worked at once and nobody knew which did what: only the tapped one works. Practice began before the player had looked: now it waits for his first blow. The animator had 25 notes on the scenes (figures inside each other, blows into the air, rounds that differed, a black curtain between them): the scenes were laid out anew, one by one. A second animator saw the effects themselves and found what came of a thing before the thing: he was stone before he drank, the rats were hurt before the chain had left him, the far creature was poisoned while the cloud was still small. Now each waits for its cause (`aSoon`). Kept for later because they belong to the fight itself: Smoke Step as a low streak of smoke instead of a gliding figure, and gas that leaves his own boots clear.
 
+## Step 3: the same in v2
+
+- **One place for choosing: his belt in the lift house**, on a board on the wall, with everything he really takes along on it. A tap opens the choosing screen of the combat page, with only what he owns. The Forge lost its three kit plates (they did the same job).
+- **Skills and spells are Powers** everywhere: two on the belt, one blue bar that is full at the start. Four came from training, four are in the book of the potion shop.
+- **A station's first medal teaches its move** (it was the third). A move one gets after thirty runs is a move most never see.
+- **One bottle** instead of three pockets, full again after every fight. The Tonic is a present at the first visit to the potion shop, which has the same belt on the wall.
+- **Relics work in the fight and nowhere else**, one of a kind at a time. The third creature he meets always guards one of the three that show at once (toad, oil can, mirror).
+- **Old saves lose nothing:** moves, spells, recipes and relics stay; the belt is filled from what was on it; what the Canary and the Gold Tooth used to earn outside of fights is paid out as a lasting bonus; the ore of the plates comes back.
+- Found on the way: a fight could end as if he had walked away, only because it had moved from its place. Now only somebody who turns his back and walks leaves.
+
+### Measured (16 to 32 fights a cell; won of 100 by a newbie, a weak, an average and a very good player; before -> now)
+
+| | before | now |
+|---|---|---|
+| first rat | 100 100 100 100 | 100 100 100 100 |
+| floor 3, mole | 97 100 97 100 | 81 100 100 100 |
+| floor 4, elite mole | 60 93 100 100 | 38 69 100 100 |
+| floor 5, three rats | 80 100 90 97 | 94 100 94 100 |
+| Burrow King, usual gear | 0 0 27 83 | 0 3 40 90 |
+| Burrow King, well prepared | 7 23 83 97 | 0 17 82 100 |
+| floor 8, elite mole | 30 70 100 100 | 31 44 94 100 |
+
+One bottle instead of three makes big fights harder, so the King was eased (`FHD.g`) until the usual gear wins about 40 of 100 for the average player. The whole table comes with Part 4.
+
 ## Next
 
-1. The same in v2: Powers instead of skills and spells, saves converted (what was learned or bought stays), one place for choosing.
-2. The new creatures live on the floors; a healer; ground one cannot stay on.
-3. The first relic early.
-4. The proof: Part 2, the kid test, and the honest relic test.
+1. The new creatures live on the floors; a healer; ground one cannot stay on.
+2. The proof: Part 2, the kid test, and the honest relic test.
 
 Kept in mind from the critics of the first design: the Powers feel like a wizard's and could become a miner's (a tamping bar, a thrown lantern, a blasting whistle); a kid wants to press something big in the first five seconds; nobody likes to chase a thrower that runs for ever.

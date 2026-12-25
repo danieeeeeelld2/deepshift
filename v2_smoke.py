@@ -83,9 +83,9 @@ with sync_playwright() as p:
 
         # the test menu: a build, then the Burrow King
         pg.click('#tst')
-        pg.click("#tmenu .btn:text-is('Plague')"); wait(300)
-        r['plague'] = X("({w:M.wpn,belt:carried().map(r=>r.k)})")
-        check(r, 'Plague build applied', r['plague'] == {'w': 'dagger', 'belt': ['toad', 'tally', 'puff']})
+        pg.click("#tmenu .btn:text-is('Kit 1')"); wait(300)
+        r['kit'] = X("({w:M.wpn,pe:M.pe,bt:M.bt,belt:carried().map(r=>r.k)})")
+        check(r, 'a ready kit applied', r['kit'] == {'w': 'dagger', 'pe': ['cloud', 'det'], 'bt': 'tonic', 'belt': ['toad', 'tally', 'puff']})
         pg.click('#tst')
         pg.click("#tmenu .btn:text-is('Burrow King')"); wait(1500)
         check(r, 'on floor 5', X("F&&F.D") == 5)
@@ -111,11 +111,13 @@ with sync_playwright() as p:
         pg.screenshot(path=f'{OUT}/{view}_forge.png')
         X("leaveRoom()"); wait(300)
 
-        # a town ask: the smith's three plates, settled in the Forge
-        X("M.ask=null;M.askDone={};M.askNx=0;M.ore[0]=80;M.wpns.hammer=1;M.plq=0"); wait(400)
-        check(r, 'an ask starts', X("M.ask&&M.ask.id") == 'plates')
-        X("enterRoom('forge')"); wait(400)
-        check(r, 'ask settled', X("!!(M.askDone&&M.askDone.plates)&&M.plq===1&&M.ore[0]<60"))
+        # the choosing screen in the lift house: another weapon by a tap, the practice and the way back, and everything is kept
+        X("enterRoom('lift')"); wait(500); X("ktKit()"); wait(700)
+        check(r, 'choosing screen opens', X("!!KT.on&&KT.home!==null"))
+        X("ktGive('w','hammer');ktTry()"); wait(900)
+        check(r, 'practice runs', X("!!(KT.tr&&A&&A.pr&&A.foes.length===2)"))
+        pg.click('#abld'); wait(500); pg.click('#wbgo'); wait(500)
+        check(r, 'back in the lift house', X("!KT.home&&!KT.on&&room&&room.k==='lift'&&scene==='town'&&M.wpn==='hammer'"))
         X("leaveRoom()"); wait(300)
 
         # the Museum hall, full
