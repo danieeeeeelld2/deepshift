@@ -1,0 +1,69 @@
+# The order of the work
+
+> Daniel, 25 December 2026, 13:51 UTC, right after his newest big message: "אל פשוט תשכח את התיקונים הקודמים שאמרתי לך לעשות לפני ההודעה הזאת. תעשה לעצמך תכנון ברור של סדר פעולות" (don't simply forget the earlier corrections I asked for before this message; make yourself a clear plan of the order of things).
+
+This page is that plan: what comes after what, and where every earlier request has its place. What exactly he asked for stands in `V2_WORLD.md` (newest, wins), `V2_NEXT.md` (Parts 3 to 6) and `V2_OPEN.md` (every open request, one line each).
+
+**How a step ends:** checks good, pushed, a few lines in simple Hebrew, a link that opens right there. While something waits for his word, the next step that doesn't depend on it goes on. A step that is done is ticked here the same day. Nothing is dropped silently: whatever falls away is named at the bottom, with the reason.
+
+## A. What was asked before and is nearly ready
+
+| | Step | State |
+|---|---|---|
+| 1 | The corrections of the rule check: a quick second tap never pays and never turns him round at a door, a turned phone in a fight, belt pictures on a slow phone, the King's plate and skulls, the Forge's numbers, one name for the held blow | ✓ pushed 25 December |
+| 2 | The town's mole speaks his own mole language, with a voice and gestures (asked for twice) | being built |
+| 3 | The last of the three lists of the rule check: whatever concerns things that stay | when it arrives |
+
+## B. The world, shown first (his step 1)
+
+| | Step | State |
+|---|---|---|
+| 4 | One page: the drawn map of the first region with its mood, the light of a few regions side by side, two or three unusual fighting places, the ways in and out, what becomes of rigs, lift and floors. **Then his word** | in work |
+
+## C. While he looks at it: earlier requests that the new world doesn't touch
+
+| | Step |
+|---|---|
+| 5 | The Training Hall as one (Part 5 A): the new trainer; dummies of our own instead of the three snowmen; a new Endurance game out of three really different playable ones; every training with a point one can see on him |
+| 6 | The characters: the three directions once more with pictures and one question; the miner's walk with boots that grip the ground |
+| 7 | The houses from outside: Training Hall (no farm), Forge (the fire is its heart), Vault (no chess rook), then the test with covered signs for the others. Two or three ideas each, side by side, together with a few lines on what each house is for. **His word before they are built** |
+
+## D. One small piece of the first region, complete (his step 2, after his word on 4)
+
+| | Step |
+|---|---|
+| 8 | The jump, as good as the roll; the controls always there and no fight view any more (the four cream panels and the last "Fight him" button go the same way); light, depth and air; one fight that the place changes; its music |
+| 9 | Two or three fresh judges on this piece, their one agreed list, a bug check |
+
+## E. The new build, tried small (his step 3)
+
+| | Step |
+|---|---|
+| 10 | Two things that really differ, such as a bow and a turret, in fights that exist. If they change how one plays: about six weapons and four tools, the place of the two Powers and the bottle, two comfortable thumbs. What Part 1 still owed goes here: the kid test ("what do you ignore?"), one part away at a time in real play, nothing that is simply the best, "similar chances, very different fights" |
+| 11 | Then he sees the new build and the relics side by side and decides about the relics (and the curses) |
+
+## F. The rest of the first region, piece by piece (his step 4)
+
+| | Step |
+|---|---|
+| 12 | Its places and who lives there: some leave him alone, some guard their young, some hunt another, some run away; several ways to deal with each; no two fights that one sentence could swap; secrets, each with a principle of its own |
+| 13 | Its boss with a place and a tension of his own. The win rates of Part 4, the price of a lost fight, fighting him again |
+| 14 | The ores (Part 3): Copper, Iron, Gold, Crystal with the gems, Diamond; veins one finds, rigs as something he leaves behind; coins and what they are for in the long run |
+| 15 | The Forge: weapons, real choices, never a duty |
+| 16 | The other houses, one after the other, each with his word first; one new thing at a time from the first minute on (the Start page) |
+| 17 | The mole's expeditions (Part 6) |
+
+## G. The whole once more
+
+| | Step |
+|---|---|
+| 18 | "Could I do without it?" for everything in the game (Part 5 B) |
+| 19 | The old judges and a new one play again; every animation once more, townspeople and animals too; the full bug check on every screen until a round finds nothing |
+| 20 | The next region, and Daniel's own boss where it belongs |
+| 21 | Marketing in depth, in the spirit of the game |
+
+## What rests or falls away since the newest message, and why
+
+- **Rest until step 11** (his words: no new ones, no more balancing): the curses' second round, the weak relics, the eight relics that waited, the lines of Legendary, Mythic and Celestial ones, relics that tie the rigs to a fight.
+- **Not now** (his words): the gamble, an inventory of finds, movement that unlocks.
+- **Changed by the world itself:** floors that are bought, the keys of the lift, the sleeping King's button, floor 6 easing after the King, "floor by floor" for World 1. What was wrong with them is answered in steps 4, 8 and 13.

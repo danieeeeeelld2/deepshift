@@ -2,7 +2,15 @@
 
 Written on 25 December 2026, after going through the whole chat request by request (his words: "go over the whole chat and check that you forgot nothing"). Every line is something he said himself, or something that was promised to him. When a thing is done, take its line out here; when he asks for something that is not built at once, it gets a line here the same day.
 
-The order of the work stands in `V2_NEXT.md`. This file only makes sure that nothing falls out of it.
+The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that nothing falls out of it.
+
+## The world (his newest message, `V2_WORLD.md`), before everything else
+
+- **Show him first, then wait for his word:** a drawn map of the first region with its mood, colour sketches of the light in a few regions, two or three unusual fighting places, how one gets in and out, what becomes of the rigs, the lift and the floors.
+- Then one small piece complete (light, jump, controls that are always there, a fight that the place changes, its music); then two new things for his hands in fights that exist; then the rest of the region with its boss, the Forge, the other buildings (his word on each before it is built), the secrets.
+- His own boss: a dark cave, the miner gets scared, the ground to his left and right falls away until he stands on the last piece with a dark void all round, two glowing yellow eyes light up in the background, then the huge boss shows itself and one fights it across many platforms. A real boss, not an elite; it doesn't have to be the first. **Keep it safe.**
+- Relics and curses rest: no new ones, no more balancing. When the new build stands he sees both and decides. (What was ready for the curses' second round: a test that plays the same belts five ways and measures how a fight is played, and a first set of ideas.)
+- Not now: new ways to move that unlock, an inventory full of finds, the gamble.
 
 ## Waiting for a word from Daniel
 
@@ -14,6 +22,10 @@ The order of the work stands in `V2_NEXT.md`. This file only makes sure that not
 | Three pockets for potions | He liked about three; since the review there is one bottle, and it is full again after every fight |
 | The Miner level and its white circle | Gone since the review of 24 December |
 | His iPhone | Is the magnifier gone, is the beep on leaving gone, how smooth is a fight with three creatures |
+| The sleeping King's button | "Fight him" is the last button that starts a fight. He could stir by himself when somebody comes near, or the button could be the ordinary "Go down", with him lying in the way |
+| Losing twice to the first boss | Then the relics are gone for good, and a boss is meant to take several tries. The King could keep wearing them until he is beaten |
+| Coins after floor 10, Glowcaps, the potion shop | Once everything is bought, what are they for in the long run? |
+| A relic without a fight | He asked for it. Idea: a find in the rock while he digs by hand, together with the ores and the gamble |
 | Older ideas nobody ever turned down | Blast Rig and Conveyor, the Quickdraw potion, Second Wind, the lamp that dazzles a creature, a card to share his gear. Still wanted? |
 
 ## Small steps of their own, next
@@ -23,7 +35,7 @@ The order of the work stands in `V2_NEXT.md`. This file only makes sure that not
 - People in town ask for something again and again, one at a time, and not only once; the trainer and the smith too, and from the lift one hears who wants something.
 - One sentence for each kind of fight, and no two that could be swapped, for the newer groups of floors 6 to 10 as well.
 
-## The build (Part 1), what is left
+## The build (Part 1), what is left (open again since his newest message: what follows holds for weapons, a second hand and tools now, and for the relics only if they stay)
 
 - **The kid test:** fresh judges play as a ten-year-old who skips all text. After an hour: what do you use, what do you ignore, what would you miss? What is ignored gets redesigned or goes.
 - **The honest relic test:** with and without relics. If they could do without, Daniel is told so, with a suggestion.
@@ -31,7 +43,7 @@ The order of the work stands in `V2_NEXT.md`. This file only makes sure that not
 - Still too weak alone: Old Puffball, Brass Ear Trumpet, Gold Tooth; the Berserker Brew against the King; Stone Wall, Smoke Step and Detonate beside the Fireball. Going without both Powers costs too little on floor 10. In the ordinary fights of World 1 a single missing part is hardly felt.
 - A very good player wins too much with the bare pickaxe and twice the training (together with Part 4).
 - Mixing quick and held blows brings nothing for the Twin Daggers, and nothing at the King.
-- Curses whose price lies outside the fight win more everywhere: is that price felt enough?
+- **The curses, second round** (his message of 25 December, 13:16 UTC): normal relics, one cursed relic and all cursed win about equally often, each build for itself, and so does each curse against the others; and each curse changes how one fights. Resting. The rule behind it, "similar chances of winning, very different fights", holds for weapons and tools now.
 - A pack that really surrounds him: today everybody comes from one side.
 - A creature with a readable feint. The curve eases for a floor after a boss.
 - Random belts of five with the twelve relics of today, and a fresh agent who looks for the best belt with nothing but their texts.
@@ -43,7 +55,7 @@ The order of the work stands in `V2_NEXT.md`. This file only makes sure that not
 
 - Copper, Iron, Gold, Crystal (one with the gems, dug only by hand), Diamond. All met early, none a ladder, none ever worthless, each with one broad use and a few of its own. One of them can be traded, but not only that.
 - Whoever needs an ore goes and digs it: a dig by hand brings ore.
-- Rigs are a bonus and not the heart; coins are no treadmill; rigs and better drills are no purchase one has to make.
+- Rigs are a bonus and not the heart; coins are no treadmill; rigs and better drills are no purchase one has to make. (Today a rig, a floor, better drills and a sharper weapon are all bought as soon as the money is there.)
 - The Forge: one weapon tier for each world that looks like its world, and reforging, which gives a weapon a new trait. (He asked twice to respect this.)
 - Shock and other elements (Fire, Soul, Frost) wait for the ores and for World 2.
 

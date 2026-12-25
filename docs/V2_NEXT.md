@@ -1,12 +1,14 @@
 # The big message of 25 December 2026 (night of the 24th, UTC)
 
-Daniel's words, complete and unchanged. **It wins over every older message and document where they disagree** (`V2_ORES.md` and the materials table of `V2_LOOP.md` are out; the plan for the mole's blanket in `V2_LOOP.md` is replaced; the price of a lost fight and the Beam Brace game are open again). What becomes of each part is kept in the table right below.
+> **A newer message stands over this one:** `V2_WORLD.md` (25 December, 13:50 UTC). It opens Part 1 (the build) again and lets relics and curses rest, the new section 2 of Part 2 included. Parts 3 to 6 stay as they are here.
+
+Daniel's words, complete and unchanged. He sent the message twice, at night and again on 25 December at 13:16 UTC; the second one differs from the first in one place only, section 2 of Part 2 (the curses), and it is the second one that stands here. **It wins over every older message and document where they disagree** (`V2_ORES.md` and the materials table of `V2_LOOP.md` are out; the plan for the mole's blanket in `V2_LOOP.md` is replaced; the price of a lost fight and the Beam Brace game are open again). What becomes of each part is kept in the table right below.
 
 | Part | State |
 |---|---|
 | The step in hand first: the live combat in the mine | see `V2_REVIEW.md`, group E |
 | 1. The build: Powers, bottles, a dozen relics, a build screen that shows | in work, see `V2_BUILD.md`. Step 1, one fight with two Powers, one bottle and one relic, and the same fight without: built. Step 2, the choosing screen that shows things live, eight Powers and twelve relics, on the combat page: built. Step 3, the same in v2: built. Step 4, the Tub Mole and the Pack Rat live on the floors: built. Step 5, the Cheese Rat heals the others with its wheel: built. Step 6, the Shiver Mole and its hot coals, ground one can't stay on: built. Step 7, what the tests of Part 2 changed: built. Next: the proof by people who have never seen it |
-| 2. Every feature against everything without it | first full round done, 25 December: what it changed is step 7 in `V2_BUILD.md`, the numbers before and after are in `V2_BALANCE.md`. Again after every later change |
+| 2. Every feature against everything without it | first full round done, 25 December: what it changed is step 7 in `V2_BUILD.md`, the numbers before and after are in `V2_BALANCE.md`. Again after every later change. **His second message (13:16 UTC) has a new section 2, the curses: similar chances of winning, very different fights. In work, before everything after it** |
 | 3. The ores: Copper, Iron, Gold, Crystal, Diamond | after that |
 | 4. The bosses: win rates that fall, gear and skill both needed | a rule from now on; the Burrow King measured again with Part 1 |
 | 5. The Training Hall, then "could I do without it?" for the whole game | after Part 3 |
@@ -150,12 +152,37 @@ Look at how often they win, how long it takes, how much health is left, and whet
 
 *A first quick look at the combat page (30 fights each, an average computer player):* against the stronger King, pickaxe and roll alone never won, and full builds won most of the time. In the ordinary fights there was hardly any difference. So start there.
 
-### 2. Normal relics against cursed ones
+### 2. Normal relics, cursed relics, and every curse
 
-Run the same builds three ways: no relics, normal relics, and **all of them cursed.**
-- A cursed build should be stronger and more dangerous: great moments, and a real price that you feel.
-- If all-cursed simply wins more everywhere, the curses don't hurt enough. If it nearly always loses, nobody will dare to wear them. Fix what's off.
+Run the same builds five ways: no relics, normal relics, one cursed relic, **all of them cursed with a different curse on each,** and each curse alone.
+
+**Daniel's rule: similar chances of winning, very different fights.** Both halves count, and one without the other is a failure.
+- **Similar chances.** Normal relics, one cursed relic and all cursed should win about equally often with the same build and player, within about 10 points. The same goes for the curses among themselves. If they don't, adjust towards that. Playing without relics stays clearly weaker, as in section 1.
+- **Each one changes how you play.** Don't get to equal numbers by making things small. A curse or relic that hardly does anything is balanced by itself, and it's worth nothing. Each needs a role big enough that you fight differently because of it: where you stand, when you roll, when you strike, what you save for later.
+- **Check both.** Next to the win rate, measure how differently the fight was played: rolls, charged blows, powers used, time, health lost. If the win rate is equal and the fight looks the same too, make that thing bigger first, and only then balance it again.
+- A cursed relic keeps its great moments. What pays for them is a real problem in the fight, so the total comes out even.
 - One cursed relic in a normal build should be a tempting, difficult choice.
+
+*A first run on the combat page, before your new relics* (5 example builds against the King in rounds 6 to 11, an average computer player, 40 fights per build in each row, so give or take 5 points or so):
+
+| The belt | Wins out of 100 |
+|---|---|
+| No relics | about 12 |
+| Normal relics | about 56 |
+| All cursed, all with Glass Bones (the only curse on the page) | about 77 |
+| All cursed, a different one of the eight planned curses on each | about 80 |
+| All cursed, a different curse on each, and all of them felt in the fight | about 68 |
+| One cursed relic, with a planned curse | about 68 |
+| One cursed relic, with a curse felt in the fight | about 51 |
+
+What it shows:
+- **Different curses alone don't fix it.** Of the eight planned ones, only Glass Bones and Leaden Boots do anything during this fight. The other six are free strength in it. A price paid outside the fight is fine, but then the relic can't be a free win inside.
+- **One cursed relic with a curse you feel is already about even.** The trouble starts when they pile up, because the strength multiplies and the prices don't.
+- **The strength itself is part of the problem.** Two cursed builds beat the King in 10 to 18 seconds, before any curse had time to matter. With normal relics, the same builds took 41 and 86 seconds. So look at the cursed Shaving Mirror and Penitent's Shackle first: cursed should mean a wilder rule, not a much bigger number.
+- **It's uneven between builds.** With curses that are all felt in the fight, the venom daggers won only 20 of 100 and the hammer builds more than 85. The average hides that, so balance each build, not only the average.
+- **Leaden Boots (one roll instead of three) hardly hurt** the computer player. Check with real play whether it does.
+
+For the row "felt in the fight" I used Glass Bones, Leaden Boots and three quick inventions: healing potions don't work, creatures attack faster, and mana comes half as fast. They were only for the test. Don't build them because they're written here: find better ones.
 
 ### 3. Charged blows and quick blows
 

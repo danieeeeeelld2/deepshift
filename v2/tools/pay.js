@@ -1,0 +1,39 @@
+// A quick second tap never buys anything: every thing with a price in the Forge and in the potion shop gets one tap, and then, set up alike, two quick ones. Both must cost the same.
+// Then, once he has had time to read the new tag, a tap there works again. The same for a rig (Build turns into Upgrade under the finger, Lv 10 into a stride that costs far more), and for a door:
+// two quick taps on it go in and do nothing more, and two on the way back only go out.
+//   node v2/tools/pay.js [P|L|all] [--html file]
+// Every line begins with ok or BAD; the last one is ALL GOOD or the number of BAD lines.
+const {chromium}=require('playwright'),path=require('path');
+const A=process.argv.slice(2),i=A.indexOf('--html'),html=i<0?path.join(__dirname,'..','index.html'):path.resolve(A.splice(i,2)[1]),view=A[0]||'all',VIEWS={P:[390,844],L:[844,390]};
+const RICH="M.fl={};rDirty=true;M.coins=1e9;M.gems=1e5;M.ore=[1e5,1e5,1e5,1e5];M.ing.glow=99;M.sk=[];M.spl={};M.pe=[];M.rcp={};M.bt=null;M.wpns={pick:1,hammer:1};M.wpn='pick';M.wlv={};M.inf={};M.forge.steel=0;",MONEY='JSON.stringify([M.coins,M.gems,M.ore,M.ing.glow])',HAS='JSON.stringify([M.wpns,M.wpn,M.wlv,M.inf,M.forge.steel,M.spl,M.rcp,M.pe,M.bt])';
+// (his rigs earn on while he taps: a few hundred coins and a little ore; the cheapest price is thousands of coins or ten of an ore)
+const same=(a,b)=>{const p=JSON.parse(a).flat(),q=JSON.parse(b).flat();return p.every((v,i)=>Math.abs(v-q[i])<(i?1:2500))};
+let bad=0;const say=(ok,...a)=>{if(!ok)bad++;console.log(ok?'ok ':'BAD',...a)};
+(async()=>{const br=await chromium.launch(),jobs=[];for(const v of view==='all'?['P','L']:[view])for(const r of ['forge','potions','rig',...['forge','apoth','train','vault','lift','museum'].map(k=>'door '+k)])jobs.push([v,r]);
+  await Promise.all([0,1,2,3].map(async()=>{let j;while(j=jobs.shift()){const [v,room]=j,[width,height]=VIEWS[v],ctx=await br.newContext({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await ctx.newPage(),X=c=>p.evaluate(c=>__t.X(c),c),err=[];p.on('pageerror',e=>err.push(e.message));
+    let up=false;const open=async()=>{if(up&&!await X('!!KT.home')){await X(RICH+"window.__rk=room.k;leaveRoom(true);enterRoom(window.__rk);1");await p.waitForTimeout(450);return}up=true;await p.goto('file://'+html+'?test&go='+room);await p.waitForFunction(()=>window.__t&&document.fonts.status==='loaded');await p.waitForTimeout(500);await X(RICH+"enterRoom(room.k);1");await p.waitForTimeout(700)},
+      // the places with a price: [what it does, x, y]
+      list=()=>X("HOT.filter(h=>/rackTap|steelBuy|basketTap|apTapPot|apSeal/.test(h.fn)).map(h=>[h.x+h.w/2,h.y+h.h/2])");
+    if(room==='rig'){await p.goto('file://'+html+'?test&go=mine');await p.waitForFunction(()=>window.__t&&document.fonts.status==='loaded');await p.waitForTimeout(500);await X("window.__calm=1;M.wd={};CR=null;M.tutF=1;SAY=null;hintTick=()=>{};1");
+      const btn=()=>p.evaluate(()=>{const b=document.querySelector('#panel [data-a=build],#panel [data-a=up]');if(!b||document.getElementById('panel').classList.contains('hide'))return null;const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
+      const run=async(lv,ms)=>{await X(`R.cash=1e12;F.veins[1].lv=${lv};M.fl[F.D][1][2]=${lv};P.x=F.veins[1].x-1.2;rDirty=true;updPanel();1`);let q;for(let k=0;k<30&&!(q=await btn());k++)await p.waitForTimeout(80);await p.waitForTimeout(700);q=await btn();await p.touchscreen.tap(...q);if(ms){await p.waitForTimeout(ms);await p.touchscreen.tap(...q)}await p.waitForTimeout(150);return X('F.veins[1].lv')};
+      say(await run(0,70)===1,v,'rig: two quick taps on Build build it and no more');say(await run(0,750)===2,v,'rig: a tap a little later upgrades it');say(await run(4,70)===6,v,'rig: from level to level as fast as he taps');say(await run(9,70)===10,v,'rig: but not on into the next stride');say(await run(10,750)>11,v,'rig: a stride a little later is a stride');
+      if(err.length)say(0,v,room,err[0]);await ctx.close();continue}
+    // a door: two quick taps on "Enter" go in and stay there, two on "Back to town" go out and stay there, wherever on the button they land; also when the first picture of the new place takes long, as on a slow phone
+    if(room.startsWith('door')){const k=room.slice(5);await p.goto('file://'+html+'?test&go=town');await p.waitForFunction(()=>window.__t&&document.fonts.status==='loaded');await p.waitForTimeout(400);
+      await X(RICH+"M.askNx=1e18;townSay=()=>{};SAY=null;M.unl={str:1,agi:1,app:1,end:1};window.__er=[enterRoom,enterHall,leaveRoom,leaveHall];window.__slow=0;const slw=i=>(...a)=>{window.__er[i](...a);const t=performance.now();while(performance.now()-t<window.__slow);};enterRoom=slw(0);enterHall=slw(1);leaveRoom=slw(2);leaveHall=slw(3);1");
+      const cdp=await ctx.newCDPSession(p),T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]}),later=(ms,f)=>new Promise(r=>setTimeout(r,ms)).then(f),two=(x,y)=>Promise.all([T('touchStart',x,y),later(30,()=>T('touchEnd')),later(100,()=>T('touchStart',x,y)),later(130,()=>T('touchEnd'))]),
+        box=s=>p.evaluate(s=>{const b=document.querySelector(s);if(!b||!b.offsetWidth||b.closest('.hide'))return null;const r=b.getBoundingClientRect();return [r.left,r.top,r.width,r.height]},s),there="[room?room.k:scene==='hall'?'museum':scene,!!mg,!!KT.home].join()";
+      for(const slow of [0,700]){const in_=[],out=[];const m0=await X(MONEY);
+        for(const f of slow?[.12,.88]:[.12,.5,.88]){await X(`window.__slow=0;if(room)leaveRoom(true);if(scene==='hall')leaveHall();P.x=TOWN.B.find(b=>b.k==='${k}').x;1`);let q;for(let i=0;i<30&&!(q=await box('#panel [data-a=enter]'));i++)await p.waitForTimeout(60);if(!q){in_.push('no button to go in');continue}
+          await p.waitForTimeout(560);await X('window.__slow='+slow+';1');await two(q[0]+q[2]*f,q[1]+q[3]/2);await p.waitForTimeout(260+slow);in_.push(await X(there));
+          if(in_[in_.length-1]!==k+',false,false')continue;await p.waitForTimeout(450);const b=await box('#back');if(!b){out.push('no way back');continue}await two(b[0]+b[2]*f,b[1]+b[3]/2);await p.waitForTimeout(260+slow);out.push(await X(there))}
+        const a=in_.every(o=>o===k+',false,false'),z=out.every(o=>o==='town,false,false'),n='door '+k+(slow?' on a slow phone':'');say(a&&same(await X(MONEY),m0),v,n+': two quick taps go in and do nothing more',a?'':in_.join(' '));say(z&&out.length>0,v,n+': two on the way back go out and do nothing more',z?'':out.join(' '))}
+      if(err.length)say(0,v,room,err[0]);await ctx.close();continue}
+    await open();const n=(await list()).length;if(n<4)say(0,v,room,'only',n,'things with a price');
+    for(let i=0;i<n;i++){const run=async twice=>{await open();let L=await list();for(let k=0;k<20&&L.length<n;k++){await p.waitForTimeout(100);L=await list()}const [x,y]=L[i],m0=await X(MONEY),h0=await X(HAS);await p.touchscreen.tap(x,y);if(twice){await p.waitForTimeout(70);await p.touchscreen.tap(x,y)}await p.waitForTimeout(120);const m1=await X(MONEY),h1=await X(HAS);await p.waitForTimeout(700);await p.touchscreen.tap(x,y);await p.waitForTimeout(150);const m2=await X(MONEY),h2=await X(HAS),kt=await X('!!KT.home');return {x,y,m0,h0,m1,h1,m2,h2,kt}};
+      const a=await run(0),b=await run(1);say(same(a.m1,b.m1),v,room,`thing ${i+1} at ${Math.round(a.x)},${Math.round(a.y)}: two quick taps cost what one costs`,same(a.m1,b.m1)?'':a.m1+' and '+b.m1);
+      if(room==='potions'&&!i)continue;// the Tonic: free, and it hangs on his belt after the first tap
+      say(b.h2!==b.h1||!same(b.m2,b.m1)||b.kt,v,room,`thing ${i+1}: a tap a little later works again`)}
+    if(err.length)say(0,v,room,err[0]);await ctx.close()}}));
+  await br.close();console.log(bad?bad+' BAD':'ALL GOOD');process.exit(bad?1:0)})();

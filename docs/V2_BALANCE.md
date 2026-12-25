@@ -1,6 +1,6 @@
 # Deepshift v2: balance table (Slice A)
 
-Every number here is read from `v2/index.html`, as of 23 Dec 2026. Where a number was measured (the economy sim or the fight bot), the section says how.
+Every number here is read from `v2/index.html`. Where a number was measured (the economy sim or the fight bot), the section says how. **What holds for the fights of today stands in "The fights in the mine since 25 December 2026" and in what follows it.** Sections 4, 9, 10 and 11 describe the fights before that day (breath, guard and parry, the chain, mana, three pockets); they are kept as history, nothing in them is in the game any more.
 
 ## 1. Pacing
 
@@ -36,16 +36,12 @@ Since 24 December 2026 everything in a fight is counted in tens (health, a hit, 
 | Stat | Formula |
 |---|---|
 | HP | 1,000 × (1 + 0.07 × Endurance); the same step every level since 25 December 2026 (it was 1.07^Endurance) |
-| Damage per hit | weapon damage × (1 + 0.05 × Strength) × (1 + 0.12 × hones) (it was 1.05^Strength). A plain blow has no luck in it: it is the number on the station. |
-| Time between hits | weapon cycle ÷ 1.15, never under 0.18 s; the same for everybody |
-| Perfect-parry window | 0.2 s (relics can widen it, at most 0.55 s); the same for everybody. A guard lasts 0.55 s + the window; a hit inside the window is a perfect parry (no damage, the breath back, the creature reels open, and your next strike is a counter); later in the guard it's a block (a third of the blow, half of a heavy one). |
-| Breath | 5 pips; see §4. |
-| Crit chance | 10% for everybody, relics add to it, at most 60%. A perfect tap on the ring and a counter are always crits. Crits deal ×2.2. |
+| Damage per hit | weapon damage × (1 + 0.05 × Strength) × (1 + 0.12 × hones) (it was 1.05^Strength). A plain blow has no luck in it: it is the number on the station. The Forge's tags say the same number for each weapon (`hitT`), and one word for how fast it strikes. |
+| Crit | never by luck: the blow after a Perfect (a roll in the last instant, a blow knocked aside), and every blow while the Gold Tooth's light lasts, deals ×2. A held blow on somebody who is stuck, and the blow out of the Smoke Step, deal ×9 (the Pickaxe's held blow ×14) |
 | Loot | Gems from creatures × 1.05^Appraisal; what is left over from a whole gem is kept for the next creature. The chance that a creature is an elite is 1 in 12 for everybody. |
-| Medals | Each medal in a stat's game adds 2% to that stat's level everywhere. |
-| Potions | Three pockets. A potion costs 1 breath, and 6 s pass before the next one (see §10). |
+| Bottle | One on his belt, full again after every fight |
 
-## 4. Weapons, skills and creatures
+## 4. Weapons, skills and creatures (history: the fights before 25 December 2026)
 
 Rebuilt in N1 (Daniel's playtest: "too easy, and it feels forced"). There are no locks: no creature is ever immune until you make the "right" move. A move is good when it pays off at that moment. See §9 for the simulator that tuned these numbers.
 
@@ -144,15 +140,15 @@ Each relic's number by label. Common, Rare, Epic, Legendary, Mythic and Celestia
 
 | | Pickaxe Strike | Cart Run | Ore Sort | Beam Brace |
 |---|---|---|---|---|
-| Raises | Strength: every blow in a fight, ×1.05 a level | Agility: the coins of every blow at the rock, ×1.04 a level | Appraisal: the gems of beaten creatures, ×1.05 a level | Endurance: health, ×1.07 a level |
+| Raises | Strength: every blow in a fight, +5% of a new miner's blow a level | Agility: the coins of every blow at the rock, ×1.04 a level | Appraisal: the gems of beaten creatures, ×1.05 a level | Endurance: health, +7% of a new miner's health a level |
 | XP a minute (a decent player) | 310 | 315 | 325 | 300-330 |
 | Bronze / Silver / Gold | 15 / 35 / 60 hits | 200 / 500 / 800 m | 15 / 50 / 120 | 25 / 70 / 150 points |
-| Gold teaches | Ground Slam | Smoke Step | the eye: tap a waiting elite and the miner says which relic it carries | Rock Shield |
+| The first medal teaches | Ground Slam | Smoke Step | the eye: tap a waiting elite and the miner says which relic it carries | Rock Shield |
 | Opens by itself on | floor 1 | floor 2 | floor 5 | floor 3 |
 
 - **Beam Brace** (since 2026-12-24 without a ring): cracks open in the rock and grow; one that bursts ends the run. He has four beams, each stays up 4.6 s. Points: 1 for a crack, 3 for two on one beam, 6 for three, 10 for four. The first two open close together right at the start; after that 0.8 new cracks a second, 0.045 more every second, at most 4.5; a crack takes 6.2 s to burst at the start and never less than 3.6 s; every 9 to 13 s (first after 15 s) the mountain pushes and 3 to 5 open at once. XP is 1.5 a point, so the numbers on the board go together. Measured with bots (median points): someone slow who covers one crack at a time 40, a beginner about 55, a decent player 143, one who waits for three 152, a very good one about 180, and someone very fast who covers every crack the moment it opens only 39: speed alone doesn't do it, joining cracks does.
 - **Why these four, and why they never run out** (Daniel, 24 December 2026: nobody wants to walk ever faster). Speed, chances and time windows end, so none of them is trained any more; every blow, every dig, every gem and every bit of health is worth a share more with each level, as creatures grow by a share with each floor. Endurance rises faster than Strength, or it would never be the right choice (a harder blow also ends the fight sooner); Agility rises slower, or his hands would leave the rigs behind. Three designers and two judges who had not seen the game worked on it.
-- XP for the next level: 36 × 1.17^level up to Lv 20 (832), and from there the same 832 for ever. Part of a level counts, so every run moves the number. A decent player makes about 300 XP a minute: after 10 good runs Lv 17 (hit ×2.3, health ×3.2, dig ×2, gems ×2.3), after 100 about Lv 50 (×11, ×29, ×7, ×11); from Lv 20 on every run adds the same share, about 1.5 to 2.5%.
+- XP for the next level: 36 × 1.17^level up to Lv 20 (832), and from there the same 832 for ever. Part of a level counts, so every run moves the number. A decent player makes about 300 XP a minute: after 10 good runs Lv 17 (hit ×1.85, health ×2.2, dig ×2, gems ×2.3), after 100 about Lv 50 (×3.5, ×4.5, ×7, ×11). Since 25 December 2026 Strength and Endurance add the same step every level, so that training supports a build and never replaces it; coins and gems still grow by a share of what he has.
 - Medals are for the pride of it. The gates of before (no level past 10, 20 and 30 without Bronze, Silver and Gold) and the hidden +2% a medal are gone: whoever couldn't win Gold got nothing for any later run.
 - The first dig after a run of Cart Run that moved the number shows it ("More coins!").
 - An older save is taken over once (`oldTrain`): whatever its levels gave in a fight, at the rock, in gems and in health, it has at least that now. What was trained when training still sold coins stays in `M.tc` and `M.tr`, the drills' old extra for hand digging in `M.tp`.
@@ -172,11 +168,10 @@ Each relic's number by label. Common, Rare, Epic, Legendary, Mythic and Celestia
 
 ## 8. Town asks
 
-One at a time, 90 seconds apart, never on a timer.
+One at a time, never on a timer. For now there is only one (the smith's went with the kit plates he paid with); more of them are on the list in `V2_OPEN.md`.
 
 | Who | Asks | Reward |
 |---|---|---|
-| The smith | 60 Copper (once you own a second weapon) | the three kit plates on the rack: a whole kit saved, and put on in one tap |
 | The lift man | win a fight on floor 2 (after the first fight) | one relic roll, as an elite's |
 
 ## The fights in the mine since 25 December 2026 (the live combat)
@@ -350,7 +345,7 @@ So with the pickaxe and the roll alone the rat asks for an answer: a player who 
 
 The King's goals (`docs/V2_NEXT.md`, Part 4) are about 40 of 100 for the average player with the usual gear and 65 prepared; he gets his last tuning with Part 4.
 
-## 9. Fight simulator (N1)
+## 9. Fight simulator (N1) (history: the fights before 25 December 2026)
 
 `v2/tools/fightsim.js` runs fights in the game's own code, 60 steps a second of fight time, many at once. Run `node v2/tools/fightsim.js` (or add a filter such as `King`).
 
@@ -448,7 +443,7 @@ What it shows:
   The creatures themselves did not change ("No move" is the same). The old Ground Slam was worse than nothing here, because it took three breaths. Rock Shield is the strongest answer to a single hard hitter, as it was before.
 - **Not modelled:** the relic trios beyond these three builds, curses, and Second Wind. They're for Daniel to try from the test menu.
 
-## 10. Potions and spells (N4)
+## 10. Potions and spells (N4) (history: the fights before 25 December 2026)
 
 **Potions** sit in 3 pockets. A recipe is paid for once; from then on the bottle is his, and every pocket is full again after every fight (24 December 2026: a price for every bottle was a chore and no choice). So the choice is which three he carries. A sip costs 1 breath, and the pockets share a 6 s cooldown.
 
@@ -509,7 +504,7 @@ The Fireball ends a fight sooner, the Wall ends it healthier. Against four rats 
 - **Every row stays within reach of the others.** No potion or spell is required, and no single choice wins everything.
 - **The relic build is still what makes the King safe:** 95-100% with or without potions. Potions and spells make it faster (45 s against 56 s).
 
-## 11. Things to watch in a real playtest
+## 11. Things to watch in a real playtest (history: the fights before 25 December 2026)
 
 - Whether the pockets get used, or sit full because each sip costs breath. If players never drink, lower the breath cost to 0 for the Tonic.
 - Whether players save mana for Lightning or spend it on Fireballs as it comes. Both should feel right at different moments.
