@@ -13,32 +13,23 @@
    v2/index.html and writes active/index.html. Rebuild after v2's art changes.
    ===================================================================================== */
 save=function(){};
-/* ---- the relics as they work here: two strengths each, no labels ---- */
 POT.quick={n:'Quickdraw',c:'#e8f070',d:'For 15 seconds you strike a third faster.'};// only in this fight: v2's shop no longer sells it
-const ASK=SKILL,ASP=SPELL,APT=POT;// the workbench's names for the game's own tables
-// v: [normal (Epic), cursed]
-const ARL={toad:{v:[3,5],d:v=>`Every strike adds ${v} venom.`},tally:{v:[8,5],div:1,d:v=>`Every ${v}th strike doubles the venom and Cuts on what it hits.`},
-  puff:{v:[160,300],d:v=>`When a poisoned creature dies, ${v}% of its venom jumps to the nearest one.`},fork:{v:[50,100],d:v=>`Perfect rolls are ${v}% easier to time.`},
-  bell:{v:[70,140],d:v=>`A Perfect rings it: your last skill casts again, free, at ${v}% strength.`},trumpet:{v:[35,150],d:v=>`Free skills always crit, and hit ${v}% harder.`},
-  shackle:{v:[25,50],d:v=>`+${v}% damage for each cursed relic you carry.`},mirror:{v:[80,200],d:v=>`Copies the relic after it, at ${v}% strength.`},
-  hglass:{v:[9,15],d:v=>`Once a fight, below 30% health, creatures slow to half speed for ${v} seconds, and every strike crits.`},tooth:{v:[30,60],d:v=>`Crits hit ${v}% harder for each relic you carry.`}};
-const ARK=Object.keys(ARL);
 // five kits to try quickly, by link only (?go=bench&kit=1 to 5): the game itself never names or suggests a build
 const ABLD=[
-  {w:'dagger',e:'venom',sk:['smoke','det'],sp:['cloud','fire'],pk:['quick','skin','tonic'],r:['toad','tally','puff']},
-  {w:'hammer',e:'sharp',sk:['shield','slam'],sp:['wall','bolt'],pk:['skin','tonic','tonic'],r:['fork','bell','trumpet']},
-  {w:'pick',e:'sharp',sk:['slam','smoke'],sp:['fire','bolt'],pk:['bers','tonic','tonic'],r:['mirror','tooth','fork','bell']},
-  {w:'hammer',e:'venom',sk:['slam','shield'],sp:['wall','fire'],pk:['bers','skin','tonic'],r:['mirror','shackle','toad!','tally!']},
-  {w:'pick',e:'sharp',sk:['slam','smoke'],sp:['fire','bolt'],pk:['bers','quick','bers'],r:['hglass','tooth','fork!','bell']}];
+  {w:'dagger',sp:['cloud','det'],pk:['quick'],r:['toad','puff','oilcan']},
+  {w:'hammer',sp:['shield','slam'],pk:['skin'],r:['shackle','fork','trumpet']},
+  {w:'pick',sp:['slam','fire'],pk:['tonic'],r:['oilcan','tally','mirror']},
+  {w:'hammer',sp:['wall','fire'],pk:['bers'],r:['mirror','shackle','hglass']},
+  {w:'pick',sp:['smoke','bolt'],pk:['tonic'],r:['bell','tooth','fork','canary']}];
 const AVS={duo:{n:'Rat and Brute',d:'A Tunnel Rat, then a Mole Brute.'},pack:{n:'Rat pack',d:'Four rats from both sides. They take turns to bite.'},elite:{n:'Elite Brute',d:'Tougher, and it swipes twice.'},king:{n:'Burrow King',d:'The guardian of World\u00a01. He digs under you and calls rats.'}};
-const LDEF={w:'pick',e:'sharp',sk:['slam','shield'],sp:['fire','bolt'],pk:['tonic','bers','skin'],r:[],vs:'duo'};
-LO=JSON.parse(JSON.stringify(LDEF));// a ?go= link (duo, pack, elite, king) starts its fight at once, with this build, and leaves the saved one alone.
+const LDEF={w:'pick',sp:['slam','fire'],pk:['tonic'],r:['oilcan'],vs:'duo'},ltake=(q,d)=>{const f=(k,T,n)=>(Array.isArray(q[k])?q[k]:d[k]).map(v=>String(v).replace('!','')).filter((v,i,L)=>T.includes(v)&&L.indexOf(v)===i).slice(0,n);return {w:AW[q.w]?q.w:d.w,e:'',sk:[],sp:f('sp',KTALL.pw(),2),pk:f('pk',KTALL.pk(),1),r:f('r',KTALL.r(),5),vs:AVS[q.vs]?q.vs:d.vs}};
+LO=ltake({},LDEF);// a ?go= link (duo, pack, elite, king) starts its fight at once, with this kit, and leaves the saved one alone.
 // &w=pick, hammer or dagger puts that weapon in his hands. ?go=out starts with one health and ?go=won with creatures of one health: they lead straight to the sign at the end.
-// ?go=bench opens the workbench; &kit=1 to 5 lays one of the kits above on it, and works with a fight's link too
-if(GO){const Q=new URLSearchParams(location.search),w=Q.get('w'),b=ABLD[Q.get('kit')-1];if(b)LO=JSON.parse(JSON.stringify(b));LO.vs=AVS[GO]?GO:'duo';if(AW[w])LO.w=w;
-  // &sp=cloud, &sk=det, &e=venom put that spell, skill or edge first; with a spell he starts with all his mana
-  const S=(k,T)=>{const v=(Q.get(k)||'').split(',').filter(q=>T[q]);if(v.length)LO[k]=[...v,...LO[k].filter(q=>!v.includes(q))].slice(0,2);return v.length};S('sk',ASK);if(S('sp',ASP))AQ.mana0=100;if(AEDGE[Q.get('e')])LO.e=Q.get('e')}else try{const q=JSON.parse(localStorage.getItem('deepshift-active-build')||'null');if(q&&AW[q.w]&&AEDGE[q.e]&&AVS[q.vs])LO={w:q.w,e:q.e,vs:q.vs,sk:(q.sk||[]).filter(k=>ASK[k]).slice(0,2),sp:(q.sp||[]).filter(k=>ASP[k]).slice(0,2),pk:(q.pk||[]).filter(k=>APT[k]).slice(0,3),r:(q.r||[]).filter(k=>ARL[k.replace('!','')]).slice(0,5)}}catch(e){}
-const aSave=()=>{if(!GO)try{localStorage.setItem('deepshift-active-build',JSON.stringify(LO))}catch(e){}};
+// ?go=bench opens the choosing screen; &kit=1 to 5 lays one of the kits above on it, &sp=cloud,det, &pk=skin and &r=toad,puff pick single things; they work with a fight's link too
+if(GO){const Q=new URLSearchParams(location.search),b=ABLD[Q.get('kit')-1]||LDEF,L=k=>Q.get(k)===null?b[k]:Q.get(k).split(',');LO=ltake({w:Q.get('w')||b.w,sp:L('sp'),pk:L('pk'),r:L('r'),vs:GO},LDEF);
+  // &own=1 to 4: how the screen looks to somebody who has only that much yet
+  const o=[[['pick'],[],[],[]],[['pick'],['slam'],[],[]],[['pick','hammer'],['slam','fire'],['tonic'],[]],[['pick','hammer'],['slam','fire','wall'],['tonic','skin'],['toad','tally']]][Q.get('own')-1];if(o){KT.own={w:o[0],pw:o[1],pk:o[2],r:o[3]};LO=ltake({w:'pick',sp:o[1].slice(0,2),pk:o[2].slice(0,1),r:o[3].slice(0,1),vs:GO},LDEF)}}else try{const q=JSON.parse(localStorage.getItem('deepshift-active-kit')||'null');if(q)LO=ltake(q,LDEF)}catch(e){}
+const aSave=()=>{if(!GO)try{localStorage.setItem('deepshift-active-kit',JSON.stringify(LO))}catch(e){}};
 const ALEN=11;
 let aLast=0,aFps=.016,aSlowT=0;
 
@@ -55,44 +46,44 @@ function arenaFloor(D){const orig=Math.random;Math.random=mulb(D*7919+5);try{con
 
 // round 1 is a warm-up: weaker creatures, slower wind-ups, longer pauses, and the Brute waits for the rat. Round 3 is full strength, and it climbs from there
 const ARND=n=>n===1?{hp:.7,d:.7,w:1.25,gap:1.1}:n===2?{hp:.85,d:.85,w:1.1,gap:.8}:{hp:1+.2*(n-3),d:1+.2*(n-3),w:Math.max(.78,1-.025*(n-3)),gap:Math.max(.25,.55-.04*(n-3))};
-function aFoeSet(R){const s=R.hp,v=LO.vs,a=ALEN;
+let ATRY=0;
+function aFoeSet(R){const s=R.hp,v=ATRY?'try':LO.vs,a=ALEN;
+  if(v==='try')return [aTryFoe('rat',a/2+2.1,-1),aTryFoe('brute',a/2-2.3,1)];
   if(v==='pack')return [.5,1.4,3,5].map((t,i)=>i%2?aMkFoe('rat',1.6,1,t,s):aMkFoe('rat',a-1.6,-1,t,s));
   if(v==='elite')return [aMkFoe('brute',a-1.9,-1,.6,s,{el:1})];
   if(v==='king')return [aMkFoe('king',a-2.1,-1,.6,s)];
   return [aMkFoe('rat',a-1.6,-1,.5,s),aMkFoe('brute',1.6,1,1.9,s)]}
-function actNew(round){F=arenaFloor(2);WD=F;scene='mine';const R=ARND(round);
-  A=aNew({round,R,vs:LO.vs,dm:R.d,hi:ALEN,vary:1,cam:aCamAt,out:aOut,call:()=>[.9,ALEN-.9],rel:aBelt(),p:{x:ALEN/2}});
-  A.foes=aFoeSet(R);if(round===1&&LO.vs==='duo')A.foes[1].wait=1;
+const aTryFoe=(k,x,face,d)=>aMkFoe(k,x,face,d||0,k==='rat'?.9:.6,{st:d===undefined?'walk':'hide',em:d===undefined?1:0,home:x,dum:1});
+function aTryStep(dt){const p=A.p;if(A.hold&&A.foes.some(f=>f.hp<f.max||f.ven>0||f.stun>0))A.hold=0;/* practice waits for his first blow */A.foes=A.foes.map(f=>f.dead&&f.deadT>1.5?aTryFoe(f.k,p.x<ALEN/2?ALEN-1.6:1.6,p.x<ALEN/2?-1:1,.3):f);A.idM=p.mana<50?(A.idM||0)+dt:0;if(A.idM>1.6){p.mana=100;A.idM=0}if(!p.pk[0]){A.idP=(A.idP||0)+dt;if(A.idP>3){p.pk=LO.pk.slice();A.idP=0}}if(p.hp<p.max*.55&&A.t-(p.htT||0)>3)p.hp=Math.min(p.max,p.hp+dt*20)}
+function actNew(round){F=arenaFloor(2);WD=F;scene='mine';const R=ATRY?{hp:1,d:.5,w:1.25,gap:1.3}:ARND(round);
+  A=aNew({round,R,vs:LO.vs,dm:R.d,hi:ALEN,vary:1,cam:aCamAt,out:aOut,call:()=>[.9,ALEN-.9],pw:1,rel:ktBelt(),p:{x:ALEN/2,mana:100}});
+  A.pr=ATRY;A.foes=aFoeSet(R);if(round===1&&LO.vs==='duo'&&!ATRY)A.foes[1].wait=1;
   camX=aCamAt(A.p.x-VW/2)}
 // the view shows a little past both ends, so he is never cut off at the edge; a screen wider than the chamber shows it whole and centred
 const aCamAt=x=>VW<ALEN+.7?clamp(x,-.35,ALEN+.35-VW):(ALEN-VW)/2;
-/* ---- the belt: each relic's strength, with a Shaving Mirror standing in for the one after it ---- */
-function aBelt(){const L=LO.r.map(q=>({k:q.replace('!',''),cu:q.endsWith('!')})),val=(q,s)=>{const R=ARL[q.k],v=R.v[q.cu?1:0];return s===undefined?v:R.div?Math.max(2,Math.round(v/s)):v*s};
-  const out=[];L.forEach((q,i)=>{if(q.k!=='mirror'){out.push({k:q.k,v:val(q),cu:q.cu,n:0});return}const r=L[i+1];if(r&&r.k!=='mirror')out.push({k:r.k,v:val(r,ARL.mirror.v[q.cu?1:0]/100),cu:q.cu||r.cu,n:0,copy:1})});
-  out.curses=out.filter(q=>q.cu).length+L.filter((q,i)=>q.cu&&q.k==='mirror'&&!L[i+1]).length;out.count=L.length;out.tooth=out.filter(q=>q.k==='tooth').reduce((m,q)=>m*(1+q.v/100*L.length),1);out.glass=L.some(q=>q.cu);return out}
-addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#acard,#wbgo,#abld,#snd,#set'))return;e.stopPropagation();e.preventDefault();if(WB.on){wbDown(e);return}const c=aHitT(e.clientX,e.clientY);aPtr.set(e.pointerId,c);if(c)aPress(c)},true);
+addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#acard,#wbgo,#kttry,#abld,#snd,#set'))return;e.stopPropagation();e.preventDefault();if(KT.on){ktDown(e);return}const c=aHitT(e.clientX,e.clientY);aPtr.set(e.pointerId,c);if(c)aPress(c)},true);
 // a thumb sliding onto Walk or Strike takes it up; every other button needs its own tap, so a slide across them never fires one
-addEventListener('pointermove',e=>{if(SET.on)return;if(WB.on){e.stopPropagation();wbMove(e);return}if(!aPtr.has(e.pointerId))return;e.stopPropagation();const o=aPtr.get(e.pointerId),h=aHitT(e.clientX,e.clientY),c=h==='L'||h==='R'||h==='strike'?h:null;if(c!==o){if(o)aRel(o);aPtr.set(e.pointerId,c);if(c)aPress(c)}},true);
-const aUp=e=>{if(SET.on)return;if(WB.on){wbUp(e,e.type==='pointercancel');return}if(!aPtr.has(e.pointerId))return;e.stopPropagation();const o=aPtr.get(e.pointerId);aPtr.delete(e.pointerId);if(o)aRel(o)};
+addEventListener('pointermove',e=>{if(SET.on)return;if(KT.on){e.stopPropagation();ktMove(e);return}if(!aPtr.has(e.pointerId))return;e.stopPropagation();const o=aPtr.get(e.pointerId),h=aHitT(e.clientX,e.clientY),c=h==='L'||h==='R'||h==='strike'?h:null;if(c!==o){if(o)aRel(o);aPtr.set(e.pointerId,c);if(c)aPress(c)}},true);
+const aUp=e=>{if(SET.on)return;if(KT.on){ktUp(e,e.type==='pointercancel');return}if(!aPtr.has(e.pointerId))return;e.stopPropagation();const o=aPtr.get(e.pointerId);aPtr.delete(e.pointerId);if(o)aRel(o)};
 addEventListener('pointerup',aUp,true);addEventListener('pointercancel',aUp,true);
 addEventListener('contextmenu',e=>e.preventDefault(),true);
-addEventListener('keydown',e=>{e.stopPropagation();if(!A)return;if(A.phase!=='fight'||A.card){if(WB.on&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();wbGo(Math.round(WB.to)+(e.code==='ArrowLeft'?-1:1));return}if(e.code==='Enter'||e.code==='Space'){e.preventDefault();const b=WB.on?$('wbgo'):document.querySelector('#acard .go');if(b&&!e.repeat)b.click()}return}
+addEventListener('keydown',e=>{e.stopPropagation();if(!A)return;if(KT.on||A.phase!=='fight'||A.card){if(e.code==='Enter'||e.code==='Space'){e.preventDefault();const b=KT.on?$('wbgo'):document.querySelector('#acard .go');if(b&&!e.repeat)b.click()}return}
   const c=AK[e.code];if(!c)return;e.preventDefault();if(!e.repeat)aPress(c)},true);
 addEventListener('keyup',e=>{e.stopPropagation();const c=AK[e.code];if(c)aRel(c)},true);
-addEventListener('blur',aLetGo);SET.hook=()=>{aLetGo();if(WB.on&&WB.ptr)wbUp({pointerId:WB.ptr.id},true)};
+addEventListener('blur',aLetGo);SET.hook=()=>{aLetGo();KT.down=KT.drag=null};
 // one step of the fight; a while after its end the sign comes down
-function pageStep(dt){actStep(dt);if(A.end&&A.endT>1.4&&!A.card)aCard(A.end)}
+function pageStep(dt){actStep(dt);if(A.pr)aTryStep(dt);if(A.end&&A.endT>1.4&&!A.card)aCard(A.end)}
 function pageLay(){AV.ct=INS.t+10;AV.card=Math.round(GY+aFl*U);actLayout();aHang()}
 function actLoop(now){if(SET.on){setTick(now,()=>actRender(performance.now()));requestAnimationFrame(actLoop);return}
   now-=CLK.z;const rdt=Math.min(.05,Math.max(0,(now-aLast)/1000));aLast=now;
   aFps+=(rdt-aFps)*.05;if(aFps>.026&&dprCap>2&&!document.hidden&&!window.__lockDpr){aSlowT+=rdt;if(aSlowT>2){dprCap=2;actSize();aSlowT=0}}else aSlowT=0;
-  if(A&&!window.__afrz)pageStep(rdt);actRender(now);actHud();musTick(1,A&&A.phase==='fight'&&!A.end?'fight':undefined);requestAnimationFrame(actLoop)}
+  if(A&&!window.__afrz){if(KT.on)ktStep(rdt);else pageStep(rdt)}actRender(now);if(!KT.on)actHud();musTick(1,A&&!KT.on&&A.phase==='fight'&&!A.end?'fight':undefined);requestAnimationFrame(actLoop)}
 // it comes out of its side tunnel: small and dark at the far end, on the tunnel's own floor, then out into the light and to its place
 function aOut(f,o){const [cx,w,H]=ACAVE.reduce((a,b)=>Math.abs(b[0]-f.x)<Math.abs(a[0]-f.x)?b:a),k=f.em,s=lerp(ADARK,1,k*(.45+.55*k)),m=w*(1-s)*.75,x=cx+clamp((camX+SW/2/U-cx)*(1-s)*.3,-m,m),sc=f.sc,dy=f.dy;
   // as long as it is inside, the stones of the mouth stand in front of it
   const q=1+clamp((k-.36)/.24,0,1);g.save();if(q<2){const c=new Path2D();mouthPts(cx,w,H).I.forEach(([u,v],i)=>c[i?'lineTo':'moveTo']((cx+(u-cx)*q-camX)*U,GY+v*q*U));c.closePath();g.clip(c)}
   f.sc=sc*s;f.dy=(dy||0)-H*.5*(1-s);o.walk=f.walk;asOne(1,()=>drawFoe(f,lerp(x,f.x,ease(clamp((k-.55)/.45,0,1))),f.face,o),clamp((1-s)*1.8,0,.95));f.sc=sc;f.dy=dy;g.restore()}
-function actRender(now){if(WB.on){benchRender(now);return}const t=now/1000,w=SW,h=SH;g.setTransform(dpr,0,0,dpr,0,0);K=1;ART.built=0;artCheck();
+function actRender(now){const t=now/1000,w=SW,h=SH;g.setTransform(dpr,0,0,dpr,0,0);K=1;ART.built=0;artCheck();
   if(!F||!A)return;const pl=mpal(F.D);
   if(ML._F!==F){ML._F=F;wallPlan();ART.strips.delete('mwall')}
   const sk=A.shake;if(sk>0)g.setTransform(dpr,0,0,dpr,dpr*(Math.random()-.5)*sk,dpr*(Math.random()-.5)*sk);
@@ -109,7 +100,7 @@ function actRender(now){if(WB.on){benchRender(now);return}const t=now/1000,w=SW,
   aLights(t,lights);
   mineLight(lights,pl,.5+.24*lo);
   g.save();g.globalCompositeOperation='lighter';F.motes.forEach(([x,y,q])=>{const px=(x-camX+Math.sin(t*.3+q)*.3)*U,py=GY-((y+t*.05+q)%F.h)*U;if(px<0||px>w)return;if(!F.beams.some(b=>Math.abs(b.x-x)<1.6)&&Math.abs(x-p.x)>1.8)return;g.fillStyle=`rgba(255,220,160,${.25+.2*Math.sin(t*3+q)})`;g.beginPath();g.arc(px,py,1.6,0,7);g.fill()});g.restore();
-  aOver(t);g.setTransform(dpr,0,0,dpr,0,0);finish()}
+  aOver(t);if(KT.on)ktRender(now);g.setTransform(dpr,0,0,dpr,0,0);finish()}
 /* the view: the chamber fills what the player sees. Its ceiling sits just under the top of the screen, its floor and rails just above
    your card and the thumb buttons. The frames below go from roomy to tight ([rock above, floor shown under the ground line]); the first that fits wins */
 const AIN=INS;
@@ -159,13 +150,15 @@ function aHang(){const c=$('acard');if(!c||c.style.display==='none'||!c._t)retur
 function letterPx(t,s){const k=K;K=1;try{return letterW(t,s)}finally{K=k}}
 // it goes back up as the next round starts
 function aUnhang(){const c=$('acard');document.body.classList.remove('aend');if(!c.classList.contains('in')){c.style.display='none';return}c.classList.remove('in');c.classList.add('out');setTimeout(()=>{if(c.classList.contains('out'))c.style.display='none'},260)}
-function aStart(round,go){aPtr.clear();ACTL.forEach(q=>aBtn(q[1],0));actNew(round);pageLay();aUnhang();if(go){snd('guard');A.phase='fight';A.card=0;if(WB.on)wbShut();$('fui').style.visibility=$('mv').style.visibility='';$('abld').style.display=$('snd').style.display=''}else aSet()}
+function aStart(round,go,tr){ATRY=tr?1:0;$('abld').textContent=tr?'Back':'Kit';aPtr.clear();ACTL.forEach(q=>aBtn(q[1],0));actNew(round);pageLay();aUnhang();if(go){snd('guard');A.phase='fight';A.card=0;if(KT.on){ktShut();actSize()}$('fui').style.visibility=$('mv').style.visibility='';$('abld').style.display=$('snd').style.display=''}else aSet()}
+function aSet(){A.card=1;aUnhang();$('abld').style.display=$('snd').style.display='none';$('fui').style.visibility=$('mv').style.visibility='hidden';ktOpen()}
+function aSetGo(){aStart(1,true)}
 function actStart(){M=freshMeta();M.wpn='pick';M.tutF=1;
   [...document.body.children].forEach(el=>{if(el.tagName==='SCRIPT'||el.tagName==='STYLE'||['game','fui','mv','set'].includes(el.id))return;el.style.display='none'});
   $('fui').classList.remove('hide');['fe','fch'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});$('mv').style.display='block';$('fpk').classList.remove('hide');
   const c=document.createElement('div');c.id='acard';c.style.display='none';document.body.appendChild(c);
   const b=document.createElement('button');b.id='abld';b.className='btn dark';b.textContent='Build';b.onclick=()=>{if(A.phase==='fight')aSet()};document.body.append(b,$('snd'));
-  const q=document.createElement('button');q.id='wbgo';q.className='btn gold';q.textContent='Fight';q.style.display='none';q.onclick=aSetGo;document.body.appendChild(q);
+  const q=document.createElement('button');q.id='wbgo';q.className='btn gold';q.textContent='Fight';q.style.display='none';q.onclick=aSetGo;const y=document.createElement('button');y.id='kttry';y.className='btn';y.textContent='Try it';y.style.display='none';y.onclick=()=>aStart(1,true,1);document.body.append(q,y);
   const st=document.createElement('style');st.textContent=`#acard{position:fixed;z-index:6;left:0;right:0;margin:0 auto;box-sizing:border-box;padding:32px 34px 38px;text-align:center;font:600 18px/1.25 var(--tf);color:var(--ink);transform-origin:50% calc(var(--up,0px)*-1)}
 #acard canvas{position:absolute}#acard .tt{height:46px;font-size:1px;color:transparent}#acard p{margin:8px 0 0;text-wrap:balance}#acard .bb{display:flex;gap:9px;justify-content:center;margin-top:16px}#acard .btn{flex:1 1 0;max-width:122px;font-size:19px;padding:7px 4px;white-space:nowrap}
 @media (max-height:700px) and (orientation:portrait){#acard{padding:30px 34px 35px}#acard .tt{height:43px}#acard p{margin-top:6px}#acard .bb{margin-top:13px}}@media (max-height:600px) and (orientation:portrait){#acard{padding:27px 32px 30px}#acard .tt{height:36px}#acard p{margin-top:4px;font-size:17px}#acard .bb{margin-top:10px}#acard .btn{padding:5px 4px;font-size:18px}}@media (max-width:350px){#acard{padding-left:30px;padding-right:30px}#acard .bb{gap:6px}#acard .btn{font-size:17px}}
@@ -175,8 +168,8 @@ function actStart(){M=freshMeta();M.wpn='pick';M.tutF=1;
 #abld,#fp{transition:opacity .18s}.aend #abld{opacity:0;pointer-events:none}@media (orientation:landscape) and (max-height:500px){.aend #fp{opacity:0}}
 #mv{display:block!important;top:0!important;bottom:0!important;height:auto!important}
 #abld,#snd{position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 10px)}#abld{right:calc(max(12px,env(safe-area-inset-right)) + 52px);min-height:44px;font-size:17px}#snd{right:max(12px,env(safe-area-inset-right));width:44px;height:44px;background-size:33px,auto}
-#wbgo{position:fixed;z-index:7;margin:0;padding:0;line-height:1;min-width:0;min-height:0}`;document.head.appendChild(st);
-  addEventListener('resize',()=>{actSize();if(WB.on)wbSize()});actNew(1);actSize();aStart(1,!!GO&&GO!=='bench');if(GO==='out')A.p.hp=1;if(GO==='won')A.foes.forEach(f=>f.hp=1);
-  window.__a={ASP,ASK,MUS,get A(){return A},AQ,AEN,AW,ARL,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)pageStep(dt||1/60)},press:aPress,rel:aRel,hit:(x,y,id)=>{const c=aHitT(x,y);return !!c&&ACTL.some(q=>q[0]===id&&q[1]===c)},start:aStart,set:aSet,WB,wbIn,wbFrom,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
+#wbgo,#kttry{position:fixed;z-index:7;margin:0;padding:0;line-height:1;min-width:0;min-height:0}`;document.head.appendChild(st);
+  addEventListener('resize',()=>{actSize();if(KT.on)ktSize()});actNew(1);actSize();aStart(1,!!GO&&GO!=='bench');if(GO==='out')A.p.hp=1;if(GO==='won')A.foes.forEach(f=>f.hp=1);
+  window.__a={MUS,get A(){return A},AQ,AEN,AW,ABLD,AVS,LO,ARND,step:(n,dt)=>{for(let i=0;i<n;i++)pageStep(dt||1/60)},press:aPress,rel:aRel,hit:(x,y,id)=>{const c=aHitT(x,y);return !!c&&ACTL.some(q=>q[0]===id&&q[1]===c)},start:aStart,set:aSet,KT,ktTap,ktHit,ktPlay,ktStep,wind:aWind,zone:aInZone,r:aR,get camX(){return camX},set camX(v){camX=v},get U(){return U},get GY(){return GY},get VW(){return VW},get dpr(){return dpr}};
   requestAnimationFrame(t=>{aLast=t;actLoop(t)})}
 actStart();

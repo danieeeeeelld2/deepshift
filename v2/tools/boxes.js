@@ -18,7 +18,7 @@ const STATES=[...['forge','vault','apoth','train','lift','museum','mole','altar'
   ['room forge','forge',"M.plq=1;for(const k in M.wpns)M.wpns[k]=1;1",900],['room vault','vault',"hallFill();1",900],['room potions','potions',"M.pk=[{k:'bers',p:0},{k:'skin',p:0},{k:'tonic',p:0}];1",900],['room training','training',"M.unl={str:1,agi:1,app:1,end:1};1",900],['room training, shut','training',"M.unl={str:1};1",900],['room lift','lift',"M.gd={5:1,10:1};M.deep=9;1",1200],
   ['hall','museum',"hallFill();P.x=hallLay().ex[3].x-.9;1",900],['settings','settings',"1",1100],...['strike','cartrun','oresort','brace'].map(k=>['game '+k,k,"1",900]),
   ...['rats','king'].map(k=>['fight '+k,'fight&vs='+k,"1",2400]),
-  ['combat page, fight','A:duo',"1",1500],['combat page, bench','A:bench',"1",1500]];
+  ['combat page, fight','A:duo',"1",1500],['combat page, choosing','A:bench',"1",1500]];
 (async()=>{const br=await chromium.launch(),lab=await (await br.newContext()).newPage();
   // what is different in two pictures, as a mask of 1 px cells
   const diff=(a,b)=>lab.evaluate(async([a,b])=>{const im=async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);return x.getImageData(0,0,i.width,i.height)};const p=await im(a),q=await im(b),m=[];
@@ -33,7 +33,7 @@ const STATES=[...['forge','vault','apoth','train','lift','museum','mole','altar'
           const vis=e=>{for(let q=e;q&&q!==document.body;q=q.parentElement){const c=getComputedStyle(q);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.2)return false}const r=e.getBoundingClientRect();return r.width>3&&r.height>3&&getComputedStyle(e).pointerEvents!=='none'};
           const E=[...document.querySelectorAll('button,a[href],[role=slider],[data-a],.sl,input')].filter(vis).filter((e,i,a)=>!a.some(o=>o!==e&&o.contains(e)&&o.matches('button,[data-a]')));window.__E=E;
           // (the combat page gives a finger to the nearest of its round buttons by itself)
-          const own=(e,pts)=>pts.map(([x,y])=>{const t=document.elementFromPoint(x,y);if(HIT&&!(t&&t.closest('#acard,#wbgo,#abld,#snd,#set')))return HIT(x,y,e.id);return !!t&&(t===e||e.contains(t))});const out=[];
+          const own=(e,pts)=>pts.map(([x,y])=>{const t=document.elementFromPoint(x,y);if(HIT&&!(t&&t.closest('#acard,#wbgo,#kttry,#abld,#snd,#set')))return HIT(x,y,e.id);return !!t&&(t===e||e.contains(t))});const out=[];
           for(const e of E){const r=e.getBoundingClientRect(),b=[Math.floor(r.left)-12,Math.floor(r.top)-12,Math.ceil(r.right)+12,Math.ceil(r.bottom)+12],pts=[];for(let y=b[1];y<b[3];y+=2)for(let x=b[0];x<b[2];x+=2)pts.push([x,y]);
             const real=own(e,pts),st=E.map(o=>o.style.pointerEvents);E.forEach(o=>{if(o!==e&&!o.contains(e))o.style.setProperty('pointer-events','none','important')});const alone=own(e,pts),both=[];
             E.slice(0,out.length).forEach(q=>{const a=q.getBoundingClientRect();if(a.right<b[0]||a.left>b[2]||a.bottom<b[1]||a.top>b[3]||HIT)return;const was=q.style.pointerEvents;E.forEach(o=>{if(o!==q&&!o.contains(q))o.style.setProperty('pointer-events','none','important')});q.style.pointerEvents='';const m=own(q,pts).filter((h,i)=>h&&alone[i]).length;q.style.pointerEvents=was;if(m>2)both.push([out[E.indexOf(q)].n,m*4])});E.forEach((o,i)=>o.style.pointerEvents=st[i]);

@@ -19,10 +19,14 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
     // whom he goes for: the nearest one. Somebody who shoots from behind the others is worth a few steps to a player who looks
     let near=null,nd=99,nw=99;live.forEach(f=>{if(f.und||f.fly&&f.fly.h>1.5)return;const d=Math.abs(f.x-p.x),w=d-(f.k==='pack'&&f.saw&&B.use>.6?1.6:0);if(w<nw){nw=w;nd=d;near=f}});
     const busy=p.roll||p.cast||p.hop||p.hurt>0;
-    if(th&&tl<th.pl.th&&!busy){// dodge: through the creature or away, whichever ends out of reach
+    const fk=A.pw&&th&&!th.rock&&A.rel.find(q=>q.k==='fork');if(fk&&th.pl.pf===undefined){th.pl.pf=Math.random()<B.use*.8;th.pl.pt=fk.v*.5+G()*B.sd*.7}
+    if(fk&&th.pl.pf&&tl<th.pl.th+.02&&(p.sw||A.t-Math.max(p.swEnd,p.swT??-9)<.31-tl+th.pl.pt||th.pl.dn))th.pl.pf=0;
+    if(fk&&th.pl.pf&&tl<.95&&!busy){if(st){__a.rel('strike');st=0;hold=0}mv(dirTo(th.x)!==p.face?dirTo(th.x):0);if(tl<=Math.max(.02,th.pl.pt)&&!th.pl.dn){th.pl.dn=1;P('strike')}}
+    else if(th&&tl<th.pl.th&&!busy){// dodge: through the creature or away, whichever ends out of reach
       if(st){__a.rel('strike');st=0;hold=0}
       const smk=LO.sk.indexOf('smoke');if(smk>=0&&p.cd[smk]<=0&&Math.random()<B.use*.5){P('s'+smk);sk++}
       else if(p.rc>=1){const ok=d=>{const x=p.x+d*Q.roll.dist;return x>X0&&x<X1&&(th.rock?Math.abs(x-th.rock.x1)>.5:!__a.zone(x,th))};const a=dirTo(th.x),d=ok(a)?a:ok(-a)?-a:a;mv(d);P('roll');rolls++}}
+    else if(!busy&&A.nug&&A.nug.t>.4&&Math.abs(A.nug.x-p.x)<2.6&&B.use>.3&&(!th||tl>.45)){if(st){__a.rel('strike');st=0;hold=0}mv(dirTo(A.nug.x))}
     else if(!busy&&near){const r=__a.r(near),reach=W.sw[0].reach+r-.04,face=dirTo(near.x);
       const use=k=>{let q=decide.get(k);if(!q||A.t>q.t){q={t:A.t+.5,v:Math.random()<B.use};decide.set(k,q)}return q.v};
       // potions, skills, spells
@@ -30,9 +34,9 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
         const pi=k=>p.pk.indexOf(k);
         if(p.hp<p.max*.55&&pi('tonic')>=0&&p.potCd<=0&&use('pt'))P('p'+pi('tonic'));
         else if(nd<2&&A.t>2.5&&p.potCd<=0&&use('pb'))for(const k of ['bers','quick','skin'])if(pi(k)>=0&&!p[k]&&(k!=='skin'||p.hp<p.max*.75)){P('p'+pi(k));break}
-        if(!th||tl>.5){LO.sk.forEach((k,j)=>{if(p.cd[j]>0||p.sta<1||!use(k))return;if(k==='slam'&&nd<2.2){P('s'+j);sk++}else if(k==='shield'&&nd<2){P('s'+j);sk++}else if(k==='det'&&nd<1.9&&near.hp>30*K&&(near.ven+near.cut>=8||(LO.w!=='dagger'&&LO.e!=='venom'))){if(face!==p.face)return;P('s'+j);sk++}});
-          if(!(p.slam>0))LO.sp.forEach((k,j)=>{if(p.mana<(__a.cost?__a.cost(k):__a.SPELL[k].mana)||p.cast||!use(k))return;if(k==='slam'){const n=live.filter(f=>!f.fly&&Math.abs(f.x-p.x)<2.3).length;if(n<2&&!(near.tub&&nd<2.2&&!(near.aside>0)))return}if(k==='fire'&&(face!==p.face||nd>5||near.hp<15*K))return;if(k==='wall'&&nd>2.5)return;if(k==='cloud'&&(nd>2.6||A.gas&&A.gas.some(z=>!z.lit&&z.t<4)))return;P('m'+j);sp++})}}
-      const dead=th&&tl<th.pl.th+.12;
+        if(!th||tl>.5||tl>.3&&LO.sp.some(k=>k==='shield'||k==='smoke'||k==='wall')){LO.sk.forEach((k,j)=>{if(p.cd[j]>0||p.sta<1||!use(k))return;if(k==='slam'&&nd<2.2){P('s'+j);sk++}else if(k==='shield'&&nd<2){P('s'+j);sk++}else if(k==='det'&&nd<1.9&&near.hp>30*K&&(near.ven+near.cut>=8||(LO.w!=='dagger'&&LO.e!=='venom'))){if(face!==p.face)return;P('s'+j);sk++}});
+          if(!(p.slam>0))LO.sp.forEach((k,j)=>{if(p.mana<(__a.cost?__a.cost(k):__a.SPELL[k].mana)||p.cast||!use(k))return;if(k==='slam'){const n=live.filter(f=>!f.fly&&Math.abs(f.x-p.x)<2.3).length;if(n<2&&!(near.tub&&nd<2.2&&!(near.aside>0)))return}if(k==='fire'&&(face!==p.face||nd>5||near.hp<15*K))return;if(k==='wall'&&(nd>2.6||face!==p.face||A.wall))return;if(k==='shield'&&(p.sh>0||!th&&!live.some(f=>f.st==='wind'&&Math.abs(f.x-p.x)<2.4)))return;if(k==='smoke'&&(p.smoke>0||live.filter(f=>Math.abs(f.x-p.x)<1.9).length<2&&p.hp>p.max*.45))return;if(k==='bolt'&&live.length<2&&!(th||p.hp<p.max*.5))return;if(k==='det'&&(nd>1.9||face!==p.face||A.dyn&&A.dyn.length))return;if(k==='cloud'&&(nd>2.6||A.gas&&A.gas.some(z=>!z.lit&&z.t<4)))return;P('m'+j);sp++})}}
+      const dead=th&&tl<th.pl.th+.12;if(A.pw&&p.rc>=A.rn&&!th&&nd<2&&nd>.3&&!p.sw&&A.rel.some(q=>q.k==='toad'||q.k==='oilcan')&&use('rl')){const d=dirTo(near.x),x=p.x+d*Q.roll.dist;if(x>X0&&x<X1){mv(d);P('roll');rolls++;__a.step(1,1/60);continue}}
       // the heavy, by weapon
       let want=0;if(p.sta>=1&&!B.mash&&near.st!=='under'){const wl=near.st==='wind'?near.windT-near.t:0,T=W.hv.ch+W.hv.wu+.08;
         if(LO.w==='pick')want=(near.stun>.35||near.open>.6)||(wl>T+.05&&wl<T+.6&&near.k!=='king');

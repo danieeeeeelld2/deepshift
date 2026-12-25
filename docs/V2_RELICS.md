@@ -1,5 +1,7 @@
 # Deepshift v2: the relics in active combat (proposal, waiting for Daniel)
 
+**Since 2026-12-25 twelve of them are built on the combat page, some with a new meaning (Tally Stick, Shaving Mirror, Ear Trumpet, Canary): see `V2_BUILD.md`, which wins over this page.**
+
 Nothing here is built. It answers §7 of `V2_POLISH.md`: the list of actions and events, and the 20 relics rewritten for the active combat. Every relic keeps its object, its name and its look.
 
 ## The idea in one line

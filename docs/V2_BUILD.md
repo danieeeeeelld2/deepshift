@@ -57,13 +57,64 @@ What it says: the build as a whole decides the fight for everybody but a very go
 
 They understood every story without a word; what they disliked is cured: the Slam's ring and numbers now start as the pick meets the ground; the shovel is always somewhere (over its head, in the ground, on its back) and the stone under it is pried up out of the earth; the rat holds its stone between its teeth, crouches before the leap, gathers its legs and lands with weight; the pick stops on the tub's iron and bounces off; the ram counts only when it touches; a creature turns round in a few frames instead of flipping; the dazed mole sits in its tub; whoever falls on oil loses his feet first; the health bar goes along with a leap. If he stands where the rat wants to land, it bounces off him.
 
+## Step 2: the choosing screen, Powers, bottles and the first dozen relics on the combat page
+
+`active/?go=bench`; with `&own=1` (only the pickaxe) to `&own=4` it looks the way it does to somebody who has only that much yet. The workbench with its lists of weapons, edges, skills, spells, potions and relics is gone.
+
+- **The screen starts with the weapon and grows.** Nothing is shown before he owns it: no empty lists, no grey rows. A belt with what he wears, one line of plain words, and the tray only when there is something to choose from.
+- **It shows instead of explaining.** Tap a thing and he does it in the mine above, against practice creatures the miners knocked together. Another relic, another scene. "Try it" lets the player do it himself against them; nothing can be lost there.
+- **Skills and spells are one thing now, Powers:** eight of them, two on the belt, one blue bar.
+- **The edge of a weapon is no longer a list of its own.**
+- **Twelve relics**, each changes what one of his own moves does, seen in the very next fight:
+
+| Relic | What it does |
+|---|---|
+| Toad in a Jar | he rolls, and the toad spits venom at the nearest one |
+| Tally Stick | every so-manyth hit sends its creature flying, into everybody behind it |
+| Old Puffball | whoever dies bursts over its friends |
+| Tuning Fork | a strike a blink before a creature's blow turns it aside and counts as a Perfect |
+| Foreman's Handbell | a Perfect roll works his last Power once more, weaker |
+| Brass Ear Trumpet | his backswing hits whoever stands behind him |
+| Penitent's Shackle | what he loses, every creature loses several times over |
+| Shaving Mirror | he rolls, and his reflection stays behind and strikes when he does |
+| Coal-Dust Hourglass | while he is badly hurt, creatures move at half speed |
+| Gold Tooth | a crit knocks a nugget loose; fetch it, and for some seconds everything is a crit |
+| Canary in a Cage | a while without a scratch and it sings; that fills the bar |
+| Rusty Oil Can | his roll leaves oil; they slip, and fire lights it |
+
+- **Bottles are drunk**, and what they do is seen on him: stone-grey under Stoneskin, red under Berserker.
+
+### Measured (combat page, round 9, two creatures | a pack of four; won of 100)
+
+20 to 30 fights a cell, so ten points more or less mean nothing.
+
+| | newbie | weak | average | very good |
+|---|---|---|---|---|
+| plain kit, no relic | 5 / 15 | 15–20 / 40–45 | 75–80 / 60–80 | 100 / 100 |
+| Toad | 30 / 35 | 55 / 60 | 95 / 85 | 100 / 100 |
+| Tally Stick | 5 / 10 | 40 / 45 | 70 / 95 | 100 / 100 |
+| Puffball | 5 / 15 | 15 / 65 | 70 / 75 | 100 / 100 |
+| Tuning Fork | 0 / 10 | 40 / 15 | 90 / 75 | 100 / 100 |
+| Handbell | 10 / 20 | 40 / 70 | 70 / 95 | 100 / 100 |
+| Ear Trumpet | 10 / 5 | 20 / 30 | 85 / 85 | 100 / 100 |
+| Shackle | 10 / 70 | 55 / 90 | 95 / 100 | 100 / 100 |
+| Mirror | 0 / 15 | 40 / 45 | 90 / 95 | 100 / 100 |
+| Hourglass | 10 / 25 | 40 / 45 | 85 / 70 | 100 / 100 |
+| Gold Tooth | 5 / 5 | 25 / 70 | 85 / 85 | 100 / 100 |
+| Canary | 0 / 0 | 29 / 57 | 86 / 93 | 100 / 100 |
+| Oil Can | 0 / 29 | 21 / 50 | 86 / 86 | 100 / 100 |
+
+Still to look at in Part 2: the Shackle is far too strong against a pack for a beginner, and against two creatures the Puffball, and for a beginner the Fork and the Canary, hardly show.
+
+### What fresh eyes found, and what became of it
+
+A child's eye, an artist's and an animator's saw the screen for the first time. A second tap took a thing off the belt: now a tap never takes anything away. In the scene two relics worked at once and nobody knew which did what: only the tapped one works. Practice began before the player had looked: now it waits for his first blow. The animator had 25 notes on the scenes (figures inside each other, blows into the air, rounds that differed, a black curtain between them): the scenes were laid out anew, one by one. A second animator saw the effects themselves and found what came of a thing before the thing: he was stone before he drank, the rats were hurt before the chain had left him, the far creature was poisoned while the cloud was still small. Now each waits for its cause (`aSoon`). Kept for later because they belong to the fight itself: Smoke Step as a low streak of smoke instead of a gliding figure, and gas that leaves his own boots clear.
+
 ## Next
 
-1. Powers instead of skills and spells everywhere in v2 and on the combat page, saves converted (what was learned or bought stays), fewer and bigger buttons.
+1. The same in v2: Powers instead of skills and spells, saves converted (what was learned or bought stays), one place for choosing.
 2. The new creatures live on the floors; a healer; ground one cannot stay on.
-3. A dozen relics; the first one early.
-4. The build screen: starts with the weapon, grows, shows everything live on a dummy.
-5. The bottles.
-6. The proof: Part 2, the kid test, and the honest relic test.
+3. The first relic early.
+4. The proof: Part 2, the kid test, and the honest relic test.
 
 Kept in mind from the critics of the first design: the Powers feel like a wizard's and could become a miner's (a tamping bar, a thrown lantern, a blasting whistle); a kid wants to press something big in the first five seconds; nobody likes to chase a thrower that runs for ever.

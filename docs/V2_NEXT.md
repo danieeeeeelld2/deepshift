@@ -5,7 +5,7 @@ Daniel's words, complete and unchanged. **It wins over every older message and d
 | Part | State |
 |---|---|
 | The step in hand first: the live combat in the mine | see `V2_REVIEW.md`, group E |
-| 1. The build: Powers, bottles, a dozen relics, a build screen that shows | in work, see `V2_BUILD.md`. Step 1, one fight with two Powers, one bottle and one relic, and the same fight without: built |
+| 1. The build: Powers, bottles, a dozen relics, a build screen that shows | in work, see `V2_BUILD.md`. Step 1, one fight with two Powers, one bottle and one relic, and the same fight without: built. Step 2, the choosing screen that shows things live, eight Powers and twelve relics, on the combat page: built. Next: the same in v2 |
 | 2. Every feature against everything without it | with Part 1, and after every later change |
 | 3. The ores: Copper, Iron, Gold, Crystal, Diamond | after that |
 | 4. The bosses: win rates that fall, gear and skill both needed | a rule from now on; the Burrow King measured again with Part 1 |

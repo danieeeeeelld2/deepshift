@@ -11,7 +11,7 @@ const mine="M.deep=4;M.gd={5:1};for(let i=1;i<=9;i++)M.fseen[i]=1;R.cash=1e12;",
 const STATES=[['valley, a door','town',"P.x=TOWN.B.find(b=>b.k==='forge').x;1",600],['the lift in the mine','mine',mine+"enterFloor(3,1);TRP=null;P.run=null;P.x=F.lift.x+.55;1",800],['the ladder','mine',mine+"enterFloor(3,1);TRP=null;P.run=null;P.x=F.gate.x+.85;1",900],
   ['a rig','mine',mine+"enterFloor(3,1);TRP=null;P.run=null;F.veins[1].lv=7;P.x=F.veins[1].x-1.2;1",700],...['forge','vault','potions','training','lift'].map(k=>['room '+k,k,'1',1000]),['the hall','museum','1',900],['settings','settings','1',1200],
   ['training game','strike','1',900],['training game, its end','strike','1',900],['the test menu','town',"document.getElementById('tst').click();1",400],['fight in the mine','fight&vs=king','1',2600],
-  ['combat page, fight','A:duo','1',1500],['the workbench','A:bench','1',1500],['combat page, won','A:won','1',2600]];
+  ['combat page, fight','A:duo','1',1500],['the choosing screen','A:bench','1',1500],['combat page, won','A:won','1',2600]];
 (async()=>{const br=await chromium.launch();
   for(const v of view==='all'?Object.keys(VIEWS):[view])for(const [name,go,js,ms] of STATES){if(part&&!name.includes(part))continue;const act=go.startsWith('A:'),[W,H]=VIEWS[v],ctx=await br.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
     try{await p.goto('file://'+(act?ACT:html)+'?test&go='+go.replace('A:',''));await p.waitForFunction(()=>(window.__t||window.__a)&&document.fonts.status==='loaded');await p.waitForTimeout(500);
