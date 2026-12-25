@@ -8362,10 +8362,10 @@ const BWDR=.085,bwC=f=>f.st==='wind'?f.t<f.windT-BWDR?f.t/(f.windT-BWDR):1+(f.t-
    w: x its middle · a how far it has turned · b where somebody bit into it · l 1 it lies flat · v how fast it goes · to whom it rolls · at 1: at him
    st: hold (the rat has its paws on it), roll, eat, kick (he struck it), free (it stands about), flat, melt, done (nothing but rind) */
 // v how fast it rolls to a friend, out: at him · cut who is hurt enough to be hungry · cd how long until the next slice · eat how long that takes, bite: when its teeth close · n slices in a wheel
-const AQW={v:3,out:4.4,cut:.85,cd:3,eat:1.15,bite:.3,n:4,d:15,lie:6,v1:[55,150],gap:2.3,min:3,hot:.9},
+const AQW={v:3,out:4.4,cut:.85,cd:3,eat:1.15,bite:.3,n:4,d:15,lie:6,v1:[80,240],gap:2.3,min:3,hot:.9},
   whOf=f=>f.wh||(f.wh={x:f.x+f.face*WHD,a:rand(-.7,.7),b:[],l:0,v:0,st:'hold',t:0,fed:-9}),whUp=w=>!!w&&w.st!=='done'&&w.st!=='melt',
   eatD=f=>(f.k==='brute'?1.1:f.k==='tub'?1.26:.93)*(f.el?1.14:1),
-  // a slice is a slice: the same for everybody, and for a big one that is not much
+  // a mouthful gives back about half of a rat and two fifths of a Mole Brute: left alone, the cheese undoes his work
   eatV=f=>AQW.v1[aSmall(f)?0:1]*f.max/(AEN[f.k].hp*(f.el?1.8:1)),
   aHungry=(f,o)=>o.k!=='cheese'&&!AEN[o.k].boss&&aSolid(o)&&!o.fly&&!o.down&&!o.eat&&!o.meet&&o.hp<o.max*AQW.cut&&A.t-(o.fedT??-9)>AQW.cd;
 function aSend(w,h){w.st='roll';w.to=h;w.at=0;w.hp=0;w.d=Math.sign(h.x-w.x)||1;w.v=AQW.v;w.t=0;h.meet=w}
@@ -8478,7 +8478,8 @@ function aFires(dt){const Q=AQ.fire;A.fires.forEach(z=>{z.t+=dt;if(z.t<Q.T-.3)A.
 /* ---- the Shiver Mole's coals. It sneezes into its stove, and they roll to where he stands: for a few seconds nobody can stay there. Small creatures won't cross them, big ones burn, and every
    coal can be struck like anything else in the mine: a quick blow bats the nearest one, a charged blow all of them. A blow heavy enough while it says "ah... ah..." and it swallows the sneeze ---- */
 const AQC={T:5,w:.24,d:9,kb:.55,burn:5,first:.2,every:.42,off:[-.68,-.22,.25,.7],far:5.3,cd:3.6,gulp:1.9},aCoalHot=z=>z.st==='lie'&&z.t<AQC.T-.7,
-  aCanSneeze=f=>A.t-(f.snzT??-9)>AQC.cd&&!A.coals.some(z=>z.v.f.k===f.k&&(z.st==='roll'||aCoalHot(z)&&z.t<AQC.T-1.6));
+  // it comes near enough to be seen from nose to tail before it sneezes
+  aCanSneeze=f=>A.t-(f.snzT??-9)>AQC.cd&&Math.abs(f.x-A.p.x)<VW-1.9&&!A.coals.some(z=>z.v.f.k===f.k&&(z.st==='roll'||aCoalHot(z)&&z.t<AQC.T-1.6));
 function aSneeze(f){const p=A.p,s=f.face,x0=f.x+s*.62,cx=f.x+s*clamp((p.x-f.x)*s,1.1,AQC.far),v={f,hit:0};f.snzT=A.t;
   AQC.off.forEach((o,i)=>{let x1=clamp(cx+(o+rand(-.05,.05))*s,A.lo+.35,A.hi-.35);if((x1-f.x)*s<.8+.1*i)x1=f.x+s*(.8+.1*i);const w=A.wall;if(w&&w.t<6&&(w.x-x0)*(x1-w.x)>0)x1=w.x-s*(.24+.26*i);A.coals.push({v,x0,x:x0,y:.3,x1,t:-.03*i,T:.36+.062*Math.abs(x1-x0)+.03*(i%2),st:'roll',r:i*1.7,s:i,h:[.3,.16,.36,.22][i],q:[1,.84,.92,1.08][i]})});
   A.shake=Math.max(A.shake,5);snd('fireL',.5,1.2,x0);aEmber(x0+s*.1,.4,9);aSoon(.03,()=>aSoot(f.x+s*.84,1.31,s*.2,1.1,6))}

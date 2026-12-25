@@ -151,7 +151,7 @@ One bottle instead of three makes big fights harder, so the King was eased (`FHD
 - **Many answers, none of them needed:** be there first and stand in the way; strike the wheel back, and it knocks over whoever it meets; strike the eater before it swallows (a small one stops at any blow, a big one at a charged one, a Power, fire, a burst); melt the cheese with fire; stop it with the Stone Wall; go for the rat first; or hit so hard that a bite is not enough. The wheel has four bites, then it is eaten up.
 - Without a friend in need the rat bowls the wheel at him, and he can strike it back.
 - **At home** it gnaws at its own cheese, listens, and rolls the wheel until the nibble is underneath.
-- Measured with the healing switched on and off (60 fights a cell, floors 4 and 6, with a build and with the bare pickaxe): the bots win as often and as fast either way. They strike the wheel back or hit the eater, so most meals never happen (about one mouthful swallowed in four fights). So it is no lock. Whether it asks enough of somebody who ignores the rat is still open and belongs to the proof.
+- Measured (60 fights a cell): with a build it makes no difference whether one minds the rat; with the bare pickaxe an average player who ignores it wins 57 instead of 82 of 100 on floor 4, a good one 57 instead of 85 on floor 6. So it asks, and it is no lock. A mouthful was made bigger, so that one sees what the cheese does.
 - Three fresh agents judged it, two animators each brought a version of the four animations, a fourth agent chose. The moles and the King now really turn round instead of being mirrored through a thin line.
 - **The floors behind the King are harder** (`FHD`), as announced in step 3.
 
@@ -168,7 +168,6 @@ One bottle instead of three makes big fights harder, so the King was eased (`FHD
 
 ## Next
 
-1. Somebody who never touches the healer or its wheel: does he pay for it? If not, the healing gets stronger.
-2. The proof: Part 2, the kid test, and the honest relic test.
+1. The proof: Part 2, the kid test, and the honest relic test.
 
 Kept in mind from the critics of the first design: the Powers feel like a wizard's and could become a miner's (a tamping bar, a thrown lantern, a blasting whistle); a kid wants to press something big in the first five seconds; nobody likes to chase a thrower that runs for ever.

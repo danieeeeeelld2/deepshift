@@ -206,30 +206,30 @@ One at a time, 90 seconds apart, never on a timer.
 | F3 Pack Rat | 100% · 6 s · 83% left | 100% · 6 s · 88% left | 100% · 5 s · 95% left | 100% · 5 s · 99% left |
 | F3 Tub Mole | 100% · 13 s · 69% left | 100% · 12 s · 77% left | 100% · 12 s · 86% left | 100% · 12 s · 98% left |
 | F3 Mole Brute, rat | 63% · 19 s · 54% left | 83% · 19 s · 61% left | 100% · 18 s · 81% left | 100% · 17 s · 90% left |
-| F4 Mole Brute, Cheese Rat | 75% · 21 s · 53% left | 83% · 19 s · 65% left | 100% · 18 s · 80% left | 100% · 17 s · 89% left |
+| F4 Mole Brute, Cheese Rat | 75% · 20 s · 59% left | 100% · 18 s · 66% left | 100% · 18 s · 77% left | 100% · 18 s · 85% left |
 | F4 Tub Mole, Pack Rat | 92% · 16 s · 64% left | 100% · 14 s · 78% left | 100% · 14 s · 86% left | 100% · 13 s · 92% left |
 | F4 Pack Rat, 2 rats | 92% · 12 s · 68% left | 100% · 12 s · 77% left | 100% · 12 s · 85% left | 100% · 9 s · 91% left |
 | F4 Mole Brute, 2 rats | 21% · 18 s · 30% left | 71% · 17 s · 49% left | 88% · 17 s · 71% left | 96% · 16 s · 85% left |
-| F5 2 rats, Cheese Rat | 96% · 13 s · 66% left | 100% · 12 s · 75% left | 100% · 12 s · 81% left | 100% · 13 s · 83% left |
+| F5 2 rats, Cheese Rat | 100% · 13 s · 71% left | 96% · 12 s · 76% left | 100% · 13 s · 76% left | 100% · 13 s · 77% left |
 | F5 Tub Mole, 2 rats | 58% · 16 s · 55% left | 75% · 17 s · 64% left | 100% · 16 s · 68% left | 100% · 16 s · 77% left |
 | F6 Mole Brute, Tub Mole | 29% · 26 s · 29% left | 46% · 25 s · 60% left | 88% · 24 s · 75% left | 100% · 24 s · 78% left |
-| F6 Mole Brute, rat, Cheese Rat | 38% · 25 s · 48% left | 58% · 21 s · 51% left | 92% · 23 s · 71% left | 96% · 25 s · 82% left |
-| F7 Tub Mole, Cheese Rat | 75% · 19 s · 57% left | 83% · 18 s · 62% left | 100% · 20 s · 76% left | 100% · 17 s · 81% left |
+| F6 Mole Brute, rat, Cheese Rat | 25% · 22 s · 44% left | 58% · 21 s · 63% left | 88% · 25 s · 60% left | 100% · 24 s · 85% left |
+| F7 Tub Mole, Cheese Rat | 79% · 19 s · 58% left | 92% · 18 s · 66% left | 100% · 20 s · 79% left | 100% · 17 s · 84% left |
 | F7 Tub Mole, Pack Rat, rat | 25% · 18 s · 44% left | 79% · 19 s · 60% left | 100% · 18 s · 68% left | 100% · 18 s · 88% left |
 | F8 Mole Brute, Pack Rat, rat | 21% · 21 s · 34% left | 54% · 21 s · 46% left | 83% · 21 s · 78% left | 100% · 21 s · 82% left |
-| F8 Mole Brute, rat, Cheese Rat | 25% · 21 s · 45% left | 50% · 22 s · 53% left | 96% · 22 s · 74% left | 100% · 23 s · 88% left |
-| F9 Tub Mole, Cheese Rat, rat | 38% · 19 s · 44% left | 54% · 19 s · 62% left | 88% · 19 s · 67% left | 100% · 16 s · 82% left |
-| F9 Mole Brute, Tub Mole, Cheese Rat | 13% · 22 s · 36% left | 33% · 25 s · 63% left | 71% · 28 s · 65% left | 100% · 25 s · 63% left |
-| F10 Tub Mole, Pack Rat, Cheese Rat | 63% · 20 s · 56% left | 83% · 19 s · 50% left | 96% · 19 s · 73% left | 92% · 18 s · 89% left |
+| F8 Mole Brute, rat, Cheese Rat | 33% · 22 s · 56% left | 67% · 22 s · 55% left | 92% · 22 s · 67% left | 100% · 21 s · 80% left |
+| F9 Tub Mole, Cheese Rat, rat | 42% · 19 s · 42% left | 75% · 20 s · 61% left | 88% · 20 s · 60% left | 100% · 17 s · 82% left |
+| F9 Mole Brute, Tub Mole, Cheese Rat | 4% · 27 s · 66% left | 33% · 28 s · 40% left | 75% · 27 s · 56% left | 92% · 26 s · 79% left |
+| F10 Tub Mole, Pack Rat, Cheese Rat | 63% · 20 s · 41% left | 83% · 19 s · 49% left | 88% · 20 s · 79% left | 100% · 18 s · 85% left |
 | F10 Mole Brute, Tub Mole, Pack Rat | 0% | 42% · 24 s · 50% left | 67% · 25 s · 68% left | 88% · 24 s · 78% left |
 | F10 Pack Rat, 2 rats | 63% · 13 s · 58% left | 71% · 12 s · 64% left | 100% · 12 s · 74% left | 100% · 12 s · 93% left |
 | Fight | newbie | weak | average | good |
-| F5 Shiver Mole | 79% · 12 s · 60% left | 96% · 11 s · 75% left | 100% · 11 s · 92% left | 100% · 11 s · 100% left |
+| F5 Shiver Mole | 88% · 12 s · 64% left | 75% · 11 s · 72% left | 100% · 11 s · 93% left | 100% · 10 s · 100% left |
 | F6 Shiver Mole, 2 rats | 79% · 17 s · 43% left | 58% · 17 s · 53% left | 100% · 17 s · 71% left | 100% · 16 s · 80% left |
-| F7 Shiver Mole, Mole Brute | 17% · 26 s · 50% left | 46% · 24 s · 57% left | 63% · 23 s · 65% left | 79% · 23 s · 81% left |
-| F8 Shiver Mole, Cheese Rat | 71% · 19 s · 58% left | 79% · 17 s · 71% left | 100% · 17 s · 78% left | 100% · 16 s · 86% left |
+| F7 Shiver Mole, Mole Brute | 17% · 24 s · 81% left | 71% · 24 s · 59% left | 88% · 24 s · 57% left | 100% · 23 s · 85% left |
+| F8 Shiver Mole, Cheese Rat | 71% · 16 s · 50% left | 96% · 18 s · 66% left | 100% · 18 s · 78% left | 100% · 17 s · 82% left |
 | F9 Shiver Mole, 2 rats | 13% · 16 s · 29% left | 67% · 16 s · 40% left | 92% · 15 s · 68% left | 100% · 15 s · 79% left |
-| F10 Shiver Mole, Mole Brute | 21% · 24 s · 42% left | 33% · 23 s · 50% left | 71% · 23 s · 55% left | 96% · 21 s · 77% left |
+| F10 Shiver Mole, Mole Brute | 13% · 22 s · 47% left | 46% · 22 s · 54% left | 92% · 23 s · 65% left | 100% · 21 s · 88% left |
 
 The same fights with one part missing at a time. "Bare" is the pickaxe and the roll with the same stats: enough at the beginning, nearly always too little from floor 8 on, whatever the stats.
 
@@ -264,16 +264,15 @@ The same fights with one part missing at a time. "Bare" is the pickaxe and the r
 | F7 Shiver Mole, Mole Brute, no powers | 8% · 26 s · 61% left | 33% · 29 s · 48% left | 88% · 27 s · 60% left | 92% · 26 s · 78% left |
 | F7 Shiver Mole, Mole Brute, bare | 0% | 0% | 21% · 36 s · 40% left | 79% · 37 s · 60% left |
 
-The healer, 60 fights a cell, with the healing switched on and off (won by newbie, weak, average, good):
+The healer, 60 fights a cell: somebody who minds it (strikes the wheel back, goes for the rat, stops an eater) against somebody who pays no attention to it (`IGN=1`). Won by newbie, weak, average, good:
 
-| Fight | healing | without healing |
+| Fight | minds it | ignores it |
 |---|---|---|
-| F4 Mole Brute, Cheese Rat | 72 97 100 100 | 78 95 100 100 |
-| F6 Mole Brute, rat, Cheese Rat | 32 60 88 97 | 33 65 92 100 |
-| F4 Mole Brute, Cheese Rat, bare | 10 35 87 97 | 10 37 87 95 |
-| F6 Mole Brute, rat, Cheese Rat, bare | 0 7 35 85 | 0 0 30 90 |
+| F6 Mole Brute, rat, Cheese Rat | 42 72 87 100 | 25 72 93 100 |
+| F4 Mole Brute, Cheese Rat, bare | 5 17 82 98 | 5 33 57 95 |
+| F6 Mole Brute, rat, Cheese Rat, bare | 0 0 25 85 | 0 0 15 57 |
 
-No difference that counts: the bots strike the wheel back or stop the eater, as a player would who has understood it. What happens to somebody who ignores the rat is not measured yet.
+So with the pickaxe and the roll alone the rat asks for an answer: a player who has the skill to give one loses about a quarter of his fights more if he doesn't. With two Powers, a bottle and relics the fight is over before the cheese counts: the build is one of the answers. A mouthful gives back about half of a rat and two fifths of a Mole Brute (80 and 240 health at the base numbers, 55 and 150 before); that is what one sees, the wins hardly move with it, because whoever eats does not strike.
 
 The King's goals (`docs/V2_NEXT.md`, Part 4) are about 40 of 100 for the average player on the first try and 65 prepared. He is at about 35 and 78, and gets his last tuning with Part 4.
 

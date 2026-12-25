@@ -29,7 +29,7 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
     if(fk&&th.pl.pf&&tl<th.pl.th+.02&&(p.sw||A.t-Math.max(p.swEnd,p.swT??-9)<.31-tl+th.pl.pt||th.pl.dn))th.pl.pf=0;
     if(wh&&!busy&&!st){mv(dirTo(wh.x)!==p.face?dirTo(wh.x):0);if(!p.sw)P('strike')}
     else if(fk&&th.pl.pf&&tl<.95&&!busy){if(st){__a.rel('strike');st=0;hold=0}mv(dirTo(th.x)!==p.face?dirTo(th.x):0);if(tl<=Math.max(.02,th.pl.pt)&&!th.pl.dn){th.pl.dn=1;P('strike')}}
-    else if(th&&tl<th.pl.th&&!busy){// dodge: through the creature or away, whichever ends out of reach
+    else if(th&&tl<th.pl.th&&!busy&&!B.noroll){// dodge: through the creature or away, whichever ends out of reach
       if(st){__a.rel('strike');st=0;hold=0}
       if(p.rc>=1){const ok=d=>{const x=p.x+d*Q.roll.dist;return x>X0&&x<X1&&(th.rock?Math.abs(x-th.rock.x1)>.5:!__a.zone(x,th))};const a=dirTo(th.x),d=ok(a)?a:ok(-a)?-a:a;mv(d);P('roll');rolls++}}
     else if(!busy&&onH&&hs>B.react&&!B.mash){// off the coals, by the shorter way that nobody blocks
@@ -56,7 +56,7 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
         if(near.tub&&LO.w!=='hammer'&&!(near.aside>0)&&!near.down&&(p.x-near.x)*near.face>0)want=1;
         // somebody big with his mouth full: a charged blow knocks it out again
         if(near.eat&&near.eat.t<.45&&near.k!=='rat'&&!B.ign)want=1;
-        if(want&&!use('hv'))want=0}
+        if(want&&!use('hv'))want=0;if(B.quick)want=0;if(B.charged)want=1}
       if(p.ch||hold){// charging
         if(!st){hold=0}else if(p.ch&&p.ch.t>=W.hv.ch){if(nd<W.hv.reach+r-.05){mv(0);__a.rel('strike');st=0;hold=0;heav++}else mv(face)}
         else if(nd>reach)mv(face);else mv(0);
@@ -64,8 +64,8 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
       else if(nd<reach){if(face!==p.face&&!p.sw)mv(face);else mv(0);
         if(st&&A.t>=st+.05){__a.rel('strike');st=0}
         if(!st&&want){__a.press('strike');st=1e9;hold=A.t}
-        else if(!st&&A.t>=next){__a.press('strike');st=A.t;next=A.t+B.tap*(.8+.5*Math.random())}}
-      else{if(st){__a.rel('strike');st=0}mv(face)}
+        else if(!st&&A.t>=next&&!B.charged){__a.press('strike');st=A.t;next=A.t+B.tap*(.8+.5*Math.random())}}
+      else{if(st){__a.rel('strike');st=0}if(B.charged&&p.sta>=1&&nd<2.6&&!th){__a.press('strike');st=1e9;hold=A.t}mv(face)}
       if(th&&!B.mash&&tl<.45&&Math.random()<.0)mv(-face)}
     else if(!near)mv(0);
     __a.step(1,1/60)}
