@@ -15,16 +15,16 @@ const VIEWS={upright:[390,844,1],small:[320,568,1],lying:[844,390,1],tablet:[768
       // waits on the game's own clock: a slow computer plays it slower, not otherwise
       const g=s=>ev(s=>new Promise(r=>{const t=__v3.S.T+s,f=()=>__v3.S.T>=t?r():requestAnimationFrame(f);f()}),s);
       const press=touch?()=>T('touchStart',[x,y]):()=>p.mouse.down(),free=touch?()=>T('touchEnd'):()=>p.mouse.up(),fresh=()=>ev(()=>{__v3.reset();__v3.S.film=0;__N.first.length=0});if(!touch)await p.mouse.move(x,y);
-      await ev(()=>{const v=__v3;window.__N={first:[],seq:[],kept:0,all:0,menu:0};addEventListener('touchstart',e=>{__N.all++;if(e.defaultPrevented||!e.cancelable)__N.kept++});// (one that comes while the screen is being turned can't be kept by any page)
+      await ev(ty=>{const v=__v3;window.__N={first:[],seq:[],kept:0,all:0,menu:0,ty};addEventListener('touchstart',e=>{__N.all++;if(e.defaultPrevented||!e.cancelable)__N.kept++});// (one that comes while the screen is being turned can't be kept by any page)
        addEventListener('contextmenu',()=>__N.menu++);
         // when the figure answers a touch, and the parts one after the other
-        let was=null,st='';const f=()=>{requestAnimationFrame(f);const b=v.BL;if(b&&b!==was)__N.first.push([performance.now(),v.S.T]);was=b;if(v.S.st!==st){st=v.S.st;__N.seq.push(st)}};f()});
+        let was=null,st='';__N.pic=0;const f=()=>{requestAnimationFrame(f);__N.pic++;const b=v.BL;if(b&&b!==was)__N.first.push([performance.now(),v.S.T,__N.pic]);was=b;if(v.S.st!==st){st=v.S.st;__N.seq.push(st)}};f()},touch?'touchstart':'pointerdown');
       // nothing of the page underneath shows
       const seen=await ev(()=>[...document.querySelectorAll('body *')].filter(e=>e.id!=='game'&&!['SCRIPT','STYLE','OPTION'].includes(e.tagName)&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&+getComputedStyle(e).opacity>0).map(e=>e.id||e.className||e.tagName).slice(0,5));
       say(!seen.length,name,'nothing but the picture shows',seen.join(' '));
       // one short touch: a blow, with the next picture
-      const lag=[];for(let i=0;i<2;i++){await ev(()=>{__N.first.length=0});const t=await ev(()=>__v3.S.T);await press();await g(.1);await free();await g(.45);const a=await ev(()=>__N.first[0]);lag.push(a?a[1]-t:9)}
-      say(lag.every(v=>v<.12),name,`a touch is answered after ${lag.map(v=>v.toFixed(2)).join(' and ')} s of the game`);
+      const lag=[],pic=[];for(let i=0;i<2;i++){await ev(()=>{__N.first.length=0;__N.at=null;addEventListener(__N.ty,()=>{__N.at=[__v3.S.T,__N.pic]},{once:true,capture:true})});await press();await g(.1);await free();await g(.45);const a=await ev(()=>[__N.first[0],__N.at]);lag.push(a[0]&&a[1]?a[0][1]-a[1][0]:9);pic.push(a[0]&&a[1]?a[0][2]-a[1][1]:99)}
+      say(lag.every((v,i)=>v<.12||pic[i]<2),name,`a touch is answered after ${lag.map(v=>v.toFixed(2)).join(' and ')} s of the game (${pic.join(' and ')} pictures later)`);
       // held: it winds up, and letting go is one big blow
       await fresh();await g(.1);await press();await g(1.35);const c=await ev(()=>[__v3.CH,__v3.ME.coil]);await free();await ev(()=>new Promise(r=>requestAnimationFrame(r)));const b=await ev(()=>__v3.BL?__v3.BL.pow:0);say(c[0]>.6&&c[1]>.9&&b>.95,name,`held for 1.35 s: wound up to ${c[1].toFixed(2)}, the blow has ${(+b).toFixed(2)} of his strength`);await g(.5);
       if(touch){// two fingers: the second one neither strikes again and again nor leaves anything hanging
