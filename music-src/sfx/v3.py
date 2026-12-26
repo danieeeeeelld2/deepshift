@@ -70,10 +70,10 @@ def S():
     s['crp']=[mix(soft(trick(a,d=.62,r=.56,lp=1150,fi=.3,fo=.4)),later(.34,g_(soft(soil(b,d=.4,r=.55,lp=1100,fi=.12,fo=.4)),-3)),o(N('FEETHmn_ShoeGrassWalk',i),d=.4,r=.42,lp=420,g=-7,at=.05,fi=.25,fo=.4),stone(c,g=-13,at=.5,lp=1300),stone(f,g=-15,at=.78,r=.8,lp=1300)) for a,b,i,c,f in ((.42,0,1,2.35,2.77),(.9,3,3,2.77,2.35))]
     # down the hole: from wall to wall, sooner each time, each time further away, until nothing is left
     w=lambda i,r:mix(post(i,r=r,d=.1,lp=2400),big(r=r*1.75,d=.14,lp=900,g=-5),kick(i,r=.9,d=.08,lp=500,g=-9));y=np.zeros(int(5.4*SR))
-    for t,i,r,far,g,lp,T,sec in ((0,0,.56,.0,0,2600,.5,0),(.86,2,.52,.16,-3,1900,.7,.085),(1.53,1,.55,.3,-6,1450,.9,0),(2.07,3,.5,.44,-9.5,1150,1.1,.07),(2.53,0,.53,.57,-13,930,1.3,0),(2.93,2,.5,.69,-17,760,1.5,.06),(3.28,1,.52,.8,-21.5,640,1.6,0),(3.59,3,.5,.9,-26,540,1.7,0),(3.87,0,.5,1,-31,470,1.7,0)):
+    for t,i,r,far,g,lp,T,sec in ((0,0,.58,.0,-7,1500,.5,0),(.24,2,.56,.08,-1,2300,.6,.07),(.61,1,.55,.2,-2.5,1900,.8,0),(.93,3,.54,.32,-5,1550,.9,.06),(1.23,0,.53,.44,-8,1250,1.1,0),(1.5,2,.53,.55,-11.5,1000,1.25,.05),(1.74,1,.52,.65,-15,840,1.4,0),(1.96,3,.52,.74,-18.5,720,1.5,.04),(2.16,0,.51,.83,-22,620,1.6,0),(2.35,2,.5,.91,-26,540,1.7,0),(2.53,1,.5,1,-30,470,1.7,0)):
         z=g_(one(down(w(i,r),far,lp,T,1-.05*far)),g);a=int(t*SR);k=min(len(z),len(y)-a);y[a:a+k]+=z[:k]
         if sec:z=g_(one(down(w(i+1,r*1.12),far,lp,T)),g-7);a=int((t+sec)*SR);k=min(len(z),len(y)-a);y[a:a+k]+=z[:k]
-    y=mix(y,soil(1,d=.4,r=.6,g=-16,at=.04),down(soil(3,d=.4,r=.6,g=-24),.3,1300,.9)[:int(1*SR)]);n=int(1*SR);y=y[:int(4.9*SR)];y[-n:]*=np.linspace(1,0,n)**1.5;s['fal']=[y]
+    y=mix(y,soil(1,d=.4,r=.6,g=-16,at=.04),down(soil(3,d=.4,r=.6,g=-24),.3,1300,.9)[:int(1*SR)]);n=int(1*SR);y=y[:int(3.9*SR)];y[-n:]*=np.linspace(1,0,n)**1.5;s['fal']=[y]
     # KNOCK. Knuckles on wood, right below: dry, near, a little deep. No room, no echo
     s['kn']=[mix(door(i,r=r,lp=4200),body(i,r=r*.97,g=-5),tonk(i,r=r*q,g=-4),rap(i,r=r*1.056,d=.045,hp=1000,lp=3800,g=-6)) for i,r,q in ((0,.9,1),(1,.88,.98),(2,.91,.99),(3,.89,1.01))]
     # his own knuckles on the trodden ground: lighter, higher, shorter, with a little dust in it

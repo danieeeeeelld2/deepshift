@@ -1,5 +1,5 @@
 #!/bin/bash
-# Paints the buried title of V3: v3/paint/title.sh <folder> <px per css px> <name ...>   (title_t title_w title_l)
+# Paints the buried title of V3: v3/paint/title.sh <folder> <px per css px> <name ...>   (title_t title_w title_n1 title_n2 title_l)
 set -e; HERE="$(cd "$(dirname "$0")" && pwd)"; O="$(mkdir -p "$1" && cd "$1" && pwd)"; D="$2"; shift 2
 echo "window.W1.D=$D;1" > "$O/.d.js"; export NODE_PATH="$(npm root -g)"; cd "$HERE/../../world/src"
 node studio.js "$O/" base.js "$O/.d.js" kit.js hollow.js lib_wash.js lib_bucket.js lib_wild.js lib_bed.js folk.js m_hall.js play.js "$HERE/title.js" -- "$@"
