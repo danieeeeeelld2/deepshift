@@ -1327,6 +1327,8 @@ const QR=.42,QW=.7,DQT=[.11,.62,.66],RAD=Math.PI/180,TW=(x,y,a,g,l=0,s=1,h=0,f=0
   CARRY=[-.215,-.245,-117,.24,0,0,0,1,0,0,0,0,1,0,1,0,0],
   // values between keys [u, …], straight from one to the next
   keysAt=(B,u)=>{let i=0;while(i<B.length-2&&u>B[i+1][0])i++;const t=(u-B[i][0])/(B[i+1][0]-B[i][0]);return B[i].slice(1).map((v,j)=>lerp(v,B[i+1][j+1],t))},
+  // between his work and his shoulder the tool goes over the back of his cap: [hand at the end of the handle x, y, the handle's angle], as it comes from there
+  OVER=[[.4,-1.1,-141],[.12,-.9,-140],[-.1,-.55,-135]],
   // the way of a tool through stations [hand x, y, the handle's angle]: one smooth curve, walked by the length that its iron covers, so that it never jerks. 0..1 -> [x, y, angle]
   toolWay=(P,len=.6)=>{const n=P.length-1,at=u=>{const i=Math.min(n-1,Math.floor(u*n)),t=u*n-i,a=P[Math.max(0,i-1)],b=P[i],d=P[i+1],e=P[Math.min(n,i+2)];return b.map((v,j)=>.5*(2*v+(d[j]-a[j])*t+(2*a[j]-5*v+4*d[j]-e[j])*t*t+(3*v-a[j]-3*d[j]+e[j])*t*t*t))},L=[0];let z=null;
     for(let i=0;i<=120;i++){const v=at(i/120),x=v[0]+len*Math.cos(v[2]*RAD),y=v[1]+len*Math.sin(v[2]*RAD);if(z)L.push(L[i-1]+Math.hypot(x-z[0],y-z[1])+.25*Math.hypot(v[0]-z[2],v[1]-z[3]));z=[x,y,v[0],v[1]]}
@@ -1396,15 +1398,24 @@ function blowPose(o,W){const dg=o.tool==='dagger',bm=o.tool==='bomb'||o.tool==='
   if(q!==null){C=BLOWS[o.clip||(dg?'dg'+(o.low?'C':o.dn!==undefined?o.dn:(S.w||0)&1):(o.tool==='war'?'war':'pick')+(o.work?o.pow?'P':o.low?'C':o.hi?'H':'W':o.quick?'Q':''))];k='q'+S.n+(o.pow?'p':'');
     if(o.wk!==undefined){const a=clipAt(C,o.q0),b=clipAt(C,QW);P=a.map((v,i)=>lerp(v,b[i],o.wk));if(!dg)P[1]-=.2*Math.sin(Math.PI*o.wk)*clamp((a[2]-b[2]-60)/70,0,1)}else P=clipAt(C,clamp(q,0,1));if(o.nr){P[0]-=o.nr;P[8]-=clamp(o.nr,-.14,.1)*.6;if(dg)P[3]-=clamp(o.nr,-.14,.1)*.6}
     if(o.va){const e=q<DQT[2]?ease(clamp((q-DQT[0])/(DQT[1]-DQT[0]),0,1)):1-ease(clamp((q-DQT[2])/(1-DQT[2]),0,1));P[1]-=.045*o.va*e;P[2]-=2.5*o.va*e;P[7]-=.016*o.va*Math.sin(Math.PI*clamp(q/.09,0,1))}// no two blows are quite alike
+    if(o.fol)P=P.map((v,i)=>v+o.fol*({0:.05,1:.1,2:14,6:.07,7:-.04,8:.025,9:.03,11:.05,16:-.03}[i]||0));// what he struck gives way: the tool goes on down with it
     // at rest he breathes, and his feet are free to walk
     if(q===QR&&!o.wk){k='r';if(!dg&&!bm){P=CARRY.slice();P[2]+=2.6*W.sn*W.cs*W.mw}P[1]+=W.br*.006;if(dg)P[4]+=W.br*.006;else P[2]+=W.br;P[6]+=W.lean;P[7]=W.sqy;P[13]=1-W.mw}}
   else if(o.gpa!==undefined){P=(dg?DGUARD:BGUARD).slice();k='g'}
   else{P=dg?DREADY.slice():bm?[.003,-.375,-129,.24,0,0,0,1,0,0,0,0,0,0,0,0,0]:CARRY.slice();k='c';if(dg){P[0]-=.1*W.sn*W.mw;P[3]+=.1*W.sn*W.mw}else{P[1]+=W.br*.006*(1-W.mw);P[2]+=W.br*(1-W.mw)+2.6*W.sn*W.cs*W.mw}P[6]=W.lean;P[7]=W.sqy;P[13]=0}
   if(bm)P[12]=0;
-  if(o.sm){k+=o.tool;if(S.k!==k){S.o=S.p&&S.tl===o.tool&&dt<.09?S.p:null;S.k=k;S.t0=now;S.arc=o.work&&!o.clip&&!dg&&k[0]!==(S.kk||k[0])?q===null?-1:1:0;S.T=S.arc?S.arc>0?.45:.55:q!==null&&q!==QR?o.pow&&q<.03||o.snap?.001:o.work&&S.low!==(o.hi?2:o.low)?.24:.05:.12;S.kk=k[0];S.low=o.hi?2:o.low}
-    const u=S.o?clamp((now-S.t0)/S.T,0,1):1;if(u<1){// from his shoulder the tool goes up, over his cap and before his face, where it is wound up, and his other hand comes to the end of the handle. When he stops, it goes back the same way
-    const A=S.arc,e=ease(u);if(A>0&&q<DQT[1]){P=clipAt(C,DQT[1]);if(o.nr){P[0]-=o.nr;P[8]-=clamp(o.nr,-.14,.1)*.6}}
-    const w=(a,b)=>{const z=ease(clamp(((A>0?u:1-u)-a)/(b-a),0,1));return A>0?z:1-z},ov=A<0&&S.o[0]>0||A>0&&S.o[0]<0,W=ov?{0:w(.2,.92),1:w(0,.62),2:w(.3,1),14:w(.12,.55),15:w(.1,.6)}:0,H=ov?Math.max(.1,.8+(S.o[1]+P[1])/2):0;P=P.map((v,i)=>lerp(i===2||dg&&i===5?turnTo(S.o[i],v):S.o[i],v,W&&W[i]!==undefined?W[i]:e));P[1]-=H*Math.sin(Math.PI*u)}S.p=P;S.q=q;S.t=now;S.tl=o.tool}
+  if(o.sm){k+=o.tool;if(S.k!==k){S.o=S.p&&S.tl===o.tool&&dt<.09?S.p:null;S.k=k;S.t0=now;S.arc=o.work&&!o.clip&&!dg&&k[0]!==(S.kk||k[0])?q===null?-1:1:0;S.T=S.arc?S.arc>0?.5:.36:q!==null&&q!==QR?o.pow&&q<.03||o.snap?.001:o.work&&S.low!==(o.hi?2:o.low)?.24:.05:.12;S.lf=S.ov=0;
+      // he lifts it as for the next blow, from where it is: S.lq. If it is just falling, he catches it at the same height
+      if(S.arc<0&&S.o&&S.o[0]>0&&S.cl){let a=S.q||0;if(a>DQT[1]){const w=S.o[2];let b=99;for(let i=DQT[0];i<=DQT[1];i+=.01){const d=Math.abs(clipAt(S.cl,i)[2]-w);if(d<b){b=d;a=i}}}S.lq=a;S.lf=(DQT[1]-a)*PWT()*.8;S.T+=S.lf;S.ov=1}S.kk=k[0];S.low=o.hi?2:o.low}
+    const u=S.o?clamp((now-S.t0)/S.T,0,1):1;if(u<1){
+    // onto his shoulder: first the very lift that comes before a blow, his arms before his face. With the iron over his cap his near hand lets go and comes down before him, the far one lays the tool behind his neck, his knees give a little,
+    // and then that hand runs down the handle to its end. He takes it down again the same way: the far hand runs up to the iron and lifts it over, the near one meets it before his face, and it is wound up for the first blow
+    const A=S.arc,e=ease(u),z=now-S.t0;if(A>0&&q<DQT[1]){P=clipAt(C,DQT[1]);if(o.nr){P[0]-=o.nr;P[8]-=clamp(o.nr,-.14,.1)*.6}}
+    if(A<0&&z<S.lf){const W=clipAt(S.cl,lerp(S.lq,DQT[1],z/S.lf)),B=clipAt(S.cl,S.lq),r=1-ease(Math.min(1,z/.16)),st=P[13];P=W.map((v,i)=>v+(S.o[i]-B[i])*r);P[13]=lerp(S.o[13],st,ease(Math.min(1,z/.2)))}
+    else if(A<0&&S.ov||A>0&&S.o[0]<0){const w=A<0?clipAt(S.cl,DQT[1]):P,B=A<0?w:S.o,v=A<0?(z-S.lf)/(S.T-S.lf):u,n=(a,b)=>ease(clamp((v-a)/(b-a),0,1));if(S.wf!==S.t0){S.wf=S.t0;S.wz=P.slice(0,3);S.wy=toolWay([B.slice(0,3),...(A<0?OVER:OVER.slice().reverse()),P.slice(0,3)],.64)}
+      const k=A<0?Math.min(1,v/.72):v,s=A<0?.4*ease(k)+.6*k**1.8:ease(k),W=S.wy(s),f=A<0?n(0,.8):n(.1,1),l=A<0?Math.sin(Math.PI*clamp((v-.7)/.3,0,1)):0,g=A<0?n(.03,.55):1-n(.42,.85),h=lerp(B[14]>.5?0:B[15],P[14]>.5?0:P[15],f),z0=S.wz;
+      P=P.map((x,i)=>i<3?W[i]+(x-z0[i])*s:lerp(B[i],x,i===13&&A<0?1:f));P[14]=g;P[4]=.34*Math.sin(Math.PI*g);P[5]=0;P[15]=A<0?lerp(lerp(w[15],.42,n(0,.3)),0,n(.62,1)):lerp(lerp(0,.42,n(0,.26)),w[15],n(.7,1));P[7]-=.05*l;P[1]+=.022*l;P[2]-=4*l}
+    else P=P.map((v,i)=>lerp(i===2||dg&&i===5?turnTo(S.o[i],v):S.o[i],v,e))}if(q!==null)S.cl=C;S.p=P;S.q=q;S.t=now;S.tl=o.tool}
   return P}
 // a throw: [his near hand x, y, lean, hips forward, front foot forward, head] on top of the pose he stands in
 const thrPose=(P,T)=>T?P.map((v,i)=>v+(i===6?T[2]:i===8?T[3]:i===9?T[4]:i===11?T[5]:0)):P;
@@ -1437,7 +1448,7 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   let bob=lerp(idleBob,walkBob,mw),lean=lerp(0,.07+.05*jg,mw),sqy=lerp(1+br*.018,1+.03*Math.cos(ph*2),mw),sqx=lerp(1-br*.011,1-.025*Math.cos(ph*2),mw);
   const BP=o.bp?wound(o.bp.slice(),o):o.tool?thrPose(blowPose(o,{lean,sqy,sn,cs,mw,br}),o.thr):null;if(BP){lean=BP[6];sqy=BP[7];sqx=1+(1-sqy)*.75}
   if(SM){lean+=SM.lean;sqx*=SM.sqx;sqy*=SM.sqy}
-  if(o.lean)lean+=o.lean;
+  if(o.lean)lean+=o.lean;const lx=o.lx||0;lean+=lx;if(o.kn){sqy*=1-.09*o.kn;sqx*=1+.05*o.kn}// lx: he bends down with the tool on his shoulder, kn: his knees
   g.save();g.translate(px,py);g.scale(s,s);const k0=K;K=s;
   if(!o.nsh){castS(MANS);shadowE(0,0,.54-bob*.8,.08,o.shA||.32,o.shc||'#2a1810')}g.scale(f,1);
   let ax=lerp(.14,.03+(.1+.035*jg)*sn,mw),bx=lerp(-.1,.03-(.1+.035*jg)*sn,mw),al=Math.max(0,cs)*.06*mw,bl=Math.max(0,-cs)*.06*mw;if(BP){const k=BP[13];ax=lerp(ax,.15+BP[9],k);bx=lerp(bx,-.13,k);al=lerp(al,BP[10],k);bl*=1-k}
@@ -1454,6 +1465,7 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   const shB=[-.24,-.42],shF=[.24,-.42];
   let fhx=-.36+mw*(.03+(.11+.05*jg)*sn),fhy=-.195+Math.sin(tm*2.3+sd*1.9-1)*.012-mw*.02,nhx=(o.hold?.36:o.fc==='alch'?.46:o.fc?.36:.41)+mw*(-.02-(.11+.05*jg)*sn),nhy=-.185+Math.sin(tm*2.3+sd*1.9-.6)*.012-mw*.012;
   if(ko){fhx=lerp(fhx,-.41,ko);fhy=lerp(fhy,-.085,ko);nhx=lerp(nhx,.27,ko);nhy=lerp(nhy,-.09,ko)}
+  if(o.nh){nhx=lerp(nhx,o.nh[0],o.nh[2]);nhy=lerp(nhy,o.nh[1],o.nh[2])}// his free hand held out for something
   if(o.hands){const [B,N]=o.hands;fhx=B[0];fhy=B[1];nhx=N[0];nhy=N[1]}// both hands free: where they are, the far one first
   const arm=(S,x,y,back)=>{const ex=(S[0]+x)/2+(back?-.05:.05),ey=(S[1]+y)/2+.05;limb([S[0],S[1],ex,ey,x,y],.15,back?sh(coat,.08):coat,sh(coat,.16));return Math.atan2(y-ey,x-ex)};
   // an arm in a blow is one tube from the shoulder to the fist, and it has one length (AL). Nearer than that it gives way at the elbow; when the hand is further off, his shoulder goes along under the beard, never the sleeve (the smith at his anvil keeps an arm of his own, just as Daniel praised it)
@@ -1462,13 +1474,13 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   // o.hands: an arm that hangs beside him hangs easily, the further its hand is from there, the more it is an arm at work
   const free=(S,x,y,back)=>{if(!o.ez)return reach(S,x,y,back);const k=ease(clamp(Math.hypot(x-(back?-.36:.41),y+.19)/.26,0,1));if(k>=1)return reach(S,x,y,back);let dx=x-S[0],dy=y-S[1],d=Math.hypot(dx,dy)||1e-6;const go=Math.max(0,d-AL)*k,T=[S[0]+dx/d*go,S[1]+dy/d*go];d-=go;let nx=-dy/(d+go),ny=dx/(d+go);if(nx*(back?-.6:.6)+ny*.8<0){nx=-nx;ny=-ny}const b=d<AL?Math.sqrt(AL*AL-d*d)*.42+.03:.03,ex=lerp((T[0]+x)/2+(back?-.05:.05),(T[0]+x)/2+nx*b,k),ey=lerp((T[1]+y)/2+.05,(T[1]+y)/2+ny*b,k);limb([T[0],T[1],ex,ey,x,y],.15,back?sh(coat,.08):coat,sh(coat,.16));return Math.atan2(y-ey,x-ex)};
   // both arms and the tool, behind his head and beard. The pose stands on the ground, so it is turned into the leaning body's own frame first.
-  // o.thr: where the near fist is while he throws something; the far one keeps the tool on his shoulder
-  const blow=()=>{const c=Math.cos(lean),n=Math.sin(lean),toT=(x,y)=>{x-=hs;y+=bob+.14;return[(x*c+y*n)/sqx,(-x*n+y*c)/sqy-.14]},out=(x,y)=>{x*=sqx;y=(y+.14)*sqy;return[x*c-y*n+hs,x*n+y*c-.14-bob]},D=a=>{const r=a*Math.PI/180-lean;return[Math.cos(r),Math.sin(r),r]},one=BP[12]<1,fre=(x,y)=>[lerp(fhx,x,BP[12]),lerp(fhy,y,BP[12])];
-    if(o.tool==='dagger'){const F=o.thr?toT(o.thr[0],o.thr[1]):toT(BP[0],BP[1]),B=fre(...toT(BP[3],BP[4])),d=D(BP[2]),e=D(BP[5]),aB=reach(shB,B[0],B[1],1);tf(B[0],B[1],1,()=>dagger(.31),e[2]);fist(B[0],B[1],.115,aB,glove,1);const aF=reach(shF,F[0],F[1],0);if(!o.thr)tf(F[0],F[1],1,()=>toolArt(o.tool),d[2]);fist(F[0],F[1],.12,aF,glove,0);
-      o.tip=[out(F[0]+d[0]*.4,F[1]+d[1]*.4),out(B[0]+e[0]*.35,B[1]+e[1]*.35)];return}
-    const d=D(BP[2]),H=toT(BP[0],BP[1]),up=BP[15],HB=[H[0]+d[0]*up,H[1]+d[1]*up],B=one?fre(...HB):HB,F=o.thr?toT(o.thr[0],o.thr[1]):[lerp(H[0]+d[0]*BP[3]+BP[4],nhx,BP[14]),lerp(H[1]+d[1]*BP[3]+BP[5],nhy,BP[14])],on=BP[14]>.5,bomb=o.tool==='bomb'||o.tool==='bombE',T=bomb?F:[H[0]+d[0]*.06,H[1]+d[1]*.06],aB=reach(shB,B[0],B[1],1);
+  // o.thr: where the near fist is while he throws something; the far one keeps the tool on his shoulder. o.dg: 1 while the near dagger is in his belt (BELT), less while his hand turns it there or takes it out again
+  const blow=()=>{const c=Math.cos(lean),n=Math.sin(lean),to=l=>(x,y)=>{const c=Math.cos(l),n=Math.sin(l);x-=hs;y+=bob+.14;return[(x*c+y*n)/sqx,(-x*n+y*c)/sqy-.14]},toT=to(lean-lx),toG=lx?to(lean):toT,out=(x,y)=>{x*=sqx;y=(y+.14)*sqy;return[x*c-y*n+hs,x*n+y*c-.14-bob]},D=a=>{const r=a*Math.PI/180-lean+lx;return[Math.cos(r),Math.sin(r),r]},one=BP[12]<1,fre=(x,y)=>[lerp(fhx,x,BP[12]),lerp(fhy,y,BP[12])];
+    if(o.tool==='dagger'){const F=o.thr?toG(o.thr[0],o.thr[1]):toT(BP[0],BP[1]),B=fre(...toT(BP[3],BP[4])),d=D(BP[2]),e=D(BP[5]),aB=reach(shB,B[0],B[1],1);tf(B[0],B[1],1,()=>dagger(.31),e[2]);fist(B[0],B[1],.115,aB,glove,1);const aF=reach(shF,F[0],F[1],0),k=o.dg||0,I=k<1?F:BELT;if(!o.thr||o.dg!==undefined)tf(I[0],I[1],1,()=>toolArt(o.tool),lerp(d[2],2.72,k));fist(F[0],F[1],.12,aF,glove,0);
+      o.nf=out(F[0],F[1]);o.tip=[out(F[0]+d[0]*.4,F[1]+d[1]*.4),out(B[0]+e[0]*.35,B[1]+e[1]*.35)];return}
+    const d=D(BP[2]),H=toT(BP[0],BP[1]),up=BP[15],HB=[H[0]+d[0]*up,H[1]+d[1]*up],B=one?fre(...HB):HB,F=o.thr?toG(o.thr[0],o.thr[1]):[lerp(H[0]+d[0]*BP[3]+BP[4],nhx,BP[14]),lerp(H[1]+d[1]*BP[3]+BP[5],nhy,BP[14])],on=BP[14]>.5,bomb=o.tool==='bomb'||o.tool==='bombE',T=bomb?F:[H[0]+d[0]*.06,H[1]+d[1]*.06],aB=reach(shB,B[0],B[1],1);
     if(!on)fist(B[0],B[1],.115,aB,glove,1);tf(T[0],T[1],1,()=>toolArt(o.tool),d[2]);if(!on&&!one&&!bomb)tf(B[0],B[1],1,()=>{for(const x of [-.053,.004,.061])cel(RRc(x-.028,-.03,x+.028,.066,.026),sh(glove,.08),{sd:.014,lw:.85})},d[2]);// the fingertips of his far hand close over the wood
-    if(on)fist(B[0],B[1],.115,aB,glove,0);const aF=(on&&!o.thr?arm:reach)(shF,F[0],F[1],0);fist(F[0],F[1],.12,aF,glove,0);const L=bomb?.14:o.tool==='war'?.6:.58;o.tip=[out(T[0]+d[0]*L,T[1]+d[1]*L)]};
+    if(on)fist(B[0],B[1],.115,aB,glove,0);const aF=(on&&!o.thr?arm:reach)(shF,F[0],F[1],0);fist(F[0],F[1],.12,aF,glove,0);o.nf=out(F[0],F[1]);const L=bomb?.14:o.tool==='war'?.6:.58;o.tip=[out(T[0]+d[0]*L,T[1]+d[1]*L)]};
   if(o.pack==='dagger')tf(-.3,-.42,1,()=>toolArt('dagger'),1.15);else if(o.pack)tf(-.1,-.25,1,()=>o.pack===true?pickaxe(.46):toolArt(o.pack),-2.45)
   if(o.scarf){const w1=Math.sin(tm*5+sd)*.025+mw*.04;cel(SP([-.1,-.55,-.28,-.52-w1,-.42,-.46-w1*1.5,-.38,-.42,-.24,-.47,-.1,-.48]),o.scarf,{sd:.025,lw:.9})}
   if(o.tool==='bomb'||o.tool==='bombE')satchelBag();
@@ -1974,10 +1986,10 @@ function rollArt(px,R,o){if((o.pv||2)===2){rollFig(px,GY+.1*U,U*.98,R,o);return}
   g.save();g.translate(px,cy);g.rotate(a*TAU);g.scale(1,.92);g.translate(-px,-cy);drawChar(px,GY+.1*U,U*.98,Object.assign(o,{shA:0,mv:false,mw:0,lean:.12}));g.restore()}
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
   if(FT&&mine){fightMiner();return}
-  rduDraw();if(P.roll){P.mw=0;gearOn();rollArt((P.x-camX)*U,{k:P.roll.t/AQ.roll.T,D:P.roll.D,X:rollAt(P.roll),v:P.roll.v,dir:P.roll.dir},Object.assign(playerLook(),{face:P.face,fr:P.fr,sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),q:mine?QR:null,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.4:.3}));return}
-  const mining=mine&&atWork(),chunk=mining&&cur===500,way=mine&&wayWork();
-  const px=(P.x-camX)*U,lq=mine?(performance.now()-LND)/170:1,ld=lq<1?(lq<.24?ease(lq/.24):(1-(lq-.24)/.76)**2):0;gearOn();const dn=mining&&!chunk&&dentNow(),dv=dn&&F.veins[cur];if(dn){g.save();const p=new Path2D(),k=(.62)*U,x=(dv.x+dn[0]-camX)*U,y=GY-dn[1]*U;p.rect(-9,-9,SW+18,SH+18);for(let i=0;i<LIP.length;i+=2)p[i?'lineTo':'moveTo'](x+LIP[i]*dn[2]*k,y+LIP[i+1]*k);p.lineTo(x+.13*dn[2]*k,y+.12*k);p.lineTo(x-.13*dn[2]*k,y+.12*k);p.closePath();g.clip(p,'evenodd')}
-  if(ld){g.save();g.translate(px,GY+.1*U);g.scale(1+.06*ld,1-.1*ld);g.translate(-px,-GY-.1*U)}drawChar(px,GY+.1*U,U*.98,Object.assign(playerLook(),{face:P.face,fr:P.fr,pace:P.pace,mv:P.mv,mw:P.mw,jog:scene==='town',sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),nr:chunk?clamp(.94-Math.abs(P.x-F.chunk.x),-.14,.24):mining?digNr():0,q:mining?chunk?clamp(P.swingT/CHT,0,1):PW.q:way?PW.q:null,va:(way||mining&&!chunk)&&M.wpn!=='dagger'?PW.v:0,work:1,pow:P.pow,low:chunk,hi:way,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3}));if(ld)g.restore();if(dn){g.restore();tf((dv.x-camX)*U,GY+.04*U,U,()=>lipIn(dn,()=>stk(OPL(LIP),.95)))}
+  rduDraw();if(DST.length)dustDraw(DST,DST.c);if(P.roll){P.mw=0;gearOn();rollArt((P.x-camX)*U,{k:P.roll.t/AQ.roll.T,D:P.roll.D,X:rollAt(P.roll),v:P.roll.v,dir:P.roll.dir},Object.assign(playerLook(),{face:P.face,fr:P.fr,sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),q:mine?QR:null,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.4:.3}));return}
+  const mining=mine&&atWork(),chunk=mining&&cur===500,way=mine&&wayWork(),bk=mine&&V3?rokNow():9,fo=bk<(ROKF&&ROKF.w?.5:.2),act=rokAct(bk);
+  const px=(P.x-camX)*U,lq=mine?(performance.now()-LND)/170:1,ld=lq<1?(lq<.24?ease(lq/.24):(1-(lq-.24)/.76)**2):0;gearOn();const d9=fo&&bk<.095&&ROKF.dn&&[ROKF.dn[0]+.13*ROKF.dn[2],ROKF.dn[1],ROKF.dn[2]*2.1],dn=d9||mining&&!chunk&&dentNow(),dv=dn&&(d9?ROKF.v:F.veins[cur]);if(dn){g.save();const p=new Path2D(),k=(.62)*U,x=(dv.x+dn[0]-camX)*U,y=GY-dn[1]*U;p.rect(-9,-9,SW+18,SH+18);for(let i=0;i<LIP.length;i+=2)p[i?'lineTo':'moveTo'](x+LIP[i]*dn[2]*k,y+LIP[i+1]*k);p.lineTo(x+.13*dn[2]*k,y+(d9?.7:.12)*k);p.lineTo(x-.13*dn[2]*k,y+(d9?.7:.12)*k);p.closePath();g.clip(p,'evenodd')}
+  if(ld){g.save();g.translate(px,GY+.1*U);g.scale(1+.06*ld,1-.1*ld);g.translate(-px,-GY-.1*U)}const mL=Object.assign(playerLook(),{face:P.face,fr:P.fr,pace:P.pace,mv:P.mv,mw:P.mw,jog:scene==='town',sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),nr:fo?ROKF.nr:chunk?clamp(.94-Math.abs(P.x-F.chunk.x),-.14,.24):mining?digNr():0,q:fo?Math.min(.05,bk/PWT()):mining?chunk?clamp(P.swingT/CHT,0,1):PW.q:way?PW.q:null,fol:fo?ease(Math.min(1,bk/.13))*(ROKF.w?1:.5):0,thr:act.thr,dg:act.dg,st:act.st,lx:act.lx||0,kn:act.kn||0,hd:act.hd||0,lk:act.lk,va:(way||mining&&!chunk)&&M.wpn!=='dagger'?PW.v:0,work:1,pow:P.pow,low:chunk,hi:way||fo&&!!ROKF.w,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.5:.3});drawChar(px,GY+.1*U,U*.98,mL);P.nf=mL.nf?[P.x+P.face*.98*mL.nf[0],-.1-.98*mL.nf[1]]:null;if(ld)g.restore();if(dn){g.restore();tf((dv.x-camX)*U,GY+.04*U,U,()=>lipIn(dn,()=>stk(OPL(LIP),.95)))}
 }
 
 /* ---------- shared props & building parts (local units, y up = negative) ---------- */
@@ -2563,15 +2575,25 @@ function digDent(v){if(M.wpn!=='pick')return;PW.in=1;const [x,y]=digTip(),d=v.dn
 // the piece that comes loose with the point: it hops out, falls and rolls to his boots
 function digLump(v,k){const [x,y]=digTip();for(let i=0;i<k;i++)parts.push({x:x-P.face*(.06+.05*i),y:y+.02,vx:-P.face*rand(.45,.8)*(1+.35*i),vy:rand(.45,.8)+.35*i,t:0,l:V3?'rock':OKND[v.t],n:Math.random()*99|0,r:rand(.055,.07),gy:-rand(.02,.06),to:P.x,a:0})}
 // loose lumps of ore on their way: those from the rock roll behind his boots (f 0), those from a block lie before him for a moment and hop into his bag (f 1: go says when)
-function lumpStep(p,dt){if(p.go&&p.t>p.go){const k=(p.t-p.go)/.3;if(!p.h)p.h=[p.x,p.y];p.x=lerp(p.h[0],P.x+P.face*.2,k);p.y=lerp(p.h[1],.12,k)+Math.sin(Math.PI*k)*.34;p.a+=dt*7*P.face;return k>=1}
-  if(p.y<p.gy&&p.vy<0){p.y=p.gy;p.vy=p.vy<-.9?-p.vy*.32:0;p.vx*=p.vy?.5:p.go?Math.max(0,1-dt*7):1}const d=p.to>p.x?1:-1;if(!p.go&&!p.vy)p.vx+=(d*.95-p.vx)*Math.min(1,dt*6);p.a+=p.vx*dt/p.r;return p.t>2.6||!p.go&&p.t>.3&&Math.abs(p.to-p.x)<.06}
-function drawLumps(f){for(const p of parts)if(p.l&&!p.go===!f)tf((p.x-camX)*U,GY-(p.y+p.r*.7)*U,U*(p.h?1-.4*clamp((p.t-p.go)/.3,0,1):clamp((2.6-p.t)*8,0,1)),()=>nugget(0,0,p.r,p.l,p.n),p.a)}
+// got: what happens as one is there; such a lump goes into his hand or his belt, low before him, and never across his face
+function lumpStep(p,dt){const b=p.got?1:0,k=b?scT():null,G=k!==null&&P.nf,hx=G?G[0]:P.x+P.face*(b||.2)*(p.hx||1),
+    stick=()=>{const j=ROKF.c=(ROKF.c||0)+1;p.h=null;p.gl=[p.x,p.y,p.t,...[[-.1,.01],[.1,.03],[0,.13],[-.05,.07],[.06,.09],[-.12,-.05],[.12,-.04],[-.06,.16],[.07,.17]][(j-1)%9]]};
+  // in his glove: it goes where that goes, and at last into his pocket. When he turns to something else on the way, it hops after him
+  if(p.gl){if(G){const z=ease(Math.min(1,(p.t-p.gl[2])/.07)),L=p.gl;p.x=lerp(L[0],G[0]+L[3]*P.face,z);p.y=lerp(L[1],G[1]+L[4]-p.r*.7,z);if(k<scIn())return false;p.got();return true}p.gl=null;p.go=p.t}
+  // his glove is on its way over the ground and takes it along; one that lies too far hops to meet it
+  if(G&&p.go&&!p.h){if(p.ts===undefined?k>.16&&(p.x-G[0])*P.face>-.05:0){stick();return false}if(k>=(p.ts??.46)){p.h=[p.x,p.y];p.T=clamp(Math.hypot(G[0]-p.x,G[1]-p.y)/4.6,.08,.26);p.t0=p.t}}
+  if(p.go&&!p.h&&!G){const T=b?clamp(Math.abs(hx-p.x)/4,.14,.32):.3;if(p.t>p.go+.3-T){p.h=[p.x,p.y];p.T=T;p.t0=p.t}}
+  if(p.h){const q=(p.t-p.t0)/p.T;p.x=lerp(p.h[0],hx,q);p.y=lerp(p.h[1],G?G[1]:b?.2:.12,q)+Math.sin(Math.PI*Math.min(1,q))*(b?.08+.6*p.T:.34);p.a+=dt*7*P.face;if(q>=1&&G&&k<scIn()-.05){stick();return false}if(q>=1&&b)p.got();return q>=1}
+  if(p.y<p.gy&&p.vy<0){p.y=p.gy;p.vy=p.vy<-.9?-p.vy*.32:0;p.vx*=p.vy?.5:p.go||p.lie?Math.max(0,1-dt*7):1}const d=p.to>p.x?1:-1;if(!p.go&&!p.vy&&!p.lie)p.vx+=(d*.95-p.vx)*Math.min(1,dt*6);p.a+=p.vx*dt/p.r;return !p.lie&&(p.t>2.6||!p.go&&p.t>.3&&Math.abs(p.to-p.x)<.06)}
+function drawLumps(f){for(const p of parts)if(p.l&&(!p.go||!!p.got)===!f){tf((p.x-camX)*U,GY-(p.y+p.r*.7)*U,U*(p.got||p.lie?1:p.h?1-.4*clamp((p.t-p.t0)/p.T,0,1):clamp((2.6-p.t)*8,0,1)),()=>p.l==='G'?tf(0,0,.8/U,()=>blit0(gemSpr())):nugget(0,0,p.r,p.l,p.n),p.a);
+  if((p.lie||p.got)&&!p.h&&p.t>.3){const q=(p.t*(p.lie?.62:1.7)+p.n*.37)%1,s=Math.sin(q/.3*Math.PI);if(q<.3)tf((p.x-camX)*U,GY-(p.y+p.r*.7)*U,U,()=>twinkle(-.3*p.r,-.45*p.r,.1*s,'#fffbe0'))}}}
 // chips off the rock: up and back toward him, few and slow
 function chips(c,n,k=1){const [x,y]=digTip();for(let i=0;i<n;i++)parts.push({x:x+rand(-.05,.05),y:y+rand(-.03,.05),vx:rand(-1.5,1.5)*k,vy:rand(1.3,2.4)*k,t:0,c,r:rand(.026,.05)})}
 const digPay=y=>{F.mined+=y;R.cash+=y};
 // a stretch of work at the rock
 function digStep(dt,w){const v=w?F.gate:F.veins[cur],q0=PW.q,T=PWT(),z=(a,b,e)=>q0>a&&q0<b?(b-a)/(b-a+e):0;P.face=v.x>P.x?1:-1;PW.t+=dt;PW.q+=dt/T*(z(DQT[1]-.04,DQT[2],PW.h)||1);
-  if(PW.q>=1){PW.q-=1;P.pow=PW.pw;PW.pw=0;w?wayHit():digLand(v);PW.h=rand(-.03,.04);PW.v=clamp(Math.min(PW.v,1)+pick([-1,1])*rand(.5,1.3),-1,1);if(--PW.nb<1){PW.nb=4+Math.random()*4|0;PW.v=1.5;PW.h=.06}}
+  if(PW.q>=1){PW.q-=1;P.pow=PW.pw;PW.pw=0;w?wayHit():digLand(v);PW.h=rand(-.03,.04);PW.v=clamp(Math.min(PW.v,1)+pick([-1,1])*rand(.5,1.3),-1,1);if(--PW.nb<1){PW.nb=4+Math.random()*4|0;PW.v=1.5;PW.h=.06}
+    if(V3){const L=w?WAYS[F.D]:v.rk;if(L&&!L.b&&!L.ph&&L.hp-PWT()/.8*digPw(F.D,w?1.6:1.3)<=.02){PW.v=1.7;PW.h=.09}}}// for the blow that will end it he goes higher
   const q=PW.q;if(w){P.pow=0;return}if(q0<DQT[0]&&q>=DQT[0]&&PW.in&&!rkB(v))digLump(v,P.pow?3:1);if(q>DQT[0]+.03&&q<.9)PW.in=0;if(q>DQT[0]+.1)P.pow=0;ringStep(dt)}
 function ringStep(dt){const p=pwr();RG.t+=dt;RG.ph+=dt/p.R;if(RG.ph>=1+p.G/p.R){RG.ph=0;RG.n++}
   if(!M.pwTold&&F.D===1&&RG.n&&RG.ph>.1&&!SAY){M.pwTold=1;mSay('Tap when the ring meets the circle.',5)}}
@@ -2581,18 +2603,20 @@ function digFrom(q,t=0){PW.q=q;PW.t=t;PW.in=PW.pw=P.pow=0;RG.ph=-.25;RG.n=0;RG.t
 function digLand(v){if(V3){rokHit(v);return}const n=Math.min(PW.t,PWT()*1.6)/swingT(),y=handYield(v)*rushMul(v)*n,k=P.pow;PW.t=0;digDent(v);M.wv[F.D]=cur;rushHit(v);achGet('coin');digPay(y);if(M.hard){M.hard=0;hardHit(v)}
   float(v.x+(P.face>0?-.65:.85),1.4,'+'+fmt(y));chips(hi(VROCK[v.t],.12),k?8:3,k?1.3:1);chips(VT[v.t].c,k?5:1,k?1.3:1);k?snd('pickP',1):knock();if(k&&pwr().crack){F.crk={i:F.veins.indexOf(v),t:0};float(v.x+P.face*.35,2.2,'Crack!','#ffd36a')}}
 // a tap, one to a ring. In time it pays at once, and the next blow, whenever it comes, has his whole weight. Between two rings a tap means nothing
-function powerTap(v){const ph=RG.ph,p=pwr();if(RG.tap===RG.n||ph<.15||ph>1)return false;RG.tap=RG.n;RG.t0=performance.now();
+function powerTap(v){const ph=RG.ph,p=pwr();if(RG.tap===RG.n||ph<.15||ph>1||rokEnd(v))return false;RG.tap=RG.n;RG.t0=performance.now();
   if(Math.abs(ph-PWG)<=PWW()){RG.ok=PW.pw=1;RG.streak++;M.pwN=(M.pwN||0)+1;if(V3){pluck(.4,RG.streak-1);return true}rushHit(v);const y=handYield(v)*p.x*Math.min(1,RG.t/(p.R+p.G))*(1+Math.min(p.st*(RG.streak-1),p.cb))*rushMul(v);RG.t=0;digPay(y);
     float(v.x-P.face*.2,1.7,'+'+fmt(y),'#ffe08a',1);if(RG.streak>1&&p.st)float(v.x+P.face*.3,2.5,'Power x'+RG.streak,'#c6f08a');pluck(.5,RG.streak-1);return true}
   const lost=RG.streak>1&&!V3;RG.ok=RG.streak=0;RG.miss={t0:RG.t0,s:lost?'Streak lost':ph<PWG?'Too early':'Too late',lost};snd('slip',lost?1:.75);return false}
 // the ring lies on the middle of the rock; when he works from close by it moves to the free side of it, so that he never stands before it
 const ringX=v=>{const d=P.x-v.x;return v.x-Math.sign(d)*clamp(1-Math.abs(d),0,.56)};
-function drawPowerRing(t){if(!F||FT||!atWork()||cur>=100)return;const v=F.veins[cur];tf((ringX(v)-camX)*U,GY-.62*U,U,()=>{const gr=pwR(PWG),ph=RG.ph,done=RG.tap===RG.n,hit=!done&&Math.abs(ph-PWG)<=PWW(),u=(performance.now()-RG.t0)/1000,ok=done&&RG.ok,A=done?ok?1-u/.35:0:ph>PWG+PWW()?1-(ph-PWG-PWW())/(1-PWG-PWW()):Math.min(1,ph/.12),r=ok?gr*(1+.5*u):pwR(ph);
+// the coming blow is the one that breaks it
+const rokEnd=v=>{const r=V3&&v.rk;return!!r&&(r.b>0||r.hp-PWT()/.8*(PW.pw?ROKW[M.wpn]||3:1)*digPw(F.D,1.3)<=.02)};
+function drawPowerRing(t){if(!F||FT||!atWork()||cur>=100)return;const v=F.veins[cur];let al=1;if(rokEnd(v)){RG.fe=RG.fe||performance.now();al=1-(performance.now()-RG.fe)/170;if(al<=0)return}else RG.fe=0;tf((ringX(v)-camX)*U,GY-.62*U,U,()=>{const gr=pwR(PWG),ph=RG.ph,done=RG.tap===RG.n,hit=!done&&Math.abs(ph-PWG)<=PWW(),u=(performance.now()-RG.t0)/1000,ok=done&&RG.ok,A=done?ok?1-u/.35:0:ph>PWG+PWW()?1-(ph-PWG-PWW())/(1-PWG-PWW()):Math.min(1,ph/.12),r=ok?gr*(1+.5*u):pwR(ph);
   // two hoops, each with the outline of everything that carries a message: the gold one waits on the rock, the pale one closes on it. It shows once it is near the rock, so it never lies over rails and buttons
   const hoop=(r,w,c)=>{const p=CIR(0,0,r);g.lineWidth=w+1.42*MSGW*OLW/K;g.strokeStyle=OUT;g.stroke(p);g.lineWidth=w;g.strokeStyle=c;g.stroke(p)};
-  hoop(gr,pwr().lw*1.2,hit||ok&&u<.45?'#ffe08a':'#d0a552');
-  if(A>0){g.save();g.globalAlpha=A*clamp((1.02-r)/.16,0,1);hoop(r,.03,hit||done?'#ffe08a':'#efe2c4');g.restore()}
-  if(hit){g.save();g.globalCompositeOperation='lighter';rglow(0,0,gr*1.3,'#ffcf60',.25);g.restore()}
+  g.save();g.globalAlpha=al;hoop(gr,pwr().lw*1.2,hit||ok&&u<.45?'#ffe08a':'#d0a552');g.restore();
+  if(A>0){g.save();g.globalAlpha=al*A*clamp((1.02-r)/.16,0,1);hoop(r,.03,hit||done?'#ffe08a':'#efe2c4');g.restore()}
+  if(hit&&al===1){g.save();g.globalCompositeOperation='lighter';rglow(0,0,gr*1.3,'#ffcf60',.25);g.restore()}
   // a mistimed tap: the gold circle flashes red and says why, under the ring, clear of the coin numbers
   const ms=RG.miss&&(performance.now()-RG.miss.t0)/1000;if(ms!==null&&ms<1){if(ms<.3){g.save();g.globalAlpha=1-ms/.3;hoop(gr,pwr().lw*1.2,'#c8543a');g.restore()}
     g.save();g.globalAlpha=Math.min(1,(1-ms)*3);txt(RG.miss.s,0,gr+.3-ms*.08,.21,RG.miss.lost?'#f2a07e':'#efe2c4');g.restore()}})}
@@ -3710,7 +3734,7 @@ const VFORM=[
 const VORE=[[.125,.1,.085,.072,.06,.05,.045,.038],[.15,.128,.112,.098,.085,.075,.062,.055,.048,.042,.036]];
 function outcrop(f,c,kd,rich,sd,bare){const sil=RPB(f.s,.03,.012,sd),R=mulb(sd*17+3);
   if(!bare)shadowE(.02,.01,1.02,.1,.5,'#0a0503');cel(sil,c,{sd:.1,dx:-.5,lw:1.05});
-  g.save();g.clip(sil);oreBits(oreSpots(f,VORE[rich?1:0],sd),kd,sd*7,()=>{rockFaces(f);rockEdges(f,c)});g.restore();ink(sil,1.05);
+  g.save();g.clip(sil);oreBits(kd?oreSpots(f,VORE[rich?1:0],sd):[],kd,sd*7,()=>{rockFaces(f);rockEdges(f,c)});g.restore();ink(sil,1.05);
   if(!bare)f.f.forEach(([x,r])=>rockStone(x,-r*.5,r,R()<.5?c:sh(c,.07),R,.8))}
 // the rock of a vein, and how high the middle of its lit top lies at x
 const vForm=v=>VFORM[((v.x*10)|0)%VFORM.length],onTop=(v,x)=>{const f=vForm(v),at=P=>{for(let i=1;i<P.length;i++)if(P[i][0]>=x)return lerp(P[i-1][1],P[i][1],(x-P[i-1][0])/(P[i][0]-P[i-1][0]));return P[P.length-1][1]},S=[];for(let i=0;i<f.s.length;i+=2)S.push([f.s[i],f.s[i+1]]);return[at(S.slice(2,-1))*v.hs,at(f.r)*v.hs]};
@@ -3791,7 +3815,7 @@ const RKS={},ROKW={pick:3,hammer:3.8,dagger:2.6},ROKG=13,rokN=D=>Math.round(8+(D
 // the deeper, the harder the rock. A tool as sharp as its floor asks goes through it in the usual number of blows; for every step of sharpness it lacks the work grows (f), for every step more it gets a little shorter.
 // So what he digs up makes him dig, and whoever rushes down with a blunt pickaxe has time to meet everybody who lives there
 const bluntBy=D=>D-2-((M.wlv||{})[M.wpn]||0),digPw=(D,f)=>{const q=bluntBy(D);return q>0?f**-Math.min(q,4):1.06**Math.min(-q,8)};
-function rokTie(D,L){const S=RKS[D]||(RKS[D]=[]);L.forEach((v,i)=>{const r=v.rk=S[i]||(S[i]={n:rokN(D),hp:rokN(D),e:0,b:(M.brk||{})[D]>>i&1?2:0});if(r.b===1){r.b=2;r.pcs=r.pp=r.A=null}})}
+function rokTie(D,L){const S=RKS[D]||(RKS[D]=[]);L.forEach((v,i)=>{const r=v.rk=S[i]||(S[i]={n:rokN(D),hp:rokN(D),e:0,b:(M.brk||{})[D]>>i&1?2:0});if(r.b===1){r.b=2;r.sh=r.pcs=null}})}
 const rokAll=()=>{for(const k in RKS)delete RKS[k];if(!M.rkT&&M.brk&&Object.keys(M.brk).length)M.bro=M.brk;M.brk={};NXT=null};
 // the rock he goes to when he comes back to a floor: the one he worked at last, or the whole one nearest to it
 const lastV=()=>{const L=F.veins,v=L[M.wv[F.D]|0];if(!rkB(v))return v;return L.filter(o=>!rkB(o)).sort((a,b)=>Math.abs(a.x-v.x)-Math.abs(b.x-v.x))[0]};
@@ -3802,7 +3826,7 @@ function rokCut(v,[tx,th]){const f=vForm(v),h=v.hs,R=mulb(((v.x*100)|0)*7+F.D*13
     side=(i,s,y1)=>{const p=main[i],m=[lerp(p[0],s*.86,.45)+w(.1),lerp(p[1],y1,.4)+w(.12)];c.push({o:[0,i],p:[m,[s*X[0],y1]]});return [c.length-1,m]},
     foot=([k,m],s)=>{if(Math.abs(m[0]-x)>.17&&m[1]<-.12)c.push({o:[k,1],p:[[m[0]+s*.05+w(.08),m[1]*.45],[m[0]+s*.1+w(.12),X[2]]]})};
   const a=side(A[0],d,-.12+w(.1)),b=side(A[1],-d,-.52+w(.16));if(A[2]!==undefined)c.push({o:[0,A[2]],p:[[main[A[2]][0]+d*.22,main[A[2]][1]-.08+w(.08)],[d*(.7+w(.2)),-X[1]]]});foot(b,-d);foot(a,d);
-  const ore=oreSpots(f,VORE[v.rich?1:0],rokSd(v)).map(([a,b,r])=>[a,b*h,r]),C=rockCut({s:f.s.map((z,i)=>i%2?z*h:z),c,box:X},ore,R,1);
+  const ore=oreSpots(f,VORE[v.rich?1:0],rokSd(v)).map(([a,b,r])=>[a,b*h,r]),C=rockCut({s:f.s.map((z,i)=>i%2?z*h:z),c,box:X,blk:1},ore,R);C.ore=ore;
   // they all run at one speed, each from the moment the one it leaves has come that far
   const len=p=>p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0),sp=len(C.arms[0].p)/.72;C.arms.forEach((q,i)=>{q.w=[.052,.046,.038,.036,.032,.03,.028][i]||.028;if(i<2){q.s=0;q.d=Math.max(.08,len(q.p)/sp);return}
     let s=.3;for(let k=0;k<i;k++){const o=C.arms[k],n=o.p.findIndex(p=>Math.hypot(p[0]-q.p[0][0],p[1]-q.p[0][1])<1e-5);if(n>=0){s=o.s+o.d*n/(o.p.length-1);break}}q.s=Math.min(.82,s+.03);q.d=Math.min(.96-q.s,len(q.p)/sp)});
@@ -3812,47 +3836,82 @@ function rokJoin(r,[tx,th]){const C=r.cut,x=clamp(tx,-.6,.6),y=-.04-th;if(Math.h
   let b=null,q=9;C.arms.forEach(a=>a.p.forEach(p=>{const d=Math.hypot(p[0]-x,(p[1]-y)*.8);if(p[1]<-.12&&p[1]>-.7&&d<q){q=d;b=p}}));if(b&&q>.05){const k=x<b[0]?1:-1;C.xa.push({p:[[x,y],[lerp(x,b[0],.3)-k*.03,lerp(y,b[1],.36)],[lerp(x,b[0],.66)+k*.03,lerp(y,b[1],.62)],b],w:.04,e0:r.e})}}
 // a blow at a rock. Its worth is the time it takes, so no tool is better for digging than another; after a tap in time it is one with his whole weight, and a sharper tool goes in deeper
 function rokHit(v){const k=P.pow,r=v.rk,[x,y]=digTip(),a=[x-v.x,y];PW.t=0;digDent(v);M.wv[F.D]=cur;if(r.cut)rokJoin(r,a);else r.cut=rokCut(v,a);
-  const u=r.hp/r.n;r.hp-=PWT()/.8*(k?ROKW[M.wpn]||3:1)*digPw(F.D,1.3);chips(hi(VROCK[v.t],.12),k?8:3,k?1.3:1);chips(VT[v.t].c,k?3:1,k?1.3:1);k?snd('pickP',1):knock();
+  const u=r.hp/r.n;r.hp-=PWT()/.8*(k?ROKW[M.wpn]||3:1)*digPw(F.D,1.3);chips(hi(VROCK[v.t],.12),r.hp<.02?0:k?8:3,k?1.3:1);chips(VT[v.t].c,k?3:1,k?1.3:1);k?snd('pickP',1):knock();
   if(r.hp<.02)rokBreak(v);else if(u>.5&&r.hp/r.n<=.5)snd('crack',.3,1.25)}
-// the heap it leaves: big stones at the back, one on top of them, small ones in front
-function rokHeap(v){const R=mulb(((v.x*100)|0)*3+F.D*17+5),j=a=>(R()-.5)*a,c=VROCK[v.t],L=[];[-.54,-.17,.2,.56].forEach(x=>L.push([x+j(.1),-.015,.165+j(.05)]));L.push([j(.3),-.17,.135+j(.03)]);[-.8,-.37,0,.4,.78].forEach(x=>L.push([x+j(.13),.04,.085+j(.05)]));
-  return L.map(([x,b,r],i)=>({x,y:b-r*.82,r,s:(R()*9999|0)+1,c:[c,sh(c,.1),hi(c,.06)][(R()*3)|0]}))}
-const rokSt=s=>rockChunk(0,0,s.r,s.c,mulb(s.s)),rokFoot=v=>{shadowE(.02,.01,1.02,.1,.5,'#0a0503')},
+const rokGem=s=>{for(let i=0;i<Math.min(2,s.g);i++)tf((s.g>1?i?.42:-.36:.04)*s.r,(s.g>1?i?.2:-.14:.02)*s.r,s.r*(s.g>1?.86:1.1),()=>ICO.mini('gem'))},rokSt=s=>{rockChunk(0,0,s.r,s.c,mulb(s.s));if(s.g)rokGem(s)},rokFoot=v=>{shadowE(.02,.01,1.02,.1,.5,'#0a0503')},
   rokPeb=v=>{const c=VROCK[v.t],R=mulb(rokSd(v)*17+3);vForm(v).f.forEach(([x,r])=>rockStone(x,-r*.5,r,R()<.5?c:sh(c,.07),R,.8))};
-function rokBreak(v){const r=v.rk,C=r.cut,n=rockOre(F.D,v.rich);r.b=1;r.t=0;r.hp=0;r.e=1;r.ore=n;r.did=0;M.ore[v.t]+=n;M.lo=v.t;M.rec.rocks=(M.rec.rocks||0)+1;(M.oreF||(M.oreF={}))[v.t]=1;v.dn=null;PW.in=0;{const B=M.brk||(M.brk={}),D=F.D;B[D]=B[D]|1<<F.veins.indexOf(v)}achGet('coin');if(F.veins.every(rkB))achGet('allrig');
-  r.pcs=C.pcs.map((p,j)=>{const low=Math.max(...p.e.map(q=>q[1]))>-.06,d=Math.sign(p.c[0]-C.x)||1;return {j,c:p.c,e:p.e,au:p.au,ar:p.ar,low,d,x:p.c[0],y:p.c[1],a:0,vx:clamp((p.c[0]-C.x)*1.5,-.8,.8),vy:-.45-.5*Math.abs(p.c[1]),va:d*rand(.9,2),t:0,w:low?.17+.09*Math.abs(p.c[0]-C.x):.03+.05*Math.abs(p.c[0]-C.x)}});
-  // which piece leaves which stone of the heap, and which lumps of ore
-  r.st=rokHeap(v);const cnt=r.pcs.map(()=>0),end=r.pcs.map(p=>p.x+p.vx*(p.low?.05:.28));r.st.forEach(s=>{let b=0,q=9;end.forEach((x,j)=>{const d=Math.abs(x-s.x)+cnt[j]*.16;if(d<q){q=d;b=j}});cnt[b]++;s.j=b});
-  const au=r.pcs.filter(p=>p.au),A=au.length?au:r.pcs;r.lm=Array.from({length:v.rich?9:6},(_,i)=>({j:A[i%A.length].j,i}));
-  snd('crack',.75);snd('rubble',.55,1,v.x,.2);HSHK=Math.max(HSHK,.1);chips(VROCK[v.t],3,1.4)}
-// a piece has come down
-function rokBurst(v,p){const r=v.rk;p.dead=1;r.st.forEach(s=>{if(s.j===p.j){s.t0=r.t;s.x0=clamp(p.x+(s.x-p.x)*.35,-1,1);s.y0=Math.min(-s.r,p.y);s.a0=rand(.5,1.3)*(s.x>p.x?1:-1);s.T=rand(.2,.3)}});
-  for(let i=0;i<4;i++){const u=i/3*2-1;RDU.push({x:v.x+p.x+u*.16,y:rand(0,.05),vx:u*rand(.5,.9)+p.vx*.3,vy:rand(.05,.4)*(1-.6*Math.abs(u)),t:-rand(0,.03),r:rand(.05,.085)})}
-  for(let i=0;i<(p.ar>.12?2:1);i++)parts.push({x:v.x+p.x+rand(-.1,.1),y:.12,vx:rand(-1.1,1.1)+p.vx*.4,vy:rand(1,1.9),t:0,c:i?VROCK[v.t]:hi(VROCK[v.t],.06),r:rand(.025,.045)});
-  r.lm.forEach(l=>{if(l.j!==p.j)return;const s=P.x<v.x?-1:1;parts.push({x:v.x+p.x+rand(-.12,.12),y:clamp(-p.y,.12,.4),vx:rand(-.5,.7)+s*.35,vy:rand(.9,1.7),t:0,l:OKND[v.t],n:(l.i*7+v.x*10|0)%99,r:(v.rich?rand(.07,.1):rand(.06,.085))*(v.t===3?1.15:1),gy:-rand(.03,.12),go:.42+.07*l.i,a:0})})}
+// the last blow. All its cracks gape at once, and every piece is one that he has seen between them. The upper ones slide off and fall. Of those that stood on the ground the outer one behind them topples over like a slab (k 2),
+// the block before his face loses its feet, which crumble where they stand (k 0), and comes down after it, turning away from him. me: the side he stands on, rnd: the dice
+function rokFall(v,rnd,me){const r=v.rk,C=r.cut,G=C.pcs.filter(p=>Math.max(...p.e.map(q=>q[1]))>-.06),out=G.filter(p=>(p.c[0]-C.x)*me<-.2).sort((a,b)=>(a.c[0]-b.c[0])*me)[0],near=C.pcs.filter(p=>!G.includes(p)&&(p.c[0]-C.x)*me>-.12&&p.ar>.1).sort((a,b)=>b.ar-a.ar)[0];r.sh=[];
+  r.pcs=C.pcs.map((p,j)=>{const dx=p.c[0]-C.x,dy=p.c[1]-C.y,l=Math.hypot(dx,dy)||1,d=Math.sign(dx)||1,k=p===out?2:G.includes(p)?0:1,o={j,k,c:p.c,e:p.e,ar:p.ar,sh:p.sh,d,ox:dx/l,oy:dy/l,x:p.c[0],y:p.c[1],a:0,vx:0,vy:0,va:0,t:0};
+    if(p===near)Object.assign(o,{w:.12,vx:-me*1.15,vy:-.25,va:-me*rnd(2.7,3.3)});else if(k===1)Object.assign(o,{w:.04+.05*Math.abs(dx),vx:clamp(dx*1.5+d*.15,-1,1),va:d*rnd(.7,1.6)});else if(k===2){const pv=p.e.filter(q=>q[1]>-.1).reduce((a,q)=>q[0]*d>a[0]*d?q:a);Object.assign(o,{w:.09,T:.3+.12*Math.max(...p.e.map(q=>-q[1])),pv})}else o.w=.12+.12*Math.abs(dx)+rnd(0,.03);return o})}
+// a piece goes to pieces: its own shards, from the very place they had in it. They lie in two rows, those at the back on top of the others. fx: somebody is there to see it, so there is dust, and the ore that was in it comes loose just where it was
+function rokBurst(v,p,rnd,fx){const r=v.rk,ca=Math.cos(p.a),sa=Math.sin(p.a),at=(x,y)=>[p.x+(x-p.c[0])*ca-(y-p.c[1])*sa,p.y+(x-p.c[0])*sa+(y-p.c[1])*ca];p.dead=1;
+  p.sh.forEach((h,n)=>{const [x,y]=at(...h.c),bk=r.sh.length&1;r.sh.push({j:p.j,n,e:h.e,c:h.c,x,y,a:p.a,vx:clamp(p.vx*.35,-.5,.5)+(x-p.x)*2.1,vy:0,va:p.va*.3+Math.sign(x-p.x||1)*rnd(.4,1.3),bk,f:bk?-.02-.15*Math.max(0,1-(x/.72)**2):rnd(.015,.055)})});
+  if(!fx)return;const s=Math.sign(P.x-v.x)||1;if(!r.fell){r.fell=1;snd('rubble',.55,1,v.x)}if(p.k===2)snd('land',.4,.75,v.x);
+  DST.c=VROCK[v.t];dustUp(DST,v.x+p.x,.03,.16,6,.9,clamp(p.vx*.3,-.4,.4));
+  for(let i=0;i<(p.ar>.12?2:1);i++)parts.push({x:v.x+p.x+rand(-.1,.1),y:.12,vx:-s*rand(-.3,1.3)+p.vx*.4,vy:rand(1,1.9),t:0,c:i?VROCK[v.t]:hi(VROCK[v.t],.06),r:rand(.025,.045)});
+  // every lump jumps out of its stone and lands before his feet, where his hand can reach it
+  r.lm.forEach((l,i)=>{if(l.j!==p.j)return;const [x,y]=at(l.x,l.y),x0=v.x+x,y0=clamp(-y,.08,.6),gy=-rand(.03,.12),vy=1.2+.7*Math.abs(l.to-x0),T=(vy+Math.sqrt(vy*vy+18*(y0-gy)))/9;parts.push({x:x0,y:y0,vx:(l.to-x0)/T*.86,vy,t:0,l:OKND[v.t],n:(i*7+v.x*10|0)%99,r:l.r,gy,go:r.sc?.42:Math.max(.42,1.1+.05*i-r.t),a:p.a,hx:.6,rk:r,got:()=>rokGot(r)})})}
+// one moment of it; true as soon as everything lies still
+function rokMove(v,dt,rnd,fx){const r=v.rk,low=(o,a)=>boulLow(o.e,o.c[0],o.c[1],a);let on=0;
+  for(const p of r.pcs){if(p.dead)continue;on=1;p.t+=dt;if(p.t<p.w){const u=Math.min(1,p.t/.045);p.x=p.c[0]+p.ox*.032*u;p.y=p.c[1]+p.oy*.024*u;continue}
+    if(p.k===2){const q=clamp((p.t-p.w)/p.T,0,1),c=Math.cos(p.a=p.d*1.05*q**2.3),n=Math.sin(p.a),x=p.c[0]-p.pv[0],y=p.c[1]-p.pv[1];p.x=p.pv[0]+p.ox*.032+x*c-y*n;p.y=p.pv[1]+p.oy*.024+x*n+y*c;if(q>=1||low(p,p.a)+p.y>.08){p.vx=p.d*.8;rokBurst(v,p,rnd,fx)}continue}
+    if(p.k){p.vy+=ROKG*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt;if(low(p,p.a)+p.y<-.02)continue}rokBurst(v,p,rnd,fx)}
+  for(const o of r.sh){if(o.k>=1)continue;on=1;if(o.k===undefined){o.vy+=ROKG*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.a+=o.va*dt;if(low(o,o.a)+o.y>=o.f){let m=9;for(let a=-1.68;a<=1.68;a+=.07){const w=low(o,o.a+a)+Math.abs(a)*.03;if(w<m){m=w;o.a1=o.a+a}}o.a0=o.a;o.k=0}}
+    else{o.k=Math.min(1,o.k+dt/.14);o.a=lerp(o.a0,o.a1,o.k*o.k*(2.6-1.6*o.k));o.x=clamp(o.x+o.vx*dt*(1-o.k),-1.12,1.12)}if(o.k!==undefined)o.y=o.f-low(o,o.a)}
+  return !on}
+// how a rock lies there that he has broken earlier: it falls once while nobody looks, always the same way
+function rokRest(v){const r=v.rk,R=mulb(rokSd(v)*31+7),rnd=(a,b)=>a+(b-a)*R(),s=rokSd(v)&1?1:-1;if(!r.cut)r.cut=rokCut(v,[s*.45,.42]);rokFall(v,rnd,s);for(let i=0;i<150&&!rokMove(v,1/60,rnd);)i++;r.pcs=null}
+function rokBreak(v){const r=v.rk,C=r.cut,n=rockOre(F.D,v.rich),nr=digNr();r.b=1;r.t=0;r.hp=0;r.e=1;r.ore=n;r.did=0;const dn=M.wpn==='pick'&&v.dn?v.dn.find(d=>Math.abs(v.x+d[0]-digTip()[0])<.02):0;M.ore[v.t]+=n;M.lo=v.t;M.rec.rocks=(M.rec.rocks||0)+1;(M.oreF||(M.oreF={}))[v.t]=1;v.dn=null;PW.in=0;{const B=M.brk||(M.brk={}),D=F.D;B[D]=B[D]|1<<F.veins.indexOf(v)}achGet('coin');if(F.veins.every(rkB))achGet('allrig');
+  rokFall(v,rand,Math.sign(P.x-v.x)||1);
+  // the stones of ore that one could see in it are the lumps he gets, the big ones first
+  const inside=(q,x,y)=>{let k=false;for(let a=0,b=q.length-1;a<q.length;b=a++)if((q[a][1]>y)!==(q[b][1]>y)&&x<(q[b][0]-q[a][0])*(y-q[a][1])/(q[b][1]-q[a][1])+q[a][0])k=!k;return k};
+  r.lm=C.ore.slice(0,v.rich?9:6).map(([x,y,z])=>({x,y,r:clamp(z*.84,.054,.115)*(v.t===3?1.12:1),j:Math.max(0,C.pcs.findIndex(p=>inside(p.q,x,y)))}));r.got=0;{const s=Math.sign(P.x-v.x)||1,n=r.lm.length;r.lm.slice().sort((a,b)=>(b.x-a.x)*s).forEach((l,i)=>l.to=P.x-s*(n>1?lerp(.4,.86,i/(n-1)):.6))}
+  ROKF={x:P.x,nr,r,v,dn,t:()=>r.b===1?r.t:9};snd('crack',.75);HSHK=Math.max(HSHK,.1);DST.c=VROCK[v.t];dustUp(DST,v.x+C.x,-C.y,.07,5,.7,P.face*.3);for(let i=0;i<5;i++)parts.push({x:v.x+C.x+rand(-.1,.1),y:-C.y+rand(-.05,.1),vx:P.face*rand(-.1,1.7),vy:rand(1.4,2.7),t:0,c:i%2?VROCK[v.t]:hi(VROCK[v.t],.1),r:rand(.03,.052)})}
+// a lump of it is in his hand. With the last one his hand goes into his pocket, and he is told how much it was
+function rokGot(r){if(++r.got<r.lm.length)return;r.d=r.t;if(ROKF&&ROKF.r===r)ROKF.d=r.t}
+function rokTold(r,v){r.told=1;const s=`+${num(r.ore)} ${ONAME[v.t]}`;handSay(s,'#f2c08a',.78);pluck(.5,F.veins.filter(rkB).length-1);if(M.hard){M.hard=0;hardHit(v)}}
+// a number that rises out of his hand, before him and clear of his face and his lamp
+const handSay=(s,c,y=.55)=>{const w=txtW(s,29)*.0073+.1;float(clamp(P.x+P.face*(.72+w),camX+w,camX+VW-w),y,s,c)};
+// what he does with his body as something gives way under his blow: ROKF is where he stood, t how long ago it was, d when the last thing that lay loose was in his hand, w: 1 at the way down
+let ROKF=null;
+/* bk: how long ago. At a rock: the tool goes on a little, then onto his shoulder; he looks down at the heap, sweeps the lumps together with his free glove, they go into his pocket and he is pleased.
+   At the way down: he bends over the pit, looks after the stones, sees the light and is pleased; then he sweeps up the gems at his feet and holds them into the light of his lamp before they go into his pocket.
+   SAYT: when he is told how much it was. SCO (ore), SCG (gems): [when, [his free glove x, y, seen from his feet, his lean, his knees, his head]]. ROKF.g: when he began with it, c: how many he has in his glove, h0: where his glove was */
+const SCO=[[0,[.41,-.19,0,0,0]],[.17,[.84,-.1,.27,1,.06]],[.47,[.42,-.1,.2,.85,.08]],[.68,[.66,-.5,0,.05,0]],[.94,[.65,-.49,0,0,0]],[1.1,[.15,-.17,.03,.1,.03]],[1.26,[.41,-.19,0,0,0]]],SAYT=[.7,.8],
+  SCG=[[0,[.41,-.19,0,0,0]],[.19,[.84,-.1,.27,1,.06]],[.53,[.42,-.1,.2,.85,.08]],[.78,[.7,-.7,-.04,0,-.05]],[1.16,[.69,-.69,-.04,0,-.05]],[1.34,[.15,-.17,.03,.1,.03]],[1.52,[.41,-.19,0,0,0]]],
+  // with two daggers he first puts the near one into his belt (DPR: how long that takes), and at the end he takes it out again
+  BELT=[.27,-.215],DPR=.14,dgK=L=>{const T=L[L.length-2][0];return[...L.slice(0,-1),[T+.1,[...BELT,0,0,0]],[T+.28,L[0][1]]]},DCO=dgK(SCO),DCG=dgK(SCG),scL=()=>{const d=M.wpn==='dagger';return ROKF.w?d?DCG:SCG:d?DCO:SCO},
+  scT=()=>{const b=ROKF&&ROKF.g!==undefined?rokNow():9;if(b>=9)return null;const L=scL(),k=b-ROKF.g-(M.wpn==='dagger'?DPR:0);return k<L[L.length-1][0]?k:null},scIn=()=>ROKF.w?1.3:1.06;
+// he begins to pick up L. What his arm can't reach (ts: when it starts) hops into his glove while that sweeps by
+function scGo(L){const R=ROKF,n=L.length;R.g=R.t();R.c=0;R.h0=P.nf?[(P.nf[0]-P.x)*P.face/.98,-(P.nf[1]+.1)/.98]:0;L.sort((a,b)=>(b.x-a.x)*P.face).forEach((p,i)=>{const d=(p.x-P.x)*P.face;p.go=p.t;p.ts=d>.36&&d<.93?undefined:.14+.24*(1-i/n)})}
+function rokAct(bk){const R=ROKF,o={};if(bk>=9||!R)return o;const w=!!R.w,d=R.d===undefined?9:R.d,e=R.g===undefined?99:R.g,k=scT(),S=(a,b)=>ease(clamp((bk-a)/(b-a),0,1)),lk=w?S(1,1.28)*(1-S(e-.1,e+.08)):S(.5,.74)*(1-S(e,e+.12));
+  o.lx=lk*(w?.2:.12);o.hd=lk*.16;if(k!==null){const L=scL(),D=M.wpn==='dagger',K=keyAt(L,Math.max(0,k)),h0=R.h0||[.41,-.19],h=D?BELT:h0,z=1-ease(clamp(k/.12,0,1)),u=k<0?ease(1+k/DPR):1;o.thr=[lerp(h0[0],K[0]+(h[0]-.41)*z,u),lerp(h0[1],K[1]+(h[1]+.19)*z,u),0,0,0,0];o.lx+=K[2];o.kn=K[3];o.hd+=K[4];if(D){const T=L[L.length-2][0];o.dg=k<0?u:k>T?1-ease(Math.min(1,(k-T)/.18)):1}}
+  // his eyes are on what he picks up until he has it before him; with the number he is pleased
+  const q=SAYT[w?1:0];if(lk>.3||k!==null&&k<.55)o.lk=[.5,1];else if(k!==null&&k<q+.1)o.lk=[1,-.1];
+  if(w)o.st=bk<.16||bk>d+1.5?undefined:k!==null&&k<q?'open':bk>1.42?'happy':'wide';else if(k!==null?k>=q:bk>e&&bk<d+.7)o.st='happy';return o}
+const rokNow=()=>ROKF&&F&&!P.mv&&!P.roll&&!FT&&Math.abs(P.x-ROKF.x)<.05?ROKF.t():9;
 function rokStep(dt){if(!F||!F.veins)return;
   // the first time he comes back to a rock that he has broken before
   if(M.bro&&M.bro[F.D]&&P.mv&&!SAY&&!FT&&!TRP&&!CR?.see){const i=F.veins.findIndex((v,i)=>M.bro[F.D]>>i&1&&Math.abs(v.x-P.x)<1.9);if(i>=0){M.rkT=1;delete M.bro;mSay('Fresh rock again? Those moles never stop digging.',4)}}for(const v of F.veins){const r=v.rk;if(!r||r.b===2)continue;if(!r.b){r.e+=(1-r.hp/r.n-r.e)*Math.min(1,dt*26);continue}
-  r.t+=dt;for(const p of r.pcs){if(p.dead)continue;p.t+=dt;if(p.t<p.w)continue;const lo=()=>boulLow(p.e,p.c[0],p.c[1],p.a)+p.y;
-    if(p.low){const q=clamp((p.t-p.w)/.15,0,1);p.a=p.d*.2*q*q;p.y=p.c[1]-(lo()-p.y+p.c[1]-.03);if(q>=1)rokBurst(v,p);continue}
-    p.vy+=ROKG*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt;if(lo()>-.02)rokBurst(v,p)}
-  const say=(n,at,fn)=>{if(r.did<n&&r.t>=at){r.did=n;fn()}};
-  say(1,.34,()=>{float(v.x,1.35,`+${num(r.ore)} ${ONAME[v.t]}`,'#f2c08a',1);if(M.hard){M.hard=0;hardHit(v)}});
-  say(2,.86,()=>pluck(.5,F.veins.filter(rkB).length-1));
-  say(3,1.25,()=>{if(!M.chunkT){M.chunkT=1;mSay('Ore for the Forge. The smith will want that.',3.2)}});
-  if(r.t>1.3){r.b=2;r.pcs=r.pp=r.A=null}}}
+  r.t+=dt;if(!r.still)r.still=rokMove(v,dt,rand,1);if(!r.sc){const q=ROKF&&ROKF.r===r&&rokNow()<9;if(!q||r.t>=.92){const L=parts.filter(p=>p.rk===r&&!p.h);r.sc=1;q?scGo(L):L.forEach((p,i)=>p.go=Math.min(p.go,p.t+.05*i))}}if(!r.told&&(r.d!==undefined?r.t>r.d+.1:ROKF&&ROKF.r===r&&scT()>SAYT[0]))rokTold(r,v);if(!r.did&&r.t>1.9){r.did=1;if(!M.chunkT){M.chunkT=1;mSay('Ore for the Forge. The smith will want that.',3.2)}}
+  if(r.still&&r.t>2.3&&(r.told||r.t>3.4)){r.b=2;r.pcs=null}}}
 // a kept picture of piece j, cut out of the painted rock. They are made one by one while he digs, so that the moment it breaks costs nothing
-function rokPc(v,j){const r=v.rk;if(r.pk!==ART.key||!r.pp){r.pk=ART.key;r.A=null;r.pp=[]}if(r.pp[j])return r.pp[j];
-  if(!r.A)r.A=mkSprite([-1.04,-1.28,1.04,.1],()=>{g.save();g.scale(1,v.hs);outcrop(vForm(v),VROCK[v.t],OKND[v.t],v.rich,rokSd(v),1);g.restore()});
-  const p=r.cut.pcs[j],[cx,cy]=p.c,X=p.e.map(q=>q[0]),Y=p.e.map(q=>q[1]),z=U*dpr;return r.pp[j]=mkSprite([Math.min(...X)-cx-.05,Math.min(...Y)-cy-.05,Math.max(...X)-cx+.05,Math.max(...Y)-cy+.05],()=>{g.translate(-cx,-cy);g.drawImage(r.A.c,-r.A.ox/z,-r.A.oy/z,r.A.c.width/z,r.A.c.height/z);
-    const q=OPL(p.q.flat());q.closePath();g.globalCompositeOperation='destination-in';g.fill(q);g.globalCompositeOperation='source-atop';g.lineJoin='round';g.lineWidth=OLW*2/K;g.strokeStyle=OUT;g.stroke(q);g.globalCompositeOperation='source-over'})}
-const rokStS=(v,s)=>{if(!s.pc||s.pk!==ART.key){s.pk=ART.key;s.pc=mkSprite([-s.r*1.4,-s.r*1.4,s.r*1.4,s.r*1.4],()=>rokSt(s))}return s.pc};
-function rokCracks(v,px){const r=v.rk,C=r.cut,e=r.e,W=lerp(.62,1.2,e);if(e<=.01)return;if(!C.sil)C.sil=RPB(vForm(v).s,.03,.012,rokSd(v));if(r.hp<r.n*.72&&!AHD){for(let j=0;j<C.pcs.length;j++)if(!r.pp||r.pk!==ART.key||!r.pp[j]){rokPc(v,j);break}}
+// n: only one of its shards, and that without its ore, which is on its way to him by then
+function rokPc(v,j,n){const r=v.rk,id=n===undefined?j:j+'.'+n,b=n===undefined?'A':'B';if(r.pk!==ART.key||!r.pp){r.pk=ART.key;r.A=r.B=null;r.pp={}}if(r.pp[id])return r.pp[id];
+  if(!r[b])r[b]=mkSprite([-1.04,-1.28,1.04,.1],()=>{g.save();g.scale(1,v.hs);outcrop(vForm(v),VROCK[v.t],b==='A'?OKND[v.t]:null,v.rich,rokSd(v),1);g.restore()});
+  const p=r.cut.pcs[j],s=n===undefined?p:p.sh[n],[cx,cy]=s.c,X=s.e.map(q=>q[0]),Y=s.e.map(q=>q[1]),z=U*dpr,S=r[b];return r.pp[id]=mkSprite([Math.min(...X)-cx-.05,Math.min(...Y)-cy-.05,Math.max(...X)-cx+.05,Math.max(...Y)-cy+.05],()=>{g.translate(-cx,-cy);g.drawImage(S.c,-S.ox/z,-S.oy/z,S.c.width/z,S.c.height/z);
+    const Q=[p.q,...(s.m||[])].map(q=>{const o=OPL(q.flat());o.closePath();return o});g.globalCompositeOperation='destination-in';Q.forEach(q=>g.fill(q));g.globalCompositeOperation='source-atop';g.lineJoin='round';g.lineWidth=OLW*2/K;g.strokeStyle=OUT;Q.forEach(q=>g.stroke(q));g.globalCompositeOperation='source-over'})}
+const rokStS=s=>{const k=ART.key+(s.g||0);if(!s.pc||s.pk!==k){s.pk=k;s.pc=mkSprite([-s.r*1.4,-s.r*1.4,s.r*1.4,s.r*1.4],()=>rokSt(s))}return s.pc};
+function rokCracks(v,px){const r=v.rk,C=r.cut,e=r.e,W=lerp(.62,1.2,e);if(e<=.01)return;if(!C.sil)C.sil=RPB(vForm(v).s,.03,.012,rokSd(v));if(r.hp<r.n*.8&&!AHD){const has=k=>r.pp&&r.pk===ART.key&&r.pp[k];top:for(const s of [0,1])for(let j=0;j<C.pcs.length;j++){if(!s){if(!has(j)){rokPc(v,j);break top}continue}for(let n=0;n<C.pcs[j].sh.length;n++)if(!has(j+'.'+n)){rokPc(v,j,n);break top}}}
   tf(px,GY+.04*U,U,()=>{g.save();g.scale(1,v.hs);g.clip(C.sil);g.scale(1,1/v.hs);const L=C.arms.map(a=>crackArm(a.p,clamp((e-a.s)/a.d,0,1),a.w*W)).concat(C.xa.map(a=>crackArm(a.p,clamp((e-a.e0)/.1,0,1),a.w*W))).filter(Boolean);
     g.save();g.translate(.011,.013);L.forEach(p=>fl(p,'rgba(240,226,202,.34)'));g.restore();g.lineJoin='round';g.lineWidth=OLW*.4/K;g.strokeStyle=OUT;L.forEach(p=>{fl(p,OUT);g.stroke(p)});g.restore()})}
-function rokDraw(v,px){const r=v.rk,Y=GY+.04*U;if(r.b===2){const k='h|'+v.t+'|'+ART.key;let e=VSPR.get(r);if(!e||e.key!==k){const L=rokHeap(v);e={key:k,s:mkSprite([-1.15,-.62,1.15,.2],()=>{rokFoot(v);L.slice(0,5).forEach(s=>tf(s.x,s.y,1,()=>rokSt(s)));rokPeb(v);L.slice(5).forEach(s=>tf(s.x,s.y,1,()=>rokSt(s)))})};VSPR.set(r,e)}blit(e.s,px,Y);return}
-  const pc=l=>r.pcs.forEach(p=>{if(!p.dead&&p.low===l){const j=p.t<.05?Math.sin(p.t/.05*Math.PI)*.02*p.d:0;blitR(rokPc(v,p.j),px+(p.x+j)*U,Y+p.y*U,p.a)}}),st=L=>L.forEach(s=>{if(s.t0===undefined)return;const k=clamp((r.t-s.t0)/s.T,0,1),q=1-(1-k)*(1-k);blitR(rokStS(v,s),px+lerp(s.x0,s.x,q)*U,Y+(lerp(s.y0,s.y,k*k)-Math.sin(Math.PI*k)*.05)*U,s.a0*(1-q))});
-  tf(px,Y,U,()=>rokFoot(v));pc(true);st(r.st.slice(0,5));tf(px,Y,U,()=>rokPeb(v));st(r.st.slice(5));pc(false)}
+function rokDraw(v,px){const r=v.rk,Y=GY+.04*U,row=b=>r.sh.filter(o=>o.bk===b).sort((a,b)=>a.f-b.f);
+  if(r.b===2){const k='h|'+v.t+'|'+ART.key;let e=VSPR.get(r);if(!e||e.key!==k){if(!r.sh)rokRest(v);const z=U*dpr,L=[row(1),row(0)].map(q=>q.map(o=>[o,rokPc(v,o.j,o.n)])),put=([o,s])=>tf(o.x,o.y,1,()=>g.drawImage(s.c,-s.ox/z,-s.oy/z,s.c.width/z,s.c.height/z),o.a);
+    e={key:k,s:mkSprite([-1.5,-.62,1.5,.2],()=>{rokFoot(v);L[0].forEach(put);rokPeb(v);L[1].forEach(put)})};VSPR.set(r,e);r.pp=r.A=r.B=null}blit(e.s,px,Y);return}
+  const pc=u=>r.pcs.forEach(p=>{if(!p.dead&&(p.k===1)===u)blitR(rokPc(v,p.j),px+p.x*U,Y+p.y*U,p.a)}),st=L=>L.forEach(o=>blitR(rokPc(v,o.j,o.n),px+o.x*U,Y+o.y*U,o.a));
+  tf(px,Y,U,()=>rokFoot(v));pc(false);st(row(1));tf(px,Y,U,()=>rokPeb(v));st(row(0));pc(true)}
 function drawVein(v,t){const px=(v.x-camX)*U;if(rkB(v)){rokDraw(v,px);return}
   let q=1;const fan=!!v.fan;
   const s=veinSprite(v);blit(s,px,GY+.04*U);if(v.rk&&v.rk.cut)rokCracks(v,px);if(v.lv&&!fan)tf(px,GY+.04*U,U,()=>{q=rigWorks(v,t)});if(v.dn&&v.dn[0]){const d=v.dn[0],a=v===F.veins[cur]&&PW.in?1:clamp((950-(performance.now()-d[4]))/350,0,1);if(a)tf(px,GY+.04*U,U,()=>{g.save();g.globalAlpha=a;drawDent(v,d);g.restore()})}
@@ -3961,16 +4020,17 @@ function bat(f){const w=new Path2D();for(const d of [-1,1]){w.moveTo(d*.12,-.1);
 const BATS=[0,1].map(()=>({ox:0,ph:0,t0:-9,dir:1,x:-99,a:-9})),BT={t:0};
 function bats(t){const now=TI.now(),dt=Math.min(.05,Math.max(0,now-BT.t)),L=F.len+6;BT.t=now;
   BATS.forEach((b,i)=>{const e=now-b.t0,go=e>0&&e<2.8?ease((e-.16)/.4)*(1-e/2.8)**1.3:0,q=clamp((e-.1)/1.25,0,1),dive=Math.sin(Math.PI*q)**2;b.ox+=b.dir*dt*4.4*go;b.ph+=dt*22*go;
-    b.x=(((t*(.55+i*.2)+i*9+b.ox)%L)+L)%L-3;b.a=2.65-.25*Math.sin(t*1.7+i*3)-i*.3-(.62-.16*i)*dive+(e>0&&e<.16?.5*e:0);
-    const px=(b.x-camX)*U;if(px<-40||px>SW+40)return;const w=Math.sin(t*16+b.ph+i*2),up=e>0?clamp(1-Math.abs(e-.2)/.2,0,1):0;// wings high for the drop
+    if(V3&&b.out&&(rokNow()<9||wayWork()))b.ox-=dt*(.55+i*.2);b.x=(((t*(.55+i*.2)+i*9+b.ox)%L)+L)%L-3;b.a=2.65-.25*Math.sin(t*1.7+i*3)-i*.3-(.62-.16*i)*dive+(e>0&&e<.16?.5*e:0);
+    const px=(b.x-camX)*U;b.out=px<-40||px>SW+40;if(b.out)return;const w=Math.sin(t*16+b.ph+i*2),up=e>0?clamp(1-Math.abs(e-.2)/.2,0,1):0;// wings high for the drop
     tf(px,GY-b.a*U,U*.18,()=>bat(lerp(.3+.7*w,1.05,up)),b.dir*(.5*go-.5*dive*Math.cos(Math.PI*q)))})}
 function tapBat(wx,above){const now=TI.now(),hit=b=>Math.abs(b.x-wx)<.36&&Math.abs(b.a-above)<.32,b=BATS.find(hit);if(!b)return false;if(now-b.t0<.5)return true;
   b.dir=b.x>=P.x?1:-1;b.t0=now;snd('bat',1,1,b.x);snd('flap',.3,1.5,b.x,.1);BATS.forEach(o=>{if(o!==b&&now-o.t0>2.8&&Math.abs(o.x-b.x)<1.3){o.t0=now+.16;o.dir=b.dir}});return true}
 /* the life of a floor that is only there to look at: the bats, and water dripping from the stalactites */
+const DRP=[];// the drops of the stalactites: whether this one falls is settled as it begins to swell
 function mineLife(t){const top=GY-3.2*U;bats(t);
-  for(let i=0;i<F.stal.length;i+=4){const[x,l]=F.stal[i],px=(x-camX)*U;if(px<-10||px>SW+10||Math.abs(x-P.x)<.5||FT&&FT.foes.some(f=>Math.abs(f.x-x)<.9))continue;const ph=((t*.45+i*.37)%1),y0=top+l*U;
-    if(ph<.75){const y=y0+ph*ph*3.2*U;if(y<GY)tf(px,y,U*.05,()=>{cel(SP([0,-1,.55,.1,0,.7,-.55,.1]),'#aee0ff',{sd:0,lw:.8})})}
-    else{const k=(ph-.75)/.25;g.globalAlpha=1-k;tf(px,GY+.02*U,U,()=>{tf(0,0,.06+k*.16,()=>stk(EL(0,0,1,.3),.7,'#b8c8c4'))});g.globalAlpha=1}}}
+  for(let i=0;i<F.stal.length;i+=4){const[x,l]=F.stal[i],px=(x-camX)*U;if(px<-10||px>SW+10||FT&&FT.foes.some(f=>Math.abs(f.x-x)<.9))continue;const c=t*.31+i*.37,ph=c%1,y0=top+l*U,d=DRP[i]||(DRP[i]={});if(d.F!==F||d.n!==(c|0)){d.F=F;d.n=c|0;d.no=Math.abs(x-P.x)<(cur!==null?1.9:.8)}if(d.no)continue;
+    if(ph<.8){const q=(ph-.6)/.2,y=y0+.03*U+(GY-y0-.05*U)*Math.max(0,q)**2,s=ph<.6?ease(clamp((ph-.3)/.3,0,1)):1;if(s>.1)tf(px,y,U*.042*s,()=>{cel(SP([0,-1-.5*Math.max(0,q),.55,.1,0,.7,-.55,.1]),'#8fb6c4',{sd:0,lw:.8})})}
+    else if(ph<.95){const k=(ph-.8)/.15;g.globalAlpha=1-k;tf(px,GY+.02*U,U,()=>{tf(0,0,.06+k*.16,()=>stk(EL(0,0,1,.3),.7,'#b8c8c4'))});g.globalAlpha=1}}}
 
 /* ---------- particles, floating numbers, walk marker, frame ---------- */
 const noise=document.createElement('canvas');noise.width=noise.height=2;   // transparent: no paper grain anywhere
@@ -4269,7 +4329,7 @@ function newBits(){const D=F.D,fd=M.forge.steel,df=M.dfit||(M.dfit={});if((df[D]
 function besideVein(){const v=lastV();if(v){P.x=clamp(v.x-VSIDE,.8,F.len-.8);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW))}}
 function floorNews(D){if(!M.fseen[D]){M.fseen[D]=1;banner('Floor '+D,D===M.deep?'Your deepest floor':'Deepest: floor '+M.deep);snd('joy')}}
 function nextFloor(){
-  const D=F.D+1;if(wayBusy()){WAYS[F.D].go=1;return true}
+  const D=F.D+1;if(wayBusy()||wayLie()&&WAYS[F.D]){WAYS[F.D].go=1;return true}
   const go=n=>{if(scene==='mine'&&Math.abs(P.x-F.gate.x)<1.3)tripTo(D,n);else{enterFloor(D);if(n)n()}};
   if(D<=M.deep){const w=WORLD(D);go(V3&&!M.fseen[D]&&D%5===1&&WLINE[w]?()=>{banner(WNAME[w]+'!','World '+w+' · Floor '+D);sayQ([WLINE[w]],2900)}:undefined);return true}
   if(sealed(D-1)){gdSay();return false}if(V3)return false;
@@ -4281,7 +4341,7 @@ function goUp(q){if(V3)rokAll();if(room)leaveRoom(1);if(!q)snd('lift',.9);R=null
 function endFloor(){return nextFloor()}
 function speedBonus(){return 0}
 // a price on a paper tag, its string tied at (x,y). What you are still short of is written in faded ink
-function priceTag(x,y,it){const fs=.18,ic=.2,W=it.map(([,n])=>txtW(n,fs)+ic+.05),w=W.reduce((a,b)=>a+b,0)+.12*(it.length-1)+.2,t0=y+.13,b=t0+.4,tc=t0+.255,q=.085,p=OPL([x-w/2+q,t0,x+w/2-q,t0,x+w/2,t0+q,x+w/2,b,x-w/2,b,x-w/2,t0+q]);p.closePath();p._bb=[x-w/2,t0,x+w/2,b];
+function priceTag(x,y,it,h=.13){const fs=.18,ic=.2,W=it.map(([,n])=>txtW(n,fs)+ic+.05),w=W.reduce((a,b)=>a+b,0)+.12*(it.length-1)+.2,t0=y+h,b=t0+.4,tc=t0+.255,q=.085,p=OPL([x-w/2+q,t0,x+w/2-q,t0,x+w/2,t0+q,x+w/2,b,x-w/2,b,x-w/2,t0+q]);p.closePath();p._bb=[x-w/2,t0,x+w/2,b];
   cel(p,it.every(o=>o[2])?'#ffe7a6':'#d9c7a4',{sd:.025});fl(CIR(x,t0+.062,.022),OUT);cord(OPL([x,t0+.062,x,y]),.02,TWINE);
   let cx=x-w/2+.1;it.forEach(([k,n,ok],i)=>{tf(cx+ic/2,tc,k==='gem'?.115:.2,()=>k==='gem'?ICO('gem'):ICO.mini('coin'));txt(n,cx+ic+.05+(W[i]-ic-.05)/2,tc+.005,fs,ok?'#3a2414':NEED,{st:false,w:700});cx+=W[i]+.12})}
 /* ---- the ladder's shaft ----
@@ -4311,7 +4371,7 @@ function shaftPc(D,y0,y1,cap){const H=flH(),a=mpal(D),b=mpal(D+1),flat=q=>q.flat
   const R=mulb(D*77+3),lc='#94643c',wd='#6d482e',T=[14+(R()*3|0),20+(R()*3|0)].map((n,i)=>{let y=H-n*LADS;while(Math.abs(y-SHCAP)<.32)y-=LADS;return [y,(R()<.5?-1:1)*(.022+R()*.03),i]}),ry=[];
   for(let n=Math.floor((y0-H)/LADS)-1;n*LADS+H<y1+.3;n++){const y=n*LADS+H;if(cap&&y<y0+.1||T.some(q=>Math.abs(q[0]-y)<.05))continue;ry.push(y)}
   T.forEach(([y,k,i])=>{cel(OPL2([-.75,y-.073-k,.75,y-.073+k,.75,y+.077+k,-.75,y+.077-k]),wd,{sd:.03});grainOn(mulb(D*9+i),-.44,y-k*.6,.44,y+k*.6,.13,sh(wd,.18),3)});
-  const ld=new Path2D(),rg=ry.map(y=>rectP2(.035-LDW,y-.036,LDW-.035,y+.036)),us=[-1,1].map(d=>RRc(d*LDW-.05,cap?y0-.1:y0-.3,d*LDW+.05,y1+.3,.02));[...rg,...us].forEach(p=>ld.addPath(p));silU(ld,lc);rg.forEach(p=>fl(p,sh(lc,.13)));us.forEach(p=>fl(p,lc));
+  const us=[-1,1].map(d=>RRc(d*LDW-.05,cap?y0-.1:y0-.3,d*LDW+.05,y1+.3,.02));ladArt(ry,us,lc);
   [-1,1].forEach(d=>fl(rectP2(d*LDW+.016,y0-.3,d*LDW+.05,y1+.3),sh(lc,.12)));ry.forEach(y=>[-1,1].forEach(d=>stk(OPL([d*(LDW-.049),y-.036,d*(LDW-.049),y+.036]),.5,sh(lc,.4))));
   T.forEach(([y,k])=>[-1,1].forEach(d=>xLash(d*LDW,y+d*k*.53,.15,.1)));
   g.restore();ink(ip);stk(op,1)}
@@ -4322,17 +4382,32 @@ function drawShafts(){const D=F.D,gx=(F.gate.x-camX)*U;if(gx<-U||gx>SW+U)return;
     g.globalAlpha=clamp(k,0,1);blit(s,gx,GY);g.globalAlpha=1}}
 // how the way down stands at the moment: D the floor below, own: it is his, sl: sealed, gk: by which guardian, ok: he can go down
 function gateLook(){const D=F.D+1,own=D<=M.deep,sl=sealed(F.D),gk=sl?gdOf(F.D):null;return {D,own,sl,gk,ok:own||(!sl&&canBuy(D))}}
+// the pit in the floor of the niche, seen a little from above: a round hole, its whole opening (PIT: half its width, half its depth, the height of its middle). It is dark under its far edge, and the stones of its wall go down out of sight. ok: the next floor shines up from below
+const PIT={x:.62,y:.15,c:-.27},pitFl=ok=>tone(mpal(F.D).floor,ok?-.03:-.14,0,0),pitLg=(y0,y1,...c)=>{const q=g.createLinearGradient(0,y0,0,y1);c.forEach(([k,s])=>q.addColorStop(k,s));return q};
+function pitArt(ok){const {x:X,y:Y,c:cy}=PIT,fc=pitFl(ok),h=new Path2D(),arc=(d,k)=>{const p=new Path2D();p.ellipse(0,cy+d,X*k,Y*k,0,Math.PI*1.02,Math.PI*1.98);return p},jt=ok?'#0f0704':'#070302';h.ellipse(0,cy,X,Y,0,0,TAU);
+  if(ok){const q=g.createRadialGradient(0,-.34,.05,0,-.34,1.25);q.addColorStop(0,'rgba(240,172,92,.42)');q.addColorStop(1,'rgba(190,110,50,0)');fl(rectP2(-.76,-1.7,.76,0),q)}
+  // the floor round it
+  fl(rectP2(-.8,-.6,.8,.1),pitLg(-.6,-.1,[0,sh(fc,.22)],[1,fc]));stk(OPL([-.8,-.6,.8,-.6]),.8);
+  fl(h,ok?pitLg(cy-Y,cy+Y,[0,'#2a160c'],[.3,'#1f0f08'],[.62,'#8a4c20'],[1,'#f6be68']):pitLg(cy-Y,cy+Y,[0,'#1c110a'],[.4,'#120905'],[1,'#0c0604']));
+  // its wall: one course of stones under the edge
+  g.save();g.clip(h);stk(arc(.085,.97),.5,jt);[-.86,-.62,-.31,.02,.36,.66,.88].forEach(u=>{const z=Math.sqrt(1-u*u)*Y;stk(OPL([u*X,cy-z,u*X*.97,cy-z*.97+.085]),.45,jt)});g.restore();ink(h)}
+// a ladder as they make them down here: every rung is a round stick that goes right through both uprights, and its ends look out. ry: where the rungs are, us: the uprights, lc: the wood
+function ladArt(ry,us,lc){const r=new Path2D(),u=new Path2D(),all=new Path2D(),rg=ry.map(y=>RRc(-LDW-.1,y-.032,LDW+.1,y+.032,.03));rg.forEach(p=>{r.addPath(p);all.addPath(p)});us.forEach(p=>{u.addPath(p);all.addPath(p)});
+  silU(r,sh(lc,.1));rg.forEach(p=>fl(rectP2(-LDW-.09,p._bb[1]+.034,LDW+.09,p._bb[3]-.004),sh(lc,.24)));silU(u,lc);return all}
 // the way down: a pit with a timber curb in a niche of the rock. Once it is open, light comes up the ladder. This is what lies behind him when he is on the ladder
 function gateSprite(ok,own,sl,gk){const D=F.D+1;
   return sprite(['gate',D,ok,own,sl,gk,ART.fontGen].join('|'),[-1.14,-2.1,1.14,.16],()=>{const pl=mpal(F.D),wd='#a86b3a',cy=-1.98,R=mulb(F.D*23+5),hole=rectP2(-.76,cy,.76,.06),cave=sl&&!gk;
     g.save();g.clip(hole);{const q=g.createLinearGradient(0,cy,0,0);q.addColorStop(0,'#170d08');q.addColorStop(1,'#2c1c14');fl(hole,q)}
     {
-      if(ok){const q=g.createRadialGradient(0,-.28,.05,0,-.28,1.35);q.addColorStop(0,'rgba(246,186,104,.8)');q.addColorStop(.3,'rgba(222,142,68,.46)');q.addColorStop(1,'rgba(190,110,50,0)');fl(hole,q)}
-      if(!gk&&!cave){cel(OPL2([-.6,-.37,.6,-.37,.76,-.08,-.76,-.08]),tone(wd,-.1,-.05,0),{sd:.02});const q=rectP2(-.52,-.28,.52,-.08);fl(q,ok?'#f0b568':'#120a06');if(ok){const v=g.createLinearGradient(-.52,0,.52,0);v.addColorStop(0,'rgba(120,58,20,.75)');v.addColorStop(.3,'rgba(120,58,20,0)');v.addColorStop(.7,'rgba(120,58,20,0)');v.addColorStop(1,'rgba(120,58,20,.75)');fl(q,v)}stk(OPL([-.52,-.08,-.52,-.28,.52,-.28,.52,-.08]),.8)}
-      // the ladder: rungs and uprights are one piece, the rungs let in a little deeper. It goes on up behind the beam, into the dark
-      const lc=ok?'#b77f48':'#7e5636',ld=new Path2D(),ry=[-.52,-.78,-1.04,-1.3,-1.56,-1.82],rg=ry.map(y=>rectP2(.035-LDW,y-.036,LDW-.035,y+.036)),up=[-1,1].map(d=>RRc(d*LDW-.05,-2.2,d*LDW+.05,.02,.045));[...rg,...up].forEach(p=>ld.addPath(p));silU(ld,lc);
-      rg.forEach(p=>fl(p,sh(lc,.13)));up.forEach(p=>fl(p,celGr([p._bb[0],-1.21,p._bb[2],.02],lc,{dx:1,dy:0})));ry.forEach(y=>[-1,1].forEach(d=>stk(OPL([d*(LDW-.049),y-.036,d*(LDW-.049),y+.036]),.5,sh(lc,.4))));
-      {const q=g.createLinearGradient(0,-1.95,0,-1.05);q.addColorStop(0,'rgba(23,13,8,.72)');q.addColorStop(1,'rgba(23,13,8,0)');g.fillStyle=q;g.fillRect(-.76,-2,1.52,1)}
+      // the pit in its floor: one looks into it a little from above. A beam lies along its far edge, one along either side, and under them its own wall goes down out of sight, lighter the deeper it is once the next floor shines up
+      if(!gk&&!cave)pitArt(ok);
+      // the ladder: rungs and uprights are one piece, the rungs let in a little deeper. It comes up out of the pit and goes on behind the beam, into the dark; on the first floor, where nothing is above, only its upper end sticks out
+      const lc=ok?'#b77f48':'#7e5636',top1=D===2,pit=!gk&&!cave,ry=[-.26,-.52,-.78,-1.04,-1.3,-1.56,-1.82].slice(pit?0:1,top1?5:7),up=[-1,1].map((d,i)=>RRc(d*LDW-.05,top1?-1.5-.06*i:-2.2,d*LDW+.05,.02,.045));
+      // whatever of it is down in the pit is behind the pit's front lip, and in its shade
+      if(pit){g.save();const c=new Path2D();c.rect(-.8,-2.2,1.6,2.2+PIT.c);c.ellipse(0,PIT.c,PIT.x,PIT.y,0,0,TAU);g.clip(c)}
+      const ld=ladArt(ry,up,lc);up.forEach(p=>{g.save();g.clip(p);fl(rectP2(p._bb[2]-.032,-2.2,p._bb[2],.05),sh(lc,.16));g.restore()});
+      if(pit){const a=PIT.c-PIT.y+.02,b=PIT.c+PIT.y;g.save();g.clip(ld);if(ok)fl(rectP2(-.6,-1.1,.6,a),pitLg(-1.1,a,[0,'rgba(255,206,120,0)'],[1,'rgba(255,206,120,.36)']));fl(rectP2(-.6,a,.6,.1),ok?pitLg(a,b,[0,'rgba(38,17,8,.1)'],[.2,'rgba(38,17,8,.66)'],[1,'rgba(96,46,18,.4)']):pitLg(a,b,[0,'rgba(14,7,4,.1)'],[.2,'rgba(14,7,4,.66)'],[1,'rgba(10,5,3,.86)']));g.restore();g.restore()}
+      if(!top1){const q=g.createLinearGradient(0,-1.95,0,-1.05);q.addColorStop(0,'rgba(23,13,8,.72)');q.addColorStop(1,'rgba(23,13,8,0)');g.fillStyle=q;g.fillRect(-.76,-2,1.52,1)}
       // caved in: broken rock has filled the lower half
       if(cave)[[-.98,.2,2,.62],[-.72,.25,3,.98],[-.4,.27,3,1.28],[-.08,.27,4,1.44]].forEach(([y,r,n,w],k)=>{for(let i=0;i<n;i++)rockChunk((i-(n-1)/2)*w/(n-.35)+(R()-.5)*.07,y+(R()-.5)*.05,r*(.95+R()*.2),[pl.rock,pl.rock2,tone(pl.rock2,-.03,-.04,0)][(i+k)%3],R)})}
     g.restore();
@@ -4340,7 +4415,11 @@ function gateSprite(ok,own,sl,gk){const D=F.D+1;
     if(cave)[[-.5,.15],[.42,.17],[-.2,.11],[.12,.13],[.66,.1]].forEach(([x,r],i)=>rockChunk(x,.06-r*.62,r,i%2?pl.rock:pl.rock2,R))
   })}
 // in front of him: the curb of the pit, and over his head the beam with the sign. The price hangs between them and the ladder
-const gateCurb=()=>sprite('gateC'+F.D,[-.8,-.22,.8,.1],()=>{const wd='#a86b3a';cel(rectP2(-.76,-.17,.76,.045),wd,{sd:.05});grainOn(mulb(F.D*23+9),-.5,-.05,.5,-.05,.19,sh(wd,.15),4)});
+// it is low, so that one sees the pit behind it; where a guardian sleeps it is a high board (CRB: how high)
+const CRB=[.08,.17],gateCurb=(gk,m)=>sprite('gateC'+F.D+(gk?'g':m),[-.8,-.32,.8,.1],()=>{const wd='#a86b3a',y=-CRB[gk?1:0];
+  // m: 1 the pit's front lip and the strip of floor before it as well (they hide whoever is down in it), 0 the same in the dark, 2 the curb alone, as long as broken rock lies on the pit
+  if(!gk&&m<2){const p=new Path2D(),q=new Path2D(),fc=pitFl(m);p.moveTo(-.68,PIT.c);p.lineTo(-PIT.x,PIT.c);p.ellipse(0,PIT.c,PIT.x,PIT.y,0,Math.PI,0,true);p.lineTo(.68,PIT.c);p.lineTo(.68,0);p.lineTo(-.68,0);p.closePath();fl(p,pitLg(-.6,-.1,[0,sh(fc,.22)],[1,fc]));q.ellipse(0,PIT.c,PIT.x,PIT.y,0,Math.PI,0,true);stk(q,1)}
+  cel(rectP2(-.76,y,.76,.045),wd,{sd:.05});gk?grainOn(mulb(F.D*23+9),-.5,-.05,.5,-.05,.19,sh(wd,.15),4):grainOn(mulb(F.D*23+9),-.5,-.012,.5,-.012,.09,sh(wd,.15),3)});
 // the sign tells both ways, one under the other: up, and down. On the first floor there is only down, over broken rock only up; where a guardian sleeps his skulls stand for the way down
 const upDown=(sl,gk)=>F.D>1&&(!sl||!!gk);
 function gateTop({D,sl,gk}){const sk=gk?gdSkulls(F.D):0;return sprite(['gateT',F.D,sl,gk,sk,ART.fontGen].join('|'),[-1.14,-2.5,1.14,-1.6],()=>{const cy=-1.98,z=.205;plank(-1.02,cy,1.02,cy,.25,'#a86b3a',{lw:1});[-1,1].forEach(d=>xLash(d*.79,cy,.25,.18));
@@ -4349,7 +4428,7 @@ function gateTop({D,sl,gk}){const sk=gk?gdSkulls(F.D):0;return sprite(['gateT',F
   board(0,y,W,h,'',.2,{c:'#e2a35a',nails:!two});if(two)[-1,1].forEach(a=>[-1,1].forEach(b=>fl(CIR(a*(W/2-.075),y+b*(h/2-.08),.02),'#6e5a48')));
   [[up,1,y-q],[dn,-1,y+q]].forEach(([s,d,yy])=>{if(!s)return;wayArrow(x0+.095,yy,.93,d);letterHand(s,x0+wd(s)/2+.125,yy+.01,z,'#3e2a1c')});
   if(gk)for(let i=0;i<sk;i++)skull((i-(sk-1)/2)*.27,y+q+.01,'#e2a35a')})}
-const gatePrice=({D,own,sl})=>{if(own||sl||V3)return null;const c=floorCost(D);return [['coin',fmtP(c),M.coins>=c]]},gateTag=it=>sprite('gateP'+F.D+it.join()+ART.fontGen,[-.9,-1.9,.9,-1.2],()=>priceTag(0,-1.84,it));
+const gatePrice=({D,own,sl})=>{if(own||sl||V3)return null;const c=floorCost(D);return [['coin',fmtP(c),M.coins>=c]]},gateTag=it=>sprite('gateP'+F.D+it.join()+ART.fontGen,[-.9,-1.9,.9,-1.1],()=>priceTag(0,-1.84,it,.23));
 const OPL2=a=>{const p=OPL(a);p.closePath();p._bb=bbOf(a);return p};
 // a piece of broken rock: corners, a lit upper face and one broken edge
 function rockChunk(x,y,r,c,R){const n=6,a0=R()*TAU,A=[];for(let k=0;k<n;k++){const an=a0+(k+(R()-.5)*.42)/n*TAU,q=r*(.9+R()*.2);A.push([x+Math.cos(an)*q*1.12,y+Math.sin(an)*q*.92])}
@@ -4359,50 +4438,82 @@ function rockChunk(x,y,r,c,R){const n=6,a0=R()*TAU,A=[];for(let k=0;k<n;k++){con
 const goArrow=()=>cel(RP([-.105,-.25,.105,-.25,.105,-.03,.26,-.03,0,.23,-.26,-.03,-.105,-.03],.035),'#dcb866',{sd:.05,dx:-.5,sc:'#a97f3c'});
 const drawNap=t=>tf(-.08,.1,1.25,()=>{const L=(M.gt||{})[F.D];kingNap(t,L&&L.length?L:null)});
 /* ---------- V3: the way down is full of broken rock, and he digs it free ----------
-   Twelve stones fill the niche, in four rows (WRO: [height of the middle, size, how many, width]). He stands beside it and strikes over the curb. The stone he hits goes to pieces, and the topmost one rolls down into its place, so the heap gets lower stone by stone.
-   When half of them are left the heap begins to give: it sinks a little with every blow, and with the last one all that is left drops into the shaft below: it rumbles away, the light of the next floor comes up, and the way is open for ever.
-   WAYS: by floor what is left of it. st: the stones that are still there (sl: the place in S each one lies in), hp of n blows, ph: 0 he digs, 1 the rest falls. M.wy keeps how far he is */
-const WAYS={},WRO=[[-.08,.27,4,1.44],[-.4,.27,3,1.28],[-.72,.25,3,.98],[-.98,.2,2,.62]],wayN=D=>11+D,wayBl=D=>V3&&D===M.deep&&!sealed(D),
-  wayG=W=>Math.min(6,Math.floor((1-W.hp/W.n)*7.5+1e-6)),// so many of its stones are gone
+   Twelve stones fill the niche, in four rows (WRO: [height of the middle, size, how many, width]). He stands beside it and strikes over the curb. With a tool that is sharp enough every blow has its stone: it goes to pieces, they tumble out over the curb
+   and stay lying at the feet of the two posts (wayPile), and what lay on it comes down into its place, stone by stone (waySink). So the heap in the niche gets lower and the one outside gets bigger.
+   There are gems in some of them, just as there is ore in a rock: one sees them from the beginning. Each comes out with its own stone, falls before the curb and lies there glinting.
+   When four stones are out the heap has lost its hold. The next one brings it all down: the stones sink a little, hang for a moment, and drop one after the other into the shaft; it rumbles far below, the light of the next floor comes up the ladder,
+   he bends over the curb and looks after them, and then he picks up his gems. The way is open for ever.
+   WAYS: by floor what is left of it. st: the stones that are still there (sl: the place in S each one lies in), hp of n blows, gw: all its gems, pd: those that have come out, ev: how many stones are out, fl: what is on its way out, ph: 0 he digs, 1 the rest falls. M.wy keeps how far he is: [floor, share of the work left, gems that have come out] */
+const WAYS={},WRO=[[-.08,.27,4,1.44],[-.4,.27,3,1.28],[-.72,.25,3,.98],[-.98,.2,2,.62]],wayN=D=>5+Math.round((D-1)*.6),wayBl=D=>V3&&D===M.deep&&!sealed(D),
+  wayG=W=>Math.min(4,Math.floor((1-W.hp/W.n)*5+1e-6)),// so many of its stones are out
   wayPt=()=>M.wpn==='dagger'?[1.31,.36]:(p=>[p[0]*.98,-.1-p[1]*.98])(BLOWS[M.wpn==='hammer'?'warH':'pickH'].pt),// where his tool lands: so far before him, so high
   wayWork=()=>V3&&scene==='mine'&&!!F&&cur===300&&!P.mv&&P.st>=DW&&!crCome()&&wayBl(F.D)&&(d=>d>.55&&d<1.25)(Math.abs(P.x-F.gate.x)),
-  // while the last stones still drop and what lay between them flies into his bag, nobody goes up or down: a press waits until the way is really free (W.go)
+  // while the last stones still drop, nobody goes up or down: a press waits until the way is really free (W.go)
   wayBusy=()=>{const W=V3&&F&&WAYS[F.D];return!!W&&W.ph===1&&W.t<1.1},
   // the light from below, while the last stones fall
-  wayK=()=>{const W=V3&&F&&WAYS[F.D];return W&&W.ph?ease(clamp((W.t-.15)/.55,0,1)):1};
+  wayK=()=>{const W=V3&&F&&WAYS[F.D];return W&&W.ph?ease(clamp((W.t-.6)/.7,0,1)):1},
+  // the stone his tool reaches, among L ({sl}); x: from the middle of the niche
+  wayAt=(W,L,x,h)=>L.reduce((b,s)=>{const q=W.S[s.sl],d=Math.hypot(q.x-x,q.y+h);return !b||d<b[1]?[s,d]:b},null)[0],
+  // a stone has gone out of place g: the one that lay on it comes down, then the one that lay on that. Gives [stone, from, to], from below
+  waySink=(W,L,g)=>{const m=[];for(;;){const G=W.S[g],u=L.filter(s=>W.S[s.sl].k===G.k+1).sort((a,b)=>Math.abs(W.S[a.sl].x-G.x)-Math.abs(W.S[b.sl].x-G.x))[0];if(!u||Math.abs(W.S[u.sl].x-G.x)>.62)return m;m.push([u,u.sl,g]);const o=u.sl;u.sl=g;g=o}},
+  // which stones hold its gems: some in the last one, some half way, some in the first, as far as they go. The stones that will be next are found by letting the heap settle once in the head
+  wayGems=W=>{const n=W.gw-W.pd,e=5-wayG(W),I=[...new Set([e-1,e-1>>1,0,e-2,1,2,3])].filter(i=>i>=0&&i<e),c=Array(e).fill(0);for(let i=0;i<n;i++)c[I[i%I.length]]++;
+    const L=W.st.map(s=>({s,sl:s.sl}));c.forEach(k=>{if(!L.length)return;const q=wayAt(W,L,0,.58),g=q.sl;q.s.g=k;L.splice(L.indexOf(q),1);waySink(W,L,g)})},
+  // the stones that lie outside, most of them on one side: [x from the middle of the niche, how high the ground under it is (0: the path, more: other stones), size, with which stone it came out]. The first three have always been there
+  WPL=[[.64,0,.12,0],[.43,0,.062,0],[-.66,0,.1,0],[.92,0,.135,1],[-.9,0,.088,1],[1.15,0,.1,2],[.78,.16,.1,2],[-.47,0,.07,3],[1.05,.165,.092,3],[-.76,.13,.066,4],[.55,.125,.062,4],[.9,.3,.082,5],[-1.07,0,.058,5],[1.18,.14,.055,5]],PIL={},
+  wayPile=D=>PIL[D]||(PIL[D]=(()=>{const R=mulb(D*41+3),pl=mpal(D),C=[pl.rock,pl.rock2,tone(pl.rock2,-.03,-.04,0)],z=D%3===2?-1:1;return WPL.map(([x,u,r,e],i)=>({x:x*z+(R()-.5)*.05,y:.07-r*.7-u,r:r*(.94+R()*.12),c:C[(i*2+(R()*2|0))%3],s:(R()*9999|0)+1,a:0,e,u}))})()),
+  // the gems that lie before the curb, and are not yet in his hand
+  wayLie=()=>{let n=0;for(const p of parts)if(p.lie)n++;return n};
 function wayW(D){if(WAYS[D])return WAYS[D];const R=mulb(D*23+5),pl=mpal(D),C=[pl.rock,pl.rock2,tone(pl.rock2,-.03,-.04,0)],S=[];WRO.forEach(([y,r,n,w],k)=>{for(let i=0;i<n;i++)S.push({x:(i-(n-1)/2)*w/(n-.35)+(R()-.5)*.07,y:y+(R()-.5)*.05,r:r*(.95+R()*.2),k})});
-  const n=wayN(D),W=WAYS[D]={n,hp:M.wy&&M.wy[0]===D?clamp(M.wy[1],.05,1)*n:n,S,st:S.map((s,i)=>({sl:i,x:s.x,y:s.y,r:s.r,s:(R()*9999|0)+1,c:C[(i+s.k)%3],a:0})),ph:0,t:0,j:9,cr:0,cq:rand(.15,.5)};W.st.length=12-wayG(W);return W}
+  const n=wayN(D),W=WAYS[D]={n,hp:M.wy&&M.wy[0]===D?clamp(M.wy[1],.05,1)*n:n,S,st:S.map((s,i)=>({sl:i,x:s.x,y:s.y,r:s.r,s:(R()*9999|0)+1,c:C[(i+s.k)%3],a:0})),ph:0,t:0,j:9,cr:0,cq:rand(.15,.5),fl:[],gw:gemsFor(D+1,1),pd:M.wy&&M.wy[0]===D&&M.wy[2]||0};
+  W.ev=wayG(W);for(let i=0;i<W.ev;i++){const q=wayAt(W,W.st,0,.58),g=q.sl;W.st.splice(W.st.indexOf(q),1);waySink(W,W.st,g).forEach(([s])=>{s.x=S[s.sl].x;s.y=S[s.sl].y})}wayGems(W);return W}
 // whoever lives on this floor walks about in it, and so they come by while he digs his way out of it. Their place moves over there while nobody can see it, and they walk the last steps into his sight. One that guards something stays where it is
 function crCall(){const c=crKeep();if(!c||!c.m.length||c.see>0||c.w.tut||waitsFor(c.w))return;const L=c.m,s=Math.sign(L[0].x-P.x)||1,d=Math.min(...L.map(m=>(m.x-P.x)*s)),out=Math.max(CSEE()+.6,s>0?camX+VW+.7-P.x:P.x-camX+.7),q=Math.max(0,d-out)*s,h=Math.max(0,d-CSEE()+.9)*s;if(!h)return;
   L.forEach(m=>{if(m.k==='cheese')whOf(m).x-=q;m.x-=q;m.home-=h;m.nap=0;m.st='go';m.to=m.home;m.t=9});const wd=wdOf(F.D);wd.x=L[0].home;wd.fl=F.len}
 // a blow into the heap
-function wayHit(){const D=F.D,gx=F.gate.x,W=wayW(D),[a,h]=wayPt(),x=P.x-gx+P.face*a,g0=wayG(W),c=mpal(D).rock2,to=()=>W.st.reduce((b,s)=>{const d=Math.hypot(s.x-x,s.y+h);return !b||d<b[1]?[s,d]:b},null)[0];PW.t=0;W.j=0;W.hp-=PWT()/.8*digPw(D,1.6);M.wy=[D,W.hp/W.n];
-  const bit=(n,k)=>{for(let i=0;i<n;i++)parts.push({x:gx+x+rand(-.08,.08),y:h+rand(-.05,.08),vx:rand(-1.5,1.5)*k,vy:rand(1,2.2)*k,t:0,c:i%2?c:hi(c,.1),r:rand(.028,.055)})};bit(3,1);knock();
+function wayHit(){const D=F.D,gx=F.gate.x,W=wayW(D),[a,h]=wayPt(),x=P.x-gx+P.face*a,sd=P.x<gx?-1:1,c=mpal(D).rock2;PW.t=0;W.j=0;W.hp-=PWT()/.8*digPw(D,1.6);const end=W.hp<=.02;M.wy=[D,Math.max(0,W.hp/W.n),W.pd];
+  const bit=(n,k,x0=x,y0=h)=>{for(let i=0;i<n;i++)parts.push({x:gx+x0+rand(-.08,.08),y:y0+rand(-.05,.08),vx:P.face*rand(-.3,1.7)*k,vy:rand(1,2.2)*k,t:0,c:i%2?c:hi(c,.1),r:rand(.028,.055)})};bit(3,1);knock();
   if(!W.cl&&W.hp<W.n*(1-W.cq)){W.cl=1;crCall()}
-  if(W.hp<=.02){wayFall(W);return}
-  let s=to();for(let g=g0;g<wayG(W);g++){s=to();const top=W.st.reduce((b,q)=>q.sl>b.sl?q:b);W.st=W.st.filter(q=>q!==s);bit(4,1.25);snd('rubble',.3,1.15,gx,.04);for(let i=0;i<3;i++){const u=i-1;RDU.push({x:gx+s.x+u*.085,y:.15+(u?0:.05),vx:u*.1,vy:rand(.04,.12),t:-rand(0,.02),r:u?rand(.05,.062):rand(.066,.078)})}
-    if(top!==s){top.mv={x:top.x,y:top.y,t:-.05,T:.17+.13*Math.abs(top.y-W.S[s.sl].y),a:(s.x>top.x?1:-1)*rand(.5,.9)};top.sl=s.sl}W.cr=0;s=null}
-  if(s){W.cr++;W.tg=s;if(W.st.length<7){W.sk=(W.sk||0)+.035;snd('rubble',.2,.8,gx,.03)}}}
-// the last stones drop into the shaft. The floor below is his from now on, and what lay between the stones is his too
-function wayFall(W){const D=F.D+1,gw=gemsFor(D,1);W.ph=1;W.t=0;W.cr=0;W.gw=gw;W.did=0;W.st.forEach((s,i)=>{s.d=.02+.07*W.S[s.sl].k+.03*((i*3)%4);s.va=rand(-2,2)});M.deep=D;delete M.wy;openStats();M.best=Math.max(M.best,D);M.rec.depth=Math.max(M.rec.depth,D);M.gems+=gw;
-  snd('crack',.7);snd('rubble',.75,.9,F.gate.x,.04);HSHK=Math.max(HSHK,.14);pk=null;save()}
-function wayTick(dt){const W=V3&&F&&F.gate&&WAYS[F.D];if(!W)return;W.j+=dt;for(const s of W.st){const m=s.mv;if(!m)continue;m.t+=dt;const k=clamp(m.t/m.T,0,1),S=W.S[s.sl];s.x=lerp(m.x,S.x,ease(k));s.y=lerp(m.y,S.y,k*k);s.a=m.a*Math.sin(Math.PI*k);if(k>=1){s.mv=null;s.a=0;W.j=0;snd('tock',.5,.7,F.gate.x)}}
+  // its gems fall over the curb and lie before it, at his feet
+  const gem=s=>{for(;s.g>0;s.g--){const i=W.pd++,x0=gx+s.x+rand(-.06,.06),y0=clamp(-s.y,.3,1.1),x1=P.x+P.face*([.7,.92,.49,.81,.6,.74,.9,.53][i%8]+rand(-.01,.01)),gy=-.02-.065*[0,0,0,1,1,2,2,2][i%8],vy=rand(1.4,1.9),T=(vy+Math.sqrt(vy*vy+18*(y0-gy)))/9;M.gems++;M.wy[2]=W.pd;
+    parts.push({x:x0,y:y0,vx:(x1-x0)/T*.86,vy,t:0,l:'G',lie:1,n:i*5,r:.09,gy,a:0})}},
+  // a stone goes to pieces, and they tumble out to where they will stay
+  out=s=>{const e=++W.ev,q=W.S[s.sl];W.st.splice(W.st.indexOf(s),1);wayPile(D).filter(p=>p.e===e).forEach((p,i)=>W.fl.push({p,x0:s.x+(i-.5)*.16,y0:-s.y+rand(-.04,.06),h:rand(.2,.32)+.5*p.u,T:.3+.17*Math.abs(p.x-s.x),t:-.02*i,a:(p.x>s.x?1:-1)*rand(3.4,5)}));bit(4,1.2,s.x,-s.y);gem(s);return q},
+  hit=()=>wayAt(W,W.st,x,h);
+  if(end){out(hit());while(W.ev<5){W.ev++;wayPile(D).filter(p=>p.e===W.ev).forEach((p,i)=>W.fl.push({p,x0:rand(-.2,.2),y0:h,h:rand(.2,.32),T:.3+.17*Math.abs(p.x),t:-.03*i,a:(p.x>0?1:-1)*4}))}W.st.forEach(gem);snd('rubble',.3,1.15,gx,.04);wayFall(W);return}
+  let n=0;while(W.ev<wayG(W)){const s=hit(),g=s.sl;out(s);n++;snd('rubble',.3,1.15,gx,.04);
+    waySink(W,W.st,g).forEach(([q,a,b],i)=>{q.mv={x:q.x,y:q.y,t:-.05-.07*i,T:.16+.12*Math.abs(q.y-W.S[b].y),a:(W.S[b].x>q.x?1:-1)*rand(.4,.8)}});W.cr=0;W.tg=null}
+  if(!n){const s=hit();if(W.tg!==s){W.tg=s;W.cr=0}W.cr++;if(W.ev>3){W.sk=(W.sk||0)+.03;snd('rubble',.2,.8,gx,.03)}}}
+// he picks up the gems that lie there: each hops into his hand, and with the last one he is told how many they were
+function wayTake(){const L=parts.filter(p=>p.lie&&!p.go),n=wayLie(),R=ROKF,sc=R&&R.w&&rokNow()<9&&!WAYS[F.D]?.go,say=()=>{if(R&&R.w){if(R.d!==undefined)return;R.d=R.t()}handSay(`+${n} gem${n>1?'s':''}`,'#bdeef5',R&&R.w?.95:.55);snd('gem',.6)};let m=L.length;
+  L.sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x)).forEach((p,i)=>{p.go=p.t+Math.min(.09,.6/L.length)*i;p.hx=.6;p.got=()=>{if(!--m)say()}});if(sc&&L.length){scGo(L);R.say=say}}
+// the last blow has taken what held them: the others tip over into the pit, the lowest first, and tumble down the shaft. The floor below is his from now on
+function wayFall(W){const D=F.D+1;W.ph=1;W.t=0;W.cr=0;W.did=0;W.du=[];{const [a,h]=wayPt(),x=P.x-F.gate.x+P.face*a;dustUp(W.du,F.gate.x+clamp(x,-.4,.4),clamp(h,.2,.55),.16,10,1.15)}
+  W.st.sort((a,b)=>Math.abs(a.x)-Math.abs(b.x)+(W.S[a.sl].k-W.S[b.sl].k)*.25).forEach((s,i)=>{const d=s.x>0?-1:1;s.d=.05+.05*i+rand(0,.02);s.vx=d*Math.max(.1,(Math.abs(s.x)-.24)/.2);s.va=d*rand(2.2,4)});M.deep=D;delete M.wy;openStats();M.best=Math.max(M.best,D);M.rec.depth=Math.max(M.rec.depth,D);
+  ROKF={x:P.x,nr:0,w:1,t:()=>WAYS[D-1]===W?W.t:9};if(!wayLie())ROKF.d=1.6;snd('crack',.7);HSHK=Math.max(HSHK,.1);pk=null;save()}
+function wayTick(dt){const W=V3&&F&&F.gate&&WAYS[F.D];if(!V3||!F||!F.gate)return;const lie=wayLie();
+  // when he has looked, or as soon as he turns to something else
+  if(lie&&(!W||W.ph&&(W.t>1.72||W.go&&!wayBusy())||W.go&&!W.ph||FT||P.mv||P.roll||cur!==300))wayTake();{const k=ROKF&&ROKF.w?scT():null;if(k!==null&&k>SAYT[1]&&ROKF.say){ROKF.say();ROKF.say=null}if(k!==null&&W&&W.go)ROKF.g=undefined}if(!W)return;W.j+=dt;
+  for(const f of W.fl){const a=f.t;f.t+=dt;if(a<f.T&&f.t>=f.T){snd('tock',.22,1.5-3*f.p.r,F.gate.x+f.p.x);DST.c=mpal(F.D).rock;dustUp(DST,F.gate.x+f.p.x,.02+f.p.u,.05,3,.45)}}W.fl=W.fl.filter(f=>f.t<f.T+.16);if(W.go&&!W.ph&&!lie){const d=W.go;W.go=0;ladderTo(d);return}for(const s of W.st){const m=s.mv;if(!m)continue;m.t+=dt;const k=clamp(m.t/m.T,0,1),S=W.S[s.sl];s.x=lerp(m.x,S.x,ease(k));s.y=lerp(m.y,S.y,k*k);s.a=m.a*Math.sin(Math.PI*k);if(k>=1){s.mv=null;s.a=0;W.j=0;snd('tock',.5,.7,F.gate.x)}}
   if(!W.ph)return;W.t+=dt;const gx=F.gate.x,at=(n,t,fn)=>{if(W.did<n&&W.t>=t){W.did=n;fn()}};
-  at(1,.16,()=>{for(let i=0;i<7;i++){const u=i/3-1;RDU.push({x:gx+u*.42,y:.2+rand(0,.08),vx:u*rand(.2,.45),vy:rand(.35,.75)*(1-.4*Math.abs(u)),t:-rand(0,.08),r:rand(.06,.1)})}});
-  at(2,.2,()=>{const s=P.x<gx?-1:1;for(let i=0;i<Math.min(6,W.gw);i++)parts.push({x:gx+rand(-.3,.3),y:.24,vx:s*rand(.3,1),vy:rand(1.5,2.3),t:0,l:'gem',n:(i*7+3)%99,r:rand(.075,.09),gy:-rand(.03,.12),go:.5+.08*i,a:0})});
-  at(3,.72,()=>snd('land',.5,.72,gx));at(4,1.02,()=>{float(gx,1.02,`+${W.gw} gems`,'#bdeef5',1);snd('gem')});if(W.go&&!wayBusy()){const d=W.go;W.go=0;ladderTo(d)}else if(W.t>1.6)delete WAYS[F.D]}
+  // they let go one after the other, those over the middle of the pit first, each in the dust it makes; only then does one hear them strike, far below
+  dustStep(W.du,dt);W.st.forEach(s=>{if(!s.gone&&W.t>s.d){s.gone=1;snd('tock',.5,rand(.6,.78),gx);dustUp(W.du,gx+s.x*.6,.2,.14,3,.8)}});
+  at(2,.68,()=>{snd('rubble',.5,.72,gx);HSHK=Math.max(HSHK,.07)});at(3,1,()=>snd('land',.4,.62,gx));if(W.go&&!wayBusy()){if(!lie){const d=W.go;W.go=0;ladderTo(d)}}else if(W.t>4.2&&!lie)delete WAYS[F.D]}
 // the niche as long as it is not free: behind the stones the ladder stands in the dark
 function wayDraw(W,gx){blit(gateSprite(false,false,false,null),gx,GY);const k=W.ph?wayK():0;if(k){g.save();g.globalAlpha=k;blit(gateSprite(true,true,false,null),gx,GY);g.restore()}
-  g.save();g.beginPath();g.rect(gx-.7*U,GY-1.9*U,1.4*U,1.94*U);g.clip();const J=W.j<.15?Math.sin(W.j*75)*.013*(1-W.j/.15):0;
-  W.st.slice().sort((a,b)=>(a.mv?1:0)-(b.mv?1:0)||W.S[b.sl].k-W.S[a.sl].k||a.sl-b.sl).forEach(s=>{const f=W.ph?Math.max(0,W.t-s.d):0;blitR(rokStS(null,s),gx+(s.x+J*(s.sl&1?1:-1))*U,GY+(s.y+(W.sk||0)+6.5*f*f)*U,s.a+(W.ph?s.va*f:0));
-    if(s===W.tg&&W.cr&&!W.ph&&!s.mv)tf(gx+s.x*U,GY+(s.y+(W.sk||0))*U,U,()=>{const r=s.r;crackLine([[r*.1,-r*.1],[-r*.15,-r*.35],[r*.05,-r*.62],[-r*.12,-r*.85]],1,1);if(W.cr>1)crackLine([[r*.1,-r*.1],[r*.4,r*.05],[r*.55,-r*.12],[r*.85,r*.02]],1,.9);if(W.cr>2)crackLine([[r*.1,-r*.1],[-r*.1,r*.25],[-r*.5,r*.3]],1,.9)})});g.restore()}
-// what has rolled out over the curb, at the feet of the two posts
-const wayFoot=()=>sprite('wayF'+F.D,[-1,-.4,1,.2],()=>{const R=mulb(F.D*41+3),pl=mpal(F.D);[[-.62,.12],[-.41,.065],[.66,.11]].forEach(([x,r],i)=>rockChunk(x+(R()-.5)*.05,.07-r*.7,r,i===1?pl.rock:pl.rock2,R))});
+  g.save();g.beginPath();g.rect(gx-.7*U,GY-1.9*U,1.4*U,1.94*U);g.clip();const J=W.ph?0:W.j<.15?Math.sin(W.j*75)*.013*(1-W.j/.15):0,sag=W.ph?.05*ease(Math.min(1,W.t/.05)):0;
+  W.st.slice().sort((a,b)=>(a.mv?1:0)-(b.mv?1:0)||W.S[b.sl].k-W.S[a.sl].k||a.sl-b.sl).forEach(s=>{const f=W.ph?Math.max(0,W.t-s.d):0,sx=W.ph?s.vx*Math.min(f,.2):0;blitR(rokStS(s),gx+(s.x+J*(s.sl&1?1:-1)+sx)*U,GY+(s.y+sag+(W.sk||0)+5*f*f)*U,s.a+(W.ph?s.va*f:0));
+    if(s===W.tg&&W.cr&&!W.ph&&!s.mv)tf(gx+s.x*U,GY+(s.y+(W.sk||0))*U,U,()=>{const r=s.r,L=s.g?[[[r*.02,-r*.4],[-r*.12,-r*.6],[r*.08,-r*.76],[-r*.06,-r*1.02]],[[r*.42,-r*.05],[r*.62,r*.1],[r*.78,-r*.06],[r*1.02,r*.06]],[[-r*.22,r*.3],[-r*.42,r*.34],[-r*.5,r*.56],[-r*.78,r*.62]]]:0;if(L){for(let i=0;i<Math.min(3,W.cr);i++)crackLine(L[i],1,1);rokGem(s);return}crackLine([[r*.1,-r*.1],[-r*.15,-r*.35],[r*.05,-r*.62],[-r*.12,-r*.85]],1,1);if(W.cr>1)crackLine([[r*.1,-r*.1],[r*.4,r*.05],[r*.55,-r*.12],[r*.85,r*.02]],1,.9);if(W.cr>2)crackLine([[r*.1,-r*.1],[-r*.1,r*.25],[-r*.5,r*.3]],1,.9)})});if(W.du)dustDraw(W.du,mpal(F.D).rock);g.restore()}
+// what has rolled out over the curb and lies at the feet of the two posts: those on top of others first, so that they lie behind them. W: only what is out by now, and what is on its way
+const wayOrd=(a,b)=>b.u-a.u||a.y-b.y,wayFoot=()=>sprite('wayF'+F.D,[-1.36,-.46,1.36,.2],()=>wayPile(F.D).slice().sort(wayOrd).forEach(p=>tf(p.x,p.y,1,()=>rokSt(p))));
+function wayOut(W,gx){const L=wayPile(F.D),put=(p,x,y,a)=>blitR(rokStS(p),gx+x*U,GY+y*U,a);L.filter(p=>p.e<=W.ev&&!W.fl.some(f=>f.p===p)).sort(wayOrd).forEach(p=>put(p,p.x,p.y,0));
+  // on its way: a throw in one arc, and a small hop where it strikes
+  for(const f of W.fl){const p=f.p,t=Math.max(0,f.t),k=clamp(t/f.T,0,1),b=clamp((t-f.T)/.16,0,1),d=p.x>f.x0?1:-1,x1=p.x-d*.07,y=lerp(f.y0,-p.y,k)+4*f.h*k*(1-k)+.045*Math.sin(Math.PI*b);put(p,lerp(f.x0,x1,k)+d*.07*b,-y,-f.a*(1-k)*.9-d*.35*(1-b)*(k<1?1:1))}}
 function drawGate(t){const gx=(F.gate.x-camX)*U;if(gx<-2.4*U||gx>SW+2*U)return;const Q=gateLook(),{own,sl,gk,ok}=Q,it=gatePrice(Q),W=V3&&(wayBl(F.D)?wayW(F.D):WAYS[F.D]&&WAYS[F.D].ph?WAYS[F.D]:null);
   if(W)wayDraw(W,gx);else blit(gateSprite(ok,own,sl,gk),gx,GY);
   const q=(performance.now()-TGL)/1000;if(it&&(!TRP||TRP.lift||TRP.asc)){const k=clamp(q/.34,0,1);if(k<1){g.save();g.beginPath();g.rect(gx-U,GY-1.75*U,2*U,U);g.clip()}blit(gateTag(it),gx,GY-(k<1?.5*(1-k)*(1-k)*(1-2.4*k):0)*U);if(k<1)g.restore()}
   if(GIN)GIN();
-  if(!sl||gk)blit(gateCurb(),gx,GY);if(V3&&!sl)blit(wayFoot(),gx,GY);blit(gateTop(Q),gx,GY);
+  if(gk)blit(gateCurb(gk),gx,GY);else if(W){const z=g.globalAlpha,k=wayK();blit(gateCurb(null,2),gx,GY);if(W.ph){g.globalAlpha=z*clamp(W.t/.1,0,1);blit(gateCurb(null,0),gx,GY);if(k){g.globalAlpha=z*k;blit(gateCurb(null,1),gx,GY)}g.globalAlpha=z}}else if(!sl)blit(gateCurb(null,ok?1:0),gx,GY);if(V3&&!sl){if(W)wayOut(W,gx);else blit(wayFoot(),gx,GY)}blit(gateTop(Q),gx,GY);
   tf(gx,GY,U,()=>{if(ok)lglow(0,-.35,.75,'#f0b060',(.2+.06*Math.sin(t*3.1))*wayK());if(gk&&!(FT&&FT.w.g))drawNap(t);if(ok&&!own&&(!TRP||TRP.lift||TRP.asc&&TRP.t<.2)&&q>.4){g.globalAlpha=Math.min(1,(q-.4)/.25);tf(0,(F.D>1?-2.78:-2.56)+.05*Math.sin(t*5),1,goArrow)}})}
 /* ---------- from floor to floor on the ladder ----------
    Down:
@@ -4450,7 +4561,7 @@ function tripUp(T,q){const {a,b,d,f}=T.S,{x0,x1,gx,f0,H,up,gd,yc,ye,m}=T,{A,N0,B
     const o=1-i,s=o?1:-1,h=ease(clamp((l-.05)/.7,0,1)),hd=[0,0];hd[i]=rch(i?.24:-.24,on(i,x,y,HL[i]));hd[o]=to([s*.44,-.34],rch(s*.24,on(o,x,y,HL[o])),h);hd[o][0]+=s*.08*Math.sin(Math.PI*h);
     return back(x,y,{q:f0*.9*(1-ease(l)),sx:(.86+.14*clamp(l/.5,0,1))*(1+.08*tk),sy:1.04-.24*tk,r:f0*.12*(1-ease(clamp(l/.55,0,1))),sp:.15+.6*tk,free:1,st:[-.06*l,-.1*l],L:hd[0],R:hd[1]})}
   const Y=p=>climbY(T,p),p=m*climbW(fr(b,d)),
-    grip=i=>{let j=Math.min(m,Math.floor(p+1e-6));if(arm(j)!==i)j--;const s=clamp((p-j-1.12)/.88,0,1);return {h:lerp(j<0?Y(0)+R-.13:Y(j)+R,Y(j+2)+R,ease(s)),s,u:clamp((p-j)/1.12,0,1)}},
+    grip=i=>{let j=Math.min(m,Math.floor(p+1e-6));if(arm(j)!==i)j--;const s=clamp((p-j-1.12)/.88,0,1);return {h:Math.min(T.D>1?9:.97,lerp(j<0?Y(0)+R-.13:Y(j)+R,Y(j+2)+R,ease(s))),s,u:clamp((p-j)/1.12,0,1)}},
     G=[grip(0),grip(1)],y=Y(p),w=Math.sin(Math.PI*(p%1)),sd=arm(Math.min(m-1,Math.floor(p)))?-1:1,
     hand=(i,x)=>[(A[i]-x)/.98+(i?1:-1)*.07*Math.sin(Math.PI*G[i].s),(y-G[i].h)/.98],bend=i=>clamp((.9-G[i].h+y)/.5,0,1)*.8*(1-G[i].s),
     foot=i=>{const o=G[1-i];return o.s>0?lerp(.05,-.1,ease(o.s))-.1*Math.sin(Math.PI*o.s):lerp(-.1,.05,o.u)};
@@ -4477,9 +4588,9 @@ function tripEnd(){const T=TRP;TRP=null;if(T.pic)T.pic.width=T.pic.height=1;else
   P.x=T.x1;P.face=1;P.fr=2.2;P.mw=.8;P.mv=false;LND=performance.now();if(!T.asc)TGL=LND;snd('land',.55,1.1);{const c=mpal(F.D).rock;[[-.36,.9],[.3,1.5],[.44,1],[.52,1.7]].forEach(([d,v],i)=>parts.push({x:P.x+d,y:.03,vx:d*1.7,vy:v,t:.2+.05*(i%3),c,r:.018+.007*(i%3)}))}
   floorNews(F.D);if(T.news)T.news();if(T.nx)ladderTo(T.nx)}
 // one floor up (-1) or down (1) on the ladder he stands at; it never spends anything
-function ladderTo(d){if(scene!=='mine'||!F||TRP||FT||Math.abs(P.x-F.gate.x)>2.3)return;if(wayBusy()){WAYS[F.D].go=d;return}if(d<0){if(F.D>1)tripTo(F.D-1)}else if(F.D<M.deep)nextFloor()}
+function ladderTo(d){if(scene!=='mine'||!F||TRP||FT||Math.abs(P.x-F.gate.x)>2.3)return;if(wayBusy()||wayLie()&&WAYS[F.D]){WAYS[F.D].go=d;return}if(d<0){if(F.D>1)tripTo(F.D-1)}else if(F.D<M.deep)nextFloor()}
 // where he can be seen on his way: up, in the picture of the upper floor, low, in that of the lower one. w: while he stands behind the curb there, n: over a picture that already shows the curb
-function tripClips(D,H){const s=shaftIn(D,SHCAP,H-1.9),mk=(r,f)=>{const p=new Path2D();p.rect(...r);p.addPath(s,{e:0,f});return p},N=[-.7,-1.97,1.4,1.8];return {upW:mk([-2,-1.95,4,1.99],0),upN:mk(N,0),lowW:mk([-2,-1.95,4,2.3],-H),lowN:mk(N,-H)}}
+function tripClips(D,H){const s=shaftIn(D,SHCAP,H-1.9),mk=(r,f,o)=>{const p=new Path2D();p.rect(...r);if(o)p.ellipse(0,PIT.c,PIT.x,PIT.y,0,0,TAU);p.addPath(s,{e:0,f});return p},N=h=>[-.7,-1.97,1.4,1.97-h],gd=sealed(D+1),low=gd||wayBl(D+1)?mk(N(CRB[gd?1:0]),-H):mk(N(-PIT.c),-H,1);return {upW:mk([-2,-1.95,4,1.99],0),upN:mk(N(-PIT.c),0,1),lowW:mk([-2,-1.95,4,2.3],-H),lowN:low}}
 // the colour of the rock at the top of a floor's picture (the last band of its ceiling, see drawMineWall)
 const ceilTop=D=>{const pl=mpal(D),n=[1.05,2.35,3.6,4.9].filter(d=>-3.2-d>-GY/U-.7).length-1;return n<0?sh(pl.ceil,.06):n%2?sh(pl.ceil,.05):tone(pl.ceil,.02,-.01,0)};
 function drawTrip(t){const T=TRP,A=T.asc,C=T.C;if(T.sz!==scrKey()){renderMine(t);return}
@@ -6352,13 +6463,13 @@ function banner(a,b){const el=$('banner');// in the rock between the plaques and
 const runN=s=>s.replace(/\d/g,'<i>$&</i>'),wide=(el,b)=>{const w=b?'2':'1';if(el.dataset.w!==w)el.dataset.w=w};
 // V3: no coins. The left plate shows the ore he has to do with: that of the rock he works on, else the one he dug last. It is booked as the rock breaks, and the number runs up as the lumps reach his bag
 const HUO={i:-1,n:0,t:0};
-function hudOre(){const v=scene==='mine'&&F&&cur!==null&&cur<100&&atWork()?F.veins[cur]:null,i=v&&!rkB(v)?v.t:M.lo||0,n=ownO(i),now=performance.now();
+function hudOre(){const v=scene==='mine'&&F&&cur!==null&&cur<100&&atWork()?F.veins[cur]:null,i=v&&!rkB(v)?v.t:M.lo||0,R=V3&&ROKF&&ROKF.r,n=ownO(i)-(R&&R.b===1&&!R.told&&ROKF.v.t===i?R.ore:0),now=performance.now();
   if(HUO.i!==i||n<HUO.n||n>=ENDLESS/10){HUO.i=i;HUO.n=n;HUO.t=0}else if(n>HUO.n){if(!HUO.t)HUO.t=now+650;if(now>HUO.t)HUO.n=Math.min(n,HUO.n+Math.max(1,Math.ceil((n-HUO.n)*.14)))}else HUO.t=0;
   setH($('c1'),runN(num(HUO.n)));setH($('c1s'),ONAME[i]);return 'o'+i}
 function hud(){
   $('desc').style.display='none';
   const r1=$('hr1');let ic='coin';if(V3)ic=hudOre();else{setH($('c1'),runN(fmt(M.coins)));setH($('c1s'),runN(`+${fmt(allRate())}/s`));wide($('hl'),M.coins>=1e15&&M.coins<ENDLESS/10)}
-  if(r1.dataset.ic!=='gem')r1.dataset.ic='gem';setH($('d1'),runN((V3?num:fmt)(M.gems)));setH($('d1s'),'gems');wide(r1,M.gems>=1e3&&M.gems<ENDLESS/10);hudIcon(ic);
+  if(r1.dataset.ic!=='gem')r1.dataset.ic='gem';setH($('d1'),runN(V3?num(M.gems-wayLie()):fmt(M.gems)));setH($('d1s'),'gems');wide(r1,M.gems>=1e3&&M.gems<ENDLESS/10);hudIcon(ic);
 }
 
 /* ---- the roll outside a fight (Daniel, 2026-12-25): the one of the fights, in the valley, the mine and the Museum, as often as he likes. From a stand it goes as far as in a fight;
@@ -6370,12 +6481,21 @@ function rollDust(x,dir,D,v){const at=(x0,k,t,L)=>L.forEach(([a,b,r])=>RDU.push(
   at(x-dir*.1,1,0,[[-.05,.0,.045],[.05,.035,.074],[.15,.0,.052],[.2,.085,.05],[.31,.02,.044],[.42,.045,.027]]);at(x+dir*(D-.22),.72,-.2,[[-.3,.0,.04],[-.2,.03,.05],[0,.0,.05],[.1,.04,.062],[.22,.01,.036]])}
 // the dust his roll throws up, a low cloud in the colour of the ground, behind him
 const RDU=[];
-function rduStep(dt){for(let i=RDU.length-1;i>=0;i--){const q=RDU[i];q.t+=dt;if(q.t<0)continue;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-Math.min(1,dt*3);q.vy*=1-Math.min(1,dt*2);if(q.t>.8)RDU.splice(i,1)}}
-function rduDraw(){if(!RDU.length)return;const m=scene==='mine'&&F?mpal(F.D).floor:0,C=m?[mix(SOC.d[0],m,.62),mix(SOC.d[1],m,.45)]:['#c8a673','#dcc08c'],path=(d,e,f)=>{const p=new Path2D();RDU.forEach(q=>{const r=U*q.r*(1+1.3*eo(q.t/.7))*Math.min(1,(1-q.t/.8)*2.2,.45+q.t*9),x=(q.x-camX)*U+d*r,y=GY+.05*U-q.y*U+e*r;if(r>.5){p.moveTo(x+r*f,y);p.arc(x,y,r*f,0,TAU)}});return p};
-  g.save();g.globalAlpha*=.75*clamp((.8-RDU[RDU.length-1].t)/.4,0,1);fl(path(0,0,1),C[0]);fl(path(-.12,-.24,.84),C[1]);g.restore()}
+function rduMove(L,dt){for(let i=L.length-1;i>=0;i--){const q=L[i];q.t+=dt;if(q.t<0)continue;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-Math.min(1,dt*3);q.vy*=1-Math.min(1,dt*2);if(q.t>.8)L.splice(i,1)}}
+const rduStep=dt=>rduMove(RDU,dt);
+function rduDraw(L=RDU){if(!L.length)return;const m=scene==='mine'&&F?mpal(F.D).floor:0,C=m?[mix(SOC.d[0],m,.62),mix(SOC.d[1],m,.45)]:['#c8a673','#dcc08c'],path=(d,e,f)=>{const p=new Path2D();L.forEach(q=>{const r=U*q.r*(1+1.3*eo(q.t/.7))*Math.min(1,(1-q.t/.8)*2.2,.45+q.t*9),x=(q.x-camX)*U+d*r,y=GY+.05*U-q.y*U+e*r;if(r>.5){p.moveTo(x+r*f,y);p.arc(x,y,r*f,0,TAU)}});return p};
+  g.save();g.globalAlpha*=.75*clamp((.8-L[L.length-1].t)/.4,0,1);fl(path(0,0,1),C[0]);fl(path(-.12,-.24,.84),C[1]);g.restore()}
+// dust as a heavy blow throws it up (V3): torn puffs that fly apart from there, leave the ground, thin out one after the other and let one see through. An even bank in the colour of the ground reads as a heap of sand.
+// L: where it is kept (DST: before the rock and behind him), x, y: where it begins, w: how wide, n: how many puffs, k: how strong, d: which way it is driven; c: the colour of the stone it comes from
+const DST=[];
+function dustUp(L,x,y,w,n,k=1,d=0){for(let i=0;i<n;i++){const u=(i+rand(.15,.85))/n*2-1;L.push({x:x+u*w,y:y+rand(-.02,.05)*k,vx:(u*rand(.8,1.7)+d)*k,vy:rand(.5,1.45)*k*(1-.35*u*u),t:-rand(0,.05),T:rand(.36,.7)*(.6+.4*k),r:[.1,.055,.08,.042,.066][i%5]*k,a:rand(0,TAU)})}}
+function dustStep(L,dt){for(let i=L.length-1;i>=0;i--){const q=L[i];q.t+=dt;if(q.t<0)continue;if(q.t>q.T){L.splice(i,1);continue}const z=1-Math.min(1,dt*4);q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=z;q.vy=q.vy*z+.12*dt;q.a+=dt*.8}}
+// a puff grows and fades away. All of one age are one shape, so that no edge shows inside the cloud
+function dustDraw(L,c){if(!L.length)return;const A=[mix(c,'#e9dcc4',.34),mix(c,'#f3e8d4',.6)],path=(n,d,e,f)=>{const p=new Path2D();let any=0;for(const q of L){const u=q.t/q.T;if(u<=0||Math.min(3,u*4|0)!==n)continue;const r=U*q.r*(.6+1.6*eo(Math.min(1,u*1.2)));if(r<.7)continue;any=1;const x=(q.x-camX)*U+d*r,y=GY-q.y*U+e*r;for(let j=-1;j<3;j++){const b=q.a+j*2.1,m=j<0?0:.66*r*f,s=(j<0?.8:.58)*r*f,X=x+Math.cos(b)*m,Y=y+Math.sin(b)*m;p.moveTo(X+s,Y);p.arc(X,Y,s,0,TAU)}}return any&&p};
+  g.save();const z=g.globalAlpha;for(let n=3;n>=0;n--){const a=path(n,0,0,1);if(!a)continue;g.globalAlpha=z*[.52,.42,.27,.12][n];fl(a,A[0]);g.globalAlpha*=.8;fl(path(n,-.14,-.2,.66),A[1])}g.restore()}
 /* ---------- update ---------- */
 let wT=0;
-function fxTick(dt){rduStep(dt);if(V3){rokStep(dt);wayTick(dt)}for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.u+=(f.up-f.u)*Math.min(1,dt*16);if(f.t>1.1)floats.splice(i,1)}
+function fxTick(dt){rduStep(dt);if(V3){rokStep(dt);wayTick(dt);dustStep(DST,dt)}for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;f.u+=(f.up-f.u)*Math.min(1,dt*16);if(f.t>1.1)floats.splice(i,1)}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=9*dt;if(p.l?lumpStep(p,dt):p.t>.8||p.y<-.2)parts.splice(i,1)}}
 function update(dt){
   if(!KT.home){mvUpd();rushUpd()}rT+=dt;M.coins+=allRate()*dt;for(let i=0;i<4;i++)M.ore[i]+=ORC[i]*dt;
@@ -6464,8 +6584,8 @@ const BHIT=[-.19,-.32],BOUL=[
 const boulOre=i=>BOUL[i].o||(BOUL[i].o=oreSpots(BOUL[i],[.1,.082,.07,.06,.05,.042,.036,.03],i*3+4,-.05));
 // once for each boulder: the cracks in full (they waver), what they cut it into, and the arms in which they open
 const boulCut=i=>BOUL[i].cut||(BOUL[i].cut=rockCut(BOUL[i],boulOre(i),mulb(i*97+13)));
-// B: {s: outline, c: cracks, box: how far the cracks reach [to both sides, up, down]}, ore: its stones [x, y, size], R: its dice. cr: only the cracks and the pieces, no shards
-function rockCut(B,ore,R,cr){const X=B.box||[.9,1.2,.2],jag=P=>{const o=[P[0]],ix=[0];for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(Math.min(L,.6)/.1));for(let j=1;j<n;j++){const t=(j+(R()-.5)*.4)/n,w=(R()-.5)*.075;o.push([lerp(a[0],b[0],t)-(b[1]-a[1])/L*w,lerp(a[1],b[1],t)+(b[0]-a[0])/L*w])}ix.push(o.length);o.push(b)}return{o,ix}},
+// B: {s: outline, c: cracks, box: how far the cracks reach [to both sides, up, down]}, ore: its stones [x, y, size], R: its dice
+function rockCut(B,ore,R){const X=B.box||[.9,1.2,.2],jag=P=>{const o=[P[0]],ix=[0];for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(Math.min(L,.6)/.1));for(let j=1;j<n;j++){const t=(j+(R()-.5)*.4)/n,w=(R()-.5)*.075;o.push([lerp(a[0],b[0],t)-(b[1]-a[1])/L*w,lerp(a[1],b[1],t)+(b[0]-a[0])/L*w])}ix.push(o.length);o.push(b)}return{o,ix}},
     L=[],arms=[];let P=[[[-X[0],-X[1]],[X[0],-X[1]],[X[0],X[2]],[-X[0],X[2]]]];
   const inside=(q,[x,y])=>{let k=false;for(let a=0,b=q.length-1;a<q.length;b=a++)if((q[a][1]>y)!==(q[b][1]>y)&&x<(q[b][0]-q[a][0])*(y-q[a][1])/(q[b][1]-q[a][1])+q[a][0])k=!k;return k},
     put=(q,[x,y])=>{let b=0,d=9;for(let k=0;k<q.length;k++){const a=q[k],c=q[(k+1)%q.length],l=(c[0]-a[0])**2+(c[1]-a[1])**2,t=clamp(((x-a[0])*(c[0]-a[0])+(y-a[1])*(c[1]-a[1]))/l,0,1),e=Math.hypot(a[0]+t*(c[0]-a[0])-x,a[1]+t*(c[1]-a[1])-y);if(e<d-1e-9){d=e;b=k}}const a=q[b],c=q[(b+1)%q.length];if(Math.hypot(a[0]-x,a[1]-y)>1e-6&&Math.hypot(c[0]-x,c[1]-y)>1e-6)q.splice(b+1,0,[x,y])},
@@ -6477,10 +6597,15 @@ function rockCut(B,ore,R,cr){const X=B.box||[.9,1.2,.2],jag=P=>{const o=[P[0]],i
   // a piece: its outline q, its own points inside the rock (e: they carry it when it lands), its middle c, and whether gold runs through it
   const S=[];for(let k=0;k<B.s.length;k+=2)S.push([B.s[k],B.s[k+1]]);
   const pcs=P.map(q=>{const e=[...q.filter(p=>inside(S,p)),...S.filter(p=>inside(q,p))],c=[0,1].map(z=>(Math.min(...e.map(p=>p[z]))+Math.max(...e.map(p=>p[z])))/2);const au=ore.some(([x,y,r])=>[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]].some(([a,b])=>inside(q,[x+a*r,y+b*r])));const o=e.map(p=>[p,Math.atan2(p[1]-c[1],p[0]-c[0])]).sort((a,b)=>a[1]-b[1]).map(v=>v[0]);let ar=0;o.forEach((p,k)=>{const n=o[(k+1)%o.length];ar+=(p[0]*n[1]-n[0]*p[1])/2});return{q,o,c,e,ar:Math.abs(ar),au}});
-  // the shards of a piece: cut across its longer side, as often as it is large. m: the halves of the plane it lies in, one after the other
-  if(!cr)pcs.forEach(p=>{const cut=(o,m,d)=>{const dn=[];o.forEach((a,k)=>{const b=o[(k+1)%o.length],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.03));for(let j=0;j<n;j++)dn.push([lerp(a[0],b[0],j/n),lerp(a[1],b[1],j/n)])});let ar=0,cx=0,cy=0;o.forEach((a,k)=>{const b=o[(k+1)%o.length],w=a[0]*b[1]-b[0]*a[1];ar+=w/2;cx+=(a[0]+b[0])*w;cy+=(a[1]+b[1])*w});cx/=6*ar;cy/=6*ar;
-      if(Math.abs(ar)<.075||d>2)return[{m,e:dn,c:[cx,cy],au:p.au&&ore.some(([x,y,r])=>dn.some(v=>Math.hypot(v[0]-x,v[1]-y)<r)||inside(dn,[x,y]))}];
-      let xx=0,xy=0,yy=0;dn.forEach(([x,y])=>{xx+=(x-cx)**2;yy+=(y-cy)**2;xy+=(x-cx)*(y-cy)});const an=Math.atan2(2*xy,xx-yy)/2+(R()-.5)*.5,nx=Math.cos(an),ny=Math.sin(an),off=t=>.035*Math.sin(t*9+k0)+.02*Math.sin(t*23+k0*2),k0=R()*6,side=([x,y])=>(x-cx)*nx+(y-cy)*ny-off((x-cx)*-ny+(y-cy)*nx),
+  // the shards of a piece: cut across its longer side, as often as it is large. m: the halves of the plane it lies in, one after the other. B.blk: they are blocks, cut straight, as long as they are wide, and their thin ends are crumbs that nobody keeps
+  const clip=(o,f)=>{const h=[];o.forEach((a,k)=>{const b=o[(k+1)%o.length],A=f(a),B=f(b);if(A>=0)h.push(a);if(A*B<0){const t=A/(A-B);h.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)])}});return h},
+    mid=o=>{let ar=0,cx=0,cy=0;o.forEach((a,k)=>{const b=o[(k+1)%o.length],w=a[0]*b[1]-b[0]*a[1];ar+=w/2;cx+=(a[0]+b[0])*w;cy+=(a[1]+b[1])*w});return[ar,cx/(6*ar),cy/(6*ar)]},
+    trim=(o,m,cx,cy,an)=>{const ux=Math.cos(an),uy=Math.sin(an),T=([x,y])=>(x-cx)*ux+(y-cy)*uy,wd=t=>{let a=9,b=-9;o.forEach((p,k)=>{const q=o[(k+1)%o.length],A=T(p)-t,B=T(q)-t;if(A*B<0){const s=A/(A-B),w=-(lerp(p[0],q[0],s)-cx)*uy+(lerp(p[1],q[1],s)-cy)*ux;if(w<a)a=w;if(w>b)b=w}});return Math.max(0,b-a)},t0=Math.min(...o.map(T)),t1=Math.max(...o.map(T)),L=t1-t0;let W=0;for(let t=t0+.01;t<t1;t+=.01)W=Math.max(W,wd(t));
+      for(const s of [1,-1]){let t=0;while(t<L*.36&&wd(s>0?t0+t+.005:t1-t-.005)<W*.5)t+=.01;if(t<.02)continue;const e=s>0?t0+t:t1-t,b=(R()-.5)*.5,vx=Math.cos(an+b)*s,vy=Math.sin(an+b)*s,px=cx+ux*e,py=cy+uy*e;o=clip(o,([x,y])=>(x-px)*vx+(y-py)*vy);m=[...m,[[px-vy*2,py+vx*2],[px+vy*2,py-vx*2],[px+vy*2+vx*3,py-vx*2+vy*3],[px-vy*2+vx*3,py+vx*2+vy*3]]];if(o.length<3)return null}return[o,m]};
+  pcs.forEach(p=>{const cut=(o,m,d)=>{const dn=[];o.forEach((a,k)=>{const b=o[(k+1)%o.length],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.03));for(let j=0;j<n;j++)dn.push([lerp(a[0],b[0],j/n),lerp(a[1],b[1],j/n)])});let ar=0,cx=0,cy=0;o.forEach((a,k)=>{const b=o[(k+1)%o.length],w=a[0]*b[1]-b[0]*a[1];ar+=w/2;cx+=(a[0]+b[0])*w;cy+=(a[1]+b[1])*w});cx/=6*ar;cy/=6*ar;let xx=0,xy=0,yy=0;dn.forEach(([x,y])=>{xx+=(x-cx)**2;yy+=(y-cy)**2;xy+=(x-cx)*(y-cy)});const ax=Math.atan2(2*xy,xx-yy)/2,df=Math.hypot((xx-yy)/2,xy),long=B.blk?Math.sqrt(((xx+yy)/2+df)/Math.max(1e-9,(xx+yy)/2-df)):0;
+      if(B.blk&&(Math.abs(ar)<.085&&long<1.9||Math.abs(ar)<.024||d>3)){const q=trim(dn,m,cx,cy,ax);if(!q)return[];const [a2,x2,y2]=mid(q[0]);return Math.abs(a2)<.011?[]:[{m:q[1],e:q[0],c:[x2,y2]}]}
+      if(!B.blk&&(Math.abs(ar)<.075||d>2))return[{m,e:dn,c:[cx,cy],au:p.au&&ore.some(([x,y,r])=>dn.some(v=>Math.hypot(v[0]-x,v[1]-y)<r)||inside(dn,[x,y]))}];
+      const an=ax+(R()-.5)*.5,nx=Math.cos(an),ny=Math.sin(an),off=t=>B.blk?0:.035*Math.sin(t*9+k0)+.02*Math.sin(t*23+k0*2),k0=R()*6,side=([x,y])=>(x-cx)*nx+(y-cy)*ny-off((x-cx)*-ny+(y-cy)*nx),
         line=[];for(let t=-.8;t<=.8001;t+=.055){const w=off(t);line.push([cx-ny*t+nx*w,cy+nx*t+ny*w])}
       return[1,-1].flatMap(z=>{const h=[];dn.forEach((a,k)=>{const b=dn[(k+1)%dn.length],A=side(a)*z,B=side(b)*z;if(A>=0)h.push(a);if(A*B<0){const t=A/(A-B);h.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)])}});return h.length<3?[]:cut(h,[...m,[...line,[cx-ny*.8+nx*z*2,cy+nx*.8+ny*z*2],[cx+ny*.8+nx*z*2,cy-nx*.8+ny*z*2]]],d+1)})};
     p.sh=cut(p.o,[],0)});
