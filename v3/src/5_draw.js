@@ -14,6 +14,8 @@ const upB=r=>(r>0?.2:.11)*Math.sin(Math.abs(r)),ftA=(x,dy,r)=>[x,-dy-upB(r),r],m
   // on his knees: how far he sits up (hi), where his fist strikes (c) and where it is lifted to (u), how far it swings out on its way (b), where his hands are when he has had a start (s) and when he has sat up (r)
   KP={hi:.42,c:[-.26,.14],u:[.06,-.36],b:.06,h:.4,n:.1,g:[[-.27,.06],[-.25,.16]],s:[[-.44,-.58],[.58,-.5]],r:[[-.32,-.17],[.42,-.17]]};
 
+// how he wedges himself in: g how deep a fist lies on the wall, b the sole; n, f how high his hands are, r, k how far below him the two boots, ra, ka how they are turned
+const BRC={L:-.08,g:.07,b:.015,n:.55,f:.95,r:.16,k:.3,ra:1.32,ka:-1.4};
 const manO=()=>{const busy=BL||CH>0||S.st==='great'&&S.t<.68,kl=ME.kl,o={tool:ME.tool?'war':null,q:BL?(BL.hit?0:.9):CH||busy?.9:QR,st:ME.blk>0?'blink':busy?'squint':ME.st,lk:busy?null:ME.lk,hd:ME.hd+(CH?-.05*ME.coil:0),face:ME.face,lamp0:1,nsh:1,ez:1,coil:ME.coil,big:BL&&BL.hit?ME.big:0,mw:ME.mw,mv:ME.mw>0,fr:ME.fr,pace:6,nb:busy?1:0};
   if(ME.tool){o.bp=ME.P.slice();o.bp[6]+=ME.ln*.8}else if(ME.ln)o.lean=ME.ln;if(ME.cy)o.cp=[.02*ME.cy,ME.cy,.35*ME.cy];if(ME.nc)o.nc=1;if(ME.bu){o.bu=ME.bu;o.bw=.13*Math.sin(S.T*25)}
   if(ME.wr>0){o.hd+=.12*Math.sin(ME.wr*50);o.lean=.05*Math.sin(ME.wr*50)}if(ME.ko>0){o.ko=ME.ko;o.dang=ME.dang;if(ME.dang>.1)o.sw=[.03*Math.sin(S.T*5),.04*Math.sin(S.T*5+1.3)]}
@@ -29,7 +31,8 @@ const manO=()=>{const busy=BL||CH>0||S.st==='great'&&S.t<.68,kl=ME.kl,o={tool:ME
       const w2=(p,q,k)=>[lerp(p[0],q[0],k),lerp(p[1],q[1],k)],g0=w2(inB(KP.g[1][0],KP.g[1][1],ME.x,oy,L),KP.r[1],hi*(1-n)),f=[lerp(KP.c[0],KP.u[0],a)+KP.b*Math.sin(Math.PI*a),lerp(KP.c[1],KP.u[1],a)],h=inB(f[0],f[1],ME.x,oy,L),g1=w2(inB(KP.g[0][0],KP.g[0][1],ME.x,oy,L),KP.r[0],Math.min(1,hi));
       F=mix3(F,w2(w2(g0,h,n),KP.s[1],ME.of),kl);N=mix3(N,w2(g1,KP.s[0],ME.of),kl)}
     if(ME.top>0){const m=ME.top,w=.06*Math.sin(S.T*38);N=mix3(N,[.27,-.6+w],m);F=mix3(F,[.36,-.44-w],m);const z=o.ft||[[-.1,0,0],[.14,0,0]];o.ft=[mix3(z[0],[.17+w,-.1,-.5],m),mix3(z[1],[.3-w,-.15,-.72],m)]}
-    if(ME.brc>0){const b=ME.brc,Y=.1+ME.y,L=-.34*b,h=(s,y)=>inB(wallX(s,Y-y)-s*.05,Y-y,ME.x,Y,L),c=y=>(wallX(1,Y-y)-.09-ME.x)/SZ;o.lean=L;N=mix3(N,h(-1,.42),b);F=mix3(F,h(1,.86),b);const z=o.ft||[[-.1,0,0],[.14,0,0]];o.ft=[mix3(z[0],[c(.46),-.4,-1.42],b),mix3(z[1],[c(.24),-.2,-1.5],b)]}
+    if(ME.brc>0){// wedged between the two walls the way a climber does it: the boot behind him flat against the wall at his back, toes down, the one in front against the wall before him, toes up, and a hand on either side
+      const b=ME.brc,Y=.1+ME.y,L=BRC.L*b,h=(s,y)=>inB(wallX(s,Y-y)-s*BRC.g,Y-y,ME.x,Y,L),c=(s,y)=>(wallX(s,Y+y)-s*BRC.b-ME.x)/SZ;o.lean=L;N=mix3(N,h(-1,BRC.n),b);F=mix3(F,h(1,BRC.f),b);const z=o.ft||[[-.1,0,0],[.14,0,0]];o.ft=[mix3(z[0],[c(-1,BRC.r),-BRC.r/SZ,BRC.ra],b),mix3(z[1],[c(1,BRC.k),-BRC.k/SZ,BRC.ka],b)]}
     if(ME.pose){const p=ME.pose;o.lean=p.lean;N=p.hands[0];F=p.hands[1];if(p.ft)o.ft=p.ft}
     if(f>0&&S.st==='great'){const q=S.T*13;N=[lerp(N[0],-.3+.2*Math.cos(q),f),lerp(N[1],-.72+.24*Math.sin(q),f)];F=[lerp(F[0],.44+.1*Math.cos(q+2.2),f),lerp(F[1],-.6+.26*Math.sin(q+2.2),f)]}
     else if(f>0){const h=S.st==='gone';N=[lerp(N[0],(h?-.3:-.4)+w*.6,f),lerp(N[1],(h?-.92:-.82)+w,f)];F=[lerp(F[0],h?.42:.5,f),lerp(F[1],(h?-.9:-.62)-w,f)]}o.hands=[N,F]}
@@ -51,7 +54,7 @@ const postA=()=>{if(PO.h<.05)return;mound(0,.13,PO.m,1);post(0,.08,PO.h,PO.lean)
   tether=y1=>{if(y1<7.3)return;const T=S.st==='bonk'&&S.t>1.0&&S.t<1.8?1:.35,w=(1-T)*.16,v=.02*Math.sin(S.T*60)*T,p=new Path2D();p.moveTo(.13,7.3);p.bezierCurveTo(.1+w+v,7.3+(y1-7.3)*.35,-.02-w-v,7.3+(y1-7.3)*.65,.02,y1);cord(p,.052,'#a58a62');cord(SO([.06,7.31,.13,7.37,.2,7.3]),.05,'#a58a62');cord(SO([.05,7.24,.13,7.3,.2,7.22]),.05,'#a58a62')},
   // where he was driven in, a hole stays
   pitA=()=>{if(S.pit<.2||ME.dig>.05&&Math.abs(ME.x-MX)<.2)return;const k=Math.min(1,.45+.6*S.pit);cel(EL(MX,.14,.43*k,.105*k),'#8d5938',{sd:.03,lw:.95});fl(ELL(MX,.135,.34*k,.07*k),'!#1a0f0b');stk(ELL(MX,.135,.34*k,.07*k),.85);[[-.44,.13,.032],[.4,.17,.036],[.3,.2,.022],[-.2,.225,.028]].forEach(([a,c,r])=>cel(EL(MX+a*k,c,r*1.3,r),'#a06a45',{sd:.01,lw:.65}))},
-  capA=()=>{g.save();g.translate(CAP.x-.04,.17+CAP.y);g.scale(SZ*.97,SZ*.97*(1-.25*(CAP.s||0)));g.translate(-.03,.03);g.rotate(-.03);K=u*SZ;inPx2(()=>dwarfHat({lamp0:1},0,.1,0));K=u;g.restore()},inPx2=fn=>{const k=K;K=k;fn();K=k};
+  capA=()=>{g.save();g.translate(CAP.x-.04,.17+CAP.y);if(CAP.on===4){g.translate(0,-.25);g.rotate(CAP.a);g.translate(0,.25)}g.scale(SZ*.97,SZ*.97*(1-.25*(CAP.s||0)));g.translate(-.03,.03);g.rotate(-.03);K=u*SZ;inPx2(()=>dwarfHat({lamp0:1},0,.1,0));K=u;g.restore()},inPx2=fn=>{const k=K;K=k;fn();K=k};
 const actors=()=>{pitA();postA();const hb=HN.on||HN.fl&&HN.fl.top||S.st==='bonk';if(MAL&&!MAL.fly)malA();if(hb)henA();poleUp();if(!SQZ()&&S.st!=='gone')man();if(!hb)henA();if(MAL&&MAL.fly)malA()};
 // how much of the picture they need at this moment
 const boxA=()=>{const[hx,hy]=henAt(),w=SW/u/2+.1,L=V.cx+S.cx-w,R=V.cx+S.cx+w;let x0=Math.min(ME.x-1.9,hx-.65,-.5),x1=Math.max(ME.x+1.6,hx+.65,.55),y0=Math.min(ME.y-2.35,-PO.h-.3,hy-.95),y1=HN.peer>.2||S.brk?1.05:.5;if(MAL){x0=Math.min(x0,MAL.x-1);x1=Math.max(x1,MAL.x+1);y0=Math.min(y0,MAL.y-1.1)}if(S.pit>0)x0=Math.min(x0,MX-.6);if(PLE.on)y0=Math.min(y0,PLE.y-.2);return[Math.max(L,x0),Math.max(-V.top-1.2,y0),Math.min(R,x1),y1]};
@@ -70,7 +73,7 @@ const dimU=L=>{const d=L.c.x,{w,h,y0,k}=L;d.save();d.setTransform(1,0,0,1,0,0);d
   // through the neck of the hole he goes only squeezed: every slice of him is as wide as there is room for it
   // (it begins behind the ring of earth, so above the ground he keeps his shape; hands and sleeves just move closer; the share of his width that gets through is NCK)
   SQZ=()=>S.st==='cork'||S.st==='gone'&&ME.y<2.2,NCK=.42,ROOM=y=>y<.03?1:y<.2?lerp(1,NCK,ease((y-.03)/.17)):y<.42?NCK:y<.98?lerp(NCK,1,ease((y-.42)/.56)):1,
-  squeeze=()=>{const top=V.top-V.deep*S.pan+S.up,L=dimU(light(onto('sqz',-1.05,Math.max(-top-.1,ME.y-1.85),1.05,Math.min(ME.y+.5,SH/u-top+.1),manF),{deep:1,up:litAt(Math.max(.3,ME.y-.3))*.7,uy:Math.max(.3,ME.y+.1)})),k=L.k,M=g.getTransform(),z=M.a/k,X0=M.e,Y0=M.f+L.y0*M.d,c=-L.x0*k,core=.32*k;
+  squeeze=()=>{const top=V.top-V.deep*S.pan+S.up,L=dimU(light(onto('sqz',-1.05,Math.max(-top-.1,ME.y-1.85),1.05,Math.min(ME.y+.85,SH/u-top+.1),manF),{deep:1,up:litAt(Math.max(.3,ME.y-.3))*.7,uy:Math.max(.3,ME.y+.1)})),k=L.k,M=g.getTransform(),z=M.a/k,X0=M.e,Y0=M.f+L.y0*M.d,c=-L.x0*k,core=.32*k;
     // what is still up there of his head is inside the cap that lies on the hole
     g.save();if(CAP.on===2){g.beginPath();g.rect(-3,-.05,6,99);g.rect(-3,-3,2.58,2.95);g.rect(.44,-3,2.56,2.95);g.clip()}g.setTransform(1,0,0,1,0,0);const row=(r,n)=>{const Y=L.y0+(r+n/2)/k,s=ROOM(Y),dy=Y0+r*z,dh=n*z+(n===1?.5:0);if(s>.998)g.drawImage(L.c,0,r,L.w,n,X0-c*z,dy,L.w*z,dh);
       else if(Y>.2)g.drawImage(L.c,0,r,L.w,n,X0-c*s*z,dy,L.w*s*z,dh);
@@ -82,7 +85,7 @@ const underA=()=>{const e='earth_'+V.nm;if(!S.brk||!keep(e))return;const bot=SH/
   if(FP.on){const f=fpAt(FP.t);if(f.y<bot+.2)put(tintU(onto('fpo',-.75,Math.max(.1,f.y-.3),.75,Math.max(.4,Math.min(bot,f.y+2.3)),()=>{g.translate(f.x,f.y+.95);g.rotate(f.l);g.translate(0,-.95);putOwn(fpC())})))}
   if(PLE.on&&PLE.y<bot)put(tintU(onto('plo',-.6,Math.max(.12,PLE.y-.2),.6,bot,()=>{const y=Math.max(PLE.y,.17);g.translate(0,y+.9);g.rotate(PLE.l);g.translate(0,PLE.y-y-.9);putOwn(poleC());tether(bot+.4-PLE.y)})));
   if((AP.st===3||AP.st===5)&&AP.y<bot)putBit(AP.st===3?bit('ap',.22,()=>appleV(0,0,.125)):bit('co',.3,()=>coreV(0,0,.16)),AP.x,AP.y,AP.a);
-  if(CAP.on===3&&CAP.y<bot)put(tintU(onto('cau',-.7,Math.max(.12,CAP.y-.6),.7,Math.min(bot,CAP.y+.5)+.01,capA)));
+  if(CAP.on>2&&CAP.y<bot+.6)put(tintU(onto('cau',-.8,Math.max(.12,CAP.y-.75),.8,Math.max(CAP.y-.5,Math.min(bot,CAP.y+.65))+.01,capA)));
   g.restore();
   for(const[p,l]of PLUG){g.save();g.clip(p);lay(e);g.restore();g.save();g.clip(HOLE);stk(l,1);g.restore()}
   // its glow on the earth round it

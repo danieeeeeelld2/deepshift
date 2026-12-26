@@ -7,7 +7,7 @@ const MX=-1.3,GR=[.8,1.14,1.52,2.2],HIN=.1,HX_=.92,KX=-.84,CKY=.64,BRY=2.22,
   S={st:'drive',t:0,d:0,T:0,n:0,way:'',used:{},day:0,dA:0,dB:0,dq:1,dT:1,pan:0,panQ:1,up:0,cx:0,sh:0,sa:0,sx:0,sy:0,hs:0,brk:0,film:1,touches:0,zm:1},
   PO={},ME={},HN={},KN={},PLE={},AP={},CAP={},FP={},BITS=[];
 let FLK=null,BL=null,CH=0,FI=new Set(),FT0=0,QU=0,FLS=null,MAL=null;
-const reset=()=>{Object.assign(S,{st:'drive',t:0,d:0,n:0,way:'',used:{},day:0,dA:0,dB:0,dq:1,pan:0,panQ:1,up:0,cx:0,sh:0,hs:0,brk:0,film:1,hits:0,dg:-9,fin:0,ans:0,re:0,idle:0,Tb:-99,zm:1,pit:0,lI:0,lF:9,lb:0,lf:9,nB:0,bk:-1,slo:1});
+const reset=()=>{Object.assign(S,{st:'drive',t:0,d:0,n:0,way:'',used:{},day:0,dA:0,dB:0,dq:1,pan:0,panQ:1,up:0,cx:0,sh:0,hs:0,brk:0,film:1,hits:0,dg:-9,fin:0,ans:0,re:0,idle:0,Tb:-99,zm:1,pit:0,lI:0,lF:9,lb:0,lf:9,nB:0,bk:-1,slo:1,tB:-9});
   Object.assign(PO,{h:GR[0],to:GR[0],v:0,lean:.03,lv:0,m:.76,pk:[0,0],pv:[0,0],pt:[0,0]});
   Object.assign(ME,{x:MX,y:0,vy:0,face:1,P:CARRY.slice(),rdy:0,shk:0,fly:0,st:'open',lk:null,hd:0,cy:0,cv:0,ko:0,dang:0,lg:0,rot:0,dig:0,tool:1,mw:0,fr:0,coil:0,big:0,ln:0,sq:0,wr:0,kl:0,pk:0,ar:0,a0:0,a1:1,hi:0,kn:0,kh:0,of:0,hit:0,hT:1,dip:0,ball:-1,bu:0,nc:0,trn:null,lau:0,blk:0,brc:0,gd:0,top:0});
   Object.assign(HN,{x:HX_,z:0,vz:0,f:-1,on:0,nk:[0,0,0],N:[0,0,0],wg:0,tl:0,TL:0,bk:0,eye:0,pk:-1,nx:1.4,fl:null,still:0,px:0,hp:null,fly:0,peer:0,ph:0,air:0,hd:0});Object.assign(KN,{mine:[],ans:null,r:0,idle:0,sat:-9,fr:-9,f0:-9});Object.assign(PLE,{on:0,y:9,b:9,to:9,t:9,l:0,s:1});Object.assign(AP,{st:0,x:0,y:0,vx:0,vy:0,a:0,t:0});Object.assign(CAP,{on:0});Object.assign(FP,{on:0,t:0,h:0});
@@ -26,7 +26,10 @@ const strike=pow=>{const h=PO.to,C=clipOf(h),far=Math.abs(ME.P[2]+116)+(ME.P[14]
   ME.rdy=.12;CH=0;ME.vy=0;ME.sq=C.hop>.03||pow?.1:.03;
   // out of the ground like a cork, and what he leaves is a hole
   if(stuckIn){S.pit=Math.max(S.pit,ME.dig);ME.sq=-.16;crumbs(MX,.12,8,1.5);dustAt(MX,7,1);sfx('pop',.5,.8)}
-  if(HN.on||HN.fl&&HN.fl.top){if(HN.fl){const y=henAt()[1];HN.fl=null;HN.on=1;HN.px=0;HN.f=-1;HN.z=Math.max(0,.09-PO.h-y)}HN.hp={t:0,z0:HN.z,h:.86+.12*(S.nB%3)};HN.vz=0;HN.bk=.8;if(S.nB%2)sfx('hen',.4,1.15)}
+  const soon=S.T-S.tB<.85;S.tB=S.T;
+  // the hen hops over a single blow and sits down again. Blow after blow is more than she puts up with: she flutters off to the path and stays there until it is quiet
+  if((HN.on||HN.fl&&HN.fl.top)&&soon){HN.hp=null;henFly(1.02,.27,.34,.46)}
+  else if(HN.on||HN.fl&&HN.fl.top){if(HN.fl){const y=henAt()[1];HN.fl=null;HN.on=1;HN.px=0;HN.f=-1;HN.z=Math.max(0,.09-PO.h-y)}HN.hp={t:0,z0:HN.z,h:.86+.12*(S.nB%3)};HN.vz=0;HN.bk=.8;if(S.nB%2)sfx('hen',.4,1.15)}
   if(pow)sfx('swH',.6+.4*pow,.9);else sfx('swL',.55,rand(.95,1.08))};
 const blowStep=dt=>{const B=BL,T=B.Tw+B.Ts;B.t+=dt;const t=B.t;ME.coil=B.pow?B.pow*(1-ease(clamp(t/(B.Tw+B.Ts*.5),0,1))):0;ME.big=B.pow;ME.x+=(MX-ME.x)*Math.min(1,dt*20);
   if(!B.hit){if(B.hi&&t<.05){// down into his knees first
@@ -95,7 +98,9 @@ const step=dt=>{S.T+=dt;if(S.hs>0){S.hs-=dt;return}S.d=dt;S.t+=dt;if(S.st==='fal
   S.sh*=Math.exp(-dt*13);S.sa+=dt*61;S.sx=S.sh*Math.sin(S.sa);S.sy=S.sh*.8*Math.sin(S.sa*1.31+1);if(FLS&&(FLS.t+=dt)>.13)FLS=null;
   // the post: it follows where it has been struck to, dips a little too far and settles; its neighbours too
   for(let i=0;i<4;i++){const h=ds/4,w=S.way==='creep'||S.way==='stool'?0:1;if(w){PO.v+=(-3400*(PO.h-PO.to)-62*PO.v)*h;PO.h+=PO.v*h}[0,1].forEach(j=>{PO.pv[j]+=(-900*(PO.pk[j]-PO.pt[j])-17*PO.pv[j])*h;PO.pk[j]+=PO.pv[j]*h});PO.lv+=(-(PO.h>1.7?2600:420)*(PO.lean-.03)-6*PO.lv)*h;PO.lean+=PO.lv*h}
-  if(S.re>0&&(S.re-=dt)<=0&&S.ans>0){PO.to=Math.min(1.9,PO.to+.42);PO.v=8;sfx('pop',.5,1.2+.05*(6-S.ans));crumbs(0,.08,6,1);if(!HN.on)henUp();else if(!HN.hp)hHop(1.6)}
+  if(S.re>0&&(S.re-=dt)<=0&&S.ans>0){PO.to=Math.min(1.9,PO.to+.42);PO.v=8;sfx('pop',.5,1.2+.05*(6-S.ans));crumbs(0,.08,6,1);if(HN.on&&!HN.hp)hHop(1.6)}
+  // it has been quiet for a moment: she comes and sits on it
+  if(S.way==='answer'&&S.ans>0&&PO.h>.4&&!HN.on&&!HN.fl&&S.T-S.tB>.5)henUp();
   // his arms
   const held=FI.size>0;ME.big=0;
   if(BL)blowStep(dt);else if(ME.tool&&S.st!=='great'&&!low()){const a=ME.rdy>0;ME.rdy-=dt;if(!a){const br=Math.sin(S.T*2.3),P=CARRY.slice();P[1]+=br*.006;P[2]+=br*1.2;P[13]=1-ME.mw;
@@ -203,6 +208,8 @@ const PARTS={
     HN.still=1;if(t>.42)to(HN,'x',.7,5);if(at(.46)||at(.74))hHop(1.0);HN.peer=t<.35?0:t<1.13?.42*ease(pt(.35,.7)):t<1.23?.62:t<1.62?0:1;HN.eye=t<.4||t>1.23&&t<1.7?1:0;if(at(1.12))sfx('knk',.16,1.7);
     if(at(1.22)){CAP.on=3;CAP.vy=6.5;sfx('pop',.75,1.15);crumbs(0,.12,4,.6);hHop(2.4)}
     if(CAP.on===3&&CAP.y>.1+ME.y-1.28*SZ){CAP.on=0;ME.nc=0;ME.cy=-.05;ME.cv=0;ME.sq=.12;ME.hd+=.42;ME.st='blink';sfx('stomp',.16,1.7)}
+    // down he goes, quicker than a cap can fall: it comes after him, and in the fall it finds him again (6_title.js)
+    if(t>T2+.1&&!ME.nc&&!CAP.on){ME.nc=1;CAP.on=4;CAP.x=ME.x;CAP.y=.1+ME.y-1.28*SZ+ME.cy*SZ;CAP.vy=.5;CAP.a=0;CAP.va=2.1;sfx('swL',.25,1.5)}
     if(at(2.3)){S.lb=0;sfx('knk',.12,.5)}if(t>2.8)S.film=Math.min(1,(t-2.8)/.5);if(t>3.4&&titleOk())fallGo();else if(t>7){reset();S.film=1}}
 };
 /* ---- the ways it comes back, each of them once. GRD: he holds the mallet that stands on its head behind him; RA, RY how it stands there ---- */
