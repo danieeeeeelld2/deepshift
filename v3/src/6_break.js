@@ -1,6 +1,10 @@
 /* ---- the bank breaks open. The ground tears at the post and the tear runs to both sides; behind it one looks into the earth. What comes off are lumps, each a thing of its own with a top and a side:
    plates of the trodden path, cushions of turf with their roots, and clods. GAP.r: how far the tear has come, LUM: the lumps ---- */
-const GAP={on:0,t:0,r:0,J:[],C:[]},LUM=[];
+const GAP={on:0,t:0,r:0,q:[0,0],J:[],C:[]},LUM=[],
+  // how far the tear has come on the left and on the right, and when. The bank goes slab by slab: a whole stretch lets go at once, the next one still holds for a moment
+  SCH=[[[0,.04],[.72,.08],[.9,.2],[2.3,.23],[2.45,.43],[4.5,.47],[4.7,.72],[7.3,.77],[7.5,.93],[11.5,1.0]],[[0,.04],[.36,.07],[.52,.15],[1.32,.17],[1.5,.36],[3.4,.4],[3.6,.58],[5.3,.62],[5.5,.86],[11.5,.95]]],
+  tAt=(s,d)=>{const L=SCH[s<0?0:1];let i=1;while(i<L.length-1&&d>L[i][0])i++;const[a,b]=L[i-1],[c,e]=L[i];return b+(e-b)*(d-a)/(c-a)},
+  rAt=(s,t)=>{const L=SCH[s<0?0:1];if(t<L[0][1])return 0;let i=1;while(i<L.length-1&&t>L[i][1])i++;const[a,b]=L[i-1],[c,e]=L[i];return .06+a+(c-a)*(t-b)/(e-b)};
 // a ragged outline as earth breaks: a few big corners, and crumbs missing between them
 const clodP=(Q,rx,ry,m,dy)=>{const C=[],o=Q()*TAU,P=[];for(let i=0;i<m;i++){const a=o+(i+(Q()-.5)*.55)/m*TAU,r=.84+.24*Q();C.push([Math.cos(a)*rx*r,Math.sin(a)*ry*r+(dy||0)])}
     C.forEach(([x,y],i)=>{const[X,Y]=C[(i+1)%m],dx=X-x,dy=Y-y,l=Math.hypot(dx,dy),n=Math.max(2,Math.round(l/.09));P.push([x,y]);for(let k=1;k<n;k++){const t=(k+(Q()-.5)*.6)/n,d=(Q()-.4)*.034;P.push([x+dx*t+dy/l*d,y+dy*t-dx/l*d])}});return P},
@@ -39,19 +43,17 @@ const CRK=[[[0,.13,-.05,.42,.06,.7,-.07,1.1,.05,1.5,-.06,1.95,.02,2.5],.075],[[-
 const crackA=k=>CRK.forEach(([a,w],j)=>{const n=a.length/2,q=clamp(k*1.25-(j>4?.3:0),0,1);if(q<=0)return;const A=[],B=[],E=[],m=(n-1)*4;for(let i=0;i<=m;i++){const t=i/m;if(t>q)break;const f=t*(n-1),c=Math.min(n-2,f|0),u=f-c,x=lerp(a[c*2],a[c*2+2],u),y=lerp(a[c*2+1],a[c*2+3],u),dx=a[c*2+2]-a[c*2],dy=a[c*2+3]-a[c*2+1],l=Math.hypot(dx,dy)||1,h=w*Math.pow(1-t/q,.75)*(.8+.45*Math.sin(i*2.7+j)),o=.012*Math.sin(i*4.1+j*2);A.push([x-dy/l*(h/2+o),y+dx/l*(h/2+o)]);B.unshift([x+dy/l*(h/2-o),y-dx/l*(h/2-o)]);E.push([x-dy/l*(h/2+o)+.012,y+dx/l*(h/2+o)+.014])}
     if(A.length<2)return;g.save();g.globalAlpha=.75;stk(PL(E.flat(),1),.9,'#e0b582');g.restore();const p=PL(A.concat(B).flat(),1);p.closePath();fl(p,'!#1c0f0a')});
 // the tear: its edge on side s at depth y
-const GV=()=>V.nm==='w'?9:5.6,gapX=(s,y)=>{const J=GAP.J[s<0?0:1],f=clamp(y/.2,0,J.length-1.01),i=f|0;return s*(GAP.r+Math.min(1,GAP.r*3)*lerp(J[i],J[i+1],f-i)+Math.min(1,GAP.r*2)*.2*Math.max(0,y-.4)+(y>BOX[V.nm][3]-.25?9:0))},
+const gapX=(s,y)=>{const J=GAP.J[s<0?0:1],R=GAP.q[s<0?0:1],f=clamp(y/.2,0,J.length-1.01),i=f|0;return s*(R+Math.min(1,R*3)*lerp(J[i],J[i+1],f-i)+Math.min(1,R*2)*.2*Math.max(0,y-.4)+(y>BOX[V.nm][3]-.25?9:0))},
   edgeL=s=>{const o=[];for(let y=.1;y<8;y+=.1)o.push([gapX(s,y),y]);return o},
   gapP=()=>{const p=PL(edgeL(1).concat(edgeL(-1).reverse()).flat(),1);p.closePath();return p},
   // the broken edge of what still stands: one sees how thick the bank is, and it crumbles
   rimA=()=>{for(const s of[-1,1]){const E=edgeL(s).filter(p=>p[1]<BOX[V.nm][3]-.3),n=E.length,off=(a,b)=>E.map(([x,y],i)=>[x-s*(a+b*Math.sin(i*1.9+s)),y+.03]),band=(a,b,c)=>{const p=PL(E.concat(off(a,b).reverse()).flat(),1);p.closePath();fl(p,c)};
       const q=PL(off(.15,.03).flat(),1);band(.15,.03,'#4c2a1d');stk(q,1);band(.075,.02,'#7b4630');stk(PL(E.flat(),1),.8)}};
-const breakOff=()=>{const R=mulb(19),wide=V.nm==='w',w=SW/u/2+.7,x0=V.cx-w,x1=V.cx+w+.5,bot=Math.min(BOX[V.nm][3]+.1,SH/u-V.top+S.up+.6);LUM.length=0;Object.assign(GAP,{on:1,t:0,r:0,J:[0,1].map(()=>Array.from({length:44},(_,i)=>.13*Math.sin(i*.9+R()*2)+(R()-.5)*.17))});
-  const put_=(k,i,x,y,s,row)=>{const d=Math.abs(x),sd=x<0?-1:1,near=d<.55;LUM.push({k,i,x,y,s,m:R()<.5?-1:1,a:(R()-.5)*(k==='c'?1.2:.16),vx:near?sd*(.5+R()*1.1):-sd*(.05+R()*.4),vy:near&&row<4?-(.7+1.5*R()):0,va:(near?sd:-sd)*(.9+R()*2.4)*(k==='c'?1:.8),w:.045+Math.max(0,d-.12)/GV()+R()*.05-row*.01,o:row})};
+const breakOff=()=>{const R=mulb(19),wide=V.nm==='w',w=SW/u/2+.7,x0=V.cx-w,x1=V.cx+w+.5,bot=Math.min(BOX[V.nm][3]+.1,SH/u-V.top+S.up+.6);LUM.length=0;Object.assign(GAP,{on:1,t:0,r:0,q:[0,0],J:[0,1].map(()=>Array.from({length:44},(_,i)=>.13*Math.sin(i*.9+R()*2)+(R()-.5)*.17))});
+  const put_=(k,i,x,y,s,row)=>{const d=Math.abs(x),sd=x<0?-1:1,near=d<.55;LUM.push({k,i,x,y,s,m:R()<.5?-1:1,a:(R()-.5)*(k==='c'?1.2:.16),vx:near?sd*(.5+R()*1.1):-sd*(.05+R()*.4),vy:near&&row<4?-(.7+1.5*R()):0,va:(near?sd:-sd)*(.9+R()*2.4)*(k==='c'?1:.8),w:tAt(sd,Math.max(0,d-.1))+R()*.05-row*.008,o:row})};
   let n=0;for(let x=x0+R()*.3;x<x1;x+=.6+R()*.2)put_('p',n++%3,x,.3+R()*.12,.92+R()*.2,0);for(let x=x0+.2+R()*.3;x<x1;x+=.58+R()*.2)put_('t',(n++*2)%3,x,.76+R()*.1,.95+R()*.2,1);
   for(let y=1.3,r=2;y<bot;y+=.46,r++)for(let x=x0+R()*.5;x<x1;){const big=R()<.42;put_('c',(n+++r)%5,x,y+(R()-.5)*.26,big?.78+R()*.42:.34+R()*.26,r);x+=big?.5+R()*.12:.24+R()*.12}LUM.sort((a,b)=>b.o-a.o||a.s-b.s)},
-  gapStep=dt=>{if(!GAP.on)return;GAP.t+=dt;const t=GAP.t,was=GAP.r;if(GAP.on===1){GAP.r=t<.04?0:.1+GV()*(t-.04);if(GAP.r>SW/u/2+2.6)GAP.on=2}
-    for(const q of LUM){q.w-=dt;if(q.w>0||q.y>9)continue;if(!q.z){q.z=1;crumbs(q.x,q.y,q.k==='c'?1:2,.7);BITS.slice(-2).forEach(b=>{b.fl=99});if(R1()<.13)puffB(q.x,q.y+.1,rand(-.3,.3),-.2,.13+.05*R1(),.7)}q.vy+=15*dt;q.y+=q.vy*dt;q.x+=q.vx*dt;q.a+=q.va*Math.min(1,-q.w*7)*dt}
-    // what has fallen down there sends its dust up
-    if(t>.62&&t-dt<=.62)for(const i of[-1.35,-.72,.78,1.42])puffB(V.cx+S.cx+i*SW/u/3.6,SH/u-V.top+V.deep*.8+.5,.1*Math.sin(i*4),-1.15-.2*Math.sin(i*7),.3+.07*Math.sin(i*2.6),1.15,.06*Math.abs(i))},
+  gapStep=dt=>{if(!GAP.on)return;GAP.t+=dt;const t=GAP.t,was=GAP.r;if(GAP.on===1){GAP.q=[rAt(-1,t),rAt(1,t)];GAP.r=Math.min(...GAP.q);if(GAP.r>SW/u/2+2.6)GAP.on=2}
+    for(const q of LUM){q.w-=dt;if(q.w>0||q.y>9)continue;if(!q.z){q.z=1;crumbs(q.x,q.y,q.k==='c'?1:2,.7);BITS.slice(-2).forEach(b=>{b.fl=99});if(R1()<.13)puffB(q.x,q.y+.1,rand(-.3,.3),-.2,.13+.05*R1(),.7)}q.vy+=15*dt;q.y+=q.vy*dt;q.x+=q.vx*dt;q.a+=q.va*Math.min(1,-q.w*7)*dt}},
   R1=Math.random,puffB=(x,y,vx,vy,r,T,dl)=>{puff(x,y,vx,vy,r,T,dl);DUS[DUS.length-1].c=1},
   lumps=()=>{for(const q of LUM){if(q.w>0||q.y>8.5)continue;const c=lumB(q.k,q.i);g.save();g.translate(q.x,q.y);g.rotate(q.a);const s=q.s*(1+Math.min(.14,.05*Math.max(0,-q.w*3)));g.scale(s*q.m,s);g.drawImage(c,-c.r,-c.r,2*c.r,2*c.r);g.restore()}};

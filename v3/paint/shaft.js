@@ -35,8 +35,9 @@ const shaft=lit=>{const b=BOX.shaft;g.save();g.translate(-b[0],-b[1]);const H=ho
   RT.forEach(([a,w,end],i)=>{const y=a[1],k=lit?clamp((y+1)/7,0,1):clamp(1-(y-.3)/3.4,.12,1),e=a.length;(end===1?[[-.05,.06],[.035,.075]]:end===2?[[-.03,.03],[.0,.045],[.03,.025]]:[]).forEach(([dx,dy])=>stk(SO([a[e-2],a[e-1]-.05,a[e-2]+dx*.6,a[e-1]+dy*.4,a[e-2]+dx,a[e-1]+dy]),.75,lit?'!#6a3420':'!#2a1b15'));W.root(a,w,'!'+(lit?mix('#8a5230','#e2a35a',k):mix('#2c1d18','#7d583e',k)))});
   g.restore();ink(SO(L.flat()),1);ink(SO(R.flat()),1);
   ST.forEach(([x,y,r,c],i)=>{const Q=mulb(61+i*7),P=[],o=Q()*TAU;for(let k=0;k<8;k++){const a=o+k/8*TAU,q=r*(.88+Q()*.22);P.push(x+Math.cos(a)*q*1.16,y+Math.sin(a)*q)}const p=SP(P),k=lit?clamp((y+.6)/6.5,0,1):clamp(1-(y-.3)/3.6,.1,1),base=lit?mix('#80604a','#c08d58',k):mix('#2f2723',SC[c],k*.85),s=x<0?1:-1;
-    // the half that sticks out of the wall catches the light from below, the other half is still in the earth
-    fl(p,'!'+base);g.save();g.clip(p);if(lit){const G=g.createRadialGradient(x+s*r*.6,y+r*1.05,r*.1,x+s*r*.6,y+r*1.05,r*1.7);G.addColorStop(0,'!'+mix('#eba35c','#ffe9b0',k));G.addColorStop(.55,'!'+rgba(mix('#b87545','#e8b06c',k),.75));G.addColorStop(1,'!rgba(120,70,44,0)');g.fillStyle=G;g.fillRect(x-r*2,y-r*2,r*4,r*4);g.globalAlpha=.55;fl(EL(x-s*r*.3,y-r*.95,r*1.4,r*.6),'!#3c231c')}else{g.globalAlpha=.5*k;fl(EL(x-r*.2,y-r*.75,r*1.1,r*.5),'!#c3b4a0');g.globalAlpha=.5;fl(EL(x+r*.1,y+r*.8,r*1.3,r*.6),'!#1d1512')}g.restore();ink(p,.9)});
+    // the light comes from below (or, while it is dark down there, from the mouth): the side away from it is in shade, and that shade follows the outline of the stone
+    const sh_=lit?1:-1,at=(dx,dy,q)=>{const m=[];for(let n=0;n<P.length;n+=2)m.push(x+(P[n]-x)*q+dx*r,y+(P[n+1]-y)*q+dy*r);return SP(m)};fl(p,'!'+(lit?mix('#5e4030','#8f6440',k):mix('#1c1613','#54483f',k)));g.save();g.clip(p);
+    fl(at(s*.1,.2*sh_,1),'!'+(lit?mix('#93694a','#cf9a62',k):base));fl(at(s*.24,.5*sh_,.86),'!'+(lit?mix('#bf8450','#f0c27e',k):mix('#3a312b','#8d8072',k)));if(lit)fl(at(s*.4,.86,.7),'!'+mix('#e6a562','#ffe6ae',k));g.restore();ink(p,.9)});
   g.restore()};
 const stk0=(p,w,c)=>{g.lineCap=g.lineJoin='round';g.lineWidth=w;g.strokeStyle=c;g.stroke(p)};
 W.pic('shaft_d',{w:2.4,h:7.35,u:100},()=>shaft(0));W.pic('shaft_l',{w:2.4,h:7.35,u:100},()=>shaft(1));

@@ -3,14 +3,14 @@
    drive (the post stands there, every touch is a blow) > in (it is in, a moment of peace) > back (it comes up again, how: S.way) > drive ... > tower (taller than he is) > great (the blow that sends it down the hole)
    > look (he kneels at the hole and listens) > knock (whoever knocks gets an answer, one more, and from nearer every time) > hush (it has gone very quiet) > bonk (the post has the last word) > cork (he sits in its place)
    > gone (pulled under, like a turnip) ---- */
-const MX=-1.3,GR=[.8,1.14,1.52,2.2],HIN=.1,HX_=.92,KX=-.76,CKY=.44,BRY=2.56,
+const MX=-1.3,GR=[.8,1.14,1.52,2.2],HIN=.1,HX_=.92,KX=-.76,CKY=.64,BRY=2.22,
   S={st:'drive',t:0,d:0,T:0,n:0,way:'',used:{},day:0,dA:0,dB:0,dq:1,dT:1,pan:0,panQ:1,up:0,cx:0,sh:0,sa:0,sx:0,sy:0,hs:0,brk:0,film:1,touches:0,zm:1},
   PO={},ME={},HN={},KN={},PLE={},AP={},CAP={},FP={},BITS=[];
-let BL=null,CH=0,FI=new Set(),FT0=0,QU=0,FLS=null,MAL=null;
+let FLK=null,BL=null,CH=0,FI=new Set(),FT0=0,QU=0,FLS=null,MAL=null;
 const reset=()=>{Object.assign(S,{st:'drive',t:0,d:0,n:0,way:'',used:{},day:0,dA:0,dB:0,dq:1,pan:0,panQ:1,up:0,cx:0,sh:0,hs:0,brk:0,film:1,hits:0,dg:-9,fin:0,ans:0,re:0,idle:0,Tb:-99,zm:1,pit:0,lI:0,lF:9,lb:0,lf:9,nB:0,bk:-1,slo:1});
   Object.assign(PO,{h:GR[0],to:GR[0],v:0,lean:.03,lv:0,m:.76,pk:[0,0],pv:[0,0],pt:[0,0]});
-  Object.assign(ME,{x:MX,y:0,vy:0,face:1,P:CARRY.slice(),rdy:0,shk:0,fly:0,st:'open',lk:null,hd:0,cy:0,cv:0,ko:0,dang:0,lg:0,rot:0,dig:0,tool:1,mw:0,fr:0,coil:0,big:0,ln:0,sq:0,wr:0,kl:0,pk:0,ar:0,hit:0,hT:1,dip:0,ball:-1,bu:0,nc:0,trn:null,lau:0,blk:0,brc:0,gd:0});
-  Object.assign(HN,{x:HX_,z:0,vz:0,f:-1,on:0,nk:[0,0,0],N:[0,0,0],wg:0,tl:0,TL:0,bk:0,eye:0,pk:-1,nx:1.4,fl:null,still:0,px:0,hp:null,fly:0,peer:0,ph:0,air:0,hd:0});Object.assign(KN,{mine:[],ans:null,r:0,idle:0});Object.assign(PLE,{on:0,y:9,b:9,to:9,t:9,l:0,s:1});Object.assign(AP,{st:0,x:0,y:0,vx:0,vy:0,a:0,t:0});Object.assign(CAP,{on:0});Object.assign(FP,{on:0,t:0,h:0});
+  Object.assign(ME,{x:MX,y:0,vy:0,face:1,P:CARRY.slice(),rdy:0,shk:0,fly:0,st:'open',lk:null,hd:0,cy:0,cv:0,ko:0,dang:0,lg:0,rot:0,dig:0,tool:1,mw:0,fr:0,coil:0,big:0,ln:0,sq:0,wr:0,kl:0,pk:0,ar:0,a0:0,a1:1,hi:0,kn:0,kh:0,of:0,hit:0,hT:1,dip:0,ball:-1,bu:0,nc:0,trn:null,lau:0,blk:0,brc:0,gd:0});
+  Object.assign(HN,{x:HX_,z:0,vz:0,f:-1,on:0,nk:[0,0,0],N:[0,0,0],wg:0,tl:0,TL:0,bk:0,eye:0,pk:-1,nx:1.4,fl:null,still:0,px:0,hp:null,fly:0,peer:0,ph:0,air:0,hd:0});Object.assign(KN,{mine:[],ans:null,r:0,idle:0,sat:-9,fr:-9,f0:-9});Object.assign(PLE,{on:0,y:9,b:9,to:9,t:9,l:0,s:1});Object.assign(AP,{st:0,x:0,y:0,vx:0,vy:0,a:0,t:0});Object.assign(CAP,{on:0});Object.assign(FP,{on:0,t:0,h:0});
   BITS.length=DUS.length=LUM.length=0;GAP.on=0;plant();BL=null;CH=0;QU=0;FLS=null;MAL=null;FI.clear()};
 const go=st=>{S.st=st;S.t=0;S.d=0},at=x=>S.t>=x&&S.t-S.d<x,pt=(a,b)=>clamp((S.t-a)/(b-a),0,1),hour=(d,T)=>{S.dA=S.day;S.dB=d;S.dq=0;S.dT=T||2.2},shake=v=>{S.sh=Math.max(S.sh,v)},to=(o,k,v,r)=>{o[k]+=(v-o[k])*(1-Math.exp(-r*S.d))},low=()=>S.st==='look'||S.st==='knock'||S.st==='hush'||S.st==='bonk'||S.st==='cork'||S.st==='gone';
 
@@ -31,8 +31,8 @@ const strike=pow=>{const h=PO.to,C=clipOf(h),far=Math.abs(ME.P[2]+116)+(ME.P[14]
 const blowStep=dt=>{const B=BL,T=B.Tw+B.Ts;B.t+=dt;const t=B.t;ME.coil=B.pow?B.pow*(1-ease(clamp(t/(B.Tw+B.Ts*.5),0,1))):0;ME.big=B.pow;ME.x+=(MX-ME.x)*Math.min(1,dt*20);
   if(!B.hit){if(B.hi&&t<.05){// down into his knees first
       ME.sq+=(.17-ME.sq)*Math.min(1,dt*40);ME.P=mixP(ME.P,windP(B.C,B.v),.12);ME.y=Math.min(0,ME.y+dt*6);ME.lg=0;B.y0=ME.y}
-    else if(t<B.Tw){const k=B.hi?eo((t-.05)/(B.Tw-.05)):ease(t/B.Tw);if(B.hi)ME.sq=-.09*Math.sin(Math.PI*k);ME.P=mixP(B.P0,windP(B.C,B.v),k);ME.P[7]-=.06*Math.sin(Math.PI*k);ME.y=B.pow?lerp(B.y0,-B.lift,eo(k)):lerp(B.y0,-B.lift,k);ME.lg=lerp(ME.lg,-1,.4)}
-    else{const k=clamp((t-B.Tw)/B.Ts,0,1),q=Math.pow(k,1.2);ME.P=mixP(windP(B.C,B.v),clipAt(B.C,.999),q);ME.P=mixP(ME.P,clipAt(B.C,lerp(.7,.999,q)),Math.min(1,.35+k));ME.y=lerp(-B.lift,-B.hop,B.pow?k:eo(k));ME.lg=lerp(ME.lg,0,.3);if(t>=T){B.hit=1;B.t=0;impact(B)}}if(ME.dig>0)ME.dig=Math.max(0,ME.dig-dt*14);return}
+    else if(t<B.Tw){const k=B.hi?eo((t-.05)/(B.Tw-.05)):ease(t/B.Tw);if(B.hi)ME.sq=-.09*Math.sin(Math.PI*k);ME.P=mixP(B.P0,windP(B.C,B.v),k);ME.P[7]-=.06*Math.sin(Math.PI*k);ME.y=B.pow?lerp(B.y0,-B.lift,eo(k)):lerp(B.y0,-B.lift,k);ME.lg=lerp(ME.lg,B.hi?[-1,.95,-.25][S.nB%3]:-1,.4)}
+    else{const k=clamp((t-B.Tw)/B.Ts,0,1),q=Math.pow(k,1.2);ME.P=mixP(windP(B.C,B.v),clipAt(B.C,.999),q);ME.P=mixP(ME.P,clipAt(B.C,lerp(.7,.999,q)),Math.min(1,.35+k));ME.y=lerp(-B.lift,-B.hop,B.pow?k:eo(k));ME.lg=lerp(ME.lg,B.hi?[.1,-.7,.6][S.nB%3]:0,.3);if(t>=T){B.hit=1;B.t=0;impact(B)}}if(ME.dig>0)ME.dig=Math.max(0,ME.dig-dt*14);return}
   // the mallet stays on the wood while that goes down, all his weight behind it; then he heaves it up again, slowly at first, and over his shoulder
   const r=t,C=r<.1?clipOf(Math.max(0,PO.h)):B.C2||(B.C2=clipOf(Math.max(0,PO.h)));
   if(r<(B.hi?.065:.1)){ME.P=clipAt(C,0).slice();ME.P[7]-=.04*Math.sin(Math.PI*r/.1);ME.y=-C.hop;ME.vy=0;ME.lg=lerp(ME.lg,.4,.3);return}
@@ -104,7 +104,7 @@ const step=dt=>{S.T+=dt;if(S.hs>0){S.hs-=dt;return}S.d=dt;S.t+=dt;
   ME.gd=ME.y===0?ME.gd+dt:0;if(BL&&BL.hit&&BL.next&&BL.t>.06&&(!BL.hi||ME.gd>.035)&&!stuck())strike(0);
   // he holds a blow back: further and further
   if(held&&!stuck()&&S.T-FT0>.24&&(!BL||BL.hit&&BL.t>.12)&&(S.st==='drive'||S.st==='tower'||S.st==='in')&&S.film<.3){if(BL)BL=null;if(!CH)CH=.001;CH+=dt;ME.rdy=.4;S.t=S.st==='in'?Math.min(S.t,.3):S.t;const k=clamp((CH-.12)/.62,0,1);to(ME,'coil',ease(k),18);if(k>=1){ME.shk=1;PO.lv+=rand(-1.6,1.6)*(S.st==='tower'?.8:.5)}}else{if(S.st!=='great')ME.shk=0;if(!BL&&S.st!=='great')to(ME,'coil',0,14);if(!held)CH=0}
-  {const l=low()||S.st==='great'&&S.t>.7;to(S,'cx',l?.5:S.st==='back'&&S.way.startsWith('stool')?.24:-.16*ME.coil,l?2.2:S.st==='back'?5:8)}to(S,'up',S.st==='tower'?.35:S.st==='great'&&S.t<.62?.8:S.st==='bonk'?S.t<1.55?1.5:.2:0,S.st==='bonk'?(S.t<1.55?9:6):S.st==='great'?7:4);
+  {const l=low()||S.st==='great'&&S.t>.7;to(S,'cx',l?.5:S.st==='back'&&S.way.startsWith('stool')?.24:-.16*ME.coil,l?2.2:S.st==='back'?5:8)}to(S,'up',S.st==='tower'?.35:S.st==='great'&&S.t<.62?.8:S.st==='bonk'?S.t<1.68?1.55:.2:0,S.st==='bonk'?(S.t<1.68?13:6):S.st==='great'?7:4);
   ME.sq*=Math.exp(-dt*12);if(!low())to(ME,'ln',0,6);const Q=PARTS[S.st];if(Q)Q(dt);
   if(ME.blk>0)ME.blk-=dt;
   // his cap: it leaps when he is thrown, and lands on his head again
@@ -144,9 +144,9 @@ const PARTS={
     else{if(at(.68)){boom();S.hs=.08;return}if(ME.tool){// the mallet jumps away under him, turns once and stays standing on its head
         ME.tool=0;MAL={x:-.02,y:-.24,a:.02,vx:-2.9,vy:-4.3,va:-7.5,fly:1}}
       // thrown up at the end of his own mallet, and down on hands and knees beside the hole
-      const a=t-.7,k=clamp(a/1.0,0,1);ME.y=-(4*1.5*k*(1-k));ME.x=lerp(MX+.12,KX,ease(k));ME.st='wide';ME.lk=null;ME.coil=0;ME.rot=-.45*Math.sin(Math.PI*k);ME.fly=1-ease(clamp((k-.62)/.3,0,1));ME.hd=-.2*(1-k);ME.lg=lerp(-1,.2,k);ME.kl=ease(clamp((k-.7)/.3,0,1));ME.pk=0;
-      if(k>=1){ME.y=0;ME.rot=0;ME.fly=0;ME.kl=1;ME.sq=.2;ME.vy=0;sfx('stomp',.7,.85);dustAt(KX,8,1.1);shake(.03);hHop(1.6);go('look')}}},
-  look(dt){const t=S.t;bounce(dt);if(at(.22))henFly(.66,.25,.3,.4);
+      const a=t-.7,k=clamp(a/1.0,0,1);ME.y=-(4*1.5*k*(1-k));ME.x=lerp(MX+.12,KX,ease(k));ME.st='wide';ME.lk=k>.45?[.45,1]:[.4,-.3];ME.coil=0;ME.rot=k<.4?-.62*Math.sin(Math.PI*k/.8):lerp(-.62,.3,ease((k-.4)/.5));ME.fly=1-ease(clamp((k-.88)/.12,0,1));ME.hd=lerp(-.25,.18,k);ME.lg=clamp(1.5*Math.sin(a*15),-1,1);ME.kl=.75*ease(clamp((k-.87)/.13,0,1));ME.pk=0;if(k>.5)ME.cy=-.16*ease(clamp((k-.5)/.3,0,1));
+      if(k>=1){ME.y=0;ME.rot=0;ME.fly=0;ME.sq=.2;ME.vy=0;ME.cv=1.5;sfx('stomp',.7,.85);dustAt(KX,8,1.1);shake(.03);hHop(1.6);go('look')}}},
+  look(dt){const t=S.t;bounce(dt);to(ME,'kl',1.001,24);if(ME.kl>.995)ME.kl=1;if(at(.22))henFly(.6,.25,.3,.4);
     // every time the post hits a wall down there he flinches, and a crumb goes after it. The hen listens too
     for(const b of FALL){const a=S.Tb+.2+b;if(S.T>=a&&S.T-dt<a){const k=1-b/5;ME.hd+=.16*k;ME.vy=-.55*k;HN.nk[1]+=.06*k;inHole(1);shake(.012*k)}}
     const q=t<.45?0:t<3.1?.35+.25*pt(.45,2.8):.6+.3*pt(3.1,4.2);to(ME,'pk',q,6);ME.st=t<.4||t>4.2?'wide':'open';ME.lk=t<.4?[.6,0]:[.35,1];to(ME,'hd',t>1.15&&t<1.55?-.5:t>.45?.1:-.35,t<.5?16:9);if(t>1.15&&t<1.55)ME.lk=[1,0];
@@ -155,26 +155,29 @@ const PARTS={
     if(at(3.95)){S.lb=.4;S.lf=5.3;sfx('knk',.1,.55)}
     if(at(4.55)){PLE.on=1;PLE.b=PLE.to=5.6;knockUp(4.35,1.15)}
     if(at(4.62))go('knock');
-    if(KN.mine.length&&(S.T-KN.mine[KN.mine.length-1]>.52||KN.mine.length>3)){PLE.on=1;PLE.b=PLE.to=5.6;S.lb=.4;S.lf=5;go('knock')}},
-  knock(dt){const t=S.t,m=KN.mine,A=KN.ans;bounce(dt);KN.idle+=dt;to(S,'zm',1.05,1.5);HN.peer=A?1:.8;HN.eye=S.lI>.6?1:0;
+    if(KN.mine.length&&(S.T-KN.mine[KN.mine.length-1]>.52||KN.mine.length>3)){PLE.on=1;PLE.b=PLE.to=5.6;S.lb=.4;S.lf=5;go('knock')}
+    if(S.T-KN.sat<.7)act_(dt)},
+  knock(dt){const t=S.t,m=KN.mine,A=KN.ans;bounce(dt);KN.idle+=dt;to(S,'zm',1.05,1.5);{const f=S.T-KN.f0,q=f<1.05&&KN.r===0;HN.peer=q?f<.07?.8:.02:A?1:.8;HN.eye=q||S.lI>.6?1:0}
     const rush=m.length>4&&S.T-m[m.length-1]<=.5,nag=!m.length&&KN.idle>(KN.r?2.6:2.9);
     // the same again, in the same rhythm, and then one more, and from nearer. Whoever never stops knocking is answered in the middle of it; whoever doesn't knock at all is knocked at
     if(!A&&(nag||m.length&&(rush||S.T-m[m.length-1]>.5))){const q=[0];for(let i=1;i<Math.min(8,m.length);i++)q.push(q[i-1]+(rush?.18:clamp(m[i]-m[i-1],.12,.55)));q.push(q[q.length-1]+(rush?.42:.62));KN.ans={q,t:0,i:0,a:PLE.to,b:[2.5,.92][Math.min(1,KN.r)]};KN.mine=[]}
     if(A){A.t+=dt;KN.idle=0;while(A.i<A.q.length&&A.t>=A.q[A.i]){A.i++;const e=A.i===A.q.length;knockUp(lerp(A.a,A.b,A.i/A.q.length),e?1.5:1,e)}if(A.t>A.q[A.q.length-1]+.4){KN.ans=null;KN.idle=0;KN.r++;if(KN.r>1)return go('hush')}}
-    ME.st=S.lI>.75?'wide':'open';ME.lk=KN.idle>1.3&&KN.idle<2&&!A?[1,0]:[.35,1];to(ME,'pk',A?.45:.75,7);to(ME,'hd',KN.idle>1.3&&KN.idle<2&&!A?-.5:A?-.02:.1,10)},
+    act_(dt)},
   // the post stands right under his nose, and nothing happens
   hush(dt){const t=S.t,cu=AP.st===5?clamp((.05-AP.y)/.9,0,1):0;bounce(dt);to(S,'zm',1.13,1.4);PLE.to=.74;if(at(.02)){ME.vy=-2;ME.sq=-.05;HN.eye=1;hHop(1.6)}ME.st=t<.5||t>1.5?'wide':'open';const l=t>1.05&&t<1.5;ME.lk=cu>.1?[.5,-1]:l?[1,0]:[.3,1];to(ME,'hd',cu>.1?-.95*cu:l?-.5:t<.3?-.34:.14,cu>.1?18:t<.3?22:10);to(ME,'pk',cu>.1?.1:l?.8:t<.34?.15:1,cu>.1?9:t<.34?16:5);HN.peer=cu>.1?-.7*cu:t<.3?.2:1;HN.eye=cu>.1?1:0;if(at(.5))inHole(1);
     if(S.bk>=0)S.bk-=dt;if(S.bk>=0&&S.bk<=dt||t>2.1){S.bk=-1;go('bonk');bonk()}},
-  bonk(dt){const t=S.t,T=2.24;to(S,'zm',1,5);
-    // up he goes, backwards, once round, and out at the top of the picture. What comes out of the hole after him takes its time
-    ME.y=-13.44*t+6*t*t;ME.x=lerp(KX,0,ease(clamp((t-.04)/.4,0,1)));ME.lk=null;ME.kl=1-ease(clamp(t/.07,0,1));ME.pk=ME.kl;ME.fly=ease(clamp(t/.1,0,1));ME.lg=-1;
-    if(t<1.1){ME.st='ko';ME.hd=t<.12?-.75:0;ME.rot=t<.12?-.5*ease(t/.12):0;ME.ball=t>.12&&t<.5?lerp(.6,.03,(t-.12)/.38):-1}
-    else{ME.st='wide';ME.hd=.12;ME.rot=0;ME.ball=-1;ME.lk=[.4,1];ME.bu=.3;ME.cy=-.26;ME.cv=0}
-    if(at(.05)){PLE.to=-6.56;PLE.f=8.5}if(t>.2&&t<.42)shake(.01);
+  bonk(dt){const t=S.t,T=2.36,TF=.46,YP=-2.62;to(S,'zm',1,5);
+    // up it comes with him on top of it, bent over it like a coat over a rail. At the end of its way it stops with a jerk, and he doesn't
+    if(t<TF){const k=clamp(t/.36,0,1),y=lerp(-.36,YP,1-(1-k)**2.2);PLE.b=PLE.to=PLE.y=y;PLE.f=1;const m=ease(clamp((t-.02)/.12,0,1));ME.top=m;ME.kl=1-m;ME.pk=0;ME.x=lerp(KX+.06,-.06,m);ME.y=lerp(0,y+.44,m);ME.rot=lerp(0,1.12,m);ME.fly=0;ME.st=t<.1?'ko':'wide';ME.lk=[.5,.5];ME.hd=lerp(-.62,-.5,m);ME.ball=-1;ME.lg=0}
+    else{const a=t-TF,D=T-TF,y0=YP+.44;if(at(TF)){S.hs=.05;shake(.05);sfx('knk',1,.8);sfx('swH',.6,.75);crumbs(0,.12,6,1.2);chips(0,YP,3)}ME.top=0;ME.kl=0;ME.y=y0+(-y0-6*D*D)/D*a+6*a*a;ME.x=lerp(-.06,0,clamp(a/.3,0,1));ME.lk=null;ME.fly=ease(clamp(a/.1,0,1));ME.lg=-1;
+      if(t<1.2){ME.st='ko';ME.hd=0;ME.rot=0;ME.ball=lerp(.5,.03,clamp(a/.34,0,1))}
+      else{ME.st='wide';ME.hd=.12;ME.rot=0;ME.ball=-1;ME.lk=[.4,1];ME.bu=.3;ME.cy=-.26;ME.cv=0}
+      if(at(TF+.04)){PLE.to=-6.56;PLE.f=8.5}}
+    if(t>.5&&t<.72)shake(.01);if(at(1.0)){sfx('crp',.5,1.3);shake(.02);PLE.q=.05}
     // pulled in again, hand over hand
-    [[.98,-4.75],[1.2,-2.75],[1.42,-.75]].forEach(([x,y],i)=>{if(at(x)){PLE.to=y;PLE.f=17;sfx('swL',.3,.72+.05*i);sfx('crp',.55,1+.1*i);crumbs(.05,.1,3,.7);PLE.s=-PLE.s;PLE.q=.05;shake(.012)}});if(at(1.62)){PLE.to=9;PLE.f=9;sfx('slid',.25,1.5)}
-    HN.eye=t<.9||t>1.9?1:0;HN.peer=t<.34?0:t<.98?-.6:t<1.72?lerp(-.3,.75,pt(.98,1.5)):t<1.86?.85:-.7;if(at(2.02)){hHop(1.8);sfx('hen',.5,1.2)}
-    if(at(1.84))sfx('swH',.6,.75);S.lb=t<1.6?1:.85;
+    [[1.12,-4.75],[1.34,-2.75],[1.56,-.75]].forEach(([x,y],i)=>{if(at(x)){PLE.to=y;PLE.f=17;sfx('swL',.3,.72+.05*i);sfx('crp',.55,1+.1*i);crumbs(.05,.1,3,.7);PLE.s=-PLE.s;PLE.q=.05;shake(.012)}});if(at(1.76)){PLE.to=9;PLE.f=9;sfx('slid',.25,1.5)}
+    HN.eye=t<1.0||t>2.0?1:0;HN.peer=t<.34?0:t<1.1?-.6:t<1.86?lerp(-.3,.75,pt(1.1,1.64)):t<2.0?.85:-.7;if(at(2.14)){hHop(1.8);sfx('hen',.5,1.2)}
+    if(at(1.96))sfx('swH',.6,.75);S.lb=t<1.74?1:.85;
     if(t>=T){ME.y=CKY;go('cork');ME.sq=.2;ME.bu=0;ME.ball=-1;ME.cy=0;ME.cv=-1.6;sfx('stomp',.8,.8);sfx('pop',.7,.6);dustAt(-.1,7,1);crumbs(0,.1,10,1.2);shake(.06);hHop(2.4);pebHop(1.6)}},
   // now he sits in the ground where the post was
   cork(dt){const t=S.t;PLE.on=0;ME.x=0;ME.kick=t>.35?1:0;S.lb=.9;S.lf=.6;ME.fly=t<.2?1-t/.2:0;HN.peer=t<.4?0:t<1.2?.35:0;HN.eye=t<.5||t>1.3?1:0;
@@ -182,9 +185,9 @@ const PARTS={
     // a quiver, two tugs. One has seen that before
     if(at(1.3))sfx('crp',.5,1.2);ME.x=t>1.3&&t<1.72?.018*Math.sin(t*62):0;
     if(at(1.72)||at(2.14)){sfx('pst',.6,.75);sfx('crp',.4);crumbs(0,.12,6,.9);dustAt(0,4,.6);shake(.02);hHop(1.6)}
-    ME.y=t<1.72?CKY:t<2.14?CKY+.27*eo(clamp((t-1.72)/.07,0,1))-.06*ease(clamp((t-1.8)/.2,0,1)):CKY+.21+.3*eo(clamp((t-2.14)/.07,0,1))-.05*ease(clamp((t-2.22)/.2,0,1));
+    ME.y=t<1.72?CKY:t<2.14?CKY+.22*eo(clamp((t-1.72)/.07,0,1))-.05*ease(clamp((t-1.8)/.2,0,1)):CKY+.17+.26*eo(clamp((t-2.14)/.07,0,1))-.05*ease(clamp((t-2.22)/.2,0,1));
     if(t>2.6)go('gone')},
-  gone(dt){const t=S.t,T1=.3,T2=1.44;if(at(.001)){sfx('pop',1,.62);sfx('swH',.5,.7);crumbs(0,.12,12,1.4);dustAt(0,7,1);shake(.04);ME.y0=ME.y;ME.nc=1;ME.sq=-.2;ME.bu=0;CAP.on=2;CAP.x=0;CAP.y=.02;CAP.a=0;CAP.s=1}
+  gone(dt){const t=S.t,T1=.22,T2=1.44;if(at(.001)){sfx('pop',1,.62);sfx('swH',.5,.7);crumbs(0,.12,12,1.4);dustAt(0,7,1);shake(.04);ME.y0=ME.y;ME.nc=1;ME.sq=-.2;ME.bu=0;CAP.on=2;CAP.x=0;CAP.y=.02;CAP.a=0;CAP.s=1}
     ME.kick=0;
     if(t<T1){const k=t/T1;ME.y=lerp(ME.y0,BRY,k*k*.55+k*.45);ME.fly=k;ME.brc=0;ME.kick=1;ME.st='wide';ME.lk=[.4,-.6];ME.hd=-.2*k;ME.bu=.25*k}
     else if(t<T2){// hands and boots against the walls. He looks up to where he has just been
@@ -227,15 +230,23 @@ const great=self=>{S.gr={y0:ME.y,P0:ME.P.slice(),c0:ME.coil,wait:self?1:0,go:0,h
 // when the post hits a wall on its way down: the times of the recording (music-src/sfx/v3.py, 'fal')
 const FALL=[.24,.61,.93,1.23,1.5,1.74,1.96,2.16,2.35,2.53];
 const boom=()=>{S.Tb=S.T;shake(.15);FLS={t:-.03,k:2,y:0};PO.h=PO.to=-1;FP.on=1;FP.t=0;FP.h=0;breakOff();S.brk=1;S.panQ=0;sfx('pstB',1);sfx('stomp',.7,.6);sfx('fal',.85,1,.2);sfx('brk',.75,1,.05);sfx('flp',.7,1,.05);sfx('slid',.6,1,.35);ring();crumbs(0,.1,22,2.2);PO.pv=[-9,-9.5];hour(4,4.2);
-  CROP.forEach(q=>{q.fall=1;q.w=Math.max(0,Math.abs(q.x)-.1)/GV()+.07;q.vx=-Math.sign(q.x)*rand(.0,.4);q.va=-Math.sign(q.x)*rand(1.6,3.6);q.a=0;q.on=0})};
+  CROP.forEach(q=>{q.fall=1;q.w=tAt(q.x,Math.max(0,Math.abs(q.x)-.1))+.04;q.vx=-Math.sign(q.x)*rand(.0,.4);q.va=-Math.sign(q.x)*rand(1.6,3.6);q.a=0;q.on=0})};
 /* ---- the knocks ---- */
 const bounce=dt=>{ME.y+=ME.vy*dt;ME.vy+=17*dt;if(ME.y>0){ME.y=0;if(ME.vy>1.2)ME.sq=.06;ME.vy=0}ME.dip*=Math.exp(-dt*9);
-    // his fist: up beside his head and down on the ground, with all of his arm. While he is at it, it stays up
-    if(ME.hit>0){ME.hit-=dt;const k=clamp(1-ME.hit/ME.hT,0,1);ME.ar=ME.hT>.06?k<.55?lerp(ME.a0,1,eo(k/.55)):1-((k-.55)/.45)**2:1-k*k;if(ME.hit<=0&&S.st!=='bonk'){ME.ar=0;ME.dip=1;sfx('ku',.8,rand(.95,1.04));crumbs(-.4,.16,4,.6);hHop(.7)}}
-    else{const m=KN.mine,u=m.length&&S.T-m[m.length-1]<.48;to(ME,'ar',u?1:0,u?15:7)}},
-  fist=()=>{ME.a0=ME.ar;ME.hT=ME.ar>.7?.05:.1;ME.hit=ME.hT;KN.mine.push(S.T);KN.idle=0},
+    // his fist: up beside his ear and down on the ground, with all of his arm. There it stays for a moment, so that one sees it land, and while he is at it it waits right above the ground
+    const m=KN.mine,u=m.length&&S.T-m[m.length-1]<.55;
+    if(ME.hit>0){ME.hit-=dt;const k=clamp(1-ME.hit/ME.hT,0,1);ME.kn+=(1-ME.kn)*Math.min(1,dt*60);ME.ar=k<.5?lerp(ME.a0,ME.a1,eo(k/.5)):ME.a1*(1-((k-.5)/.5)**2);if(ME.hit<=0&&S.st!=='bonk'){ME.ar=0;ME.kh=.13;ME.dip=1;sfx('ku',.8,rand(.95,1.04));crumbs(-.3,.14,5,.75);FLK={t:0,x:KP.c[0]+.03,y:KP.c[1]+.1};hHop(.7)}}
+    else if(ME.kh>0)ME.kh-=dt;else{to(ME,'ar',u?.12:0,12);to(ME,'kn',u?1:0,u?20:5)}
+    if(FLK&&(FLK.t+=dt)>.12)FLK=null},
+  fist=()=>{ME.a0=ME.ar;ME.a1=ME.hit>0||ME.kh>0||ME.ar>.05?.62:1;ME.hT=.1;ME.hit=.1;ME.of=0;KN.mine.push(S.T);KN.idle=0;KN.sat=S.T;sfx('swL',.16,1.3)},
   // it comes up another stretch and strikes against the wall. b where it stands afterwards, k how hard
   knockUp=(b,k,last)=>{PLE.to=b;PLE.t=0;PLE.k=k;PLE.s=-PLE.s;S.kq=S.kq||[];S.kq.push({t:.045,k,last});S.lb=[.42,.62,.92][Math.min(2,KN.r+(KN.ans?1:0))];S.lf=Math.min(S.lf,b-.4)},
-  below=(k,last)=>{ME.vy=-1.3*k;S.lI=Math.min(1.25,S.lI+.4*k);sfx('kn',k>1.2?1:.72,k>1.2?.86:rand(.97,1.04));shake(.02*k);hHop(1.05*k);inHole(last?3:2);pebHop(k);crumbs(PLE.s*.33,PLE.y+.12,last?5:3,.5);
+  below=(k,last)=>{ME.vy=-1.3*k;if(S.T-KN.fr>1.2)KN.f0=S.T;KN.fr=S.T;ME.cv=Math.min(ME.cv,-1.5*k);S.lI=Math.min(1.25,S.lI+.4*k);sfx('kn',k>1.2?1:.72,k>1.2?.86:rand(.97,1.04));shake(.02*k);hHop(1.05*k);inHole(last?3:2);pebHop(k);crumbs(PLE.s*.33,PLE.y+.12,last?5:3,.5);
     if(!AP.st&&KN.r===0){AP.st=1;AP.t=-.12}},
-  bonk=()=>{S.hs=.1;shake(.09);PLE.y=PLE.b=-1.75;PLE.to=-1.75;PLE.f=1;PLE.k=0;sfx('pop',1,.72);sfx('knk',.9,.7);sfx('stomp',.6,1.1);FLS={t:-.02,k:1,y:-.5};S.lI=1.3;S.lb=1;S.lf=-.5;pebHop(2.2);crumbs(0,.1,14,1.9);chips(0,-.4,4);ME.nc=0;ME.cv=0;ME.cy=0;ME.vy=0;henFly(1.2,.27,1.0,.95);feathers(.7,-.4,2)};
+  // what one sees of him down on his knees. He knocks: he has sat up, his eyes are on his fist. He listens: slowly down again with his ear to the hole.
+  // Somebody answers: up he goes, both hands off the ground, he looks at the hen (did you hear that?), and only then does he dare to go near it again
+  act_=dt=>{const T=S.T,a=T-KN.sat,f=T-KN.f0,q=T-KN.fr,sc=q<.75+(KN.r?.25:0);
+    if(sc){to(ME,'of',ME.hit>0||ME.kn>.5?0:1,34);to(ME,'hi',f<.16?1.5:1.15,f<.16?34:9);ME.pk=lerp(ME.pk,0,Math.min(1,dt*20));const h=q>.3;ME.st=f<.5?'wide':q>.42&&q<.5?'blink':KN.r?'squint':'wide';if(h&&KN.r)ME.st=q<.6?'open':'squint';ME.lk=h?[1,.05]:[.3,1];to(ME,'hd',h?.02:f<.16?-.22:.16,h?12:18)}
+    else if(a<.62){to(ME,'of',0,30);to(ME,'hi',.55,26);ME.st='open';ME.lk=[.1,1];to(ME,'hd',.26,16);ME.pk=lerp(ME.pk,.3,Math.min(1,dt*9))}
+    else{const w=KN.idle>1.5&&KN.idle<2.2;to(ME,'of',0,9);to(ME,'hi',w?.42:0,w?9:4.2);to(ME,'pk',w?.3:.85,4);ME.st=(T*.37)%1<.03?'blink':'open';ME.lk=w?[1,0]:[.35,1];to(ME,'hd',w?.05:.12,9)}},
+  bonk=()=>{S.hs=.12;shake(.09);PLE.y=PLE.b=PLE.to=-.36;PLE.f=1;PLE.k=0;ME.of=ME.kn=ME.ar=ME.hit=0;ME.hi=0;ME.x=KX+.06;ME.hd=-.62;ME.st='ko';ME.cy=-.16;ME.cv=-2.2;ME.sq=.1;ME.top=0;sfx('pop',1,.72);sfx('knk',.9,.7);sfx('stomp',.6,1.1);FLS={t:-.02,k:1,y:-.5};S.lI=1.3;S.lb=1;S.lf=-.5;pebHop(2.2);crumbs(0,.1,14,1.9);chips(0,-.4,4);ME.nc=0;ME.vy=0;henFly(1.2,.27,1.0,.95);feathers(.7,-.4,2)};

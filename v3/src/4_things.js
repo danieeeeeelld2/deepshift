@@ -8,7 +8,9 @@ const crumbs=(x,y,n,k)=>{for(let i=0;i<n;i++)BITS.push({k:'c',i:(Math.random()*6
   dustAt=(x,n,k)=>{const m=n>6?3:n>3?2:1;for(const s of[-1,1])for(let i=0;i<m;i++)puff(x+s*(.24+.1*i)*Math.min(1.3,k),.15+rand(-.02,.03),s*rand(.7,1.1)*k*(1+.55*i),-rand(.08,.3)*k,(.05+.012*n)*k*(1-.24*i)*rand(.85,1.1),rand(.42,.62)+.08*k,i*.03)},
   ring=()=>{for(const s of[-1,1]){[[.3,3.1,.2,.17],[.36,2.5,.55,.14],[.3,3.9,.12,.12],[.26,1.7,.3,.13],[.3,4.5,.3,.075]].forEach(([x,v,w,r],i)=>puff(s*x,.12,s*v,-w,r*rand(.9,1.1),rand(1,1.3),i*.015));for(let i=0;i<3;i++)puff(s*(.1+.2*i),.26+.02*i,s*(.7+1.1*i),.05,.07-.008*i,rand(.7,.9),.01*i)}};
 const DUS=[],dusStep=dt=>{for(let i=DUS.length-1;i>=0;i--){const q=DUS[i];q.t+=dt;if(q.t<0)continue;q.x+=q.vx*dt;q.y+=q.vy*dt;const f=Math.exp(-dt*3.6);q.vx*=f;q.vy*=f;if(q.t>q.T)DUS.splice(i,1)}},
-  dusDraw=w=>{const path=(k,dx,dy)=>{const p=new Path2D();for(const q of DUS){if(q.t<0||!!q.c!==!!w)continue;const a=q.t/q.T,s=q.r*(.55+.75*eo(Math.min(1,a*2.2)))*Math.min(1,(1-a)*2.1);if(s<.008)continue;for(const[x,y,r]of q.L){const R=r*s*k,X=q.x+x*s*q.f+dx*s,Y=q.y+y*s*.8-s*.5+dy*s;if(R>.004){p.moveTo(X+R,Y);p.arc(X,Y,R,0,TAU)}}}return p};const C=w?['#6f4230','#8a563c','#a06a4a']:['#c4a578','#dfc698','#f3e2bc'];fl(path(1,0,0),C[0]);fl(path(.86,-.05,-.13),C[1]);fl(path(.56,-.13,-.3),C[2])};
+  // it spreads and gets thinner until one sees through it; the bright side goes first
+  dusDraw=w=>{const C=w?['#6f4230','#8a563c','#a06a4a']:['#c4a578','#dfc698','#f3e2bc'];for(const q of DUS){if(q.t<0||!!q.c!==!!w)continue;const a=q.t/q.T,s=q.r*(.5+.7*eo(Math.min(1,a*2.2)))*(1+.45*a),A=Math.min(1,(1-a)*1.55)**1.25;if(A<.02)continue;
+    [[1,0,0,1],[.86,-.05,-.13,1],[.56,-.13,-.3,1-a]].forEach(([k,dx,dy,m],i)=>{const p=new Path2D();for(const[x,y,r]of q.L){const n=r*s*k,X=q.x+x*s*q.f+dx*s,Y=q.y+y*s*.8-s*.5+dy*s;p.moveTo(X+n,Y);p.arc(X,Y,n,0,TAU)}g.save();g.globalAlpha=A*m;fl(p,C[i]);g.restore()})}};
 // his turnips. Whoever lives down there helps himself while he looks the other way: a quiver, two tugs, gone
 const CROP=[],plant=()=>{CROP.length=0;[[-1.94,1.05,.8,1],[-1.2,1.03,.92,5],[-.62,1.07,.8,3],[.46,1.04,.86,4],[1.05,1.06,.68,2],[-7.6,1.05,.9,4],[-6.75,1.04,.8,3],[-5.0,1.07,.84,2],[-4.1,1.04,.98,0],[-2.78,1.06,.74,4],[1.86,1.03,.96,0],[3.3,1.04,.84,3],[4.05,1.03,.94,1],[5.75,1.06,.86,5],[7.3,1.04,.95,2]].forEach(([x,y,s,k],i)=>CROP.push({x,y,s,k,i,t:0,on:0,dx:0,dy:0,vy:0,gone:0,fall:0}))},
   steal=n=>{const q=CROP[[3,2,4][n]];if(q&&!q.on&&!q.gone&&!q.fall)q.on=1},
@@ -54,7 +56,7 @@ const henStep=dt=>{const h=HN,s=S.T;h.ph=(h.ph||0)+dt*58;h.fly=.5+.5*Math.sin(h.
     if(h.still>0)h.still-=dt;else if(!h.on&&S.st==='drive'&&!BL&&!CH){h.nx-=dt;if(h.nx<0){if(h.pk<0)h.pk=0;h.pk+=dt;const c=h.pk%.34;h.N=c<.17?[.1,.37,.55]:[.1,.2,.35];if(h.pk>.66+.34*((s*7|0)%2)){h.pk=-1;h.nx=rand(1.4,3.2);h.N=[0,0,0]}}else h.N=[0,0,Math.sin(s*.9)>.75?.18:0]}else if(!h.on){h.pk=-1;h.N=PO.h>1.2?[-.02,-.05,-.35]:[-.02,0,-.12]}
     if(h.on)h.N=ME.y<-.2||S.st==='tower'?[-.08,.05,.35]:[0,0,.1];
     // she looks into the hole, with all the neck she has
-    if(low()){const p=h.peer||0;h.N=[.34*p,-.02+.52*p,-.12+1.1*p];h.TL=-.42*p}}
+    if(low()){const p=h.peer||0;h.N=[.27*p,-.02+.43*p,-.12+1.05*p];h.TL=-.42*p}}
   for(let i=0;i<3;i++)h.nk[i]+=(h.N[i]-h.nk[i])*Math.min(1,dt*(h.pk>=0?26:13))};
 /* what one hears. The sounds are recordings (music-src/sfx/v3.py), volumes in SV as in the game; birds and crickets go round */
 Object.assign(SV,{pst:.42,pstB:1,pop:.5,crp:.2,fal:.62,kn:.62,ku:.36,crk:.4,slid:.5,brk:.7,hen:.24,henS:.4,flp:.3});

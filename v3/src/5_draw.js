@@ -10,7 +10,9 @@ const upB=r=>(r>0?.2:.11)*Math.sin(Math.abs(r)),ftA=(x,dy,r)=>[x,-dy-upB(r),r],m
   LEGS=[[ftA(-.25,.1,.66),ftA(.02,.115,.44)],[ftA(-.31,.015,.86),ftA(.25,.03,-.12)],[ftA(-.16,.1,.1),ftA(.24,.1,-.24)]],
   legsAt=l=>[0,1].map(j=>l<0?mix3(LEGS[0][j],LEGS[1][j],l+1):mix3(LEGS[1][j],LEGS[2][j],l)),
   // a point of the ground or the air (units of the picture) as his body has it, when he leans by L
-  inB=(wx,wy,ox,oy,L)=>{const x=(wx-ox)/SZ,y=(wy-oy)/SZ+.29,r=L*.5,c=Math.cos(r),n=Math.sin(r);return[x*c+y*n,-x*n+y*c-.14]},KND=.12,KFI=[-.19,-1.0,.17]; // KFI: where his fist is before it comes down (over his cap), and how far back it swings on its way
+  inB=(wx,wy,ox,oy,L)=>{const x=(wx-ox)/SZ,y=(wy-oy)/SZ+.29,r=L*.5,c=Math.cos(r),n=Math.sin(r);return[x*c+y*n,-x*n+y*c-.14]},KND=.12,
+  // on his knees: how far he sits up (hi), where his fist strikes (c) and where it is lifted to (u), how far it swings out on its way (b), where his hands are when he has had a start (s) and when he has sat up (r)
+  KP={hi:.62,c:[-.34,.12],u:[-.28,-.3],b:.08,h:.62,n:.28,s:[[.1,-.52],[.3,-.5]],r:[[.2,-.16],[.26,-.2]]};
 
 const manO=()=>{const busy=BL||CH>0||S.st==='great'&&S.t<.68,kl=ME.kl,o={tool:ME.tool?'war':null,q:BL?(BL.hit?0:.9):CH||busy?.9:QR,st:ME.blk>0?'blink':busy?'squint':ME.st,lk:busy?null:ME.lk,hd:ME.hd+(CH?-.05*ME.coil:0),face:ME.face,candle:false,shA:0,coil:ME.coil,big:BL&&BL.hit?ME.big:0,mw:ME.mw,mv:ME.mw>0,fr:ME.fr,pace:6,nb:busy?1:0};
   if(ME.tool){o.bp=ME.P.slice();o.bp[6]+=ME.ln*.8}else if(ME.ln)o.lean=ME.ln;if(ME.cy)o.cp=[.02*ME.cy,ME.cy,.35*ME.cy];if(ME.nc)o.nc=1;if(ME.bu){o.bu=ME.bu;o.bw=.13*Math.sin(S.T*25)}
@@ -22,10 +24,13 @@ const manO=()=>{const busy=BL||CH>0||S.st==='great'&&S.t<.68,kl=ME.kl,o={tool:ME
     if(ME.dang>0){const d=ME.dang;N=[lerp(N[0],-.2,d),lerp(N[1],-.075,d)];F=[lerp(F[0],.2,d),lerp(F[1],-.1,d)]}else if(S.way==='stool'&&k>0){N=[lerp(N[0],.12,k),lerp(N[1],-.24,k)];F=[lerp(F[0],.36,k),lerp(F[1],-.2,k)]}
     if(S.st==='cork'){const q=1-f,d=.05*clamp((ME.y-CKY)/.4,0,1);N=mix3(N,inB(-.54+d,.03,ME.x,.1+ME.y,0),q);F=mix3(F,inB(.54-d,.015,ME.x,.1+ME.y,0),q)}
     if(kl>0){// on his knees, his hands at the edge of the hole. a: how high his fist is
-      const a=ME.ar,L=kl*(1.0+.24*ME.pk-.34*a+.1*ME.dip),oy=.1+KND*SZ;o.lean=L;o.hd=ME.hd+.12*a;o.ft=[mix3(o.ft?o.ft[0]:[-.175,0,0],[-.47,KND-.03,1.5],kl),mix3(o.ft?o.ft[1]:[.185,0,0],[-.3,KND-.02,1.34],kl)];
-      const g0=inB(-.37,.17,ME.x,oy,L),g1=inB(-.27,.1,ME.x,oy,L),h=inB(KFI[0]-KFI[2]*Math.sin(Math.PI*a),KFI[1],ME.x,oy,L);N=mix3(N,mix3(g0,h,a),kl);F=mix3(F,g1,kl)}
-    if(ME.brc>0){const b=ME.brc,Y=.1+ME.y,h=(s,y)=>inB(wallX(s,Y-y)-s*.07,Y-y,ME.x,Y,0),c=(s,y)=>(wallX(s,Y-y)-s*.1-ME.x)/SZ;N=mix3(N,h(-1,.86),b);F=mix3(F,h(1,.8),b);const z=o.ft||[[-.175,0,0],[.185,0,0]];o.ft=[mix3(z[0],[c(-1,.2)+.03,-.15,1.2],b),mix3(z[1],[c(1,.24)-.03,-.17,-1.15],b)]}
-    if(f>0){const h=S.st==='gone';N=[lerp(N[0],(h?-.3:-.4)+w*.6,f),lerp(N[1],(h?-.92:-.82)+w,f)];F=[lerp(F[0],h?.42:.5,f),lerp(F[1],(h?-.9:-.62)-w,f)]}o.hands=[N,F]}
+      const a=ME.ar,n=ME.kn,hi=ME.hi+KP.h*a*n,L=kl*(1.0+.24*ME.pk*(1-hi)-KP.hi*hi+.1*ME.dip),oy=.1+KND*SZ;o.lean=L;o.hd=ME.hd-KP.n*a*n;o.ft=[mix3(o.ft?o.ft[0]:[-.175,0,0],[-.47,KND-.03,1.5],kl),mix3(o.ft?o.ft[1]:[.185,0,0],[-.3,KND-.02,1.34],kl)];
+      const w2=(p,q,k)=>[lerp(p[0],q[0],k),lerp(p[1],q[1],k)],g0=w2(inB(-.37,.17,ME.x,oy,L),KP.r[0],hi*(1-n)),f=[lerp(KP.c[0],KP.u[0],a)+KP.b*Math.sin(Math.PI*a),lerp(KP.c[1],KP.u[1],a)],h=inB(f[0],f[1],ME.x,oy,L),g1=w2(inB(-.27,.1,ME.x,oy,L),KP.r[1],hi);
+      N=mix3(N,w2(w2(g0,h,n),KP.s[0],ME.of),kl);F=mix3(F,w2(g1,KP.s[1],ME.of),kl)}
+    if(ME.top>0){const m=ME.top,w=.06*Math.sin(S.T*38);N=mix3(N,[.27,-.6+w],m);F=mix3(F,[.36,-.44-w],m);const z=o.ft||[[-.175,0,0],[.185,0,0]];o.ft=[mix3(z[0],[.17+w,-.1,-.5],m),mix3(z[1],[.3-w,-.15,-.72],m)]}
+    if(ME.brc>0){const b=ME.brc,Y=.1+ME.y,L=-.34*b,h=(s,y)=>inB(wallX(s,Y-y)-s*.05,Y-y,ME.x,Y,L),c=y=>(wallX(1,Y-y)-.09-ME.x)/SZ;o.lean=L;N=mix3(N,h(-1,.42),b);F=mix3(F,h(1,.86),b);const z=o.ft||[[-.175,0,0],[.185,0,0]];o.ft=[mix3(z[0],[c(.46),-.4,-1.42],b),mix3(z[1],[c(.24),-.2,-1.5],b)]}
+    if(f>0&&S.st==='great'){const q=S.T*13;N=[lerp(N[0],-.3+.2*Math.cos(q),f),lerp(N[1],-.72+.24*Math.sin(q),f)];F=[lerp(F[0],.44+.1*Math.cos(q+2.2),f),lerp(F[1],-.6+.26*Math.sin(q+2.2),f)]}
+    else if(f>0){const h=S.st==='gone';N=[lerp(N[0],(h?-.3:-.4)+w*.6,f),lerp(N[1],(h?-.92:-.82)+w,f)];F=[lerp(F[0],h?.42:.5,f),lerp(F[1],(h?-.9:-.62)-w,f)]}o.hands=[N,F]}
   return o};
 const manAt=()=>[ME.x+(ME.shk?.007*Math.sin(S.T*190):0),.1+ME.y+ME.dig*1.12+ME.kl*KND*SZ],
   manF=()=>{const[x,y]=manAt();g.save();g.translate(x,y);if(ME.rot){g.translate(0,-.6);g.rotate(ME.rot);g.translate(0,.6)}const q=ME.sq*(ME.ko>.5||ME.kl>.5?.7:1);g.scale(1+q*.55,1-q);
@@ -40,6 +45,8 @@ const malA=()=>{if(!MAL)return;const a=MAL.set===undefined?MAL.a:lerp(MAL.a+Math
 const postA=()=>{if(PO.h<.05)return;mound(0,.13,PO.m,1);post(0,.08,PO.h,PO.lean);mound(0,.13,PO.m,0,1)},
   // what comes out of the hole, as far as it is above the ground
   poleUp=()=>{if(!PLE.on||PLE.y>.17)return;g.save();g.beginPath();g.rect(-3,-9,6,9.17);g.clip();g.translate(0,.17);g.rotate(PLE.l);g.translate(0,PLE.y-.17);putOwn(poleC());g.restore()},
+  // the rope at the end of it. y1: how far down one sees
+  tether=y1=>{if(y1<7.3)return;const T=S.st==='bonk'&&S.t>1.0&&S.t<1.8?1:.35,w=(1-T)*.16,v=.02*Math.sin(S.T*60)*T,p=new Path2D();p.moveTo(.13,7.3);p.bezierCurveTo(.1+w+v,7.3+(y1-7.3)*.35,-.02-w-v,7.3+(y1-7.3)*.65,.02,y1);cord(p,.052,'#a58a62');cord(SO([.06,7.31,.13,7.37,.2,7.3]),.05,'#a58a62');cord(SO([.05,7.24,.13,7.3,.2,7.22]),.05,'#a58a62')},
   // where he was driven in, a hole stays
   pitA=()=>{if(S.pit<.2||ME.dig>.05&&Math.abs(ME.x-MX)<.2)return;const k=Math.min(1,.45+.6*S.pit);cel(EL(MX,.14,.43*k,.105*k),'#8d5938',{sd:.03,lw:.95});fl(ELL(MX,.135,.34*k,.07*k),'!#1a0f0b');stk(ELL(MX,.135,.34*k,.07*k),.85);[[-.44,.13,.032],[.4,.17,.036],[.3,.2,.022],[-.2,.225,.028]].forEach(([a,c,r])=>cel(EL(MX+a*k,c,r*1.3,r),'#a06a45',{sd:.01,lw:.65}))},
   capA=()=>{g.save();g.translate(CAP.x-.04,.17+CAP.y);g.scale(SZ*.97,SZ*.97*(1-.25*(CAP.s||0)));g.translate(-.03,.03);g.rotate(-.03);K=u*SZ;inPx2(()=>MAN.cap());K=u;g.restore()},inPx2=fn=>{const k=K;K=k;fn();K=k};
@@ -60,7 +67,7 @@ const tintU=L=>{const d=L.c.x,{w,h,y0,k}=L;d.save();d.setTransform(1,0,0,1,0,0);
 const dimU=L=>{const d=L.c.x,{w,h,y0,k}=L;d.save();d.setTransform(1,0,0,1,0,0);d.beginPath();d.rect(0,0,w,h);d.clip();const G=d.createLinearGradient(0,0,0,h);for(let i=0;i<=10;i++){const y=y0+h/k*i/10,m=ease(clamp((y-.05)/1.5,0,1)),a=litAt(y);G.addColorStop(i/10,'!'+mix(mix('#ffffff',S.lI>.05?'#cfc4be':'#84766f',m),'#ffecd2',Math.min(1,a*.8)))}const T=pool('tint',w,h),x=T.x;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(w,0,4,h+4);x.clearRect(0,h,w+4,4);x.save();x.beginPath();x.rect(0,0,w,h);x.clip();x.globalCompositeOperation='copy';x.fillStyle=G;x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])x.drawImage(L.c,0,0,w,h,a,b,w,h);x.restore();d.globalCompositeOperation='multiply';d.drawImage(T,0,0,w,h,0,0,w,h);d.restore();return L},
   // through the neck of the hole he goes only squeezed: every slice of him is as wide as there is room for it
   // (above the ground only his middle grows narrow, hands and sleeves just move closer; the share of his width that gets through is NCK)
-  SQZ=()=>S.st==='cork'||S.st==='gone'&&ME.y<2.2,NCK=.4,ROOM=y=>y<-.34?1:y<.05?lerp(1,NCK,ease((y+.34)/.39)):y<.42?NCK:y<.98?lerp(NCK,1,ease((y-.42)/.56)):1,
+  SQZ=()=>S.st==='cork'||S.st==='gone'&&ME.y<2.2,NCK=.46,ROOM=y=>y<-.34?1:y<.05?lerp(1,NCK,ease((y+.34)/.39)):y<.42?NCK:y<.98?lerp(NCK,1,ease((y-.42)/.56)):1,
   squeeze=()=>{const top=V.top-V.deep*S.pan+S.up,L=dimU(light(onto('sqz',-1.05,Math.max(-top-.1,ME.y-1.85),1.05,Math.min(ME.y+.5,SH/u-top+.1),manF),{deep:1,up:litAt(Math.max(.3,ME.y-.3))*.7,uy:Math.max(.3,ME.y+.1)})),k=L.k,M=g.getTransform(),z=M.a/k,X0=M.e,Y0=M.f+L.y0*M.d,c=-L.x0*k,core=.32*k;
     g.save();g.setTransform(1,0,0,1,0,0);const row=(r,n)=>{const Y=L.y0+(r+n/2)/k,s=ROOM(Y),dy=Y0+r*z,dh=n*z+(n===1?.5:0);if(s>.998)g.drawImage(L.c,0,r,L.w,n,X0-c*z,dy,L.w*z,dh);
       else if(Y>.2)g.drawImage(L.c,0,r,L.w,n,X0-c*s*z,dy,L.w*s*z,dh);
@@ -70,7 +77,7 @@ const underA=()=>{const e='earth_'+V.nm;if(!S.brk||!keep(e))return;const bot=SH/
   if(S.lI>.02&&S.lF<bot+1&&ready('shaft_l')){const L=onto('shl',-1.2,.05,1.2,Math.min(7.4,bot),()=>{lay('shaft_l');g.globalCompositeOperation='destination-in';const G=g.createLinearGradient(0,.05,0,7.4);for(let i=0;i<=14;i++)G.addColorStop(i/14,`!rgba(0,0,0,${Math.min(1,litAt(.05+7.35*i/14)).toFixed(3)})`);g.fillStyle=G;g.fillRect(-1.3,0,2.6,8)});put(L)}
   g.save();g.clip(HOLE);
   if(FP.on){const f=fpAt(FP.t);if(f.y<bot+.2)put(tintU(onto('fpo',-.75,Math.max(.1,f.y-.3),.75,Math.max(.4,Math.min(bot,f.y+2.3)),()=>{g.translate(f.x,f.y+.95);g.rotate(f.l);g.translate(0,-.95);putOwn(fpC())})))}
-  if(PLE.on&&PLE.y<bot)put(tintU(onto('plo',-.6,Math.max(.12,PLE.y-.2),.6,bot,()=>{const y=Math.max(PLE.y,.17);g.translate(0,y+.9);g.rotate(PLE.l);g.translate(0,PLE.y-y-.9);putOwn(poleC())})));
+  if(PLE.on&&PLE.y<bot)put(tintU(onto('plo',-.6,Math.max(.12,PLE.y-.2),.6,bot,()=>{const y=Math.max(PLE.y,.17);g.translate(0,y+.9);g.rotate(PLE.l);g.translate(0,PLE.y-y-.9);putOwn(poleC());tether(bot+.4-PLE.y)})));
   if((AP.st===3||AP.st===5)&&AP.y<bot)putBit(AP.st===3?bit('ap',.22,()=>appleV(0,0,.125)):bit('co',.3,()=>coreV(0,0,.16)),AP.x,AP.y,AP.a);
   if(CAP.on===3&&CAP.y<bot)put(tintU(onto('cau',-.7,Math.max(.12,CAP.y-.6),.7,Math.min(bot,CAP.y+.5)+.01,capA)));
   g.restore();
@@ -82,7 +89,7 @@ const underA=()=>{const e='earth_'+V.nm;if(!S.brk||!keep(e))return;const bot=SH/
 const cropA=()=>{const w=SW/u/2+.6;for(const q of CROP){if(Math.abs(q.x+q.dx-V.cx-S.cx)>w)continue;const k=q.k,pic=(n,r,fn)=>bit(n+k+'_'+q.i,r,()=>tf(0,n==='tp'?.24:-.4,q.s,fn)),B=pic('tr',.75,()=>turnip(k)),T=pic('tp',.42,()=>tops(k)),
     root=()=>putBit(B,q.x+q.dx,q.y+.4+q.dy,q.a||0),leaf=()=>putBit(T,q.x+q.dx*2.2,q.y+.01-.24+q.dy,(q.a||0)+q.dx*4);
   if(q.fall){if(!q.gone){root();leaf()}continue}
-  if(q.t>0||q.gone){const M=new DOMMatrix([q.s,0,0,q.s,q.x,q.y]),p=new Path2D(),h=hollow(k,q.gone?1:ease(clamp((q.t-.5)/.3,0,1)));p.addPath(h,M);fl(p,'#38211a');g.save();g.clip(p);g.fillStyle='rgba(124,74,48,.5)';const w=new Path2D();w.addPath(h,M.translate(.03,.045));w.addPath(p);g.fill(w,'evenodd');if(!q.gone){root();leaf()}g.restore();stk(p,.95);
+  if(q.t>0||q.gone){const n=q.gone?1:ease(clamp(q.t/.5,0,1)),x1=q.x*.3,p0=sampleSO([x1,4.3,lerp(x1,q.x,.32)+.07*Math.sin(q.x*5),3.25,lerp(x1,q.x,.72)-.06*Math.sin(q.x*9),2.4,q.x+.02,q.y+.42*q.s],1),m=p0.length/2,e=Math.max(2,Math.round(m*n)),A=[],B=[];for(let i=0;i<e;i++){const a=Math.max(0,i-1),b=Math.min(m-1,i+1),dx=p0[b*2]-p0[a*2],dy=p0[b*2+1]-p0[a*2+1],l=Math.hypot(dx,dy)||1,r=.074+.016*Math.sin(i*1.7+q.i)+.01*Math.sin(i*4.1),X=p0[i*2],Y=p0[i*2+1];A.push([X-dy/l*r,Y+dx/l*r]);B.unshift([X+dy/l*r,Y-dx/l*r])}const wy=SP(A.concat(B).flat(),.9);const M=new DOMMatrix([q.s,0,0,q.s,q.x,q.y]),p=new Path2D(),h=hollow(k,q.gone?1:ease(clamp((q.t-.5)/.3,0,1)));p.addPath(h,M);g.lineJoin='round';g.lineWidth=2*OLW*.95/K;g.strokeStyle=OUT;g.stroke(wy);g.stroke(p);fl(wy,'#38211a');fl(p,'#38211a');g.save();g.clip(p);g.fillStyle='rgba(124,74,48,.5)';const w=new Path2D();w.addPath(h,M.translate(.03,.045));w.addPath(p);g.fill(w,'evenodd');if(!q.gone){root();leaf()}g.restore();if(!q.gone&&q.t<.8)stk(p,.95);
     if(!q.gone){g.save();g.beginPath();g.rect(q.x-1,-1,2,q.y+.98);g.clip();leaf();g.restore()}}
   else{root();leaf()}}};
 /* the sun goes over the sky while he fights with a post */
@@ -102,7 +109,7 @@ const draw=()=>{const d=S.day,i=Math.min(4,d|0),f=d-i,nm=V.nm,ok=has(i);g=cx0;K=
     bitsA=w=>{for(const q of BITS){if(q.t<0||w!==undefined&&!q.on===!w)continue;g.save();g.globalAlpha=clamp((q.T-q.t)/.5,0,1);if(q.k==='c'){if(q.y>.4&&Math.abs(q.x)<.6)g.globalAlpha*=clamp(1.05-.35*(q.y-.4)+litAt(q.y)*.6,.22,1);small('c'+q.i,.09,()=>crumb(0,0,CR_[q.i],0,q.i),q.x,q.y,q.a)}else if(q.k==='h')small('h'+q.i,.13,()=>chip(0,0,[.6,.8,1][q.i],0),q.x,q.y,q.a);else small('f'+q.i,.2,()=>tf(0,0,[.14,.17,.12][q.i],()=>plume_(q.i)),q.x,q.y,q.a);g.restore()}},inH=S.st==='cork'||S.st==='gone',
     dusA=()=>{if(DUS.some(q=>!q.c)){const D=onto('dust',V.cx+S.cx-SW/u/2-.1,-1.1,V.cx+S.cx+SW/u/2+.1,.6,()=>dusDraw(0));light(D,{dull:1});put(D,.92)}if(DUS.some(q=>q.c)){const D=onto('dusb',V.cx+S.cx-SW/u/2-.1,.1,V.cx+S.cx+SW/u/2+.1,SH/u-V.top+V.deep+.2,()=>dusDraw(1));light(D,{dull:1});put(D,.82)}};
   shade(shades());if(!inH)bitsA(0);if(S.brk)for(const p of PEB)small('c'+p.i,.09,()=>crumb(0,0,CR_[p.i],0,p.i),p.x,p.y-p.z,p.a);if(AP.st>5&&AP.y>-.05)small('co',.3,()=>coreV(0,0,.16),AP.x,AP.y-.02,AP.a);
-  const b=boxA(),L=onto('act',...b,actors);light(L,{up:litAt(.3)*.95});if(inH){bitsA();dusA()}beams();if(S.st!=='gone')put(L);if(inH){squeeze();if(S.st==='cork'||S.t<.3)put(light(onto('mou',-.8,-.1,.8,.4,()=>mound(0,.13,1.12,0)),{up:litAt(.3)*.9}))}if(CAP.on===2)put(light(onto('cap',-.75,-.62,.75,.36,capA),{}));if(S.st==='gone')put(L);if(S.brk){lumps();cropA()}
+  const b=boxA(),L=onto('act',...b,actors);light(L,{up:litAt(.3)*.95});if(inH){bitsA();dusA()}beams();if(S.st!=='gone')put(L);if(inH){squeeze();if(S.st==='cork'||S.t<.3)put(light(onto('mou',-.8,-.1,.8,.4,()=>mound(0,.13,1.12,0)),{dull:1}))}if(CAP.on===2)put(light(onto('cap',-.75,-.62,.75,.36,capA),{}));if(S.st==='gone')put(L);if(S.brk){lumps();cropA()}
   if(AP.st===2)small('ap',.22,()=>appleV(0,0,.125),AP.x,AP.y,AP.a);if(AP.st>5&&AP.y<=-.05)small('co',.3,()=>coreV(0,0,.16),AP.x,AP.y-.02,AP.a);
   if(!inH)dusA();
   if(!inH)bitsA(1);
