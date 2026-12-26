@@ -29,8 +29,6 @@
 - `5-234145-A-28.wav`: "Dog Snores" by mingusassin, https://freesound.org/people/mingusassin/sounds/234145/
 - `5-234335-A-23.wav`: "Breath" by mcroce, https://freesound.org/people/mcroce/sounds/234335/
 - `5-238492-A-23.wav`: "3_Breath sport.wav" by mariiao2, https://freesound.org/people/mariiao2/sounds/238492/
-- `2-114587-A-0.wav`: "Buddy Bark.wav" by InDaHouse20, https://freesound.org/people/InDaHouse20/sounds/114587/
-- `5-9032-A-0.wav`: "Dog bark2.wav" by MisterTood, https://freesound.org/people/MisterTood/sounds/9032/
 - `4-147240-A-2.wav`, `4-147240-B-2.wav`: "Two pigs by the river, grunting and squealing. Iruya, Northwest Argentina." by MatiasEzcurra, https://freesound.org/people/MatiasEzcurra/sounds/147240/
 - `5-127990-A-2.wav`: "grunting_and_munching_Pigs.wav" by 1pjladd2, https://freesound.org/people/1pjladd2/sounds/127990/
 - `2-95567-A-23.wav`: "breathing_female.wav" by Kuroseishin, https://freesound.org/people/Kuroseishin/sounds/95567/

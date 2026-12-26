@@ -7,7 +7,6 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 ## His newest words (26 December, about 01:00 to 01:06 UTC, spoken)
 
 - **Deepshift V3** (`V3.md`): the game without the rigs and the tycoon, changed from A to Z; whether the digging stays is ours to decide. For every feature of the game several strangers judge whether it is necessary, only there, or forced, and whether the build matters; the same on V3 while it is made and afterwards.
-- **The town's mole:** her body is terrifying, as if a human's, and he doesn't like how she looks; "those exaggerated expressions of hers, that's not it"; the only cute one is number 6, where she guards the carrot. A real mole's body, calm small acting. Her sounds: he likes them, but they must not nag the ear.
 - **The roll:** a slightly better animation; how it feels stays.
 - **All animations of the game** judged by others, from the point of view of a human being who sees them for the first time.
 - **The redrawn miner has to go in with it:** today a blow shows a beard and two gloves, no legs and hardly an arm, which is half of why the digging looked like a grandpa's.

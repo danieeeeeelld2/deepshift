@@ -37,7 +37,7 @@ HU=os.path.exists('sounds/hurt.js')
 PICK='<h2 id="hurt">הקול כשהכורה נפגע</h2><p>כל לחיצה משמיעה את הבא בתור.</p><div class="g">'+''.join(f'<button data-h="{k}">{"<b>"+b+"</b>" if b else ""}<span>{t}</span></button>' for k,b,t in (('now','א','עכשיו במשחק'),('heavy','א','עכשיו, מכה כבדה'),('before','','איך שזה היה קודם'),('b','ב','גרסה אחרת: יותר מכה, פחות קול'),('c','ג','גרסה אחרת: נמוכה יותר'),('g','ד','רוטן לתוך הזקן (לא במשחק)')))+'</div>' if HU else ''
 # the mole's button says a whole line, another one every time, with the game's own language, rhythm and moods
 _v=open('v2/index.html',encoding='utf-8').read();_c=lambda a,b:_v[_v.index(a):_v.index(b,_v.index(a))]
-MOLE='const TI={},pick=a=>a[Math.random()*a.length|0];'+_c('const MLG={','/* What he means, acted out.')+'const '+re.search(r'const (MMD=\{.*?\}),\n',_v,re.S).group(1)+';'+_c('const MVO={}','let MVL=-1')
+MOLE='const TI={},pick=a=>a[Math.random()*a.length|0];'+_c('const MLG={','/* What she means, acted out')+'const '+re.search(r'const (MMD=\{.*?\}),\n',_v,re.S).group(1)+';'+_c('const MVO={}','let MVL=-1')
 page='''<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -65,7 +65,7 @@ button.ch:after{content:"";flex:none;margin-inline-start:auto;width:14px;height:
 </head>
 <body>
 <main><h1>כל הצלילים של Deepshift</h1><p>לחיצה משמיעה את הצליל בעוצמה שלו במשחק. לא מתאים? כתוב לי את המספר.</p><p id="s">טוען...</p>'''+('<p>נקודה ירוקה: צליל שהשתנה בבדיקת התדרים. עם שני הכפתורים אפשר להשוות.</p><div class="sw"><button data-w="0" class="on">עכשיו</button><button data-w="1">קודם</button></div>' if OLD else '')+PICK+h+'''</main>
-<script src="../v2/sfx.js?v=17"></script>
+<script src="../v2/sfx.js?v=18"></script>
 '''+('<script src="hurt.js?v=1"></script>\n' if HU else '')+'''<script>
 const SV='''+json.dumps(SV,separators=(',',':'))+''',B={},last={};let ac=null,bus=null;
 const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dc=new OC(1,64,44100),q=[];let left=0;

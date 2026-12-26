@@ -1794,59 +1794,96 @@ function headHero(hx,hy,fy,o,skin,effort,blink,tm,sd,mv){
   if(effort){const m=SP([hx+.16,fy+.2,hx+.3,fy+.19,hx+.28,fy+.28,hx+.18,fy+.29]);fl(m,'#5e2a22');ink(m,.8)}
   else if(!o.must)stk(SO([hx+.15,fy+.21,hx+.22,fy+.235,hx+.3,fy+.2]),1);
   if(o.hat==='helmet')helmetDome(hx+.02,hy-.06,.92,o);else if(o.hat==='band')bandHat(hx,hy-.04,tm,sd,mv)}
-// the mole, waist up (0,0 is the edge he leans on): a round velvety head with a pale muzzle, a big pink nose and small black eyes, and a dented tin helmet
-// that is a little too small for him, with a tuft that never stays under it and a candle stuck on in its own wax.
-// o: lk where he looks (-1..1) · bl blink · gg giggling · sn a sniff · car a carrot in his mouth
-//    lean his head on one side · hop how far the helmet flies off his head · fv how much his haste pulls the flame down
-// and when he talks: bd his body is drawn already · ly he looks up (-1) or down (1) · mo how far his mouth is open, mw how broad it is, mc its corners (1 up, -1 down)
-//    eL,eR how far each eye is open · sl how his lids slant (1 cross, -1 sad) · es bigger eyes · hp happy ones · nx,ny his nose goes ahead · wk his whiskers rise · ck his cheeks glow
-//    hr,hh,ht the helmet turns, lifts, slides · fr how far all of him is turned (the flame stands upright) · fx the wind in the flame · vs the shade of his own paw over his eyes · gl his nose is flat against a pane
-const MOF={c:'#6e5a52',d:'#54433d',l:'#8a746a',m:'#ae9486',h:'#7d685e'};
-// a shut eye, thick in the middle and thin at its ends
-const shutEye=(x,y,w,h,t)=>{const p=new Path2D();p.moveTo(x-w,y+h*.5);p.quadraticCurveTo(x,y-h,x+w,y+h*.5);p.quadraticCurveTo(x,y-h+t*2,x-w,y+h*.5);p.closePath();return p};
-// an eye with its lid: only what lies under the lid is seen, and the lid's edge is a strong line. d: -1 his left one
-function moleEye(ex,ey,k,sl,s,d){const rx=.0335*s,ry=.0405*s,E=ELL(ex,ey,rx,ry);if(k>=.97&&!sl){fl(E,EYEC);return}
-  const u=ey-ry+(1-k)*1.72*ry,a=sl*.021*d,w=rx*1.32,L=[ex-w,u+a*1.25+.004,ex,u-.0035,ex+w,u-a*1.25+.004];g.save();const c=SO(L);c.lineTo(ex+w,ey+.2);c.lineTo(ex-w,ey+.2);c.closePath();g.clip(c);fl(E,EYEC);g.restore();stk(SO(L),.85)}
-function drawMole(o){const lk=o.lk||0,ly=o.ly||0,y=o.br||0,ga=o.gg?Math.sin(o.gg*34)*.03:0,by=(d,e)=>a=>a.map((v,i)=>i%2?v+y+(e||0):v+d),mo=o.mo||0,jd=.026*clamp(mo-.8,0,1.2),drop=(a,i,j,v)=>{for(;i<=j;i++)a[i*2+1]+=v;return a};tf(0,0,1,()=>{
-  // shoulders, then the head: round cheeks with a little loose fur at the jaw
-  if(!o.bd)cel(SP([-.2,.14,-.222,.0,-.17,-.09,0,-.12,.17,-.09,.222,.0,.2,.14]),MOF.d,{sd:.03,dx:-.4});
-  // when he pulls the helmet down over his eyes the crown of his head goes into it
-  const lo=clamp((-(o.hh||0)-.02)/.09,0,1),into=a=>{if(lo)for(let i=0;i<a.length;i+=2){const q=clamp((-.255-a[i+1])/.2,0,1)*lo;a[i+1]=lerp(a[i+1],-.262,q*.8);a[i]*=1-.3*q}return a};
-  const X=by(lk*.012),H=SP(drop(X(into([-.13,-.435,-.055,-.462,.05,-.463,.13,-.437,.194,-.372,.231,-.285,.249,-.2,.243,-.158,.219,-.133,.228,-.094,.19,-.082,.165,-.034,.08,-.008,-.075,-.006,-.168,-.032,-.188,-.076,-.23,-.088,-.221,-.128,-.246,-.156,-.251,-.2,-.232,-.288,-.195,-.372])),11,14,jd));
-  cel(H,MOF.c,{sd:.05,dx:-.5,sc:MOF.d});g.save();g.clip(H);
-  // the light of his candle on the brow, the pale muzzle, warm cheeks, and strokes of fur on the side away from the light
-  const mx=lk*.05+(o.nx||0)*.45,mu=ly*.03+(o.ny||0)*.35;rglow(lk*.012-.04,-.36+y,.17,MOF.l,.75);
-  fl(SP(drop(by(mx,mu)([0,-.262,.05,-.248,.09,-.214,.13,-.185,.122,-.166,.142,-.144,.126,-.126,.13,-.103,.09,-.076,.03,-.06,-.03,-.06,-.09,-.076,-.128,-.1,-.128,-.124,-.144,-.14,-.124,-.163,-.132,-.183,-.09,-.214,-.05,-.248]),8,11,jd*1.2)),MOF.m);rglow(mx,-.05+y+mu,.12,MOF.c,.6);
-  [-1,1].forEach(d=>rglow(d*.178+mx*.5,-.168+y+mu*.6,.062+.02*(o.ck||0),'#e0806f',.34+.34*(o.ck||0)));
-  [[.188,-.335,.206,-.3,.214,-.262],[.163,-.318,.178,-.29,.184,-.26],[.222,-.232,.226,-.21,.222,-.188],[-.214,-.262,-.221,-.234,-.221,-.206]].forEach(a=>stk(SO(X(a)),.5,MOF.d));
-  if(o.vs)fl(SP(by(lk*.05)([-.2,-.42,.2,-.42,.17,-.262,.05,-.25,-.06,-.25,-.17,-.262])),rgba('#3a2a26',.34*o.vs));g.restore();ink(H,1);
-  {const w=(o.wk||0)*.034;[-1,1].forEach(d=>[[-.178,-.196,.205],[-.15,-.138,.19]].forEach(([a,b,l],i)=>stk(SO(by(0,mu)([mx+d*.095,a,mx*.7+d*(.105+l*.5),(a+b)/2-.005-w*.4,d*l+mx*.5,b-w*(1-.25*i)])),.45,MOF.d)))}
-  // the mouth: a small smile with one good tooth. When he talks or giggles it opens under the tooth, broad or round
-  const my=-.136+y+ly*.034+(o.ny||0)*.3,mz=lk*.06+(o.nx||0)*.4,op=o.gg&&!mo?.05:mo*.055,mc=o.mc===undefined?1:o.mc,mw=o.mw||1,q=op>.004,bi=Math.max(0,op-.05)*.3;
-  if(!o.car){if(q){const w=mw*(1-.12*clamp((op-.05)/.05,0,1)),e=my-.0105*mc-bi*.4,m=SP([mz-.044*w,e,mz-.02*w,my-.001-bi,mz,my-.005-bi,mz+.02*w,my-.001-bi,mz+.044*w,e,mz+.035*w*(1+bi*6),my+op*.75,mz,my+op+.004,mz-.035*w*(1+bi*6),my+op*.75]);fl(m,'#6a2c2a');g.save();g.clip(m);fl(ELL(mz,my+op+.008,.027*w,.02+op*.12),'#c4726a');g.restore();ink(m,.7)}
-    const T=RPB([mz-.016,my-.005-bi,mz+.015,my-.005-bi,mz+.013,my+.022-bi,mz-.012,my+.023-bi],.007,.002,4);if(q||mc>-.2){fl(T,'#f6ecd8');stk(T,.5)}
-    if(!q){const w=mw;stk(SO([mz-.056*w,my-.001-.019*mc,mz-.034*w,my-.001,mz-.006,my-.0055+.0035*mc,mz+.024*w,my-.001,mz+.054*w,my-.001-.023*mc]),.75)}}
-  const nx=lk*.075+(o.nx||0),ny=-.217+y+(o.sn||0)+ly*.045+(o.ny||0),gl=o.gl||0,N=ELL(nx,ny,.055+.012*gl,.0475+.006*gl);cel(N,'#e39c98',{sd:.018,sc:'#c67c7a',lw:.95});if(gl>.05)fl(ELL(nx,ny,.043*gl,.034*gl),rgba('#efbdb6',gl));fl(ELL(nx-.018,ny-.016,.017,.0095,-.35),'rgba(255,240,236,.85)');
-  // the carrot: he holds it by its tip, and his tooth sits on it
-  if(o.car){stk(SO([mz-.05,my-.016,mz-.02,my+.006,mz+.022,my+.006,mz+.056,my-.02]),.75);tf(mz-.196,my-.016+(o.nib||0)*.3,.98,()=>carrot(1),-1.62+(o.nib||0));const T=RPB([mz-.014,my-.012,mz+.014,my-.012,mz+.012,my+.012,mz-.011,my+.013],.007,.002,4);fl(T,'#f6ecd8');stk(T,.5)}
-  [-1,1].forEach(d=>{const ex=d*(.09-Math.max(0,d*lk-1)*.016)+lk*.055,ey=-.28+y+(d<0?.002:0)+ly*.03,k=d<0?o.eL??1:o.eR??1;if(o.gg||o.hp>.5)fl(shutEye(ex,ey,.043,.045,.014),EYEC);else if(o.bl||k<.1)fl(shutEye(ex,ey+.012,.041,-.029,-.012),EYEC);else moleEye(ex,ey,k,o.sl||0,o.es||1,d)});
-  // the tuft on his crown, then the helmet over it
-  const hx=-.02+lk*.03,hy=-.405+y+ly*.014,hr=-.13+lk*.05;
-  if(!lo)tf(hx,hy,.85,()=>tf(.1,.012,1,()=>{const T=SP([-.066,-.02,.04,-.03,.074,.004,.07,.046,.04,.066,.018,.05,-.012,.072,-.044,.05,-.06,.02]);fl(T,MOF.h);stk(T,.6,'#4a3a33');stk(SO([-.03,.016,-.022,.04,-.012,.06]),.5,MOF.d);stk(SO([.018,.012,.024,.034,.02,.05]),.5,MOF.d)}),hr);
-  tf(hx+(o.ht||0),hy-(o.hop||0)-(o.hh||0),.85,()=>moleHat(o,-hr-(o.hr||0)-(o.fr||0)),hr+(o.hr||0))},ga+(o.lean||0))}
-// his helmet with the candle on it. up: how far it is turned back, so that the flame stands upright however the helmet sits
+/* the town's mole is an animal: a barrel of fur without a neck, a head that is all snout, two small beads for eyes, and two broad digging hands turned outward, as only a mole has them.
+   No elbows, no fingers, no chest, no faces of a human being (Daniel, 26 December 2026: with those she was terrifying). She acts with what a mole has: the snout, the helmet (its brim is her brow), her hands and her weight, and calmly.
+   Her head is one solid thing. The snout is a cone that is really turned in space, so it is drawn right from every side: from us, from the side, looking up, looking down; and no part of her ever covers her nose.
+   A, her pose (MOB): up out of the hole · bx slides, ln leans · sq makes herself small and broad · yw where the snout points (-1 left, 0 at us, 1 right), pt up (-) or down (+), rl the head tilts, nl how far the snout stretches, fy how much higher (-) the head sits
+      el how far her eyes are open, hp 1: shut because she is happy · mo her mouth, sm its corner up or down · wk the whiskers rise · hs the helmet slides over her eyes, hh lifts, hr turns · gl her nose is flat against a pane
+   o: t clock · br breath · car a carrot in her mouth, nib how it wags · fv how much her haste pulls the flame down, fx the wind in it, ou how much of it is blown out, sk the smoke after that */
+const MFR={c:'#7a6053',d:'#58443a',l:'#977d6e',h:'#b09684',m:'#b3907f',ms:'#8f6f62',p:'#c4967a',pd:'#9d6f58',pl:'#d9b498',w:'#e0ceac',ws:'#bfa37e'},MHR=.158;
+// her head as it stands in space. pr(v): where a point [to the right, down, towards us] of it lies in the picture, z how near; F ahead, U up, S to her own side
+function moleHead(A,H){const a=A.yw*1.42,b=A.pt+.2*(1-Math.abs(A.yw)),ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),r=A.rl||0,cr=Math.cos(r),sr=Math.sin(r),F=[sa*cb,sb,ca*cb],U=[sa*sb,-cb,ca*sb],S=[ca,0,-sa];
+  const at=(f,u,s)=>{const x=F[0]*f+U[0]*u+S[0]*s,y=F[1]*f+U[1]*u+S[1]*s;return [H[0]+x*cr-y*sr,H[1]+x*sr+y*cr,F[2]*f+U[2]*u+S[2]*s]};return {at,F,U,S,b,roll:r+Math.atan2(U[0],-U[1])*(b<0?.96:.74)}}
+// part 1: only her body, 2: only her head (it hangs over the edge, in front of her hands), 0: all of her
+function drawMole(A,o,part=0){const br=o.br||0,gl=A.gl||0,jaw=A.mo||0;
+  g.save();g.translate(A.bx,0);g.rotate(A.ln);g.scale(1+.42*A.sq,1-A.sq);g.translate(0,-A.up);g.lineJoin='round';g.lineCap='round';
+  const k0=Math.abs(A.yw),H=[A.yw*.045,-.292+A.fy+br+Math.max(0,A.pt)*.035],B=moleHead(A,H),at=B.at,LW=OLW/K,in_=(p,fn)=>{g.save();g.clip(p);fn();g.restore()},
+    // the barrel follows the head; the fur stands off in locks at her cheeks and flanks, no two sides alike
+    w=y=>ease(clamp((-y-.04)/.2,0,1)),sg=A.yw<0?-1:1,X=(x,y)=>[x+H[0]*w(y)-(x*sg>.02?sg*.06*clamp(k0*2.4,0,1)*ease(clamp((-y-.19)/.07,0,1)):0),y+(H[1]+.292)*w(y)],p=new Path2D(),M=(x,y)=>p.moveTo(...X(x,y)),Q=(a,b,c,d)=>p.quadraticCurveTo(...X(a,b),...X(c,d)),C=(a,b,c,d,e,f)=>p.bezierCurveTo(...X(a,b),...X(c,d),...X(e,f));
+  M(-.225,.62);C(-.236,.2,-.242,.02,-.24,-.046);Q(-.232,-.088,-.21,-.118);Q(-.228,-.116,-.244,-.128);Q(-.216,-.165,-.194,-.21);Q(-.212,-.21,-.226,-.224);Q(-.196,-.242,-.174,-.272);C(-.174,-.384,-.1,-.442,0,-.442);C(.104,-.442,.176,-.384,.173,-.282);Q(.192,-.256,.215,-.241);Q(.202,-.226,.186,-.224);Q(.206,-.18,.234,-.15);Q(.22,-.136,.203,-.136);C(.232,-.08,.242,.08,.226,.62);p.closePath();p._bb=[-.26,-.46,.26,.4];
+  // the snout: spheres that grow smaller along its axis, a little turned up at the end. The lower jaw is another, short one
+  const L=.292*(1+A.nl),N=40,rd=u=>.039+.087*Math.pow(1-u,1.3),ax=u=>at(.035+(L-.035)*u,.02*u*u+.004*Math.sin(u*Math.PI)-.012,0),sn=[];for(let i=0;i<=N;i++){const u=i/N,c=ax(u);sn.push([c[0],c[1],rd(u),u])}
+  const jo=clamp(jaw*3.2,0,1),th=jaw*.78,JL=L*.56,jr=u=>lerp(.056,lerp(.027,.036,clamp(B.F[2]*1.2,0,1)),u)*(.6+.4*jo),jx=u=>{const f=JL*u;return at(.05+f*Math.cos(th),-.034-.018*jo-f*Math.sin(th),0)},jw=[];if(jo>.02)for(let i=0;i<=12;i++){const u=i/12,c=jx(u);jw.push([c[0],c[1],jr(u),u])}
+  const dot=(q,m=1)=>{g.beginPath();g.arc(q[0],q[1],q[2]*m,0,TAU)},run=(L_,from,lw)=>L_.forEach(q=>{const k=clamp((q[3]-from)/.3,0,1);if(k<=0)return;g.lineWidth=2*LW*lw*k;dot(q);g.stroke()});
+  if(o.rim){g.strokeStyle=OUT;run(jw,-1,.95);run(sn,o.rim<2?.1:-1,1);g.fillStyle=MFR.c;[...jw,...sn].forEach(q=>{if(o.rim<2&&q[3]<.16)return;dot(q);g.fill()});g.restore();return}
+  if(part<2){g.strokeStyle=OUT;g.lineWidth=OLW*2.05/K;g.stroke(p);fl(p,MFR.c);
+  in_(p,()=>{const c=g.createLinearGradient(-.24,0,.25,.04);c.addColorStop(0,rgba(MFR.l,.6));c.addColorStop(.36,rgba(MFR.l,0));c.addColorStop(.6,rgba(MFR.d,0));c.addColorStop(1,rgba(MFR.d,.95));g.fillStyle=c;g.fillRect(-1,-2,2,3);
+    if(PAINT){g.globalAlpha*=.24;g.fillStyle=brushPat();g.fill(p);g.globalAlpha/=.24}
+    rglow(H[0]+B.F[0]*.04,H[1]+.17,.19,MFR.d,.5);
+    // a few tufts of fur, each with a turn of its own
+    [[-.15,-.075,.3,1],[-.095,.01,.1,.85],[.04,-.035,-.1,1.1],[.13,.02,-.25,.9],[-.02,.1,.05,1],[-.155,-.185,.55,.8],[.1,-.1,-.3,.75]].forEach(([x,y,a,k])=>{const [u,v]=X(x,y);tf(u,v,k,()=>{const q=new Path2D();q.moveTo(-.03,-.015);q.quadraticCurveTo(-.027,.011,-.004,.017);q.quadraticCurveTo(-.009,.004,-.003,-.004);q.quadraticCurveTo(.003,.011,.025,.01);stk(q,.5,MFR.d)},a)})})}
+  if(part===1){g.restore();return}
+  // two beads. The one on the far side is there as long as the cone of her snout doesn't stand before it
+  const eye=s=>{const e=at(.082,.022,s*.092);if(e[2]<-.012)return;const c=clamp((e[2]+.012)/.05,.45,1),q=clamp(A.el,0,1),[x,y]=e,rx=.0245*c,ry=.0285,t=B.roll;
+      if(q<.14){tf(x,y,1,()=>{const v=A.hp>.5?-1:1,P=new Path2D();P.moveTo(-.034*c,-.006*v);P.quadraticCurveTo(0,.03*v,.034*c,-.007*v);stk(P,1.2,EYEC)},t*.6);return}
+      tf(x,y,1,()=>{const E=ELL(0,0,rx*(1+.1*(q-1)),ry*Math.min(1,.35+.65*q));fl(E,EYEC);fl(CIR(-rx*.28,-ry*.3,ry*.2),'rgba(255,246,232,.9)')},t*.6)},
+    far=A.yw>0?1:-1,
+    // the helmet sits low. It slides over the top of her head, never off it; when she looks up at us it is behind her snout
+    hat=()=>{const hs=A.hs*.8,h=at(MHR*.7*Math.sin(hs)-.02*clamp(-B.b*2,0,1),MHR*(.7*Math.cos(hs)+.04),0),r=B.roll+A.hr+hs*.8*B.F[0];tf(h[0],h[1]+.012-A.hh,.88,()=>moleHat(o,-r-A.ln),r)},back=B.b<-.16&&k0<.55;if(back)hat();
+  // the mouth: dark between the jaws, her one good tooth in it only when she opens it
+  if(jo>.02){run(jw,.25,.95);jw.forEach(q=>{g.fillStyle=mix(MFR.c,MFR.ms,ease(q[3]));dot(q);g.fill()})}
+  if(jo>.02){const up=v=>[v[0]+B.U[0]*.022,v[1]+B.U[1]*.022],P=[.08,.25,.42,.56,.64].map(u=>ax(u)),R=[.8,.55,.28,.05].map(u=>up(jx(u))),m=PL([...P,...R].flatMap(v=>[v[0],v[1]]));m.closePath();g.fillStyle=g.strokeStyle='#5a2725';g.lineWidth=lerp(.018,.075,clamp(B.F[2]*1.15,0,1))*jo;g.fill(m);g.stroke(m);
+    const t=at(L*.56,-.052,far*-.012*k0);if(jaw>.3)cel(RRc(t[0]-.0105,t[1]-.012,t[0]+.0105,t[1]+.018,.006),'#f3e8d0',{sd:0,lw:.6})}
+  g.strokeStyle=OUT;run(sn,.27,1);
+  // along the cone the fur gives way to bare skin: the shade first, then what the light from above reaches, then a lighter ridge
+  {const s_=u=>ease(clamp((u-.1)/.75,0,1)),col=q=>mix(MFR.c,MFR.m,s_(q[3])),A0=g.globalAlpha,al=q=>g.globalAlpha=A0*Math.min(1,Math.pow(q[3]/.46,2.1)),all=new Path2D();sn.forEach(q=>{all.moveTo(q[0]+q[2],q[1]);all.arc(q[0],q[1],q[2],0,TAU);al(q);g.fillStyle=mix(col(q),MFR.d,.5*ease(clamp(q[3]*2.6,0,1)));dot(q);g.fill()});
+    in_(all,()=>{sn.forEach(q=>{al(q);const w=ease(clamp((q[3]-.16)/.36,0,1));g.fillStyle=col(q);g.beginPath();g.arc(q[0]-.07*w*q[2],q[1]-.24*w*q[2],q[2]*(1-.04*w),0,TAU);g.fill()});g.globalAlpha=A0;sn.forEach(q=>{if(q[3]<.2)return;g.fillStyle=mix(col(q),MFR.pl,.24*ease((q[3]-.2)/.3)*(1-.5*(o.ou||0))*clamp(k0*2.2,0,1));g.beginPath();g.arc(q[0]-.2*q[2],q[1]-.52*q[2],q[2]*.36,0,TAU);g.fill()});
+      if(PAINT){g.globalAlpha*=.16;g.fillStyle=brushPat();g.fillRect(-1,-1,2,2);g.globalAlpha/=.16}})}
+  // the line of her mouth, low on the snout; it runs out in the cheek with the smallest of curls
+  [-1,1].forEach(s=>{const P=[];for(let i=0;i<=8;i++){const u=lerp(.93,.36,i/8),f=.035+(L-.035)*u,y=lerp(2.62,2.32,i/8),q=at(f,.02*u*u-.012+Math.cos(y)*rd(u)*.98+A.sm*(i>3?.0011*(i-3)**2:-.002),s*Math.sin(y)*rd(u)*.98);if(q[2]>=(f*B.F[2])-.002)P.push(q[0],q[1])}if(P.length>7)stk(SO(P),.55)});
+  // whiskers stand straight out to both sides: from the side they point at us, and nothing of them is in the way
+  [-1,1].forEach(s=>{const z=clamp((Math.abs(B.S[0])-.93)/.05,0,1)*clamp((.5-Math.abs(A.pt))/.14,0,1);for(const [f,u,l0,a] of [[.84,-.002,.13,.0],[.78,-.016,.118,.24]]){const l=l0*(.55+.45*z),q=at(L*f,u,s*rd(f)*.95),e=at(L*f-l*.12,u-l*a+A.wk*.045,s*(rd(f)+l)),c=at(L*f,u-l*a*.3+.012+A.wk*.03,s*(rd(f)+l*.5));if(e[2]<L*f*B.F[2]-.03||z<.5)continue;stk(SO([q[0],q[1],c[0],c[1],e[0],e[1]]),.4,'#33241d')}});
+  {const e=at(.082,.022,far*.092);if(!sn.some(q=>q[3]>=.42&&Math.hypot(e[0]-q[0],e[1]-q[1])<q[2]+.004))eye(far);eye(-far)}
+  if(o.car){const q=at(L*.82,-.05,0);tf(q[0]-.19,q[1]+.012+(o.nib||0)*.3,.98,()=>carrot(1),-1.62+(o.nib||0));const t=at(L*.8,-.043,0);cel(RRc(t[0]-.011,t[1]-.01,t[0]+.011,t[1]+.018,.005),'#f3e8d0',{sd:0,lw:.6})}
+  if(!back)hat();
+  // the nose: round and wet, always in front. It does most of the talking
+  {const n=at(L+.012,.024,0),R=.0405;cel(ELL(n[0],n[1],R+.012*gl,R*.93+.006*gl),'#dd9690',{sd:.014,sc:'#b8746f',lw:.95});if(gl>.05)fl(ELL(n[0],n[1],.032*gl,.025*gl),rgba('#efbdb6',gl));fl(ELL(n[0]-.013,n[1]-.014,.0135,.0085,-.4),'rgba(255,240,236,.9)')}
+  g.restore()}
+// the candle on her helmet lights the wall of the burrow behind her, so that she never stands brown on black
+function moleBack(x,A,o,y0){const q=(1-(o.ou||0))*(1-.5*(o.fv||0))*clamp(1-y0*1.4,0,1);if(q<.03)return;g.save();g.clip(burrowP());rglow(x+A.bx+A.yw*.04,-.4-A.up+y0,.5,'#a8683a',.5*q);rglow(x+A.bx,-.5-A.up+y0,.24,'#dc9a52',.26*q);g.restore()}
+// the carrot that is hers, nearly as long as she is: she has it across her chest, right under her chin, and hooks her claws over it; returns its outline. d: the miner's side, there are its leaves; ct 1: upright, for the way through the hole
+function moleHug(A,y0,d,ct,bt){const X=A.bx+d*(.012+.12*ct),Y=y0-.158-A.up*.85+.03*ct+A.cd,r=lerp(-.12,-1.38,ct)*d,all=new Path2D(),V=[],T=new DOMMatrix().translate(X,Y).rotate(r*180/Math.PI).scale(1.24).scale(d,1);let C;tf(X,Y,1.24,()=>{g.scale(d,1);
+  [[.0,.115,-.5],[.012,.14,-.12],[-.012,.125,.3],[-.02,.09,.68]].forEach(([y,l,a],i)=>{const c=Math.cos(a),n=Math.sin(a),W=(u,w)=>[.185+u*l*c-w*n,y*.8+u*l*n+w*c];const q=SP([...W(-.1,-.012),...W(.35,-.03),...W(.62,-.022),...W(.78,-.03),...W(1,.002),...W(.76,.03),...W(.58,.02),...W(.32,.028),...W(-.1,.012)]);V.push(q);cel(q,i%2?'#86a04c':'#738f42',{sd:.014,dx:-.4,lw:.8/1.24})});
+  // where she has bitten there is nothing left of it: what stands behind shows through the gap, and the carrot is paler inside
+  const q=new Path2D(),u=new Path2D();g.save();if(bt){q.moveTo(.044,-.0605);q.quadraticCurveTo(.044,-.026,.07,-.031);q.quadraticCurveTo(.082,-.008,.106,-.021);q.quadraticCurveTo(.134,-.024,.134,-.0665);u.rect(-1,-1,2,2);u.addPath(q);u.lineTo(.134,-.12);u.lineTo(.044,-.12);u.closePath();g.clip(u,'evenodd')}
+  C=SP([.196,-.038,.202,.012,.18,.054,.12,.064,.02,.05,-.1,.03,-.205,.008,-.232,-.004,-.21,-.016,-.1,-.04,.02,-.058,.12,-.066,.176,-.058]);cel(C,'#e58c36',{sd:.032,dx:-.1,sc:'#bd6526',lw:.95/1.24});g.save();g.clip(C);fl(SP([.16,-.05,.05,-.05,-.12,-.026,-.12,-.02,.05,-.036,.15,-.034]),rgba('#f8bd74',.75));g.restore();
+  [[.128,-.066,.118,-.034],[.066,.058,.07,.022],[.022,-.058,.016,-.032],[-.05,.04,-.045,.012],[-.105,-.038,-.108,-.018],[-.152,.018,-.15,.002]].forEach(([a,b,c,e])=>stk(SO([a,b,(a+c)/2+.006,(b+e)/2,c,e]),.45,'#9c4f1c'));
+  if(bt){g.save();g.clip(C);g.strokeStyle='#f9c47e';g.lineWidth=.024;g.stroke(q);g.restore()}g.restore();if(bt)stk(q,.95/1.24)},r);[...V,C].forEach(q=>all.addPath(q,T));return all}
+// her helmet with the candle on it. up: how far it is turned back, so that the flame stands upright however the helmet sits
 function moleHat(o,up){const hm=new Path2D();hm.moveTo(-.182,.004);hm.bezierCurveTo(-.186,-.085,-.12,-.13,-.012,-.134);hm.bezierCurveTo(.1,-.138,.178,-.09,.182,.0);hm.quadraticCurveTo(0,.045,-.182,.004);hm.closePath();hm._bb=[-.186,-.136,.184,.03];
   cel(hm,'#a59c90',{sd:.05,dx:-.5,sc:'#7e766c'});g.save();g.clip(hm);fl(ELL(-.095,-.078,.03,.018,-.65),'rgba(216,208,196,.55)');fl(SP([.075,-.098,.102,-.104,.128,-.08,.12,-.055,.092,-.062]),'#877e73');g.restore();stk(SO([.074,-.098,.086,-.07,.122,-.054]),.55,'#6a6158');
   cel(SP([-.216,-.014,-.12,.01,0,.02,.12,.01,.216,-.016,.224,.006,.13,.036,0,.047,-.13,.037,-.224,.01]),'#8f867b',{sd:.008,lw:.95});
   const cx=-.012,cy=-.128;cel(SP([cx-.054,cy+.014,cx-.034,cy-.014,cx+.034,cy-.014,cx+.054,cy+.012,cx+.046,cy+.036,cx+.03,cy+.026,cx+.014,cy+.044,cx-.004,cy+.026,cx-.034,cy+.032]),'#e9dcbc',{sd:.012,lw:.75});
   cel(SP([cx-.024,cy-.05,cx-.008,cy-.058,cx+.014,cy-.052,cx+.025,cy-.044,cx+.026,cy+.002,cx,cy+.01,cx-.026,cy+.002]),'#efe4ca',{sd:.012,dx:-.4,lw:.8});
-  tf(cx+.002,cy-.054,1,()=>{const T=o.t||0,fx=o.fx||0,fk=Math.sin(T*13)*.006+Math.sin(T*7.7)*.004+fx,q=1-(o.fv||0)-Math.min(.3,Math.abs(fx)*5);stk(SO([0,.004,.001,-.014]),.55);lglow(0,-.035,.2,'#e8a050',.34);fl(SP([fk*.4-.018,-.018,fk,-.018-.06*q,fk*.4+.018,-.018,0,-.004]),'#eeb04e');fl(ELL(fk*.5,-.02,.008,.0135*Math.min(1,q)),'#fff3cc')},up)}
-// his hand: a digger's broad palm, four short fingers and pale claws, all under one outline. Hanging over an edge, or up in the air (then he shows the palm)
-function molePaw(x,y,r,up,v){tf(x,y,1.04,()=>{const f=up?-1:1,w=OLW/K,F=(up?[[-.047,.024,.34],[-.0165,.036,.11],[.0165,.036,-.11],[.047,.024,-.34]]:v?[[-.045,.02,.2],[-.0145,.033,.05],[.0165,.03,-.1],[.047,.018,-.3]]:[[-.047,.018,.3],[-.0165,.03,.1],[.0145,.033,-.05],[.045,.021,-.2]]).map(([a,l,q])=>{const s=-Math.sin(q),c=Math.cos(q)*f,x1=a+s*l,y1=.012*f+c*l,C=PL([x1-.0105,y1+.002*f,x1+s*.027,y1+c*.027,x1+.0105,y1+.002*f],1);C.closePath();return {a,x1,y1,C}}),
-    palm=SP([-.062,-.02*f,-.04,-.052*f,.0,-.06*f,.04,-.052*f,.062,-.02*f,.056,.02*f,.0,.03*f,-.056,.02*f]),fingers=k=>{const p=new Path2D();F.forEach(q=>{p.moveTo(q.a,-.004*f);p.lineTo(q.x1,q.y1)});g.lineCap='round';g.lineWidth=k;g.stroke(p)};
-  g.strokeStyle=OUT;g.lineJoin='round';g.lineWidth=w*1.5;g.stroke(palm);g.lineWidth=w*1.35;F.forEach(q=>g.stroke(q.C));fingers(.031+w*1.5);
-  F.forEach(q=>fl(q.C,'#f3e6cf'));g.strokeStyle='#dfa79c';fingers(.031);fl(palm,'#dfa79c');g.save();g.clip(palm);rglow(-.016,-.03*f,.06,'#efc0b4',.8);rglow(.04,.03*f,.06,'#c98a80',.5);g.restore();
-  if(up)fl(ELL(0,.004,.026,.02),'#edbdb0');[-.0305,0,.0305].forEach(a=>stk(SO([a*1.02,.008*f,a*1.12,.022*f,a*1.2,.034*f]),.5,'#8e4f48'))},r||0)}
+  tf(cx+.002,cy-.054,1,()=>{const T=o.t||0,fx=o.fx||0,fk=Math.sin(T*13)*.006+Math.sin(T*7.7)*.004+fx,q=(1-(o.fv||0)-Math.min(.3,Math.abs(fx)*5))*(1-(o.ou||0));stk(SO([0,.004,.001,-.014]),.55);
+    // blown out: a thread of smoke
+    if(o.sk>.02)stk(SO([0,-.018,.012+.006*Math.sin(T*3),-.06,-.008+.012*Math.sin(T*3-1),-.11,.014+.02*Math.sin(T*3-2),-.17]),.6,rgba('#cfc6b8',.75*o.sk));
+    if(q<.08)return;lglow(0,-.035,.2,'#e8a050',.34*(1-(o.ou||0)));fl(SP([fk*.4-.018,-.018,fk,-.018-.06*q,fk*.4+.018,-.018,0,-.004]),'#eeb04e');fl(ELL(fk*.5,-.02,.008,.0135*Math.min(1,q)),'#fff3cc')},up)}
+// her digging hand, the thing one knows a mole by: broader than long, turned outward, with thick blunt claws. We see its back. x, y the middle of the palm; a: its turn (0: the claws hang straight down, -1.57: they point away from her), d: -1 the left one, sp: how far the claws spread
+function molePaw(x,y,a,d,sp){tf(x,y,1.06,()=>{g.scale(d,1);
+  [[-.07,-.006,.5,.066,.0225],[-.0265,.018,.17,.08,.024],[.0205,.02,-.12,.078,.024],[.066,-.002,-.46,.062,.0225]].forEach(([X,Y,q,l,b])=>{const s=Math.sin(q*sp),c=Math.cos(q*sp),m=(u,w)=>[X-s*l*u+c*w,Y+c*l*u+s*w],p=new Path2D();p.moveTo(...m(-.5,-b));p.bezierCurveTo(...m(.3,-b*1.05),...m(.8,-b*.95),...m(1,-b*.3));p.quadraticCurveTo(...m(1.06,b*.35),...m(.92,b*.62));p.bezierCurveTo(...m(.7,b*.95),...m(.3,b*1.02),...m(-.5,b));p.closePath();fl(p,MFR.w);g.save();g.clip(p);const e=new Path2D();e.moveTo(...m(-.5,b*.2));e.quadraticCurveTo(...m(.5,b*.35),...m(1.1,b*.1));e.lineTo(...m(1.1,b*2));e.lineTo(...m(-.5,b*2));e.closePath();fl(e,MFR.ws);g.restore();ink(p,.78)});
+  cel(SP([-.1,-.03,-.086,-.074,-.036,-.092,.036,-.09,.088,-.07,.1,-.026,.09,.012,.062,.03,.042,.022,.02,.04,-.004,.034,-.028,.04,-.048,.024,-.07,.028,-.094,.008]),MFR.p,{sd:.03,dx:-.35*d,sc:MFR.pd,lw:.95});rglow(-.02,-.05,.06,MFR.pl,.7)},a)}
+// the short thick arm from her shoulder S to the hand at H: one tube of fur without an elbow, and a ragged hem of it over the root of the hand, never further. Where it grows out of her side there is no line. R: gathers where arm and hand are.
+// over: what she holds in her arms (its outline). Then the arm is painted twice: all of it behind the thing (over 1), and its lower half with the hem before it, with a line only where it lies on the thing
+function moleLimb(S,H,a,d,R,over){const front=over&&over!==1,c=Math.cos(a),n=Math.sin(a),W=(x,y)=>[H[0]+x*c-(y-.08)*n,H[1]+x*n+(y-.08)*c],E=W(0,-.052),m=[(S[0]+E[0])/2+d*.035,Math.min(S[1],E[1])+.3*Math.abs(S[1]-E[1])-.012],N=16,D=[],all=new Path2D(),out=new Path2D();
+  for(let i=front?9:0;i<=N;i++){const u=i/N,v=1-u,q=[v*v*S[0]+2*u*v*m[0]+u*u*E[0],v*v*S[1]+2*u*v*m[1]+u*u*E[1],lerp(.066,.054,u)];D.push(q);all.moveTo(q[0]+q[2],q[1]);all.arc(...q,0,TAU)}
+  const dot=(q,x=0,y=0,k=1)=>{g.beginPath();g.arc(q[0]+x*q[2],q[1]+y*q[2],q[2]*k,0,TAU)},hem=p=>{p.lineTo(...W(.073,-.032));[[.075,.0,.056,.022],[.038,.014,.03,.004],[.022,.034,-.006,.04],[-.024,.024,-.028,.008],[-.044,.025,-.062,.021],[-.077,-.002,-.073,-.034]].forEach(k=>p.quadraticCurveTo(...W(k[0],k[1]),...W(k[2],k[3])));return p},
+    f=new Path2D(),z=new Path2D();f.moveTo(...W(.052,-.085));hem(f);f.lineTo(...W(-.052,-.085));f.closePath();
+  out.rect(-3,-3,6,6);out.moveTo(...W(.13,-.032));hem(out);[[-.13,-.034],[-.13,.25],[.13,.25]].forEach(q=>out.lineTo(...W(...q)));out.closePath();
+  g.save();g.clip(out,'evenodd');g.save();if(front)g.clip(over);g.strokeStyle=OUT;D.forEach(q=>{const k=front?1:clamp((Math.hypot(q[0]-S[0],q[1]-S[1])-.03)/.06,0,1);if(k<=0)return;g.lineWidth=2*OLW/K*.95*k;dot(q);g.stroke()});g.restore();
+  const lo=mix(MFR.c,MFR.d,.55),hi=mix(MFR.c,MFR.l,.18);g.fillStyle=lo;g.fill(all);fl(f,lo);
+  g.save();g.beginPath();{const q=new Path2D(all);g.clip(q)}g.fillStyle=hi;D.forEach(q=>{dot(q,-.12,-.2,.95);g.fill()});g.restore();g.save();g.clip(f);tf(-.008,-.012,1,()=>fl(f,hi));g.restore();g.restore();
+  if(over===1)return;z.moveTo(...W(.073,-.032));stk(hem(z),.85);if(R){R.addPath(all);R.moveTo(H[0]+.095,H[1]);R.arc(H[0],H[1],.095,0,TAU)}}
 // a carrot, crown up at (0,0), its point down; the crown's leaves
 function carrot(leaf){if(leaf)[[-.055,-.13,-.35],[.05,-.14,.3],[0,-.17,0]].forEach(([x,y,k])=>cel(SP([0,.0,x*.55-.022,y*.55,x,y,x*.6+.026,y*.5]),'#7f9a4c',{sd:.012,dx:-.4,lw:.75}));
   cel(SP([-.046,.0,0,-.018,.046,.0,.038,.07,.012,.165,-.012,.165,-.038,.07]),'#d98842',{sd:.02,dx:-.5,sc:'#b86a30',lw:.8});stk(SO([-.03,.045,-.004,.05]),.4,'#a85e2a');stk(SO([.004,.09,.024,.086]),.4,'#a85e2a')}
@@ -2926,7 +2963,7 @@ function footMole(st){
     dirtFringe(-1.04,.56,.075,73,.024,MSOIL);return}
   if(st==='post'){dirtLap(-1.62,-1.36,.035,.055,74,{c:MSOIL,hi:.05,ft:.03});return}}
 /* ---------- the MOLE DEN: one round hill of earth under a turf roof. A round door, a porthole window, a stone-ringed burrow on the left and
-   a carrot bed on the right; every piece has its own place. The mole lives in all of them (moleNow says where he is) ---------- */
+   a carrot bed on the right; every piece has its own place. The mole lives in all of them (moleNow says where she is) ---------- */
 const MDN={bx:-.76,hw:.31,hh:.66,dx:.16,dy:-.45,wx:.785,wy:-.545,wr:.122,cx:1.0};
 const mdE=(a,f)=>[1.34*f*Math.cos(a),-1.32*f*Math.pow(Math.max(0,Math.sin(a)),.85)];
 function bMole(){
@@ -2957,97 +2994,87 @@ function bMole(){
     stk(SO([-.1,-.525,-.1,-.7,-.12,-.765]),.6,'rgba(60,20,14,.6)');cel(CIR(-.145,-.62,.016),'#c9a24a',{sd:0,lw:.55})});footMole('post')}
 const burrowP=()=>{const p=new Path2D(),n=24;for(let i=0;i<=n;i++){const a=i/n*Math.PI,x=MDN.bx+Math.cos(a)*MDN.hw,y=.01-Math.pow(Math.max(0,Math.sin(a)),.78)*MDN.hh;i?p.lineTo(x,y):p.moveTo(x,y)}p.closePath();p._bb=[MDN.bx-MDN.hw,-MDN.hh,MDN.bx+MDN.hw,.02];return p};
 function moleGlass(){const c=CIR(MDN.wx,MDN.wy,MDN.wr);fl(c,'#a7c0bf');g.save();g.clip(c);fl(PL([MDN.wx-.14,MDN.wy+.05,MDN.wx+.02,MDN.wy-.14,MDN.wx+.08,MDN.wy-.14,MDN.wx-.1,MDN.wy+.12]),'rgba(255,255,255,.4)');g.restore();stk(c,.85)}
-// where the mole is right now: his spot (b burrow, c carrot bed, w window), how far up he is (0..1), how long he has been up, and if he giggles.
-// He peeks out by himself now and then. Tapped, he giggles, ducks and pops up somewhere else; found three times running, he gives in
+// where the mole is right now: her spot (b burrow, c carrot bed, w window), how far up she is (0..1), how long she has been up, and if she giggles.
+// She peeks out by herself now and then. Tapped, she giggles, ducks and pops up somewhere else; found three times running, she gives in
 const MSP={b:[MDN.bx,.76],c:[MDN.cx,.76],w:[MDN.wx,.77]},MNEXT={b:'c',c:'w',w:'b'},MBX=35.7,
-  // he never comes up where the miner stands in front of him
+  // she never comes up where the miner stands in front of her
   moleHid=k=>!window.__hideP&&Math.abs(P.x-(MBX+MSP[k][0]))<.64,moleSpot=k=>moleHid(k)?['b','w','c'].find(q=>!moleHid(q))||k:k;
 function moleNow(){const now=TI.now(),m=TI.ml,ob=x=>1+2.7*(x-1)**3+1.7*(x-1)**2,dn=(q,d)=>{const v=clamp(q/d,0,1);return {pk:1-v*v,dn:v}};
-  // by himself he first looks over the edge, to one side and to the other, before he comes up (at the window he is simply there)
+  // by herself she first looks over the edge, to one side and to the other, before she comes up (at the window she is simply there)
   if(!m){const c=(now+3-(TI.mlE||0))/9,n=Math.floor(c),f=(c-n)*9;if(TI.mlN!==n){TI.mlN=n;TI.mlS=moleSpot(n%3===2?'w':'b')}const r={sp:TI.mlS,idle:1};
     if(r.sp==='w')return {...r,e:f,...(f<.4?{pk:ob(f/.4)}:f<3.1?{pk:1}:dn(f-3.1,.35))};
     const e=f-1.3,q=1-clamp(f/.3,0,1);if(e<0)return {...r,e,pk:.79*(1-q*q*q),pe:f<.5?0:f<.82?-ease(clamp((f-.5)/.16,0,1)):-1+1.9*ease(clamp((f-.82)/.2,0,1)),bl:f>.84&&f<.96};
     return {...r,e,...(e<.35?{pk:.79+.21*ob(e/.35)}:e<2.9?{pk:1}:dn(e-2.9,.35))}}
-  // he is wanted somewhere else: he ducks, and up he comes over there
+  // she is wanted somewhere else: she ducks, and up she comes over there
   if(m.nx){const q=now-m.nt,e=now-m.t0;if(q<0)return {sp:m.sp,pk:e<.4?ob(e/.4):1,e,tk:m.tk0};if(q<.2){const r=dn(q,.2);return {sp:m.sp,...r,pk:r.pk*m.np,e:9,tk:m.tk0}}if(q<.24)return {sp:m.sp,pk:0,e:9};TI.ml=q<1.5?m.nx:null;if(TI.ml)snd('pop',.55);return moleNow()}
   if(m.gg!==undefined){const q=now-m.gg,kt=m.tk&&(m.tk.cu||m.tk.c<m.tk.T)?m.tk:null;if(q<.7)return {sp:m.sp,pk:1,e:now-m.t0,gg:q,tk:kt};if(q<.95)return {sp:m.sp,...dn(q-.7,.25),e:9,gg:q,tk:kt&&kt.cu?kt:null};if(q<1.25)return {sp:m.sp,pk:0,e:9};
     const n=m.n+1;TI.ml={sp:moleSpot(n>=3?'b':MNEXT[m.sp]),t0:now,n:n>=3?0:n};if(n<3){snd('pop',.8);snd('mole')}else moleAct(pick(['f1','f2','f3']),1);return {sp:TI.ml.sp,pk:0,e:0,tk:TI.ml.tk}}
   const e=now-m.t0,k=m.tk;if(k){if(k.str&&k.c<k.E&&!(TSAY&&TSAY.mt===k))moleHush(k);if(k.c<k.T)return {sp:m.sp,pk:e<.4?ob(e/.4):1,e,tk:k};if(k.c<k.T+k.dv)return {sp:m.sp,...dn(k.c-k.T,k.dv),e,tk:k};m.tk=null;m.T=k.dv?e-1:e}const T=m.T||4;
   if(e<T)return {sp:m.sp,pk:e<.4?ob(e/.4):1,e};if(e<T+.35)return {sp:m.sp,...dn(e-T,.35),e};TI.ml=null;TI.mlE=now-2.5-9*Math.floor((now+3-(TI.mlE||0))/9);return {sp:m.sp,pk:0,e:9}}
-// his helmet only lies on his head: it flies on for a moment when he stops at the top, and stays behind when he ducks
+// her helmet only lies on her head: it flies on for a moment when she stops at the top, and stays behind when she ducks
 const moleHop=(e,d)=>d?.05*Math.sin(Math.PI*Math.min(1,d*1.3)):e>.16&&e<.42?.03*Math.sin(Math.PI*(e-.16)/.26):e>.42&&e<.56?.012*Math.sin(Math.PI*(e-.42)/.14):0;
 function moleTap(wx,above){const s=moleNow(),x=wx-MBX,[sx]=MSP[s.sp],now=TI.now(),near=(k)=>k==='w'?Math.hypot(x-MDN.wx,above+MDN.wy)<.24:Math.abs(x-MSP[k][0])<.34&&above>-.15&&above<.72;
   if(s.pk>.35&&near(s.sp)){if(s.gg===undefined&&!(TI.ml&&TI.ml.nx)){petA('mole');snd('mtlk',.9,1,MBX+sx,0,MVO.hihi[0]);if(TSAY&&TSAY.k==='mole')TSAY=null;const m=TI.ml||{sp:s.sp,t0:now-1,n:0};if(m.tk)moleHush(m.tk);m.gg=now;TI.ml=m}return true}
   if(!near('b'))return false;if(TI.ml&&s.pk>0){snd('tock',.8);return true}
   petA('mole');snd('mole');TI.ml={sp:moleSpot('b'),t0:now,n:0};return true}
-/* ---------- the mole talks: what he means is acted out, never written ---------- */
-// his hand in any shape and turned to any side (molePaw is the same hand resting or waving). a: 0 it hangs with its fingers down, PI they point up, in between they turn in front of him;
-// d: -1 the left one, mirrored. H: for each of the four fingers where it grows, how long it is, how it spreads and how much claw it shows; then how much of the palm we see, and how broad the hand looks from here
-const MOH={r:[-.045,.02,.2,1,-.0145,.033,.05,1,.0165,.03,-.1,1,.047,.018,-.3,1,0,1],// at rest over an edge
-  o:[-.047,.024,.34,1,-.0165,.036,.11,1,.0165,.036,-.11,1,.047,.024,-.34,1,1,1],// open, its palm to us
-  p:[-.047,.004,.1,.15,-.019,.007,0,.15,.01,.007,0,.15,.045,.07,-.02,1,0,.9],// the first finger points: the one at the edge of his hand
-  f:[-.043,.005,.1,.15,-.015,.007,0,.15,.015,.007,0,.15,.043,.004,-.1,.15,0,.94],// closed round something
-  s:[-.041,.028,.02,1,-.0135,.037,0,1,.0145,.036,0,1,.041,.026,-.02,1,0,.98],// flat, its fingers side by side
-  e:[-.041,.036,.02,.9,-.0135,.045,0,.9,.0145,.045,0,.9,.041,.037,-.02,.9,0,.6]};// flat, seen from its edge
-function moleHand(x,y,a,d,H){tf(x,y,1.04,()=>{const w=OLW/K,pm=H[16],fw=H[17]*d,F=[0,4,8,12].map(i=>{const b=H[i]*fw,l=H[i+1],q=H[i+2]*d,k=H[i+3],s=-Math.sin(q),c=Math.cos(q),x1=b+s*l,y1=.012+c*l,C=PL([x1-.0105*c,y1+.002-.0105*s,x1+s*.027*k,y1+c*.027*k,x1+.0105*c,y1+.002+.0105*s],1);C.closePath();return {b,x1,y1,C,k}}),
-    palm=SP([-.062,-.02,-.04,-.052,.0,-.06,.04,-.052,.062,-.02,.056,.02,.0,.03,-.056,.02].map((v,i)=>i%2?v:v*Math.abs(fw))),fingers=k=>{const p=new Path2D();F.forEach(q=>{p.moveTo(q.b,-.004);p.lineTo(q.x1,q.y1)});g.lineCap='round';g.lineWidth=k;g.stroke(p)};
-  g.strokeStyle=OUT;g.lineJoin='round';g.lineWidth=w*1.5;g.stroke(palm);g.lineWidth=w*1.35;F.forEach(q=>q.k>.3&&g.stroke(q.C));fingers(.031+w*1.5);
-  F.forEach(q=>q.k>.3&&fl(q.C,'#f3e6cf'));g.strokeStyle='#dfa79c';fingers(.031);fl(palm,'#dfa79c');g.save();g.clip(palm);const c=Math.cos(a),s=Math.sin(a*d);rglow(-.016*c-.03*s,.016*s-.03*c,.06,'#efc0b4',.8);rglow(.04*c+.03*s,-.04*s+.03*c,.06,'#c98a80',.5);g.restore();
-  if(pm>.02)fl(ELL(0,-.004,.026,.02),rgba('#edbdb0',pm));[-.0305,0,.0305].forEach(x=>{const e=.012+Math.min(...F.map(q=>q.y1-.012))*.9;stk(SO([x*1.02*fw,.008,x*1.12*fw,Math.min(.022,.008+e*.5),x*1.2*fw,Math.min(.034,.012+e)]),.5,'#8e4f48')})},a*d)}
-// his arm, one drawn shape of one length from the shoulder to the hand; its upper half lies behind his head, the lower one in front of it
-const MAL=[.18,.185],MAR=[.045,.043,.039,.036,.03];
-function moleArm(S,W,b){const [E,H]=ik2(S,W,MAL[0],MAL[1],b||1e-3),L=limbShape(S,E,H,MAR),line=o=>{g.lineWidth=OLW*1.42/K;g.strokeStyle=OUT;g.lineJoin='round';g.lineCap='round';g.stroke(o)},c='#7a665c',
-    gr=(p,q,a,b_)=>{const r=g.createLinearGradient(p[0],p[1],q[0],q[1]);r.addColorStop(.1,a);r.addColorStop(.9,b_);return r};
-  return {H,E,S,up(){line(L.o1);const q=gr(S,E,MOF.d,c);fl(L.f1,q);fl(L.f0,q)},low(){line(L.o2);fl(L.f2,c)}}}
-// the pose of his body and head; every number is 0 (or 1) as long as he only looks out of his hole:
-// up out of the hole · bx,ln his body slides, leans · sq he makes himself small · sh shoulders up · hx,hy,ti his head goes, tilts · lk where he looks, lm how much of it is at the miner · tr he trembles · sw he sways · cr he holds a carrot · dg he digs, so that soil flies · gl his nose is flat against the pane · the rest as in drawMole
-const MOB={up:0,bx:0,ln:0,sq:0,sh:0,hx:0,hy:0,ti:0,lk:0,lm:1,ly:0,eL:1,eR:1,sl:0,es:1,hp:0,mc:1,mo:0,mw:1,nx:0,ny:0,wk:0,ck:0,hr:0,hh:0,ht:0,vs:0,tr:0,sw:0,cr:0,dg:0,gl:0,arm:0};
-// where a point of his body (x,y from his neck) and of his head stand, 0,0 is the middle of the edge he leans on; y0: how deep he still is
-function moleMap(A,y0){const cB=Math.cos(A.ln),sB=Math.sin(A.ln),cH=Math.cos(A.ti),sH=Math.sin(A.ti),qx=1+.5*A.sq,qy=1-A.sq,by=.2-A.up+y0,
-    body=(x,y)=>{const X=x*qx,Y=(y-.2)*qy;return [A.bx+X*cB-Y*sB,by+X*sB+Y*cB]};return {body,head:(x,y)=>{const Y=y+.05;return body(A.hx+x*cH-Y*sH,A.hy-.05+x*sH+Y*cH)},qx,qy,by}}
-// all of him. A: his pose, A.a: his two arms [x,y,turn,bend,...hand]; o: what drawMole wants to know. It gives back what stands behind the edge (in) and what reaches over it (out)
-function moleBust(A,o,y0,dv){const {body,qx,qy,by}=moleMap(A,y0),
-    R=[-1,1].map((d,i)=>{const a=A.a[i],S=body(d*.176,-.035-.05*A.sh),t=a[2],m=moleArm(S,[a[0]+d*Math.sin(t)*.036,a[1]-Math.cos(t)*.036],a[3]*d);return {d,a,m,P:[m.H[0]-d*Math.sin(t)*.036,m.H[1]+Math.cos(t)*.036]}});
-  // whatever is behind the edge is drawn there; when he dives his paws go under with him, unless they lie on the edge: then they slide off it
-  const bh=r=>r.a[22]>.02||dv&&r.a[23]<.6,paw=r=>moleHand(r.P[0],r.P[1],r.a[2],r.d,r.a.slice(4,22));
-  return {R,in(){const up=A.up>.004||A.sh||A.arm;g.save();g.translate(A.bx,by);g.rotate(A.ln);g.scale(qx,qy);g.translate(0,-.2);
-      const T=SP([-.2,.36,-.243,.2,-.23,.05,-.176,-.075-.045*A.sh,0,-.12,.176,-.075-.045*A.sh,.23,.05,.243,.2,.2,.36]);cel(T,MOF.d,{sd:.03,dx:-.4});
-      if(up){g.save();g.clip(T);fl(SP([-.09,-.02,0,-.04,.09,-.02,.128,.1,.11,.34,-.11,.34,-.128,.1]),mix(MOF.d,MOF.m,.42));g.restore()}g.restore();
-      if(up)R.forEach(r=>r.m.up());
-      g.save();g.translate(A.bx,by);g.rotate(A.ln);g.scale(qx,qy);g.translate(A.hx,A.hy-.25);g.rotate(A.ti);g.translate(0,.05);drawMole({...o,...A,bd:1,fr:A.ln+A.ti,lk:o.lk*A.lm+A.lk});g.restore();
-      if(A.prop)A.prop(R);if(up)R.forEach(r=>{r.m.low();if(bh(r))paw(r)})},
-    out(){R.forEach(r=>{if(!bh(r))paw(r)})}}}
-// his poses one after another. K: [when, how long, pose, how], in seconds: each begins where the one before has brought him, so nothing ever jumps. ey: how much higher the edge is here than at the burrow
-// A pose names only what changes. L and R are his arms (0: back on the edge): [x to the outside, y, of what (0 the edge, 1 his body, 2 his head; 3 and 4 the same as 0 and 1, but behind the edge), turn, bend, hand]
-const MEZ=[ease,u=>1-(1-u)**3,u=>1+2.7*(u-1)**3+1.7*(u-1)**2,u=>u*u*u],MRST=[.16,-.035,0,.06,-1,'r'];
-function moleAt(K,c,y0,rest,S,lite,ey=0){const R0=rest||MRST,Z={...MOB,L:R0,R:R0},P=S?{...MOB,...S,prop:0}:{...MOB},at=(t,d,e)=>MEZ[e|0](clamp((c-t)/d,0,1));
+/* ---------- the mole talks: what she means is acted out, never written ---------- */
+// her pose. Every number is 0 (or what stands here) as long as she only leans on the edge of her hole. ym: how much of the snout's direction is the miner, yw: what comes to that · tr she trembles · cr she holds a carrot · dg she digs, so that soil flies · ou her candle is out · st steam rises round her; zz the slow breath of sleep · ct the carrot stands upright, cd she holds it lower · un her head is down behind the edge, too; the rest as in drawMole
+const MOB={up:0,bx:0,ln:0,sq:0,yw:0,ym:1,pt:.05,rl:0,nl:0,fy:0,el:1,hp:0,sm:0,zz:0,ct:0,cd:0,mo:0,wk:0,hs:0,hh:0,hr:0,gl:0,tr:0,cr:0,dg:0,ou:0,st:0,un:0};
+// all of her. A.a: her two paws [x, y, turn, how far the claws spread, 1 when it is in front of her body and not over the edge]; y0: how deep she still is. in: what stands behind the edge, out: what reaches over it
+// Her head lies over the edge (there it has an outline; before her own body it has none) and over her hands, whatever she does: her nose is always to be seen. Only while she comes up or goes down it is behind the edge, and with the carrot in her arms her chin is behind that
+// what lies before the edge of her hole: the mound with its own line
+const MSILL=PL([-.6,.06,-.44,.045,-.36,-.032,-.2,-.067,.02,-.077,.22,-.062,.37,-.027,.44,.045,.6,.06,.6,.4,-.6,.4]);
+function moleAll(A,o,y0){const arms=new Path2D(),each=fn=>[-1,1].forEach((d,i)=>{const q=A.a[i],a=q[2]*d;fn(d,q,a,A.prop?[A.bx+d*.15+A.ln*.12,q[1]-.075]:[A.bx+d*lerp(.138,.2,clamp(q[2]+.3,0,1))+A.ln*.12,Math.min(y0-.118-A.up*.75,q[1]-.1)])}),
+    pw=k=>each((d,q,a,S)=>{if((q[4]>.5||y0>.07)!==k)return;molePaw(q[0],q[1],a,d,q[3]);moleLimb(S,q,a,d,k?0:arms)}),
+    // what she holds lies between her body and her hands
+    hold=()=>{each((d,q,a,S)=>moleLimb(S,q,a,d,0,1));const c=A.prop(y0);each((d,q,a,S)=>{molePaw(q[0],q[1],a,d,q[3]);moleLimb(S,q,a,d,0,c)})},
+    over=y0<.05&&A.un<.5&&!A.prop,head=()=>tf(0,y0,1,()=>drawMole(A,o,2)),rim=(p,k)=>{g.save();g.clip(p);tf(0,y0,1,()=>drawMole(A,{...o,rim:k},2));g.restore()};
+  return {in(){tf(0,y0,1,()=>drawMole(A,o,1));if(A.prop){head();hold();return}pw(true);if(!over)head()},out(){if(!A.prop)pw(false);if(over){rim(arms,1);rim(MSILL,2);head()}}}}
+// her poses one after another. K: [when, how long, pose, how], in seconds: each begins where the one before has brought her, so nothing ever jumps. ey: how much higher the edge is here than at the burrow
+// A pose names only what changes. L and R are her paws (0: back on the edge): [x to the outside, y, turn (above 0 the claws point to the middle), spread, 1 in front of her body]
+const MEZ=[ease,u=>1-(1-u)**3,u=>1+2.7*(u-1)**3+1.7*(u-1)**2,u=>u*u*u],MRST=[.243,-.03,-.86,1,0];
+// where a paw rests on an edge at x, y. While she comes up or goes down (pp 0..1) it rises behind the edge first and then comes down on it, and the other way round
+const moleRest=(x,y,pp)=>pp<.5?[lerp(.8*x,x,pp*2),lerp(.17,y-.09,ease(pp*2)),MRST[2],1,1]:[x,lerp(y-.09,y,(pp*2-1)**2),MRST[2],1,0];
+// how far her paws are out over the edge: they come after her head, and they let go before she sinks
+const molePP=(s,pk)=>s.dn?1-clamp(s.dn/.38,0,1):clamp((pk-.3)/.55,0,1);
+function moleAt(K,c,rest,S,lite,ey=0){const R0=rest||MRST,Z={...MOB,L:R0,R:R0},P=S?{...MOB,...S,prop:0}:{...MOB},at=(t,d,e)=>MEZ[e|0](clamp((c-t)/d,0,1));
   for(const [t,d,p,e] of K){if(c<=t)continue;const u=at(t,d,e),q=p==='0'?Z:p;for(const k in q)if(k in MOB)P[k]=lerp(P[k],q[k],u)}
-  if(P.tr){P.bx+=Math.sin(c*83)*.0055*P.tr;P.hx+=Math.sin(c*83-.9)*.003*P.tr}if(P.sw){P.ti+=Math.sin(c*5.2)*.055*P.sw;P.bx+=Math.sin(c*5.2-.4)*.012*P.sw}
-  if(lite)return P;const m=moleMap(P,y0),vec=(q,d)=>[...(q[2]===1||q[2]===4?m.body:q[2]===2?m.head:(x,y)=>[x,y+ey])(q[0]*d,q[1]),q[3],q[4],...MOH[q[5]],q[2]>2?1:0,q===R0?1:0];
-  P.a=['L','R'].map((s,i)=>{const d=i?1:-1;let V=S&&S.a?S.a[i]:vec(R0,d);for(const [t,D,p,e] of K){const q=p==='0'?Z:p;if(c<=t||!(s in q))continue;const u=at(t,D,e),l=ease(clamp((c-.035-t)/D,0,1)),w=vec(q[s]||R0,d);V=V.map((v,j)=>lerp(v,w[j],j===2||j>3?l:u))}return V});return P}
-// what his voice does to his face: the mouth opens for a and o, stays small for u and i and shut for m and f; whiskers, nose and helmet go along, and his head goes with the stress
-function moleLive(A,tk,o){const c=tk.c;if(tk.mute)return;let y=null,n=0;tk.sy.forEach((q,i)=>{if(q.t<=c&&c<q.t+q.d){y=q;n=i}});if(!y)return;
-  const u=(c-y.t)/y.d,long=y.q==='waaa',k=long?ease(u/.35)*(1-ease((u-.72)/.28)):u<.3?ease(u/.3):1-ease((u-.3)/.7),st=y.st*(y.g?.7:1),w={a:[1,1.08],o:[.82,.72],u:[.52,.62],i:[.45,1.12]}[y.v];
-  if(w){A.mo=Math.max(A.mo,(long?1.95:w[0])*k);A.mw=lerp(A.mw,long?.95:w[1],k)}else if(y.q==='fff'){A.mo=.2*k;A.mw=.5}else if(y.g){A.mo=.2*k;A.mw=1.1;A.hy+=.008*k;A.bx+=Math.sin(c*76)*.002*k}
-  if(/^s?nr/.test(y.q)&&!w||/^sn/.test(y.q)){const q=Math.sin(u*TAU*(w?1:2.5));A.ny-=.013*Math.abs(q)*(1-.3*u);A.wk+=.7*Math.abs(q);A.hy-=.007*Math.abs(q)}
-  if(!long){A.wk+=.45*k*st;A.ny-=.004*k;A.hy-=.011*k*st;A.ti+=(n%2?1:-1)*.016*k*st;A.hh+=.012*Math.max(0,Math.sin(Math.PI*clamp((u-.15)/.8,0,1)))*st}}
-// he acts, wherever he is: at the burrow and in the carrot bed he comes out over the edge as far as his belly; behind the round window there is only room for his face and his two paws on the pane
-function moleStage(s,o,pk,mid){const tk=s.tk,b=s.sp==='b',win=s.sp==='w',pp=clamp(pk*1.6,0,1),ey=b||win?0:-.055,rest=[b?.16:.165,b?-.035+(1-pp)*.12:win?.09:-.098-ey,0,b?.06:-.08,-1,'r'],dv=tk.dv&&tk.c>=tk.T,
-    K=tk.K,B=moleAt(K,Math.max(0,tk.c-.06),0,rest,tk.A,1),y0=win?0:(b?.56*(1-Math.min(pk,1.035))+.012:(.62*(1-pk)-.02)/.94)+(dv?Math.max(0,B.up)*(1-pk):0),A=moleAt(K,tk.c,y0,rest,tk.A,0,ey);
-  // the helmet comes after his head, and so does the flame
-  A.hr+=clamp((B.ti+B.ln-A.ti-A.ln)*.55,-.16,.16);o.fx=clamp((B.bx+B.hx+B.ln*.3+B.ti*.3-A.bx-A.hx-A.ln*.3-A.ti*.3)*.22,-.022,.022);if(A.eL<.9||A.eR<.9||A.hp>.5||A.es>1.05)o.bl=0;moleLive(A,tk,o);tk.up=A.up;TI.mlA=A;
-  if(win){const Bu=moleBust(A,o,0),c=CIR(MDN.wx,MDN.wy,MDN.wr);g.save();g.clip(c);fl(c,'#e2b765');const zx=MDN.wx-(o.lk*A.lm+A.lk)*.018,zy=MDN.wy+.172+(1-pk)*.3,z=.685*(1+.07*A.gl);tf(zx,zy,z,()=>{Bu.in();Bu.out()});
-    // his breath on the pane
-    for(const y of tk.sy)if(/snr|waaa/.test(y.q)&&tk.c>y.t){const a=tk.c-y.t,k=Math.min(1,a/.2)*Math.exp(-a/1.5);rglow(zx+((o.lk*A.lm+A.lk)*.075+A.bx+A.hx)*z,zy-(y.v?.13:.17)*z,.055+.03*k,'#f1f3ea',.55*k)}
-    fl(PL([MDN.wx+.02,MDN.wy+.14,MDN.wx+.14,MDN.wy-.01,MDN.wx+.14,MDN.wy+.06,MDN.wx+.07,MDN.wy+.14]),'rgba(255,255,255,.3)');g.restore();stk(c,.85);return}
-  if(A.cr>.5)A.prop=R=>{const p=R[tk.d>0?0:1].P,q=R[tk.d>0?1:0].P,a=Math.atan2(p[0]-q[0],q[1]-p[1]);tf(p[0]+Math.sin(a)*.15,p[1]-Math.cos(a)*.15,1,()=>{tf(0,0,1.3,()=>carrot(1));tf(0,-.004,1.8,()=>carrot())},a)};
-  // the one in his mouth: until his paw has it, then it goes down behind the edge with the paw
-  if(tk.cm&&!b){if(tk.c<.15)o.car=1;else if(tk.c<.52)A.prop=R=>tf(...R[0].P,.98,()=>tf(0,-.067,1,()=>carrot(1)),lerp(-1.62,-.2,ease((tk.c-.17)/.26)))}
-  const x=b?MDN.bx:MDN.cx,z=(1+.62*Math.max(0,A.up))*(b?1:.94),Bu=moleBust(A,o,y0,dv);
-  g.save();g.clip(b&&A.up<.003?burrowP():rectP(x-2,-3,x+2,b?.03:0));tf(x,0,z,Bu.in);g.restore();if(mid)mid();blit(b?moleLip():moleBed(),x,0);if(pp>.3)tf(x,0,z,Bu.out);
-  // what his paws throw up
-  const D=tk.dg===undefined?tk.dg=(K.find(q=>q[2].dg)||[0])[0]:tk.dg,Q=D&&K.find(q=>q[2].dg===0);if(D)for(let i=0,t=D+.09;t<(Q?Q[0]:tk.E);t+=.105,i++)for(let j=0;j<3;j++){const q=(tk.c-t-j*.02)/.46,d=i%2?-1:1,v=.22+((i*7+j*4)%5)*.07;if(q>0&&q<1){const r=.021+.008*((i+j)%3),a0=i*1.7+j*2.3+q*5*d,cx=x+d*(.2+v*q),cy=ey-.07-(.62+.16*((i+j)%3))*q+1.2*q*q;cel(SP([1,.82,1.12,.78,1.02].flatMap((k,n)=>[cx+Math.cos(a0+n*1.257)*r*k,cy+Math.sin(a0+n*1.257)*r*k])),b?'#9a7048':'#83593a',{sd:r*.4,dx:.4,lw:.6})}}}
-/* His language. He has one tooth, so there is no t, k or l in it. A word always means the same, whoever listens for a while begins to know it:
+  if(P.zz){const b=Math.sin(c*2.5);P.sq+=.022*b*P.zz;P.up-=.006*b*P.zz}
+  if(P.tr){P.bx+=Math.sin(c*83)*.005*P.tr;P.hr+=Math.sin(c*83-.9)*.025*P.tr}if(lite)return P;
+  P.a=['L','R'].map((s,i)=>{const d=i?1:-1,vec=q=>[q[0]*d,q[1]+(q===R0?0:ey),q[2],q[3],q[4]];let V=S&&S.a?S.a[i]:vec(R0);for(const [t,D,p,e] of K){const q=p==='0'?Z:p;if(c<=t||!(s in q))continue;const u=at(t,D,e),w=vec(q[s]||R0);V=V.map((v,j)=>j===4?(w[4]>.5?1:u<1?v:0):lerp(v,w[j],u))}return V});return P}
+// what her voice does to her face: the mouth opens a little for a and o, less for u and i, and stays shut for m and f; the nose, the whiskers and the helmet bob with the stress
+function moleLive(A,tk){const c=tk.c;if(tk.mute)return;let y=null;tk.sy.forEach(q=>{if(q.t<=c&&c<q.t+q.d)y=q});if(!y)return;
+  const u=(c-y.t)/y.d,long=y.q==='waaa',k=long?ease(u/.35)*(1-ease((u-.72)/.28)):u<.3?ease(u/.3):1-ease((u-.3)/.7),st=y.st*(y.g?.7:1),w={a:.8,o:.62,u:.36,i:.32}[y.v];
+  if(w)A.mo=Math.max(A.mo,(long?1.25:w)*k);else if(y.g||y.q==='fff')A.mo=Math.max(A.mo,.16*k);
+  if(/^s?nr/.test(y.q)&&!w||/^sn/.test(y.q)){const q=Math.abs(Math.sin(u*TAU*(w?1:2.5)));A.pt-=.09*q*(1-.3*u);A.wk+=.6*q}
+  if(!long){A.wk+=.3*k*st;A.pt-=.05*k*st;A.hh+=.007*Math.max(0,Math.sin(Math.PI*clamp((u-.15)/.8,0,1)))*st}}
+// where her snout points: at the miner as far as she cares, and never into the stones of her own hole while she comes up or goes down in it (k: 0 inside, 1 out)
+const moleYaw=(A,o,k)=>{A.yw=clamp(o.lk*.92*A.ym+A.yw,-.92,.92);const l=lerp(.42,.92,k);A.yw=clamp(A.yw,-l,l)};
+// she acts, wherever she is: at the burrow and in the carrot bed over the edge; behind the round window there is only room for her face
+function moleStage(s,o,pk,mid){const tk=s.tk,b=s.sp==='b',win=s.sp==='w',pp=molePP(s,pk),ey=b||win?0:-.045,rest=moleRest(b?MRST[0]:.21,b?MRST[1]:-.067-ey,pp),dv=tk.dv&&tk.c>=tk.T,out=dv?1-ease(clamp((tk.c-tk.T)/tk.dv/.4,0,1)):ease(clamp((s.e-.16)/.22,0,1)),
+    K=tk.K,B=moleAt(K,Math.max(0,tk.c-.06),rest,tk.A,1),y0=b?.56*(1-Math.min(pk,1.035)):.6*(1-pk)-.02,A=moleAt(K,tk.c,rest,tk.A,0,ey);
+  // the helmet comes after her head, and so does the flame
+  A.hr+=clamp((B.ln-A.ln)*.55,-.12,.12);o.fx=clamp((B.bx+B.ln*.3+B.yw*.05-A.bx-A.ln*.3-A.yw*.05)*.22,-.022,.022);if(o.bl&&A.el>.5)A.el=0;moleLive(A,tk);{const q=tk.c;if(Math.sin(q*1.7+.6)>.25&&A.el>.3)A.pt-=.035*Math.abs(Math.sin(q*10))}o.ou=A.ou;tk.up=A.up;TI.mlA={...A};moleYaw(A,o,win?0:out);
+  if(A.ou>.5){tk.so=tk.so===undefined?tk.c:tk.so;o.sk=clamp((tk.c-tk.so)/.3,0,1)*clamp(1-(tk.c-tk.so-1.1)/1.4,0,1)}
+  if(win){moleWin(A,o,pk,tk);return}
+  // the carrot she guards: across her chest, clasped from both sides
+  if(A.cr>.5){const u=1-out;A.prop=y=>moleHug(A,y,tk.d||1,Math.max(A.ct,ease(clamp(u*2.2,0,1))),tk.bt)}
+  // the one in her mouth she drops behind the edge before she begins
+  if(tk.cm&&!b&&tk.c<.17){o.car=1;A.yw*=.25}
+  const x=b?MDN.bx:MDN.cx,M=moleAll(A,o,y0);
+  // it is warm down there: light comes up behind her
+  if(A.st>.02&&b){g.save();g.clip(burrowP());rglow(x,.02,.6,'#e08a3c',.95*A.st);g.restore()}
+  if(b)moleBack(x,A,o,y0);
+  g.save();g.clip(b&&out<.02?burrowP():rectP(x-2,-3,x+2,b?.03:0));tf(x,0,b?1:.94,M.in);g.restore();if(mid)mid();blit(b?moleLip():moleBed(),x,0);tf(x,0,b?1:.94,M.out);
+  // the soil her paws throw up, and what she kicks at him
+  const D=tk.dg||(tk.dg=K.reduce((v,q)=>{if(q[2].dg)v.push([q[0],tk.E]);else if(q[2].dg===0&&v.length)v[v.length-1][1]=Math.min(v[v.length-1][1],q[0]);return v},[])),bit=(r,a0,X,Y)=>{const G=k=>SP([1,.78,1.14,.8,1.02].flatMap((m,n)=>[X-(1-k)*r*.35+Math.cos(a0+n*1.257)*r*m*k,Y-(1-k)*r*.4+Math.sin(a0+n*1.257)*r*m*k]));fl(G(1.12),mix(OUT,b?'#7a5632':'#6b4529',.42));fl(G(.62),b?'#a87c4f':'#8d6240')};
+  D.forEach(([a,z])=>{for(let i=0,t=a+.09;t<z;t+=.105,i++)for(let j=0;j<3;j++){const q=(tk.c-t-j*.02)/.46,d=i%2?-1:1,v=.22+((i*7+j*4)%5)*.07;if(q>0&&q<1)bit(.013+.006*((i+j)%3),i*1.7+j*2.3+q*5*d,x+d*(.2+v*q),ey-.07-(.62+.16*((i+j)%3))*q+1.2*q*q)}});
+  (tk.K.fk||[]).forEach((t,i)=>{for(let j=0;j<10;j++){const q=(tk.c-t-j*.009)/.56;if(q>0&&q<1)bit(.014+.008*((i+j)%3),j*2.1+q*7,x+tk.d*(.345+.012*(j%3)+(.36+.12*((j*3+i)%5))*q),ey-.045-(.46+.11*(j%4))*q+1.02*q*q)}})}
+// her face behind the round window, and her breath on the pane
+function moleWin(A,o,pk,tk){const c=CIR(MDN.wx,MDN.wy,MDN.wr),y=MDN.wy+.172+(1-pk)*.3,z=.6*(1+.06*A.gl);A.yw=clamp(A.yw,-.3,.3);g.save();g.clip(c);fl(c,'#e2b765');tf(MDN.wx,y,z,()=>drawMole(A,o));
+  if(tk)for(const v of tk.sy)if(/snr|waaa/.test(v.q)&&tk.c>v.t){const a=tk.c-v.t,k=Math.min(1,a/.2)*Math.exp(-a/1.5);rglow(MDN.wx+A.yw*.2*z,y-.19*z,.055+.03*k,'#f1f3ea',.55*k)}
+  fl(PL([MDN.wx+.02,MDN.wy+.14,MDN.wx+.14,MDN.wy-.01,MDN.wx+.14,MDN.wy+.06,MDN.wx+.07,MDN.wy+.14]),'rgba(255,255,255,.3)');g.restore();stk(c,.85)}
+/* Her language. She has one tooth, so there is no t, k or l in it. A word always means the same, whoever listens for a while begins to know it:
    mimmu I, mine · burbo you (the bearded one) · grubba dig, hole · urro ore · frimm light · burrum deep down · fummi warm · murrum sleep · nomfa carrot · ibbi see, find ·
    ubba yes, good · nurr no · fipp-fipp off with you · snrrf he sniffs · mrf he grumbles · fff hush · uwaaa he yawns · brrr he's cold
    and what hangs on it: -mub? he asks · -grrf! he's cross · -imi dear little · -rum a big one (grubbarum, the big hole: the mine).
@@ -3062,13 +3089,13 @@ const MLG={sun:['Mrf… frimm! Frimm, frimm-grrf!','Frimm! Nurr ibbi! Frimm-grrf
   // found three times running
   f1:['Mrf, mrf… burbo ibbi mimmu.','Mrf… ubba, ubba. Ibbi mimmu.'],f2:['Ibbi, ibbi, ibbi! Ubba, burbo!','Ubba, ubba! Burbo ibbi-ibbi!'],f3:['Ubba, burbo. Ibbi, ibbi-mub?','Burbo, burbo… ubba. Ibbi-mub?'],
   salute:['Ubba! Mimmu grubba!','Mimmu grubba! Ubba, ubba!']};
-// he never says a thing twice the same: he stutters, says a word again, or grumbles something beside it (no word longer than 15, so that his bubble finds room beside the miner)
+// she never says a thing twice the same: she stutters, says a word again, or grumbles something beside it (no word longer than 15, so that her bubble finds room beside the miner)
 function moleLine(k){let s,i=0;do{s=pick(MLG[k]);const r=Math.random(),W=[...s.matchAll(/\b(frimm|grubb|mimmu|burbo|burrum|murrum|nurr|ubba|ibbi|urro)\w*\b-?/gi)].filter(q=>q.index===0||s[q.index-1]!=='-'),w=W.length?pick(W):null,v=w&&w[0].replace('-','');
     if(w&&r<.32){const a=v.match(/^[^aoui]+[aoui]/i);if(a)s=s.slice(0,w.index)+a[0]+'-'+v.toLowerCase()+s.slice(w.index+v.length)}
     else if(w&&r<.5&&v===w[0]&&/^(nurr|ubba|ibbi|urro|burrum|frimm)/i.test(v)&&s.length<40)s=s.slice(0,w.index)+v+'-'+v.toLowerCase()+s.slice(w.index+v.length);
     else if(r<.64&&s.length<38&&!/^(mrf|snrrf|brrr)/i.test(s))s='Mrf… '+s[0].toLowerCase()+s.slice(1)}while((s===TI.mls||s.length>48||/\S{16}/.test(s))&&++i<20);return TI.mls=s}
-// a line as he speaks it: sy its syllables [when, how long, letters, pitch, strength, mood], ch when each letter is there, wd when each word begins, e when he is done.
-// m: [how slow, how high, how loud] his mood of the moment
+// a line as she speaks it: sy its syllables [when, how long, letters, pitch, strength, mood], ch when each letter is there, wd when each word begins, e when she is done.
+// m: [how slow, how high, how loud] her mood of the moment
 function moleSyl(str,m,t){const sy=[],ch=[],wd=[];let s0=0;const t0=t,close=q=>{const n=sy.length-s0;for(let i=s0;i<sy.length;i++){const u=n>1?(i-s0)/(n-1):.5,y=sy[i];y.p*=q==='?'?i===sy.length-1?1.3:i===sy.length-2?.94:1:q==='!'?1.1-.1*u:1.05-.15*u}s0=sy.length};
   for(const w of str.match(/\s+|[^\s-]+-?/g)){if(w[0]===' '){ch.push(t);t+=.03;continue}
     const a=w.match(/^[a-z]*/i)[0],l=a.toLowerCase(),z=w.slice(a.length);wd.push({t,s:l});
@@ -3077,125 +3104,109 @@ function moleSyl(str,m,t){const sy=[],ch=[],wd=[];let s0=0;const t0=t,close=q=>{
       if(/grrf|^mrf|brrr/.test(l))y.g=1;if(/imi$/.test(l))y.p*=1.1;sy.push(y);for(let j=0;j<q.length;j++)ch.push(t+y.d*.72*j/q.length);t+=y.d});
     for(const c of z)ch.push(t);if(X){close(X[X.length-1]);t+={',':.12,'…':.32,'!':.24,'?':.3,'.':.28}[X[0]]||.1}}
   if(s0<sy.length)close('.');return {sy,ch,wd,e:sy.length?sy[sy.length-1].t+sy[sy.length-1].d:t0}}
-/* What he means, acted out. Each scene gives his poses for moleAt. In a pose N is the arm beside the miner and F the other one, M the arm on the side of the mine (the mine lies on the left of his house, always) and S the other;
-   everything that turns to a side is written as if the miner stood on his right, and is mirrored when he stands on the left.
-   T(word,n,else): when he begins that word (the n-th time); s when he begins to speak, e when he is done; m the mine's side, u the sun's angle from straight up */
-const MPT=[.44,-.23,0,-1.5,1,'p'],MSH=[-.043,-.03,2,3.12,-1,'p'],MPU=[.31,-.2,0,2.6,1,'o'],MBR=[.185,-.385,2,2.5,1,'s'],
-  MNO=t=>[[t-.06,.12,{eL:.72,eR:.72,sl:.75,mc:-.9,lk:-.85,lm:0,ti:-.05}],[t+.08,.13,{lk:.85,ti:.05}],[t+.23,.13,{lk:-.75,ti:-.04}],[t+.38,.14,{lk:0,lm:1,ti:0}]],
-  MHUG={N:[-.175,-.02,1,2.15,-1,'s'],F:[-.165,.025,1,1.95,-1,'s']},MCA={N:[-.015,.115,1,1.75,-1,'f'],F:[.065,.015,1,2,-1,'f']};
+/* What she means, acted out, each time with one simple thing an animal does. Each scene gives her poses for moleAt. In a pose N is the paw beside the miner and F the other one, M the paw on the side of the mine (the mine lies on the left of her house, always) and S the other;
+   everything that turns to a side is written as if the miner stood on her right, and is mirrored when he stands on the left.
+   T(word,n,else): when she begins that word (the n-th time); s when she begins to speak, e when she is done; m the mine's side */
+// a paw that is lifted off the edge (PWU), one behind it (PWI), one laid out wide (MWD), both round the carrot (MCA); MNO: she shakes her head
+const PWU=[.225,-.115,-.7,1,0],PWI=[.18,.17,-.5,1,1],MNO=t=>[[t-.05,.12,{ym:.2,yw:-.3}],[t+.08,.14,{yw:.45}],[t+.24,.14,{yw:-.2}],[t+.4,.16,{ym:1,yw:0}]],
+  MWD=[.285,-.016,-1.1,1.25,0],MCA={N:[.185,-.135,1.25,.9,1],F:[.178,-.112,1.2,.9,1]};
 const MSCN={
-  // the sun (it stands on the side of the mine): it hits him, he claps both paws over his eyes; then he squints out from under one of them and shakes his fist at the thing up there; and because it won't go away he pulls his helmet down over his eyes
-  sun(T,s,e,{m,u}){const a=T('frimm',0,s),b=Math.max(a+.66,T('frimm',1,T('nurr',0,a+.7))),v=Math.max(-u,.55),X=(k,j)=>[.19+k*Math.sin(v+j),-.24-k*Math.cos(v+j),0,3.14-v-j,1,'f'],EY=[.092,-.262,2,2.75,1,'s'],h=e+.42,K=[[s-.34,.3,{up:.15}],[a-.14,.1,{eL:0,eR:0,sq:.06,hy:.012,ti:-.12*m,ly:.25,mc:-1,wk:-.6,hh:.025},1],[a-.05,.17,{M:EY,S:EY,sq:0,hh:0},2],
-    [a+.2,.12,{ti:-.05*m,hy:.02}],[a+.34,.12,{ti:-.13*m}],[b-.16,.24,{M:X(.3,.1),S:[.125,-.335,2,1.32,1,'e'],vs:1,hy:0,ly:-.2,lk:.35*m,lm:0,ti:.05*m,eL:.34,eR:.34,sl:.5}],
-    [(b+e)/2+.02,.06,{eL:0,eR:0}],[(b+e)/2+.11,.07,{eL:.36,eR:.36}],[e+.1,.06,{eL:0,eR:0}],[e+.19,.07,{eL:.36,eR:.36}],
-    [h-.1,.24,{N:MBR,F:MBR,lk:0,lm:1,ly:0,ti:0,vs:0,sl:.2}],[h+.18,.08,{hh:.03,N:MBR,F:MBR}],[h+.27,.13,{hh:-.115,hy:.03,sq:.05,eL:0,eR:0,mc:-.6,N:[.185,-.27,2,2.5,1,'s'],F:[.185,-.27,2,2.5,1,'s']},2],[h+.5,.12,{sq:0}]];
-    for(let t=b+.08,i=0;t<e+.16;t+=.13,i++)K.push([t,.12,{M:i%2?X(.3,.12):X(.33,-.16),up:i%2?.15:.158},i%2?0:3]);return K},
-  // his own hole: no! He pats it, it's his; and off with the miner to the big one over there
-  hole(T,s,e,{m}){const n=T('nurr',0,s),g=T('grubb',0,s+.4),i=T('mimmu',0,g+.4),r=T('grubbarum',0,e-.5),y=T('burbo',0,-1),f=T('fipp',0,-1),K=[[s-.34,.3,{up:.16}],...MNO(n),
-      [g-.17,.15,{F:[.12,-.2,0,.1,-1,'p'],ly:.3}],[g-.02,.08,{F:[.12,-.07,0,0,-1,'p'],sq:.05,ly:.8,lk:-.25},3],[g+.1,.09,{F:[.12,-.15,0,.05,-1,'p'],sq:0}],[g+.21,.07,{F:[.12,-.065,0,0,-1,'p'],sq:.05},3],
-      [i-.04,.18,{F:[.02,.05,1,1.7,-1,'s'],up:.18,sq:-.02,ly:-.1,lk:0,eL:.72,eR:.72,sl:.75,mc:-.7}]];
-    if(y>i)K.push([y-.1,.18,{N:MPT,ln:.05,up:.17,sq:0},2]);
-    if(f>=0)for(let j=0;j<2;j++)K.push([f-.12+j*.24,.11,{N:[.24,-.18,0,.5,1,'r'],ln:.02}],[f+j*.24,.1,{N:[.37,-.24,0,-1.9,1,'r'],ln:.06},1]);
-    const A={M:[.53,-.27,0,-1.7,1,'p'],lm:0,lk:1.1*m,ti:.07*m,ln:.05*m};if(m<0)A.N=0;else A.F=0;K.push([r-.14,.26,A,2],[r+.62,.2,{lm:1,lk:0,ti:0}],[r+.86,.1,{M:[.56,-.3,0,-1.75,1,'p']},1],[r+.98,.14,{M:[.52,-.26,0,-1.7,1,'p']}]);return K},
-  // ore: his nose goes up, then ahead, and pulls him along to the miner's bag. There it is!
-  ore(T,s,e){const a=T('snrrf',0,s),b=T('snrrf',1,a+.5),c=T('snrrf',2,b+.4),u=T('urro',0,c+.5),q=T('mub',0,e-.2);return [[s-.34,.3,{up:.16}],[a-.1,.2,{eL:.1,eR:.1,ly:-.5,ny:-.004,wk:1,ti:-.05,mc:.3}],
-    [b-.1,.26,{bx:.05,ln:.1,hx:.03,nx:.024,lk:.4,ly:-.2,ti:.02,N:[.24,-.03,0,-.05,-1,'r']}],[c-.05,.3,{bx:.1,ln:.19,hx:.06,nx:.036,ti:.03,eL:0,eR:0,N:[.31,-.02,0,-.1,-1,'r']}],[u-.13,.1,{sq:.05,ln:.16}],
-    [u-.02,.17,{eL:1,eR:1,es:1.3,bx:.02,ln:.02,hx:0,nx:0,ny:0,ly:0,ti:0,lk:.2,sq:0,up:.185,mc:1,N:[.2,-.13,0,1.1,-1,'o'],F:[.2,-.13,0,1.1,-1,'o']},2],[u,.1,{hh:.05},1],[u+.1,.12,{hh:0},3],
-    [u+.34,.2,{N:[.42,-.2,0,-1.45,1,'p'],F:0,es:1.12,ln:.05,up:.17,lk:.1},2],[q-.08,.26,{ti:-.15,ly:-.1,es:1.15,mc:1}]]},
-  // a nap: a yawn that won't end, his cheek on his paws, and one eye that comes open once more: hush!
-  nap(T,s,e){const y=T('uwaaa',0,s),m=T('murrum',0,y+1.2),f=Math.max(m+.5,T('fff',0,e));return [[s-.34,.4,{up:.12,eL:.32,eR:.32,sl:-.4,hy:.012,ti:.07,mc:.2}],[y-.18,.42,{hy:-.02,ly:-.4,sh:.8,up:.155,eL:0,eR:0,ti:-.07}],
-    [y+.12,.26,{F:[.015,-.05,2,2.6,-1,'s']}],[y+.42,.1,{F:[.02,-.075,2,2.5,-1,'s']}],[y+.54,.1,{F:[.015,-.05,2,2.6,-1,'s']}],[y+.66,.1,{F:[.02,-.075,2,2.5,-1,'s']}],[y+.78,.1,{F:[.015,-.05,2,2.6,-1,'s']}],
-    [y+1.02,.34,{sh:0,up:.12,hy:.03,ly:.1,ti:.3,hx:.025,mc:.7,ck:.4,N:[.13,.045,1,1.6,-1,'s'],F:[-.1,.045,1,1.9,-1,'s']}],
-    [f-.22,.2,{up:.15,ti:.02,hx:0,hy:0,ck:0,mc:0,eN:.75,eF:.25,sl:.3,F:MSH,N:0}],[f+.95,.5,{up:.12,ti:.3,hx:.025,hy:.035,mc:.7,ck:.4,eL:0,eR:0,sl:0,N:[.13,.045,1,1.6,-1,'s'],F:[-.1,.045,1,1.9,-1,'s']}]]},
-  // deeper is warmer: he shivers, points down and down, and hugs himself
-  deep(T,s,e){const c=T('brrr',0,-1),a=T('burrum',0,s),b=T('burrum',1,a+.42),f=T('fummi',0,e-.4),K=[[s-.34,.3,{up:.15}]],dn=t=>[[t-.13,.13,{F:[.15,-.19,0,.05,-1,'p'],sq:0}],[t,.09,{F:[.15,-.035,0,0,-1,'p'],sq:.05,ly:.8,lk:-.2},3]];
-    if(c>=0)K.push([c-.14,.18,{sh:1,hy:.035,sq:.04,eL:.5,eR:.5,sl:-.9,mc:-.8,tr:1,...MHUG}],[a-.24,.14,{sh:0,hy:0,sq:0,tr:0,eL:1,eR:1,sl:0,mc:1,N:0}]);
-    K.push(...dn(a),...dn(b),[b+.26,.16,{ly:0,lk:0,sq:0,es:1.12,ti:-.06}],[f-.14,.32,{up:.17,es:1,hp:1,ck:1,mc:1,ti:.08,sh:.4,...MHUG}],[f+.1,.4,{sw:1}]);return K},
-  // the carrots: he comes up with one in his arms (or bends down for it), turns it away from the miner and glares at him over his shoulder. For a moment he forgets himself: it is so dear to him
-  nom(T,s,e,{up,cm}){const i=T('mimmu',0,s+.4),g=T('grrf',0,e-.3),h=T('nomfimi',0,-1),n=T('nurr',0,-1),G={hp:0,ck:0,mc:-1,ti:-.08,ln:-.07,bx:-.03,lk:.9,lm:0,eL:.6,eR:.6,sl:.9,...MCA},f=[.13,-.14,0,.3,-1,'f'],K=up||cm?[[s-.72,.14,{sq:.06,ly:.8,F:f,...(cm?{}:{N:f})}],[s-.58,.16,{up:-.2,sq:.1,cr:1,F:[.05,.06,3,.3,-1,'f'],...(cm?{}:{N:[0,.1,3,.3,-1,'f']})}],[s-.36,.02,{N:[0,.12,4,1.75,-1,'f'],F:[.05,.06,4,2,-1,'f']}],[s-.28,.26,{up:.17,sq:0,ly:0,...MCA},2]]
-      :[[-1,.01,{cr:1,N:[0,.09,4,1.75,-1,'f'],F:[.05,.03,4,2,-1,'f']}],[s-.32,.3,{up:.17,...MCA}]];
-    K.push([s-.08,.2,G],[i-.06,.12,{sq:.03,sh:.6}],[i+.16,.2,{sq:0,sh:0}]);if(h>=0)K.push([h-.05,.22,{hp:1,ck:1,mc:1,ti:-.24,hx:-.02,ln:-.05,lk:-.3,sl:0}],[h+.62,.12,{...G,hx:0},1]);
-    if(n>=0&&n>s+.3)K.push([n-.02,.12,{lk:.35,ti:-.13}],[n+.11,.12,{lk:1.1,ti:-.03}],[n+.25,.12,{lk:.9,ti:-.08}]);K.push([g-.06,.12,{tr:.7,ti:-.13,ln:-.11,bx:-.05,hy:.015,sh:.6}],[g+.34,.2,{tr:0,sh:0}]);return K},
-  // you've been digging? He digs himself, so that nobody can take it for anything else, and holds out a paw to him: well?
-  dig(T,s,e){const a=T('snrrf',0,s),g=T('grubba',0,s+.5),q=T('mub',0,e-.2),n=Math.min(12,Math.max(8,Math.round((q-Math.min(g-.35,a+.75))/.105))),K=[[s-.34,.3,{up:.16}],[s-.02,.16,{hy:.014,eL:.6,eR:.6,sl:.3,mc:-.6}],[a-.06,.2,{ly:-.35,wk:1,ln:.06,hx:.03,nx:.02,eL:.3,eR:.3,sl:0,hy:0,mc:.3}]];
-    for(let j=0;j<n;j++){const A=[.06,-.235,0,.75,-1,'r'],B=[.235,-.005,0,-.3,-1,'r'];K.push([q-.08-(n-j)*.105,.105,{N:j%2?A:B,F:j%2?B:A,ti:j%2?.075:-.075,bx:j%2?.016:-.016,...(j?{}:{up:.13,ly:.75,ln:0,hx:0,nx:0,eL:1,eR:1,mc:1,wk:0,dg:1})}])}
-    // and you? One paw is held out to the miner, the other lies on the edge; he waits, and looks at him with his head on one side
-    K.push([q-.06,.2,{N:[.4,-.2,0,1.75,1,'o'],F:0,up:.17,bx:.02,ln:.05,ly:0,ti:.15,es:1.15,dg:0},2],[e+.35,.12,{N:[.43,-.235,0,1.75,1,'o']}],[e+.5,.12,{N:[.4,-.2,0,1.75,1,'o']}],[e+.95,.2,{sh:.8,eL:.55,eR:.55,es:1,mc:-.3,ti:-.05,hy:.01}],[e+1.3,.24,{sh:0}]);return K},
-  // found! He sighs from the bottom of his belly and puts his paws up
-  f1(T,s,e){const y=T('burbo',0,T('ubba',0,s+.8));return [[s-.34,.34,{up:.17,sh:1,ly:-.3,eL:.4,eR:.4,sl:-.3,mc:0}],[s,.4,{sh:0,sq:.05,ly:.4,mc:-.6}],[y-.14,.3,{sq:0,ly:0,sh:.7,eL:.8,eR:.8,N:MPU,F:MPU,mc:.8}],[y+.2,.18,{lk:-.6,lm:0,ti:-.06}],[y+.42,.2,{lk:.6,ti:.06}],[y+.66,.2,{lk:0,lm:1,ti:.05}],[e+.3,.3,{sh:0,N:[.29,-.13,0,2.4,1,'o'],F:[.29,-.13,0,2.4,1,'o']}]]},
-  // found again! He claps
-  f2(T,s,e){const K=[[s-.34,.3,{up:.17,hp:1,mc:1,ck:.6}]],n=Math.ceil((e-s+.5)/.2);for(let i=0;i<n;i++){const t=s-.1+i*.2;K.push([t,.12,{N:[.23,-.045,1,2.35,-1,'s'],F:[.23,-.045,1,2.35,-1,'s'],up:.205,sq:0,ti:i%2?.06:-.06}],[t+.12,.07,{N:[.043,-.004,1,2.5,-1,'s'],F:[.043,-.004,1,2.5,-1,'s'],up:.17,sq:.035},3])}return K},
-  // you win: he takes off his helmet to him, puts it back, and waves: again?
-  f3(T,s,e){const u=T('burbo',0,T('ubba',0,s)),q=T('mub',0,e-.2),t=Math.max(u,s+.1),W=(x,a)=>[x,-.3,0,a,1,'o'],w=Math.max(t+1.1,q-.3),K=[[s-.34,.3,{up:.17}],[t-.2,.2,{F:[.2,-.365,2,2.2,1,'s']}],[t+.02,.3,{F:[.31,-.445,2,2.2,1,'s'],hr:.35,hh:.1,ht:-.1,ly:1,ti:.12,hy:.03,up:.13,eL:0,eR:0}],[t+.62,.28,{F:[.2,-.365,2,2.2,1,'s'],hr:0,hh:0,ht:0,ly:0,ti:0,hy:0,up:.17,eL:1,eR:1}],
-    [t+.92,.07,{F:[.2,-.345,2,2.2,1,'s'],hy:.01},3],[t+1,.12,{hy:0}],[w,.24,{F:W(.3,2.75),ti:-.13,es:1.1}]];
-    for(let i=0;i<4;i++)K.push([w+.24+i*.15,.15,{F:i%2?W(.29,2.7):W(.335,3.2),...(i%2?{}:{up:.175})}]);return K},
-  // ready! (for his expeditions)
-  salute(T,s,e){return [[s-.34,.2,{up:.1,sq:.05,ly:.2}],[s-.14,.2,{up:.19,sq:-.03,ly:-.35,mc:.6,F:[.2,-.375,2,2.35,1,'s']},2],[Math.max(s+.9,e+.25),.16,{F:[.3,-.3,0,2.4,1,'s']},1],[Math.max(s+1.06,e+.41),.2,{F:0,ly:0,up:.16,sq:0,mc:1}]]}};
+  // the light (it stands on the side of the mine): she points her nose at that thing up there, opens her eyes, and it blinds her: her head goes down and away from it. And because it won't go away she lets herself down until only the helmet lies on the hole, like a lid.
+  // Then it goes up a little, and her nose looks out under it, to one side and to the other
+  sun(T,s,e,{m}){const a=T('frimm',0,s),b=Math.max(a+.72,T('frimm',1,a+.72)),n=T('nurr',0,-1),h=e+.1;return [[s-.34,.3,{up:.05}],[a-.08,.1,{el:0,sm:-1}],[a+.08,.3,{ym:0,yw:.85*m,pt:-.34,up:.07,wk:.4}],[a+.44,.12,{el:1,hh:.02}],[b-.06,.06,{el:0,hh:-.012}],[b-.04,.15,{yw:.42*m,pt:.24,sq:.07,up:.02},1],
+    ...(n>b+.25?[[n-.02,.12,{yw:.15*m}],[n+.12,.13,{yw:.6*m}],[n+.26,.13,{yw:.15*m}],[n+.42,.14,{yw:.42*m}]]:[]),
+    [h-.05,.12,{L:PWU,R:PWU}],[h+.06,.01,{un:1}],[h+.07,.36,{up:-.4,pt:.05,sq:0,el:0,yw:.3*m,wk:0,L:PWI,R:PWI},3],[h+.43,.09,{hh:.022}],[h+.52,.09,{hh:0},3],[h+.85,.3,{up:-.115,pt:-.02,hs:.5,yw:.3*m}],[h+1.25,.3,{yw:.8*m}],[h+1.62,.12,{pt:-.17,wk:.7}],[h+1.74,.12,{pt:-.02}],[h+1.95,.5,{yw:-.8*m}],[h+2.5,.12,{pt:-.17}],[h+2.62,.12,{pt:-.02,wk:0}],[h+2.86,.2,{up:-.4,hs:0},3]]},
+  // her own hole: no! She pats its edge, and settles down in it as broad as she can, like a hen on her eggs. Then she kicks a little soil at him, and her nose shows him the way to the big one
+  hole(T,s,e,{m}){const n=T('nurr',0,s),g=T('grubb',0,s+.4),i=T('mimmu',0,g+.4),r=T('grubbarum',0,e-.5),f=T('fipp',0,-1),pat=t=>[[t-.13,.12,{F:[.235,-.115,-.8,1,0]}],[t,.07,{F:[.243,-.02,-.9,1.2,0],sq:.035},3]],
+      K=[[s-.34,.3,{up:.05,sm:-1,hh:-.006}],...(n<g?MNO(n):[]),...pat(g),...pat(g+.24),[i-.06,.34,{up:-.03,sq:.2,hh:0,N:MWD,F:MWD}]];K.fk=[];
+    for(let j=0,t0=f>=0?f:i+.42;j<2&&t0+j*.26<r-.3;j++){const t=t0+.04+j*.26;K.push([t-.12,.11,{N:[.2,-.07,-.5,1,0]}],[t,.08,{N:[.31,-.085,-1.6,1.3,0]},1]);K.fk.push(t+.03)}
+    K.push([r-.16,.3,{ym:0,yw:.95*m,pt:-.02,nl:.14,up:.06,sq:0,ln:.05*m,sm:0,N:0,F:0},2],[r+.42,.1,{nl:.24}],[r+.54,.14,{nl:.14}],[r+1.05,.26,{ym:1,yw:0,nl:0,ln:0}]);return K},
+  // ore: her nose goes up, then ahead, and pulls all of her along to the miner's bag. There it is! Wide awake; and then her head goes to one side: does she get a bit?
+  ore(T,s,e){const a=T('snrrf',0,s),b=T('snrrf',1,a+.5),c=T('snrrf',2,b+.4),u=T('urro',0,c+.5),q=T('mub',0,e-.2);return [[s-.34,.3,{up:.05}],[a-.1,.2,{el:0,pt:-.42,wk:1}],[b-.1,.28,{pt:-.18,nl:.14,bx:.03,ln:.06}],[c-.06,.32,{pt:.04,nl:.22,bx:.05,ln:.1,up:.07}],
+    [u-.05,.1,{el:1,nl:.1,bx:.03,ln:.04,pt:-.04,wk:.7,hh:.035},1],[u+.06,.12,{hh:.012},3],[q-.14,.24,{ln:-.02,bx:0,nl:0,rl:.27,pt:.02,wk:0},2]]},
+  // a nap: a yawn that won't end, her chin sinks on the edge; one breath up at her own candle, and it is out. The helmet slides over her eyes, and all of her goes up and down with her breath
+  nap(T,s,e){const y=T('uwaaa',0,s),m=T('murrum',0,y+1.2),f=Math.max(m+.5,T('fff',0,e));return [[s-.34,.4,{pt:.12}],[s-.3,.14,{el:0}],[y-.16,.42,{pt:-.42,up:.07}],[y+.95,.5,{pt:.2,up:-.03,sq:.09}],[f-.3,.26,{pt:-.62,up:.02,sq:.02,nl:.1,yw:.1}],[f,.08,{nl:.2}],[f+.1,.06,{ou:1}],[f+.2,.2,{nl:0}],[f+.6,.7,{pt:.2,up:-.08,sq:.12,yw:-.12}],[f+.95,.35,{hs:.7,zz:1},3]]},
+  // deeper is warmer. Up here she shivers, from the helmet to the claws. Then the warmth comes up out of her hole, she feels it, and lets herself down into it as into a bath, until only her happy face lies on the edge
+  deep(T,s,e){const c=T('brrr',0,-1),a=T('burrum',0,s),b=T('burrum',1,a+.42),f=T('fummi',0,e-.4),dn=t=>[[t-.14,.15,{pt:.5,up:.08,nl:.06}],[t+.06,.15,{pt:.32,up:.05,nl:0}]],K=c>=0?[[s-.34,.2,{up:-.02,sq:.07,sm:-1}],[c-.08,.12,{tr:1.6,el:0,sq:.1}],[a-.26,.16,{tr:0,sq:0,el:1,sm:0,up:.05}]]:[[s-.34,.3,{up:.05}]];
+    K.push([a-.2,.2,{ym:.85}],...dn(a),...dn(b),[b-.05,.6,{st:.7}],[f-.16,.2,{pt:-.06,up:.07,hh:.02}],[f+.04,.5,{st:1}],[f+.1,.9,{up:-.1,ym:.7,pt:.04,el:0,hp:1,sm:1,sq:.05,hh:0,N:MWD,F:MWD}],[f+1.05,.5,{zz:.8}]);return K},
+  // the carrots: she comes up with the biggest one in her arms, turns away from the miner with it and looks at him over it, twice. A growl; and then a bite, so that it is hers for good, and for a moment there is nothing but this carrot
+  nom(T,s,e,{up,cm}){const i=T('mimmu',0,s+.4),g=T('grrf',0,e-.3),h=T('nomfimi',0,-1),n=T('nurr',0,-1),w=e+.34,A={ym:0,yw:-.8,ln:-.03,bx:-.02,pt:.03,sm:-1,hh:-.014,...MCA},P={yw:.42,pt:.0},K=up||cm?[[s-.86,.1,{L:PWU,R:PWU}],[s-.76,.26,{up:-.4,pt:.1,ym:.3,L:PWI,R:PWI},3],[s-.48,.01,{cr:1,ct:1,ym:0,yw:-.55,...MCA}],[s-.42,.3,{up:.08,pt:0},2],[s-.2,.2,{ct:0}]]:[[-1,.01,{cr:1,ct:1,ym:0,yw:-.55,...MCA}],[s-.32,.3,{up:.08}],[s-.2,.2,{ct:0}]];
+    K.push([s-.06,.24,A],[i-.06,.16,P],[i+.34,.2,{yw:-.8,pt:.03}]);if(h>=0)K.push([h-.05,.24,{el:0,hp:1,sm:1,yw:-.35,pt:.08}],[h+.62,.16,{...A,el:1,hp:0}]);
+    if(n>=0&&n>s+.3)K.push([n-.02,.12,{yw:.1}],[n+.12,.13,{yw:-.4}],[n+.26,.13,{yw:.1}],[n+.42,.14,{yw:-.8}]);K.push([g-.12,.14,{tr:.5,...P,sq:.04}],[g+.3,.16,{tr:0,sq:0}],
+      [w-.16,.16,{yw:.62,pt:-.16,mo:.9,up:.09}],[w,.07,{pt:.12,mo:0,up:.06,el:0,sm:1},3],[w+.12,.2,{pt:-.2,cd:.05,hp:1,yw:.55}],...[0,1,2,3,4].flatMap(j=>[[w+.26+j*.2,.09,{mo:.36}],[w+.35+j*.2,.1,{mo:.04}]]));K.cr=w;return K},
+  // you've been digging? She sniffs at him, then she digs herself, one hand after the other, all of her behind it, so that nobody can take it for anything else; stops, and her head goes to one side: well? And once more, for those who are slow
+  dig(T,s,e){const a=T('snrrf',0,s),g=T('grubba',0,s+.5),q=T('mub',0,e-.2),K=[[s-.34,.3,{up:.04}],[a-.06,.2,{pt:-.25,wk:1,nl:.16,ln:.05}]],
+      bout=(t0,n)=>{for(let j=0;j<n;j++){const A=[.15,-.09,-.35,1.2,0],B=[.285,-.005,-1.5,1.35,0],l=j%2?1:-1;K.push([t0+j*.115,.115,{N:j%2?A:B,F:j%2?B:A,ln:.055*l,rl:-.1*l,up:j%2?.02:.05,sq:.04,hh:0,...(j?{}:{pt:-.12,ym:.75,nl:0,wk:0,dg:1})}])}K.push([t0+n*.115+.02,.26,{N:0,F:0,pt:0,ym:1,dg:0,up:.06,sq:0,ln:-.03,rl:.26,hh:.02},2])},n=Math.min(11,Math.max(8,Math.round((q-Math.min(g-.35,a+.75))/.115)));
+    bout(q-.08-n*.115,n);bout(e+.6,7);return K},
+  // found! A sigh from the bottom of her belly: the helmet slides over her eyes, and her nose pushes it up again
+  f1(T,s,e){const y=T('burbo',0,T('ubba',0,s+.8));return [[s-.34,.2,{up:.08,pt:-.12,hh:.03}],[s-.1,.16,{hh:0,sm:-1}],[s,.5,{sq:.1,up:-.03,pt:.16}],[s+.2,.3,{hs:.75},3],[y-.1,.2,{pt:-.32,up:.02,sq:0}],[y+.08,.16,{hs:0,hh:.03,sm:0},1],[y+.24,.14,{hh:-.006},3],[y+.34,.3,{pt:.02}],[e-.08,.14,{pt:.2}],[e+.08,.18,{pt:0}],[e+.5,.1,{wk:.8,pt:-.12}],[e+.62,.12,{pt:0,wk:0}]]},
+  // found again! Now she likes it: she hops for joy between her hands, and one after the other they drum on the edge
+  f2(T,s,e){const K=[[s-.34,.24,{up:.03,hh:.02}],[s-.12,.1,{el:0,hp:1,sm:1,pt:-.1}]],n=Math.max(4,Math.round((e-s+.15)/.27));for(let i=0;i<n;i++){const t=s-.06+i*.27,l=i%2?1:-1;K.push([t,.13,{up:.115,sq:-.03,ln:.045*l,rl:-.09*l,hh:.012,[i%2?'N':'F']:[.24,-.09,-.7,1,0]},1],[t+.13,.11,{up:.0,sq:.11,hh:.03,N:0,F:0},3])}K.push([s-.06+n*.27,.2,{up:.04,sq:0,ln:0,rl:0,hh:0},2],[e+.5,.12,{el:1,hp:0}]);return K},
+  // you win. She drops flat on the edge, all of her, hands to both sides, and the helmet falls over her nose. Then it goes up a little, and one asks from under it: again?
+  f3(T,s,e){const u=T('burbo',0,T('ubba',0,s)),q=T('mub',0,e-.2),t=Math.max(u+.12,s+.2),w=Math.max(t+.6,q-.34);return [[s-.34,.3,{up:.06}],[t-.24,.2,{up:.1,el:0,pt:-.18}],[t-.02,.13,{up:-.1,sq:.17,pt:.12,L:MWD,R:MWD},3],[t+.07,.14,{hs:1.25},3],[t+.11,.12,{sq:.13}],[w,.3,{up:.0,sq:.03,hs:.3,pt:-.06}],[w+.16,.12,{el:1}],[q-.06,.26,{hs:0,hh:.02,rl:.28,up:.05,sq:0,L:0,R:0},2]]},
+  // ready! Nose straight up, and the helmet jumps into its place (for her expeditions)
+  salute(T,s,e){const z=Math.max(s+.95,e+.3);return [[s-.34,.2,{up:-.02,sq:.07}],[s-.14,.2,{up:.1,sq:-.03,yw:.1,pt:-.36},2],[s+.08,.1,{hh:.07},1],[s+.18,.1,{hh:0},3],[z,.22,{pt:0,yw:0,up:.04,sq:0}]]}};
 
-// his mood: how slow, how high, how loud; how long he stays in the last pose; and how he goes under: in how many seconds, and 1 when his paws go back to the edge first
-const MMD={sun:[1,1,1,1.3,.3],hole:[1,.98,1,1.5,.32,1],ore:[1,1.03,.95,1.5,.4,1],nap:[1.2,.92,.6,1.5,1.1],deep:[1.08,1,.9,1.5,.8],nom:[1,.96,1,.95,.3],dig:[1,1.04,1,1.8,.35,1],f1:[1.12,.95,.85,1.4,.4,1],f2:[.92,1.1,1,.9,.3,1],f3:[1.05,1,.9,1.55,.35,1],salute:[.95,1.05,1,.6,.3]},
-  MBK={L:0,R:0,bx:0,ln:0,hx:0,hy:0,ti:0,lk:0,lm:1,ly:0,sq:0,sh:0,nx:0,ny:0,es:1,wk:0,vs:0},MSIDE=['bx','ln','hx','ti','lk','nx','hr','ht'],MDEAL=['sun','hole','ore','nap','deep','nom','dig'];
-// a talk, or a gesture without a word (str ''): everything is settled as it begins. A gesture takes the time of his first line about it, and only what is no word is heard: a sniff, a yawn, a shiver, a hush. sp: where he is, up: he is out already, A: the pose he is in, cm: he still has the carrot in his mouth
+// her mood: how slow, how high, how loud; how long she stays in the last pose; and how she goes under: in how many seconds, and 1 when she goes back to the edge first
+const MMD={sun:[1,1,1,3.1,.3],hole:[1,.98,1,1.6,.42,1],ore:[1,1.03,.95,1.25,.45,1],nap:[1.2,.92,.6,2.5,1.2],deep:[1.08,1,.9,2.5,1.2],nom:[1,.96,1,1.85,.5],dig:[1,1.04,1,2.15,.42,1],f1:[1.12,.95,.85,1.1,.45,1],f2:[.92,1.06,1,.85,.4,1],f3:[1.05,1,.9,1.35,.45,1],salute:[.95,1.05,1,.6,.35]},
+  MBK={L:0,R:0,bx:0,ln:0,sq:0,yw:0,ym:1,pt:.03,nl:0,wk:0,hr:0,rl:0,el:1,hp:0},MSIDE=['bx','ln','yw','hr','rl'],MDEAL=['sun','hole','ore','nap','deep','nom','dig'];
+// a talk, or a gesture without a word (str ''): everything is settled as it begins. A gesture takes the time of her first line about it, and only what is no word is heard: a sniff, a yawn, a shiver, a hush. sp: where she is, up: she is out already, A: the pose she is in, cm: she still has the carrot in her mouth
 function moleTalk(k,str,sp,up,A,cm){const M=MMD[k],pc=A&&A.cr>.5,s0=up?(k==='nom'?cm?.94:.76:cm?.72:.36)+(pc?.24:0):.52,Y=moleSyl(str||MLG[k][0],M,s0),x=MBX+MSP[sp][0],d=P.x<x?-1:1,s=s0,T=(w,n,q)=>{const f=Y.wd.filter(v=>v.s.startsWith(w))[n];return f?f.t:q},
-    side=o=>{const r={};for(const c in o){const v=o[c],a='NF'.indexOf(c),b='MS'.indexOf(c);if(a>=0)r[(a<1)===(d>0)?'R':'L']=v;else if(b>=0)r[b?'R':'L']=v;else if(c==='eN'||c==='eF')r[(c==='eN')===(d>0)?'eR':'eL']=v;else r[c]=MSIDE.includes(c)?v*d:v}return r},
-    e=Y.e,[sx,sy]=sunAt(),u=clamp(Math.atan2(camX*U+sx-(x-.18)*U,GY-.3*U-sy),-1.1,.35),K=MSCN[k](T,s,e,{m:-d,u,up,cm}).map(([t,D,q,h])=>[t,D,side(q),h]),E=e+M[3];
+    side=o=>{const r={};for(const c in o){const v=o[c],a='NF'.indexOf(c),b='MS'.indexOf(c);if(a>=0)r[(a<1)===(d>0)?'R':'L']=v;else if(b>=0)r[b?'R':'L']=v;else r[c]=MSIDE.includes(c)?v*d:v}return r},
+    e=Y.e,Q=MSCN[k](T,s,e,{m:-d,up,cm}),K=Q.map(([t,D,q,h])=>[t,D,side(q),h]),E=e+M[3];K.fk=Q.fk;K.cr=Q.cr;
   if(!str){Y.ch=[];Y.sy=Y.sy.filter(y=>/^(u|waaa|snrrf|brrr|fff)$/.test(y.q))}
-  // a carrot in his mouth: he takes it out first and puts it behind the edge
-  if(cm)K.push([0,.15,{L:[.13,-.152,2,1.9,1,'f']}],[.17,.17,{L:[.28,-.2,0,1,1,'f'],ti:-.05,lk:-.2}],[.34,.14,{L:[.22,.16,3,.4,1,'f'],sq:.03}],...(k==='nom'?[]:[[.53,.15,{L:0,ti:0,sq:0,lk:0}]]));
-  // whatever he was doing he lets go of; the carrot he has in his arms he puts down there first
-  if(pc)K.push([0,.2,{up:-.2,sq:.1,ly:.6}],[.2,.01,{cr:0}]);if(A)K.push([pc?.22:0,.3,'0']);
+  // whatever she was doing she lets go of; a carrot, in her mouth or in her paws, she puts down behind the edge first
+  if(pc||cm&&k!=='nom')K.push([0,.2,{up:-.24,pt:.4}]);if(pc)K.push([.2,.01,{cr:0}]);if(A)K.push([pc?.22:0,.3,'0']);else if(cm&&k!=='nom')K.push([.22,.26,{up:.03,pt:0},2]);
   K.sort((a,b)=>a[0]-b[0]);const h=M[4]>.6?.6:.15,h0=K.reduce((v,q)=>q[2].up??v,0);
-  // he goes back to the edge, takes a breath, and down he goes, in the mood he is in
+  // she goes back to the edge, takes a breath, and down she goes, in the mood she is in
   if(M[5])K.push([E-.62,.3,MBK]);K.push([E-h,h,{up:h0+.04}]);return {k,str,...Y,K,E,T:E,dv:M[4],c:0,i:0,d,sp,vol:M[2],A,cm,up:0}}
-// what he does breaks off: he comes back to his edge (or hugs his carrot), and not another sound
-function moleHush(tk){if(tk.mute)return;tk.mute=1;if(tk.a)tk.a.gain.setTargetAtTime(0,ac.currentTime,.025);const c=tk.c;tk.cu=tk.k==='nom'&&TI.mlA&&TI.mlA.cr>.5;tk.K=[...tk.K.filter(k=>k[0]<c),tk.cu?[c,.2,{hp:1,ck:1,mc:1,tr:0,lk:0,ti:-.2*tk.d,ln:0,sl:0,sh:0}]:[c,.28,'0']];tk.E=c;tk.T=c+(tk.cu?.2:.32);tk.dv=tk.cu?.3:0}
-// his bubble holds as long as it is this talk he is at, and he is in the picture or comes into it: the miner stands beside him (the picture moves over, see LEAD) or walks towards him
+// what she does breaks off: she comes back to her edge (or hugs her carrot), and not another sound
+function moleHush(tk){if(tk.mute)return;tk.mute=1;if(tk.a)tk.a.gain.setTargetAtTime(0,ac.currentTime,.025);const c=tk.c;tk.cu=tk.k==='nom'&&TI.mlA&&TI.mlA.cr>.5;tk.K=[...tk.K.filter(k=>k[0]<c),tk.cu?[c,.2,{el:0,pt:.25,tr:0,ln:0}]:[c,.28,'0']];tk.E=c;tk.T=c+(tk.cu?.2:.32);tk.dv=tk.cu?.3:0}
+// her bubble holds as long as it is this talk she is at, and she is in the picture or comes into it: the miner stands beside her (the picture moves over, see LEAD) or walks towards her
 function moleHolds(mt){const m=TI.ml,q=TWHO.mole()[0]-P.x;return !!m&&(m.tk===mt||!!m.nx&&m.nx.tk===mt)&&(townSees('mole')||Math.abs(q)<VW/2+.8&&!(P.mv&&P.face*q<0))}
 // the miner is somewhere else: not another sound, and no old bubble waits for him
 function moleQuiet(){const m=TI.ml;if(m&&m.tk)moleHush(m.tk);if(m&&m.nx)TI.ml=null;if(TSAY&&TSAY.mt)TSAY=null}
-// one step of his own clock: it stands still while the miner's words hide his. Every syllable sounds at the moment it is spoken
+// one step of her own clock: it stands still while the miner's words hide hers. Every syllable sounds at the moment it is spoken
 function moleTick(tk){const n=TI.now(),gap=tk.l===undefined?0:n-tk.l;tk.l=n;if(gap>1.5&&TI.ml&&TI.ml.tk===tk){TI.ml=null;if(TSAY&&TSAY.mt===tk)TSAY=null;return}if(tk.str&&!tk.mute&&tk.c<tk.E&&SAY&&performance.now()<SAY.end+250)return;tk.c+=clamp(gap,0,.1);
-  if(!tk.mute)while(tk.i<tk.sy.length&&tk.sy[tk.i].t<=tk.c+.012)moleVoice(tk.sy[tk.i++],tk)}
-// his voice: one recorded sound for every syllable he can say, in the order in which music-src/sfx/mole.py builds them. A sniff and a grumble have a few each, and never the same one comes twice running
+  if(!tk.mute)while(tk.i<tk.sy.length&&tk.sy[tk.i].t<=tk.c+.012)moleVoice(tk.sy[tk.i++],tk);
+  if(!tk.mute&&!tk.bt&&tk.K.cr&&tk.c>=tk.K.cr){tk.bt=1;snd('munch',.45,1.12,MBX+MSP[tk.sp][0])}}
+// her voice: one recorded sound for every syllable she can say, in the order in which music-src/sfx/mole.py builds them. A sniff and a grumble have a few each, and never the same one comes twice running
 const MVO={};'mim mu bur bo grub ba bi mi rum ur ro frimm fum mur nom fa fi ib ub nurr fipp mrf mrf brrr mub grrf bu snrrf snrrf snrrf snrrf fff uwaaa hihi'.split(' ').forEach((q,i)=>(MVO[q]=MVO[q]||[]).push(i));
-Object.assign(MVO,{u:MVO.uwaaa,nu:MVO.bu,gru:MVO.bu,fri:MVO.fi});const MVV={fff:.55,snrrf:.85,mrf:.85,u:.9,brrr:.9};let MVL=-1;
-function moleVoice(y,tk){const L=MVO[y.q];if(!L)return;const F=L.length>1?L.filter(i=>i!==MVL):L,i=MVL=pick(F);tk.a=snd('mtlk',tk.vol*(tk.sp==='w'?.75:1)*(.6+.4*y.st)*(MVV[y.q]||1),y.p,MBX+MSP[tk.sp][0],0,i)||tk.a}
-// how many of his letters are there by now
+Object.assign(MVO,{u:MVO.uwaaa,nu:MVO.bu,gru:MVO.bu,fri:MVO.fi});const MVV={fff:.5,snrrf:.6,mrf:.8,u:.9,brrr:.85};let MVL=-1;
+function moleVoice(y,tk){const L=MVO[y.q];if(!L)return;const F=L.length>1?L.filter(i=>i!==MVL):L,i=MVL=pick(F),S=tk.sd||(tk.sd={});if(y.st===1){tk.mu=S[y.w]&&y.v?.6:1;S[y.w]=1}
+  tk.a=snd('mtlk',tk.vol*(tk.sp==='w'?.75:1)*tk.mu*(.6+.4*y.st)*(MVV[y.q]||1),y.p,MBX+MSP[tk.sp][0],0,i)||tk.a}
+// how many of her letters are there by now
 const moleChars=tk=>{let n=0;while(n<tk.ch.length&&tk.ch[n]<=tk.c)n++;return n};
-// called while he looks out of the window: nose and both palms flat against the pane, who's there? One sniff, and he is on his way out
-const molePeer=()=>{const q=[.172,-.16,0,3.3,1,'s'];return {k:'peer',str:'',K:[[0,.15,{L:q,R:q,gl:1,es:1.15,lm:.4},2]],sy:[{t:.08,d:.34,q:'snrrf',v:'',w:'snrrf',st:1,p:1.05,g:0}],ch:[],wd:[],E:9,T:9,dv:0,c:0,i:0,d:1,sp:'w',vol:1,cm:0}};
-// He comes up where the miner isn't standing and where one sees him well; the window is too small to act in, so he comes out. If he is somewhere else just then, he ducks there first.
+// called while she looks out of the window: her nose flat against the pane, who's there? One sniff, and she is on her way out
+const molePeer=()=>{return {k:'peer',str:'',K:[[0,.15,{gl:1,sl:.1,ym:.4},2]],sy:[{t:.08,d:.34,q:'snrrf',v:'',w:'snrrf',st:1,p:1.05,g:0}],ch:[],wd:[],E:9,T:9,dv:0,c:0,i:0,d:1,sp:'w',vol:1,cm:0}};
+// She comes up where the miner isn't standing and where one sees her well; the window is too small to act in, so she comes out. If she is somewhere else just then, she ducks there first.
 // from outside: moleAct('salute') shows a gesture without a word, moleAct('salute',1) with a line. It answers how long it takes, in seconds
 function moleAct(k,say){const s=moleNow(),now=TI.now();let rise=2.5;if(s.pk<.98)for(rise=0;1+2.7*(rise-1)**3+1.7*(rise-1)**2<s.pk;)rise+=.02;
   const D=q=>Math.abs(P.x-MBX-MSP[q][0]),up=s.pk>.6&&s.gg===undefined&&!moleHid(s.sp)&&D(s.sp)<VW/2+.8&&s.sp!=='w',dk=!up&&s.pk>.05,pn=dk&&s.sp==='w'&&s.pk>.6&&s.gg===undefined&&!moleHid('w')?.5:0,W=q=>Math.abs(D(q)-1.5)+(moleHid(q)?9:0),sp=up?s.sp:window.__hideP||W('b')<=W('c')?'b':'c',cm=up&&sp==='c'&&!(TI.ml&&TI.ml.nc),
     tk=moleTalk(k,say?moleLine(k):'',sp,up,!up||cm?null:TI.ml&&TI.ml.tk?TI.mlA:TI.mlI&&TI.mlI.sp===sp?TI.mlI:null,cm),q={sp,t0:up?now-.4*rise:dk?now+pn+.24:now,n:0,tk,nc:sp==='c'},o=dk&&TI.ml&&TI.ml.tk;if(o)moleHush(o);TI.ml=dk?{sp:s.sp,t0:now-.4*rise,n:0,nx:q,nt:now+pn,np:pn?1:Math.min(1,s.pk),tk0:pn?molePeer():o,nc:TI.ml&&TI.ml.nc}:q;if(!up&&!dk)snd('pop',.55);if(tk.str){if(SAY)SAY.end=Math.min(SAY.end,performance.now()-240);townSay('mole',tk.str,9);TSAY.mt=tk}return (dk?pn+.24:0)+tk.T+(tk.dv||.35)}
-// up and talking, wherever he is: he has seven thoughts and goes through all of them before one comes again. A quick second press doesn't cut him off before he has begun
+// up and talking, wherever she is: she has seven thoughts and goes through all of them before one comes again. A quick second press doesn't cut her off before she has begun
 function moleSay(k){const o=TI.ml&&(TI.ml.nx||TI.ml).tk;if(!k&&o&&o.str&&!o.mute&&o.c<o.sy[0].t+1)return;const D=TI.mdk||(TI.mdk=[]);if(!k){if(!D.length)do D.splice(0,9,...MDEAL.slice().sort(()=>Math.random()-.5));while(D[0]===TI.mdl);k=TI.mdl=D.shift()}
   moleAct(k,1);if(!P.mv&&!window.__hideP)P.face=MBX+MSP[(TI.ml.nx||TI.ml).sp][0]>P.x?1:-1}
-function moleAnim(t){const s=moleNow(),pk=Math.max(0,s.pk),mx=MBX+MSP[s.sp][0],dx=P.x-mx,near=Math.abs(dx)<5&&!window.__hideP,
-    o={t,lk:s.pe!==undefined?s.pe:near?clamp(dx/1.6,-1,1):Math.sin(s.e*1.7)*.9,bl:s.bl||(t%3.1)<.13,gg:s.gg,hop:moleHop(s.e,s.dn),fv:s.dn?-.35:s.e>0&&s.e<.22?.4:0,sn:Math.sin(t*1.1)>.35?Math.sin(t*17)*.006:0,br:Math.sin(t*2.6)*.006},tk=s.tk&&pk>0?s.tk:null;
+function moleAnim(t){const s=moleNow(),pk=Math.max(0,s.pk),dx=P.x-MBX-MSP[s.sp][0],near=Math.abs(dx)<5&&!window.__hideP,tk=s.tk&&pk>0?s.tk:null,him=clamp(dx/1.6,-1,1),
+    // she watches whoever is there, or the street: a while to one side, a while to the other
+    o={t,lk:tk?him:s.pe!==undefined?s.pe:near?him:clamp(Math.sin(s.e*1.15)*2.4,-1,1),bl:s.bl||(t%3.1)<.13,fv:s.dn?-.35:s.e>0&&s.e<.22?.4:0,br:Math.sin(t*2.6)*.006};
   if(s.tk)moleTick(s.tk);
-  // how he stands there now: a talk goes on from it (moleTalk)
-  if(!tk)TI.mlI=pk>0?{sp:s.sp,lk:o.lk-clamp(dx/1.6,-1,1)}:null;
+  // how she is there now: a talk goes on from it (moleTalk)
+  if(!tk)TI.mlI=pk>0?{sp:s.sp,yw:(o.lk-him)*.92}:null;
+  // she only looks out: her nose is never quite still. When the miner comes near it goes up to him, that is how a mole says hello. Found, she giggles without a sound of her body: all of her shakes
+  const pp=molePP(s,pk),out=s.dn?1-ease(clamp(s.dn/.35,0,1)):s.pe!==undefined?0:ease(clamp((s.e-.16)/.22,0,1)),rest=(x,y)=>[-1,1].map(d=>{const q=moleRest(x,y,pp);q[0]*=d;return q}),
+    look=()=>{const G=s.gg!==undefined,q=G?Math.sin(s.gg*34):0,u=near&&!G&&s.e>.6&&s.e<2.3?ease(clamp((s.e-.6)/.24,0,1)*clamp((2.3-s.e)/.3,0,1)):0,n=Math.sin(t*1.1)>.35||u>.3?Math.abs(Math.sin(t*9)):0;
+      return {...MOB,el:G||o.bl?0:1,hp:G?1:0,sm:G?1:0,ln:q*.03,sq:G?.02+.025*Math.abs(q):0,mo:G?.3+.25*Math.abs(q):0,pt:.02-.3*u-(.03+.06*u)*n,nl:.1*u,wk:.5*u+.25*n,hh:moleHop(s.e,s.dn)+.018*u}};
   // the burrow
-  if(tk&&s.sp==='b')moleStage(s,o,pk);else if(s.sp==='b'&&pk>0){const pp=clamp(pk*1.6,0,1),py=-.035+(1-pp)*.12,wd=dx>0?-1:1,hi=near&&!s.gg&&s.e>.6&&s.e<2.3,u=hi?ease(clamp((s.e-.6)/.24,0,1)*clamp((2.3-s.e)/.24,0,1)):0,
-      // his weight goes from one paw to the other as he looks about, and he pushes himself up with both
-      w8=Math.sin(s.e*1.7+.6)*(s.e>.5?1:0),pq=pk<1&&!s.dn?.012*Math.sin(Math.PI*clamp(pk,0,1)):0,PAW=d=>[MDN.bx+d*(.16+pq),py-Math.max(0,d*w8)*.007+pq*.5,d*(.06+.05*Math.max(0,d*w8)),0,d>0];let W=null;
-    g.save();g.clip(burrowP());tf(MDN.bx-wd*.035*u+w8*.008,.56*(1-Math.min(pk,1.035))+.012,1,()=>drawMole({...o,lean:-wd*.05*u+w8*.012}));
-    // he waves with the hand the miner isn't standing in front of: wrist first, then the hand opens, swings to and fro, and goes back to the edge
-    if(hi){const wv=Math.sin((s.e-.8)*12)*u,op=ease(clamp((s.e-.68)/.2,0,1)*clamp((2.24-s.e)/.2,0,1)),ax=MDN.bx+wd*.18;W=[ax+wd*.045*u+wv*.022,lerp(-.05,-.275,u)+Math.abs(wv)*.008,wv*.42+wd*(1-op)*2.5];limb([ax,.04,ax+wd*.05*u-wv*.006,lerp(-.02,-.12,u),W[0]-wv*.012,W[1]+.045],.06,'#7a665c')}g.restore();
-    Object.assign(TI.mlI,{bx:-wd*.035*u+w8*.008,ln:-wd*.05*u+w8*.012},W&&{arm:1,a:[-1,1].map(d=>{const v=d===wd,q=v?W:PAW(d),r=d*q[2]+(v?Math.PI:0);return [q[0]-MDN.bx,q[1],r>4.4?r-TAU:r,v?1:-1,...MOH[v?'o':'r'],0,v?0:1]})});
-    blit(moleLip(),MDN.bx,0);if(pp>.3){molePaw(...PAW(-wd));if(W)molePaw(...W,1);else molePaw(...PAW(wd))}}
-  else blit(moleLip(),MDN.bx,0);
-  // the window: his face behind the glass, the light on it well clear of his eyes
-  if(tk&&s.sp==='w')moleStage(s,o,pk);else if(s.sp==='w'&&pk>0){const c=CIR(MDN.wx,MDN.wy,MDN.wr);g.save();g.clip(c);fl(c,'#e2b765');tf(MDN.wx-(o.lk||0)*.018,MDN.wy+.172+(1-pk)*.3,.685,()=>drawMole(o));fl(PL([MDN.wx+.02,MDN.wy+.14,MDN.wx+.14,MDN.wy-.01,MDN.wx+.14,MDN.wy+.06,MDN.wx+.07,MDN.wy+.14]),'rgba(255,255,255,.3)');g.restore();stk(c,.85)}
-  // the carrot bed: he comes up in the middle of it with a carrot in his mouth
+  if(tk&&s.sp==='b')moleStage(s,o,pk);else{if(s.sp==='b'&&pk>0){const A=look();A.a=rest(MRST[0],MRST[1]);moleYaw(A,o,out);const y0=.56*(1-Math.min(pk,1.035)),M=moleAll(A,o,y0);moleBack(MDN.bx,A,o,y0);g.save();g.clip(out<.02?burrowP():rectP(MDN.bx-2,-3,MDN.bx+2,.03));tf(MDN.bx,0,1,M.in);g.restore();blit(moleLip(),MDN.bx,0);tf(MDN.bx,0,1,M.out)}else blit(moleLip(),MDN.bx,0)}
+  // the window
+  if(tk&&s.sp==='w')moleStage(s,o,pk);else if(s.sp==='w'&&pk>0){const A=look();moleYaw(A,o,0);moleWin(A,o,pk)}
+  // the carrot bed: she comes up in the middle of it with a carrot in her mouth
   const cu=s.sp==='c'&&pk>0;g.save();g.clip(rectP(MDN.cx-.5,-1,MDN.cx+.5,.02));[-.27,.27].forEach((x,i)=>tf(MDN.cx+x,-.072,1,()=>carrot(1),i?.1:-.08));if(!cu)tf(MDN.cx,-.086,1,()=>carrot(1),.02);g.restore();
   const dirt=()=>{if(s.e<.55)for(let i=0;i<7;i++){const a=-2.6+i*.35,q=s.e/.55,v=.5+(i%3)*.16;cel(EL(MDN.cx+Math.cos(a)*v*q,-.05+Math.sin(a)*v*q+.75*q*q,.028+.008*(i%2),.02),MSOIL,{sd:0,lw:.5})}};
   if(cu&&tk){moleStage(s,o,pk,dirt);return}
-  if(cu){g.save();g.clip(rectP(MDN.cx-.5,-1.2,MDN.cx+.5,.0));tf(MDN.cx,.62*(1-pk)-.02,.94,()=>drawMole({...o,car:TI.ml&&TI.ml.nc?0:1,nib:s.gg?0:(t%2.3)<.8?Math.sin(t*22)*.05:0}));g.restore();
-    dirt()}
-  blit(moleBed(),MDN.cx,0);if(cu&&pk>.6){molePaw(MDN.cx-.155,-.092,.08);molePaw(MDN.cx+.155,-.092,-.08,0,1)}}
+  let M=null;if(cu){const A=look();A.a=rest(.21,-.067);o.car=TI.ml&&TI.ml.nc?0:1;o.nib=s.gg!==undefined?0:(t%2.3)<.8?Math.sin(t*22)*.05:0;moleYaw(A,o,o.car?0:out);if(o.car)A.yw*=.5;M=moleAll(A,o,.6*(1-pk)-.02);g.save();g.clip(rectP(MDN.cx-.6,-1.2,MDN.cx+.6,0));tf(MDN.cx,0,.94,M.in);g.restore();dirt()}
+  blit(moleBed(),MDN.cx,0);if(M)tf(MDN.cx,0,.94,M.out)}
 const moleLip=()=>sprite('mlip',[-.5,-.12,.5,.12],()=>{cel(SP([-.43,.06,-.36,-.02,-.2,-.055,.02,-.065,.22,-.05,.37,-.015,.43,.06,.2,.075,-.2,.075]),MSOIL,{sd:.03,dx:-.4,lw:.9});});
 // a tilled bed: three ridges of dark soil side by side, a carrot in each
 const moleBed=()=>sprite('mbed',[-.6,-.16,.6,.14],()=>{const p=new Path2D();p.moveTo(-.5,.07);p.bezierCurveTo(-.44,.0,-.4,-.062,-.28,-.066);p.bezierCurveTo(-.19,-.068,-.165,-.03,-.138,-.012);p.bezierCurveTo(-.11,-.03,-.085,-.08,.0,-.08);p.bezierCurveTo(.085,-.08,.11,-.03,.138,-.012);p.bezierCurveTo(.165,-.03,.19,-.068,.28,-.066);p.bezierCurveTo(.4,-.062,.44,.0,.5,.07);p.quadraticCurveTo(.0,.098,-.5,.07);p.closePath();p._bb=[-.5,-.08,.5,.09];
@@ -3898,7 +3909,7 @@ const SV={stD:.085,stS:.085,stM:.1,stB:.15,stR:.07,land:.3,roll:.42,swL:.2,swM:.
   ratA:.2,ratH:.15,ratD:.24,ratC:.26,bruA:.28,bruC:.26,bruH:.2,bruD:.32,kinA:.32,kinC:.3,kinH:.22,kinD:.4,kinL:.34,kinS:.3,stomp:.45,
   boom:.62,splat:.42,fuse:.12,slam:.62,smoke:.4,stoneUp:.42,fire:.44,fireL:.62,cloud:.36,bolt:.56,zap:.36,heal:.46,drink:.42,glass:.3,
   ui:.28,no:.26,coin:.3,buy:.42,pay:.5,equip:.3,charm:.36,page:.38,unlock:.5,doorO:.36,doorC:.32,lever:.5,lift:.5,liftL:.6,gate:.34,anv:.31,forge1:.62,rig:.5,rigUp:.38,
-  bubble:.2,rustle:.34,creak:.27,ladr:.3,bat:.09,tock:.36,snap:.45,knk:.4,munch:.36,ahh:.3,snz:.5,gulp:.42,sizz:.26,thud:.45,flap:.34,mole:.26,mtlk:.23,pop:.4,cluck:.42,meow:.42,bell:.5,tweet:.22,horn:.36,
+  bubble:.2,rustle:.34,creak:.27,ladr:.3,bat:.09,tock:.36,snap:.45,knk:.4,munch:.36,ahh:.3,snz:.5,gulp:.42,sizz:.26,thud:.45,flap:.34,mole:.2,mtlk:.19,pop:.4,cluck:.42,meow:.42,bell:.5,tweet:.22,horn:.36,
   tic:.3,note:.46,good:.42,go:.5,gem:.42,joy:.45,lvl:.42,won:.7,lost:.62,relic:.7,rail:.4,nail:.5,dlog:.42,dfall:.5,dsack:.44,dboot:.36,dpot:.3,dbkt:.42};
 // the pick in the rock, two or three times a second: strong and weak in turn, never twice the same, so that it is a rhythm and not a noise
 let KNK=0;const knock=()=>snd('pick',((KNK^=1)?.73:.48)+Math.random()*.13);
@@ -3912,7 +3923,7 @@ let SB=null,SBUS=null,SLIVE=0,SACT=0;const SLT={},STK={};
 const VOL=(()=>{try{const v=window.STARTING?0:JSON.parse(localStorage.getItem('deepshift-sound'));if(v&&v.s>=0&&v.m>=0)return{s:Math.min(1,v.s),m:Math.min(1,v.m)}}catch(e){}return{s:.7,m:.7,n:1}})(),volGain=v=>v>0?(v/.7)**2:0;
 function volSet(k,v){VOL[k]=v;delete VOL.n;if(k==='s'&&SBUS)SBUS.gain.setTargetAtTime(volGain(v),ac.currentTime,.02)}
 function volKeep(){if(!window.STARTING)try{localStorage.setItem('deepshift-sound',JSON.stringify({s:+VOL.s.toFixed(3),m:+VOL.m.toFixed(3)}))}catch(e){}}
-function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='sfx.js?v=17';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
+function sndLoad(){if(window.SFXD||SB)return sndDec();const s=document.createElement('script');s.src='sfx.js?v=18';s.async=true;s.onload=sndDec;document.head.appendChild(s)}
 // decoding needs no tap, so the very first tap can already be heard
 function sndDec(){if(SB||!window.SFXD)return;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc;try{dc=OC?new OC(1,64,44100):ac}catch(e){dc=ac}if(!dc)return;
   SB={};const D=window.SFXD,q=[];for(const k in D)D[k].forEach((b,i)=>q.push([k,i,b]));window.SFXD=null;
@@ -4454,7 +4465,7 @@ function sayPathT(bx,by,w,h,S,tx,ty){const p=new Path2D(),m=2*by+h;p.addPath(say
 const SAYINK='#4c392d';
 // whatever carries a message (a bubble, the line over a training game) has a finer outline than the things of the valley: it is paper with words on it, and the words come first
 const MSGW=.7,msgInk=fn=>{const w=OLW;OLW=w*MSGW;try{fn()}finally{OLW=w}};
-let SAYN=1e9;// how many letters of the line have been spoken (the mole's come with his voice)
+let SAYN=1e9;// how many letters of the line have been spoken (the mole's come with her voice)
 function sayDraw(B,bx,by,tx,ty,side,str){const{S,lh,L,w,h}=B;let left=SAYN;
   if(side==='t'){const e=Math.min(S*.8,h*.48)+S*.3,a=clamp(tx+clamp(bx+w/2-tx,-S*.42,S*.42),bx+e,bx+w-e),f=Math.min(1,1.6*S/Math.hypot(tx-a,ty-by));tx=a+(tx-a)*f;ty=by+(ty-by)*f}
   const k=sayAge(str),e=k-1,sc=k<1?Math.max(.02,1+2.4*e*e*e+1.4*e*e):1,K0=K;

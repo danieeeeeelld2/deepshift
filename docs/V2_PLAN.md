@@ -8,7 +8,7 @@ This page is that plan: what comes after what, and where every earlier request h
 
 **Since 26 December, 01:05 UTC, there is a Deepshift V3** (`V3.md`): the game without the rigs and the tycoon, on a page of its own (`v3/`). What this page calls D to F (the opening, the first region, the build, the houses, the boss) is built there and no longer in v2. The order now:
 
-1. The digging that never sticks ✓ 26 December, the town's mole with an animal's body, the roll and the redrawn miner; then every animation of the game judged by strangers.
+1. The digging that never sticks ✓ 26 December, the town's mole with an animal's body and a gentler voice ✓ 26 December, the roll and the redrawn miner; then every animation of the game judged by strangers.
 2. The strangers' check of every feature of today's game (step 18 comes first now): what is necessary, what is only there, what is forced. It decides what goes into V3.
 3. The new point of the game in a few lines and pictures (4b, the timeline of the first thirty minutes, is a part of it), then the first piece one can play on `v3/`, small steps, a push after each.
 4. The same strangers during the work and at its end.
