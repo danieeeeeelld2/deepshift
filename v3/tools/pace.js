@@ -1,0 +1,35 @@
+// Deepshift V3 played from the first minute by a bot, on a clock of its own (nothing is drawn, so half an hour takes about a minute): when does what happen, how many fights are there, what can he pay for, and does anything break?
+// He digs by standing where the rocks and the way down are, and the fights are played by the bots of active/tools/bots.js through the game's own buttons. A training run is only counted (55 seconds and the points of an ordinary run).
+//   node v3/tools/pace.js [newbie|weak|average|good] [minutes of the game, 30] [clear|rush] [--runs n]
+// clear: he breaks every rock of a floor, digs on, and goes up after every second floor or a lost fight. rush: he only ever digs down.
+const {chromium}=require('playwright'),path=require('path');const av=process.argv.slice(2),ri=av.indexOf('--runs'),N=ri<0?1:+av.splice(ri,2)[1],[bot='average',min='30',way='clear']=av,html=path.join(__dirname,'..','..','v2','index.html');
+(async()=>{const br=await chromium.launch(),one=async k=>{const p=await (await br.newContext({viewport:{width:390,height:844}})).newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.addInitScript(()=>{window.__lockDpr=1;let vt=null,Q=[],id=0;const rn=performance.now.bind(performance),d0=Date.now;window.__clk={hold(){vt=rn();window.requestAnimationFrame=f=>{Q.push(f);return ++id};Date.now=()=>Math.round(d0()-rn()+vt)},step(ms){vt+=ms;const q=Q;Q=[];q.forEach(f=>f(vt))},now:()=>vt};performance.now=()=>vt===null?rn():vt});
+  await p.goto('file://'+html+'?test&v3&go=new');await p.waitForFunction(()=>window.__t);await p.waitForTimeout(500);await p.addScriptTag({path:path.join(__dirname,'../../active/tools/bots.js')});
+  const out=await p.evaluate(async([bot,min,way])=>{const X=__t.X,C=__clk;X('render=()=>{};snd=()=>{};actHud=()=>{};aheadTick=()=>{};M.askNx=1e18;1');C.hold();await new Promise(r=>setTimeout(r,120));/* the picture that was already asked for comes by the old clock */const T0=C.now(),mn=()=>((C.now()-T0)/6e4),log=[],say=s=>log.push(mn().toFixed(1).padStart(5)+'  '+s),M=()=>__t.M,P=()=>__t.P;
+    let fights=0,won=0,lost=0,runs=0,n=0,down=null,fTime=0;let kd=0;const key=d=>{if(d===kd)return;kd=d;X(`keys.ArrowRight=${d>0?1:0};keys.ArrowLeft=${d<0?1:0};1`)};
+    window.GAME={get A(){return __t.FT},get LO(){return X('LO')},get AQ(){return X('AQ')},get AW(){return X('AW')},press:c=>__t.press(c),rel:c=>__t.rel(c),step:()=>C.step(1000/60),zone:(x,f)=>X('aInZone')(x,f),r:f=>X('aR')(f),small:f=>X('aSmall')(f),start(){}};
+    const step=()=>{C.step(1000/60);if((++n&1023)===0)return new Promise(r=>setTimeout(r,0))};
+    const fight_=()=>{key(0);const w=__t.FT.w,nm=(w.ks||Array(w.c).fill(w.k)).join('+')+(w.el?' (elite)':'')+(w.g?' KING':''),t0=mn();const r=fight(bot,null,null);fights++;r.won?won++:lost++;let g=0;while(__t.FT&&g++<900)C.step(1000/60);fTime+=mn()-t0;say(`F${__t.F.D} fight: ${nm}  ${r.won?'won, '+Math.round(r.hp)+'% left':'LOST'} in ${Math.round(r.t)} s`);return r.won};
+    // one step of the world; a fight that begins is played at once. Gives back 0 when he has lost it
+    let beat=0;const go=async c=>{for(let i=0;i<60*150&&!c();i++){if(__t.FT){if(!fight_()){beat=1;return 0}continue}await step()}key(0);return 1};
+    const walk=async x=>{const d=Math.sign(x-P().x)||1;return go(()=>{if(X('P.roll'))return false;if((x-P().x)*d<=.06){key(0);return true}key(X('crCome()')?0:d);return false})};
+    const wait=async s=>{const t=C.now()+s*1000;return go(()=>C.now()>=t)};
+    const chunk=async()=>{for(let i=0;i<3&&__t.F&&__t.F.chunk&&!beat;i++){const c=__t.F.chunk;if(!await walk(c.x-.62))return;await go(()=>!__t.F.chunk||P().st>3)}};
+    const buy=()=>{const M_=M();let l=(M_.wlv||{})[M_.wpn]||0,k=0;while(l<10&&X('canPay')(X('honeC')(l))){X('payR')(X('honeC')(l));l++;M_.wlv[M_.wpn]=l;k++}if(k)say(`the Forge: pickaxe to Lv ${l+1} (hits for ${X('num(hitT("pick",M.wlv.pick||0))')})  left: ${M_.ore.map(Math.round)} ore, ${M_.gems} gems`);
+      if(!M_.apV){M_.apV=1;M_.bt='tonic'}const pw=['fire','wall','cloud','bolt'].find(q=>!M_.spl[q]);if(pw&&M_.gems>=X('splPrice')(pw)+8){M_.gems-=X('splPrice')(pw);M_.spl[pw]=1;say('the book: '+pw);if(M_.pe.length<2)M_.pe.push(pw)}
+      const free=M_.inv.filter(r=>!M_.carry.includes(r.id));while(free.length&&M_.carry.length<5)M_.carry.push(free.shift().id)};
+    const train=async c=>{for(let i=0;i<c;i++){const k=['str','end','agi','app'][runs++%4===3?(runs>>2)%2+2:runs%2],s=M().st[k];s.xp+=62;while(s.xp>=X('xpNeed')(s.lv)){s.xp-=X('xpNeed')(s.lv);s.lv++}const t=C.now()+55e3;while(C.now()<t)C.step(1000/6);if(runs===2&&!M().sk.includes('slam')){X('gainSkill')('slam');if(!M().pe.length)M().pe.push('slam');say('a first medal: Ground Slam')}}};
+    const up=async why=>{key(0);X('goUp();1');await wait(2);X('leaveRoom();1');say(`up (${why})  ore ${M().ore.map(Math.round)}  gems ${M().gems}  Glowcaps ${M().ing.glow}`);buy();await train(way==='rush'?1:2);const st=M().st;say(`trained: Strength ${st.str.lv}, Endurance ${st.end.lv}  (hit ${X('num(hitT("pick",M.wlv.pick||0))')}, health ${X('statF("end")')})`);C.step(16)};
+    X('M.tutG=1;1');let floors=0;
+    while(mn()<min&&M().deep<=10){const D=M().deep;X(`if(room)leaveRoom(1);startRun(${D});1`);await wait(.8);beat=0;say(`— floor ${D}`);let in_=0;
+      for(;mn()<min;){const F=__t.F;
+        if(way==='clear')for(let i=0;i<F.veins.length&&!beat;i++){const v=F.veins[i];if(X('rkB')(v))continue;if(!await walk(v.x-.42))break;const o=[...M().ore];if(!await go(()=>X('rkB')(__t.F.veins[i])||X('cur')!==i&&P().st>1.2))break}
+        await chunk();if(beat)break;if(X('crCome()')){await wait(.3);continue}
+        if(F.D>=10)break;if(X('sealed')(F.D)&&M().deep===F.D){if(!await walk(F.gate.x+1.5))break;say('at the King');M().pe.length||0;X('P.target=null;P.face=-1;wakeGd();1');await wait(1.2);if(beat)break;continue}
+        if(M().deep===F.D){for(let i=0;i<9&&!beat&&M().deep===F.D;i++){const x=F.gate.x+.9;if(!await walk(x))break;await go(()=>M().deep>F.D||P().st>.7&&Math.abs(P().x-x)>.45)}if(beat||M().deep===F.D)break;say(`the way down to floor ${F.D+1} is free  (${M().rec.rocks||0} rocks)`)}
+        await wait(1.8);if(beat)break;in_++;if(way==='clear'&&in_>=2)break;if(!await walk(F.gate.x+.3))break;X('nextFloor();1');await go(()=>!X('TRP'));say(`— floor ${__t.F.D} (by ladder)`)}
+      floors++;await up(beat?'beaten':'to spend')}
+    return {log,sum:`${mn().toFixed(1)} minutes: floor ${M().deep}, ${fights} fights (${won} won, ${lost} lost), one every ${(mn()/Math.max(1,fights)).toFixed(1)} min, ${(100*fTime/mn()).toFixed(0)}% of the time fighting; pickaxe Lv ${(M().wlv.pick||0)+1}, Strength ${M().st.str.lv}, Endurance ${M().st.end.lv}, ${M().rec.rocks||0} rocks, ore ${M().ore.map(Math.round)}, gems ${M().gems}, relics ${M().inv.length}`}},[bot,+min,way]);
+  if(!k)console.log(out.log.join('\n'));console.log(`${bot} ${way}: ${out.sum}`);if(errs.length)console.log('ERRORS',[...new Set(errs)].slice(0,4).join(' | '));await p.close()};
+  await Promise.all([...Array(N).keys()].map(one));await br.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,700));process.exit(1)});

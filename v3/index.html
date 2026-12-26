@@ -1,5 +1,37 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Deepshift V3</title>
-<!-- V3 is v2 without the tycoon (docs/V3.md). Until it can be played from beginning to end, this page only says where the opening is now -->
-<style>html,body{height:100%;margin:0}body{display:grid;place-items:center;background:#2a1a11;color:#f0e2c6;font:20px/1.5 system-ui,sans-serif;text-align:center}main{max-width:21em;padding:24px}h1{font-size:1.5em;margin:0 0 .5em}p{margin:0 0 1.2em}a{display:inline-block;padding:.7em 1.3em;border:2px solid #2b1d16;border-radius:12px;background:#e2a35a;color:#2b1d16;text-decoration:none;font-weight:700}</style></head>
-<body><main><h1>Deepshift V3 בבנייה</h1><p>הפתיחה, שמתחילה מחדש בכל כניסה, עברה ל-Deepshift Start.</p><a href="../start/">לפתוח את Deepshift Start</a></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Deepshift V3</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=2">
+<link rel="icon" href="../icons/icon-192.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deepshift V3">
+<style>html,body{margin:0;height:100%;background:#140b08}p{margin:0;padding:42vh 24px 0;text-align:center;font:700 20px/1.35 Georgia,serif;color:#ecd9b0}</style>
+</head>
+<body>
+<p id="msg"></p>
+<script src="../start/lay.js?v=1"></script>
+<script>
+// Deepshift V3: v2 without the tycoon (docs/V3.md). Nothing of the game stands here: the page fetches the newest v2 each time it is opened, with V3GAME set (const V3 in v2/index.html), and the game keeps its progress in a save of
+// its own, 'deepshift-world'.
+// The opening (start/opening.js) plays only as long as there is no such save, which is the very first time. Whoever closes the page in the middle of it goes on at the last place he had reached ('deepshift-world-opening', written by
+// 9_boot.js). The link that begins anew every time is start/.
+// A link with ?go=… opens right at one thing, on a throwaway game, as in v2. It needs a web server; it does not open from file://
+(function(){
+  var msg=document.getElementById('msg'),go=/[?&]go=\w/.test(location.search),op=!go,at='';
+  try{if(localStorage.getItem('deepshift-world'))op=false;at=localStorage.getItem('deepshift-world-opening')||''}catch(e){}
+  function get(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw u+' '+r.status;return r.text()})}
+  function load(){msg.textContent='';
+    Promise.all([get('../v2/index.html'),op?get('../start/opening.js'):'']).then(function(a){
+      var s=dsPage(a[0],{name:'Deepshift V3',dir:'v3',op:a[1],head:'window.V3GAME=1'+(op?';window.OPENING=1;window.OPAT='+JSON.stringify(/^(fall|gallery|lift)$/.test(at)?at:''):'')});
+      document.open();document.write(s);document.close();
+    }).catch(function(e){console.error(e);msg.textContent='The game could not be loaded. Tap to try again.';document.onclick=function(){document.onclick=null;load()}});
+  }
+  load();
+})();
+</script>
+</body>
+</html>

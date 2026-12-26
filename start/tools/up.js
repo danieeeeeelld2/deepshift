@@ -24,7 +24,7 @@ const LOOK=`JSON.stringify({size:[SW,SH,K,OLW,U,GY,dpr],scene,room:room&&room.k,
       const tap=async(x,y,ms=70)=>{if(touch){await T('touchStart',[x,y]);await w(ms);await T('touchEnd')}else{await p.mouse.move(x,y);await p.mouse.down();await w(ms);await p.mouse.up()}};
       const hold=async(id,key)=>{if(touch){await T('touchStart',await mid(id))}else await p.keyboard.down(key)},let_=async key=>{if(touch)await T('touchEnd');else await p.keyboard.up(key)};
       // the way up, once in full and once cut short by a touch
-      const ride=async skip=>{await p.goto(url+'?test&go=lift');await p.waitForFunction(()=>window.__op&&__op.X('GA.ph')==='v',null,{timeout:30000});
+      const ride=async skip=>{await p.goto(url+'?test&go=lift');await p.waitForFunction(()=>window.__op&&__op.X('GA.ph')==='v',null,{timeout:name==='computer'?90000:30000});/* the big screen is slow without a graphics card, slower still beside other checks */
         await p.evaluate(()=>{window.__said=[];const b=document.getElementById('tst');if(b)b.remove();const f=()=>{requestAnimationFrame(f);if(window.OPENING===0){const s=__op.X('room?room.say:""');if(s&&__said[__said.length-1]!==s)__said.push(s)}};f()});const o=await till('LF.ph==="o"&&LF.t>.9',30);if(!skip){say(o,name,'the lift comes down and opens its gate');
           await X('A.p.x=lfX()-.62;A.p.face=1;1');await hold('fst','KeyJ');await w(60);await let_('KeyJ');await w(700);say(await X('LF.ph==="o"&&A.p.hp===A.p.max&&(A.p.hp>0)'),name,'a blow at the cage: it stands there still, and he is unharmed');
           await X('A.p.x=lfX()-2.2;A.p.face=1;1');await w(1500);say(await X('LF.ph==="o"'),name,'it waits for him as long as he stands somewhere else')}

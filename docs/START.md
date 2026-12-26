@@ -51,7 +51,7 @@ One sentence: the lift man has heard the crash and lets the cage down on all the
 
 - Up there the lift man says three things: that the whole street heard the bang, that this was all the rope he has and from now on it goes down floor by floor, and that the brass 1 takes him down. On floor 1 the miner says what he wants: "A whole village, under my garden! I'm going back down there." That is his reason to go down for the whole game, and nobody else had to give it to him.
 - It waits for as long as he likes; now and then somebody above tugs at the rope. A blow at it makes it ring. A touch on the way up makes the way short.
-- Open question for Daniel, later: should Start go on into v2 as it is, or into V3 without the tycoon once that stands? Until he says so: v2 from zero.
+- Open question for Daniel, later: should Start go on into v2 as it is, or into V3 without the tycoon, which stands since the evening of 26 December? (It is one word in `start/index.html`: `window.V3GAME=1` beside `STARTING`.) Until he says so: v2 from zero.
 
 ## The first thirty minutes, as they were drawn up on 26 December
 

@@ -3,7 +3,7 @@
 // Ends with ALL GOOD or with what is too much. About a minute: the three parts run beside one another
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const arg=process.argv.slice(2),ui=arg.indexOf('--url');let url=ui>=0?arg.splice(ui,2)[1]:'';const wh=arg[0]||'390x844',[w,h]=wh.split('x').map(Number);
-const MAX=16,MID=13,PING=14,MADE=3;
+const F_=Math.max(1,w*h/(390*844)),MAX=Math.round(16*F_),MID=Math.round(13*F_),PING=14,MADE=3;// the limits are those of a phone; a bigger screen has more points to fill
 const root=path.join(__dirname,'../..'),type={'.html':'text/html','.js':'text/javascript','.webp':'image/webp','.mp3':'audio/mpeg','.png':'image/png','.webmanifest':'application/manifest+json'};
 const serve=()=>new Promise(r=>{const s=http.createServer((q,a)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,d)=>{if(e){a.writeHead(404);a.end();return}a.writeHead(200,{'content-type':type[path.extname(f)]||'application/octet-stream'});a.end(d)})});s.listen(0,'127.0.0.1',()=>r(s))});
 const count=()=>{const C=window.__C={px:0,ping:0,made:0},P=CanvasRenderingContext2D.prototype,dirty=new WeakMap();let fr=0;window.__nf=()=>{fr++;const o={...C};for(const k in C)C[k]=0;return o};

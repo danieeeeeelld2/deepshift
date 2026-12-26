@@ -8,7 +8,7 @@ def rep(old,new,count=1):
     n=src.count(old)
     if n!=count: sys.exit(f'expected {count}x, found {n}x: {old[:80]}')
     src=src.replace(old,new)
-rep("const KEY=window.TESTING?'deepshift-testing':'deepshift-next'","const KEY='deepshift-active'")
+rep("const KEY=window.TESTING?'deepshift-testing':V3?'deepshift-world':'deepshift-next'","const KEY='deepshift-active'")
 rep('<title>Deepshift v2</title>','<title>Deepshift: active combat</title>')
 rep('<link rel="manifest" href="manifest.webmanifest">\n','')
 rep('<meta name="apple-mobile-web-app-title" content="Deepshift v2">','<meta name="apple-mobile-web-app-title" content="Deepshift Active">')

@@ -9,7 +9,7 @@ This page is that plan: what comes after what, and where every earlier request h
 **The order since 26 December, 15:10 UTC** (his words stand in `START.md` and `V3.md`):
 
 1. **Deepshift Start** (`start/`, `START.md`): every time it is opened the whole opening, and after it the game from zero, exactly like somebody who has just installed it. The opening and the way from it into the game ✓ 26 December. Then the mechanics and the houses one after another, each with an arrival of its own (`V2_OPENING.md`, section 6; this is step 8 below). In turn with it: the moment of danger in the great view, and what strangers could not explain in the opening.
-2. **Deepshift V3** (`v3/`, `V3.md`): the whole of v2 with the tycoon taken out, "that's all". The opening plays the first time it is opened, and only then; every other time the game goes on where he left it (15:57 UTC). A first version one can play from beginning to end soon, then the strangers.
+2. **Deepshift V3** (`v3/`, `V3.md`): the whole of v2 with the tycoon taken out, "that's all". The opening plays the first time it is opened, and only then; every other time the game goes on where he left it (15:57 UTC). A first version one can play from beginning to end ✓ 26 December; then the strangers judge it.
 3. **Every animation has to make sense** (26 December, 14:40 UTC): the opening first, then all of v2, the keepers and the people of the valley first.
 4. After that the list below goes on. What it calls D to F (the first region, the build, the houses, the boss) stays his wish of 25 December; it was for a few hours to be built on `v3/`, and is not what V3 means.
 
