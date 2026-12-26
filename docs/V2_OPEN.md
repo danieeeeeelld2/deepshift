@@ -9,6 +9,8 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 - **Deepshift V3** (`V3.md`): the game without the rigs and the tycoon, changed from A to Z; whether the digging stays is ours to decide. Several strangers judge every feature of V3 while it is made and afterwards: is it necessary, only there, or forced, and does the build matter (for today's game that is done, table in `V3.md`).
 - **All animations of the game** judged by others, from the point of view of a human being who sees them for the first time.
 
+- **"All the animations have to not just look good but also make sense"** (26 December, about 14:40 UTC, typed): every animation is asked for its sense, V3's first, then the rest of the game. People who have never seen them say what happens and why; what they cannot say, or what has no cause, is changed. (The rule stands in CLAUDE.md.)
+
 ## The opening (26 December, `V2_OPENING.md`): now the heart of V3
 
 - **Everything of the beginning and its tutorials is to be seen in Deepshift Start**, whole, each time he goes in there, exactly what somebody sees who has just installed the game (said again on 26 December).
