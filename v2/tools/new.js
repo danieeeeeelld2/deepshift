@@ -2,8 +2,14 @@
 // Opens every one on four phones with real touches: nothing outside the picture, every button does its one thing, nothing of the interface to be seen, no save touched, no error.
 // node v2/tools/new.js [base url]     (without a url it starts a small web server of its own at the root of the repository)
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),ROOT=path.resolve(__dirname,'../..');
+// what of the game is seen on purpose
+const SEEN={miner:['mv','rl']};
 const MINE={'deepshift-next':'{"v2":1,"d":"MINE"}','deepshift-testing':'T','deepshift-sound':'{"s":0.6,"m":0.5}'};
 const PAGES={
+  async miner({p,X,tap,bad,w,h,cdp}){const B=await p.evaluate(()=>['#mvL','#mvR','#rl','#only .sw'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})),T=(t,b)=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:t==='touchEnd'?[]:[{x:(b[0]+b[2])/2,y:(b[1]+b[3])/2}]}),at=()=>X('P.x');
+    if(!B.every(b=>b[0]>=0&&b[1]>=0&&b[2]<=w&&b[3]<=h))bad('a button lies outside the picture: '+JSON.stringify(B));B.forEach((a,i)=>B.forEach((b,j)=>{if(j>i&&a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3])bad('two buttons lie over one another: '+i+' '+j)}));
+    const x0=await at();await T('touchStart',B[1]);await p.waitForTimeout(700);await T('touchEnd');await p.waitForTimeout(300);const x1=await at();if(!(x1>x0+1))bad('the right arrow does not walk him: '+x0+' '+x1);await T('touchStart',B[0]);await p.waitForTimeout(700);await T('touchEnd');await p.waitForTimeout(300);const x2=await at();if(!(x2<x1-1))bad('the left arrow does not walk him: '+x1+' '+x2);
+    await X('window.__r=0;{const f=rollGo;rollGo=(d,v)=>{__r++;f(d,v)}}1');for(const n of [0,1]){const b=await p.evaluate(n=>{const r=document.querySelector('#only .sw button[data-n="'+n+'"]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},n);await tap(...b);await p.waitForTimeout(150);if(await X('MAN.on')!==n)bad('the switch does not switch to '+n);const y0=await at();await T('touchStart',B[2]);await T('touchEnd');await p.waitForTimeout(700);const y1=await at();if(await X('__r')!==(n?2:1)||Math.abs(y1-y0)<1.5)bad('he does not roll as '+(n?'the new':'the old')+' one: '+y0+' '+y1)}},
   async mole({p,X,tap,bad,w,h}){const N=()=>p.evaluate(()=>[...document.querySelectorAll('#only .n button')].findIndex(b=>b.classList.contains('on'))+1),bx=await p.evaluate(()=>[...document.querySelectorAll('#only .n button')].map(b=>{const r=b.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}));
     if(bx.length!==10||!bx.every(b=>b[0]>=0&&b[1]>=0&&b[2]<=w&&b[3]<=h))bad('a number lies outside the picture');
     await X('window.__say=[];{const f=townSay;townSay=(k,s,T)=>{__say.push([k,s]);f(k,s,T)}}1');
@@ -23,7 +29,7 @@ const PAGES={
     await p.addInitScript(m=>{if(!sessionStorage.x){sessionStorage.x=1;for(const k in m)localStorage.setItem(k,m[k])}},MINE);
     try{await p.goto(base+'new/'+n+'/');await p.waitForSelector('h1',{timeout:15000});if(n!=='light')await p.waitForSelector('#only h1',{timeout:15000});await p.waitForTimeout(1500);
       await PAGES[n]({p,X:c=>p.evaluate(c=>__t.X(c),c),tap:(x,y)=>p.touchscreen.tap(x,y),bad,w,h,cdp:await ctx.newCDPSession(p)});
-      const v=await p.evaluate(()=>['hud','panel','mv','rl','tst'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).visibility!=='hidden'}));if(v.length)bad('of the game one still sees '+v);
+      const v=await p.evaluate(()=>['hud','panel','mv','rl','tst'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).visibility!=='hidden'})).then(v=>v.filter(i=>!(SEEN[n]||[]).includes(i)));if(v.length)bad('of the game one still sees '+v);
       const k=await p.evaluate(()=>JSON.stringify(Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]))));if(k!==JSON.stringify(Object.fromEntries(Object.entries(MINE).sort())))bad('a save was touched: '+k)}catch(e){bad(String(e.message).split('\n')[0])}
     if(B.length){wrong++;console.log('BAD',n,w+'x'+h,B.join(' | '))}else console.log('ok ',n,w+'x'+h);await ctx.close()}));
   await br.close();if(srv)srv.close();console.log(wrong?wrong+' BAD':'ALL GOOD');process.exit(wrong?1:0)})().catch(e=>{console.error(e);process.exit(1)});

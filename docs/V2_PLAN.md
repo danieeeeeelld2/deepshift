@@ -8,7 +8,7 @@ This page is that plan: what comes after what, and where every earlier request h
 
 **Since 26 December, 01:05 UTC, there is a Deepshift V3** (`V3.md`): the game without the rigs and the tycoon, on a page of its own (`v3/`). What this page calls D to F (the opening, the first region, the build, the houses, the boss) is built there and no longer in v2. The order now:
 
-1. The digging that never sticks ✓ 26 December, the town's mole with an animal's body and a gentler voice ✓ 26 December, the roll and the redrawn miner; then every animation of the game judged by strangers.
+1. The digging that never sticks ✓ 26 December, the town's mole with an animal's body and a gentler voice ✓ 26 December, the roll and the redrawn miner ✓ 26 December (page `new/miner/`, before and now); then every animation of the game judged by strangers, the keepers and the people of the valley first.
 2. The strangers' check of every feature of today's game (step 18 comes first now): what is necessary, what is only there, what is forced. It decides what goes into V3.
 3. The new point of the game in a few lines and pictures (4b, the timeline of the first thirty minutes, is a part of it), then the first piece one can play on `v3/`, small steps, a push after each.
 4. The same strangers during the work and at its end.
@@ -37,7 +37,7 @@ This page is that plan: what comes after what, and where every earlier request h
 | | Step |
 |---|---|
 | 5 | The Training Hall as one (Part 5 A): the new trainer; ✓ dummies of our own instead of the three snowmen (25 December: a log that always gets up again, the lift's old rope wheel with things from the scrap heap on it, an ore bucket in the hall); a new Endurance game out of three really different playable ones; every training with a point one can see on him |
-| 6 | The characters: beside The Long Evening they look goofy (25 December, 19:48 UTC), so they are drawn anew at that level, the miner first (three versions of him, fresh judges, one question to Daniel with pictures), then the others; the miner's walk with boots that grip the ground. **Done on the way:** the digging swing, shorter and brisker (25 December) |
+| 6 | The characters: beside The Long Evening they look goofy (25 December, 19:48 UTC), so they are drawn anew at that level, the miner first ✓ 26 December (three painters, then one version out of the best of them; three strangers compared him with the old one and all three took the new one), then the others; the miner's walk with boots that grip the ground ✓ 26 December. **Done on the way:** the digging swing, shorter and brisker (25 December) |
 | 7 | The valley's light: a gentle balance between the valley as it was and The Long Evening, which keeps the upper hand (25 December, 22:46 UTC) ✓ 26 December. Then the houses from outside: Training Hall (no farm), Forge (the fire is its heart), Vault (no chess rook), then the test with covered signs for the others. Two or three ideas each, side by side, together with a few lines on what each house is for. **His word before they are built** |
 
 ## D. The opening and one small piece of the first region, complete, as one thing on the Start page (after his word on 4b)

@@ -7,9 +7,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 ## His newest words (26 December, about 01:00 to 01:06 UTC, spoken)
 
 - **Deepshift V3** (`V3.md`): the game without the rigs and the tycoon, changed from A to Z; whether the digging stays is ours to decide. For every feature of the game several strangers judge whether it is necessary, only there, or forced, and whether the build matters; the same on V3 while it is made and afterwards.
-- **The roll:** a slightly better animation; how it feels stays.
 - **All animations of the game** judged by others, from the point of view of a human being who sees them for the first time.
-- **The redrawn miner has to go in with it:** today a blow shows a beard and two gloves, no legs and hardly an arm, which is half of why the digging looked like a grandpa's.
 
 ## The opening (26 December, `V2_OPENING.md`): now the heart of V3
 
@@ -30,7 +28,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 - **Caves until about the first boss,** then more creative places (later, not in this set of work).
 - **Nothing drawn over something else by accident:** the design check he asked for goes over every new place before he sees it.
 - Then one small piece complete (light, jump, controls that are always there, a fight that the place changes, its music); then two new things for his hands in fights that exist; then the rest of the region with its boss, the Forge, the other buildings (his word on each before it is built), the secrets.
-- **The valley and its people beside The Long Evening** (25 December, 19:48 and 22:46 UTC): the characters look goofy next to that frame and are to be drawn anew at its level, the miner first. (The valley's light is done since 26 December: a gentle morning, a balance between the valley as it was and that frame, which keeps the upper hand.)
+- **The valley and its people beside The Long Evening** (25 December, 19:48 and 22:46 UTC): the characters look goofy next to that frame and are to be drawn anew at its level. The miner is done since 26 December; the keepers and the people of the valley come next. (The valley's light is done since 26 December: a gentle morning, a balance between the valley as it was and that frame, which keeps the upper hand.)
 - The giant bird stays ("a great fun concept"): every region deserves one huge living thing or one thing somebody would tell a friend about.
 - His own boss: a dark cave, the miner gets scared, the ground to his left and right falls away until he stands on the last piece with a dark void all round, two glowing yellow eyes light up in the background, then the huge boss shows itself and one fights it across many platforms. A real boss, not an elite; it doesn't have to be the first. **Keep it safe.**
 - Relics and curses rest: no new ones, no more balancing. When the new build stands he sees both and decides. (What was ready for the curses' second round: a test that plays the same belts five ways and measures how a fight is played, and a first set of ideas.)
