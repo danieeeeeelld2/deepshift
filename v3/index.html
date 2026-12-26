@@ -1508,7 +1508,7 @@ const RK=[[0,[4,0,0,-.58]],[.05,[26,.16,.05,-.555]],[.1,[55,.42,.08,-.54]],[.16,
 const RPH=1.1,rollPh=(k,v)=>RPH+(k-.62)*AQ.roll.T*8.8*Math.sqrt(v/2.4);
 function rollFig(px,py,s,R,o){const{k,D,X,v}=R,f=o.face<0?-1:1,coat=o.coat||'#82483a',pants=o.pants||'#4e3e30',boots=o.boots||'#6e4e36',glove=o.glove||'#8a6040',bc=o.beard||'#b4aa9c',
     held=o.tool&&o.tool!=='bomb'&&o.tool!=='bombE'?o.tool==='war'||o.tool==='dagger'?o.tool:'pick':0,kd=held||(o.pack?o.pack==='war'||o.pack==='dagger'?o.pack:'pick':0),dg=kd==='dagger';
-  const[deg,cu,mx,my_]=keyAt(RK,k),my=my_-(kd==='war'?.055*Math.max(0,1-Math.abs(k-.5)/.13):0),a=deg*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),st=(p,q)=>ease(clamp((k-p)/(q-p),0,1)),jg=o.jog?1:0;
+  const[deg,cu,mx,my_]=keyAt(RK,k),a=deg*Math.PI/180,gv=.2*cu*Math.max(0,Math.cos(a+.62*cu-3.25))**2,my=my_-(kd==='war'?.055*Math.max(0,1-Math.abs(k-.5)/.13):0)+(kd==='war'?.12:.2)*gv,ca=Math.cos(a),sa=Math.sin(a),st=(p,q)=>ease(clamp((k-p)/(q-p),0,1)),jg=o.jog?1:0;
   g.save();g.translate(px,py);g.scale(s,s);const k0=K;K=s;if(!o.nsh){castS(ROLS);shadowE(0,0,.46,.08,o.shA||.32,o.shc||'#2a1810')}g.scale(f,1);
   // his body's own frame is the one the coat is drawn in; M is the middle of him in it
   const M=[lerp(0,.06,cu),lerp(-.5,-.41,cu)],out=(x,y)=>{x-=M[0];y-=M[1];return[mx+x*ca-y*sa,my+x*sa+y*ca]},inn=(x,y)=>{x-=mx;y-=my;return[M[0]+x*ca+y*sa,M[1]-x*sa+y*ca]},body=fn=>{g.save();g.translate(mx,my);g.rotate(a);g.translate(-M[0],-M[1]);fn();g.restore()};
@@ -1519,10 +1519,10 @@ function rollFig(px,py,s,R,o){const{k,D,X,v}=R,f=o.face<0?-1:1,coat=o.coat||'#82
     nb=foot(1),fb=foot(0),ball=k>.115&&k<.615,leg=(b,h,d)=>{const A=ankle(b[0],b[1],b[2]);limb([h[0],h[1],A[0],A[1]],.13,d?pants:sh(pants,-.04),sh(pants,.15));dwBoot(b[0],b[1],boots,d,b[2])},near=()=>leg(nb,out(lerp(.09,.13,cu),lerp(-.13,-.17,cu)),0);
   // his head: chin on his chest. It goes ahead as he dives and comes up last
   const hc=.62*cu+.26*Math.min(1,k/.04)*(1-cu)*(k<.3?1:0)+.16*st(.62,.7)*(1-st(.72,.95)),hs=lerp(1,.82,cu),hx=lerp(0,.105,cu),hy=lerp(-.78,-.545,cu);
-  // his hands: they reach for the ground, hold his shins while he is a ball, and let go again
+  // his hands: they reach for the ground, hold his boots by the soles while he is a ball (never before his face), and let go again
   const rc=st(0,.06)*(1-st(.12,.2)),hold=st(.12,.2)*(1-st(.56,.68)),rs=clamp(1-rc-hold,0,1),BP=held?blowPose({tool:held==='pick'?true:held,q:dg?null:QR},{lean:0,sqy:1,sn:0,cs:1,mw:0,br:0}).slice():null,gr=inn(.5-.1*k,-.08);
   let H=null,d=[1,0,0],rF=[.41,-.185],rB=[-.36,-.195];if(BP){const an=BP[2]*Math.PI/180;d=[Math.cos(an),Math.sin(an),an];H=[BP[0]-BP[8],BP[1]+LEG];if(dg){rF=H;rB=[BP[3]-BP[8],BP[4]+LEG]}else{rF=[H[0]+d[0]*BP[3]+BP[4],H[1]+d[1]*BP[3]+BP[5]];rB=[H[0]+d[0]*BP[15],H[1]+d[1]*BP[15]]}}
-  const F=[0,1].map(i=>gr[i]*rc+[.37,-.11][i]*hold+rF[i]*rs),B=[0,1].map(i=>(gr[i]-[.1,.02][i])*rc+[.3,-.3][i]*hold+rB[i]*rs),sF=[lerp(.24,.2,cu),lerp(-.42,-.56,cu)],sB=[lerp(-.24,-.05,cu),lerp(-.42,-.62,cu)];
+  const F=[0,1].map(i=>gr[i]*rc+[.2,.0][i]*hold+rF[i]*rs),B=[0,1].map(i=>(gr[i]-[.1,.02][i])*rc+[.3,-.3][i]*hold+rB[i]*rs),sF=[lerp(.24,.2,cu),lerp(-.42,-.56,cu)],sB=[lerp(-.24,-.05,cu),lerp(-.42,-.62,cu)];
   // one arm, from the shoulder to the glove, always of the same length: the shoulder goes along
   const armA=(S,h,bk)=>{let dx=h[0]-S[0],dy=h[1]-S[1],q=Math.hypot(dx,dy)||1e-6;const go=Math.min(Math.max(0,q-.42),.3),T=[S[0]+dx/q*go,S[1]+dy/q*go];q-=go;let nx=-dy/(q+go),ny=dx/(q+go);if(nx*(bk?-.6:.6)+ny*.8<0){nx=-nx;ny=-ny}const b=q<.42?Math.sqrt(.42*.42-q*q)*.36+.03:.03,ez=rs>.98&&!BP,ex=(T[0]+h[0])/2+(ez?bk?-.05:.05:nx*b),ey=(T[1]+h[1])/2+(ez?.05:ny*b);limb([T[0],T[1],ex,ey,h[0],h[1]],.15,bk?sh(coat,.08):coat,sh(coat,.16));return Math.atan2(h[1]-ey,h[0]-ex)};
   // what he carries: from where it is when he stands to his round back, whose curve the iron follows
@@ -1531,12 +1531,13 @@ function rollFig(px,py,s,R,o){const{k,D,X,v}=R,f=o.face<0?-1:1,coat=o.coat||'#82
   const inH=held&&w<.35;
   const face=()=>{g.save();g.translate(hx,hy);g.rotate(hc);g.scale(hs,hs);minerFace(o,0,0,k>.05&&k<.64?'squint':'open',bc,()=>{const q=-.3*sa*(1-cu),P=mixA(RBRD[0],RBRD[1],cu).map((z,i,A)=>.045*(i%2)+(i%2?z:z+q*Math.max(0,A[i+1]-.06)));cel(SP(P),bc,{sd:.06,dx:-.6,lw:1.05});
       const j=(x,y)=>[x+q*Math.max(0,y-.06),y*lerp(1,.86,cu)+.045];[[-.1,.16,-.12,.29,-.1,.41],[.06,.2,.09,.29,.075,.43],[.22,.2,.25,.29,.22,.41]].forEach(z=>stk(SO([...j(z[0],z[1]),...j(z[2],z[3]),...j(z[4],z[5])]),.5,sh(bc,.22)))});
-    if(!o.nc){dwarfHat(o,0,0,0);if(o.lm)o.lm(g.getTransform(),.34,-.33);const l=(o.lampA||0)*clamp(1-cu*2.5,0,1);if(l>.02&&!o.lamp0&&o.candle!==false)lampBeam(.42,-.33,1.2+2.4*Math.min(1,l),.2,l)}g.restore()};
+    // his cap gives as his weight goes over it (gv)
+    if(!o.nc){if(gv>.01){g.save();g.translate(0,-.1);g.scale(1+gv*.35,1-gv);g.translate(0,.1)}dwarfHat(o,0,0,0);if(gv>.01)g.restore();if(o.lm)o.lm(g.getTransform(),.34,-.33);const l=(o.lampA||0)*clamp(1-cu*2.5,0,1);if(l>.02&&!o.lamp0&&o.candle!==false)lampBeam(.42,-.33,1.2+2.4*Math.min(1,l),.2,l)}g.restore()};
   leg(fb,out(lerp(-.09,.0,cu),lerp(-.13,-.17,cu)),1);if(!ball)near();
   let aF=0;body(()=>{if(!inH)tool();{const q=armA(sB,B,1);if(!ball)fist(B[0],B[1],.115,q,glove,1)}
     const C=SP(mixA(RCOAT[0],RCOAT[1],cu));cel(C,coat,{sd:.08,dx:-.6,lw:1.05});g.save();g.clip(C);stitch(SO(mixA(RSEAM[0],RSEAM[1],cu)),'#e0c8a0',.36,.024);cord(SO(mixA(RBELT[0],RBELT[1],cu)),.082,'#4e3424');g.restore();ink(C,1.05);
     if(inH)tool();aF=armA(sF,F,0);if(!ball)fist(F[0],F[1],.12,aF,glove,0);face()});
-  if(ball){near();body(()=>fist(F[0],F[1],.12,aF,glove,0))}
+  if(ball){body(()=>fist(F[0],F[1],.12,aF,glove,0));near()}
   K=k0;g.restore()}
 /*ROLLEND*/
 // the lift man's list: a sheet clamped on a board, held at its lower edge
