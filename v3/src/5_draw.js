@@ -67,7 +67,7 @@ const breakOff=()=>{CHK.length=0;const src=KEEP['land_'+V.nm+'_4'];if(!src)retur
 /* ---- the hole, cut open ---- */
 const HOLE=SP([...SHG.L.flat(),...SHG.R.slice().reverse().flat(),...SHG.T.flat()],.7),PLUG=[[SHG.PL,-1],[SHG.PR,1]].map(([Q,s])=>{const p=SO(Q.flat()),n=Q[Q.length-1];p.lineTo(s*1.0,n[1]);p.lineTo(s*1.0,.02);p.lineTo(Q[0][0],.02);p.closePath();return[p,SO(Q.slice(0,-1).flat())]});
 // whatever is in there has the light of its depth: dusk at the mouth, dark further down, and warm where the lamp gets to
-const tintU=L=>{const d=L.c.x,{w,h,y0,k}=L;d.save();d.setTransform(1,0,0,1,0,0);const G=d.createLinearGradient(0,0,0,h);for(let i=0;i<=10;i++){const y=y0+h/k*i/10,m=clamp((y-.1)/1.1,0,1),a=litAt(y);G.addColorStop(i/10,'!'+mix(mix('#c2a49b',S.lI>.05?'#4a3833':'#8a6f66',ease(m)),'#ffdcab',Math.min(1,a*.95)))}d.globalCompositeOperation='source-atop';d.globalCompositeOperation='multiply';const T=pool('tint',w,h),x=T.x;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='copy';x.fillStyle=G;x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';x.drawImage(L.c,0,0,w,h,0,0,w,h);d.drawImage(T,0,0,w,h,0,0,w,h);d.restore();return L};
+const tintU=L=>{const d=L.c.x,{w,h,y0,k}=L;d.save();d.setTransform(1,0,0,1,0,0);const G=d.createLinearGradient(0,0,0,h);for(let i=0;i<=10;i++){const y=y0+h/k*i/10,m=clamp((y-.1)/1.1,0,1),a=litAt(y);G.addColorStop(i/10,'!'+mix(mix('#c2a49b',S.lI>.05?'#4a3833':'#8a6f66',ease(m)),'#ffdcab',Math.min(1,a*.95)))}d.globalCompositeOperation='source-atop';d.globalCompositeOperation='multiply';const T=pool('tint',w,h),x=T.x;x.save();x.setTransform(1,0,0,1,0,0);x.beginPath();x.rect(0,0,w,h);x.clip();x.globalCompositeOperation='copy';x.fillStyle=G;x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';x.drawImage(L.c,0,0,w,h,0,0,w,h);x.restore();d.drawImage(T,0,0,w,h,0,0,w,h);d.restore();return L};
 const underA=()=>{const e='earth_'+V.nm;if(!S.brk||!keep(e))return;const bot=SH/u-V.top+V.deep+.1;g.save();lay(e);lay('shaft_d');
   if(S.lI>.02&&S.lF<bot+1&&ready('shaft_l')){const L=onto('shl',-1.2,.05,1.2,Math.min(7.4,bot),()=>{lay('shaft_l');g.globalCompositeOperation='destination-in';const G=g.createLinearGradient(0,.05,0,7.4);for(let i=0;i<=14;i++)G.addColorStop(i/14,`!rgba(0,0,0,${Math.min(1,litAt(.05+7.35*i/14)).toFixed(3)})`);g.fillStyle=G;g.fillRect(-1.3,0,2.6,8)});put(L)}
   g.save();g.clip(HOLE);
@@ -82,14 +82,14 @@ const underA=()=>{const e='earth_'+V.nm;if(!S.brk||!keep(e))return;const bot=SH/
   {const a=litAt(2.6)*.16;if(a>.01){g.save();g.globalCompositeOperation='screen';const H=g.createLinearGradient(-1.5,0,1.5,0);[[0,0],[.33,1],[.67,1],[1,0]].forEach(([q,b])=>H.addColorStop(q,`!rgba(255,170,90,${(a*b).toFixed(3)})`));g.fillStyle=H;const n=14,h=1.5/n;for(let i=0;i<n;i++){g.globalAlpha=(i+1)/(n+1);g.fillRect(-1.5,.5+i*h,3,h+.002)}g.globalAlpha=1;g.fillRect(-1.5,2,3,bot);g.restore()}}
   g.restore()};
 // the turnips in front: those that are still there, and the hollows of the others
-const cropA=()=>{for(const q of CROP){const k=q.k,pic=(n,r,fn)=>bit(n+k+'_'+q.i,r,()=>tf(0,n==='tp'?.24:-.4,q.s,fn)),B=pic('tr',.75,()=>turnip(k)),T=pic('tp',.42,()=>tops(k)),
+const cropA=()=>{const w=SW/u/2+.6;for(const q of CROP){if(Math.abs(q.x+q.dx-V.cx-S.cx)>w)continue;const k=q.k,pic=(n,r,fn)=>bit(n+k+'_'+q.i,r,()=>tf(0,n==='tp'?.24:-.4,q.s,fn)),B=pic('tr',.75,()=>turnip(k)),T=pic('tp',.42,()=>tops(k)),
     root=()=>putBit(B,q.x+q.dx,q.y+.4+q.dy,q.a||0),leaf=()=>putBit(T,q.x+q.dx*2.2,q.y+.01-.24+q.dy,(q.a||0)+q.dx*4);
   if(q.fall){if(!q.gone){root();leaf()}continue}
   if(q.t>0||q.gone){const M=new DOMMatrix([q.s,0,0,q.s,q.x,q.y]),p=new Path2D(),h=hollow(k,q.gone?1:ease(clamp((q.t-.5)/.3,0,1)));p.addPath(h,M);fl(p,'#38211a');g.save();g.clip(p);g.fillStyle='rgba(124,74,48,.5)';const w=new Path2D();w.addPath(h,M.translate(.03,.045));w.addPath(p);g.fill(w,'evenodd');if(!q.gone){root();leaf()}g.restore();stk(p,.95);
     if(!q.gone){g.save();g.beginPath();g.rect(q.x-1,-1,2,q.y+.98);g.clip();leaf();g.restore()}}
   else{root();leaf()}}};
 /* the sun goes over the sky while he fights with a post */
-const SUN=[[.24,'#fff1c8'],[.185,'#fffbe6'],[.18,'#fffef4'],[.22,'#fff2c6'],[.33,'#ffe2a0']];
+const SUN=[[.24,'#fff1c8'],[.185,'#fffbe6'],[.18,'#fffef4'],[.21,'#fffbe4'],[.33,'#ffe2a0']];
 const sunA=()=>{const H=hourL(),i=Math.min(3,S.day|0),f=S.day-i,r=lerp(SUN[i][0],SUN[i+1][0],f),[x,y]=H.sun,c=mix(SUN[i][1],SUN[i+1][1],f);const q=g.createRadialGradient(x,y,r*.6,x,y,r*3.4);q.addColorStop(0,'!'+rgba(c,.6));q.addColorStop(.4,'!'+rgba(c,.22));q.addColorStop(1,rgba(c,0));g.fillStyle=q;g.fillRect(x-r*3.4,y-r*3.4,r*6.8,r*6.8);g.fillStyle='!'+c;g.fill(CIR(x,y,r))};
 const CR_=[.018,.024,.03,.037,.045,.056];
 const draw=()=>{const d=S.day,i=Math.min(4,d|0),f=d-i,nm=V.nm,ok=has(i);g=cx0;K=u;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(!ok){g.fillStyle='#180e08';g.fillRect(0,0,SW,SH);return}
