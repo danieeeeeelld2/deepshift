@@ -29,15 +29,16 @@ const manO=()=>{const busy=BL||CH>0||S.st==='great'&&S.t<.68,kl=ME.kl,o={tool:ME
       N=mix3(N,w2(w2(g0,h,n),KP.s[0],ME.of),kl);F=mix3(F,w2(g1,KP.s[1],ME.of),kl)}
     if(ME.top>0){const m=ME.top,w=.06*Math.sin(S.T*38);N=mix3(N,[.27,-.6+w],m);F=mix3(F,[.36,-.44-w],m);const z=o.ft||[[-.175,0,0],[.185,0,0]];o.ft=[mix3(z[0],[.17+w,-.1,-.5],m),mix3(z[1],[.3-w,-.15,-.72],m)]}
     if(ME.brc>0){const b=ME.brc,Y=.1+ME.y,L=-.34*b,h=(s,y)=>inB(wallX(s,Y-y)-s*.05,Y-y,ME.x,Y,L),c=y=>(wallX(1,Y-y)-.09-ME.x)/SZ;o.lean=L;N=mix3(N,h(-1,.42),b);F=mix3(F,h(1,.86),b);const z=o.ft||[[-.175,0,0],[.185,0,0]];o.ft=[mix3(z[0],[c(.46),-.4,-1.42],b),mix3(z[1],[c(.24),-.2,-1.5],b)]}
+    if(ME.pose){const p=ME.pose;o.lean=p.lean;N=p.hands[0];F=p.hands[1];if(p.ft)o.ft=p.ft}
     if(f>0&&S.st==='great'){const q=S.T*13;N=[lerp(N[0],-.3+.2*Math.cos(q),f),lerp(N[1],-.72+.24*Math.sin(q),f)];F=[lerp(F[0],.44+.1*Math.cos(q+2.2),f),lerp(F[1],-.6+.26*Math.sin(q+2.2),f)]}
     else if(f>0){const h=S.st==='gone';N=[lerp(N[0],(h?-.3:-.4)+w*.6,f),lerp(N[1],(h?-.92:-.82)+w,f)];F=[lerp(F[0],h?.42:.5,f),lerp(F[1],(h?-.9:-.62)-w,f)]}o.hands=[N,F]}
   return o};
 const manAt=()=>[ME.x+(ME.shk?.007*Math.sin(S.T*190):0),.1+ME.y+ME.dig*1.12+ME.kl*KND*SZ],
-  manF=()=>{const[x,y]=manAt();g.save();g.translate(x,y);if(ME.rot){g.translate(0,-.6);g.rotate(ME.rot);g.translate(0,.6)}const q=ME.sq*(ME.ko>.5||ME.kl>.5?.7:1);g.scale(1+q*.55,1-q);
-    if(ME.ball>=0)inPx(()=>MAN.roll(0,0,SZ*u,{k:ME.ball,D:0,X:0,v:0},{face:1,tool:null,candle:false,shA:.001}));
+  manF=()=>{const[x,y]=manAt();g.save();g.translate(x,y);if(ME.rot){const c=.6*SCF()/SZ;g.translate(0,-c);g.rotate(ME.rot);g.translate(0,c)}const q=ME.sq*(ME.ko>.5||ME.kl>.5?.7:1);g.scale(1+q*.55,1-q);
+    if(ME.ball>=0)inPx(()=>MAN.roll(0,0,SCF()*u,{k:ME.ball,D:0,X:0,v:0},{face:1,tool:null,candle:false,shA:.001,nc:S.st==='fall'&&ME.nc}));
     else if(ME.trn){const T=ME.trn,k=clamp(T.t/T.T,0,1),q=T.from*Math.cos(Math.PI*k),m=ease(k),z=T.from>0?m:1-m,hx=lerp(-.52,.52,z),hy=-.84-.05*Math.sin(Math.PI*k),a=lerp(-117,-63,z)*Math.PI/180;const ham=()=>{g.save();g.scale(SZ,SZ);tf(hx-.66*Math.cos(a),hy-.66*Math.sin(a),1,()=>mallet(.66),a);g.restore()};
       ham();inPx(()=>MAN.back(0,0,SZ*u,{q,tool:'none',free:1,L:[-.12+hx*.2,-.5],R:[.12+hx*.2,-.5]}));g.save();g.beginPath();g.rect(-3,-4,6,4-.6*SZ);g.clip();ham();g.restore()}
-    else{const o=manO();inPx(()=>MAN.fig(0,0,SZ*u,o));ME.tip=o.tip}g.restore()},
+    else{const o=manO();if(S.st==='fall'){o.lm=(m,x,y)=>{TT.lm=[m,x,y]};if(ME.mid)o.mid=ME.mid}inPx(()=>MAN.fig(0,0,SCF()*u,o));ME.tip=o.tip}g.restore()},
   man=()=>{const inG=S.st==='cork'||S.st==='gone';g.save();if(ME.dig>0||inG){g.beginPath();g.rect(-20,-20,40,inG?20.17:20.15);if(inG&&ME.fly<1){const h=.07+.13*(1-ME.fly);g.rect(-20,.1,19.64,h);g.rect(.36,.1,20,h)}g.clip()}manF();g.restore();if(ME.dig>.02)mound(ME.x,.115,1.25*Math.min(1,.5+ME.dig),0)};
 const henA=()=>{const[x,y]=henAt();hen(x,y,.74,{f:HN.f,neck:HN.nk,tilt:HN.tl,wing:HN.air?0:HN.wg,fly:HN.air?HN.fly:undefined,legs:HN.lg,beak:HN.bk,eye:HN.eye>.4?'wide':0,up:0})};
 // the mallet by itself: x, y the middle of its head, a the way from the handle's end to the head
@@ -96,7 +97,7 @@ const cropA=()=>{const w=SW/u/2+.6;for(const q of CROP){if(Math.abs(q.x+q.dx-V.c
 const SUN=[[.24,'#fff1c8'],[.185,'#fffbe6'],[.18,'#fffef4'],[.21,'#fffbe4'],[.33,'#ffe2a0']];
 const sunA=()=>{const H=hourL(),i=Math.min(3,S.day|0),f=S.day-i,r=lerp(SUN[i][0],SUN[i+1][0],f),[x,y]=H.sun,c=mix(SUN[i][1],SUN[i+1][1],f);const q=g.createRadialGradient(x,y,r*.6,x,y,r*3.4);q.addColorStop(0,'!'+rgba(c,.6));q.addColorStop(.4,'!'+rgba(c,.22));q.addColorStop(1,rgba(c,0));g.fillStyle=q;g.fillRect(x-r*3.4,y-r*3.4,r*6.8,r*6.8);g.fillStyle='!'+c;g.fill(CIR(x,y,r))};
 const CR_=[.018,.024,.03,.037,.045,.056];
-const draw=()=>{const d=S.day,i=Math.min(4,d|0),f=d-i,nm=V.nm,ok=has(i);g=cx0;K=u;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(!ok){g.fillStyle='#180e08';g.fillRect(0,0,SW,SH);return}
+const draw=()=>{if(S.st==='fall')return fallDraw();const d=S.day,i=Math.min(4,d|0),f=d-i,nm=V.nm,ok=has(i);g=cx0;K=u;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(!ok){g.fillStyle='#180e08';g.fillRect(0,0,SW,SH);return}
   // where one stands: the ground line slides up once the ground has opened; when it gets quiet one leans in
   const top=V.top-V.deep*S.pan+S.up;g.save();g.translate(SW/2+S.sx*u,(top+S.sy)*u);g.scale(u,u);g.translate(-V.cx-S.cx,0);if(S.zm!==1){g.translate(-.2,.1);g.scale(S.zm,S.zm);g.translate(.2,-.1)}
   const two=(k,w)=>{const a=lay(k+(w?nm+'_':'')+(i+1));if(f>0)lay(k+(w?nm+'_':'')+(i+2),f);return a};

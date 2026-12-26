@@ -6,7 +6,7 @@ function fit(){const wide=SW/SH>.78;u=wide?clamp(SH/6.6,46,200):Math.min(SW/3.6,
 // pictures: fetched one after another, the hour that comes next first, and kept as a canvas of just this screen's sharpness
 const PICT={},KEEP={},fetchP=n=>{if(PICT[n])return PICT[n];const a=PICT[n]={im:new Image(),ok:0};const done=()=>{a.ok=1};a.im.onload=()=>{a.im.decode?a.im.decode().then(done,done):done()};a.im.onerror=()=>{setTimeout(()=>{if(PICT[n]===a)delete PICT[n]},900)};a.im.src='art/'+n+'.webp?v='+VER;return a};
 const boxOf=n=>n.startsWith('land_')?BOX[n[5]]:n.startsWith('sky_')?BOX[n.slice(0,5)]:n.startsWith('tree')?BOX.tree:n.startsWith('pick')?BOX.pick:n.startsWith('shaft')?BOX.shaft:BOX[n];
-function want(){const h=S.day|0,L=['sky_','land_'].map(k=>k+V.nm+'_'+(h+1)).concat(['tree_'+(h+1),'pick_'+(h+1)]);for(let i=1;i<5;i++)if(h+i<5)L.push('sky_'+V.nm+'_'+(h+1+i),'land_'+V.nm+'_'+(h+1+i),'tree_'+(h+1+i),'pick_'+(h+1+i));L.push(...DEEP());let n=0;for(const k of L){const a=PICT[k];if(a&&a.ok)continue;if(!a)fetchP(k);if(++n>=4)break}}
+function want(){const h=S.day|0,L=['sky_','land_'].map(k=>k+V.nm+'_'+(h+1)).concat(['tree_'+(h+1),'pick_'+(h+1)]);for(let i=1;i<5;i++)if(h+i<5)L.push('sky_'+V.nm+'_'+(h+1+i),'land_'+V.nm+'_'+(h+1+i),'tree_'+(h+1+i),'pick_'+(h+1+i));L.push(...DEEP());if(h>2||low()||S.st==='fall')L.push(...TPS());let n=0;for(const k of L){const a=PICT[k];if(a&&a.ok)continue;if(!a)fetchP(k);if(++n>=4)break}}
 const ready=n=>{const a=PICT[n];return a&&a.ok};
 const DEEP=()=>['earth_'+V.nm,'shaft_d','shaft_l'],deepOk=()=>DEEP().every(k=>KEEP[k]||ready(k));
 // the four pictures of an hour; whether they are there; and the next hour's are painted ahead, one at a time, so that nothing stops when it comes

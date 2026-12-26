@@ -4,7 +4,7 @@ const size=()=>{dpr=Math.min(cap_,window.devicePixelRatio||1);SW=innerWidth;SH=i
 const clean=()=>{const h=S.day|0;for(const k in KEEP){const m=/_(\d)$/.exec(k);if(m&&+m[1]>1&&+m[1]<h+1&&!k.startsWith('land_'+V.nm+'_4')){KEEP[k].width=1;delete KEEP[k]}}};
 let cl_=0,nT=0;
 const loop_=now=>{requestAnimationFrame(loop_);if(window.__freeze)return;const dt=Math.min(.05,Math.max(0,(now-lastT)/1000));lastT=now;fps+=(dt-fps)*.05;if(fps>.027&&cap_>2&&!window.__lockDpr&&!document.hidden){slow+=dt;if(slow>1.6){cap_=2;slow=0;size()}}else slow=0;tick(dt)};
-const tick=dt=>{const h=Math.min(4,S.day|0),ok=has(h)&&(S.day===h||has(h+1))&&(!(S.st==='great'||low())||deepOk());want();if(ok&&!(++nT%4))ahead();if(ok&&S.st==='tower'&&!(nT%8))poleC();if(S.film>0&&!(S.st==='gone'&&S.t>2)&&ok)S.film=Math.max(0,S.film-dt/.7);if(ok){step(dt/2);step(dt/2)}amb();if(!window.__nodraw)draw();if((cl_+=dt)>1){cl_=0;clean()}};
+const tick=dt=>{const h=Math.min(4,S.day|0),ok=S.st==='fall'?titleOk():has(h)&&(S.day===h||has(h+1))&&(!(S.st==='great'||low())||deepOk());want();if(ok&&!(++nT%4))ahead();if(ok&&S.st==='tower'&&!(nT%8))poleC();if(S.film>0&&!(S.st==='gone'&&S.t>2)&&ok)S.film=Math.max(0,S.film-dt/.7);if(ok){step(dt/2);step(dt/2)}amb();if(!window.__nodraw)draw();if((cl_+=dt)>1){cl_=0;clean()}};
 reset();
 [...document.body.children].forEach(el=>{if(el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.id==='game')return;el.style.display='none'});document.title='Deepshift V3';
 const pd=e=>{e.preventDefault();e.stopPropagation();sndOn();down(e.pointerId)},pu=e=>{e.stopPropagation();sndOn();lift(e.pointerId)};
