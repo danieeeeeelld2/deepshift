@@ -1,7 +1,7 @@
 /* ---- the fall: old things that somebody has lost hang in the shaft, one under the other. Each of them does something of its own to him, and only when he has knocked it into place it is a letter. The I is he himself: he lands on the pipe and doesn't dare to move, stiff as the post he has just been hitting. The T is a pickaxe, and that one he takes along.
    Counted from the middle of the shaft (x) and from where the word begins (y; the pictures begin a little higher); the pictures come from v3/paint/title.js, the walls stand in 0_walls.js ---- */
 Object.assign(BOX,{title_t:[-7,-1.6,7,21.6],title_w:[-20.5,-1.6,20.5,21.6],title_l:[0,0,11.5,4.6],title_n1:[-2.2,-1.6,2.2,10],title_n2:[-2.2,10,2.2,21.6]});
-const TIY=i=>1.27+i*1.885,TIX=i=>[-.03,-.05,-.03,.04,-.02,.04,.02,.04,-.03][i],TIA=[-.05,.03,-.03,.05,0,-.04,0,.03,-.03],TH=18.9,TC=8.42,CEL=2.3,TT={ph:'',seen:0},
+const TIY=i=>1.27+i*1.885,TIX=i=>[-.03,-.05,-.03,.04,-.02,.04,.02,.04,-.03][i],TIA=[-.05,.03,-.03,.05,0,-.04,0,.03,-.03],TH=17.9,TC=8.72,CEL=2.3,TT={ph:'',seen:0},
   // how each of them lies until he comes by
   TI0=[-1.5,-.5,1.56,1.48-TAU,0,-.16,0,0,0],
   tBg=()=>SW/(SH/TH)>13.4?'title_w':'title_t',TPS=()=>[tBg(),'title_l','title_n1','title_n2'],titleOk=()=>TPS().every(ready);
@@ -85,7 +85,7 @@ const fallTap=()=>{if(TT.ph==='t'&&TT.t>TPL-.12){TT.own=1;tug();return}TT.next=1
 const LITT=i=>.84+i*.09,// when the light has reached the letter i
  // what each of them says to it, besides a string of the harp: wood, wood, a stool, an axe, the worm, a ladder, himself, a pipe, a pickaxe
  SAYS=[['knk',.3,.75],['tock',.34,.95],['tock',.36,1.2],['anv',.12,1.5],['pop',.24,1.4],['knk',.26,1.15],0,['anv',.14,.8],['anv',.13,1.15]];
-const fallStep=dt=>{TT.hy*=Math.exp(-dt*1.6);dt*=1+1.3*TT.hy;TT.d=dt;TT.t+=dt;const t=TT.t,P=TT.ph,h=SH/u,ss=(a,b)=>ease(clamp((t-a)/(b-a),0,1));if(S.film>0&&P!=='o')S.film=Math.max(0,S.film-dt/.2);
+const fallStep=dt=>{TT.hy*=Math.exp(-dt*1.6);dt*=1+1.3*TT.hy;if(TT.ph==='t'&&TT.t<TPL)dt*=1.25;TT.d=dt;TT.t+=dt;const t=TT.t,P=TT.ph,h=SH/u,ss=(a,b)=>ease(clamp((t-a)/(b-a),0,1));if(S.film>0&&P!=='o')S.film=Math.max(0,S.film-dt/.2);
   TT.L.forEach((l,i)=>{l.g+=((l.on?.62:0)-l.g)*(1-Math.exp(-dt*(l.on?9:5)));if(l.on&&l.g>.3&&!l.pk){l.pk=1;l.g=1.25}if(P!=='r')l.on=0;l.v+=(-110*l.r-5.5*l.v)*dt;l.r+=l.v*dt;if(l.hit){const k=i===3?52:130,c=i===3?8:11;l.va+=(-k*(l.a-l.to)-c*l.va)*dt;l.a+=l.va*dt}});
   {const W=TT.W;if(W.free){W.vk+=(-170*(W.k-1)-11*W.vk)*dt;W.k+=W.vk*dt;W.vd+=(-300*W.d-14*W.vd)*dt;W.d+=W.vd*dt}}
   // the two pieces of the rung: they knock against the walls and go on down
@@ -109,10 +109,10 @@ const fallStep=dt=>{TT.hy*=Math.exp(-dt*1.6);dt*=1+1.3*TT.hy;TT.d=dt;TT.t+=dt;co
     else{// there is light, and it runs down from one thing to the next, and each of them says something. He looks up to where he came from; then it is his turn
       TT.L.forEach((q,i)=>{if(tat(LITT(i))){q.on=1;q.v+=i%2?2.4:-2.4;snd('note',.6,1,undefined,0,i);if(SAYS[i])sfx(...SAYS[i])}});const me=LITT(6);
       if(tat(me)){TT.sq=-.12;ME.cy=-.02;ME.cv=-1.5}
-      ME.st=t<.12?'blink':t<me-.02?'open':t<me+.1?'wide':t<2.0?'open':'wide';ME.lk=t<.4?[1,.1]:t<me?[.4,-1]:t<me+.24?[1,0]:[.4,1];hd=t<.4?-.04:t<me+.1?-.04-.14*ss(.4,.55):lerp(-.18,.14,ss(me+.1,me+.3));
+      ME.st=t<.12?'blink':t<me-.02?'open':t<me+.1?'wide':t<2.3?'open':'wide';ME.lk=t<.4?[1,.1]:t<me?[.4,-1]:t<me+.24?[1,0]:[.4,1];hd=t<.4?-.04:t<me+.1?-.04-.14*ss(.4,.55):lerp(-.18,.14,ss(me+.1,me+.3));
       // the last sounds have been too much for the pipe
-      if(tat(1.86)){TT.L[7].to=.1;sfx('crp',.5,.9)}if(t>1.86)v[0]+=.03*Math.sin(t*60);if(tat(2.14)){TT.L[7].to=.95;sfx('crp',.55,.7);sfx('anv',.16,.55)}
-      if(t>2.24){tph('d');TT.vy=1.2;ME.x+=.1;sfx('swL',.4,.9);shake(.02)}}
+      if(tat(2.2)){TT.L[7].to=.1;sfx('crp',.5,.9)}if(t>2.2)v[0]+=.03*Math.sin(t*60);if(tat(2.48)){TT.L[7].to=.95;sfx('crp',.55,.7);sfx('anv',.16,.55)}
+      if(t>2.58){tph('d');TT.vy=1.2;ME.x+=.1;sfx('swL',.4,.9);shake(.02)}}
     if(TT.sq)TT.sq*=Math.exp(-dt*10);v[16]+=TT.sq||0;v[2]=hd;if(TT.ph!=='d')setQ(v)}
   else if(P==='d'){// the arm of the pipe goes down under his boots, he slides off it, and it springs back
     TT.vy+=(t<.12?9:GF)*dt;ME.y+=TT.vy*dt;if(t<.16)ME.x+=2.6*dt;else ME.x+=(TIX(8)-ME.x)*Math.min(1,dt*8);if(tat(.16)){TT.L[7].to=0;TT.L[7].v+=5}
@@ -124,7 +124,7 @@ const fallStep=dt=>{TT.hy*=Math.exp(-dt*1.6);dt*=1+1.3*TT.hy;TT.d=dt;TT.t+=dt;co
     if(t>TPL&&!TT.off){TT.au+=dt;if(TT.au>(TT.own?1.3:TT.n?.52:.3))tug()}
     if(TT.off&&(TT.off-=dt)<=0){tph('o');sfx('pop',.9,.8);sfx('slid',.45,1.1);sfx('anv',.2,.7);for(const s of[-1,1])crumbs(s*.74,TIY(8)-.4,9,1.3);TT.vo=.4;shake(.04)}}
   else if(P==='o'){// it comes, and he with it: he rides down on it, and it takes him a moment to notice
-    TT.vo+=17*dt;TT.oy+=TT.vo*dt;TT.v8+=(-30*(TT.a8-.09*Math.sin(t*7))-4*TT.v8)*dt;const k=ss(.2,.42),d=lerp(.05,.12,k);ME.x=TIX(8);ME.y=standAt()+d*SCF();const A=gripQ(1,d),B=sqt(Q(0,.36,.1,[.04,-.02],[.12,-.05],L2,R2,0,0,.5,-.04),d);setQ(A.map((v,i)=>lerp(v,B[i],k)));ME.rot=TT.a8*.8;ME.st=t<.26?'happy':'wide';ME.lk=[.3,1];
+    TT.vo+=17*dt;TT.oy+=TT.vo*dt;TT.v8+=(-30*(TT.a8-.09*Math.sin(t*7))-4*TT.v8)*dt;const k=ss(.2,.42),d=lerp(.05,.12,k);ME.x=TIX(8);ME.y=standAt()+d*SCF();const A=gripQ(1,d),B=sqt(Q(0,.36,.1,[.04,-.02],[.12,-.05],L2,R2,0,0,.5,-.04),d);setQ(TT.qv=A.map((v,i)=>lerp(v,B[i],k)));ME.rot=TT.a8*.8;ME.st=t<.26?'happy':'wide';ME.lk=[.3,1];
     if(t>.46){TT.seen=1;galNew();return galGo(1)}}
   // the pickaxe gives a little under his weight
   if(P==='t'){TT.dv+=(-190*TT.dy-9*TT.dv)*dt;TT.dy+=TT.dv*dt;TT.v8+=(-120*TT.a8-7*TT.v8)*dt}if(P==='t'||P==='o')TT.a8+=TT.v8*dt;
@@ -159,43 +159,43 @@ const wallP=()=>wP_||(wP_=(()=>{const p=PL([...TWALL.A.flat(),...TWALL.B.slice()
 // the beam of his lamp, as a kept picture: soft at its sides, and gone after a man's length or two
 const beamC=()=>KEEP.beam_||(KEEP.beam_=(()=>{const w=232,h=240,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),m=q.createImageData(w,h);for(let j=0,k=0;j<h;j++)for(let i=0;i<w;i++,k+=4){const X=(i+.5)/w*2.9,Y=((j+.5)/h-.5)*3,r=Math.hypot(X,Y),n=Math.atan2(Y,X+.12)/.46,s=Math.max(0,1-n*n),f=Math.max(0,1-r/2.8);m.data[k]=255;m.data[k+1]=lerp(214,190,1-f);m.data[k+2]=lerp(150,116,1-f);m.data[k+3]=255*s*s*Math.pow(f,1.6)}q.putImageData(m,0,0);return c})()),
  /* the evening that falls in from above, as a kept picture: wider and thinner the further it gets, soft at its sides, and not the same all across (it comes past the grass at the edge of the hole). Its front, the part that is just running down, is soft too */
- DY0=-1.7,DY1=17.8,dayC=()=>KEEP.day_||(KEEP.day_=(()=>{const w=200,h=390,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),m=q.createImageData(w,h),sm=(a,b,v)=>{const k=clamp((v-a)/(b-a),0,1);return k*k*(3-2*k)};for(let j=0,k=0;j<h;j++){const f=(j+.5)/h,W=lerp(.36,.98,f),F=[[0,1],[.22,.8],[.45,.44],[.72,.16],[1,0]];let a=0;for(let i=0;i<4;i++)if(f>=F[i][0]&&f<=F[i+1][0])a=lerp(F[i][1],F[i+1][1],(f-F[i][0])/(F[i+1][0]-F[i][0]));
+ DY0=-1.7,DY1=17.8,dayC=n=>KEEP['day_'+(n||'')]||(KEEP['day_'+(n||'')]=(()=>{const w=200,h=390,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),m=q.createImageData(w,h),sm=(a,b,v)=>{const k=clamp((v-a)/(b-a),0,1);return k*k*(3-2*k)};for(let j=0,k=0;j<h;j++){const f=(j+.5)/h,W=lerp(.36,.98,f),F=n?[[0,0],[.22,.1],[.45,.34],[.72,.62],[.93,.62],[1,0]]:[[0,1],[.22,.8],[.45,.44],[.72,.16],[1,0]];let a=0;for(let i=0;i<F.length-1;i++)if(f>=F[i][0]&&f<=F[i+1][0])a=lerp(F[i][1],F[i+1][1],(f-F[i][0])/(F[i+1][0]-F[i][0]));
    for(let i=0;i<w;i++,k+=4){const X=((i+.5)/w*2.2-1.1-.05*f)/W,s=1-sm(.62,1,Math.abs(X)),r=.8+.13*Math.sin(X*5.3+.7)+.11*Math.sin(X*11.7+2.1);m.data[k]=255;m.data[k+1]=lerp(216,204,f);m.data[k+2]=lerp(166,150,f);m.data[k+3]=255*.46*a*s*r}}q.putImageData(m,0,0);return c})()),
- dayTo=y=>{const c=dayC(),k=c.height/(DY1-DY0),A=g.globalAlpha,cut=(a,b,al)=>{a=Math.max(a,DY0);b=Math.min(b,DY1);if(b-a<.01||al<.01)return;g.globalAlpha=A*al;g.drawImage(c,0,(a-DY0)*k,c.width,(b-a)*k,-1.1,a,2.2,b-a)};cut(DY0,y,1);for(let i=0;i<10;i++)cut(y+i*.16,y+(i+1)*.16,1-(i+.5)/10);g.globalAlpha=A};
+ dayTo=(y,n)=>{const c=dayC(n),k=c.height/(DY1-DY0),A=g.globalAlpha,cut=(a,b,al)=>{a=Math.max(a,DY0);b=Math.min(b,DY1);if(b-a<.01||al<.01)return;g.globalAlpha=A*al;g.drawImage(c,0,(a-DY0)*k,c.width,(b-a)*k,-1.1,a,2.2,b-a)};cut(DY0,y,1);for(let i=0;i<10;i++)cut(y+i*.16,y+(i+1)*.16,1-(i+.5)/10);g.globalAlpha=A};
 /* light from far below on what stands before it (L: a picture of onto, y: where the light is strongest): a thin bright edge on everything that looks down, a broader soft one, and a breath of it over all */
 const undr=(L,y,a,b=1)=>{const{c,w,h,y0,k}=L,T=pool('light',w,h),x=T.x,d=c.x,its=(dy)=>x.drawImage(c,0,0,w,h,0,dy,w,h),Y=(y-y0)*k;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.save();x.beginPath();x.rect(0,0,w,h);x.clip();d.save();d.setTransform(1,0,0,1,0,0);d.globalAlpha=1;
   const lay_=(m,cs)=>{x.globalCompositeOperation='copy';x.fillStyle='#000';if(m){its(0);x.globalCompositeOperation='destination-out';its(-m);if(OLW){x.globalCompositeOperation='destination-in';its(-Math.round(OLW*dpr*1.1))}}else its(0);const G=x.createLinearGradient(0,Y,0,Y-2.5*k);cs.forEach(([p,l])=>G.addColorStop(p,`!rgb(${Math.min(255,255*l*a)|0},${Math.min(255,158*l*a)|0},${Math.min(255,76*l*a)|0})`));x.globalCompositeOperation='source-in';x.fillStyle=G;x.fillRect(0,0,w,h);d.globalCompositeOperation='color-dodge';d.drawImage(T,0,0,w,h,0,0,w,h)};
   lay_(0,[[0,.36*b],[.3,.22*b],[.7,.08*b],[1,0]]);lay_(Math.round(.13*k),[[0,.4*b],[.6,.26*b],[1,.14*b]]);lay_(Math.round(.05*k),[[0,.62],[.6,.5],[1,.3]]);d.restore();x.restore();return L};
 const fallDraw=()=>{g=cx0;K=u;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(!titleOk()){g.fillStyle='#180e08';g.fillRect(0,0,SW,SH);return}
-  const n=tBg(),P=TT.ph,z=TT.z,low_=P==='t'||P==='o';g.save();g.translate(SW/2+S.sx*u*z,SH/2+S.sy*u*z);g.scale(u*z,u*z);g.translate(0,-TT.cy);TT.M=TT.Mw=g.getTransform();for(const k of u*z*dpr>125?[n,'title_n1','title_n2']:[n]){const q=BOX[k];if(q[3]>TT.cy-SH/u/z&&q[1]<TT.cy+SH/u/z)g.drawImage(PICT[k].im,q[0],q[1],q[2]-q[0],q[3]-q[1])}ghost();
-  if(TT.day>.02){g.save();g.imageSmoothingQuality='high';g.globalCompositeOperation='screen';g.globalAlpha=Math.min(1,TT.day);dayTo(P==='r'?Math.max(TT.fy-.8,DY1*(1-1.4*ease(clamp(TT.t/.4,0,1)))):DY1);g.restore()}
+  const n=tBg(),P=TT.ph,z=TT.z,low_=P==='t'||P==='o';g.save();g.translate(SW/2+S.sx*u*z,SH/2+S.sy*u*z);g.scale(u*z,u*z);const cX=TT.cx||0,me=!TT.nome;g.translate(-cX,-TT.cy);if(me)TT.M=TT.Mw=g.getTransform();for(const k of u*z*dpr>125?[n,'title_n1','title_n2']:[n]){const q=BOX[k];if(q[3]>TT.cy-SH/u/z&&q[1]<TT.cy+SH/u/z)g.drawImage(PICT[k].im,q[0],q[1],q[2]-q[0],q[3]-q[1])}ghost();
+  if(TT.day>.02){g.save();g.imageSmoothingQuality='high';g.globalCompositeOperation='screen';g.globalAlpha=Math.min(1,TT.day);dayTo(P==='r'?Math.max(TT.fy-.8,DY1*(1-1.4*ease(clamp(TT.t/.4,0,1)))):DY1);if(TT.fw>.02){g.globalAlpha=TT.fw*Math.min(1,TT.day);dayTo(P==='r'?TT.fy-.8:DY1,1)}g.restore()}
   for(let i=0;i<9;i++)if(i!==6&&!(i===8&&low_))thing(i);
   // what the light has touched shines for a moment
-  g.save();g.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const a=(TT.L[i].g||0)*(i<7||P==='r'?1:P==='d'?Math.max(0,1-TT.t*9):0);if(i===6||a<.02)continue;g.globalAlpha=Math.min(1,a*(i===4?.2:i===8?.26:.5));thing(i)}g.restore();
+  g.save();g.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const a=(TT.L[i].g||0)*(i<7||P==='r'?1:P==='d'?Math.max(0,1-TT.t*9):0);if(i===6||a<.02)continue;g.globalAlpha=Math.min(1,a*[.5,.5,.5,.5,.3,.66,0,1.15,.42][i]);thing(i)}g.restore();
   for(const q of TT.RG){g.save();g.translate(q.x,q.y);g.rotate(q.a);cel(PL(q.s<0?[-.15,-.075,.05,-.08,.16,-.045,.08,-.02,.2,.015,.07,.03,.12,.07,-.15,.08]:[.15,-.08,-.07,-.075,-.17,-.03,-.06,-.015,-.19,.03,-.09,.075,.15,.075],1),'#a98556',{sd:.03,lw:.95});stk(SO(q.s<0?[-.12,.01,-.02,.0,.06,-.03]:[.12,.0,.02,.01,-.06,.0]),.5,'#7c5636');g.restore()}
   for(const q of BITS){if(q.t<0)continue;g.save();g.globalAlpha=clamp((2.2-q.t)/.5,0,1);putBit(bit('c'+q.i,.09,()=>crumb(0,0,CR_[q.i],0,q.i)),q.x,q.y,q.a,.5+.75*Math.abs(q.va*3.7%1));g.restore()}
   collar();
   // he himself; down there the light comes from below, and the pickaxe has it too
-  if(low_){const x=TIX(8),y=ME.y+.1,P_=onto('pk',x-1.3,y-.6,x+1.3,y+2.1,drawPick);if(TT.ug>.02)undr(P_,y+1.9,TT.ug*.8,.42);put(P_);const L=onto('pm',x-1.6,y-2.45,x+1.85,y+.5,()=>{TT.Mw=g.getTransform();manF()});if(TT.ug>.02)undr(L,y+.4,TT.ug,.85);put(L)}
+  if(!me);else if(low_){const x=TIX(8),y=ME.y+.1,P_=onto('pk',x-1.3,y-.6,x+1.3,y+2.1,drawPick);if(TT.ug>.02)undr(P_,y+1.9,TT.ug*.8,.42);put(P_);const L=onto('pm',x-1.6,y-2.45,x+1.85,y+.5,()=>{TT.Mw=g.getTransform();manF()});if(TT.ug>.02)undr(L,y+.4,TT.ug,.85);put(L)}
   else{manF();const a=TT.L[6].g;if(a>.02&&(P==='r'||P==='d')){const L=onto('pm',ME.x-1.3,ME.y-2.75,ME.x+1.5,ME.y+.85,()=>{TT.Mw=g.getTransform();manF()});g.save();g.globalCompositeOperation='lighter';put(L,Math.min(.5,a*.3));g.restore()}}
   if(TT.cap.on){g.save();g.translate(TT.cap.x,TT.cap.y);g.scale(1.47,1.47);g.rotate(TT.cap.a);g.translate(0,-.1);K=u*1.47;dwarfHat({lamp0:1},0,.1,0);K=u;g.restore()}
   // where his lamp is, which way it shines, and how far it gets
-  if(TT.lm&&!ME.nc){const I=TT.Mw.inverse().multiply(TT.lm[0]),[x,y]=[TT.lm[1],TT.lm[2]];TT.lx=I.a*x+I.c*y+I.e;TT.ly=I.b*x+I.d*y+I.f;TT.ld=Math.atan2(I.b,I.a)}
+  if(me&&TT.lm&&!ME.nc){const I=TT.Mw.inverse().multiply(TT.lm[0]),[x,y]=[TT.lm[1],TT.lm[2]];TT.lx=I.a*x+I.c*y+I.e;TT.ly=I.b*x+I.d*y+I.f;TT.ld=Math.atan2(I.b,I.a)}
   // how dark it is, worked out small and laid over the picture: day comes in from above, cold dark below it, somebody's lamp from far down, and in between there is only his own
   {const W=SW/u/z,H=SH/u/z,y0=TT.cy-H/2,l=TT.lamp,q=l*(l>.02&&l<.6?.75+.25*Math.sin(S.T*60):1),wl=TT.wl,x=TT.lx,y=TT.ly,D=TT.ld,ux=Math.cos(D),uy=Math.sin(D),far=q>.02?hitT(x,y,D):0,nW=72,nH=Math.max(32,Math.round(72*SH/SW)),c=TT.dk||(TT.dk=document.createElement('canvas'));if(c.width!==nW||c.height!==nH){c.width=nW;c.height=nH}
-    const d=c.getContext('2d');d.setTransform(nW/W,0,0,nH/H,nW/2,-y0*nH/H);d.globalAlpha=1;d.globalCompositeOperation='source-over';
+    const d=c.getContext('2d');d.setTransform(nW/W,0,0,nH/H,nW/2-cX*nW/W,-y0*nH/H);d.globalAlpha=1;d.globalCompositeOperation='source-over';
     // the light that has come down so far lifts the dark behind it
     const G=d.createLinearGradient(0,-1.6,0,21.6),DK=[[0,'#e6d2c2'],[3.4,'#d0b9ae'],[7,'#b2a2a8'],[11.5,'#a096b0'],[14.6,'#a296aa'],[16.2,'#b6a49e'],[17.4,'#d8c4b6'],[18.8,'#ffffff'],[21.6,'#ffffff']],fr=TT.fw||0;
-    for(let i=0;i<=24;i++){const Y=-1.6+23.2*i/24;let j=0;while(j<DK.length-2&&DK[j+1][0]<Y)j++;const k=clamp((Y-DK[j][0])/(DK[j+1][0]-DK[j][0]),0,1),up=Math.max(wl,fr*(P==='r'?clamp((TT.fy-Y)/2.2,0,1):1));G.addColorStop(i/24,'!'+mix(mix(DK[j][1],DK[j+1][1],k),'#fff6ea',up*.92))}d.fillStyle=G;d.fillRect(-W/2-1,y0-1,W+2,H+2);
+    for(let i=0;i<=24;i++){const Y=-1.6+23.2*i/24;let j=0;while(j<DK.length-2&&DK[j+1][0]<Y)j++;const k=clamp((Y-DK[j][0])/(DK[j+1][0]-DK[j][0]),0,1),up=Math.max(wl,fr*(P==='r'?clamp((TT.fy-Y)/2.2,0,1):1));G.addColorStop(i/24,'!'+mix(mix(DK[j][1],DK[j+1][1],k),'#fff6ea',up*.92))}d.fillStyle=G;d.fillRect(cX-W/2-1,y0-1,W+2,H+2);
     // at the sides it stays darker
-    const W_=Math.max(W/2,3.4),h=d.createLinearGradient(-W_,0,W_,0),e=v=>.5+v/W_/2;[[-W_,'#6a6170'],[-4.2,'#736a77'],[-2.7,'#8a7f87'],[-1.75,'#bdb2b4'],[-1.0,'#ffffff'],[1.1,'#ffffff'],[1.85,'#bdb2b4'],[2.8,'#8a7f87'],[4.3,'#736a77'],[W_,'#6a6170']].filter(([v])=>Math.abs(v)<=W_).forEach(([v,k])=>h.addColorStop(clamp(e(v),0,1),'!'+k));d.globalCompositeOperation='multiply';d.fillStyle=h;d.fillRect(-W/2-1,y0-1,W+2,H+2);
+    const W_=Math.max(W/2+Math.abs(cX),3.4),h=d.createLinearGradient(-W_,0,W_,0),e=v=>.5+v/W_/2;[[-W_,'#6a6170'],[-4.2,'#736a77'],[-2.7,'#8a7f87'],[-1.75,'#bdb2b4'],[-1.0,'#ffffff'],[1.1,'#ffffff'],[1.85,'#bdb2b4'],[2.8,'#8a7f87'],[4.3,'#736a77'],[W_,'#6a6170']].filter(([v])=>Math.abs(v)<=W_).forEach(([v,k])=>h.addColorStop(clamp(e(v),0,1),'!'+k));d.globalCompositeOperation='multiply';d.fillStyle=h;d.fillRect(cX-W/2-1,y0-1,W+2,H+2);
     // round him it is a little lighter; the rest goes where he looks, as far as the next wall
     const R0=(x,y,r,a)=>{const R=d.createRadialGradient(x,y,0,x,y,r);R.addColorStop(0,`!rgba(255,238,210,${a})`);R.addColorStop(.35,`!rgba(255,230,198,${.8*a})`);R.addColorStop(.7,`!rgba(240,208,176,${.34*a})`);R.addColorStop(1,'!rgba(230,196,170,0)');d.fillStyle=R;d.fillRect(x-r,y-r,2*r,2*r)};
     if(!TT.on||q<.9){d.globalCompositeOperation='lighten';const X=ME.x,Y=ME.y-.75,r=2.5,R=d.createRadialGradient(X,Y,0,X,Y,r),a=(1-q)*.9;R.addColorStop(0,`!rgba(236,216,206,${a})`);R.addColorStop(.45,`!rgba(222,202,200,${.8*a})`);R.addColorStop(1,'!rgba(190,176,190,0)');d.fillStyle=R;d.fillRect(X-r,Y-r,2*r,2*r)}
     if(q>.02){d.globalCompositeOperation='lighten';R0(x-.1*ux,y+.35,1.8,.94*q);[[.7,1.1,.8],[1.6,1.5,.62],[2.7,1.9,.36]].forEach(([w,r,a])=>{if(w<far+.3){const m=Math.min(w,far);R0(x+ux*m,y+uy*m,r,a*q)}})}
-    g.save();g.imageSmoothingQuality='high';g.globalCompositeOperation='multiply';g.drawImage(c,-W/2,y0,W,H);
-    g.globalCompositeOperation='screen';if(y0+H>17.6){const A=g.createLinearGradient(0,17.6,0,21.6);A.addColorStop(0,'!rgba(255,150,60,0)');A.addColorStop(1,'!rgba(255,160,70,.2)');g.fillStyle=A;g.fillRect(-W/2-1,17.6,W+2,4.2)}
-    if(q>.02){const R=g.createRadialGradient(x+.05*ux,y+.05*uy,0,x+.05*ux,y+.05*uy,.5);R.addColorStop(0,`!rgba(255,226,160,${.62*q})`);R.addColorStop(.35,`!rgba(255,200,124,${.2*q})`);R.addColorStop(1,'!rgba(255,176,100,0)');g.fillStyle=R;g.fillRect(x-.6,y-.6,1.2,1.2);
+    g.save();g.imageSmoothingQuality='high';g.globalCompositeOperation='multiply';g.drawImage(c,cX-W/2,y0,W,H);
+    g.globalCompositeOperation='screen';if(y0+H>17.6){const A=g.createLinearGradient(0,17.6,0,21.6);A.addColorStop(0,'!rgba(255,150,60,0)');A.addColorStop(1,'!rgba(255,160,70,.2)');g.fillStyle=A;g.fillRect(cX-W/2-1,17.6,W+2,4)}
+    if(q>.02&&me){const R=g.createRadialGradient(x+.05*ux,y+.05*uy,0,x+.05*ux,y+.05*uy,.5);R.addColorStop(0,`!rgba(255,226,160,${.62*q})`);R.addColorStop(.35,`!rgba(255,200,124,${.2*q})`);R.addColorStop(1,'!rgba(255,176,100,0)');g.fillStyle=R;g.fillRect(x-.6,y-.6,1.2,1.2);
       // where the beam meets the wall there is a bright spot, and there it ends
       if(far>.12&&far<2.8){const X=x+ux*far,Y=y+uy*far,r=.16+.3*far,B=g.createRadialGradient(0,0,0,0,0,r);B.addColorStop(0,`!rgba(255,214,150,${.5*q*(1-far/3.2)})`);B.addColorStop(.5,`!rgba(255,196,124,${.2*q*(1-far/3.2)})`);B.addColorStop(1,'!rgba(255,176,100,0)');g.save();g.translate(X,Y);g.scale(.42,1);g.fillStyle=B;g.fillRect(-r,-r,2*r,2*r);g.restore()}
       g.save();g.clip(wallP());g.globalAlpha=.5*q;g.translate(x,y);g.rotate(D);g.drawImage(beamC(),0,-1.5,2.9,3);g.restore()}g.restore()}
