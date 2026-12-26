@@ -3,7 +3,7 @@
 /* ================= the place ================= */
 // the very stretch of the valley that is on the photograph W.img.vend (camera at 40), painted plane by plane with the game's own painters, so that air and light can lie between the planes
 const CAM=40;
-const inU=(x,y,s,fn)=>{const k=[U,GY,SH,K];U=1;GY=0;SH=2.75;g.save();g.translate(x,y);g.scale(s,s);K*=s;try{fn()}finally{[U,GY,SH,K]=k;g.restore()}};
+const inU=(x,y,s,fn)=>{const k=[U,GY,SH,K];U=1;GY=0;SH=W.earthTo||2.75;g.save();g.translate(x,y);g.scale(s,s);K*=s;try{fn()}finally{[U,GY,SH,K]=k;g.restore()}};
 const noHaze=fn=>{const h=haze;haze=()=>{};try{fn()}finally{haze=h}};
 // the mountains: one broad old massif with two unlike heads, a saddle, and lower ones behind it (without a line, like everything far away)
 const far=(X,y)=>W.layer(()=>{g.save();g.translate(-X,y);
@@ -311,4 +311,6 @@ W.pic('post5',{w:6.45,h:6.6,u:UU},()=>{const o=H5,Y=2.72,CY=Y+.31,HX=5.89;land(o
   hop(HX+.25,CY+.006,[[-.05,-.027,.04],[.03,-.043,.06],[-.02,-.098,.036]],[[.05,-.16,.013],[.1,-.118,.011]]);
   hop(HX+.415,CY+.006,[[-.028,-.017,.027],[.02,-.025,.036],[-.004,-.062,.021]],[[-.012,-.112,.011],[.036,-.096,.01]]);
   hop(HX+.506,CY+.006,[[-.012,-.01,.017],[.012,-.014,.021]],[[.004,-.062,.01]])});
+// the planes, the props and the hours of this garden, for whoever paints it again (v3/paint/land.js)
+W.postKit={far,hills,hedge,ground,land,near,row,only,fog,cast,rim,cloud,picket,fence,bed,hutAt,post,mound,crumb,puffs,section,shaft,veils,hours:[H1,H2,H3,H4,H5],FL,FR,PX,GL,STX};
 })();1

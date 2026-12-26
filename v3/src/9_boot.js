@@ -1,0 +1,15 @@
+/* ---- the page ---- */
+const cx0=g;let cap_=3,slow=0,fps=.016,lastT=0;
+const size=()=>{dpr=Math.min(cap_,window.devicePixelRatio||1);SW=innerWidth;SH=innerHeight;cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);cv.style.width=SW+'px';cv.style.height=SH+'px';fit();U=u;GY=V.top*u;camX=V.cx-SW/2/u;VW=SW/u;OLW=u*.022;npat=null;artCheck();for(const k in CL)delete CL[k]};
+const clean=()=>{const h=S.day|0;for(const k in KEEP){const m=/_(\d)$/.exec(k);if(m&&+m[1]>1&&+m[1]<h+1&&!k.startsWith('land_'+V.nm+'_4')){KEEP[k].width=1;delete KEEP[k]}}};
+let cl_=0,nT=0;
+const loop_=now=>{requestAnimationFrame(loop_);if(window.__freeze)return;const dt=Math.min(.05,Math.max(0,(now-lastT)/1000));lastT=now;fps+=(dt-fps)*.05;if(fps>.027&&cap_>2&&!window.__lockDpr&&!document.hidden){slow+=dt;if(slow>1.6){cap_=2;slow=0;size()}}else slow=0;tick(dt)};
+const tick=dt=>{const h=Math.min(4,S.day|0),low=S.st==='great'||S.st==='sit'||S.st==='knock'||S.st==='gone',ok=has(h)&&(S.day===h||has(h+1))&&(!low||KEEP['earth_'+V.nm]||ready('earth_'+V.nm));want();if(ok&&!(++nT%4))ahead();if(S.film>0&&S.st!=='gone'&&ok)S.film=Math.max(0,S.film-dt/.7);if(ok){step(dt/2);step(dt/2)}amb();draw();if((cl_+=dt)>1){cl_=0;clean()}};
+reset();
+[...document.body.children].forEach(el=>{if(el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.id==='game')return;el.style.display='none'});document.title='Deepshift V3';
+const pd=e=>{e.preventDefault();e.stopPropagation();sndOn();down(e.pointerId)},pu=e=>{e.stopPropagation();sndOn();lift(e.pointerId)};
+addEventListener('pointerdown',pd,true);addEventListener('pointerup',pu,true);addEventListener('pointercancel',e=>{e.stopPropagation();drop(e.pointerId)},true);addEventListener('contextmenu',e=>e.preventDefault(),true);
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();if(!e.repeat){sndOn();down('k')}}},true);addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown')lift('k')},true);addEventListener('blur',()=>{for(const q of [...FI])drop(q)});
+addEventListener('resize',size);size();
+window.__v3={S,PO,ME,HN,KN,BITS,PICT,KEEP,V,GR,down,lift,step,draw,tick,go,reset,want,hour,get u(){return u},get BL(){return BL},get CH(){return CH},X:c=>eval(c)};
+requestAnimationFrame(t=>{lastT=t;loop_(t)});
