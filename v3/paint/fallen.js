@@ -46,7 +46,7 @@ const CAV=W.CAVE;
 const FL_=.52,VB=[-1.6,-9.8,17.6,4.8];
 const edgeAt=(P,k)=>{const n=P.length/2,o=[];for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1),dx=P[b*2]-P[a*2],dy=P[b*2+1]-P[a*2+1],l=Math.hypot(dx,dy)||1,z=k(P[i*2],P[i*2+1],i);o.push(P[i*2]-dy/l*z,P[i*2+1]+dx/l*z)}return o};
 // behind him on the left the roof has held: the old wall, and the shaft that goes up in it
-const back=()=>{const p=rectP(-1.4,-9.9,6.4,.2);p._bb=[-1.4,-9.9,6.4,.2];W.rock(p,'#84705f',41,{f:1.4,noink:1,stones:.05,peb:1.1})};
+const back=()=>{const p=rectP(-1.4,-11.6,6.4,.2);p._bb=[-1.4,-11.6,6.4,.2];W.rock(p,'#84705f',41,{f:1.4,noink:1,stones:.05,peb:1.1})};
 // the ground: trodden earth with flat stones in it, a little brighter at its front edge
 const ground=()=>{// its back edge is where the rock broke off: once the stones are gone one sees that he stands on a ledge
   const RB=mulb(23),E=[];for(let x=3.2;x<=16.4;x+=.16+RB()*.42)E.push(x,-.03+(RB()-.55)*.085);const q=new Path2D();q.moveTo(-1.6,-.02);q.lineTo(3.2,-.02);{const s=E;for(let k=0;k<s.length;k+=2)q.lineTo(s[k],s[k+1])}q.lineTo(17.8,-.02);q.lineTo(17.8,FL_+.3);q.lineTo(-1.6,FL_+.3);q.closePath();q._bb=[-1.6,-.1,17.8,.82];
@@ -74,32 +74,33 @@ const prop=()=>{const L=[[3.86,.5],[3.88,-1.2],[3.84,-2.6],[3.87,-4.62]],q=corne
   const h=cornerP2([3.3,-4.93,3.32,-4.63,3.9,-4.58,4.46,-4.62,4.5,-4.78,4.42,-4.96,3.9,-4.9]);cel(h,'#96704c',{sd:.05,lw:1.05});g.save();g.clip(h);stk(SO([3.38,-4.76,3.9,-4.72,4.4,-4.76]),.5,'#6a4730');g.restore();
   cel(cornerP2([3.6,.42,4.18,.44,4.14,.58,3.64,.57]),'#7d583c',{sd:.03,lw:.95})};
 const GLIT=v=>[[2.5+v.ox,-.1+v.oy,2.2,'#eef0da',.62,.8],[9.5+v.ox,.1+v.oy,7.6,'#ffb860',.42,.2]];
-W.pic('gal_w',{w:7.2,h:10.2,u:60},()=>{const v=W.view;v.ox=1.6;v.oy=10.1;const L=LY(back);W.lite(L,[[0,'#6a4a3a'],[.3,'#5c4240'],[.55,'#4c3a46'],[1,'#4a3844']],[[2.5+v.ox,-6.2+v.oy,2.6,'#e8a060',.5],[2.5+v.ox,.1+v.oy,2.8,'#dfe0c8',.5,1.1]]);const c=L.getContext('2d');c.save();c.globalCompositeOperation='destination-out';const gp=new Path2D(),P=sampleSO([4.2,.2,4.05,-.8,4.3,-1.6,4.1,-2.6,4.4,-3.6,4.2,-4.6,4.5,-5.4,5,-9,5.2,-10.2],1);gp.moveTo(P[0],P[1]);for(let i=2;i<P.length;i+=2)gp.lineTo(P[i],P[i+1]);gp.lineTo(18,-10.2);gp.lineTo(18,.2);gp.closePath();c.fill(gp);c.restore();W.put(L)});
+W.pic('gal_w',{w:7.2,h:11.6,u:60},()=>{const v=W.view;v.ox=1.6;v.oy=11.5;const L=LY(back);W.lite(L,[[0,'#6a4a3a'],[.38,'#5c4240'],[.6,'#4c3a46'],[1,'#4a3844']],[[2.5+v.ox,-6.2+v.oy,2.6,'#e8a060',.5],[2.5+v.ox,.1+v.oy,2.8,'#dfe0c8',.5,1.1]]);const c=L.getContext('2d');c.save();c.globalCompositeOperation='destination-out';const gp=new Path2D(),P=sampleSO([4.2,.2,4.05,-.8,4.3,-1.6,4.1,-2.6,4.4,-3.6,4.15,-4.6,4.4,-5.4,4.7,-7,4.7,-9,4.7,-11.7],1);gp.moveTo(P[0],P[1]);for(let i=2;i<P.length;i+=2)gp.lineTo(P[i],P[i+1]);gp.lineTo(18,-11.7);gp.lineTo(18,.2);gp.closePath();c.fill(gp);c.restore();W.put(L)});
 W.pic('gal_g',{w:19.2,h:1.7,u:70},()=>{const v=W.view;v.ox=1.6;v.oy=.75;const L=LY(()=>{ground();mound()});W.lit(L,'#54424e',GLIT(v));W.put(L)});
 // in front: the rock one sees cut through, with the hollow left open
 const lipP=()=>{const R=mulb(77),o=[];for(let x=-1.6;x<=17.8;x+=.3+R()*.35)o.push(x,FL_+(R()-.5)*.045);return o};
 const hollowP=()=>{const S=sampleSO(CAV,1),p=PL(S,1),LP=lipP();p.lineTo(15.14,FL_+.02);for(let i=LP.length-2;i>=0;i-=2)if(LP[i]>.7&&LP[i]<15.1)p.lineTo(LP[i],LP[i+1]);p.lineTo(.6,FL_+.02);p.closePath();return p};
-const cut=()=>{g.fillStyle=W.lg(0,-9.6,0,4.8,[[0,'#5a4236'],[.3,'#4a3836'],[.64,'#5c4438'],[.74,'#54403a'],[1,'#382a2e']]);g.fillRect(-1.7,-10.1,19.4,15);
-  [[-8.6,.8,'#7a5842',.3],[-6.9,.5,'#33262a',.4],[-4.6,1.0,'#6d5040',.3],[-2.3,.5,'#33262a',.36],[.9,.42,'#7c5a42',.36],[1.8,.7,'#2f2428',.42],[3.1,.8,'#6a4c3e',.3]].forEach(([y,t,c,a],i)=>{const w=earthWave(-2,18,1.5,y,131+i*17,.45,.14,.5),v=earthWave(-2,18,1.3,y+t,177+i*13,.45,.18,.5);fl(waveBand(w,v),rgba(c,a))});
-  const R=mulb(5);for(let i=0;i<900;i++){const r=.01+R()*.026;fl(EL(-1.4+R()*18.8,-9.6+R()*14.4,r*1.6,r,R()*3),R()<.6?'rgba(26,18,22,.4)':'rgba(190,150,124,.22)')}
+const cut=()=>{g.fillStyle=W.lg(0,-9.6,0,5.2,[[0,'#5a4236'],[.3,'#4a3836'],[.64,'#5c4438'],[.74,'#54403a'],[1,'#382a2e']]);g.fillRect(-1.7,-11.6,21,17.6);
+  [[-8.6,.8,'#7a5842',.3],[-6.9,.5,'#33262a',.4],[-4.6,1.0,'#6d5040',.3],[-2.3,.5,'#33262a',.36],[.9,.42,'#7c5a42',.36],[1.8,.7,'#2f2428',.42],[3.1,.8,'#6a4c3e',.3]].forEach(([y,t,c,a],i)=>{const w=earthWave(-2,19.8,1.5,y,131+i*17,.45,.14,.5),v=earthWave(-2,19.8,1.3,y+t,177+i*13,.45,.18,.5);fl(waveBand(w,v),rgba(c,a))});
+  const R=mulb(5);for(let i=0;i<1060;i++){const r=.01+R()*.026;fl(EL(-1.4+R()*18.8,-11.3+R()*17,r*1.6,r,R()*3),R()<.6?'rgba(26,18,22,.4)':'rgba(190,150,124,.22)')}
+  for(let i=0;i<92;i++){const r=.01+R()*.026;fl(EL(17.4+R()*1.8,-11.3+R()*17,r*1.6,r,R()*3),R()<.6?'rgba(26,18,22,.4)':'rgba(190,150,124,.22)')}
   // stones that sit in the earth, few and none near the edge: broken ones like those of the heap, each with a hollow of its own
-  [[-.45,-6.2,.44],[-.72,-2.4,.32],[4.7,-7.6,.46],[5.25,-9.1,.3],[2.7,1.75,.4],[6.6,2.5,.52],[9.7,1.42,.3],[12.4,2.7,.56],[15.5,1.45,.4],[.9,3.1,.52],[8.7,3.75,.4],[16.7,-2.6,.4],[16.6,-6.2,.5],[14.5,3.8,.36]].forEach(([x,y,r],i)=>{const R=mulb(340+i*7),n=6+(R()*2|0),a0=R()*TAU,P=[],w=1.18+R()*.3,h=.74+R()*.2,k=(R()-.5)*.7;for(let j=0;j<n;j++){const a=a0+(j+(R()-.5)*.45)/n*TAU,q=r*(.86+R()*.3),X=Math.cos(a)*q*w,Y=Math.sin(a)*q*h;P.push([X,Y])}
+  [[-.45,-6.2,.44],[-.72,-2.4,.32],[4.22,-7.55,.36],[4.36,-9.8,.3],[2.7,1.75,.4],[6.6,2.5,.52],[9.7,1.42,.3],[12.4,2.7,.56],[15.5,1.45,.4],[.9,3.1,.52],[8.7,3.75,.4],[16.7,-2.6,.4],[16.6,-6.2,.5],[14.5,3.8,.36],[18.35,-4.3,.34],[18.0,.7,.46],[18.2,-8.7,.4]].forEach(([x,y,r],i)=>{const R=mulb(340+i*7),n=6+(R()*2|0),a0=R()*TAU,P=[],w=1.18+R()*.3,h=.74+R()*.2,k=(R()-.5)*.7;for(let j=0;j<n;j++){const a=a0+(j+(R()-.5)*.45)/n*TAU,q=r*(.86+R()*.3),X=Math.cos(a)*q*w,Y=Math.sin(a)*q*h;P.push([X,Y])}
     // sharp corners stay corners: every point is cut off a little and nothing between them is rounded
     const Q=[];P.forEach(([X,Y],j)=>{const A=P[(j+n-1)%n],B=P[(j+1)%n],z=.12+R()*.1;Q.push(x+(X+(A[0]-X)*z)*Math.cos(k)-(Y+(A[1]-Y)*z)*Math.sin(k),y+(X+(A[0]-X)*z)*Math.sin(k)+(Y+(A[1]-Y)*z)*Math.cos(k),x+(X+(B[0]-X)*z)*Math.cos(k)-(Y+(B[1]-Y)*z)*Math.sin(k),y+(X+(B[0]-X)*z)*Math.sin(k)+(Y+(B[1]-Y)*z)*Math.cos(k))});
     W.plainStone({p:Q,c:[x,y],s:r*1.5},i+3)});
-  g.globalAlpha=.28;g.fillStyle=brushPat();g.fillRect(-1.7,-10.1,19.4,15);g.globalAlpha=1};
+  g.globalAlpha=.28;g.fillStyle=brushPat();g.fillRect(-1.7,-11.6,21,17.6);g.globalAlpha=1};
 // the thickness of the rock along the edge: the side one looks at
 const cheek=()=>{const R=mulb(31),o=edgeAt(CAV,(x,y,i)=>-(.13+.14*R())),q=[];for(let i=o.length-2;i>=0;i-=2)q.push(o[i],o[i+1]);const b=SP([...CAV,...q],.7);fl(b,W.lg(0,-9.6,0,.4,[[0,'#8a644c'],[.45,'#74564a'],[1,'#8a6650']]))};
-W.pic('gal_f',{w:19.2,h:14.6,u:60},()=>{const v=W.view;v.ox=1.6;v.oy=9.8;
-  const M=LY(()=>{cut();cheek()});W.lite(M,[[0,'#5e4640'],[.6,'#4e3c42'],[.7,'#5a444a'],[.85,'#40323c'],[1,'#33282f']],[[9+v.ox,-1+v.oy,7.4,'#ffbf70',.4],[2.5+v.ox,-6.4+v.oy,2.6,'#e8a860',.42],[9+v.ox,.7+v.oy,7,'#ffbf70',.35,.12]]);
+W.pic('gal_f',{w:20.8,h:17.2,u:60},()=>{const v=W.view;v.ox=1.6;v.oy=11.4;
+  const M=LY(()=>{cut();cheek()});W.lite(M,[[0,'#5e4640'],[.6,'#4e3c42'],[.69,'#5a444a'],[.82,'#40323c'],[1,'#33282f']],[[9+v.ox,-1+v.oy,7.4,'#ffbf70',.4],[2.5+v.ox,-6.4+v.oy,2.6,'#e8a860',.42],[9+v.ox,.7+v.oy,7,'#ffbf70',.35,.12]]);
   const c=M.getContext('2d');c.save();c.globalCompositeOperation='destination-out';{const h=hollowP();c.fill(h)}c.restore();
   W.put(M);g.translate(v.ox,v.oy);
   // a thin warm edge where the light of the gaps reaches the rock
   g.save();g.globalCompositeOperation='source-atop';g.globalCompositeOperation='screen';[[.05,.22],[.02,.4]].forEach(([w,a])=>{g.lineWidth=w;g.lineJoin='round';const q=g.createRadialGradient(9,-1.5,1,9,-1.5,9);q.addColorStop(0,rgba('#ffc878',a));q.addColorStop(.7,rgba('#ffb860',a*.6));q.addColorStop(1,rgba('#ffb860',0));g.strokeStyle=q;g.stroke(SO(edgeAt(CAV,()=>-.045)))});g.restore();g.translate(-v.ox,-v.oy);
   {const L=LY(prop);W.lit(L,'#4e3a42',[[4.9+v.ox,-1+v.oy,2.4,'#ffc878',.62],[2.6+v.ox,-2+v.oy,1.8,'#dfe6cf',.2]]);W.rim(L,1,0,.05,'#ffd58c',.8);W.put(L)}});
 W.pic('gal_look',{w:5.55,h:12,u:70},()=>{const v=W.view,im=W.img,cx=+(W.CX||0),GY_=8.3,D=(n,x,y,w,h,f)=>{const o=f===undefined?-cx:-(cx+2.775)*f-8*(1-f)+2.775+.5;im[n]&&g.drawImage(im[n],x+o,y+GY_,w,h)};
-  D('view_far',0,-10.4,15,11.2,.25);D('view_mid',0,-10.4,15,11.2,.5);D('gal_w',-1.6,-10.1,7.2,10.2);D('gal_g',-1.6,-.75,19.2,1.7);
+  D('view_far',0,-10.4,15,11.2,.25);D('view_mid',0,-10.4,15,11.2,.5);D('gal_w',-1.6,-11.5,7.2,11.6);D('gal_g',-1.6,-.75,19.2,1.7);
   g.save();g.translate(-cx,GY_);if(im.heap_a){H.S.forEach((o,i)=>{const n=CL_.heap_a[i]?'heap_a':'heap_b',[x,y,w,h,a,b]=CL_[n][i],q=im[n],k=q.naturalWidth/10;g.save();g.globalCompositeOperation='source-atop';g.shadowColor='rgba(18,9,14,.8)';g.shadowBlur=.07*70*W.D;g.shadowOffsetX=4000+.03*70*W.D;g.shadowOffsetY=.06*70*W.D;g.drawImage(q,x*k,y*k,w*k,h*k,a-4000/70/W.D,b,w,h);g.restore();g.drawImage(q,x*k,y*k,w*k,h*k,a,b,w,h)})}g.restore();
-  D('gal_f',-1.6,-9.8,19.2,14.6);g.save();g.translate(-cx,GY_);W.me(+(W.MX||3.4),.1,.98,{tool:'pick'});g.restore()});
+  D('gal_f',-1.6,-11.4,20.8,17.2);g.save();g.translate(-cx,GY_);W.me(+(W.MX||3.4),.1,.98,{tool:'pick'});g.restore()});
 W.pic('heap_look',{w:10.6,h:8.4,u:110},()=>{W.view.ox=-3.7;W.view.oy=7.6;g.translate(-3.7,7.6);heap(0);g.globalCompositeOperation='destination-over';g.fillStyle=W.lg(0,-7.6,0,.8,Array.from({length:12},(_,i)=>[i/11,'!'+LC(-7.6+8.4*i/11)]));g.fillRect(3,-8,12,9);g.globalCompositeOperation='source-over'});
 })();1

@@ -39,7 +39,7 @@ const FG=12,FSL=4.2,FT=[.4,.95,1.3],FB=[],FR=[],FSA=[],FKEEP=[75,66,69,76,67,65]
           if(vn<-.5&&(st||GA.t>(a.kt||0)&&GA.t>(b.kt||0))){a.kt=b.kt=GA.t+.16;const J=-1.2*vn/S*(st?1:.55),t=((b.vx-a.vx)*-ny+(b.vy-a.vy)*nx)*.3;a.vx-=J*nx*ma;a.vy-=J*ny*ma;b.vx+=J*nx*mb;b.vy+=J*ny*mb;const k=Math.min(1,-vn*.16);a.va+=(t-nx*1.1)/a.r*k;b.va+=(t+nx*1.1)/b.r*k;if(-vn>2.6&&fSee(a.x)){fSnd(Math.random()<.5?'knk':'rubble',.22,rand(.6,.85));gChips(a.x+nx*a.r,a.y+ny*a.r,1,.8)}}}}}
     for(let i=FB.length-1;i>=0;i--)if(FB[i].gone)FB.splice(i,1)},
   // it begins: X, Y where the last blow went in
-  galFall=(X,Y)=>{const G=GA;G.ph='c';G.t=0;G.hX=X;G.hY=Y;G.go2=0;FSA.length=0;G.hop=G.stm=G.ql=0;G.bang=0;FB.length=FR.length=0;
+  galFall=(X,Y)=>{const G=GA;G.ph='c';G.t=0;G.hX=X;G.hY=Y;G.go2=0;FSA.length=0;G.hop=G.stm=G.ql=0;G.dz=1;G.bang=0;FB.length=FR.length=0;
     HEAP.S.forEach((o,i)=>{if(GH.st[i]===2||galStay(i))return;const b=fBody(i),dx=Math.abs(b.x-X),up=Y-b.y;b.rel=!b.st&&dx<1.05&&up>.15&&up<2.5?FT[0]+up*.03+dx*.05:b.tg?FT[2]+dx*.035+b.tg[3]:FT[2]+dx*.045+Math.max(0,-b.y-1)*.034+rand(0,.1)+(b.i===26?.3:0);b.ar=b.rel<FT[1];FB.push(b)});
     sfx('crk',.8,.8);sfx('rubble',.45,.9);shake(.03)},
   fallStp=dt=>{const G=GA,t=G.t,d=x=>t>=x&&t-dt<x,w=SW/u/G.z/2;
@@ -53,10 +53,10 @@ const FG=12,FSL=4.2,FT=[.4,.95,1.3],FB=[],FR=[],FSA=[],FKEEP=[75,66,69,76,67,65]
       for(let x=G.cx-w-.6;x<G.cx+w+.6;x+=rand(.5,1.2)){puff(x,rand(-.1,.1),rand(-.6,.6),-rand(.2,.9),rand(.2,.46),rand(3.2,3.8),Math.abs(x-G.hX)*.05);DUS[DUS.length-1].c=3}}
     if(G.go2){G.sag=0;for(const b of FB)if(!b.on&&t>=b.rel){b.on=1;b.tt=0;b.oy=b.y;const k=clamp((b.y+2.6)/2.6,0,1),s=Math.sign(b.x-G.hX)||1;b.vx=s*rand(.2,1.5)*k+rand(-.25,.25);b.vy=.3;b.va=(Math.random()<.5?-1:1)*rand(.25,1.15)*(1+k);if(!b.st&&b.y>-1.7)b.off=.12}
       if(t<2.4&&Math.random()<dt*13){const a=G.cx+rand(-w-.6,w+.6);puff(a,rand(-.2,.2),rand(-.6,.6),-rand(1,2.6),rand(.24,.5),rand(3,3.6));DUS[DUS.length-1].c=3}}
-    G.ql+=dt;fStep(dt);G.fl=ease(clamp((t-FT[2]-.05)/1.15,0,1));
+    G.ql+=dt;gSettle(dt);fStep(dt);G.fl=ease(clamp((t-FT[2]-.05)/1.15,0,1));
     // quiet. Then the ladle comes back out of the dust, without whoever it belongs to
-    if(!G.lad&&t>2.55&&!FB.some(b=>!b.st&&fSee(b.x)&&b.off<.3)){const f=A.p.face;G.lad={x:clamp(A.p.x+f*2.3,G.cx-w+.5,G.cx+w-.5),y:2.2,vx:-f*1.3,vy:1.6,a:0,va:13,n:0,s:0};sfx('swL',.3,1.3)}
-    if(G.lad&&(G.lt2=(G.lt2||0)+dt)>.75&&!FB.some(b=>!b.st)){G.ph='v';G.t=0;G.lt2=0;FB.forEach(b=>{b.va=b.vx=b.vy=0;FR.push(b)});FB.length=0;for(let i=GCH.length-1;i>=0;i--)if(GCH[i].k){if(GCH[i].T>9)FR.push(GCH[i]);GCH.splice(i,1)}hBuild(99);fBake()}},
+    if(!G.lad&&t>2.55&&!FB.some(b=>!b.st&&fSee(b.x)&&b.off<.3)){const f=A.p.face,X=clamp(A.p.x+f*2.3,G.cx-w+.6,G.cx+w-.6),d=X>9.5&&A.p.x>9.5?-1:1,a=d>0?Math.min(G.cx+w+.5,13.6):Math.max(G.cx-w-.5,5),T=.92;G.lad={x:a,y:.9,vx:(X-a)/T,vy:(6.5*T*T-.9)/T,a:0,va:-d*TAU*2/T,d,n:0,s:0};sfx('swL',.34,1.3)}
+    if(G.lad&&(G.lt2=(G.lt2||0)+dt)>.75&&!FB.some(b=>!b.st)){G.ph='v';G.t=0;G.lt2=0;{const q=VB-(G.vt||0);G.br=q;G.bT=7.4-q}FB.forEach(b=>{b.va=b.vx=b.vy=0;FR.push(b)});FB.length=0;for(let i=GCH.length-1;i>=0;i--)if(GCH[i].k){if(GCH[i].T>9)FR.push(GCH[i]);GCH.splice(i,1)}hBuild(99);fBake()}},
   // what lies there from now on goes into the kept picture of the heap; on a phone that is turned it is painted there again
   fBake=()=>hOn(()=>{FR.slice().sort((a,b)=>(a.k?1:0)-(b.k?1:0)||a.y-b.y).forEach(b=>{if(b.k){g.save();g.translate(b.x,b.y);g.rotate(b.a);g.scale(b.r,b.r);putOwn(gChip(b.i,1));g.restore()}else fRest(b)})}),
   // he, as long as nobody tells him to do anything: he looks up, hops back from what comes down before him, ducks, and is lifted off his feet by every big one
