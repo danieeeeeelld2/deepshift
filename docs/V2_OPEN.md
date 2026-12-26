@@ -4,18 +4,18 @@ Written on 25 December 2026, after going through the whole chat request by reque
 
 The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that nothing falls out of it.
 
-## His newest words (26 December, about 01:00 to 01:06 UTC, spoken)
+## His newest words (26 December)
 
-- **Deepshift V3** (`V3.md`): the game without the rigs and the tycoon, changed from A to Z; whether the digging stays is ours to decide. Several strangers judge every feature of V3 while it is made and afterwards: is it necessary, only there, or forced, and does the build matter (for today's game that is done, table in `V3.md`).
+- **Deepshift Start** (about 15:10 UTC, word for word in `START.md`): every time he opens it the whole animation of the beginning, and after it the showing of all the game's mechanics, tutorial and all, as somebody sees it who installs the game from the App Store for the first time. The opening and the way into the game stand; **the mechanics and the houses one after another are open.**
+- **Deepshift V3** (about 15:10 UTC, `V3.md`): a version like v2 with only the tycoon mechanic taken out, "that's all"; the first time he opens it with the opening, every other time as an ordinary game that goes on where he left it (15:57 UTC). Open. Several strangers judge every feature while it is made and afterwards (about 01:05 UTC): is it necessary, only there, or forced, and does the build matter (for today's game that is done).
 - **All animations of the game** judged by others, from the point of view of a human being who sees them for the first time.
 
-- **"All the animations have to not just look good but also make sense"** (26 December, about 14:40 UTC, typed): every animation is asked for its sense, V3's first, then the rest of the game. People who have never seen them say what happens and why; what they cannot say, or what has no cause, is changed. (The rule stands in CLAUDE.md.)
+- **"All the animations have to not just look good but also make sense"** (26 December, about 14:40 UTC, typed): every animation is asked for its sense, the opening's first (list in `START.md`), then the rest of the game. People who have never seen them say what happens and why; what they cannot say, or what has no cause, is changed. (The rule stands in CLAUDE.md.)
 
-## The opening (26 December, `V2_OPENING.md`): now the heart of V3
+## The opening (26 December, `V2_OPENING.md`): the heart of Deepshift Start
 
-- **Everything of the beginning and its tutorials is to be seen in Deepshift Start**, whole, each time he goes in there, exactly what somebody sees who has just installed the game (said again on 26 December).
 - **What is new is shown to him on a page that holds only that** (26 December), under `new/`; see CLAUDE.md. This goes for everything on this list.
-- **First the timeline of the first thirty minutes, with pictures for whatever isn't drawn yet, then his word.** Then the opening from the first touch on the post to the great view, on the Start page, with sound and music; then the mechanics and buildings a few at a time; then the regular game begins anew one single time (copy of the old save, a way back in the settings), only when he says it's ready.
+- **The mechanics and buildings a few at a time** in Start, each with its own arrival; then the regular game begins anew one single time (copy of the old save, a way back in the settings), only when he says it's ready.
 - **The moment of danger that is still missing** down there. His own idea: all the windows go dark at once, something enormous passes, the lights come back. "Find the best one."
 - **Never planned out:** rooms drawn by hand and put together anew, creatures in other mixes and places; what he has made his own stays; nobody points the way. The test: several fresh players in the same region who do not all do the same in the same order.
 - **Every world a meal, not a snack:** length out of depth, a second visit that is worth it.

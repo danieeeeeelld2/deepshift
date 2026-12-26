@@ -6,14 +6,16 @@ This page is that plan: what comes after what, and where every earlier request h
 
 **Three rules of 26 December that hold for every step below** (`V2_OPENING.md`, Part A): it never feels planned out for the player (the large shape is fixed, what lies inside it changes, what he made his own stays, nobody points the way); every region is a meal and not a snack (length out of depth, never out of filler, and a second visit is worth it); cute, but not childish (an attitude and a shape one knows from its shadow alone, weight in every movement, something a little dark under the charm).
 
-**Since 26 December, 01:05 UTC, there is a Deepshift V3** (`V3.md`): the game without the rigs and the tycoon, on a page of its own (`v3/`). What this page calls D to F (the opening, the first region, the build, the houses, the boss) is built there and no longer in v2. The order now:
+**The order since 26 December, 15:10 UTC** (his words stand in `START.md` and `V3.md`):
 
-1. The digging that never sticks ✓ 26 December, the town's mole with an animal's body and a gentler voice ✓ 26 December, the roll as a real somersault ✓ 26 December, with the miner's old design (one drawn anew was taken back the same day on his word; page `new/miner/`); then every animation of the game judged by strangers, the keepers and the people of the valley first.
-2. The strangers' check of every feature of today's game (step 18 comes first now): what is necessary, what is only there, what is forced. It decides what goes into V3. ✓ 26 December (table in `V3.md`)
-3. The new point of the game in a few lines and pictures (4b, the timeline of the first thirty minutes, is a part of it), ✓ 26 December; then the first piece one can play on `v3/`, small steps, a push after each: the first minute ✓, the fall ✓, the gallery with the wall and the great view ✓ (all 26 December), the moment of danger, the first corner of the Hundred Windows.
-4. The same strangers during the work and at its end.
+1. **Deepshift Start** (`start/`, `START.md`): every time it is opened the whole opening, and after it the game from zero, exactly like somebody who has just installed it. The opening and the way from it into the game ✓ 26 December. Then the mechanics and the houses one after another, each with an arrival of its own (`V2_OPENING.md`, section 6; this is step 8 below). In turn with it: the moment of danger in the great view, and what strangers could not explain in the opening.
+2. **Deepshift V3** (`v3/`, `V3.md`): the whole of v2 with the tycoon taken out, "that's all". The opening plays the first time it is opened, and only then; every other time the game goes on where he left it (15:57 UTC). A first version one can play from beginning to end soon, then the strangers.
+3. **Every animation has to make sense** (26 December, 14:40 UTC): the opening first, then all of v2, the keepers and the people of the valley first.
+4. After that the list below goes on. What it calls D to F (the first region, the build, the houses, the boss) stays his wish of 25 December; it was for a few hours to be built on `v3/`, and is not what V3 means.
 
-**What this changes in the list below:** the ores, rigs, better drills, floors by lift, gold rush and prices of v2 are not worked on any more (step 14, #83, #133 and what was left of the tycoon in step 15); the Training Hall's new game and the mole's expeditions (5, 17) wait for the strangers' answer whether V3 needs them.
+Done before: the digging that never sticks, the town's mole with an animal's body and a gentler voice, the roll as a real somersault with the miner's old design (all 26 December); the strangers' check of every feature of today's game (step 18, table in `V3.md`), which decides what V3 leaves out.
+
+**What this changes in the list below:** the ores, rigs, better drills, floors by lift, gold rush and prices of v2 are not worked on any more (step 14, #83, #133 and what was left of the tycoon in step 15).
 
 **How a step ends:** checks good, pushed, a few lines in simple Hebrew, a link that opens right there. While something waits for his word, the next step that doesn't depend on it goes on. A step that is done is ticked here the same day. Nothing is dropped silently: whatever falls away is named at the bottom, with the reason.
 

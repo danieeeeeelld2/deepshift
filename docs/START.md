@@ -1,0 +1,136 @@
+# Deepshift Start: the beginning of the game
+
+> Daniel, 26 December 2026, about 15:10 UTC (Hebrew, word for word), after the opening had been built on the page `v3/`:
+>
+> "שבו כל פעם שאני פותח אותו, תתנגן כל האנימציה של ההתחלה, ואז אחרי זה כל ההצגת מכניקות של המשחק. אתה יודע, כאילו, אם עכשיו מישהו מתקין את המשחק מהאפסטור בפעם הראשונה, זה מה שהוא יראה, הקובץ הזה צריך להיות Deep Shift Start, לא Deep Shift V3."
+>
+> "כאילו, יש לי את הקובץ Deep Shift Start כבר בטלפון, ועכשיו שאני פותח אותו, זה פשוט פותח לי את המשחק, כאילו, אתה יודע, עם אפס abilities, אפס כלום, אפס זה, ואני רוצה שזה לא רק יהיה זה, אני רוצה שזה גם יתחיל באמת מההתחלה, אתה יודע, את כל האנימציה, טוטוריה, חשיפת מקניקות, הכל."
+
+So `start/` is what somebody sees who has just installed the game: **each time it is opened the whole opening plays, and right after it, in the same page, a brand-new game begins, in which the mechanics and the houses show themselves one after another.** The brief for both is `V2_OPENING.md` (Part B: the opening; its section 6: how mechanics and houses are revealed).
+
+## State
+
+| Step | State |
+|---|---|
+| 1. The opening: the post that comes back up, the fall past the name of the game, the old gallery and its wall, the great view | done 26 December, plays at every entry |
+| 2. The way from there into the game: the people up there have heard the bang and let the lift down for him; it takes him up past the sleeper, and in the dark the new game begins in the lift house, from zero | done 26 December |
+| 3. The mechanics and the houses, one after another, each with an arrival of its own | next |
+| 4. The moment of danger in the great view, with the village's lullaby | after that (chosen by four readers: the lights go out, an eye opens, the village plays him back to sleep) |
+| 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | in turn with 3 and 4 |
+| 6. The regular game begins anew one single time with this opening | only on his word |
+
+**Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house).
+
+## How the great view hands over to the game
+
+One sentence: the lift man has heard the crash and lets the cage down on all the rope he has; first its light comes wandering down over the crown, then it sits down right before the sleeper's nose and opens its gate; whoever stops before it steps in, and it takes him up close past the sleeping giant into the dark.
+
+- Up there the lift man says three things: that the whole street heard the bang, that this was all the rope he has and from now on it goes down floor by floor, and that the brass 1 takes him down. On floor 1 the miner says what he wants: "A whole village, under my garden! I'm going back down there." That is his reason to go down for the whole game, and nobody else had to give it to him.
+- It waits for as long as he likes; now and then somebody above tugs at the rope. A blow at it makes it ring. A touch on the way up makes the way short.
+- Open question for Daniel, later: should Start go on into v2 as it is, or into V3 without the tycoon once that stands? Until he says so: v2 from zero.
+
+## The first thirty minutes, as they were drawn up on 26 December
+
+This timeline was written for a game without the rigs, whose first region lies behind the great view. Up to the great view it stands as it is in `start/`. What follows after it in Start is the game of today, so the later lines are a store of ideas for how things arrive, not a list of what is built.
+
+The times are for somebody who plays without hurry. Up to about 4:00 everybody sees the same, from there on what he does decides what comes first. One new thing at a time; the next one never comes because time is up, and what is only nice waits until the last new thing has been used.
+
+| When | What happens | What is new | What one feels |
+|---|---|---|---|
+| 0:00 | A garden, an old man, a fence post that sticks out. A touch, and he hits it. It is in; he turns away, and it comes up again behind his back. Meanwhile somebody pulls his turnips down into the ground. | the blow | "Ha. Again!" |
+| 0:15 | It comes back higher every time, in another way. In the end it is taller than he is, with the hen on top. | the big blow, held back | "Now I'll show it." |
+| 0:25 | The post is gone, down a hole without end. Silence. The ground in front has broken off, one sees into the earth. Then it knocks from below, and light comes out of the hole. | the knock | the hair stands up a little, and one grins |
+| 0:35 | He knocks, it answers in the same rhythm, and once more. Cracks full of light run through the ground. He can go on knocking, get up and look about the street, or look into the hole. | walking | "Who IS that?" |
+| 1:00 | Something pulls him down like a turnip. He falls past old lost things, each of them rings as he bumps into it, and together they spell the name of the game; he is the only one who doesn't notice. The last one catches him: his own old pickaxe, stuck in the wall. It gives way too. | | "Oh no. Oh yes." |
+| 1:20 | He comes down standing on it, it rams itself into the ground, quivers, tips over like a felled tree, and he rolls off it onto his feet. A place at last where he can go where he likes: an old gallery whose roof came down one night years ago. Behind the heap of stones there is light, and somebody with a saucepan on its head has just got away through the lowest hole. | walking, the roll, the pickaxe, all at once and with nobody explaining | curious |
+| 1:30 | Whoever it is does on the other side whatever he does: walks along, stops, rolls, knocks back, and always once more. Every stone he strikes out shows a little more of what is behind it. | the wall that is struck from both sides | "It's copying me!" |
+| 2:00 | The heap has had enough and comes down. Dust, and in the dust first only lights, a hundred windows. Then the hill they belong to, with a castle on top. Then the hill breathes. | the great view | wide eyes |
+| 2:40 | A last stone falls: BONG. The snore stops in the middle of a breath. The windows go out in a wave, and one enormous eye opens in the dark, looks for what made the noise and finds him. It closes. The windows come back one by one. | the danger | cold |
+| 3:30 | Ledges, ways up, ways down. | the jump | free |
+| 4:30 | The first one who comes: a rat with a saucepan on its head. BONG. Under the pan is a nightcap. It yawns in the middle of its blow. | a fight; wait, roll, the big one | "It only wants to sleep!" |
+| 6:00 | The kitchen under his own post: holes in ceiling, bowl and floor in one line, everybody looks up at him, then everybody looks down. | it wasn't them | the question grows |
+| 8:00 | The first odd thing on his cord, and at once somebody to try it on. | a thing that changes how he plays | "What if I..." |
+| 9:00 | He is beaten (most people, the first time by a Mole Brute). It puts his thing round its neck. He wakes up in a bed that is much too short, back to back with a rat. | the thief | "That is MINE." |
+| 10:00 | Home in the bucket of the well. The first house wakes up: which one depends on what happened to him. | the street | warm |
+| 11:00 to 20:00 | Down again, other rooms, the thief. The Washing: shadows on sheets, a small rat looks like a monster, each breath lifts the cloth. A second weapon out of somebody's hands. | one place that changes the fight; the first choice of what to carry | "Mine again." |
+| 20:00 to 27:00 | A second house. A short cut opens from below. A page of an old journal says how somebody can be beaten. | a way of his own | he knows his way about |
+| 27:00 | A long line of neighbours in pyjamas with candles, and at its end the nose he saw from far away in the first minutes, as big as a house. They all turn round and look at him. | how near he has come | a lump in the throat |
+
+### The sleeper (26 December)
+
+The first picture of the great view was a town of towers with a castle on top. From a little further away it was a Christmas tree. What came instead is no picture to look at but the reason for everything in the first region:
+
+- The hill with the hundred windows **is somebody**: the King of the moles, as big as a hill, asleep with his chin on his paw. A whole village has been built on him over the years, and the castle on top is his crown.
+- One sees it in this order: lights in golden clouds; a castle that stands on them; the hill under it, full of houses; and when the hill breathes out for the first time it blows the last clouds from its own face, and the castle is a crown. On an upright phone the picture opens once more at that moment, so that crown, nose and kettle are in it together.
+- Under his nose the village cooks soup in a kettle as big as a house, day and night. As long as he smells it he sleeps. That is where the turnips go. When he breathes in, the steam goes up his nose; when he breathes out, it is blown away.
+- So the neighbours below knocked with a broom because somebody up there was hammering: be quiet! They walk in nightcaps because he snores and nobody has slept for years, and nobody dares wake him. It was them, and then again it wasn't: the knock that answers in his own rhythm comes from further down, and they all look at the floor.
+- It is never a rule of the game (no noise meter, nothing one must not do). It is what everybody down there does, and one day he will wake: the crown tears the ceiling open, daylight and cabbages fall in, and the village slides off his back.
+
+**Open for Daniel:** could he be the boss with the two yellow eyes in the dark?
+
+### What strangers said about it
+
+Three people each time who had never seen anything of the game, out of 10.
+
+| | drawing | motion | fun | clear | "I'd go on" |
+|---|---|---|---|---|---|
+| The first minute, first round (four people) | 6 to 6.5 | 5.5 to 6.5 | 7 to 7.5 | 7 to 8 | 7 to 8 |
+| second round | 7, 7, 6.5 | 6.5, 6, 6 | 7, 8, 7 | 8, 8, 8 | 8, 8, 8 |
+| third round (two answers) | 7.5, 6.5 | 7, 6 | 7.5, 7.5 | 8, 7.5 | 8, 8 |
+| The fall, first version | 6.5, 6, 6.5 | 5.5, 5, 4.5 | 6.5, 6, 6 | 8, 7, 8 | 7, 7, 7 |
+| second version | 7, 7, 6.5 | 7, 6.5, 7 | 7, 7, 6.5 | 7, 7, 7.5 | 7, 8, 8 |
+| The whole way down: fall, gallery, wall, great view (three people, 26 December) | 7, 7, 7 | 6, 6.5, 5.5 | 7, 7, 7 | 6, 7, 7 | 7, 8, 8 |
+
+**The way down, second round** (three new people, the old and the new film side by side without a word which is which, in changing order): all three took the new one in all four moments. How natural it looks, old / new: the fall into the gallery 5, 5, 5 / 7, 7, 6; the wall that comes down 3, 3, 4 / 7, 6.5, 6; the blows 5, 5, 6 / 6, 6.5, 7; the name of the game 6, 6, 6 / 7, 6.5, 6. Nothing about it was creepy to any of them. What they still missed is in as well by now: a heap of stones that stays, stones that let go one after another, dust that settles as one, a miner who braces himself against it, and the picture near him and the rat for as long as the two stare at each other. Left as it is: the wind-up of the blow (it is the very blow of the fights), and that his I in DEEPSHIFT is a small one.
+
+**Which giant** (four people, today's painting and two new ones, 26 December): all four took the same one, the animal with the dark violet back and the face in the light of the fire: "the only one that is an animal first and a joke second". Beauty 7.5, 7.5, 8, 8 (today's: 4, 4, 4.5, 4), awe 7.5, 7.5, 8, 8 (3, 4, 4, 4), childish 3, 3, 3, 3 (8, 8, 8, 8). What all four wanted better: the mouth shut and a narrow jaw, a smaller eye without a ring round it, a calm back with the lights gathered round the houses and dark fur between them, one way that leads from the ground to the door of the castle, a clear paw. And next to The Long Evening it still lost: "one light, long shadows and plenty of rest" against "a hundred small equal lights before an even gradient".
+
+**The great view, painted anew** (three new people, the old and the new film side by side in changing order, 26 December): all three took the new one. Old / new: beauty 5, 5, 5 / 8, 8, 7.5; awe 4, 4, 4.5 / 8, 8, 8; clear 5, 6, 6 / 8, 8.5, 8; childish 7, 7, 6.5 / 3.5, 4, 3.5; creepy 3, 2, 2.5 / 1.5, 2, 1.5; The Long Evening beside it 8.5, 8, 8. "That order, castle, then village, then eye, then nose, is the best thing here." What they wanted better is in as well by now: crown, nose and kettle in one picture on a phone, clouds that are drawn and not blurred, no wait before an empty fog, a ladle that comes flying from somewhere, a crown that is lit by the fire and has sunk into his fur, one plain shade under the stones. Still open: his reaction from behind could be larger, and nothing answers at the kettle yet; both belong to the moment of danger. As players all three would go to the kettle first, two would tap the claw to see whether it wakes, and all three would try the stairs up to the castle.
+
+What they liked best and what has to stay: the pole of everything somebody down there owns, "now he is the post", the hen that pecks the cap, the core that lands on his hat, the silence after the fall, that he hammers himself into the ground, the things he bumps into that spell the name while he is the only one who hasn't noticed. Nobody called it a game for small children ("the jokes are dry"); only the very first look "could be any kids' app". What they warned of: "if another little film comes now, I get impatient". That is why he has his buttons a second after he has landed.
+
+**What the three who saw the whole way down want better** (how bad it is out of 5; they watched it with the miner drawn anew, who is gone since, so what they said about his looks counts for nothing). Needed? The fall and the view yes from all three; the wall "a curtain", "a door with six knocks". Best of all: the junk that spells the name, and the view that changes its meaning twice, castle and then crown.
+
+1. **(done, 26 December)** The wall falls without weight (4, 4, 4): the stones drift apart evenly, none of them touches or lands on another, the floor is swept clean, and he neither ducks nor steps back.
+2. **(done)** Whoever wears the saucepan has its only entrance behind the post, at the edge, in the dark, for less than a second (4, 4, 3). It wants light and one full second in which the two stare at each other; then it runs.
+3. **(done)** The change from the shaft into the gallery (4, 4, 4): a cross-fade with two miners in it and a straight dark bar, the light from below is gone at once, and his lamp is out from there on (3).
+4. **(done)** The giant is two drawings (4, 4): a dark red-brown head cut out on a pale hill. One animal: the same fur and light from the cheek over the neck to the shoulder, windows in that fur; the closed eye clearer, no glossy clown nose, no two square teeth, the breath of a mountain that one really sees.
+5. **(done)** Windows in the haze hang there like stickers with outlines (4, 3): mist lets light through, not lines, and things come out of it one after another, not all at one rate.
+6. **(done)** The picture's edge (3, 3, 3): on an upright phone the nose is cut off for two seconds, on a wide screen the crown's towers while he walks.
+7. **(done, still small)** From behind he is a skittle for three to six seconds (4): his head should go slowly back as the towers come out, until the cap slips, the pick sinks, half a step back.
+8. **(done)** The blow at the wall (3, 3): the arm works and the back hardly does, and in the end he strikes empty air a man's width from the next stone.
+9. **(comes with the moment of danger)** All three are annoyed that he walks right over the ladle and nothing happens; all three want to strike the kettle and find a way up.
+10. **(done)** The name of the game (3): the whole picture is small, its lower half dark, and the F, a grey pipe on black, is not read.
+11. **(done)** The shaft of light on the ground reads as a mound (3), dust as popcorn (3, 3), the flames under the kettle as orange paper that lights nothing, the same even line of light round every stone as an effect that is switched on, the claw marks as one stamp. Dull: bobbing on the pickaxe for a second and a half, six times the same blow.
+
+**The other characters of today's game** (three strangers, drawing / motion, the weakest first): vault keeper 5, 5, 5 / 2.5, 3, 3.5; young worker 5.5, 6, 5 / 2.5, 3, 2.5; trainer 6, 6, 5.5 / 2.5, 3, 2.5; Tub Mole 4.5, 4, 4.5 / 5.5, 4, 4; lift man 8, 8, 7 / 3, 3, 3; cat 7, 7, 7 / 4, 5, 4; potion maker 7, 8, 7.5 / 3, 5, 4; Mole King 6, 6, 7 / 5.5, 5, 5.5; hen 6.5, 6, 6.5 / 6.5, 6, 6; shovel rat 6.5, 6, 6.5 / 7, 7, 7.5; cheese rat 7.5, 7, 7 / 7, 6, 6; rat 7.5, 7, 7 / 7.5, 7, 6.5; mole of the street 7.5, 7, 7.5 / 7, 7, 7.5; Shiver Mole 8, 7, 7.5 / 7.5, 6, 7.5; smith 8, 8, 8 / 6.5, 7, 7. In one of them's words: "Where somebody hits, jumps or sneezes this is real animation; where somebody only stands and talks it is cardboard." So each of them gets a body, hands and a habit of his own when V3 needs him, the trainer first.
+
+Before anything of it counts as done, three people who know nothing play it with a diary (one line for every new thing, with its minute). If the lines crowd in one place or stop in another, the order changes, not the drawings.
+
+## What makes no sense yet in the opening (26 December)
+
+Daniel, 26 December 2026, about 14:40 UTC: "all the animations have to not just look good but also make sense." Six people who had never seen the game watched the whole opening as strips of pictures, without a word of explanation, and said what happens and why. This is what they could not explain, or explained in another way than it is meant (how bad it is from 1 to 5, and how many said it). What is repaired is struck off here.
+
+**The garden**
+- (4, two people, for both the worst) *Why does he hammer at all?* The picture itself has to hold the goal: the post stands higher than its neighbours in the fence; at first he drives it level with them, sights along the tops, nods and is content; only when it comes up behind his back does he drive it into the ground out of anger.
+- (4, three) The three tunnels of the turnip thieves vanish at the big blow. The break in the ground has to run through them.
+- (3, two) He pops out of the hole with nothing pushing him. Whoever is below treats him like the post: knocks from below that lift him a little each time, until he shoots out with a plug of earth under his boots.
+- (3, three) Both fists beside his face for seconds: a short start, then he listens, a hand behind his ear.
+- (3, three) The apple falls without a cause: the mallet tears at the branch in the great blow, the first bump from below shakes it off.
+- (3, three) The sun goes down like on a hoist: tie it to the post and to the time that really passes.
+- (3, one) What the post hangs on after it has been struck; the umbrella hook that comes up for his boot. (2) The last blow of the "answer" way needs a bigger wind-up; his lamp goes out by itself; the post under his chin. (1 to 2) The hen should look at him when the core lands on her; the mallet needs a visible hand while he is in the ground.
+
+**The fall**
+- (5, 5, 4) The pole falls through a shaft that is full of things a moment later, and closed by boards: the things have to BE the pole, which comes apart and wedges itself.
+- (4, 4, 3) Where the light from below comes from: the rat's own lantern on the heap. The beam from above: the hen takes her head out of the hole.
+- (3, 2, 2) The pipe should stay hanging. (2, 2, 4) A ruler-straight line where shaft and gallery meet.
+
+**Landing, wall, great view**
+- (4, 4, 2) The rat vanishes under the falling wall and its ladle comes from nowhere: it has to be seen running to the pot first.
+- (4, 3, 3) Two dozen boulders fall and seven are left lying.
+- (3, three) The mist needs a cause, and the giant and the village notice nothing of the crash.
+- (3) The rat's hole is knee-high; the rat should be out of reach or defend itself. (2) It turns round through a thin line.
+
+**What must stay exactly as it is, said by all six:** the post that creeps up while his eyes are shut, the nap on the stump, one down and two up, he is driven in like a nail and his hole stays, the hen on the tall post, apple down, core up, nose, hen, the pole of household things, he plugs the hole ("now he is the post"), the cap as a lid, the hen that pecks at the lamp, the last straw, his weight that turns the things into letters, the rung that stays broken, how he tugs at the pickaxe he stands on, the pan that jumps, plank and pan and rat and how he leans, tips and rolls to the wall, the bottom stones that go first, the castle that turns out to be a crown, the steam that goes with the giant's breath.
+
+**Repaired already:** he really wedges himself between the walls of the hole; his cap leaves his head later; the hen has had enough after blow upon blow.

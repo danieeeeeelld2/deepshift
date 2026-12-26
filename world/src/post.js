@@ -311,6 +311,6 @@ W.pic('post5',{w:6.45,h:6.6,u:UU},()=>{const o=H5,Y=2.72,CY=Y+.31,HX=5.89;land(o
   hop(HX+.25,CY+.006,[[-.05,-.027,.04],[.03,-.043,.06],[-.02,-.098,.036]],[[.05,-.16,.013],[.1,-.118,.011]]);
   hop(HX+.415,CY+.006,[[-.028,-.017,.027],[.02,-.025,.036],[-.004,-.062,.021]],[[-.012,-.112,.011],[.036,-.096,.01]]);
   hop(HX+.506,CY+.006,[[-.012,-.01,.017],[.012,-.014,.021]],[[.004,-.062,.01]])});
-// the planes, the props and the hours of this garden, for whoever paints it again (v3/paint/land.js)
+// the planes, the props and the hours of this garden, for whoever paints it again (start/paint/land.js)
 W.postKit={far,hills,hedge,ground,land,near,row,only,fog,cast,rim,cloud,picket,fence,bed,hutAt,post,mound,crumb,puffs,section,shaft,veils,hours:[H1,H2,H3,H4,H5],FL,FR,PX,GL,STX};
 })();1
