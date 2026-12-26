@@ -16,6 +16,8 @@ const DUS=[],dusStep=dt=>{for(let i=DUS.length-1;i>=0;i--){const q=DUS[i];q.t+=d
     [[0,0,1],[.05,.2,1.03],[.09,.62,1.06]].forEach(([dx,dy,m],i)=>{d.fillStyle=C[2-i];d.globalCompositeOperation=i?'source-atop':'source-over';d.beginPath();for(const[q,s,X,Y]of Q)for(const[x,y,r]of q.L){const n=r*s*m,a=X+x*s*q.f+dx*s,b=Y+y*s*.8+dy*s;d.moveTo(a+n,b);d.arc(a,b,n,0,TAU)}d.fill()});
     g.save();g.globalAlpha*=A;g.drawImage(c,0,0,W,H,x0,y0,W/k,H/k);g.restore()},
   // it spreads and gets thinner until one sees through it; the bright side goes first
+  // how much of the picture there is dust in
+  dusBox=(w,y0,y1)=>{const h=SW/u/2+.1,X=V.cx+S.cx;let a=X+h,b=y1,c=X-h,d=y0;for(const q of DUS)if(q.t>=0&&(q.c||0)===w){const r=2.9*q.r;a=Math.min(a,q.x-r);b=Math.min(b,q.y-r);c=Math.max(c,q.x+r);d=Math.max(d,q.y+r)}a=Math.max(a,X-h);b=Math.max(b,y0);c=Math.min(c,X+h);d=Math.min(d,y1);return c>a&&d>b?[a,b,c,d]:null},
   dusDraw=w=>{if(w>1)return dusBank(w,w===3?['#c08a58','#dcaa70','#f6d69c']:GA.fl>.05?['#a8704a','#d29a62','#f6cd8e']:['#7a604d','#977a61','#bb9b7a'],w===3?.92*(1-ease(clamp(((GA.ql||0)-.95)/1.25,0,1))):GA.fl>.05?.86:.66);const C=w?['#6f4230','#8a563c','#a06a4a']:['#c4a578','#dfc698','#f3e2bc'];for(const q of DUS){if(q.t<0||(q.c||0)!==(w||0))continue;const a=q.t/q.T,s=q.r*(.5+.7*eo(Math.min(1,a*2.2)))*(1+.45*a),A=Math.min(1,(1-a)*1.55)**1.25;if(A<.02)continue;
     [[1,0,0,1],[.86,-.05,-.13,1],[.56,-.13,-.3,1-a]].forEach(([k,dx,dy,m],i)=>{const p=new Path2D();for(const[x,y,r]of q.L){const n=r*s*k,X=q.x+x*s*q.f+dx*s,Y=q.y+y*s*.8-s*.5+dy*s;p.moveTo(X+n,Y);p.arc(X,Y,n,0,TAU)}g.save();g.globalAlpha=A*m;fl(p,C[i]);g.restore()})}};
 // his turnips. Whoever lives down there helps himself while he looks the other way: a quiver, two tugs, gone

@@ -7,6 +7,8 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 ## His newest words (26 December)
 
 - **Deepshift Start** (about 15:10 UTC, word for word in `START.md`): every time he opens it the whole animation of the beginning, and after it the showing of all the game's mechanics, tutorial and all, as somebody sees it who installs the game from the App Store for the first time. The opening and the way into the game stand; **the mechanics and the houses one after another are open.**
+- **One link that shows the whole** (about 16:15 UTC, Hebrew): "אני יכול כאילו קישור שלפחות מראה חלק מהעבודה שעשית, כאילו ב-overall, לא רק תאים קצרים נפרדים וקישורים נפרדים?" Until V3 can be played that link is Deepshift Start: the whole opening, and the game goes on from there. Pages with only one new thing stay for what is new, but he also wants to see it together.
+- **Start has to run smoothly on his phone** (about 16:05 UTC, `START.md`): made three to eight times lighter on 26 December; whether it is smooth now only he can say.
 - **Deepshift V3** (about 15:10 UTC, `V3.md`): a version like v2 with only the tycoon mechanic taken out, "that's all"; the first time he opens it with the opening, every other time as an ordinary game that goes on where he left it (15:57 UTC). Open. Several strangers judge every feature while it is made and afterwards (about 01:05 UTC): is it necessary, only there, or forced, and does the build matter (for today's game that is done).
 - **All animations of the game** judged by others, from the point of view of a human being who sees them for the first time.
 

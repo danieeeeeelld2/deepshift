@@ -11,9 +11,9 @@ const OFF=[],HID=[],UPS={on:0,q:0,sb:null},
   // what the lift man has to say to somebody who has come up on the whole length of his rope
   UPW=['There you are! The whole street heard the bang.','That was ALL the rope I have! From now on we go down floor by floor.'],
   upGo=()=>{if(UPS.on)return;UPS.on=1;for(const f of OFF)f();galPads(0);A=null;LO=Object.assign({},ENL);
-    [warhammer,pickaxe,ratHead,aHits,playerLook,shadowE,blowPose]=ENG;for(const k in SV)delete SV[k];Object.assign(SV,ENV);if(UPS.sb)SB=UPS.sb;
-    for(const O of[KEEP,POOL])for(const k in O){O[k].width=O[k].height=1;delete O[k]}for(const k in PICT){PICT[k].im.src='';delete PICT[k]}if(GH.c)GH.c.width=1;if(GA.edge)GA.edge.width=1;GA.edge=null;
-    for(const[e,c,q]of HID){e.style.cssText=c;if(q===undefined)delete e.dataset.dc;else e.dataset.dc=q}$('mv')._t=null;window.OPENING=0;g=cx0;K=ENK;dprCap=Math.min(dprCap,cap_);
+    [warhammer,pickaxe,ratHead,aHits,playerLook,shadowE,blowPose]=ENG;for(const f of TNO)f();for(const k in SV)delete SV[k];Object.assign(SV,ENV);if(UPS.sb)SB=UPS.sb;
+    for(const O of[KEEP,POOL])for(const k in O){O[k].width=O[k].height=1;delete O[k]}for(const k in PICT)letGo(k);if(WRK.w)WRK.w.terminate();WRK.w=null;if(GH.c)GH.c.width=1;for(const k of['edge','vs','fkeep'])if(GA[k]){GA[k].width=1;GA[k]=null}
+    for(const[e,c,q]of HID){e.style.cssText=c;if(q===undefined)delete e.dataset.dc;else e.dataset.dc=q}$('mv')._t=null;window.OPENING=0;g=cx0;K=ENK;if(low_dpr)dprCap=Math.min(dprCap,2);
     start({});goUp(1);room.hi=UPW[0];setTimeout(prebuild,900);
     let i=0;const iv=setInterval(()=>{if(!room||room.k!=='lift'||room.drop){clearInterval(iv);return}if(room.hi||room.say!==UPW[i]&&i<UPW.length){if(!room.hi)clearInterval(iv);return}if(room.sayT>(i?5.6:3.4)){i++;if(i<UPW.length)say(UPW[i]);else{say(roomLine('lift'));clearInterval(iv)}}},120);
     // he has seen who lives down there, and nobody has to tell him what he wants now

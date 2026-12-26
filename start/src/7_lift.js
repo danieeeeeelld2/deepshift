@@ -29,8 +29,8 @@ const lfX=()=>galW()?12.95:11.85,LFY=.07,LFK=MLK*GSC,LFT=8.4,LF={ph:'w'},
   // the picture stays as wide as it is, so that one sees all of the sleeper and the small cage with its light going up along him; where the screen is low it goes up with him, never further than the pictures reach
   lfCam=dt=>{const G=GA,L=LF,W=galW(),k=u*G.z,hh=SH/2/k,e=ease(clamp(L.t/1.1,0,1)),y=Math.min(L.cy0,Math.max(LFY-L.h-1.2-hh*.1,-11.35+hh));G.cy+=(y-G.cy)*(1-Math.exp(-dt*2.6))*e;G.cx+=((W?8.3:9.15)-G.cx)*(1-Math.exp(-dt*2.2))*e},
   /* ---- the picture ---- */
-  lfCage=()=>own('lfc',[-.68,-2.32,.68,.06],()=>tf(0,0,LFK,()=>cageArt(1,1))),lfPost=()=>own('lfp',[-.68,-2.32,.68,.06],()=>tf(0,0,LFK,cagePosts)),lfOpen=()=>own('lfo',[-.68,-2.32,.68,.06],()=>tf(0,0,LFK,()=>cageGate(1))),
-  lfLamp=()=>own('lfl',[-.26,-.14,.26,.66],()=>tf(0,0,LFK,()=>{ropeLamp(0,0,.24,.34,1.15)})),
+  lfCage=(t='')=>own('lfc'+t,[-.68,-2.32,.68,.06],()=>tf(0,0,LFK,()=>cageArt(1,1))),lfPost=(t='')=>own('lfp'+t,[-.68,-2.32,.68,.06],()=>tf(0,0,LFK,cagePosts)),lfOpen=(t='')=>own('lfo'+t,[-.68,-2.32,.68,.06],()=>tf(0,0,LFK,()=>cageGate(1))),
+  lfLamp=(t='')=>own('lfl'+t,[-.26,-.14,.26,.66],()=>tf(0,0,LFK,()=>{ropeLamp(0,0,.24,.34,1.15)})),
   // painted ahead, one a picture, while there is time
   lfPrep=()=>{const n=LF.q;if(n<4&&GA.vt>4.5){LF.q++;[lfCage,lfPost,lfOpen,lfLamp][n]()}},
   // how he stands in it: the hop is the one he does in the game's own lift; on the way up he looks at the sleeper he passes
@@ -48,10 +48,11 @@ const lfX=()=>galW()?12.95:11.85,LFY=.07,LFK=MLK*GSC,LFT=8.4,LF={ph:'w'},
     lfGlow(LX,LY+.05,2.4,.34,'255,196,120');
     if(h<2.2){const f=1-h/2.2;gShade(X,LFY+.05,.86,.5*f);gCast(X,.52,.5*f*f)}
     lfRope(X,Y-(CAGEH+.36)*k);
-    const inn=lfHere(),B=onto('lf',X-.86,Y-2.36,X+.86,Y+.12,()=>{g.translate(X,Y);putOwn(lfCage());g.save();g.translate(LMPX*k,(-CAGEH+.12)*k);g.rotate(L.a);putOwn(lfLamp());g.restore();
-      if(inn){g.save();g.beginPath();g.rect(-.79*k,-3,1.58*k,4);g.clip();g.translate(-lfX(),GLY-.1-LFY);G_NOS(()=>inPx(lfMe));g.restore();putOwn(lfPost())}
-      if(L.gate<1)tf(0,0,k,()=>cageGate(L.gate));else putOwn(lfOpen())});
-    litG(B,'!'+mix('#b1968c','#756e7e',hi),gRims(X,1,1-.75*hi));put(B);
+    // its parts are kept in the light it has down here and in the dimmer one high up in its shaft, and go from the one to the other
+    const inn=lfHere(),N=HXf('#b1968c'),D=HXf('#756e7e'),Q=Math.round(hi*16)/16,two_=fn=>{if(Q<1)putOwn(tone(N,0,()=>fn('')));if(Q>0){g.save();if(Q<1)g.globalAlpha*=Q;putOwn(tone(D,0,()=>fn('d')));g.restore()}},B=tone(N.map((v,i)=>lerp(v,D[i],hi)),0,()=>onto('lf',X-.86,Y-2.36,X+.86,Y+.12,()=>{g.translate(X,Y);two_(lfCage);g.save();g.translate(LMPX*k,(-CAGEH+.12)*k);g.rotate(L.a);two_(lfLamp);g.restore();
+      if(inn){g.save();g.beginPath();g.rect(-.79*k,-3,1.58*k,4);g.clip();g.translate(-lfX(),GLY-.1-LFY);G_NOS(()=>inPx(lfMe));g.restore();two_(lfPost)}
+      if(L.gate<1)tf(0,0,k,()=>cageGate(L.gate));else two_(lfOpen)}));
+    put(B);sides_(B,gRims(X,1,1-.75*hi));
     lfWarm(LX+.12,LY+.2,1.25,.62+.05*Math.sin(GA.T*5.3));lfGlow(LX,LY+.04,.34,.62+.06*Math.sin(GA.T*5.3),'255,206,132')},
   G_NOS=fn=>{const n=GA.nos;GA.nos=1;try{fn()}finally{GA.nos=n}};
 lfNew();

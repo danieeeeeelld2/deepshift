@@ -9,8 +9,8 @@ const VB=3.1,// so long after the dust has settled his breath goes out
   gLag=()=>galW()?(GA.cx-8.9)*.57:(GA.cx-8.28)*.75-2,pLag=()=>gLag()-(galW()?.15*(GA.cx-8.3):.55+.15*(GA.cx-8.28)),vFar=()=>(GA.cx-8)*.88,
   // his back rises and falls, and with it everything that is built on it; his head hardly moves
   gRise=x=>.05*Math.exp(-(((x-4.9)/2.9)**2))+.017*Math.exp(-(((x-8.8)/1.6)**2)),vUp=(x,y,q)=>.8-(.8-y)*(1+gRise(x)*q),
-  gKing=(n,a,x0,x1,q)=>{const im=PICT[n].im,b=BOX[n],s=gLag(),k=im.naturalWidth/(b[2]-b[0]),h=b[3]-b[1],m=g.getTransform(),A=m.a,l=Math.max(0,Math.floor(A*Math.max(b[0]+s,x0)+m.e)),e=Math.min(cv.width,Math.floor(A*Math.min(b[2]+s,x1)+m.e)),st=Math.max(6,Math.round(.12*A));g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha*=a;
-    for(let X=l;X<e;X+=st){const w=Math.min(st,e-X),v=(X-m.e)/A-s,z=1+gRise(v+w/A/2)*q;g.drawImage(im,(v-b[0])*k,0,w/A*k,im.naturalHeight,X,A*(b[3]-h*z)+m.f,w,A*h*z)}g.restore()},
+  gKing=(n,a,x0,x1,q)=>{const im=PICT[n].im,b=BOX[n],s=gLag(),k=imW(im)/(b[2]-b[0]),h=b[3]-b[1],m=g.getTransform(),A=m.a,l=Math.max(0,Math.floor(A*Math.max(b[0]+s,x0)+m.e)),e=Math.min(cv.width,Math.floor(A*Math.min(b[2]+s,x1)+m.e)),st=Math.max(6,Math.round(.12*A));g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha*=a;
+    for(let X=l;X<e;X+=st){const w=Math.min(st,e-X),v=(X-m.e)/A-s,z=1+gRise(v+w/A/2)*q;g.drawImage(im,(v-b[0])*k,0,w/A*k,(im.naturalHeight||im.height),X,A*(b[3]-h*z)+m.f,w,A*h*z)}g.restore()},
   // from golden dust to night: 0 as long as the mist is full of light, 1 when it has gone and only the fire is left
   vNight=()=>GA.vt>0?ease(clamp((GA.vt-.6)/2.8,0,1)):0,
   /* the mist: a sea of cloud, bank behind bank, each of them a drawn shape with light on its crest. While the wall stands it fills the whole cave. Then it sinks: first to the foot of the castle, and that stands on it for a moment; then the houses come out,

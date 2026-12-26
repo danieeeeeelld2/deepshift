@@ -21,6 +21,30 @@ So `start/` is what somebody sees who has just installed the game: **each time i
 
 **Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house).
 
+## It has to run smoothly on his phone (26 December)
+
+> Daniel, 26 December 2026, about 16:05 UTC (Hebrew, word for word): "בהתחלה בטלפון וזה די לאגי. זה כאילו לא חלק כמו שאני רוצה שזה יהיה."
+
+**What it was.** The light. It was laid over every finished figure in a dozen passes back and forth between two canvases, for every picture; and the phone stood still for a moment whenever a big painting was unpacked just as a new place came. `start/tools/cost.js` counts how many million points a scene paints for one picture (390x844). Measured the same way, the game itself, which runs smoothly there, asks for 11 in the valley, 13 in the mine and 22 in a fight.
+
+| Scene | before | now |
+|---|---|---|
+| the garden, at the post | 22 | 7 |
+| the great blow and what he sees after it | 26 to 28 | 8 |
+| the hole, the knock, he is driven in | 32 to 46 | 6 to 10 |
+| the fall | 12 to 41 | 4 to 9 |
+| he lands in the gallery | 52 to 94 | 8 to 12 |
+| the wall | 39 | 7 |
+| it comes down, the great view | 35 to 38 | 6 to 10 |
+
+The longest single stops (on this computer, against the pictures beside them): garden into the fall 203 against 23 ms, now 74 against 44; fall into the gallery 481 against 115, now 85 against 86; three in the great view of up to 185, now none.
+
+**How it is done now** (the rules stand in CLAUDE.md under "Deepshift Start"): every figure is painted in the light of the place it stands in, instead of having the light laid over it; one thin bright edge goes round it; what stands still is one kept picture; a worker unpacks the big paintings; what a new place needs is painted ahead in a quiet moment. It looks the same: 27 moments compared side by side, before and after.
+
+**Found on the way:** an iPhone draws nothing at all when the piece cut out of a bitmap reaches a thousandth of a point beyond its edge. In a test with the engine of Safari the garden had no ground. So whatever changes how pictures are loaded or cut is looked at in that engine before it goes out (`start/tools/wk.py`).
+
+**Not known:** how it feels on his own phone. If it is still not smooth, the next step is a small plate with the time each scene takes, so that one screenshot says where.
+
 ## How the great view hands over to the game
 
 One sentence: the lift man has heard the crash and lets the cage down on all the rope he has; first its light comes wandering down over the crown, then it sits down right before the sleeper's nose and opens its gate; whoever stops before it steps in, and it takes him up close past the sleeping giant into the dark.
