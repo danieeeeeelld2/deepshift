@@ -1,5 +1,5 @@
 // Every button of the game: is the area that takes the press the same as what the eye sees, is it big enough for a thumb, and do two of them ever lie over each other?
-//   node v2/tools/boxes.js [P|L|S|D|all] [part of a state's name] [--pics folder] [--html file]
+//   node v2/tools/boxes.js [P|L|S|N|D|all] [part of a state's name] [--pics folder] [--html file]     (N: the narrowest phone there is, only for the fights)
 // The page is stopped, each button is taken away once and what disappears is what one sees of it; elementFromPoint says where it takes a press. In the rooms, where the things are painted, the tapping places (HOT) are checked
 // against each other and against the buttons over them, and with --pics they are drawn into a picture, because only the eye can tell whether they fit the drawing.
 // (A press may count up to 16 px beside a small thing, for the thumb's sake, as long as it takes nothing from its neighbour.)
@@ -7,7 +7,7 @@
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
 const A=process.argv.slice(2),opt=n=>{const i=A.indexOf(n);if(i<0)return null;return A.splice(i,2)[1]},pics=opt('--pics'),file=opt('--html'),[view='all',part='']=A;
 const html=file||path.join(__dirname,'..','index.html'),ACT=path.join(__dirname,'..','..','active','index.html');
-const VIEWS={P:[390,844],L:[844,390],S:[375,667],D:[1440,810]};let bad=0;if(pics)fs.mkdirSync(pics,{recursive:true});
+const VIEWS={P:[390,844],L:[844,390],S:[375,667],N:[320,568],D:[1440,810]};let bad=0;if(pics)fs.mkdirSync(pics,{recursive:true});
 const say=(ok,...a)=>{if(!ok)bad++;console.log(ok?'ok ':'BAD',...a)};
 const mine="M.deep=4;M.gd={5:1};for(let i=1;i<=9;i++)M.fseen[i]=1;R.cash=1e12;M.gems=1e4;",quiet="M.askNx=1e18;TSAY=null;SAY=null;townSay=()=>{};window.__calm=1;M.wd={};CR=null;M.tutF=1;M.pwTold=1;hintTick=()=>{};";
 // [name, ?go=, what to run, ms to wait]
@@ -24,7 +24,7 @@ const STATES=[...['forge','vault','apoth','train','lift','museum','mole','altar'
   const diff=(a,b)=>lab.evaluate(async([a,b])=>{const im=async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);return x.getImageData(0,0,i.width,i.height)};const p=await im(a),q=await im(b),m=[];
     for(let y=0;y<p.height;y++){let r='';for(let x=0;x<p.width;x++){const o=4*(y*p.width+x);r+=Math.abs(p.data[o]-q.data[o])+Math.abs(p.data[o+1]-q.data[o+1])+Math.abs(p.data[o+2]-q.data[o+2])>70?'1':'0'}m.push(r)}return m},[a,b]);
   for(const v of view==='all'?Object.keys(VIEWS):[view]){const [W,H]=VIEWS[v];
-    for(const [name,go,js,ms] of STATES){if(part&&!name.includes(part))continue;const act=go.startsWith('A:'),ctx=await br.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+    for(const [name,go,js,ms] of STATES){if(part&&!name.includes(part)||v==='N'&&!name.includes('fight'))continue;const act=go.startsWith('A:'),ctx=await br.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
       try{await p.goto('file://'+(act?ACT:html)+'?test&go='+go.replace('A:',''));await p.waitForFunction(()=>(window.__t||window.__a)&&document.fonts.status==='loaded');await p.waitForTimeout(450);
         if(!act){await p.evaluate(c=>__t.X(c),quiet+'1').catch(()=>0);await p.evaluate(c=>__t.X(c),js)}await p.waitForTimeout(ms);
         // a finger was there: the arrows show
