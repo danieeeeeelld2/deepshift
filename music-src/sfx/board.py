@@ -11,7 +11,7 @@ G=[('הליכה',[('stD','בעיירה'),('stS','במוזיאון'),('stM','במ
 ('יכולות, לחשים ושיקויים',[('slam','Ground Slam'),('smoke','Smoke Step'),('stoneUp','Rock Shield, Stone Wall'),('boom','פיצוץ'),('fuse','פתיל'),('splat','רעל מתפוצץ'),('zap','ניצוצות'),('heal','Second Wind'),('fire','Fireball יוצא'),('fireL','Fireball פוגע'),('cloud','Venom Cloud'),('bolt','ברק'),('horn','החצוצרה: השאגה של מכה טעונה'),('drink','שתיית שיקוי'),('glass','בקבוק')]),
 ('כרייה וכסף',[('pick','פיקקס על סלע'),('pickP','מכת כוח'),('slip','מכה שהחליקה'),('rubble','אבנים נופלות'),('rig','מקדחה נבנית'),('rigUp','מקדחה משתדרגת'),('coin','מטבע'),('pay','הרבה מטבעות'),('buy','קנייה'),('gem','אבן חן')]),
 ('עיירה וחדרים',[('anv','הנפח עובד'),('forge1','הנפח מכין הזמנה'),('doorO','דלת נפתחת'),('doorC','דלת נסגרת'),('lever','ידית המעלית'),('lift','מעלית נוסעת'),('liftL','מעלית נעצרת'),('gate','שער המעלית'),('bell','פעמון הבהלה לזהב'),('page','דף'),('charm','רליק על החגורה'),('equip','ציוד'),('unlock','מנעול נפתח'),('ui','כפתור'),('no','אי אפשר'),('bubble','בועת דיבור')]),
-('חיות ועצים',[('cluck','תרנגולת'),('meow','חתול'),('flap','ציפור ממריאה'),('tweet','ציוץ'),('mole','חפרפר'),('rustle','עלים'),('creak','שלט חורק'),('ladr','הסולם נאנק'),('bat','עטלף'),('tock','נקישה על עץ'),('snap','תפוח ניתק'),('thud','תפוח נופל'),('pop','קטיף')]),
+('חיות ועצים',[('cluck','תרנגולת'),('meow','חתול'),('flap','ציפור ממריאה'),('tweet','ציוץ'),('mole','חפרפר'),('mtlk','החפרפר מדבר בשפה שלו'),('rustle','עלים'),('creak','שלט חורק'),('ladr','הסולם נאנק'),('bat','עטלף'),('tock','נקישה על עץ'),('snap','תפוח ניתק'),('thud','תפוח נופל'),('pop','קטיף')]),
 ('אימונים',[('tic','ספירה לאחור'),('go','יוצאים'),('note','מושלם'),('good','טוב'),('nail','קורה ננעצת'),('dlog','בול העץ בחצר'),('dfall','הבול נופל'),('dsack','שק החצץ על הגלגל'),('dboot','המגף על הגלגל'),('dpot','הסיר על הגלגל'),('dbkt','דלי האבנים באולם'),('rail','עגלה על פסים')]),
 ('ניגונים קצרים',[('joy','הצלחה'),('lvl','עלייה ברמה'),('won','ניצחון'),('lost','הפסד'),('relic','רליק נדיר')])]
 OLD=None
@@ -25,7 +25,7 @@ if len(sys.argv)>1:
     CH=[k for k in B if k in A and any(abs(a-b)>1.5 for a,b in zip(lv(A[k],SO[k]),lv(B[k],SV[k])))];J=js(was('v2/sfx.js'))
     OLD={'sv':{k:SO[k] for k in CH},'d':{k:J[k][:3] for k in CH}};open('sounds/old.js','w').write('window.OLD='+json.dumps(OLD,separators=(',',':'))+';\n');print(len(CH),'sounds were changed, %.0f KB'%(os.path.getsize('sounds/old.js')/1024),' '.join(CH))
 CH=set(OLD['d']) if OLD else set()
-n=0;h='';LATE=['bruC','kinC','slip','splat','gate','hurtH','knk','munch','ahh','snz','gulp','sizz','horn','kinS','dlog','dfall','dsack','dboot','dpot','dbkt'];tot=sum(len(l) for _,l in G)-len(LATE)# sounds added later are numbered after all the others, so a number never changes its sound
+n=0;h='';LATE=['bruC','kinC','slip','splat','gate','hurtH','knk','munch','ahh','snz','gulp','sizz','horn','kinS','dlog','dfall','dsack','dboot','dpot','dbkt','mtlk'];tot=sum(len(l) for _,l in G)-len(LATE)# sounds added later are numbered after all the others, so a number never changes its sound
 for t,l in G:
     h+=f'<h2>{t}</h2><div class="g">'
     for k,s in l:
@@ -35,6 +35,9 @@ used={k for _,l in G for k,_ in l};print('not on the page:',sorted(set(SV)-used)
 # sounds/hurt.js: other versions of the miner's voice, for Daniel to choose from (25 December 2026); without that file the page goes without them
 HU=os.path.exists('sounds/hurt.js')
 PICK='<h2 id="hurt">הקול כשהכורה נפגע</h2><p>כל לחיצה משמיעה את הבא בתור.</p><div class="g">'+''.join(f'<button data-h="{k}">{"<b>"+b+"</b>" if b else ""}<span>{t}</span></button>' for k,b,t in (('now','א','עכשיו במשחק'),('heavy','א','עכשיו, מכה כבדה'),('before','','איך שזה היה קודם'),('b','ב','גרסה אחרת: יותר מכה, פחות קול'),('c','ג','גרסה אחרת: נמוכה יותר'),('g','ד','רוטן לתוך הזקן (לא במשחק)')))+'</div>' if HU else ''
+# the mole's button says a whole line, another one every time, with the game's own language, rhythm and moods
+_v=open('v2/index.html',encoding='utf-8').read();_c=lambda a,b:_v[_v.index(a):_v.index(b,_v.index(a))]
+MOLE='const TI={},pick=a=>a[Math.random()*a.length|0];'+_c('const MLG={','/* What he means, acted out.')+'const '+re.search(r'const (MMD=\{.*?\}),\n',_v,re.S).group(1)+';'+_c('const MVO={}','let MVL=-1')
 page='''<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -62,7 +65,7 @@ button.ch:after{content:"";flex:none;margin-inline-start:auto;width:14px;height:
 </head>
 <body>
 <main><h1>כל הצלילים של Deepshift</h1><p>לחיצה משמיעה את הצליל בעוצמה שלו במשחק. לא מתאים? כתוב לי את המספר.</p><p id="s">טוען...</p>'''+('<p>נקודה ירוקה: צליל שהשתנה בבדיקת התדרים. עם שני הכפתורים אפשר להשוות.</p><div class="sw"><button data-w="0" class="on">עכשיו</button><button data-w="1">קודם</button></div>' if OLD else '')+PICK+h+'''</main>
-<script src="../v2/sfx.js?v=16"></script>
+<script src="../v2/sfx.js?v=17"></script>
 '''+('<script src="hurt.js?v=1"></script>\n' if HU else '')+'''<script>
 const SV='''+json.dumps(SV,separators=(',',':'))+''',B={},last={};let ac=null,bus=null;
 const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dc=new OC(1,64,44100),q=[];let left=0;
@@ -78,7 +81,11 @@ const wake=()=>{
  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=5;c.attack.value=.003;c.release.value=.16;bus=ac.createGain();bus.connect(c).connect(ac.destination)}
  if(ac.state!=='running')ac.resume()},
 say=(e,k,L,v)=>{if(!L)return;const i=((last[k]??-1)+1)%L.length;last[k]=i;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i].b;g.gain.value=v;s.connect(g).connect(bus);s.start(0,L[i].o);e.classList.add('on');s.onended=()=>e.classList.remove('on')};
-document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{wake();const k=e.dataset.k;if(was&&window.OLD&&OLD.d[k])wl(k,OLD.d[k],()=>say(e,k,W[k],OLD.sv[k]));else say(e,k,B[k],SV[k])});
+'''+MOLE+'''let mk=-1,ms=[];
+const mole=e=>{const L=B.mtlk;if(!L)return;const K=Object.keys(MLG),k=K[mk=(mk+1)%K.length],Y=moleSyl(moleLine(k),MMD[k],.03),t=ac.currentTime;let l=-1;ms.forEach(s=>{try{s.stop()}catch(_){}});ms=[];
+ Y.sy.forEach(y=>{const o=MVO[y.q];if(!o)return;const i=l=pick(o.length>1?o.filter(q=>q!==l):o);if(!L[i])return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i].b;s.playbackRate.value=y.p*(.95+Math.random()*.1);g.gain.value=SV.mtlk*MMD[k][2]*(.6+.4*y.st)*(MVV[y.q]||1);s.connect(g).connect(bus);s.start(t+y.t,L[i].o);ms.push(s)});
+ e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),Y.e*1000)};
+document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{wake();const k=e.dataset.k;if(k==='mtlk')mole(e);else if(was&&window.OLD&&OLD.d[k])wl(k,OLD.d[k],()=>say(e,k,W[k],OLD.sv[k]));else say(e,k,B[k],SV[k])});
 document.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{wake();const h=e.dataset.h,k={now:'hurt',heavy:'hurtH'}[h];if(k)say(e,k,B[k],SV[k]);else wl('h_'+h,HURT[h].d,()=>say(e,'h_'+h,W['h_'+h],HURT[h].v))});
 </script>
 </body>

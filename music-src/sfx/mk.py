@@ -220,6 +220,7 @@ def S():
     s['dbkt']=[mix(o('METLImpt_BucketDrop_OS_01',.255,d=.24,r=q,lp=2600,fo=.14),wood('wood_click3',r=.7,lp=1900,g=-7),kick(i,r=.7,d=.16,g=-4),crumbs(i,d=.3,r=.72,at=.05,g=-8),dirt(i,r=.6,d=.2,g=-8)) for i,q in ((0,.82),(2,.9),(3,.78))]
     s['flap']=[mix(*[o(N('CLOTHMvmt_ClothingMovement',1+(i+j)%4),d=.11,r=1.1,hp=200,lp=2400,fi=.006,at=.075*i,g=-i*1.4) for i in range(7)]) for j in (0,1)]
     s['mole']=[eep(1.7,lp=3000),wee(1.95,d=.34,lp=3000),mix(eep(1.62,d=.18,lp=3000),eep(1.85,d=.24,at=.13,lp=3000))]
+    import mole;s['mtlk']=list(mole.TALK().values())   # the town's mole speaks his own language, a recipe of its own, mole.py: one take for every syllable
     s['pop']=[mix(o(N('FEETHmn_ShoeDirtRun',i),d=.2,r=.9,lp=2400),o('UIClick_CasualPopsConfirm_OS_01',d=.16,r=.6,g=-3)) for i in (1,3)]
     s['cluck']=[e('3-187549-A-6',a,d=d,fi=.006,hp=300) for a,d in ((.72,.15),(.94,.19),(.49,.11))]
     s['meow']=[e('5-256452-A-5',d=.82,hp=250),e('2-110010-A-5',d=.55,hp=250),e('5-214759-A-5',d=.75,hp=250)]

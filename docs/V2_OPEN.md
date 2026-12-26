@@ -45,7 +45,6 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 
 ## Small steps of their own, next
 
-- The town's mole speaks his own written mole language, never English: a voice made of real mole sounds in the rhythm of the text, soft and varied, a question that sounds like a question; mouth and whiskers move; gestures explain him (asked for twice).
 - The four pale cream panels that are left (over a vein, over a rig, at the way down, the keys of the lift) join the family of the choosing screen.
 - People in town ask for something again and again, one at a time, and not only once; the trainer and the smith too, and from the lift one hears who wants something.
 - One sentence for each kind of fight, and no two that could be swapped, for the newer groups of floors 6 to 10 as well.
