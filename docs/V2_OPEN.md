@@ -4,15 +4,24 @@ Written on 25 December 2026, after going through the whole chat request by reque
 
 The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that nothing falls out of it.
 
-## The world (his newest message, `V2_WORLD.md`), before everything else
+## The opening (his newest message, 26 December, `V2_OPENING.md`), before everything else
 
-- **Shown on 25 December (the page `world/`), waits for his word:** the drawn map of the first region with its mood, the light of a few regions, three fighting places, how one gets in and out, what becomes of the rigs, the lift and the floors. Three questions went with it: is the post the heart of the game; who is his boss, a cat as big as a church or somebody else; is a place that has become his quiet for good, or do they sometimes come back.
+- **First the timeline of the first thirty minutes, with pictures for whatever isn't drawn yet, then his word.** Then the opening from the first touch on the post to the great view, on the Start page, with sound and music; then the mechanics and buildings a few at a time; then the regular game begins anew one single time (copy of the old save, a way back in the settings), only when he says it's ready.
+- **The moment of danger that is still missing** down there. His own idea: all the windows go dark at once, something enormous passes, the lights come back. "Find the best one."
+- **Never planned out:** rooms drawn by hand and put together anew, creatures in other mixes and places; what he has made his own stays; nobody points the way. The test: several fresh players in the same region who do not all do the same in the same order.
+- **Every world a meal, not a snack:** length out of depth, a second visit that is worth it.
+- **After the end** (keep in mind, don't build now): a real ending that answers the opening's question, the world stays his, a harder challenge where things have changed and not only the numbers.
+- **Cute, but not childish** (his example is Cuphead, for why it works and never for how it looks): the yardstick for every character that is redrawn and every new creature. Ask fresh eyes: "Is this for small children, or is it simply a great-looking game?"
+
+## The world (`V2_WORLD.md`), together with it
+
+- **Shown on 25 December (the page `world/`):** the drawn map of the first region with its mood, the light of a few regions, three fighting places, how one gets in and out, what becomes of the rigs, the lift and the floors. Of the three questions that went with it one is answered: the post is the heart of the game. Two are open: who his boss is, a cat as big as a church or somebody else; whether a place that has become his is quiet for good, or they sometimes come back.
 - **For every region (25 December, about 15:50 UTC):** music that fits its light, and new creatures that live only there.
 - **The whole map is never shown in the game:** it would give away what is coming.
 - **Caves until about the first boss,** then more creative places (later, not in this set of work).
 - **Nothing drawn over something else by accident:** the design check he asked for goes over every new place before he sees it.
 - Then one small piece complete (light, jump, controls that are always there, a fight that the place changes, its music); then two new things for his hands in fights that exist; then the rest of the region with its boss, the Forge, the other buildings (his word on each before it is built), the secrets.
-- **The valley and its people beside The Long Evening** (25 December, 19:48 and 22:46 UTC): the characters look goofy next to that frame and are to be drawn anew at its level; the valley's light is to be a balance between the valley as it was and that frame, which keeps the upper hand; light studies that went too far were turned down ("abit too exaggerated").
+- **The valley and its people beside The Long Evening** (25 December, 19:48 and 22:46 UTC): the characters look goofy next to that frame and are to be drawn anew at its level, the miner first. (The valley's light is done since 26 December: a gentle morning, a balance between the valley as it was and that frame, which keeps the upper hand.)
 - The giant bird stays ("a great fun concept"): every region deserves one huge living thing or one thing somebody would tell a friend about.
 - His own boss: a dark cave, the miner gets scared, the ground to his left and right falls away until he stands on the last piece with a dark void all round, two glowing yellow eyes light up in the background, then the huge boss shows itself and one fights it across many platforms. A real boss, not an elite; it doesn't have to be the first. **Keep it safe.**
 - Relics and curses rest: no new ones, no more balancing. When the new build stands he sees both and decides. (What was ready for the curses' second round: a test that plays the same belts five ways and measures how a fight is played, and a first set of ideas.)

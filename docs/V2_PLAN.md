@@ -2,7 +2,9 @@
 
 > Daniel, 25 December 2026, 13:51 UTC, right after his newest big message: "אל פשוט תשכח את התיקונים הקודמים שאמרתי לך לעשות לפני ההודעה הזאת. תעשה לעצמך תכנון ברור של סדר פעולות" (don't simply forget the earlier corrections I asked for before this message; make yourself a clear plan of the order of things).
 
-This page is that plan: what comes after what, and where every earlier request has its place. What exactly he asked for stands in `V2_WORLD.md` (newest, wins), `V2_NEXT.md` (Parts 3 to 6) and `V2_OPEN.md` (every open request, one line each).
+This page is that plan: what comes after what, and where every earlier request has its place. What exactly he asked for stands in `V2_WORLD.md` and `V2_OPENING.md` (the newest two, together they win over everything older), `V2_NEXT.md` (Parts 3 to 6) and `V2_OPEN.md` (every open request, one line each).
+
+**Three rules of 26 December that hold for every step below** (`V2_OPENING.md`, Part A): it never feels planned out for the player (the large shape is fixed, what lies inside it changes, what he made his own stays, nobody points the way); every region is a meal and not a snack (length out of depth, never out of filler, and a second visit is worth it); cute, but not childish (an attitude and a shape one knows from its shadow alone, weight in every movement, something a little dark under the charm).
 
 **How a step ends:** checks good, pushed, a few lines in simple Hebrew, a link that opens right there. While something waits for his word, the next step that doesn't depend on it goes on. A step that is done is ticked here the same day. Nothing is dropped silently: whatever falls away is named at the bottom, with the reason.
 
@@ -14,11 +16,12 @@ This page is that plan: what comes after what, and where every earlier request h
 | 2 | The town's mole speaks his own mole language, with a voice and gestures (asked for twice) | being built |
 | 3 | The last of the three lists of the rule check: the ring of the digging never lies over his face, what better drills give is written like every other number ("+1 coin", not "+0.8"), the book in the potion shop keeps its words clear of each other on the smallest phones, he doesn't walk out of the picture at a floor's left end | ✓ pushed 25 December |
 
-## B. The world, shown first (his step 1)
+## B. The world and the opening, shown first
 
 | | Step | State |
 |---|---|---|
-| 4 | One page: the drawn map of the first region with its mood, the light of a few regions side by side, two or three unusual fighting places, the ways in and out, what becomes of rigs, lift and floors. **Then his word** | ✓ shown 25 December (`world/`), waits for his word |
+| 4 | One page: the drawn map of the first region with its mood, the light of a few regions side by side, two or three unusual fighting places, the ways in and out, what becomes of rigs, lift and floors. **Then his word** | ✓ shown 25 December (`world/`). His word came with the message about the opening (26 December): the fence post that comes back up is the heart of it, and the opening is built together with the first piece of the region |
+| 4b | The first thirty minutes as a simple timeline: what happens, what's new, what he feels; no stretch where nothing happens, no moment where too much does; the moment of danger that is still missing; how each house arrives and what it is before that; pictures for whatever isn't drawn yet. **Then his word** (`V2_OPENING.md` §8.1) | next, right after the step in hand (light, miner, mole) |
 
 ## C. While he looks at it: earlier requests that the new world doesn't touch
 
@@ -26,14 +29,16 @@ This page is that plan: what comes after what, and where every earlier request h
 |---|---|
 | 5 | The Training Hall as one (Part 5 A): the new trainer; ✓ dummies of our own instead of the three snowmen (25 December: a log that always gets up again, the lift's old rope wheel with things from the scrap heap on it, an ore bucket in the hall); a new Endurance game out of three really different playable ones; every training with a point one can see on him |
 | 6 | The characters: beside The Long Evening they look goofy (25 December, 19:48 UTC), so they are drawn anew at that level, the miner first (three versions of him, fresh judges, one question to Daniel with pictures), then the others; the miner's walk with boots that grip the ground. **Done on the way:** the digging swing, shorter and brisker (25 December) |
-| 7 | The valley's light: a gentle balance between the valley as it was and The Long Evening, which keeps the upper hand (25 December, 22:46 UTC). Then the houses from outside: Training Hall (no farm), Forge (the fire is its heart), Vault (no chess rook), then the test with covered signs for the others. Two or three ideas each, side by side, together with a few lines on what each house is for. **His word before they are built** |
+| 7 | The valley's light: a gentle balance between the valley as it was and The Long Evening, which keeps the upper hand (25 December, 22:46 UTC) ✓ 26 December. Then the houses from outside: Training Hall (no farm), Forge (the fire is its heart), Vault (no chess rook), then the test with covered signs for the others. Two or three ideas each, side by side, together with a few lines on what each house is for. **His word before they are built** |
 
-## D. One small piece of the first region, complete (his step 2, after his word on 4)
+## D. The opening and one small piece of the first region, complete, as one thing on the Start page (after his word on 4b)
 
 | | Step |
 |---|---|
-| 8 | The jump, as good as the roll; the controls always there and no fight view any more (the four cream panels and the last "Fight him" button go the same way); light, depth and air; one fight that the place changes; its music, made for its light |
-| 9 | Two or three fresh judges on this piece, their one agreed list, a bug check |
+| 8 | From the first touch on the post to the great view, played and not told, with its sounds and its music; the short way down; the moment of danger; then the game lets go of him. In the same piece: the jump, as good as the roll; the controls always there and no fight view any more (the four cream panels and the last "Fight him" button go the same way); light, depth and air; one fight that the place changes; its music, made for its light |
+| 9 | Two or three fresh judges on this piece, their one agreed list, a bug check. Fresh players who know nothing open the Start page and are stopped after one minute: "What is this game about? What do you want to do now?" |
+| 9b | The mechanics and the buildings show themselves a few at a time, each with an arrival of its own, out of something that just happened to him; no tour, no locks, no question marks; the order follows what he does (`V2_OPENING.md` §6) |
+| 9c | The regular game begins anew one single time, with a copy of the old save and a way back to it in the settings; **only when Daniel has played the opening on the Start page and says it's ready** (`V2_OPENING.md` §7) |
 
 ## E. The new build, tried small (his step 3)
 
@@ -50,7 +55,7 @@ This page is that plan: what comes after what, and where every earlier request h
 | 13 | Its boss with a place and a tension of his own. The win rates of Part 4, the price of a lost fight, fighting him again |
 | 14 | The ores (Part 3): Copper, Iron, Gold, Crystal with the gems, Diamond; veins one finds, rigs as something he leaves behind; coins and what they are for in the long run |
 | 15 | The Forge: weapons, real choices, never a duty |
-| 16 | The other houses, one after the other, each with his word first; one new thing at a time from the first minute on (the Start page) |
+| 16 | The other houses, one after the other, each with his word first; each comes the way step 9b says |
 | 17 | The mole's expeditions (Part 6) |
 
 ## G. The whole once more
@@ -59,7 +64,7 @@ This page is that plan: what comes after what, and where every earlier request h
 |---|---|
 | 18 | "Could I do without it?" for everything in the game (Part 5 B) |
 | 19 | The old judges and a new one play again; every animation once more, townspeople and animals too; the full bug check on every screen until a round finds nothing |
-| 20 | The next region: its own light, music that fits it, creatures that live only there, a boss of its own; from about the first boss on it leaves the caves for more creative places. And Daniel's own boss where it belongs |
+| 20 | (Kept in mind while planning, not built now, `V2_OPENING.md` §3: the story has a real ending that answers the question of the opening, the world stays his afterwards, and whoever wants more gets a harder one where things have changed and not only the numbers.) The next region: its own light, music that fits it, creatures that live only there, a boss of its own; from about the first boss on it leaves the caves for more creative places. And Daniel's own boss where it belongs |
 | 21 | Marketing in depth, in the spirit of the game |
 
 ## What rests or falls away since the newest message, and why

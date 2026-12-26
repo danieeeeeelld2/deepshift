@@ -769,7 +769,7 @@ if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListen
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ART.fontGen++;FONT_OK=null;if(typeof MGB!=='undefined')MGB.k=''});
 if(document.fonts&&document.fonts.load)['600 20px DSBook','700 20px DSBook','700 20px DSCardo','700 20px DSMuseum'].forEach(f=>document.fonts.load(f).then(()=>{ART.fontGen++;FONT_OK=null}).catch(()=>{}));
 // sprite: draw fn in local units (1 unit = U*sc css px), bbox [x0,y0,x1,y1] relative to the anchor
-function sprite(id,bb,fn,sc){let s=ART.spr.get(id);if(!s){s=mkSprite(bb,fn,sc);ART.spr.set(id,s)}return s}
+function sprite(id,bb,fn,sc,lit){let s=ART.spr.get(id);if(!s){s=mkSprite(bb,fn,sc);if(lit)lit(s);ART.spr.set(id,s)}return s}
 // painting ahead (aheadTick): AHD.n pictures may still be painted in this run, the next one ends it. A picture that needs others is painted whole
 let AHD=null;const aIn=()=>{if(!AHD||AHD.in)return 0;if(AHD.n--<=0)throw AHD;return AHD.in=1};
 function mkSprite(bb,fn,sc){let s;sc=sc||1;const ah=aIn();
@@ -792,9 +792,11 @@ function strip(L,camPx){let st=ART.strips.get(L.id);if(!st){st=new Map();ART.str
   g.setTransform(m);
   // prefetch one neighbour tile per frame (spreads the cost while walking)
   if(!ART.built&&!AHD&&(!TRP||TRP.lift===2))for(const i of [i1+1,i0-1,i1+2]){if(!st.has(i)&&i*TWc<L.maxX){st.set(i,stripTile(L,i));break}}}
-function stripTile(L,i){const ah=aIn();ART.built++;const c=document.createElement('canvas');c.width=TWD;c.height=Math.max(1,Math.ceil(L.h*dpr));
-  const x=c.getContext('2d'),sg=g,sk=K,sp=PAINT;g=x;K=1;PAINT=true;x.setTransform(dpr,0,0,dpr,-i*TWD,-L.y0*dpr);
-  try{L.draw(i*TWD/dpr,(i+1)*TWD/dpr)}finally{g=sg;K=sk;PAINT=sp;if(ah)AHD.in=0}return c}
+// (the light has to know what stands beyond a tile's ends: a strip that is lit is painted wider on both sides, then cut)
+function stripTile(L,i){const ah=aIn();ART.built++;const c=document.createElement('canvas'),m=L.lit?Math.ceil(.62*U*dpr):0;c.width=TWD;c.height=Math.max(1,Math.ceil(L.h*dpr));let w=c;if(m){w=document.createElement('canvas');w.width=TWD+2*m;w.height=c.height}
+  const x=w.getContext('2d'),sg=g,sk=K,sp=PAINT;g=x;K=1;PAINT=true;x.setTransform(dpr,0,0,dpr,m-i*TWD,-L.y0*dpr);
+  try{L.draw((i*TWD-m)/dpr,((i+1)*TWD+m)/dpr);if(L.lit)L.lit(w);if(L.haze)L.haze();if(L.sun)L.sun(c,i*TWD)}finally{g=sg;K=sk;PAINT=sp;if(ah)AHD.in=0}
+  if(m){c.getContext('2d').drawImage(w,-m,0);w.width=1;dcvRest()}return c}
 
 /* ---------- characters: hand-drawn storybook folk (lumpy sack bodies, crooked limbs, stitches and patches) ---------- */
 const SKIN='#e0b38d',SKSH='#bf8a69',THREAD='#efe0bf';
@@ -1399,7 +1401,7 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   if(SM){lean+=SM.lean;sqx*=SM.sqx;sqy*=SM.sqy}
   if(o.lean)lean+=o.lean;
   g.save();g.translate(px,py);g.scale(s,s);const k0=K;K=s;
-  shadowE(0,0,.54-bob*.8,.08,o.shA||.32,o.shc||'#2a1810');g.scale(f,1);
+  castS(MANS);shadowE(0,0,.54-bob*.8,.08,o.shA||.32,o.shc||'#2a1810');g.scale(f,1);
   let ax=lerp(.14,.03+(.1+.035*jg)*sn,mw),bx=lerp(-.1,.03-(.1+.035*jg)*sn,mw),al=Math.max(0,cs)*.06*mw,bl=Math.max(0,-cs)*.06*mw;if(BP){const k=BP[13];ax=lerp(ax,.15+BP[9],k);bx=lerp(bx,-.13,k);al=lerp(al,BP[10],k);bl*=1-k}
   // a foot that leaves the ground does it heel first and lands on its heel
   const ko=o.ko||0;bob+=LEG*(1-ko);if(ko){lean+=.05*ko;sqy*=1-.05*ko;sqx*=1+.03*ko}
@@ -1842,7 +1844,7 @@ function carrot(leaf){if(leaf)[[-.055,-.13,-.35],[.05,-.14,.3],[0,-.17,0]].forEa
 function playerLook(){const c=M.charV|0,pv=(c>=31&&c<=34)||(c>=21&&c<=24)||(c>=1&&c<=4)?c:2;return pv===2?{pv:2,eyeOpt:M.eyeOpt||2,lampC:scene==='town'||scene==='hall'?null:ELC[M.inf[M.wpn]],charms:M.carry.length?carried().map(r=>({k:r.k,lb:r.lb,g:r.cu==='glutton'})):null}:{pv,eyeV:clamp(M.eyeV|0,1,3)||2}}
 let _mwT=0;
 // he rolls: one turn over himself, low over the ground. a: how much of the turn is done, minus to the left
-function rollArt(px,a,o){const cy=GY-.48*U;tf(px,GY+.06*U,U,()=>shadowE(0,0,.42,.08,o.shA,o.shc));
+function rollArt(px,a,o){const cy=GY-.48*U;tf(px,GY+.06*U,U,()=>{castS(ROLS);shadowE(0,0,.42,.08,o.shA,o.shc)});
   g.save();g.translate(px,cy);g.rotate(a*TAU);g.scale(1,.92);g.translate(-px,-cy);drawChar(px,GY+.1*U,U*.98,Object.assign(o,{shA:0,mv:false,mw:0,lean:.12}));g.restore()}
 function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt=Math.min(.05,(n-(_mwT||n))/1000);_mwT=n;P.mw=(P.mw||0)+((P.mv?1:0)-(P.mw||0))*Math.min(1,dt*11)}
   if(FT&&mine){fightMiner();return}
@@ -2062,16 +2064,77 @@ function plume(x,y,t,H,w,sp,c1,c2,a){const n=11,A=[];for(let i=0;i<n;i++){const 
 function smoke(x,y,t,n,sz){plume(x,y,t,(sz||.16)*7.4,sz||.16,.13,'#e6dfd2','#cfc7b9')}
 
 /* =========================== TOWN =========================== */
+/* ---- the light of the valley: a clear, friendly working morning ----
+   (Daniel, 25 December 2026: a balance between the valley as it was and the light of The Long Evening, which stays the strongest picture of the game.) The sun stands at the upper left, where all the
+   paint takes its light from (cel). Whatever stands still gets its light once, when its picture is painted (daylit): a cool side away from the sun, shade under the eaves (EAVE), a brighter side and a
+   thin bright edge towards it, just inside the outline. On the path every house, tree and lamp post throws one plain, drawn shade, away from the sun (dayGround), and whoever walks there throws his by the same rule (castS).
+   The ink stays as dark as it is: shade is multiplied, sunlight is a gain (color-dodge with a nearly black tone); soft-light, overlay or a pale wash would turn it brown */
+const MORN={x:-.75,y:-.66,shade:'#9298b8',gain:'#1c1913',edge:'#fff4d4',ks:.62,ku:.6,kw:1,ke:.52,gsh:'#c6b7c4',gga:'#14171a',gs:1,gw:.8,kx:.56,ky:.1,cast:[70,42,62,.2]};
+// what of a house throws no shadow on the ground, in its own units: the Mine's rope, the washing line (a thin streak on the path would be a line that says nothing)
+const NOSH={lift:[-.36,-9,9,7.2],train:[.8,-9,9,9.4]};
+// under what the shade lies: [x0,y0,x1,y1] the lower edge of an eave or a beam that sticks out, and how deep it reaches down the wall
+const EAVE={forge:[[-1.95,-2.61,.86,-2.6,.3],[-1.95,-1.565,.83,-1.585,.34],[.87,-1.96,2.86,-1.6,.3]],lift:[[-2.04,-1.675,-.11,-1.69,.32],[-.1,-1.245,1.5,-1.24,.32]],
+  apoth:[[-1.1,-2.725,1.13,-2.72,.28],[-1.06,-1.705,1.1,-1.7,.34]],train:[[-2.14,-1.985,.53,-2.09,.34]],museum:[[-1.41,-2.405,1.41,-2.405,.16],[-1.36,-1.925,1.36,-1.925,.5]]};
+// how much shade and sun a house takes where it is not the usual: the Forge's open side is dark enough as it is, the Hall's wood warm enough, the Museum's pale stone would look like paper with less
+const HLIT={forge:{ks:.34},train:{kw:.5},museum:{ks:1,s0:.3},vault:{s0:.5}};
+// canvases to work on, used again and again; small again when the work is done
+const DCV=[],dcv=(i,w,h)=>{const c=DCV[i]||(DCV[i]=document.createElement('canvas'));c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));const x=c.getContext('2d');if(w*h<4e5)x.imageSmoothingQuality='high';return x},dcvRest=()=>DCV.forEach(c=>{c.width=c.height=1});
+// c: a finished picture on clear ground, k: its px per unit. o: flat a flat front (one sweep of light from left to right), else a round thing, with b how broad its shaded and its sunny side are (cr: how crisp
+// their border is painted); ink 0 a far layer without outlines; e how broad the bright edge is; ks, kw, ke how strong each is; eave, with the anchor (ox,oy)
+function daylit(c,k,o={}){const w=c.width,h=c.height,x=c.getContext('2d'),D={...MORN,...o},ink=o.ink===undefined?1:o.ink,q=5,a=Math.ceil(w/q),b=Math.ceil(h/q),hw=Math.ceil(w/2),hh=Math.ceil(h/2),B=o.b||[.34,.24],cr=o.cr===undefined?1:o.cr;
+  const half=dcv(0,hw,hh),one=dcv(1,a,b);half.drawImage(c,0,0,hw,hh);one.drawImage(half.canvas,0,0,a,b);let all;if(ink){all=dcv(2,w,h);all.drawImage(c,0,0)}
+  const op=(m,al)=>{x.globalCompositeOperation=m;x.globalAlpha=al},
+    // one sweep over the whole front, from p0 to p1 of its width
+    sweep=(col,m,al,p0,p1)=>{const G=x.createLinearGradient(w*p0,0,w*p1,Math.abs(p1-p0)*w*.4);G.addColorStop(0,rgba(col,0));G.addColorStop(1,col);op(m,al);x.fillStyle=G;x.fillRect(0,0,w,h)},
+    // the part of the picture that lies within wd of an edge that looks to (lx,ly)
+    side=(lx,ly,wd,col,m,al)=>{const s=dcv(3,a/4,b/4),t=dcv(4,a,b);s.drawImage(one.canvas,0,0,s.canvas.width,s.canvas.height);t.drawImage(one.canvas,0,0);t.globalCompositeOperation='destination-out';t.drawImage(s.canvas,-lx*wd*k/q,-ly*wd*k/q,a,b);
+      for(let i=0;i<cr;i++){t.globalCompositeOperation='destination-in';t.drawImage(t.canvas,0,0);t.globalCompositeOperation='source-over';t.drawImage(t.canvas,0,0);t.drawImage(t.canvas,0,0)}t.globalCompositeOperation='source-in';t.fillStyle=col;t.fillRect(0,0,a,b);op(m,al);x.drawImage(t.canvas,0,0,w,h)};
+  x.save();x.setTransform(1,0,0,1,0,0);
+  // (multiply and color-dodge also paint what is clear: the picture is cut to its own shape once, after both. A layer without ink needs no cut: a dark and a pale wash do the same there)
+  const S=ink?['multiply',D.shade,1]:['source-atop','#1a2340',.4],W=ink?['color-dodge',D.gain,1]:['source-atop',D.edge,.2];
+  if(o.flat)sweep(S[1],S[0],D.ks*S[2]*.85,o.s0||.44,.98);else side(-D.x,-D.y*.5,B[0],S[1],S[0],D.ks*S[2]);
+  if(o.eave){x.setTransform(k,0,0,k,o.ox,o.oy);op('multiply',D.ku);o.eave.forEach(([x0,y0,x1,y1,d])=>{const l=Math.hypot(x1-x0,y1-y0),G=x.createLinearGradient(x0,y0,x0-(y1-y0)/l*d,y0+(x1-x0)/l*d);[[0,1],[.18,.72],[.5,.3],[1,0]].forEach(([p,v])=>G.addColorStop(p,rgba(D.shade,v)));x.fillStyle=G;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.lineTo(x1,y1+d*1.05);x.lineTo(x0,y0+d*1.05);x.fill()});x.setTransform(1,0,0,1,0,0)}
+  if(o.flat)sweep(W[1],W[0],D.kw*W[2],.7,.16);else side(D.x,D.y,B[1],W[1],W[0],D.kw*W[2]);if(ink){op('destination-in',1);x.drawImage(all.canvas,0,0)}
+  // the bright edge lies in the paint, never on the ink: first what is left of the picture when its outline towards the sun is taken away (it is moved inwards by the outline's width), then only the rim of that
+  const n=ink?.4*OLW*dpr:0,e=(o.e||.022)*k/2,t=dcv(5,hw,hh);let rim=half.canvas;if(n){const r=dcv(6,hw,hh);r.drawImage(rim,0,0);r.globalCompositeOperation='destination-in';for(let i=-1;i<4;i++)r.drawImage(half.canvas,Math.cos(i*Math.PI/4)*n,Math.sin(i*Math.PI/4)*n);rim=r.canvas}
+  t.drawImage(rim,0,0);t.globalCompositeOperation='destination-out';t.drawImage(rim,-D.x*e,-D.y*e);t.globalCompositeOperation='source-in';t.fillStyle=D.edge;t.fillRect(0,0,hw,hh);op('source-atop',D.ke);x.drawImage(t.canvas,0,0,w,h);
+  x.restore();return c}
+const dayS=(s,o={})=>{daylit(s.c,U*dpr,{ox:s.ox,oy:s.oy,...o});dcvRest();return s};
+// the ground (its strip begins at y -.75): c the tile, X0 where it begins, in px of the valley
+function dayGround(c,X0){const k=U*dpr,D=MORN,q=3,m=16,w=c.width,x=c.getContext('2d'),near=(x,a,b)=>x*k+b*k>X0-m*q&&x*k-a*k<X0+w+m*q,hh=Math.ceil(1.3*k),a=Math.ceil(w/q)+2*m,b=Math.ceil(hh/q),
+    // (first the pictures: painting one uses the same canvases)
+    L=[...TD.trees.filter(([a])=>near(a,1.6,1.6+D.kx*3.6)).map(([a,s,v])=>[treeSprite(v,s),a,.62]),...TOWN.B.filter(b=>near(b.x,b.w/2+1.6,b.w/2+1.6+D.kx*b.h*1.2)).map(b=>[bldSprite(b),b.x,1,NOSH[b.k]])];
+  // every outline is laid down away from the sun: what stands h high falls h*kx to the right of its foot and h*ky towards the viewer, so no shade is longer than the path is deep
+  const M=dcv(4,a,b),down=(X,z)=>M.setTransform(z/q,0,-D.kx*z/q,-D.ky*z/q,(X*k-X0)/q+m,.75*k/q),sharp=c=>{c.globalCompositeOperation='destination-in';c.drawImage(c.canvas,0,0);c.globalCompositeOperation='source-over';c.drawImage(c.canvas,0,0);c.drawImage(c.canvas,0,0)},
+    // one plain shape: painted small, blurred until whatever is thin is gone (a key, a flag, the spokes of a wheel), its edge drawn sharp again
+    lay_=(s,X,al,no)=>{const z=26/k,W=Math.ceil(s.c.width*z),H=Math.ceil(s.c.height*z),P=dcv(1,W,H),B=dcv(2,W/3.5,H/3.5);if(no){const p=new Path2D();p.rect(0,0,W,H);p.rect((s.ox+no[0]*k)*z,(s.oy+no[1]*k)*z,no[2]*k*z,no[3]*k*z);P.save();P.clip(p,'evenodd')}P.drawImage(s.c,0,0,W,H);if(no)P.restore();
+      B.drawImage(P.canvas,0,0,B.canvas.width,B.canvas.height);P.globalCompositeOperation='copy';P.drawImage(B.canvas,0,0,W,H);sharp(P);const f=Math.floor(s.oy*z);down(X,1/z);M.globalAlpha=al;M.drawImage(P.canvas,0,0,W,f,-s.ox*z,-f,W,f)};
+  M.imageSmoothingQuality='high';L.forEach(l=>lay_(...l));// (the leaves of a tree let some of the light through)
+  M.globalAlpha=1;TD.lamps.forEach(([x,d])=>{if(near(x,.8,2.2)){down(x,k);M.fill(blobP([[.36*d,-1.76,.17,.25],[0,-.06,.2,.1]]));M.fillRect(-.055,-1.98,.11,1.98)}});M.setTransform(1,0,0,1,0,0);
+  x.save();x.setTransform(1,0,0,1,0,0);
+  // shade where the shadows lie, sun where they do not; both begin where the ground is closed, at the path's far edge, and end before the grass, which lies quiet in front
+  const y=v=>(v+.75)/1.3,lay=(sun,col,op,al)=>{const t=dcv(5,a,b),G=t.createLinearGradient(0,0,0,b);(sun?[[-.02,0],[.12,1],[.4,1],[.54,0]]:[[-.012,0],[.02,1],[.52,.72]]).forEach(([p,v])=>G.addColorStop(y(p),rgba(col,v)));if(sun){t.fillStyle=G;t.fillRect(0,0,a,b);t.globalCompositeOperation='destination-out';t.drawImage(M.canvas,0,0)}else{t.drawImage(M.canvas,0,0);t.globalCompositeOperation='source-in';t.fillStyle=G;t.fillRect(0,0,a,b)}x.globalCompositeOperation=op;x.globalAlpha=al;x.drawImage(t.canvas,-m*q,0,a*q,b*q)};
+  lay(0,D.gsh,'multiply',D.gs);lay(1,D.gga,'color-dodge',D.gw);
+  // the earth gets a little darker the deeper it lies, and the grass throws a narrow shade on it
+  x.globalCompositeOperation='multiply';x.globalAlpha=1;const y0=1.68*k,G=x.createLinearGradient(0,y0,0,c.height);G.addColorStop(0,'#fff');G.addColorStop(.4,'#efe9e2');G.addColorStop(1,'#d0c5bd');x.fillStyle=G;x.fillRect(0,y0,w,c.height-y0);x.restore();dcvRest()}
+// whoever stands on the path of the valley (SUNNY) throws a short shade by the same rule: p his plain shape, foot at 0,0. Where a house keeps the sun away there is hardly any
+let SUNNY=0;
+const inShade=x=>TOWN.B.reduce((n,b)=>Math.max(n,clamp((b.w/2+.1-Math.abs(x-b.x-.4))/.3,0,1)),0),castS=p=>{if(!SUNNY||PAINT)return;const T=g.getTransform(),[a,b,c,d]=MORN.cast;g.save();g.transform(1,0,-MORN.kx,-MORN.ky,0,0);g.fillStyle=`rgba(${a},${b},${c},${d*(1-.8*inShade(T.e/dpr/U+camX))})`;g.fill(p);g.restore()},
+  blobP=L=>{const p=new Path2D();L.forEach(([x,y,a,b])=>{p.moveTo(x+a,y);p.ellipse(x,y,a,b,0,0,TAU)});return p},MANS=blobP([[0,-.4,.43,.43],[.03,-.86,.35,.33]]),ROLS=blobP([[0,-.42,.42,.42]]),HENS_=blobP([[0,-.36,.34,.25],[0,-.64,.15,.17]]),WHLS=(()=>{const p=blobP([[0,-1.03,.56,.13],[0,-.12,.33,.16]]);p.rect(-.055,-1.03,.11,1);return p})(),
+  // the log of the yard, however it leans
+  LOGS=o=>{const R=DM.log.R,s=Math.sin(o.a),c=Math.cos(o.a),X=R*o.a,p=blobP([[X,-R*.55,R,R*.55]]);[[-.15,0],[-.15,-.93],[.14,-.93],[.15,0]].forEach(([x,y],i)=>p[i?'lineTo':'moveTo'](X+x*c-y*s,-R+x*s+y*c));p.closePath();return p};
+// the far layers: paler and cooler the further away (T: a wash from top to bottom), then the same light
+function dayFar(c,k,T,o){const x=c.getContext('2d'),G=x.createLinearGradient(0,0,0,c.height);T.forEach(([p,col,al])=>G.addColorStop(p,rgba(col,al)));x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=G;x.fillRect(0,0,c.width,c.height);x.restore();daylit(c,k,o)}
 const TD={trees:[[.7,1.15,0],[5.75,.95,1],[11.9,1.0,2],[20.06,.92,3],[27.1,1.05,4],[37.7,1.12,5]],lamps:[[5.25,1],[16.95,-1],[30.7,1]]};
 /* ---- sky, sun, clouds ---- */
 let skyG=null,skyK='';
 function townSky(t){
   // the whole painted sky (gradient, dusty light shafts, soft sun) is baked once per layout and copied each frame
   if(skyK!==ART.key||!skyG){skyK=ART.key;const c=document.createElement('canvas');c.width=Math.ceil(SW*dpr);c.height=Math.ceil((GY+2)*dpr);const x=c.getContext('2d'),sg=g,sk=K;g=x;K=1;x.setTransform(dpr,0,0,dpr,0,0);
-    try{const gr=x.createLinearGradient(0,0,0,GY);gr.addColorStop(0,'#98a9a9');gr.addColorStop(.35,'#b9bca6');gr.addColorStop(.7,'#dccaa2');gr.addColorStop(1,'#e6cb98');x.fillStyle=gr;x.fillRect(0,0,SW,GY+2);
-      const sx=SW*.78,sy=GY*.2;
+    try{const gr=x.createLinearGradient(0,0,0,GY);[[0,'#7f9fb0'],[.3,'#a9c1c6'],[.56,'#dcdcc9'],[.8,'#f0dcb0'],[1,'#f4d59c']].forEach(z=>gr.addColorStop(...z));x.fillStyle=gr;x.fillRect(0,0,SW,GY+2);
+      const lw=SW>SH&&SH<=520,sx=SW*(lw?.44:.22),sy=GY*(lw?.2:.225);/* (on a low screen between the plates of the HUD) */
       x.globalCompositeOperation='source-over';
-      tf(sx,sy,U,()=>{rglow(0,0,2.4,'#f6e2b4',.55);rglow(0,0,.9,'#fbefcf',.6);const d=CIR(0,0,.355);fl(d,'#f8ecc8');g.save();g.clip(d);rglow(.12,.14,.4,'#e8cc90',.45);g.restore()})}
+      tf(sx,sy,U,()=>{rglow(0,0,2.6,'#f8e6ba',.6);rglow(0,0,.95,'#fff3d4',.75);const d=CIR(0,0,.355);fl(d,'#fff4d6');g.save();g.clip(d);rglow(.14,.16,.4,'#f2d695',.4);g.restore()})}
     finally{g=sg;K=sk}skyG=c}
   const m=g.getTransform();g.setTransform(1,0,0,1,0,0);g.drawImage(skyG,0,0);g.setTransform(m);
 }
@@ -2081,11 +2144,11 @@ function shafts(){if(SHK===ART.key&&SHC)return SHC;SHK=ART.key;const L=GY*1.25,r
   for(let i=k;i<5;i+=2){const a=1.9+i*.24,wd=.04+.018*((i*7)%3),gr=x.createLinearGradient(ax,ay,ax+Math.cos(a)*L,ay+Math.sin(a)*L);gr.addColorStop(0,'rgba(255,236,196,.11)');gr.addColorStop(.6,'rgba(255,236,196,.05)');gr.addColorStop(1,'rgba(255,236,196,0)');x.fillStyle=gr;
     x.beginPath();x.moveTo(ax,ay);x.lineTo(ax+Math.cos(a-wd)*L,ay+Math.sin(a-wd)*L);x.lineTo(ax+Math.cos(a+wd)*L,ay+Math.sin(a+wd)*L);x.closePath();x.fill()}
   c.ax=ax;c.ay=ay;c.w=w;c.h=h;return c});return SHC}
-function cloudSprite(v){return sprite('cl4'+v,[-1.75,-1.1,1.75,.32],()=>{const R=mulb(v*13+2),a=[],[w,n,pk,h]=[[1.05,3,.42,.29],[2.45,6,.64,.22],[1.75,4,.3,.33],[2.15,5,.52,.27],[1.4,3,.7,.25]][v],top=u=>Math.sin(Math.PI/2*(.12+.88*(u<pk?u/pk:(1-u)/(1-pk))));
+function cloudSprite(v){return sprite('cl5'+v,[-1.75,-1.1,1.75,.32],()=>{const R=mulb(v*13+2),a=[],[w,n,pk,h]=[[1.05,3,.42,.29],[2.45,6,.64,.22],[1.75,4,.3,.33],[2.15,5,.52,.27],[1.4,3,.7,.25]][v],top=u=>Math.sin(Math.PI/2*(.12+.88*(u<pk?u/pk:(1-u)/(1-pk))));
   for(let i=0;i<n;i++){const u=i/(n-1),k=top(u),r=.18+h*k*(.86+R()*.28);a.push([(u-.5)*w,-.02-r*.62-k*h*.25,r])}
   for(let x=-w*.44+R()*.08;x<w*.45;){const k=top(clamp(x/w+.5,0,1)),r=.1+.11*k*R()+.05*k;a.push([x,.05-r*(.5+.5*R()),r]);x+=r*(1.1+R()*.7)}for(let x=-w*.34;x<=w*.35;x+=w*.17)a.push([x,-.13,.2]);
   const P=(dx,dy,f,m)=>{const p=new Path2D();a.slice(0,m).forEach(([x,y,r])=>{const q=r*f;p.moveTo(x+dx+q,y+dy);p.ellipse(x+dx,y+dy,q,q*.92,0,0,TAU)});return p},all=P(0,0,1);
-  fl(all,'#cfc0a8');g.save();g.clip(all);fl(P(-.015,-.075,.97),'#e4d7bd');fl(P(-.045,-.15,.86),'#efe4cb');fl(P(-.06,-.13,.7,n),'#f5ecd8');g.restore()})}
+  fl(all,'#c2bfb9');g.save();g.clip(all);fl(P(-.015,-.075,.97),'#dcd8cd');fl(P(-.045,-.15,.86),'#efe8d8');fl(P(-.075,-.15,.7,n),'#fbf4e4');g.restore()})}
 // (on a narrow screen the counters fill the whole top: the clouds are smaller there and drift below them, so none is reduced to a strip)
 function townClouds(t){const nr=SW<700,y0=nr?hudBot()+.44*U:GY*.1,ks=nr?.7:.9;TOWN.clouds.forEach(([x,y,s,sp],i)=>{const px=((x+t*sp-camX*.08)%44+44)%44*U*.72-U*1.5;if(px<-U*2||px>SW+U*2)return;
   const c=cloudSprite(i%5);g.save();g.translate(px,y0+(nr?y-.8:y)*U*.5);g.scale(s*ks,s*ks);g.drawImage(c.c,-c.ox/dpr,-c.oy/dpr,c.c.width/dpr,c.c.height/dpr);g.restore()})}
@@ -2107,7 +2170,7 @@ const TL={
       g.fillStyle=c;for(let k=0;k<4;k++)g.fillRect(cx-.2+k*.16,-1.93,.09,.1)}
     // front range
     const fr=new Path2D();fr.moveTo(a-2,.2);cells(a,b,1.3,(i,cx)=>{const R=mulb(i*17+3),h=1.2+R()*.75;fr.quadraticCurveTo(cx-.3,-h,cx+.1,-h-.05);fr.quadraticCurveTo(cx+.4,-h+.1,cx+.7,-.8)});fr.lineTo(b+2,.2);fr.closePath();
-    const gf=g.createLinearGradient(0,-2.2,0,0);gf.addColorStop(0,'#b1ab95');gf.addColorStop(1,'#cbc1a3');fl(fr,gf)});haze(GY-3.9*U,GY,'rgba(226,206,166,',.34)}},
+    const gf=g.createLinearGradient(0,-2.2,0,0);gf.addColorStop(0,'#b1ab95');gf.addColorStop(1,'#cbc1a3');fl(fr,gf)})},lit:c=>dayFar(c,U*dpr,[[0,'#93a9bd',.7],[.45,'#bccaca',.6],[1,'#f0dcb0',.7]],{ink:0,b:[.34,.24],e:.02,ks:.2,kw:.8,ke:.3,cr:2}),haze(){haze(GY-3.9*U,GY,'rgba(236,214,172,',.34)}},
   // (the far distance has no outlines at all, like the mountains: a thin pale line there reads as a faded outline)
   hills:{id:'thill',par:.3,draw(x0,x1){tf(0,GY,U,()=>{const a=x0/U,b=x1/U,
     trunk=(x,y,s,c)=>{fl(EL(x+s*.3,y+.165,s*.95,.032),'rgba(96,96,54,.34)');const w=s*.085;fl(SP([x-w*2,y+.17,x-w*1.05,y+.07,x-w*.75,y-s*.6,x+w*.75,y-s*.6,x+w*1.05,y+.07,x+w*2,y+.17]),c)};
@@ -2129,7 +2192,7 @@ const TL={
       else if(k<.8){ // tree clump
         const y=-.45-R()*.35,s=.26+R()*.12;const p=PUFF([cx,y-s,s,cx-s*.75,y-s*.45,s*.72,cx+s*.75,y-s*.45,s*.74]);trunk(cx,y+.05,s,'#7a5a3c');
         fl(p,'#7e894d');g.save();g.clip(p);fl(EL(cx+s*.35,y+s*.1,s*1.1,s*.7),'#6a7541');fl(EL(cx-s*.3,y-s*1.25,s*.45,s*.25),'#98a062');g.restore()}});
-  });haze(GY-2.8*U,GY,'rgba(226,206,166,',.2)}},
+  })},lit:c=>dayFar(c,U*dpr,[[0,'#a9c0ba',.46],[.5,'#cdd1ac',.36],[1,'#ecdcaa',.5]],{ink:0,b:[.32,.22],e:.016,ks:.22,kw:.8,ke:.26,cr:2}),haze(){haze(GY-2.8*U,GY,'rgba(236,214,172,',.2)}},
   hedge:{id:'thedge',par:.6,draw(x0,x1){tf(0,GY,U,()=>{const a=x0/U,b=x1/U;const oc=OUT;
     // meadow band
     const m=new Path2D();m.moveTo(a-2,.3);cells(a,b,1.2,(i,cx)=>{const R=mulb(i*5+3);m.quadraticCurveTo(cx-.3,-.62-R()*.18,cx+.6,-.55-R()*.1)});m.lineTo(b+2,.3);m.closePath();
@@ -2145,8 +2208,8 @@ const TL={
       else{ // little fence segment
         for(let j=0;j<3;j++){const fx=cx-.3+j*.3,p=RP([fx-.04,-.2,fx+.04,-.2,fx+.04,y-.3,fx,y-.35,fx-.04,y-.3],.02);fl(p,'#cdb088');stk(p,.4,oc)}
         const r1=PL([cx-.38,y-.1,cx+.38,y-.12,cx+.38,y-.06,cx-.38,y-.04]);fl(r1,'#bf9c71');stk(r1,.35,oc)}});
-  })}},
-  ground:{id:'tgnd',par:1,draw(x0,x1){tf(0,GY,U,()=>{const a=x0/U,b=x1/U;drawTownGround(a,b)})}},
+  })},lit:c=>daylit(c,U*dpr,{b:[.3,.2],ks:.4,kw:.9,ke:.36,cr:2})},
+  ground:{id:'tgnd',par:1,draw(x0,x1){tf(0,GY,U,()=>{const a=x0/U,b=x1/U;drawTownGround(a,b)})},sun:dayGround},
 };
 /* ---- what lies in the soil: roots under the grass, stones, shells and two fossils. Placed once for the whole valley, so that nothing overlaps ---- */
 let SOILT=null;
@@ -2241,13 +2304,13 @@ function treeSprite(v,sc){sc=sc||1;return sprite('tree'+v+'_'+sc,[-1.4,-3.3,1.4,
     FO.L.forEach((L,k)=>{g.save();g.clip(p);leafFold(L,tone(lc,-.075,0,0),()=>{if(FO.ap)FO.ap.forEach(([q,x,r,c,l],i)=>{if(q!==k)return;const y=APL[v][i].y-r*1.05;if(l===1)leaf(x-.005,y,2.8,1.35);if(l===2)leaf(x+.005,y,.38,1.35)})});g.restore()});
     if(FO.bl)FO.bl.forEach(([k,x,u,F,Lf])=>tf(x,foldY(FO.L[k],x)-u,1,()=>{Lf.forEach(([a,z])=>leaf(Math.cos(a)*.02,Math.sin(a)*.02,a,z));F.forEach(([a,b,q])=>flower(a,b,q,v%2?'#e0b3b2':'#eee4cf'))}))}
   // (the grass over the root flare is drawn live in renderTown, after the buildings, props and lamps: see TROOT)
-},sc)}
+},sc,s=>dayS(s,{b:[.62,.5],ks:.36,kw:.8,ke:.44}))}
 /* ---- lamp post ---- */
 function lampSprite(d){return sprite('lamp'+d,[-.75,-2.35,.75,.15],()=>{shadowE(0,0,.3,.06,.3,'#3a2a18');lantern(.36*d,-1.95,1,true);// its handle hangs over the arm
   const br=new Path2D();br.moveTo(.015*d,-1.95);br.quadraticCurveTo(.2*d,-2.14,.4*d,-2.06);cord(br,.055,'#55504a');
   plank(0,-.06,0,-2.0,.075,'#55504a',{sd:.02,lw:.85});cel(CIR(0,-2.02,.06),'#55504a',{sd:.01,lw:.7});
   cel(RP([-.16,0,.16,0,.12,-.14,-.12,-.14],.03),PAL.iron,{sd:.03,lw:.85});
-})}
+},1,s=>dayS(s,{b:[.12,.08],e:.014}))}
 // a true circle (for wheels and other turned or cast parts: no hand wobble on machinery)
 function CIR(x,y,r){const p=new Path2D();p.arc(x,y,r,0,TAU);p.closePath();p._bb=[x-r,y-r,x+r,y+r];return p}
 // a flat ring (a wheel's rim), with no seam between its two circles
@@ -2499,7 +2562,7 @@ function doorStone(cx,y,w,c,seed,o){o=o||{};const hw=w/2,dp=o.dish||.014,t=y-.00
 /* ---- buildings ---- */
 const LEAN={forge:-.018,lift:.008,train:.014,vault:0,museum:0,altar:-.016,mole:0,apoth:-.014};
 function bldSprite(b){return sprite('b_'+b.k,[-b.w/2-1.6,-Math.max(b.h,3)-1.1,b.w/2+1.6,.35],()=>{if(b.k==='lift')shadowE(0,-.02,b.w*.62,.2,.32,'#1d3a12');else shadowE(0,.04,b.w*.6,.15,.2,'#3a2214');g.transform(1,0,LEAN[b.k]||0,1,0,0);
-  if(b.sm)bSoon(b);else if(b.k==='forge')bForge(b);else if(b.k==='lift')bLift(b);else if(b.k==='train')bTrain(b);else if(b.k==='apoth')bApoth(b)})}
+  if(b.sm)bSoon(b);else if(b.k==='forge')bForge(b);else if(b.k==='lift')bLift(b);else if(b.k==='train')bTrain(b);else if(b.k==='apoth')bApoth(b)},1,s=>dayS(s,{eave:EAVE[b.k],flat:!'altar mole'.includes(b.k),...HLIT[b.k]}))}
 // hand-made repairs: rope bindings, nailed board patches, stitched cloth patches
 function ropeWrap(x,y,len,ang,n){n=n||3;lash(x,y,ang,n*.05+.01,len,n)}
 // where a beam (h high) lies on a post (pw wide): the rope crosses over the beam from edge to edge, and its last turns go round the post under it.
@@ -3047,7 +3110,7 @@ function bldLabel(b,t){const sm=b.sm,y=sm?(b.k==='mole'?-1.75:-2.95):(b.k==='lif
 const TROOT=[[-.42,.06,.75],[.0,.075,.85],[.4,.065,.8]],TRR=[];
 function treeRootGrass(vis){TD.trees.forEach(([x,s,v],i)=>{if(!vis(x,2))return;tf((x-camX)*U,GY,U*s,()=>TROOT.forEach(([gx,gy,gs],q)=>grassTuft(gx,gy,gs,'#7b8746',v*5+q)),TRR[i]||0)})}
 /* ---- town render ---- */
-function renderTown(t){
+function renderTown(t){SUNNY=0;
   const cam=camX*U;
   TL.far.y0=GY-3.9*U;TL.far.h=3.9*U+2;TL.far.maxX=SW+40*U*.12;
   TL.hills.y0=GY-2.75*U;TL.hills.h=2.75*U+2;TL.hills.maxX=SW+40*U*.3;
@@ -3056,6 +3119,7 @@ function renderTown(t){
   townSky(t);townClouds(t);townBirds(t);
   strip(TL.far,cam);strip(TL.hills,cam);strip(TL.hedge,cam);strip(TL.ground,cam);
   const vis=(x,m)=>{const px=(x-camX)*U;return px>-m*U&&px<SW+m*U};
+  SUNNY=1;
   // trees (gentle sway) behind buildings
   TI.t=t;TD.trees.forEach(([x,s,v],i)=>{if(!vis(x,2))return;const sp=treeSprite(v,s),now=TI.now(),st=TI.tree[i],se=st&&st.sh!==undefined?now-st.sh:9,shake=se<1.4?Math.sin(se*17)*.028*Math.exp(-se*3.2):0,rot=Math.sin(t*.9+i*1.7)*.012+shake;TRR[i]=rot;
     g.save();g.translate((x-camX)*U,GY);g.rotate(rot);g.drawImage(sp.c,-sp.ox/dpr,-sp.oy/dpr,sp.c.width/dpr,sp.c.height/dpr);g.restore();
@@ -3081,7 +3145,7 @@ function renderTown(t){
   secretFound();drawPlayer(false);
   for(let i=Math.floor(camX/.55)-1;i*.55<camX+VW+.7;i++){const x=bankTuft(i);if(x===null)continue;const R=mulb(i*7919+77);R();R();const row=i&1,yy=row?.8+R()*.07:.575+R()*.03,sc=row?.85+R()*.35:.6+R()*.25,sw=Math.sin(t*1.6+x*1.3)*(.05+.04*row);
     tf((x-camX)*U,GY+yy*U,U*sc,()=>{g.transform(1,0,sw,1,0,0);grassTuft(0,0,1,R()<.5?'#8a9450':'#737e40',i)})}
-  townAmbient(t);
+  townAmbient(t);SUNNY=0;
 }
 function haze(y0,y1,c,a){const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,c+'0)');gr.addColorStop(.7,c+a+')');gr.addColorStop(1,c+(a*.6)+')');g.fillStyle=gr;g.fillRect(-1e5,y0,2e5,y1-y0)}
 // dust motes drifting through the warm light (smooth slow paths, no randomness per frame)
@@ -3128,7 +3192,7 @@ function townAmbient(t){const now=TI.now(),dt=Math.min(.05,Math.max(0,now-(TI.bf
 }
 
 function chicken(px,py,s,t,f,ce=9){const ca=ce<1,pk=ca?0:Math.max(0,Math.sin(t*2.2))**6,hop=ca?Math.max(0,Math.sin(Math.min(1,ce/.42)*Math.PI))*.075:0,bob=Math.abs(Math.sin(t*6))*.02+hop,
-  fla=ca&&ce<.9?(1-ce/.9)**.6*(.5+.5*Math.sin(ce*TAU*6.2-1.57))*1.55:0,jk=ca&&ce<.36?Math.max(0,Math.sin(ce*TAU*8.6)):0,tilt=ca?-.12*Math.sin(Math.min(1,ce/.5)*Math.PI):0;tf(px,py,s,()=>{g.scale(f,1);
+  fla=ca&&ce<.9?(1-ce/.9)**.6*(.5+.5*Math.sin(ce*TAU*6.2-1.57))*1.55:0,jk=ca&&ce<.36?Math.max(0,Math.sin(ce*TAU*8.6)):0,tilt=ca?-.12*Math.sin(Math.min(1,ce/.5)*Math.PI):0;tf(px,py,s,()=>{castS(HENS_);g.scale(f,1);
   shadowE(0,0,.32,.06,.25,'#3a2a18');[-.07,.07].forEach(x=>{cord(PL([x-.075,.005,x,-.025,x+.085,.005],1),.026,'#c4924c');cord(PL([x-.005,-.2,x,-.02],1),.03,'#c4924c')});
   tf(0,-bob,1,()=>{g.rotate(tilt);const bd=SP([-.36,-.42,-.3,-.62,-.12,-.58,.12,-.5,.3,-.48,.32,-.3,.18,-.18,-.12,-.16,-.3,-.24]);
     if(fla>.05)tf(.04,-.47,1,()=>{g.scale(1+.2*fla,1);cel(SP([-.02,0,-.2,-.05,-.32,-.1,-.24,.02,-.08,.06]),'#d4c6ac',{sd:0,lw:.75})},fla*.95);cel(bd,'#e8dcc4',{sd:.05,sc:'#c9b9a0',lw:1});
@@ -4269,7 +4333,7 @@ const DM={
   draw(o){dmBellArt(o)}}};
 const dmNew=k=>({k,...DM[k].neu()}),dmHit=(o,p,d)=>DM[o.k].hit(o,p,d||1),dmStep=(o,dt)=>{for(let n=Math.ceil(dt/.004),i=0;i<n;i++)DM[o.k].step(o,dt/n)},dmRest=o=>DM[o.k].rest(o),dmDraw=o=>DM[o.k].draw(o);
 // the log's shadow grows long as it falls
-function dmLogSh(o){const R=DM.log.R,n=Math.abs(o.a),k=clamp((n-.6)/1.1,0,1),S=Math.sign(o.a);shadowE(R*o.a,0,lerp(.38,.42,k),.06,.34,'#2a1810');if(k>0)shadowE(R*o.a+S*.66*Math.sin(n),.01,.52*Math.sin(n)+.08,.05,.3*k,'#2a1810')}
+function dmLogSh(o){castS(LOGS(o));const R=DM.log.R,n=Math.abs(o.a),k=clamp((n-.6)/1.1,0,1),S=Math.sign(o.a);shadowE(R*o.a,0,lerp(.38,.42,k),.06,.34,'#2a1810');if(k>0)shadowE(R*o.a+S*.66*Math.sin(n),.01,.52*Math.sin(n)+.08,.05,.3*k,'#2a1810')}
 // the log in its stone, painted round the middle of the stone's circle
 function dmLogArt(R){const back=[-.342,-.072,-.306,-.128,-.196,-.146,-.12,-.166,.03,-.158,.13,-.164,.228,-.14,.312,-.128,.338,-.062],front=[.338,-.062,.262,-.036,.2,-.046,.09,-.02,-.03,-.03,-.12,-.012,-.23,-.04,-.342,-.072],hx=.205,hy=.033,hc=-.096;
  const st=new Path2D(),A0=.36,A1=Math.PI-.42;st.moveTo(back[0],back[1]);for(let i=2;i<back.length;i+=2)st.lineTo(back[i],back[i+1]);st.lineTo(.352,.02);st.arc(0,0,R,A0,A1,false);st.lineTo(-.35,.035);st.closePath();st._bb=[-.36,-.17,.36,R];
@@ -4427,7 +4491,7 @@ function dmBellArt(o){const L=o.L||.42,I=DMC.iron,ca=Math.cos(o.a),sa=Math.sin(o
 // One that stands still is a kept picture; one that moves is painted anew in every picture, with the brush, so that its grain stays (BRL: the brush keeps its size on a thing that is turned). The log is a kept picture that only turns
 let BRL=0;const dmLive=fn=>{const p=PAINT;PAINT=true;BRL=1;try{fn()}finally{PAINT=p;BRL=0}};
 function dmShow(o,x,y){if(o.k==='log'){const s=sprite('dm_log',[-.36,-1.02,.36,.36],()=>dmLogArt(DM.log.R)),R=DM.log.R*U;tf(x,y,U,()=>dmLogSh(o));if(o.a)blitR(s,x+R*o.a,y-R,o.a);else blit(s,x,y-R);return}
-  if(dmRest(o))blit(sprite('dm_'+o.k+Math.round((o.a-DM.ring.A0)/(TAU/3))+o.n,[-.78,-1.42,.78,.16],()=>dmDraw(o)),x,y);else dmLive(()=>tf(x,y,U,()=>dmDraw(o)))}
+  tf(x,y,U,()=>castS(WHLS));if(dmRest(o))blit(sprite('dm_'+o.k+Math.round((o.a-DM.ring.A0)/(TAU/3))+o.n,[-.78,-1.42,.78,.16],()=>dmDraw(o)),x,y);else dmLive(()=>tf(x,y,U,()=>dmDraw(o)))}
 // the yard: what stands where, counted from the middle of the hall. The third hook of the wheel stays empty until he has trained a while
 const YARD=[['log',-2.82],['ring',1.87]].map(([k,x])=>({x,o:dmNew(k)}));let YDT=0,YPX=0;
 // is this place on it? (x to the right of its foot, h above the ground)
@@ -4883,8 +4947,8 @@ function hallWindow(r){const {x,y,w,h}=r,f=clamp(h*.075,6,13),m=f*.8,gx=x+f,gy=y
   fl(RRc(x+3,y+4,x+w+4,y+h+f+4,2),'rgba(36,18,8,.3)');cel(RRc(x,y,x+w,y+h,2),'#6b4730',{sd:2.4});
   // the four panes are cut out of one frame, so the bars between them are the frame's own wood
   const xm=gx+gw/2,ym=gy+gh*.46,pn=[[gx,gy,xm-m/2,ym-m/2],[xm+m/2,gy,gx+gw,ym-m/2],[gx,ym+m/2,xm-m/2,gy+gh],[xm+m/2,ym+m/2,gx+gw,gy+gh]].map(a=>RRc(...a,1)),all=new Path2D();pn.forEach(p=>all.addPath(p));
-  g.save();g.clip(all);const k=g.createLinearGradient(0,gy,0,gy+gh);k.addColorStop(0,'#b9bca6');k.addColorStop(.6,'#dccaa2');k.addColorStop(1,'#e6cb98');g.fillStyle=k;g.fillRect(gx,gy,gw,gh);
-  {const q=gh/(3.05*U),vw=gw/q,X0=24.75*U-vw/2;g.save();g.translate(gx-X0*q,gy+gh*1.13-GY*q);g.scale(q,q);TL.far.draw(X0,X0+vw);TL.hills.draw(X0,X0+vw);g.restore()}g.restore();pn.forEach(p=>ink(p,1));
+  g.save();g.clip(all);const k=g.createLinearGradient(0,gy,0,gy+gh);k.addColorStop(0,'#a9c1c6');k.addColorStop(.5,'#dcdcc9');k.addColorStop(1,'#f0dcb0');g.fillStyle=k;g.fillRect(gx,gy,gw,gh);
+  {const q=gh/(3.05*U),vw=gw/q,X0=24.75*U-vw/2;g.save();g.translate(gx-X0*q,gy+gh*1.13-GY*q);g.scale(q,q);TL.far.draw(X0,X0+vw);TL.far.haze();TL.hills.draw(X0,X0+vw);TL.hills.haze();g.restore()}g.restore();pn.forEach(p=>ink(p,1));
   cel(RRc(x-f*.9,y+h-1,x+w+f*.9,y+h+f*1.05,1.6),'#7a5236',{sd:1.8,dx:0})}
 function hallBg(L){const w=SW,h=SH,S=L.S,wb=L.wallB,pw=L.pw,n=Math.max(5,Math.round((w-2*pw)/(.44*S)));
   // the wall: boards from post to post, a heavy tie beam across them, and a sill lying on the ground
