@@ -3,7 +3,7 @@
    drive (the post stands there, every touch is a blow) > in (it is in, a moment of peace) > back (it comes up again, how: S.way) > drive ... > tower (taller than he is) > great (the blow that sends it down the hole)
    > look (he kneels at the hole and listens) > knock (whoever knocks gets an answer, one more, and from nearer every time) > hush (it has gone very quiet) > bonk (the post has the last word) > cork (he sits in its place)
    > gone (pulled under, like a turnip) ---- */
-const MX=-1.3,GR=[.8,1.14,1.52,2.2],HIN=.1,HX_=.92,KX=-.76,CKY=.64,BRY=2.22,
+const MX=-1.3,GR=[.8,1.14,1.52,2.2],HIN=.1,HX_=.92,KX=-.84,CKY=.64,BRY=2.22,
   S={st:'drive',t:0,d:0,T:0,n:0,way:'',used:{},day:0,dA:0,dB:0,dq:1,dT:1,pan:0,panQ:1,up:0,cx:0,sh:0,sa:0,sx:0,sy:0,hs:0,brk:0,film:1,touches:0,zm:1},
   PO={},ME={},HN={},KN={},PLE={},AP={},CAP={},FP={},BITS=[];
 let FLK=null,BL=null,CH=0,FI=new Set(),FT0=0,QU=0,FLS=null,MAL=null;
@@ -183,16 +183,18 @@ const PARTS={
     if(t>=T){ME.y=CKY;go('cork');ME.sq=.2;ME.bu=0;ME.ball=-1;ME.cy=0;ME.cv=-1.6;sfx('stomp',.8,.8);sfx('pop',.7,.6);dustAt(-.1,7,1);crumbs(0,.1,10,1.2);shake(.06);hHop(2.4);pebHop(1.6)}},
   // now he sits in the ground where the post was
   cork(dt){const t=S.t;PLE.on=0;ME.x=0;ME.kick=t>.35?1:0;S.lb=.9;S.lf=.6;ME.fly=t<.2?1-t/.2:0;HN.peer=t<.4?0:t<1.2?.35:0;HN.eye=t<.5||t>1.3?1:0;
-    ME.st=t<.4?'wide':t<.5||t>.62&&t<.7?'blink':t<1.3?'open':'wide';ME.lk=t<.4?[.6,.1]:t<1?[.35,.9]:[1,.25];to(ME,'hd',t>.7&&t<1?.12:t>1?.03:0,12);
+    ME.st=t<.4?'wide':t<.5||t>.62&&t<.7?'blink':t<1.3?'open':'wide';ME.lk=t<.4?[.6,.1]:t<1?[.35,.9]:t<1.72?[1,.25]:[.6,-.6];to(ME,'hd',t>1.7?-.34:t>.7&&t<1?.12:t>1?.03:0,t>1.7?30:12);
     // a quiver, two tugs. One has seen that before
     if(at(1.3))sfx('crp',.5,1.2);ME.x=t>1.3&&t<1.72?.018*Math.sin(t*62):0;
     if(at(1.72)||at(2.14)){sfx('pst',.6,.75);sfx('crp',.4);crumbs(0,.12,6,.9);dustAt(0,4,.6);shake(.02);hHop(1.6)}
     ME.y=t<1.72?CKY:t<2.14?CKY+.22*eo(clamp((t-1.72)/.07,0,1))-.05*ease(clamp((t-1.8)/.2,0,1)):CKY+.17+.26*eo(clamp((t-2.14)/.07,0,1))-.05*ease(clamp((t-2.22)/.2,0,1));
     if(t>2.6)go('gone')},
-  gone(dt){const t=S.t,T1=.22,T2=1.44;if(at(.001)){sfx('pop',1,.62);sfx('swH',.5,.7);crumbs(0,.12,12,1.4);dustAt(0,7,1);shake(.04);ME.y0=ME.y;ME.nc=1;ME.sq=-.2;ME.bu=0;CAP.on=2;CAP.x=0;CAP.y=.02;CAP.a=0;CAP.s=1}
+  gone(dt){const t=S.t,T1=.22,T2=1.44;if(at(.001)){sfx('pop',1,.62);sfx('swH',.5,.7);crumbs(0,.12,12,1.4);dustAt(0,7,1);shake(.04);ME.y0=ME.y;ME.h0=ME.hd;ME.sq=-.2;ME.bu=0;S.hat=1}
     ME.kick=0;
-    if(t<T1){const k=t/T1;ME.y=lerp(ME.y0,BRY,k*k*.55+k*.45);ME.fly=k;ME.brc=0;ME.kick=1;ME.st='wide';ME.lk=[.4,-.6];ME.hd=-.2*k;ME.bu=.25*k}
-    else if(t<T2){// hands and boots against the walls. He looks up to where he has just been
+    if(t<T1){const k=t/T1;ME.y=lerp(ME.y0,BRY,k*k*.55+k*.45);ME.fly=k;ME.brc=0;ME.kick=1;ME.st='wide';ME.lk=[.4,-.6];ME.hd=lerp(ME.h0,-.2,k);ME.bu=.25*k}
+    // he takes his cap along as far as the rim, there it stays
+    if(S.hat&&(ME.y>1.1||t>=T1)){S.hat=0;ME.nc=1;CAP.on=2;CAP.x=0;CAP.y=.02;CAP.a=0;CAP.s=1}
+    if(t<T1);else if(t<T2){// hands and boots against the walls. He looks up to where he has just been
       if(at(T1)){ME.sq=.17;sfx('stomp',.6,.8);sfx('knk',.4,.8);shake(.03);for(const s of[-1,1])for(let i=0;i<4;i++)BITS.push({k:'c',i:1+i,x:wallX(s,BRY-.7)-s*.05,y:BRY-.75*(i%2),vx:-s*rand(.2,1),vy:-rand(.1,1),r:1,a:rand(0,6),va:rand(-9,9),g:12,fl:99,t:0,T:1.4})}
       const u1=ease(clamp((t-.74)/.07,0,1)),u2=ease(clamp((t-1.08)/.07,0,1));ME.brc=1;ME.fly=0;ME.y=BRY+.07*u1+.09*u2;if(at(.74)||at(1.08)){sfx('crp',.5,1.2);ME.sq=.06;for(const s of[-1,1])BITS.push({k:'c',i:3,x:wallX(s,ME.y-.1)-s*.05,y:ME.y-.1,vx:-s*.4,vy:-.2,r:1,a:0,va:7,g:12,fl:99,t:0,T:1.4})}
       const dn=t>.8&&t<1.06;ME.st=t>.58&&t<.66?'blink':dn||t<.42||t>1.2?'wide':'open';ME.lk=dn?[.3,1]:[.45,-1];to(ME,'hd',dn?.16:-.4,14);to(ME,'bu',.0,9)}
@@ -237,7 +239,7 @@ const boom=()=>{S.Tb=S.T;shake(.15);FLS={t:-.03,k:2,y:0};PO.h=PO.to=-1;FP.on=1;F
 const bounce=dt=>{ME.y+=ME.vy*dt;ME.vy+=17*dt;if(ME.y>0){ME.y=0;if(ME.vy>1.2)ME.sq=.06;ME.vy=0}ME.dip*=Math.exp(-dt*9);
     // his fist: up beside his ear and down on the ground, with all of his arm. There it stays for a moment, so that one sees it land, and while he is at it it waits right above the ground
     const m=KN.mine,u=m.length&&S.T-m[m.length-1]<.55;
-    if(ME.hit>0){ME.hit-=dt;const k=clamp(1-ME.hit/ME.hT,0,1);ME.kn+=(1-ME.kn)*Math.min(1,dt*60);ME.ar=k<.5?lerp(ME.a0,ME.a1,eo(k/.5)):ME.a1*(1-((k-.5)/.5)**2);if(ME.hit<=0&&S.st!=='bonk'){ME.ar=0;ME.kh=.13;ME.dip=1;sfx('ku',.8,rand(.95,1.04));crumbs(-.3,.14,5,.75);FLK={t:0,x:KP.c[0]+.03,y:KP.c[1]+.1};hHop(.7)}}
+    if(ME.hit>0){ME.hit-=dt;const k=clamp(1-ME.hit/ME.hT,0,1);ME.kn+=(1-ME.kn)*Math.min(1,dt*60);ME.ar=k<.5?lerp(ME.a0,ME.a1,eo(k/.5)):ME.a1*(1-((k-.5)/.5)**2);if(ME.hit<=0&&S.st!=='bonk'){ME.ar=0;ME.kh=.13;ME.dip=1;sfx('ku',.8,rand(.95,1.04));crumbs(KP.c[0],.14,5,.75);FLK={t:0,x:KP.c[0]+.03,y:KP.c[1]+.1};hHop(.7)}}
     else if(ME.kh>0)ME.kh-=dt;else{to(ME,'ar',u?.12:0,12);to(ME,'kn',u?1:0,u?20:5)}
     if(FLK&&(FLK.t+=dt)>.12)FLK=null},
   fist=()=>{ME.a0=ME.ar;ME.a1=ME.hit>0||ME.kh>0||ME.ar>.05?.62:1;ME.hT=.1;ME.hit=.1;ME.of=0;KN.mine.push(S.T);KN.idle=0;KN.sat=S.T;sfx('swL',.16,1.3)},

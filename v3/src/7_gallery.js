@@ -44,7 +44,7 @@ const GPI=[],GCH=[],GCK=[[-.5,-.1,-.1,-.42,.42,-.2,.5,.2,0,.4,-.42,.24],[-.46,.0
   gFly=dt=>{for(let i=GPI.length-1;i>=0;i--){const q=GPI[i];q.t+=dt;q.vy+=(q.g||11)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.va*dt;q.s=1-q.b*ease(clamp(q.t/.5,0,1));if(q.y>3.2+q.y0||q.t>3)GPI.splice(i,1)}
     for(let i=GCH.length-1;i>=0;i--){const q=GCH[i];q.t+=dt;if(q.y<q.fl||q.vy<0){q.vy+=9.5*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.va*dt;if(q.y>=q.fl&&q.vy>0){q.y=q.fl;if(q.vy>1.1){q.vy*=-.3;q.vx*=.5;q.va*=.4}else{q.vy=0;q.vx=0;q.va=0}}}if(q.t>q.T)GCH.splice(i,1)}dusStep(dt)};
 /* ---- whoever it is behind the wall ---- */
-const RZ=1.2,
+const RZ=1.2,PRW=1.95,// (PRW: half the width of its picture; its ladle reaches a long way out in front)
   // its saucepan, upside down; its handle sticks out behind and has a hole at its end to hang it up by. It is counted from the crown of the head
   potR=()=>{const hd=cornerP([-.2,-.035,'c',-.5,-.075,-.66,-.1,-.74,-.1,'c',-.79,-.09,-.79,-.03,-.74,-.022,'c',-.64,-.02,-.45,.0,-.2,.022,'c']);cel(hd,'#5c636c',{sd:.02,lw:.95});fl(EL(-.735,-.06,.022,.016),OUT);
     const p=cornerP([-.205,.0,'c',-.2,-.12,-.17,-.215,'c',-.06,-.235,.07,-.235,.18,-.215,'c',.21,-.12,.215,.0,'c',.08,.02,-.08,.02,-.205,.0,'c']);p._bb=[-.21,-.24,.22,.02];cel(p,'#6f7781',{sd:.055,dx:.6,dy:.3,sc:'#4b515a',lw:1});g.save();g.clip(p);stk(SO([-.12,-.19,-.135,-.11,-.13,-.03]),.7,'#a4adb5');fl(SP([.04,-.13,.09,-.15,.13,-.11,.1,-.07,.05,-.08],.8),rgba('#8a5a3c',.6));g.restore();
@@ -120,7 +120,7 @@ const galStay=i=>{const c=HEAP.S[i].c;return c[0]<4.3&&c[1]>-2.4||c[0]>15.5&&c[1
     GA.fl=1-GA.D.length/GA.nD;if(!GA.D.length&&t>1.4&&!GPI.length){GA.ph='v';GA.t=0}};
 /* ---- how he comes down: standing on his pickaxe, whose handle rams itself into the earth that fell before him; it quivers, tips over like a felled tree with him on it, and he rolls off it onto his feet ---- */
 const GKF=GSC/1.47,GG=11.4,GHL=1.047,GY1=-.3-GHL,GRM=.19,GPV=-.12,GX1=5.0,GLT={r:.32,o:.68,b:1.12},GTH=54*Math.PI/180,
-  gInR=(x,y0,L)=>{const y=y0+.29,r=L*.5,c=Math.cos(r),n=Math.sin(r);return[x*c+y*n,-x*n+y*c-.14]},
+  gInR=(x,y0,L)=>{const y=y0+.22,r=L,c=Math.cos(r),n=Math.sin(r);return[x*c+y*n,-x*n+y*c-.14]},
   // crouching, with both hands on the iron (as in the fall), and standing up on it stiff with fright
   gCr=d=>{const L=.42,a=gInR(.3/1.47,-.0136-d,L),b=gInR(.5/1.47,-.0136-d,L);return sqt(Q(0,L,.02,a,b,L2,R2,0,0,.5,-.04),d)},
   gUp=d=>sqt(Q(0,-.05,-.12,[-.47,-.62],[.55,-.6],L2,R2,0,0,.1,0),d),
@@ -132,7 +132,7 @@ const GKF=GSC/1.47,GG=11.4,GHL=1.047,GY1=-.3-GHL,GRM=.19,GPV=-.12,GX1=5.0,GLT={r
   // the stones of a new visit all lie in their places again
   galNew=()=>{GH.st.length=GH.ck.length=GH.v.length=0;hAll()},
   // painted ahead, a little at a time, while he stands on the pickaxe above: the heap, and he himself in his new size
-  galPrep=()=>{if(!galOk())return;if(!GH.c||GH.n<HEAP.S.length||Math.abs(GH.k-Math.min(galU()*dpr,170))>.01)return void hBuild(3);if(GA.pr>3)return;GA.pr=(GA.pr||0)+1;inGal(()=>{onto('prep',-1.5,-2,1.5,.5,()=>{const n=GA.pr;inPx(()=>n===1?MAN.fig(0,0,GSC*u,{tool:'pick',q:QR,candle:false,shA:0}):n===2?MAN.roll(0,0,GSC*u,{k:.3,D:0,X:0,v:0},{face:1,tool:'pick',candle:false,shA:.001}):n===3?MAN.roll(0,0,GSC*u,{k:.8,D:0,X:0,v:0},{face:1,tool:'pick',candle:false,shA:.001}):0);if(n===4){potIn();ratArt(ratP(GA.R))}})})},
+  galPrep=()=>{if(!galOk())return;if(!GH.c||GH.n<HEAP.S.length||Math.abs(GH.k-Math.min(galU()*dpr,170))>.01)return void hBuild(3);if(GA.pr>3)return;GA.pr=(GA.pr||0)+1;inGal(()=>{onto('prep',-1.5,-2,1.5,.5,()=>{const n=GA.pr;inPx(()=>n===1?drawDwarf(0,0,GSC*u,{tool:'pick',q:QR,lamp0:1,nsh:1}):n===2?rollFig(0,0,GSC*u,{k:.3,D:0,X:0,v:0},{face:1,tool:'pick',lamp0:1,nsh:1}):n===3?rollFig(0,0,GSC*u,{k:.8,D:0,X:0,v:0},{face:1,tool:'pick',lamp0:1,nsh:1}):0);if(n===4){potIn();ratArt(ratP(GA.R))}})})},
   landStep=dt=>{const L=GA;L.lt+=dt;const t=L.lt,d=x=>t>=x&&t-dt<x;if(L.lp==='f'){L.v+=GG*dt;L.y+=L.v*dt;ME.st='wide';ME.lk=[.4,1];setQ(gCr(.12));ME.y=L.y+.12*GSC-.033;ME.rot=0;
       if(L.y>=GY1){L.lp='r';L.lt=0;L.y=GY1;ME.sq=.2;sfx('stomp',.8,.95);sfx('thud',.7,.9);sfx('fal',.5,1.2);sfx('crp',.6,.8);shake(.1);gDust(GLX,-.1,7,1.7);for(let i=0;i<16;i++)crumbs(GLX+rand(-.25,.25),-.15,1,1.1);for(const s of[-1,1])for(let i=0;i<3;i++)puff(GLX+s*(.3+.2*i),GLY-.05,s*rand(1.4,3)*(1+.3*i),-rand(.1,.4),.14-.02*i,rand(.7,1.1),i*.02)}
       if(S.film>0)S.film=Math.max(0,S.film-dt/.3)}
@@ -150,7 +150,7 @@ const GKF=GSC/1.47,GG=11.4,GHL=1.047,GY1=-.3-GHL,GRM=.19,GPV=-.12,GX1=5.0,GLT={r
   galKey=(e,on)=>{const c=AK[e.code];if(!c)return false;if(GA.pads&&!e.repeat){if(on){if(c==='strike')GA.struck=1;aPress(c)}else aRel(c)}return true},
   galOff=()=>{GF_.clear();aLetGo()};
 /* ---- the clock ---- */
-{const h0=playerLook;playerLook=()=>S.st==='gal'?Object.assign(h0(),{candle:false,lm:(m,x,y)=>{GA.lm=[m,x,y]}},GA.look||{}):h0()}
+{const h0=playerLook;playerLook=()=>S.st==='gal'?Object.assign(h0(),{lamp0:1,lm:(m,x,y)=>{GA.lm=[m,x,y]}},GA.look||{}):h0()}
 {const h0=shadowE;shadowE=(...a)=>{if(!GA.nos)h0(...a)}}
 const galCam=dt=>{const G=GA;if(G.ph==='l'){const q=clamp((G.y-G.y0)/(GY1-G.y0),0,1),e=ease(clamp(G.T/G.ti,0,1));G.z=Math.exp(Math.log(G.z0)*(1-e));const cy=(SH/2-galTop())/u;if(G.lp==='f'){G.cy=lerp(G.cy0,cy,Math.pow(q,.9))}else G.cy+=(cy-G.cy)*(1-Math.exp(-dt*12))}
     const w=SW/u/G.z/2,lo=Math.max(w-1.5,galW()?w-1.3:2.6),hi=Math.max(lo,Math.min(17.4-w,galW()?99:13.1)),x=G.ph==='l'?ME.x:A.p.x+(A.p.face*(A.p.mv||A.p.roll?.62:.5)),tx=clamp(x,lo,hi);G.cx+=(tx-G.cx)*(1-Math.exp(-dt*(G.ph==='l'?(G.lp==='f'?3:5.5):4.2)));G.cx=Math.max(G.cx,Math.min(w-1.5,99));
@@ -213,16 +213,18 @@ const gRims=(x,o,k)=>{let l=0,r=0;for(const v of HEAP.v.concat(GH.v)){if(v[1]<-2
   // and a little of it hangs in the air round the hole
   gHaze=()=>{const w=SW/u/GA.z/2+1;g.save();g.globalCompositeOperation='screen';for(const v of HEAP.v.concat(GH.v)){if(Math.abs(v[0]-GA.cx)>w)continue;const a=.2*Math.min(1,v[2]*2.2)*GA.bl*(1-.7*GA.fl),r=v[2]*2.3,c=galLit(v[1]);const q=g.createRadialGradient(v[0],v[1],v[2]*.3,v[0],v[1],r);q.addColorStop(0,'!'+rgba(c,a));q.addColorStop(.5,'!'+rgba(c,a*.36));q.addColorStop(1,'!'+rgba(c,0));g.fillStyle=q;g.fillRect(v[0]-r,v[1]-r,2*r,2*r)}g.restore()},
   gPick=(x,y,a)=>{g.save();g.translate(x,y);g.scale(GKF,GKF);g.translate(0,.54);g.rotate(TIA[8]+a);g.translate(0,PK_.y+.2);putOwn(own('ipick',[-.86,-1.6,.86,.42],()=>{g.rotate(-Math.PI/2);tf(0,0,PK_.s,()=>pickaxe(PK_.h))}));g.restore()},
+  // whoever goes through the wall is the lit one on this side and the dark one on the other: from a to b the one becomes the other, so that no seam runs through him
+  gInto=(L,a,b)=>{const d=L.c.x,q=d.createLinearGradient((a-L.x0)*L.k,0,(b-L.x0)*L.k,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'#000');d.save();d.setTransform(1,0,0,1,0,0);d.globalAlpha=1;d.globalCompositeOperation='destination-out';d.fillStyle=q;d.fillRect(0,0,L.w,L.h);d.restore()},
   // he, wherever he is just now
   gMan=()=>{GA.Mw=g.getTransform();if(GA.ph==='l'){if(GA.lp==='b')manF();else{g.save();g.translate(GLX,GPV);g.rotate(GA.a);g.translate(-GLX,-GPV);gPick(GLX,GA.y,0);manF();g.restore()}return}
-    const p=A.p;g.translate(0,GLY-.1-mh(p.x));if(GA.bk>.03){const q=(1-ease(GA.bk))*p.face;inPx(()=>MAN.back(p.x*u,.1*u,GSC*u,{q,v:.004*Math.sin(GA.T*2.1),tool:'pick',tm:p.face}));return}inPx(()=>aMinerAt(GA.T))},
+    const p=A.p;g.translate(0,GLY-.1-mh(p.x));if(GA.bk>.03){const q=(1-ease(GA.bk))*p.face;inPx(()=>drawBack(p.x*u,.1*u,GSC*u,{q,v:.004*Math.sin(GA.T*2.1),free:1,tool:'pick',tm:p.face}));return}inPx(()=>aMinerAt(GA.T))},
   GLIP=(()=>{let p=null;return()=>{if(p)return p;const R=mulb(77),o=[];for(let x=-1.6;x<=17.8;x+=.3+R()*.35)o.push(x,.52+(R()-.5)*.045);return p=SO(o)}})(),GCAV=SO(CAVE),GCLO=(()=>{const p=SO(CAVE);p.lineTo(15.1,.52);p.lineTo(.62,.52);p.closePath();return p})(),
   galDraw=()=>{g=cx0;K=u;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';const G=GA,z=G.z,k=u*z,R=G.R;if(!galOk()||!GH.c){g.fillStyle='#140c0a';g.fillRect(0,0,SW,SH);return}
     g.save();g.translate(SW/2+S.sx*k*.7,SH/2+S.sy*k*.7);g.scale(k,k);g.translate(-G.cx,-G.cy);const W=SW/k/2+.1,x0=G.cx-W,x1=G.cx+W;
     gView(x0,x1);
     const lt=G.fl>0?ease(G.fl):0,PC=L=>{for(const q of L){g.save();g.translate(q.cx+q.x,q.cy+q.y);g.rotate(q.a);g.scale(q.s,q.s);g.translate(-q.cx,-q.cy);if(q.p)g.clip(q.p);g.drawImage(...q.q);if(q.p)stk(q.p,1);g.restore()}};
     // behind the wall: a dark shape before the light
-    if(R.in&&!R.gone&&R.x<x1+1&&R.x>x0-1){const L=onto('pr',R.x-1.35,-1.75,R.x+1.35,.4,()=>{G.nos=1;try{ratG()}finally{G.nos=0}});litG(L,'!#2b1a26',[[.8,-.6,.03,'!#ffcf86',.9],[-.8,-.6,.03,'!#ffcf86',.75]],.86);put(L)}
+    if(R.in&&!R.gone&&R.x<x1+1&&R.x>x0-1){const L=onto('pr',R.x-PRW,-1.75,R.x+PRW,.9,()=>{G.nos=1;try{ratG()}finally{G.nos=0}});litG(L,'!#2b1a26',[[.8,-.6,.03,'!#ffcf86',.9],[-.8,-.6,.03,'!#ffcf86',.75]],.86);put(L)}
     PC(GPI.filter(q=>!q.u||q.t>.16));if(DUS.length)dusDraw(3);gLay('gal_w');gLay('gal_g');gPatch();
     {const o=G.hsh*.011;g.drawImage(GH.c,HB[0]+o*Math.sin(G.T*83),HB[1]+o*Math.sin(G.T*97+1),GH.c.width/GH.k,GH.c.height/GH.k)}PC(GPI.filter(q=>q.u&&q.t<=.16));if(GPI.length)gLayFoot();
     gHaze();
@@ -230,7 +232,7 @@ const gRims=(x,o,k)=>{let l=0,r=0;for(const v of HEAP.v.concat(GH.v)){if(v[1]<-2
     // the lamp on his cap, on whatever is in front of it
     const lamp=()=>{if(!G.lm||!G.Mw||G.bk>.3||G.ph==='l')return;const I=G.Mw.inverse().multiply(G.lm[0]),x=I.a*G.lm[1]+I.c*G.lm[2]+I.e,y=I.b*G.lm[1]+I.d*G.lm[2]+I.f,a=Math.atan2(I.b,I.a)+(I.a<0?0:0);G.lx=x;G.ly=y;g.save();g.globalCompositeOperation='screen';g.translate(x,y);const f=I.a<0?-1:1;g.scale(f,1);g.rotate(f>0?a:Math.PI-a);g.globalAlpha=.42*(1-.6*lt);g.drawImage(beamC(),0,-1.35,2.6,2.7);g.restore()};lamp();
     // it stands in front of the heap only until it has got through
-    if(R.in<2&&G.ph!=='c'&&G.ph!=='v'){const L=onto('pr',R.x-1.35,-1.75,R.x+1.35,.45,()=>{G.nos=1;try{ratG()}finally{G.nos=0}});litG(L,'!#b7a09a',gRims(R.x,1,1));gShade(R.x-.05,GLY+.05,.62,.5*(1-R.h*2));g.save();if(R.in){g.beginPath();g.rect(-3,-5,7.72,6);g.clip()}put(L);g.restore()}
+    if(R.in<2&&G.ph!=='c'&&G.ph!=='v'){const L=onto('pr',R.x-PRW,-1.75,R.x+PRW,.9,()=>{G.nos=1;try{ratG()}finally{G.nos=0}});litG(L,'!#b7a09a',gRims(R.x,1,1));gShade(R.x-.05,GLY+.05,.62,.5*(1-R.h*2));if(R.in)gInto(L,4.5,5.0);put(L)}
     gLad();
     // he himself
     {const p=A&&A.p,mx=G.ph==='l'?G.lp==='b'?ME.x:GLX+.6:p.x,my=G.ph==='l'?G.lp==='b'?Math.min(0,ME.y):Math.min(0,G.y):0,dn=G.ph==='l'&&G.lp!=='b',ul=dn&&G.lp==='f';if(!dn)gShade(mx,GLY+.03,.62,.5);const s=u;

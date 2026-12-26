@@ -68,4 +68,5 @@
 5. **Tried and rejected; don't redo these without asking:**
    - riding the cage up on the mine floor (Daniel disliked it; it was reverted);
    - a rain pipe and barrel at the Forge (removed);
-   - new path-edge grass blades (reverted).
+   - new path-edge grass blades (reverted);
+   - the miner drawn anew as a small bent old man (26 December 2026, "horrible"; taken back everywhere the same day). He keeps his design. For any character Daniel knows: a picture first, then his word, then the game.

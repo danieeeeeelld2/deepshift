@@ -18,7 +18,7 @@ const kf_=(T,k)=>{const n=T.length-1;if(k<=T[0][0])return T[0][1].slice();if(k>=
 // a pose: how far he is turned, leans, his head; near hand, far hand; near boot, far boot (x, how high, turned); sitting, with his legs hanging, beard blown up, squashed
 const Q=(r,l,h,n,f,a,b,k=0,d=0,u=0,s=0)=>[r,l,h,...n,...f,...a,...b,k,d,u,s],
  setQ=v=>{ME.rot=v[0];ME.hd=v[2];ME.pose={lean:v[1],hands:[[v[3],v[4]],[v[5],v[6]]],ft:[ftA(v[7],v[8],v[9]),ftA(v[10],v[11],v[12])]};ME.ko=v[13];ME.dang=v[14];ME.bu=v[15];ME.sq=v[16]},
- STIFF=Q(0,-.02,-.05,[-.24,-.075],[.2,-.07],[-.075,0,0],[.085,0,0],0,0,0,-.05),
+ STIFF=Q(0,-.02,-.05,[-.4,-.12],[.43,-.11],[-.075,0,0],[.085,0,0],0,0,0,-.05),
  POSF=[[0,Q(-.1,.0,-.1,[-.42,-.82],[.5,-.66],[-.22,.12,.5],[.28,.15,-.4],0,0,1)],[C_.D,Q(0,.24,.1,[-.5,-.5],[.58,-.46],[-.16,.06,0],[.2,.06,0],0,0,.4,.1)],[.26,Q(0,.06,.02,[-.52,-.6],[.58,-.56],[-.14,0,0],[.18,0,0],0,0,.1,0)],[C_.d,Q(.12,.02,.0,[-.52,-.66],[.56,-.62],[-.14,0,0],[.18,0,0],0,0,.2,0)],
   [.7,Q(-.12,.05,-.1,[-.48,-.72],[.54,-.7],[-.1,.12,.5],[.2,.1,-.3],0,0,.8,0)],[C_.E,Q(.0,.1,.12,[-.46,-.62],[.54,-.6],[-.02,.06,.4],[.14,.03,.5],0,0,.5,-.1)],
   // he hangs there like a coat: his collar up at his ears, his arms standing out, his boots feeling for the ground
@@ -69,7 +69,7 @@ const drawPick=()=>{g.save();g.translate(TIX(8),TIY(8)+TT.dy+TT.oy-.2);g.rotate(
 /* on the pickaxe. He finds his balance; there is a light down there, and in the light somebody stands and looks up. Whoever it is, they are gone at once. He grins, and takes hold of the very thing he is standing on; and from here on he does what the finger says: a touch is a pull. If nobody touches, he pulls by himself after a while */
 const L2=[-.235,0,-.1],R2=[.235,0,.1],TPL=1.62,
   // a point of the shaft as a place for a hand
-  inF=(wx,wy,L)=>{const z=SCF(),x=(wx-ME.x)/z,y=(wy-.1-ME.y)/z+.29,r=L*.5,c=Math.cos(r),n=Math.sin(r);return[x*c+y*n,-x*n+y*c-.14]},
+  inF=(wx,wy,L)=>{const z=SCF(),x=(wx-ME.x)/z,y=(wy-.1-ME.y)/z+.22,r=L,c=Math.cos(r),n=Math.sin(r);return[x*c+y*n,-x*n+y*c-.14]},
   // d: how deep he squats, his boots stay where they are
   sqt=(v,d)=>{const w=v.slice();for(const i of[8,11])w[i]+=d;return w},
   POST=[[0,Q(0,.26,.1,[-.44,-.46],[.56,-.42],L2,R2,0,0,.2,.1)],[.15,Q(-.05,-.04,-.08,[-.52,-.62],[.56,-.6],L2,R2,0,0,0,-.06)],[.32,Q(.04,.08,.04,[-.5,-.46],[.56,-.44],L2,R2)],[.5,Q(-.01,.05,.12,[-.46,-.4],[.54,-.4],L2,R2)],[.72,Q(0,.3,.36,[-.4,-.36],[.5,-.36],L2,R2)],[1.14,Q(0,.36,.4,[-.4,-.36],[.5,-.36],L2,R2)],
@@ -176,9 +176,9 @@ const fallDraw=()=>{g=cx0;K=u;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.
   for(const q of BITS){if(q.t<0)continue;g.save();g.globalAlpha=clamp((2.2-q.t)/.5,0,1);putBit(bit('c'+q.i,.09,()=>crumb(0,0,CR_[q.i],0,q.i)),q.x,q.y,q.a,.5+.75*Math.abs(q.va*3.7%1));g.restore()}
   collar();
   // he himself; down there the light comes from below, and the pickaxe has it too
-  if(low_){const x=TIX(8),y=ME.y+.1,P_=onto('pk',x-1.3,y-.6,x+1.3,y+2.1,drawPick);if(TT.ug>.02)undr(P_,y+1.9,TT.ug*.8,.42);put(P_);const L=onto('pm',x-1.5,y-2.35,x+1.5,y+.4,()=>{TT.Mw=g.getTransform();manF()});if(TT.ug>.02)undr(L,y+.4,TT.ug,.85);put(L)}
-  else{manF();const a=TT.L[6].g;if(a>.02&&(P==='r'||P==='d')){const L=onto('pm',ME.x-1.1,ME.y-2.2,ME.x+1.3,ME.y+.4,()=>{TT.Mw=g.getTransform();manF()});g.save();g.globalCompositeOperation='lighter';put(L,Math.min(.5,a*.3));g.restore()}}
-  if(TT.cap.on){g.save();g.translate(TT.cap.x,TT.cap.y);g.scale(1.47,1.47);g.rotate(TT.cap.a);g.translate(0,-.1);K=u;MAN.cap();g.restore()}
+  if(low_){const x=TIX(8),y=ME.y+.1,P_=onto('pk',x-1.3,y-.6,x+1.3,y+2.1,drawPick);if(TT.ug>.02)undr(P_,y+1.9,TT.ug*.8,.42);put(P_);const L=onto('pm',x-1.6,y-2.45,x+1.85,y+.5,()=>{TT.Mw=g.getTransform();manF()});if(TT.ug>.02)undr(L,y+.4,TT.ug,.85);put(L)}
+  else{manF();const a=TT.L[6].g;if(a>.02&&(P==='r'||P==='d')){const L=onto('pm',ME.x-1.3,ME.y-2.75,ME.x+1.5,ME.y+.85,()=>{TT.Mw=g.getTransform();manF()});g.save();g.globalCompositeOperation='lighter';put(L,Math.min(.5,a*.3));g.restore()}}
+  if(TT.cap.on){g.save();g.translate(TT.cap.x,TT.cap.y);g.scale(1.47,1.47);g.rotate(TT.cap.a);g.translate(0,-.1);K=u*1.47;dwarfHat({lamp0:1},0,.1,0);K=u;g.restore()}
   // where his lamp is, which way it shines, and how far it gets
   if(TT.lm&&!ME.nc){const I=TT.Mw.inverse().multiply(TT.lm[0]),[x,y]=[TT.lm[1],TT.lm[2]];TT.lx=I.a*x+I.c*y+I.e;TT.ly=I.b*x+I.d*y+I.f;TT.ld=Math.atan2(I.b,I.a)}
   // how dark it is, worked out small and laid over the picture: day comes in from above, cold dark below it, somebody's lamp from far down, and in between there is only his own

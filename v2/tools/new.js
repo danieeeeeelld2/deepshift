@@ -27,7 +27,7 @@ const PAGES={
   for(const n of there)if(!PAGES[n]){console.log('BAD',n,'has no check in v2/tools/new.js');wrong++}
   for(const n of Object.keys(PAGES))await Promise.all([[390,844],[390,664],[320,568],[844,390]].map(async([w,h])=>{const ctx=await br.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,hasTouch:true,isMobile:true}),p=await ctx.newPage(),B=[],bad=s=>B.push(s);p.on('pageerror',e=>bad('error: '+e.message));
     await p.addInitScript(m=>{if(!sessionStorage.x){sessionStorage.x=1;for(const k in m)localStorage.setItem(k,m[k])}},MINE);
-    try{await p.goto(base+'new/'+n+'/');await p.waitForSelector('h1',{timeout:15000});if(n!=='light')await p.waitForSelector('#only h1',{timeout:15000});await p.waitForTimeout(1500);
+    try{await p.goto(base+'new/'+n+'/');await p.waitForSelector('h1',{state:'attached',timeout:15000});if(n!=='light')await p.waitForSelector('#only h1',{state:'attached',timeout:15000});await p.waitForTimeout(1500);
       await PAGES[n]({p,X:c=>p.evaluate(c=>__t.X(c),c),tap:(x,y)=>p.touchscreen.tap(x,y),bad,w,h,cdp:await ctx.newCDPSession(p)});
       const v=await p.evaluate(()=>['hud','panel','mv','rl','tst'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).visibility!=='hidden'})).then(v=>v.filter(i=>!(SEEN[n]||[]).includes(i)));if(v.length)bad('of the game one still sees '+v);
       const k=await p.evaluate(()=>JSON.stringify(Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]))));if(k!==JSON.stringify(Object.fromEntries(Object.entries(MINE).sort())))bad('a save was touched: '+k)}catch(e){bad(String(e.message).split('\n')[0])}
