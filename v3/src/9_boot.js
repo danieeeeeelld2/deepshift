@@ -10,6 +10,6 @@ reset();
 const pd=e=>{e.preventDefault();e.stopPropagation();sndOn();down(e.pointerId)},pu=e=>{e.stopPropagation();sndOn();lift(e.pointerId)};
 addEventListener('pointerdown',pd,true);addEventListener('pointerup',pu,true);addEventListener('pointercancel',e=>{e.stopPropagation();drop(e.pointerId)},true);addEventListener('contextmenu',e=>e.preventDefault(),true);
 addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();if(!e.repeat){sndOn();down('k')}}},true);addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown')lift('k')},true);addEventListener('blur',()=>{for(const q of [...FI])drop(q)});
-addEventListener('resize',size);size();
+addEventListener('resize',size);size();ONLYF();
 window.__v3={S,PO,ME,HN,KN,PLE,AP,CAP,FP,BITS,PICT,KEEP,V,GR,down,lift,step,draw,tick,go,reset,want,hour,get u(){return u},get BL(){return BL},get CH(){return CH},X:c=>eval(c)};
 requestAnimationFrame(t=>{lastT=t;loop_(t)});

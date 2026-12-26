@@ -33,6 +33,8 @@ const Q=(r,l,h,n,f,a,b,k=0,d=0,u=0,s=0)=>[r,l,h,...n,...f,...a,...b,k,d,u,s],
   [C_.k-.06,Q(.16,.3,.1,[-.1,-.2],[.36,-.24],[.2,0,0],[.35,0,0],1,1,0,.0)],[4.02,Q(.2,.05,-.05,[-.44,-.6],[.54,-.6],[-.06,.14,.5],[.16,.1,.1],.2,.2,.5,-.04)],[C_.I,Q(0,.16,.1,[-.44,-.4],[.52,-.4],[-.13,.09,0],[.15,.09,0],0,0,.3,.12)]],
  // his face on the way: [from when, face, where he looks]
  FACF=[[0,'wide',[.1,1]],[C_.D,'squint',[.3,1]],[.24,'wide',[.2,1]],[C_.d,'wide',[.6,.8]],[C_.E,'squint',[.6,.4]],[1.0,'open',[-.7,.1]],[1.17,'open',[.6,1]],[C_.e,'wide',[.2,1]],[C_.S,'blink',[1,0]],[1.65,'happy',[1,0]],[1.88,'wide',[-.6,-.8]],[C_.W,'squint',[0,0]],[2.58,'wide',[.4,1]],[C_.u,'wide',[.2,-1]],[3.1,'wide',[.1,1]],[C_.H,'squint',[0,1]],[3.62,'ko',[0,0]],[3.8,'wide',[.6,1]],[C_.I,'squint',[1,0]]];
+// v3/?go=fall opens right here, and here again when it is over
+const ONLYF=()=>{if(/[?&]go=fall\b/.test(location.search)){S.day=4;fallGo();TT.seen=0}};
 const fallGo=()=>{go('fall');S.film=1;S.zm=1;BITS.length=DUS.length=LUM.length=0;GAP.on=0;MAL=null;PLE.on=FP.on=CAP.on=AP.st=0;
   Object.assign(TT,{ph:'f',t:0,d:0,z:1,cy:0,L:TIA.map((_,i)=>({r:0,v:0,a:TI0[i],va:0,to:0,hit:0,g:0})),lamp:0,on:0,la:0,cap:{on:0},next:0,hy:0,wl:0,fy:99,day:.5,deep:0,W:{k:0,vk:0,d:0,vd:0,free:0,up:0},rung:0,RG:[],a8:0,v8:0,oy:0,vo:0,dy:0,dv:0,sh:{h:0,a:0,x:0},lx:0,ly:0,ld:0,ug:0,n:0,tg:0,au:0});
   Object.assign(ME,{x:.1,y:-1.15,vy:6.6,face:1,fly:0,kick:0,bu:1,nc:1,cy:0,cv:0,kl:0,pk:0,ar:0,dig:0,ko:0,dang:0,tool:0,ball:-1,rot:0,sq:0,st:'wide',lk:[0,1],hd:0,ln:0,lg:0,trn:null,lau:0,coil:0,shk:0,pose:null,top:0,brc:0,wr:0});sfx('swH',.5,.8)};
@@ -123,7 +125,7 @@ const fallStep=dt=>{TT.hy*=Math.exp(-dt*1.6);dt*=1+1.3*TT.hy;TT.d=dt;TT.t+=dt;co
     if(TT.off&&(TT.off-=dt)<=0){tph('o');sfx('pop',.9,.8);sfx('slid',.45,1.1);sfx('anv',.2,.7);for(const s of[-1,1])crumbs(s*.74,TIY(8)-.4,9,1.3);TT.vo=.4;shake(.04)}}
   else if(P==='o'){// it comes, and he with it: he rides down on it, and it takes him a moment to notice
     TT.vo+=17*dt;TT.oy+=TT.vo*dt;TT.v8+=(-30*(TT.a8-.09*Math.sin(t*7))-4*TT.v8)*dt;const k=ss(.2,.42),d=lerp(.05,.12,k);ME.x=TIX(8);ME.y=standAt()+d*SCF();const A=gripQ(1,d),B=sqt(Q(0,.36,.1,[.04,-.02],[.12,-.05],L2,R2,0,0,.5,-.04),d);setQ(A.map((v,i)=>lerp(v,B[i],k)));ME.rot=TT.a8*.8;ME.st=t<.26?'happy':'wide';ME.lk=[.3,1];
-    S.film=clamp((t-.7)/.3,0,1);if(tat(1.2))sfx('stomp',.5,.6);if(t>1.9){TT.seen=1;ME.rot=0;ME.pose=null;reset();S.film=1}}
+    S.film=clamp((t-.7)/.3,0,1);if(tat(1.2))sfx('stomp',.5,.6);if(t>1.9){TT.seen=1;ME.rot=0;ME.pose=null;reset();S.film=1;ONLYF()}}
   // the pickaxe gives a little under his weight
   if(P==='t'){TT.dv+=(-190*TT.dy-9*TT.dv)*dt;TT.dy+=TT.dv*dt;TT.v8+=(-120*TT.a8-7*TT.v8)*dt}if(P==='t'||P==='o')TT.a8+=TT.v8*dt;
   // the light of his lamp, the light that comes down from above, and where one looks from: near him while he falls, and far back when there is something to read
