@@ -6,6 +6,15 @@ This page is that plan: what comes after what, and where every earlier request h
 
 **Three rules of 26 December that hold for every step below** (`V2_OPENING.md`, Part A): it never feels planned out for the player (the large shape is fixed, what lies inside it changes, what he made his own stays, nobody points the way); every region is a meal and not a snack (length out of depth, never out of filler, and a second visit is worth it); cute, but not childish (an attitude and a shape one knows from its shadow alone, weight in every movement, something a little dark under the charm).
 
+**Since 26 December, 01:05 UTC, there is a Deepshift V3** (`V3.md`): the game without the rigs and the tycoon, on a page of its own (`v3/`). What this page calls D to F (the opening, the first region, the build, the houses, the boss) is built there and no longer in v2. The order now:
+
+1. The digging that never sticks ✓ 26 December, the town's mole with an animal's body, the roll and the redrawn miner; then every animation of the game judged by strangers.
+2. The strangers' check of every feature of today's game (step 18 comes first now): what is necessary, what is only there, what is forced. It decides what goes into V3.
+3. The new point of the game in a few lines and pictures (4b, the timeline of the first thirty minutes, is a part of it), then the first piece one can play on `v3/`, small steps, a push after each.
+4. The same strangers during the work and at its end.
+
+**What this changes in the list below:** the ores, rigs, better drills, floors by lift, gold rush and prices of v2 are not worked on any more (step 14, #83, #133 and what was left of the tycoon in step 15); the Training Hall's new game and the mole's expeditions (5, 17) wait for the strangers' answer whether V3 needs them.
+
 **How a step ends:** checks good, pushed, a few lines in simple Hebrew, a link that opens right there. While something waits for his word, the next step that doesn't depend on it goes on. A step that is done is ticked here the same day. Nothing is dropped silently: whatever falls away is named at the bottom, with the reason.
 
 ## A. What was asked before and is nearly ready
