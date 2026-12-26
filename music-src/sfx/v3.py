@@ -12,7 +12,7 @@ from ear import guard,meas,edge,LIMIT
 LV=dict(pst=.42,pstB=1,pop=.5,crp=.2,fal=.62,kn=.62,ku=.36,crk=.4,slid=.5,brk=.7,hen=.24,henS=.4,flp=.3,brd=.09,eve=.07)
 HO=dict(pst='always',pstB='blow',pop='often',crp='often',fal='rare',kn='now',ku='now',crk='often',slid='now',brk='blow',hen='often',henS='often',flp='often',brd='always',eve='always')
 # out of v2/sfx.js as they are: the swings, what falls on the ground (a big creature, a small one, the miner himself with his tool), its last cry, knuckles, a bite, the roll, his voice, and the strings of the harp the buried title is played on
-OLD='swL swM swH stomp stR thud tock ratD bruD knk munch roll hurt hurtH note'.split()
+OLD='swL swM swH stomp stR thud tock ratD bruD knk munch roll hurt hurtH note anv'.split()
 LOOP=dict(brd=20,eve=16);PRE=.25   # how long each loop is, seconds; the file holds PRE more of it on both sides, so any piece of exactly that length closes on itself, whatever an MP3 puts in front
 def near(n,t,w=.05):
     """where the blow near t really begins"""

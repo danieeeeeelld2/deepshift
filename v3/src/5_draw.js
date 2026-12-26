@@ -38,7 +38,7 @@ const manAt=()=>[ME.x+(ME.shk?.007*Math.sin(S.T*190):0),.1+ME.y+ME.dig*1.12+ME.k
     if(ME.ball>=0)inPx(()=>MAN.roll(0,0,SCF()*u,{k:ME.ball,D:0,X:0,v:0},{face:1,tool:null,candle:false,shA:.001,nc:S.st==='fall'&&ME.nc}));
     else if(ME.trn){const T=ME.trn,k=clamp(T.t/T.T,0,1),q=T.from*Math.cos(Math.PI*k),m=ease(k),z=T.from>0?m:1-m,hx=lerp(-.52,.52,z),hy=-.84-.05*Math.sin(Math.PI*k),a=lerp(-117,-63,z)*Math.PI/180;const ham=()=>{g.save();g.scale(SZ,SZ);tf(hx-.66*Math.cos(a),hy-.66*Math.sin(a),1,()=>mallet(.66),a);g.restore()};
       ham();inPx(()=>MAN.back(0,0,SZ*u,{q,tool:'none',free:1,L:[-.12+hx*.2,-.5],R:[.12+hx*.2,-.5]}));g.save();g.beginPath();g.rect(-3,-4,6,4-.6*SZ);g.clip();ham();g.restore()}
-    else{const o=manO();if(S.st==='fall'){o.lm=(m,x,y)=>{TT.lm=[m,x,y]};if(ME.mid)o.mid=ME.mid}inPx(()=>MAN.fig(0,0,SCF()*u,o));ME.tip=o.tip}g.restore()},
+    else{const o=manO();if(S.st==='fall'){o.lm=(m,x,y)=>{TT.lm=[m,x,y]}}inPx(()=>MAN.fig(0,0,SCF()*u,o));ME.tip=o.tip}g.restore()},
   man=()=>{const inG=S.st==='cork'||S.st==='gone';g.save();if(ME.dig>0||inG){g.beginPath();g.rect(-20,-20,40,inG?20.17:20.15);if(inG&&ME.fly<1){const h=.07+.13*(1-ME.fly);g.rect(-20,.1,19.64,h);g.rect(.36,.1,20,h)}g.clip()}manF();g.restore();if(ME.dig>.02)mound(ME.x,.115,1.25*Math.min(1,.5+ME.dig),0)};
 const henA=()=>{const[x,y]=henAt();hen(x,y,.74,{f:HN.f,neck:HN.nk,tilt:HN.tl,wing:HN.air?0:HN.wg,fly:HN.air?HN.fly:undefined,legs:HN.lg,beak:HN.bk,eye:HN.eye>.4?'wide':0,up:0})};
 // the mallet by itself: x, y the middle of its head, a the way from the handle's end to the head

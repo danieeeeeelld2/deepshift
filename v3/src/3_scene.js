@@ -71,7 +71,7 @@ const down=id=>{FI.add(id);FT0=S.T;S.touches++;const s=S.st;if(S.film>.6)return;
   if(s==='look'||s==='knock'){if(s==='knock'||S.t>.75)fist();return}
   if(s==='hush'){if(S.t>.2&&S.bk<0){S.bk=.13;ME.hit=.2;ME.hT=.2;ME.a0=ME.ar}return}
   // while he falls a touch moves things on: what one has to look at goes by faster, and whoever has seen it all before is down at once
-  if(s==='fall'){TT.next=1;TT.hy=Math.min(1.4,TT.hy+.6);if(TT.seen&&TT.ph!=='o'&&S.film<=0)fallSkip();return}
+  if(s==='fall'){fallTap();return}
   // high up in the air the whole world waits for him to let go
   if(s==='great'){if(S.gr.wait&&S.t>.2)S.gr.hd=1;return}
   if(low())return;
