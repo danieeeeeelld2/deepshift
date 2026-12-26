@@ -48,7 +48,7 @@ for(let i=0;i<5;i++){{const b=BOX.tree,o=hour(i,b);W.pic('tree_'+(i+1),{w:b[2]-b
   {const b=BOX.pick,o=hour(i,b);W.pic('pick_'+(i+1),{w:b[2]-b[0],h:b[3]-b[1],u:U_.pick},()=>W.put(near(o,()=>[P.FL[0],P.FR[0]].forEach(([x,h,w,l,t,k])=>{const X=x-b[0],Y=-b[1],e=i===4?l+.05*Math.sign(x)*Math.max(0,1-Math.abs(x)/1.6):l;picket(X,Y+.03,h,w,e,t,k);nail2(X+e*.6-.012,Y-.355);nail2(X+e*.25+.014,Y-.125)}))))}}
 /* ---- the earth cut open. The hole itself is drawn live, a free strip stays for it in the middle ---- */
 const EARTH='58,42,36';
-const earth=nm=>{const [x0,y0,x1,y1]=BOX['earth_'+nm],w=x1-x0,h=y1-y0,PX=-x0,CY=.31-y0,X=v=>PX+v,D=v=>CY+v,R=mulb(14),E=[];{const q=mulb(5);for(let x=-1;x<=w+1;x+=.17)E.push(x,CY+(Math.abs(x-PX)<.3?0:(q()-.5)*.035))}
+const earth=nm=>{const [x0,y0,x1,y1]=BOX['earth_'+nm],w=x1-x0,h=y1-y0,PX=-x0,CY=.31-y0,X=v=>PX+v,D=v=>CY+v,R=mulb(14),E=[];{const q=mulb(5);for(let x=-1;x<=w+1;x+=.13){const d=Math.abs(x-PX);E.push(x,CY-.15*ease(clamp((.78-d)/.6,0,1))+(d<.3?0:(q()-.5)*.03))}}
   const pt=[...E,w+1,h+1,-1,h+1],p=PL(pt,1);p.closePath();p._bb=[-1,CY,w+1,h+1];g.save();g.clip(p);
   g.fillStyle=W.lg(0,CY,0,CY+5.2,[[0,'#8f5836'],[.09,'#7d4a30'],[.24,'#65402e'],[.5,'#513529'],[.8,'#412d25'],[1,'#382822']]);g.fillRect(-1,0,w+2,h+1);
   [[.3,.42,.07,'#a5673f',.32],[.86,.3,.12,'#4f2f22',.34],[1.3,.62,.1,'#74492f',.26],[2.1,.34,.15,'#38241d',.4],[2.62,.5,.12,'#5d3d2f',.24],[3.5,.4,.14,'#33221c',.4],[4.15,.6,.12,'#5a3c2e',.2],[5.2,.45,.14,'#2e1f1a',.4],[6.0,.5,.12,'#4d342a',.2]].forEach(([d,t,q,c,a],i)=>{const u=earthWave(-1,w+1,1.3,D(d),31+i*17,.4,q,.5),v=earthWave(-1,w+1,1.1,D(d+t),77+i*13,.4,q*1.4,.5);fl(waveBand(u,v),rgba(c,a))});

@@ -1566,7 +1566,7 @@ const eyeArt=(st,lk)=>{const x=.148,y=.012;
   else if(st==='happy')ln([x-.046,y+.016,x-.004,y-.02,x+.042,y+.012],1.15,EYEC);
   else if(st==='squint')fl(CP([x-.052,y+.012,'c',x-.018,y-.008,x+.022,y-.01,x+.052,y+.008,'c',x+.02,y+.022,x-.018,y+.026]),EYEC);
   else if(st==='ko'){fl(CP([x-.038,y+.012,'c',x,y+.008,x+.038,y+.012,'c',x+.024,y+.034,x-.002,y+.04,x-.026,y+.032]),EYEC);ln([x-.05,y+.012,x,y+.004,x+.048,y+.012],1,EYEC)}
-  else if(st==='wide'){fl(EL(x+(lk?lk[0]*.012:0),y+(lk?lk[1]*.012:0),.048,.062,.08),EYEC);fl(CIR(x+.016+(lk?lk[0]*.016:0),y-.024+(lk?lk[1]*.014:0),.0135),'#f6ead2')}
+  else if(st==='wide'){fl(EL(x+(lk?lk[0]*.016:0),y+(lk?lk[1]*.014:0),.041,.051,.06),EYEC);fl(CIR(x+.014+(lk?lk[0]*.02:0),y-.02+(lk?lk[1]*.018:0),.0145),'#f6ead2')}
   else fl(EL(x+(lk?lk[0]*.02:0),y+(lk?lk[1]*.016:0),.034,.042,.1),EYEC);
   const u=st==='wide'?.016:st==='happy'?-.012:0;ln([x-.036,y+.062+u,x+.002,y+.074+u,x+.04,y+.06+u],.5,WR);
   [[-.058,-.012,-.078,-.022,-.096,-.036],[-.056,.02,-.078,.026,-.096,.038]].forEach(a=>ln(a.map((v,i)=>v+(i%2?y:x)),.45,WR))};
@@ -1578,6 +1578,10 @@ const mouthArt=st=>{if(st==='happy'){const m=CP([.222,.27,'c',.3,.27,.374,.24,'c
 const faceArt=(bc,st)=>{const hp=st==='happy',sq=st==='squint',ko=st==='ko';
   form(FACE,SKIN,[[[-.3,-.3,.5,-.3,.5,-.13,.3,-.112,.1,-.112,-.08,-.12,-.3,-.14],mix(SKIN,SKS,.55),.03]],{sc:SKSH,dx:-.7});
   fl(EL(.165,.118,.05,.028),'rgba(196,96,86,.17)')};
+// his bald head, for when the cap has left it
+const DOME=CP([-.225,-.05,-.246,-.15,-.222,-.262,-.146,-.352,-.03,-.396,.1,-.386,.21,-.334,.286,-.24,.31,-.13,'c',.2,-.09,0,-.08,-.1,-.06]),
+  domeArt=()=>{fl(DOME,celGr(DOME._bb,SKIN,{dx:-.6,dy:1,sc:SKSH}));fl(CP([-.12,-.29,-.05,-.342,.05,-.35,.09,-.33,0,-.318,-.08,-.27]),'rgba(255,238,214,.42)');ln([.13,-.27,.19,-.262,.24,-.236],.45,WR);ln([.15,-.232,.2,-.226,.245,-.204],.45,WR);
+    edge([[-.212,-.03],[-.225,-.05],[-.246,-.15],[-.222,-.262],[-.146,-.352],[-.03,-.396],[.1,-.386],[.21,-.334],[.286,-.24],[.31,-.13]]);[[-.09,-.38,-.12,-.44,-.18,-.45],[-.03,-.393,-.03,-.462,-.075,-.5]].forEach(a=>ln(a,.6,bs(BC,.35)))};
 // what lies over the beard: moustache, nose, eye, brow
 const featArt=(bc,st,lk)=>{const l=bs(bc,.42),mc=bs(bc,.06),hp=st==='happy',sq=st==='squint',ko=st==='ko',M=mnear(MEND[st]);
   eyeArt(st,lk);form(MFAR,bs(bc,.16),[],{sc:bs(bc,.34)});mouthArt(st);form(M,bl(bc,.1),[],{sc:bs(bc,.24)});const [a,b]=MEND[st];ln([.33,.2,.25,.232+b*.1,.17,.286+b*.5,.08+a*.6,.328+b*.85],.5,l);ln([.31,.262,.25,.296+b*.15,.18,.33+b*.5],.45,l);
@@ -1737,17 +1741,18 @@ const fig=(px,py,s,o)=>{const dg0=o.tool==='dagger',P_=charPose(o),f=o.face<0?-1
   const nod=(o.hd||0)+.26*(o.brc||0)+(BP?BP[11]:0)+.27*ko+(G?mw*(-.3*G.ln+.025*Math.sin(2*G.c+.9)):0),hy=HY+br*.006*rs,nk=bendAt(NK[0],NK[1],bd),head=fn=>{g.save();g.translate(nk[0],nk[1]);g.rotate(bd+nod);g.translate(HX-NK[0]+hdx,hy-NK[1]+hdy);g.scale(HS,HS);fn();g.restore()};
   // the beard hangs plumb, however he stands; it trails a little when he runs
   const pl=Math.tan(clamp(ri+bd+nod,-.7,.7))*(1-.3*ga),sw=(BP?BP[16]||0:0)-mw*(.12+.1*Math.sin(2*(G?G.c:0)+1.2)),bend=y=>pl*y+sw*y*(.4+1.4*y),st=o.st?o.st:ko>.5?'ko':effort?'squint':o.happy?'happy':blink?'blink':'open';
-  HC=bs(bc,.42);const beard=()=>BEND('beard'+bc,[-.23,-.15,.38,.62],()=>beardArt(bc),.16,bend);
-  const back=()=>{PT('tuft'+bc,[-.35,-.15,-.06,.2],()=>{form(TUFT,bs(bc,.12),[],{sc:bs(bc,.3)});ln([-.17,-.06,-.21,-.02,-.22,.03],.5,bs(bc,.48))});PT('face'+bc+st,[-.24,-.28,.4,.28],()=>faceArt(bc,st))};
+  HC=bs(bc,.42);const bu=o.bu||0,beard=()=>{if(!bu)return BEND('beard'+bc,[-.23,-.15,.38,.62],()=>beardArt(bc),.16,bend);g.save();g.translate(.1,.15);g.rotate(-2.62*bu+(o.bw||0));g.scale(1,1+.12*bu);g.translate(-.1,-.15);BEND('beard'+bc,[-.23,-.15,.38,.62],()=>beardArt(bc),.16,y=>(o.bw||0)*y*2);g.restore()};
+  const back=()=>{PT('tuft'+bc,[-.35,-.15,-.06,.2],()=>{form(TUFT,bs(bc,.12),[],{sc:bs(bc,.3)});ln([-.17,-.06,-.21,-.02,-.22,.03],.5,bs(bc,.48))});PT('face'+bc+st,[-.24,-.28,.4,.28],()=>faceArt(bc,st));if(o.cp||o.nc)PT('dome',[-.3,-.54,.36,.02],domeArt)};
   const front_=q=>{PT('feat'+bc+st+(o.lk?o.lk.join():''),[-.08,-.27,.54,.42],()=>featArt(bc,st,o.lk));PT('ear',[-.23,-.1,-.04,.13],earArt);
-    const sl=o.st?0:ko;g.save();if(sl){g.translate(.03*sl,.03*sl);g.translate(-.02,-.15);g.rotate(.13*sl);g.translate(.02,.15)}g.translate(CAPX,CAPY);if(o.cp)g.translate(o.cp[0],o.cp[1]);g.rotate(CAPR+(o.cp?o.cp[2]:0));PT('cap'+cap+lg,[-.37,-.46,.54,.02],()=>capArt(cap,lg));
-    if(o.candle!==false&&!q){lglow(LX+.12,LY,o.lampC?.2:.16,o.lampC?o.lampC[1]:'#ffd890',o.lampC?.6:.4);if(o.lampA)lampBeam(LX+.09,LY,1.2+2.4*Math.min(1,o.lampA),.2,o.lampA)}g.restore()};
+    const sl=o.st?0:ko;g.save();if(sl){g.translate(.03*sl,.03*sl);g.translate(-.02,-.15);g.rotate(.13*sl);g.translate(.02,.15)}g.translate(CAPX,CAPY);if(o.cp)g.translate(o.cp[0],o.cp[1]);g.rotate(CAPR+(o.cp?o.cp[2]:0));if(!o.nc)PT('cap'+cap+lg,[-.37,-.46,.54,.02],()=>capArt(cap,lg));
+    if(o.candle!==false&&!o.nc&&!q){lglow(LX+.12,LY,o.lampC?.2:.16,o.lampC?o.lampC[1]:'#ffd890',o.lampC?.6:.4);if(o.lampA)lampBeam(LX+.09,LY,1.2+2.4*Math.min(1,o.lampA),.2,o.lampA)}g.restore()};
   const[S,E]=bone(high?bendAt(-.26,-.5,bd):over?bendAt(-.28,-.5,bd):Sn,N,0);let AR=null;const arm=(t0,op)=>{const r=sleeve(S,E,N,coat,0,op===undefined?.3:op,t0,high?0:over?.3:1,over?.05:0);aN=r[0];AR=r[1]};
   // the arm lies nearest to us, so it comes last; then one lock of the beard falls over its shoulder. of: how far down the arm that lock reaches. Beside him it covers what lies under it; as the hand comes forward the arm slides out from under it
   const th=q=>{const x=q[0]-nk[0],y=q[1]-nk[1],c=Math.cos(bd+nod),n=Math.sin(bd+nod);return[(x*c+y*n-HX+NK[0]-hdx)/HS,(-x*n+y*c-hy+NK[1]-hdy)/HS]};
   if(high){head(()=>{back();beard();front_()});arm(0,.12);lockOver(th(S),th(N),.05,AR,head,()=>{back();beard();front_(1)});toolAll();nearHand()}
   else if(over){head(()=>{back();beard();front_()});arm(0,.2);toolAll();nearHand()}
   else{const of=front?lerp(.085,.55,cov):lerp(.7,.085,ease(clamp((N[0]+.1)/.2,0,1))),all=()=>{back();beard()};if(of>.5){if(front){const w=ease(clamp((cov-.25)/.5,0,1)),a=bendAt(-.245,-.4,bd),c=bendAt(lerp(-.1,-.06,w),lerp(-.4,-.5,w),bd),e=bendAt(lerp(.06,.1,w),lerp(-.42,-.66,w),bd);sleeve(a,c,e,coat,0,.16,0,.6,.1)}arm(0,front?0:.3);head(all)}else{head(all);arm(0,front?.12:.3);lockOver(th(S),th(N),of,AR,head,all)}toolAll();nearHand();head(front_)}
+  if(bu>.45)head(()=>{beard();PT('nose1',[.16,-.14,.56,.24],()=>form(NOSE,SKIN,[],{sc:SKSH,dx:-.4}))});
   K=k0;g.restore()};
 /* ---- the roll: he throws himself forward, goes over his shoulder as a ball, lands on his boots and comes up. k: how much of its time has gone (0..1, a little beyond while he settles).
    Way, time and what it does are the game's and stay as they are; here is only what one sees ---- */
@@ -1857,10 +1862,10 @@ const back=(px,py,s,o)=>{const q=o.q||0,v=o.v||0,sp=o.sp||0,sx=o.sx||1,sy=o.sy||
   // his tool, stuck through the belt, lies across his back over everything
   const tm=o.tm<0,tq=tm?-q:q,u=clamp(tq,0,1),w=clamp(-tq,0,1);g.save();if(tm)g.scale(-1,1);
   if(o.tool==='dagger')[[.17,-.16,-2.15],[-.02,-.15,-1.9]].forEach(([x,y,z])=>tf(lerp(x,-.36,u)+.1*w,y,1,()=>dagger(.31),z+.1*v));
-  else tf(lerp(.17,-.3,u)+.1*w,-.17-.03*v,1,()=>o.tool==='war'?warhammer(.45):pickaxe(.47),lerp(-2.32,-2.16,u)+.5*w+.05*v);
+  else if(o.tool!=='none')tf(lerp(.17,-.3,u)+.1*w,-.17-.03*v,1,()=>o.tool==='war'?warhammer(.45):pickaxe(.47),lerp(-2.32,-2.16,u)+.5*w+.05*v);
   g.restore();K=k0;g.restore()};
 // is: whether a look is his · fig: he stands, walks, works, is beaten · roll: he rolls · back: from behind · steps: how many steps a second he takes at v units a second (his boots stand still on the ground only at exactly that many)
-return{on:1,is:o=>!o.fc&&!o.np&&o.hold!=='hammer',fig,roll:rollFig,back,icon,rollPh,steps:v=>GT(v)[0]}})();
+return{on:1,is:o=>!o.fc&&!o.np&&o.hold!=='hammer',fig,roll:rollFig,back,icon,rollPh,steps:v=>GT(v)[0],cap:()=>PT('cap#6e4e34#ffe9b0',[-.37,-.46,.54,.02],()=>capArt('#6e4e34','#ffe9b0'))}})();
 /*MANEND*/
 function drawMiner(px,py,s,o,V){const ST=V>20?V-20:0;if(V>20)V=2;const PZ=PROS[ST]||PROS[0],P_=charPose(o),D=MD[V],f=o.face<0?-1:1,{tm,sd,mv,ph,br,bob,lean,sqx,sqy,pa,q,effort,blink}=P_;
   g.save();g.translate(px,py);g.scale(s,s);const k0=K;K=s;

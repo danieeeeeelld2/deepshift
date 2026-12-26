@@ -1,16 +1,17 @@
 /* ---- where one looks from, the painted land, and the light of the hour on everything that moves in it.
    The world is counted from the post: x 0 is its middle, y 0 the line where the path begins, one unit is u css px ---- */
-const VER='1',SZ=1.15,BOX={t:[-2.6,-3.2,2.6,4],w:[-8.4,-4.9,8.4,3.2],tree:[-5.1,-4.75,-1,.2],pick:[-.75,-.95,.75,.15],earth_t:[-2.6,.1,2.6,7.4],earth_w:[-8.4,.1,8.4,5.2],sky_t:[-2.6,-5.4,2.6,0],sky_w:[-8.4,-5,8.4,0]};
+const VER='1',SZ=1.15,BOX={t:[-2.6,-3.2,2.6,4],w:[-8.4,-4.9,8.4,3.2],tree:[-5.1,-4.75,-1,.2],pick:[-.75,-.95,.75,.15],earth_t:[-2.6,.1,2.6,7.4],earth_w:[-8.4,.1,8.4,5.2],sky_t:[-2.6,-5.4,2.6,0],sky_w:[-8.4,-5,8.4,0],shaft:[-1.2,.05,1.2,7.4]};
 let u=108,X0=0,Y0=0;const V={nm:'t',cx:-.42,top:4.1};
 function fit(){const wide=SW/SH>.78;u=wide?clamp(SH/6.6,46,200):Math.min(SW/3.6,SH/6.9);V.nm=wide?'w':'t';V.cx=wide?-.45:-.53;V.top=wide?SH/u*.62:SH/u*.53;V.deep=wide?V.top-2.15:V.top-2.05;for(const k in POOL)POOL[k].width=POOL[k].height=1,delete POOL[k];for(const k in KEEP){KEEP[k].width=1;delete KEEP[k]}want()}
 // pictures: fetched one after another, the hour that comes next first, and kept as a canvas of just this screen's sharpness
 const PICT={},KEEP={},fetchP=n=>{if(PICT[n])return PICT[n];const a=PICT[n]={im:new Image(),ok:0};const done=()=>{a.ok=1};a.im.onload=()=>{a.im.decode?a.im.decode().then(done,done):done()};a.im.onerror=()=>{setTimeout(()=>{if(PICT[n]===a)delete PICT[n]},900)};a.im.src='art/'+n+'.webp?v='+VER;return a};
-const boxOf=n=>n.startsWith('land_')?BOX[n[5]]:n.startsWith('sky_')?BOX[n.slice(0,5)]:n.startsWith('tree')?BOX.tree:n.startsWith('pick')?BOX.pick:BOX[n];
-function want(){const h=S.day|0,L=['sky_','land_'].map(k=>k+V.nm+'_'+(h+1)).concat(['tree_'+(h+1),'pick_'+(h+1)]);for(let i=1;i<5;i++)if(h+i<5)L.push('sky_'+V.nm+'_'+(h+1+i),'land_'+V.nm+'_'+(h+1+i),'tree_'+(h+1+i),'pick_'+(h+1+i));L.push('earth_'+V.nm);let n=0;for(const k of L){const a=PICT[k];if(a&&a.ok)continue;if(!a)fetchP(k);if(++n>=4)break}}
+const boxOf=n=>n.startsWith('land_')?BOX[n[5]]:n.startsWith('sky_')?BOX[n.slice(0,5)]:n.startsWith('tree')?BOX.tree:n.startsWith('pick')?BOX.pick:n.startsWith('shaft')?BOX.shaft:BOX[n];
+function want(){const h=S.day|0,L=['sky_','land_'].map(k=>k+V.nm+'_'+(h+1)).concat(['tree_'+(h+1),'pick_'+(h+1)]);for(let i=1;i<5;i++)if(h+i<5)L.push('sky_'+V.nm+'_'+(h+1+i),'land_'+V.nm+'_'+(h+1+i),'tree_'+(h+1+i),'pick_'+(h+1+i));L.push(...DEEP());let n=0;for(const k of L){const a=PICT[k];if(a&&a.ok)continue;if(!a)fetchP(k);if(++n>=4)break}}
 const ready=n=>{const a=PICT[n];return a&&a.ok};
+const DEEP=()=>['earth_'+V.nm,'shaft_d','shaft_l'],deepOk=()=>DEEP().every(k=>KEEP[k]||ready(k));
 // the four pictures of an hour; whether they are there; and the next hour's are painted ahead, one at a time, so that nothing stops when it comes
 const PH=h=>['sky_'+V.nm+'_','land_'+V.nm+'_','tree_','pick_'].map(k=>k+(h+1)),has=h=>PH(h).every(k=>KEEP[k]||ready(k)),
-  ahead=()=>{const h=Math.min(4,Math.ceil(S.dq<1?S.dB:S.day));for(const k of PH(h).concat(PH(Math.min(4,h+1)),h>2?['earth_'+V.nm]:[]))if(!KEEP[k]&&ready(k))return void keep(k)};
+  ahead=()=>{const h=Math.min(4,Math.ceil(S.dq<1?S.dB:S.day));for(const k of PH(h).concat(PH(Math.min(4,h+1)),h>1?DEEP():[]))if(!KEEP[k]&&ready(k))return void keep(k)};
 // what of a picture this screen can ever show, painted once at its own sharpness
 const keep=n=>{let c=KEEP[n];if(c)return c;const a=PICT[n];if(!a||!a.ok)return null;const b=boxOf(n),k=u*dpr,w=SW/u/2+.75,x0=Math.max(b[0],V.cx-w),x1=Math.min(b[2],V.cx+w),q=a.im.naturalWidth/(b[2]-b[0]);c=KEEP[n]=document.createElement('canvas');c.width=Math.ceil((x1-x0)*k);c.height=Math.ceil((b[3]-b[1])*k);c.b=[x0,b[1],x0+c.width/k,b[1]+c.height/k];const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a.im,(x0-b[0])*q,0,(c.width/k)*q,(c.height/k)*q,0,0,c.width,c.height);return c};
 const lay=(n,a)=>{const c=keep(n);if(!c)return false;if(a!==undefined&&a<=0)return true;g.save();if(a<1)g.globalAlpha*=a;g.drawImage(c,c.b[0],c.b[1],c.b[2]-c.b[0],c.b[3]-c.b[1]);g.restore();return true};
