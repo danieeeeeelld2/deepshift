@@ -6,11 +6,13 @@ Daniel, 26 December 2026 (arrived 25 December, about 23:55 UTC). Word for word b
 
 | Step (his section 8) | State |
 |---|---|
-| 0. Finish the step in hand: the valley's light, the miner drawn anew, the mole's language | in work |
-| 1. The timeline of the first thirty minutes, and pictures for whatever isn't drawn yet. **Then his word** | next |
+| 0. Finish the step in hand: the valley's light, the miner drawn anew, the mole's language | light and mole ✓, the miner in work |
+| 1. The timeline of the first thirty minutes, and pictures for whatever isn't drawn yet. **Then his word** | in work |
 | 2. From the first touch on the post to the great view, complete with sound and music, on the Start page (together with the small piece of the first region, step 2 of `V2_WORLD.md`, as one thing) | waits for step 1 |
 | 3. The mechanics and the buildings, a few at a time, each with its own arrival | waits |
 | 4. The regular game begins anew one single time, **only when Daniel has played the opening on the Start page and says it's ready** | waits |
+
+**Said again by voice on 26 December, about 00:47 UTC:** everything of the beginning and its tutorials he wants to open in Deepshift Start, and every time he goes in there it shows the whole beginning, exactly what somebody sees who has just installed the game.
 
 What it settles: the story of the post is the heart of the game (the first of the three questions that went out with the page `world/`). Still open from there: who his boss with the yellow eyes is, and whether a place that has become his stays quiet for good (what he says here, "What he has made his own stays", is about rigs, shortcuts and places he won).
 

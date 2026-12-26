@@ -6,6 +6,8 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 
 ## The opening (his newest message, 26 December, `V2_OPENING.md`), before everything else
 
+- **Everything of the beginning and its tutorials is to be seen in Deepshift Start**, whole, each time he goes in there, exactly what somebody sees who has just installed the game (said again on 26 December).
+- **What is new is shown to him on a page that holds only that** (26 December), under `new/`; see CLAUDE.md. This goes for everything on this list.
 - **First the timeline of the first thirty minutes, with pictures for whatever isn't drawn yet, then his word.** Then the opening from the first touch on the post to the great view, on the Start page, with sound and music; then the mechanics and buildings a few at a time; then the regular game begins anew one single time (copy of the old save, a way back in the settings), only when he says it's ready.
 - **The moment of danger that is still missing** down there. His own idea: all the windows go dark at once, something enormous passes, the lights come back. "Find the best one."
 - **Never planned out:** rooms drawn by hand and put together anew, creatures in other mixes and places; what he has made his own stays; nobody points the way. The test: several fresh players in the same region who do not all do the same in the same order.

@@ -1,0 +1,29 @@
+// The pages under new/: each of them shows one thing of the game and nothing else. They live on the newest v2, so a change there can break them.
+// Opens every one on four phones with real touches: nothing outside the picture, every button does its one thing, nothing of the interface to be seen, no save touched, no error.
+// node v2/tools/new.js [base url]     (without a url it starts a small web server of its own at the root of the repository)
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),ROOT=path.resolve(__dirname,'../..');
+const MINE={'deepshift-next':'{"v2":1,"d":"MINE"}','deepshift-testing':'T','deepshift-sound':'{"s":0.6,"m":0.5}'};
+const PAGES={
+  async mole({p,X,tap,bad,w,h}){const N=()=>p.evaluate(()=>[...document.querySelectorAll('#only .n button')].findIndex(b=>b.classList.contains('on'))+1),bx=await p.evaluate(()=>[...document.querySelectorAll('#only .n button')].map(b=>{const r=b.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}));
+    if(bx.length!==10||!bx.every(b=>b[0]>=0&&b[1]>=0&&b[2]<=w&&b[3]<=h))bad('a number lies outside the picture');
+    await X('window.__say=[];{const f=townSay;townSay=(k,s,T)=>{__say.push([k,s]);f(k,s,T)}}1');
+    for(const j of [0,4,9]){await tap((bx[j][0]+bx[j][2])/2,(bx[j][1]+bx[j][3])/2);await p.waitForTimeout(350);if(await N()!==j+1)bad('number '+(j+1)+' does not light up')}
+    const c=await p.evaluate(()=>{const r=document.getElementById('game').getBoundingClientRect();return r.left+r.width/2});await tap(c,h*.42);await p.waitForTimeout(350);if(await N()!==1)bad('a tap on the picture does not bring the next thought');
+    const s=await X('JSON.stringify(__say)');if(JSON.parse(s).length!==4||!JSON.parse(s).every(q=>q[0]==='mole'))bad('somebody else speaks, or not at every tap: '+s)},
+  async dig({p,X,bad,cdp}){const r=await p.evaluate(()=>{const r=document.querySelector('#only .sl').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,innerWidth,innerHeight]}),bpm=()=>p.evaluate(()=>+document.querySelector('.bpm').textContent),y=r[1]+32,W=r[2]-r[0];
+    if(r[0]<0||r[1]<0||r[2]>r[4]||r[3]>r[5])bad('the slider lies outside the picture');const b0=await bpm(),T=(t,x)=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:t==='touchEnd'?[]:[{x,y}]});
+    await T('touchStart',r[0]+W*.4);for(let i=1;i<=5;i++)await T('touchMove',r[0]+W*(.4+.07*i));await T('touchEnd');const b1=await bpm();if(!(b1>b0+5))bad('the slider does not move: '+b0+' '+b1);
+    await X('window.__n=0;{const f=digLand;digLand=v=>{__n++;f(v)}}1');const t0=Date.now();await p.waitForTimeout(5000);const n=await X('__n')/(Date.now()-t0)*6e4;if(!await X('atWork()'))bad('he does not dig');if(Math.abs(n-b1)>b1*.34)bad('the pace is '+n.toFixed(0)+', the page says '+b1)},
+  async light({p,bad,tap}){const op=()=>p.evaluate(()=>+getComputedStyle(document.getElementById('n')).opacity),B=await p.evaluate(()=>[...document.querySelectorAll('.sw button')].map(b=>{const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}));
+    if(!await p.evaluate(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>6000)))bad('a picture is missing');if(await op()!==1)bad('it does not begin with today');await tap(...B[0]);await p.waitForTimeout(600);if(await op()!==0)bad('"before" does nothing');await tap(...B[1]);await p.waitForTimeout(600);if(await op()!==1)bad('"now" does nothing')}};
+(async()=>{let base=process.argv[2],srv;if(!base){const T={html:'text/html',js:'text/javascript',webp:'image/webp',woff2:'font/woff2',png:'image/png',mp3:'audio/mpeg'};srv=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';if(!f.startsWith(ROOT)||!fs.existsSync(f)){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});await new Promise(k=>srv.listen(0,'127.0.0.1',k));base='http://127.0.0.1:'+srv.address().port+'/'}
+  const br=await chromium.launch();let wrong=0;const there=fs.readdirSync(path.join(ROOT,'new'),{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name);
+  for(const n of there)if(!PAGES[n]){console.log('BAD',n,'has no check in v2/tools/new.js');wrong++}
+  for(const n of Object.keys(PAGES))await Promise.all([[390,844],[390,664],[320,568],[844,390]].map(async([w,h])=>{const ctx=await br.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,hasTouch:true,isMobile:true}),p=await ctx.newPage(),B=[],bad=s=>B.push(s);p.on('pageerror',e=>bad('error: '+e.message));
+    await p.addInitScript(m=>{if(!sessionStorage.x){sessionStorage.x=1;for(const k in m)localStorage.setItem(k,m[k])}},MINE);
+    try{await p.goto(base+'new/'+n+'/');await p.waitForSelector('h1',{timeout:15000});if(n!=='light')await p.waitForSelector('#only h1',{timeout:15000});await p.waitForTimeout(1500);
+      await PAGES[n]({p,X:c=>p.evaluate(c=>__t.X(c),c),tap:(x,y)=>p.touchscreen.tap(x,y),bad,w,h,cdp:await ctx.newCDPSession(p)});
+      const v=await p.evaluate(()=>['hud','panel','mv','rl','tst'].filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).visibility!=='hidden'}));if(v.length)bad('of the game one still sees '+v);
+      const k=await p.evaluate(()=>JSON.stringify(Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]))));if(k!==JSON.stringify(Object.fromEntries(Object.entries(MINE).sort())))bad('a save was touched: '+k)}catch(e){bad(String(e.message).split('\n')[0])}
+    if(B.length){wrong++;console.log('BAD',n,w+'x'+h,B.join(' | '))}else console.log('ok ',n,w+'x'+h);await ctx.close()}));
+  await br.close();if(srv)srv.close();console.log(wrong?wrong+' BAD':'ALL GOOD');process.exit(wrong?1:0)})().catch(e=>{console.error(e);process.exit(1)});

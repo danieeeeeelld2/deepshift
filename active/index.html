@@ -512,7 +512,7 @@ const CURSES=[
 /* ---------- state ---------- */
 const KEY='deepshift-active';// v2's own key: the root game imports 'deepshift-v2' as its old save, so v2 never reads or writes that key. TESTING: see testing/index.html
 // a link such as ?go=mole opens right at one thing, ready to try. It plays on a throwaway game: nothing is read from the browser's saves and nothing is written to them
-const GO=window.STARTING?'new':(/[?&]go=(\w+)/.exec(location.search)||[])[1]||'';// STARTING: see start/index.html
+const GO=window.STARTING||window.ONLY?'new':(/[?&]go=(\w+)/.exec(location.search)||[])[1]||'';// STARTING: see start/index.html. ONLY: a page that shows one thing of the game and nothing else, see new/only.js
 // the head lamp takes the colour of the element worked into the weapon in hand: lens, glow, beam
 const ELC={venom:['#a4ec5e','#5cd02e','105,215,70'],shock:['#d4f2ff','#8fd6f4','160,220,250']};
 const freshMeta=()=>({wpns:{pick:1},inf:{},wlv:{},sk:[],pe:[],bt:null,inv:[],carry:[],rid:0,seen:{},frag:{},gd:{},brew:{},brE:null,ing:{glow:0},ore:[0,0,0,0],gc:{},spl:{},apV:0,gems:0,forge:{steel:0},tv:2,sv:1,bv:1,jpv:1,st:{str:{lv:0,xp:0},agi:{lv:0,xp:0},app:{lv:0,xp:0},end:{lv:0,xp:0}},unl:{str:1,agi:0,app:0,end:0},ck:1,lifts:[1],best:0,runs:0,intro:0,rec:{ore:0,depth:0,gems:0},coins:100,deep:1,at:1,fl:{},mgBest:{},charV:2,cv31:1,cv2:1,eyeV:2,ev2:1,secret:0,fontV:4,fv4:1,cartC:0,cry:{},geo:{},rush:null,rushNext:0,lastT:0,wpn:'pick',wd:{},wn:0,wins:0,tutF:0,tutG:0,ach:{},achD:{},hseen:{},ssrc:{},achC:{},born:Date.now(),elN:0,hallV:0,fseen:{},wv:{},elF:{}});
@@ -2413,7 +2413,7 @@ const PW={q:0,t:0,e:0,h:0,v:0,nb:8,in:0,pw:0},CHT=1,REST=[.08,.13],
 // RG, the ring: ph how far it has closed (it meets the circle at PWG and is gone at 1, then comes a pause until the next one), n which ring this is, tap the last ring that had its tap, ok: that tap was in time, t: seconds of work since the last ring that paid
 RG={ph:0,n:0,tap:-1,ok:0,t:0,t0:0,streak:0,miss:null},PWG=.79;
 // each weapon has its own pace: T = seconds from blow to blow, R = seconds a ring takes to close, G = the pause until the next one, W = timing window (a share of R), x = what a tap in time adds (in handYields), st/cb = streak bonus per hit and its cap
-const PWR={pick:{T:1,R:1.38,G:.55,W:.082,x:7.5,st:.115,cb:1.5,lw:.03},hammer:{T:1.16,R:1.55,G:.7,W:.129,x:17.6,st:0,cb:0,lw:.045,crack:1},dagger:{T:.7,R:.7,G:.3,W:.107,x:4.5,st:.19,cb:1,lw:.022}};
+const PWR={pick:{T:.88,R:1.38,G:.55,W:.082,x:7.5,st:.115,cb:1.5,lw:.03},hammer:{T:1.02,R:1.55,G:.7,W:.129,x:17.6,st:0,cb:0,lw:.045,crack:1},dagger:{T:.62,R:.7,G:.3,W:.107,x:4.5,st:.19,cb:1,lw:.022}};
 const pwr=()=>PWR[M.wpn]||PWR.pick,PWT=()=>pwr().T,PWW=()=>pwr().W*(F&&F.D===1&&(M.pwN||0)<6?1.8:1);// the first six taps may be a little off
 const pwR=ph=>.25+.95*(1-ph);
 function rushOn(v){const r=M.rush;return !!(r&&F&&F.D===r.D&&F.veins[r.i]===v&&Date.now()<r.end)}
@@ -2454,7 +2454,7 @@ function chips(c,n,k=1){const [x,y]=digTip();for(let i=0;i<n;i++)parts.push({x:x
 const digPay=y=>{F.mined+=y;R.cash+=y};
 // a stretch of work at the rock
 function digStep(dt){const v=F.veins[cur],q0=PW.q,T=PWT(),z=(a,b,e)=>q0>a&&q0<b?(b-a)/(b-a+e):0;P.face=v.x>P.x?1:-1;PW.t+=dt;PW.q+=dt/T*(z(REST[0],REST[1],PW.e)||z(DQT[1]-.04,DQT[2],PW.h)||1);
-  if(PW.q>=1){PW.q-=1;P.pow=PW.pw;PW.pw=0;digLand(v);PW.e=--PW.nb>0?rand(-.02,.06):.4;PW.h=rand(-.03,.05);PW.v=clamp(PW.v+pick([-1,1])*rand(.5,1.3),-1,1);if(PW.nb<1)PW.nb=7+Math.random()*3|0}
+  if(PW.q>=1){PW.q-=1;P.pow=PW.pw;PW.pw=0;digLand(v);PW.e=--PW.nb>0?rand(-.02,.045):.33;PW.h=rand(-.03,.05);PW.v=clamp(PW.v+pick([-1,1])*rand(.5,1.3),-1,1);if(PW.nb<1)PW.nb=7+Math.random()*3|0}
   const q=PW.q;if(q0<DQT[0]&&q>=DQT[0]&&PW.in)digLump(v,P.pow?3:1);if(q>DQT[0]+.03&&q<.9)PW.in=0;if(q>DQT[0]+.1)P.pow=0;ringStep(dt)}
 function ringStep(dt){const p=pwr();RG.t+=dt;RG.ph+=dt/p.R;if(RG.ph>=1+p.G/p.R){RG.ph=0;RG.n++}
   if(!M.pwTold&&F.D===1&&RG.n&&RG.ph>.1&&!SAY){M.pwTold=1;mSay('Tap when the ring meets the circle.',5)}}
@@ -6187,7 +6187,7 @@ function update(dt){
     if(atWork()&&cur<100){if(PW.q<0)digFrom(.2);digStep(dt)}
     else if(atWork()){const c=F.chunk;PW.q=-1;PW.in=0;P.swingT+=dt;P.face=c.x>P.x?1:-1;if(P.swingT>=CHT){P.swingT-=CHT;mineChunk(c)}}
     // he comes to the rock with the tool on his shoulder: the first blow starts from there
-    else{P.swingT=CHT*.26;digFrom(DQT[1]-.44/PWT(),P.mv?0:PW.t+dt)}
+    else{P.swingT=CHT*.26;digFrom(Math.max(.2,DQT[1]-.44/PWT()),P.mv?0:PW.t+dt)}
   }
   HSHK=Math.max(0,HSHK-dt);if(F&&F.crk&&(F.crk.t+=dt)>.9)F.crk=null;fxTick(dt);
   // while he walks, the picture leads a little to the side where a creature is: he sees it before it sees him
@@ -10377,7 +10377,7 @@ function tMenu(){const box=document.createElement('div');box.id='tmenu';box.clas
   document.body.appendChild(box);
   const t=document.createElement('button');t.id='tst';t.className='card';t.textContent='Test';t.onclick=()=>{box.style.display=box.style.display==='none'?'grid':'none'};$('hr').appendChild(t);
   const st=document.createElement('style');st.textContent='#tst{pointer-events:auto;font:700 17px/1 var(--tf);padding:4px 10px;min-height:40px}@media (orientation:portrait) and (max-width:759px){#tst{position:absolute;right:max(8px,env(safe-area-inset-right));top:calc(100% + 6px)}}#tmenu{position:fixed;z-index:9;left:10px;top:calc(env(safe-area-inset-top) + 70px);width:min(340px,calc(100% - 86px));max-height:calc(100% - 150px);overflow:auto;padding:26px 22px 20px;gap:6px;grid-template-columns:1fr 1fr}@media (orientation:landscape){#tmenu{left:50%;transform:translateX(-50%);width:min(600px,calc(100% - 24px));max-height:calc(100% - 100px);top:calc(env(safe-area-inset-top) + 60px);grid-template-columns:1fr 1fr 1fr}}#tmenu .btn{min-height:44px;font-size:17px;line-height:1.05;padding:6px 8px}#tmenu .tmh{grid-column:1/-1;font:700 19px/1.1 var(--tf);margin-top:4px}';document.head.appendChild(st)}
-if(location.search.includes('test'))window.__t={tUnlock,tBuild,TBUILDS,tWake,tMine,get M(){return M},get R(){return R},get F(){return F},get P(){return P},startRun,endFloor,nextFloor,goUp,enterHall,leaveHall,hallFill,hallEmpty,hallLay,get HALL(){return HALL},get HC(){return HC},get JPG(){return JPG},floorCost,sealed,gdSkulls,wakeGd,canBuy,exitMini,act,enterRoom,openMini,get allRate(){return allRate()},handYield,floorRate,dirty(){rDirty=true},get TI(){return TI},get APL(){return APL},get room(){return room},get mg(){return mg},setCash:v=>{R.cash=v},tapWorld,get cur(){return cur},get scene(){return scene},get camX(){return camX},get GY(){return GY},get U(){return U},leaveRoom,X:c=>eval(c),get FT(){return FT},startFight,curW,EN,get A(){return A},step(n,dt){for(let i=0;i<n&&FT;i++)fightUpd(dt||1/60)},press:c=>aPress(c),rel:c=>aRel(c),snapCam(){const l=worldLen();camX=l<=VW?(l-VW)/2:clamp(P.x-VW/2,0,l-VW)}};
+if(window.ONLY||location.search.includes('test'))window.__t={tUnlock,tBuild,TBUILDS,tWake,tMine,get M(){return M},get R(){return R},get F(){return F},get P(){return P},startRun,endFloor,nextFloor,goUp,enterHall,leaveHall,hallFill,hallEmpty,hallLay,get HALL(){return HALL},get HC(){return HC},get JPG(){return JPG},floorCost,sealed,gdSkulls,wakeGd,canBuy,exitMini,act,enterRoom,openMini,get allRate(){return allRate()},handYield,floorRate,dirty(){rDirty=true},get TI(){return TI},get APL(){return APL},get room(){return room},get mg(){return mg},setCash:v=>{R.cash=v},tapWorld,get cur(){return cur},get scene(){return scene},get camX(){return camX},get GY(){return GY},get U(){return U},leaveRoom,X:c=>eval(c),get FT(){return FT},startFight,curW,EN,get A(){return A},step(n,dt){for(let i=0;i<n&&FT;i++)fightUpd(dt||1/60)},press:c=>aPress(c),rel:c=>aRel(c),snapCam(){const l=worldLen();camX=l<=VW?(l-VW)/2:clamp(P.x-VW/2,0,l-VW)}};
 /* =====================================================================================
    ACTIVE COMBAT (deepshift/active/): only the fights, so they can be tuned before they go into v2.
    One floor. The miner runs left and right, strikes, rolls, and fights with everything v2 has: three

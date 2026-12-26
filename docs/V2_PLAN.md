@@ -21,7 +21,7 @@ This page is that plan: what comes after what, and where every earlier request h
 | | Step | State |
 |---|---|---|
 | 4 | One page: the drawn map of the first region with its mood, the light of a few regions side by side, two or three unusual fighting places, the ways in and out, what becomes of rigs, lift and floors. **Then his word** | ✓ shown 25 December (`world/`). His word came with the message about the opening (26 December): the fence post that comes back up is the heart of it, and the opening is built together with the first piece of the region |
-| 4b | The first thirty minutes as a simple timeline: what happens, what's new, what he feels; no stretch where nothing happens, no moment where too much does; the moment of danger that is still missing; how each house arrives and what it is before that; pictures for whatever isn't drawn yet. **Then his word** (`V2_OPENING.md` §8.1) | next, right after the step in hand (light, miner, mole) |
+| 4b | The first thirty minutes as a simple timeline: what happens, what's new, what he feels; no stretch where nothing happens, no moment where too much does; the moment of danger that is still missing; how each house arrives and what it is before that; pictures for whatever isn't drawn yet. **Then his word** (`V2_OPENING.md` §8.1) | in work since 26 December |
 
 ## C. While he looks at it: earlier requests that the new world doesn't touch
 
