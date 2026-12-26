@@ -9,8 +9,8 @@ This page is that plan: what comes after what, and where every earlier request h
 **Since 26 December, 01:05 UTC, there is a Deepshift V3** (`V3.md`): the game without the rigs and the tycoon, on a page of its own (`v3/`). What this page calls D to F (the opening, the first region, the build, the houses, the boss) is built there and no longer in v2. The order now:
 
 1. The digging that never sticks ✓ 26 December, the town's mole with an animal's body and a gentler voice ✓ 26 December, the roll and the redrawn miner ✓ 26 December (page `new/miner/`, before and now); then every animation of the game judged by strangers, the keepers and the people of the valley first.
-2. The strangers' check of every feature of today's game (step 18 comes first now): what is necessary, what is only there, what is forced. It decides what goes into V3.
-3. The new point of the game in a few lines and pictures (4b, the timeline of the first thirty minutes, is a part of it), then the first piece one can play on `v3/`, small steps, a push after each.
+2. The strangers' check of every feature of today's game (step 18 comes first now): what is necessary, what is only there, what is forced. It decides what goes into V3. ✓ 26 December (table in `V3.md`)
+3. The new point of the game in a few lines and pictures (4b, the timeline of the first thirty minutes, is a part of it), ✓ 26 December; then the first piece one can play on `v3/`, small steps, a push after each: the first minute ✓, the fall ✓, the gallery with the wall and the great view ✓ (all 26 December), the moment of danger, the first corner of the Hundred Windows.
 4. The same strangers during the work and at its end.
 
 **What this changes in the list below:** the ores, rigs, better drills, floors by lift, gold rush and prices of v2 are not worked on any more (step 14, #83, #133 and what was left of the tycoon in step 15); the Training Hall's new game and the mole's expeditions (5, 17) wait for the strangers' answer whether V3 needs them.

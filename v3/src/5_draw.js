@@ -35,10 +35,10 @@ const manO=()=>{const busy=BL||CH>0||S.st==='great'&&S.t<.68,kl=ME.kl,o={tool:ME
   return o};
 const manAt=()=>[ME.x+(ME.shk?.007*Math.sin(S.T*190):0),.1+ME.y+ME.dig*1.12+ME.kl*KND*SZ],
   manF=()=>{const[x,y]=manAt();g.save();g.translate(x,y);if(ME.rot){const c=.6*SCF()/SZ;g.translate(0,-c);g.rotate(ME.rot);g.translate(0,c)}const q=ME.sq*(ME.ko>.5||ME.kl>.5?.7:1);g.scale(1+q*.55,1-q);
-    if(ME.ball>=0)inPx(()=>MAN.roll(0,0,SCF()*u,{k:ME.ball,D:0,X:0,v:0},{face:1,tool:null,candle:false,shA:.001,nc:S.st==='fall'&&ME.nc}));
+    if(ME.ball>=0)inPx(()=>MAN.roll(0,0,SCF()*u,{k:ME.ball,D:0,X:0,v:0},{face:1,tool:S.st==='gal'?'pick':null,candle:false,shA:.001,nc:S.st==='fall'&&ME.nc}));
     else if(ME.trn){const T=ME.trn,k=clamp(T.t/T.T,0,1),q=T.from*Math.cos(Math.PI*k),m=ease(k),z=T.from>0?m:1-m,hx=lerp(-.52,.52,z),hy=-.84-.05*Math.sin(Math.PI*k),a=lerp(-117,-63,z)*Math.PI/180;const ham=()=>{g.save();g.scale(SZ,SZ);tf(hx-.66*Math.cos(a),hy-.66*Math.sin(a),1,()=>mallet(.66),a);g.restore()};
       ham();inPx(()=>MAN.back(0,0,SZ*u,{q,tool:'none',free:1,L:[-.12+hx*.2,-.5],R:[.12+hx*.2,-.5]}));g.save();g.beginPath();g.rect(-3,-4,6,4-.6*SZ);g.clip();ham();g.restore()}
-    else{const o=manO();if(S.st==='fall'){o.lm=(m,x,y)=>{TT.lm=[m,x,y]}}inPx(()=>MAN.fig(0,0,SCF()*u,o));ME.tip=o.tip}g.restore()},
+    else{const o=manO();if(S.st==='fall'||S.st==='gal'){o.lm=(m,x,y)=>{TT.lm=[m,x,y]}}inPx(()=>MAN.fig(0,0,SCF()*u,o));ME.tip=o.tip}g.restore()},
   man=()=>{const inG=S.st==='cork'||S.st==='gone';g.save();if(ME.dig>0||inG){g.beginPath();g.rect(-20,-20,40,inG?20.17:20.15);if(inG&&ME.fly<1){const h=.07+.13*(1-ME.fly);g.rect(-20,.1,19.64,h);g.rect(.36,.1,20,h)}g.clip()}manF();g.restore();if(ME.dig>.02)mound(ME.x,.115,1.25*Math.min(1,.5+ME.dig),0)};
 const henA=()=>{const[x,y]=henAt();hen(x,y,.74,{f:HN.f,neck:HN.nk,tilt:HN.tl,wing:HN.air?0:HN.wg,fly:HN.air?HN.fly:undefined,legs:HN.lg,beak:HN.bk,eye:HN.eye>.4?'wide':0,up:0})};
 // the mallet by itself: x, y the middle of its head, a the way from the handle's end to the head
@@ -97,7 +97,7 @@ const cropA=()=>{const w=SW/u/2+.6;for(const q of CROP){if(Math.abs(q.x+q.dx-V.c
 const SUN=[[.24,'#fff1c8'],[.185,'#fffbe6'],[.18,'#fffef4'],[.21,'#fffbe4'],[.33,'#ffe2a0']];
 const sunA=()=>{const H=hourL(),i=Math.min(3,S.day|0),f=S.day-i,r=lerp(SUN[i][0],SUN[i+1][0],f),[x,y]=H.sun,c=mix(SUN[i][1],SUN[i+1][1],f);const q=g.createRadialGradient(x,y,r*.6,x,y,r*3.4);q.addColorStop(0,'!'+rgba(c,.6));q.addColorStop(.4,'!'+rgba(c,.22));q.addColorStop(1,rgba(c,0));g.fillStyle=q;g.fillRect(x-r*3.4,y-r*3.4,r*6.8,r*6.8);g.fillStyle='!'+c;g.fill(CIR(x,y,r))};
 const CR_=[.018,.024,.03,.037,.045,.056];
-const draw=()=>{if(S.st==='fall')return fallDraw();const d=S.day,i=Math.min(4,d|0),f=d-i,nm=V.nm,ok=has(i);g=cx0;K=u;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(!ok){g.fillStyle='#180e08';g.fillRect(0,0,SW,SH);return}
+const draw=()=>{if(S.st==='fall')return fallDraw();if(S.st==='gal')return galDraw();const d=S.day,i=Math.min(4,d|0),f=d-i,nm=V.nm,ok=has(i);g=cx0;K=u;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(!ok){g.fillStyle='#180e08';g.fillRect(0,0,SW,SH);return}
   // where one stands: the ground line slides up once the ground has opened; when it gets quiet one leans in
   const top=V.top-V.deep*S.pan+S.up;g.save();g.translate(SW/2+S.sx*u,(top+S.sy)*u);g.scale(u,u);g.translate(-V.cx-S.cx,0);if(S.zm!==1){g.translate(-.2,.1);g.scale(S.zm,S.zm);g.translate(.2,-.1)}
   const two=(k,w)=>{const a=lay(k+(w?nm+'_':'')+(i+1));if(f>0)lay(k+(w?nm+'_':'')+(i+2),f);return a};

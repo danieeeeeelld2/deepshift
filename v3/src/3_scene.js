@@ -67,7 +67,7 @@ const hurry=()=>{const n=S.n+1;if(S.way.startsWith('stool')){ME.dang=ME.ko=ME.fl
 
 /* ---- a touch ---- */
 const stuck=()=>S.st==='tower'&&S.hits>2;
-const down=id=>{FI.add(id);FT0=S.T;S.touches++;const s=S.st;if(S.film>.6)return;
+const down=(id,x,y)=>{if(S.st==='gal')return galDown(id,x,y);FI.add(id);FT0=S.T;S.touches++;const s=S.st;if(S.film>.6)return;
   if(s==='look'||s==='knock'){if(s==='knock'||S.t>.75)fist();return}
   if(s==='hush'){if(S.t>.2&&S.bk<0){S.bk=.13;ME.hit=.2;ME.hT=.2;ME.a0=ME.ar}return}
   // while he falls a touch moves things on: what one has to look at goes by faster, and whoever has seen it all before is down at once
@@ -83,11 +83,11 @@ const down=id=>{FI.add(id);FT0=S.T;S.touches++;const s=S.st;if(S.film>.6)return;
   if(s==='tower'&&ME.gd<.035){if(BL)BL.next=1;else QU=1;return}
   strike(0)};
 // a finger the phone takes away strikes no blow
-const drop=id=>{FI.delete(id);if(!FI.size){CH=0;ME.rdy=.3;if(S.gr)S.gr.hd=0}};
-const lift=id=>{FI.delete(id);if(FI.size)return;if(S.st==='great'){if(S.gr.wait&&S.gr.hd)S.gr.go=1;return}if(CH>0){const k=clamp((CH-.12)/.62,0,1);CH=0;if(S.st==='tower'&&k>.55)return great();if(k>.12&&!stuck()&&(S.st==='drive'||S.st==='tower'||S.st==='in'))strike(Math.max(.2,k));else ME.rdy=.4}};
+const drop=id=>{if(S.st==='gal')return galUp(id);FI.delete(id);if(!FI.size){CH=0;ME.rdy=.3;if(S.gr)S.gr.hd=0}};
+const lift=id=>{if(S.st==='gal')return galUp(id);FI.delete(id);if(FI.size)return;if(S.st==='great'){if(S.gr.wait&&S.gr.hd)S.gr.go=1;return}if(CH>0){const k=clamp((CH-.12)/.62,0,1);CH=0;if(S.st==='tower'&&k>.55)return great();if(k>.12&&!stuck()&&(S.st==='drive'||S.st==='tower'||S.st==='in'))strike(Math.max(.2,k));else ME.rdy=.4}};
 
 /* ---- the clock of everything ---- */
-const step=dt=>{S.T+=dt;if(S.hs>0){S.hs-=dt;return}S.d=dt;S.t+=dt;if(S.st==='fall'){S.sh*=Math.exp(-dt*13);S.sa+=dt*61;S.sx=S.sh*Math.sin(S.sa);S.sy=S.sh*.8*Math.sin(S.sa*1.31+1);return fallStep(dt)}
+const step=dt=>{S.T+=dt;if(S.hs>0){S.hs-=dt;return}S.d=dt;S.t+=dt;if(S.st==='fall'){S.sh*=Math.exp(-dt*13);S.sa+=dt*61;S.sx=S.sh*Math.sin(S.sa);S.sy=S.sh*.8*Math.sin(S.sa*1.31+1);return fallStep(dt)}if(S.st==='gal'){S.sh*=Math.exp(-dt*13);S.sa+=dt*61;S.sx=S.sh*Math.sin(S.sa);S.sy=S.sh*.8*Math.sin(S.sa*1.31+1);return galStep(dt)}
   // while he hangs up there everything else nearly stands still
   {const w=S.st==='great'&&S.gr.wait&&S.t>=.3;S.slo+=((w?.07:1)-S.slo)*Math.min(1,dt*(w?22:40))}const ds=dt*S.slo;
   if(S.dq<1&&has(Math.floor(S.day))&&has(Math.min(4,Math.floor(S.day)+1))&&has(Math.ceil(S.dB))){S.dq=Math.min(1,S.dq+dt/S.dT);S.day=lerp(S.dA,S.dB,ease(S.dq));if(S.dq===1)want()}

@@ -1,0 +1,2 @@
+// the edge of the hollow he lands in, from the ground on the left over the shaft and the roof to the rock on the right (x, y in the units of the fights; the painter v3/paint/fallen.js cuts the rock along the same line)
+const CAVE=[.62,.3,.5,-.5,.74,-1.3,.58,-2.2,.86,-3.0,1.16,-3.7,1.62,-4.3,1.8,-5.0,1.7,-5.9,1.84,-6.9,1.72,-7.9,1.8,-9.9,3.26,-9.9,3.3,-8.6,3.16,-7.5,3.32,-6.5,3.2,-5.6,3.42,-4.95,4.0,-4.84,4.75,-5.15,5.5,-5.8,6.1,-6.7,6.6,-7.8,6.9,-9.0,7.0,-9.9,16.2,-9.9,16.0,-8.4,15.6,-7.1,15.75,-5.8,15.35,-4.6,15.5,-3.4,15.2,-2.3,15.3,-1.2,15.05,-.4,15.1,.3];

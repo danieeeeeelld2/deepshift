@@ -6,5 +6,5 @@ f=sys.argv[1];q=int(sys.argv[2]) if len(sys.argv)>2 else 80;os.makedirs('v3/art'
 for p in sorted(glob.glob(f+'/*.png')):
     n=os.path.basename(p)[:-4];im=Image.open(p).convert('RGBA')
     sky=n.startswith('sky');im=im.convert('RGB') if sky else im
-    o='v3/art/'+n+'.webp';im.save(o,'WEBP',**(dict(lossless=True) if sky else dict(quality=q,alpha_quality=85)),method=6);T+=os.path.getsize(o);print(n,im.size,os.path.getsize(o)//1024,'KB')
+    o='v3/art/'+n+'.webp';im.save(o,'WEBP',**(dict(lossless=True) if sky else dict(quality=min(q,78),alpha_quality=70) if n=='view_lit' else dict(quality=q,alpha_quality=85)),method=6);T+=os.path.getsize(o);print(n,im.size,os.path.getsize(o)//1024,'KB')
 print('all',T//1024,'KB')

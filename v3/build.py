@@ -12,7 +12,7 @@ rep("const KEY=window.TESTING?'deepshift-testing':'deepshift-next'","const KEY='
 rep('<title>Deepshift v2</title>','<title>Deepshift V3</title>')
 rep('<link rel="manifest" href="manifest.webmanifest">\n','')
 rep('<meta name="apple-mobile-web-app-title" content="Deepshift v2">','<meta name="apple-mobile-web-app-title" content="Deepshift V3">')
-rep("s.src='sfx.js?v=18'","s.src='sfx.js?v=4'")
+rep("s.src='sfx.js?v=18'","s.src='sfx.js?v=5'")
 rep("{f:'music/","{f:'../v2/music/",3)
 line=re.search(r"setInterval\(save,4000\);addEventListener\('pagehide',save\);[^\n]*\n",src).group(0)
 rep(line,'')
