@@ -14,12 +14,12 @@ So `start/` is what somebody sees who has just installed the game: **each time i
 |---|---|
 | 1. The opening: the post that comes back up, the fall past the name of the game, the old gallery and its wall, the great view | done 26 December, plays at every entry |
 | 2. The way from there into the game: the people up there have heard the bang and let the lift down for him; it takes him up past the sleeper, and in the dark the new game begins in the lift house, from zero | done 26 December |
-| 3. The mechanics and the houses, one after another, each with an arrival of its own | next |
+| 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December; the other houses are open as they always were until their turn comes |
 | 4. The moment of danger in the great view, with the village's lullaby | after that (chosen by four readers: the lights go out, an eye opens, the village plays him back to sleep) |
 | 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | in turn with 3 and 4 |
 | 6. The regular game begins anew one single time with this opening | only on his word |
 
-**Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house).
+**Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back).
 
 ## It has to run smoothly on his phone (26 December)
 
@@ -52,6 +52,54 @@ One sentence: the lift man has heard the crash and lets the cage down on all the
 - Up there the lift man says three things: that the whole street heard the bang, that this was all the rope he has and from now on it goes down floor by floor, and that the brass 1 takes him down. On floor 1 the miner says what he wants: "A whole village, under my garden! I'm going back down there." That is his reason to go down for the whole game, and nobody else had to give it to him.
 - It waits for as long as he likes; now and then somebody above tugs at the rope. A blow at it makes it ring. A touch on the way up makes the way short.
 - Open question for Daniel, later: should Start go on into v2 as it is, or into V3 without the tycoon, which stands since the evening of 26 December? (It is one word in `start/index.html`: `window.V3GAME=1` beside `STARTING`.) Until he says so: v2 from zero.
+
+## The mechanics and the houses, one after another (step 3)
+
+**The idea.** Since the mine went quiet the whole street has fallen asleep in the middle of what it was doing. Everybody is seen asleep where they stood; nothing is locked, nothing has a question mark on it. The lift man is awake, because his rope moved. Each of them sleeps through any noise, but not through the one small thing that is theirs, so whatever wakes them says what their house is for: the smith wakes over iron on his anvil. Which house comes first depends on what the player does, never on a clock or a list, and at most one house arrives each time he comes up.
+
+It is built one house at a time, each with a push of its own; a house whose turn has not come yet is open as it always was.
+
+| When, after the opening | What happens | What is new |
+|---|---|---|
+| 0:00 | The lift man, two lines; the brass 1 takes him down. | the lift |
+| from 0:30 | Floor 1: he digs, the ring, the first machine. | digging |
+| about 1:30 to 4:00 | Floor 2; there the first rat comes to him by itself. | the ladder, a fight |
+| about 4:00 to 8:00 | **Floor 3: the rock is harder than his pickaxe.** First one point curls up, then the other. | something he can't do yet |
+| right after it | Up with the lift, a moustache of iron under his nose. The lift man says who can help, "if you can wake him". In the valley one hears the snoring first. | **the Forge** |
+| then | Down again: the same rock gives way. | sharpening is worth something |
+
+(The minutes are those of `v2/tools/sim.js` for a player who digs most of the time.)
+
+### The Forge (29 December)
+
+One sentence: the smith has fallen asleep on his feet in the middle of a blow, because nobody has brought him iron since the mine went quiet, and a hen nests on his hammer; when the miner knocks on the anvil with his bent pickaxe, the blow that has been waiting comes down, and so the two of them get it straight, one knock and one blow at a time, until the sparks set fire to the straw that fell off the hammer; that wakes the smith, he puts the fire where it belongs, into his hearth, and finds a pickaxe that somebody has done very well.
+
+- **On floor 3** (`BND` in `v2/index.html`): each point curls while it stands on the rock, in full view; he looks at it, tosses the pickaxe round, uses the other one, and that one goes the same way. He sighs, lays it on his shoulder and says "This pickaxe needs a smith." From then on he strikes no rock with it. No dead end: he can walk off in the middle of it, he can still fight with it, the lift is free and so is the mending.
+- **In the lift house** he holds it upright before him, and it lies right under his nose: "Is that a pickaxe, or a moustache?"
+- **At the anvil** (`FZ`, the block between `/*SLEEP*/` and `/*SLEEPEND*/`): "Put it on the anvil" begins it. The first knock comes by itself; whenever it is his turn again the button says so ("Again!", "Once more!"), and a touch anywhere is a knock at that very moment (without a touch he goes on after four and a half seconds). First blow: the hen is off, her nest slides after her, one point is straight. Second: the other one is only half straight, he shakes his head over it, and a spark hops off the bald head into the straw. Third: straight, and the straw burns. The miner shrinks back from it, the smith wakes with a start. "Who did this? That's good work!", and he looks at the hammer in his own hand. The whole of it takes twelve seconds with an ordinary player.
+- **What stays:** the first sharpening is his present, so the very rock that bent the pickaxe gives way now. The hen sits by the warm hearth until he goes into a house. From then on the Forge is the ordinary Forge.
+- Links: `start/?go=rock` (two steps before the first hard rock) and `start/?go=smith` (in the valley, the bent pickaxe on his back). Test: `node start/tools/smith.js`.
+- v2 and V3 by themselves know nothing of it: there the smith is awake (`M.slp` is only set while `window.STARTING`).
+
+**What strangers said** (new people each time, strips of pictures without a word; out of 10):
+
+| | understood without a word | drawing | fun |
+|---|---|---|---|
+| The hard rock, first round (three) | 7, 6, 6 | 7, 7, 6 | 6, 5, 4 |
+| second round (three) | 9, 9, 9 | 8, 8, 8 | 7, 7, 7 |
+| third round (two) | 9, 9 | 7, 7 | 7, 6 |
+| The smith, first round (three) | 9, 8, 8 | 8, 8, 8 | 9, 8, 8 |
+| second round (three) | 8, 8, 8 | 8, 8, 8 | 8, 9, 9 |
+| third round (two) | 8, 8 | 8, 8 | 9, 8 |
+
+Told right without a word by everybody from the second round on; creepy to nobody; "for everybody", not for small children. Best, leave alone: the nest as the one thing that carries the whole story, the smith who does perfect work in his sleep with a hen on his hammer, the moustache. What they taught, for the next houses:
+
+- A reason for every blow has to be SEEN: with half the iron behind a beard and only a slight kink left nobody knew why there was a third one.
+- In a scene about a sleeper every shut or squeezed eye reads as sleep. Surprise, pride and a grin need open eyes.
+- A joke in words needs its picture at the very same moment: the bent iron right under his nose.
+- What promises something has to keep it or go: a crate of dynamite beside flying sparks, a pale sack behind a white hen that looked like a giant egg.
+- Whoever could notice something, notices it: the miner shrinks back from the fire, the cat on the roof raises its head.
+- When it is the player's turn the game has to say so.
 
 ## The first thirty minutes, as they were drawn up on 26 December
 

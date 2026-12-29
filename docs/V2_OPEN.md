@@ -6,7 +6,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 
 ## His newest words (26 December)
 
-- **Deepshift Start** (about 15:10 UTC, word for word in `START.md`): every time he opens it the whole animation of the beginning, and after it the showing of all the game's mechanics, tutorial and all, as somebody sees it who installs the game from the App Store for the first time. The opening and the way into the game stand; **the mechanics and the houses one after another are open.**
+- **Deepshift Start** (about 15:10 UTC, word for word in `START.md`): every time he opens it the whole animation of the beginning, and after it the showing of all the game's mechanics, tutorial and all, as somebody sees it who installs the game from the App Store for the first time. The opening and the way into the game stand; of the mechanics and the houses, which come one after another, the first one stands since 29 December (the Forge); **the other houses are open.**
 - **One link that shows the whole** (about 16:15 UTC, Hebrew: not only short separate pieces behind separate links): from 26 December, evening, that is Deepshift V3, the whole game from the first moment. Pages with only one new thing stay for what is new.
 - **Start has to run smoothly on his phone** (about 16:05 UTC, `START.md`): made three to eight times lighter on 26 December; whether it is smooth now only he can say.
 - **Deepshift V3** (about 15:10 UTC, `V3.md`): a version like v2 with only the tycoon mechanic taken out. It stands since the evening of 26 December and can be played from beginning to end. The same evening strangers judged each of its features (necessary, only there, forced? does the build matter?) and, in three rounds, its two new animations, which were drawn again after what they said; all of it stands in `V3.md`. Open: what they call forced waits for Daniel's word, because he said "that's all".
@@ -17,7 +17,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 ## The opening (26 December, `V2_OPENING.md`): the heart of Deepshift Start
 
 - **What is new is shown to him on a page that holds only that** (26 December), under `new/`; see CLAUDE.md. This goes for everything on this list.
-- **The mechanics and buildings a few at a time** in Start, each with its own arrival; then the regular game begins anew one single time (copy of the old save, a way back in the settings), only when he says it's ready.
+- **The mechanics and buildings a few at a time** in Start, each with its own arrival (the Forge ✓ 29 December; potions, Museum, Vault, Training Hall, mole's house still to come); then the regular game begins anew one single time (copy of the old save, a way back in the settings), only when he says it's ready.
 - **The moment of danger that is still missing** down there. His own idea: all the windows go dark at once, something enormous passes, the lights come back. "Find the best one."
 - **Never planned out:** rooms drawn by hand and put together anew, creatures in other mixes and places; what he has made his own stays; nobody points the way. The test: several fresh players in the same region who do not all do the same in the same order.
 - **Every world a meal, not a snack:** length out of depth, a second visit that is worth it.
@@ -96,7 +96,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 - The buildings: Training Hall, Forge (the fire as its heart, a massive chimney black with soot) and the Vault (today it looks like a chess rook) are redesigned from their architecture; Potions, the mole's house and the Sacrifice Machine get the same test with covered signs.
 - The Sacrifice Machine has no use: three relics of one rarity for a chance at one of the next, and lifting a curse for two Epic ones or better, were asked for. Until then it promises something that isn't there; so does the Mole Den.
 - The complete list of the game, each thing alone and in pairs: what could go unnoticed isn't part of the game.
-- Eight houses stand open from the first minute: one new thing at a time, when he first needs it. (The Start page is for this work.)
+- Eight houses stand open from the first minute: one new thing at a time, when he first needs it. (The Start page is for this work; there the Forge sleeps until he needs it, since 29 December.)
 - Every animation once more: townspeople, chickens, cat, birds, signs, and how the miner walks. A little more texture on things, like drawn by hand.
 
 ## The mole's expeditions (Part 6)
