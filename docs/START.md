@@ -76,7 +76,7 @@ One sentence: the smith has fallen asleep on his feet in the middle of a blow, b
 
 - **On floor 3** (`BND` in `v2/index.html`): each point curls while it stands on the rock, in full view; he looks at it, tosses the pickaxe round, uses the other one, and that one goes the same way. He sighs, lays it on his shoulder and says "This pickaxe needs a smith." From then on he strikes no rock with it. No dead end: he can walk off in the middle of it, he can still fight with it, the lift is free and so is the mending.
 - **In the lift house** he holds it upright before him, and it lies right under his nose: "Is that a pickaxe, or a moustache?"
-- **At the anvil** (`FZ`, the block between `/*SLEEP*/` and `/*SLEEPEND*/`): "Put it on the anvil" begins it. The first knock comes by itself; whenever it is his turn again the button says so ("Again!", "Once more!"), and a touch anywhere is a knock at that very moment (without a touch he goes on after four and a half seconds). First blow: the hen is off, her nest slides after her, one point is straight. Second: the other one is only half straight, he shakes his head over it, and a spark hops off the bald head into the straw. Third: straight, and the straw burns. The miner shrinks back from it, the smith wakes with a start. "Who did this? That's good work!", and he looks at the hammer in his own hand. The whole of it takes twelve seconds with an ordinary player.
+- **At the anvil** (`FZ`, the block between `/*SLEEP*/` and `/*SLEEPEND*/`): "Put it on the anvil" begins it. The first knock comes by itself; whenever it is his turn again the button says so ("Again!", "Once more!"), and a touch anywhere is a knock at that very moment (without a touch he goes on after four and a half seconds). First blow: the hen is off, her nest slides after her, one point is straight. Second: the other one is flat, but as he lifts it off the anvil it springs up again; he shakes his head over it, and a spark hops off the bald head into the straw. Third: straight, and the straw burns. The miner shrinks back from it, the smith wakes with a start. "Who did this? That's good work!", and he looks at the hammer in his own hand. The whole of it takes twelve to thirteen seconds with an ordinary player.
 - **What stays:** the first sharpening is his present, so the very rock that bent the pickaxe gives way now. The hen sits by the warm hearth until he goes into a house. From then on the Forge is the ordinary Forge.
 - Links: `start/?go=rock` (two steps before the first hard rock) and `start/?go=smith` (in the valley, the bent pickaxe on his back). Test: `node start/tools/smith.js`.
 - v2 and V3 by themselves know nothing of it: there the smith is awake (`M.slp` is only set while `window.STARTING`).
@@ -92,9 +92,11 @@ One sentence: the smith has fallen asleep on his feet in the middle of a blow, b
 | second round (three) | 8, 8, 8 | 8, 8, 8 | 8, 9, 9 |
 | third round (two) | 8, 8 | 8, 8 | 9, 8 |
 
+After the third round three things both of them had stumbled over were put right: the second point springs back in full view (before, it looked finished and nobody knew why there was a third blow), the hen hops at the sparks and nobody loses sight of her as the straw catches fire, and at the hard rock both fists stay clear of his nose.
+
 Told right without a word by everybody from the second round on; creepy to nobody; "for everybody", not for small children. Best, leave alone: the nest as the one thing that carries the whole story, the smith who does perfect work in his sleep with a hen on his hammer, the moustache. What they taught, for the next houses:
 
-- A reason for every blow has to be SEEN: with half the iron behind a beard and only a slight kink left nobody knew why there was a third one.
+- A reason for every blow has to be SEEN: with half the iron behind a beard and only a slight kink left nobody knew why there was a third one. A shape that is not quite right is not seen on a phone, a movement is: so the iron springs back.
 - In a scene about a sleeper every shut or squeezed eye reads as sleep. Surprise, pride and a grin need open eyes.
 - A joke in words needs its picture at the very same moment: the bent iron right under his nose.
 - What promises something has to keep it or go: a crate of dynamite beside flying sparks, a pale sack behind a white hen that looked like a giant egg.
