@@ -34,7 +34,7 @@ const inHole=n=>{for(let i=0;i<n;i++)BITS.push({k:'c',i:(Math.random()*4)|0,x:ra
   fpAt=t=>{let i=0;while(i<FPK.length-2&&t>FPK[i+1].t)i++;const A=FPK[i],B=FPK[i+1],k=clamp((t-A.t)/(B.t-A.t),0,1),q=k*(.24+.76*k);return{y:lerp(A.y,B.y,q),l:lerp(A.l,B.l,k),x:lerp(A.x,B.x,k)}},
   // how bright it is at a depth: the light comes from far below and gets as far as S.lF
   litAt=y=>S.lI*ease(clamp((y-S.lF+.9)/2.6,0,1)),
-  underStep=dt=>{if(S.kq)for(let i=S.kq.length-1;i>=0;i--){const q=S.kq[i];if((q.t-=dt)<=0){S.kq.splice(i,1);if(S.st==='knock'||S.st==='look')below(q.k,q.last)}}
+  underStep=dt=>{if(S.kq)for(let i=S.kq.length-1;i>=0;i--){const q=S.kq[i];if((q.t-=dt)<=0){S.kq.splice(i,1);if(S.st==='knock'||S.st==='look')below(q.k,q.last,q.a)}}
     S.lI+=((low()?S.lb*(1+.035*Math.sin(S.T*13)+.03*Math.sin(S.T*7.3)):0)-S.lI)*(1-Math.exp(-dt*4.5));S.lF+=((S.lb>.01?S.lf:8)-S.lF)*(1-Math.exp(-dt*3.2));
     if(FP.on){if(FP.h>0)FP.h-=dt;else{const a=FP.t;FP.t+=dt;FPK.forEach((q,i)=>{if(i&&a<q.t&&FP.t>=q.t){// it strikes: for a moment it stands, stones come off the wall
           FP.t=q.t;FP.h=.035;shake(.03/i);const y=q.y+1.9;for(let j=0;j<6-i;j++)BITS.push({k:'c',i:2+(j%4),x:wallX(q.s,y)-q.s*.06,y:y-.05*j,vx:-q.s*rand(.3,1.4),vy:-rand(.2,1.6),r:1,a:rand(0,6),va:rand(-9,9),g:12,fl:99,t:0,T:1.5});if(y<6)puffB(wallX(q.s,y)-q.s*.08,y,-q.s*.3,-.25,.13,.55);if(q.y<5)puffB(wallX(-q.s,q.y)+q.s*.08,q.y,q.s*.3,-.25,.1,.5)}})}if(FP.t>1.47)FP.on=0}
@@ -43,9 +43,12 @@ const inHole=n=>{for(let i=0;i<n;i++)BITS.push({k:'c',i:(Math.random()*4)|0,x:ra
     // the apple that has been hanging over him all day
     const A=AP;if(A.st){A.t+=dt;if(A.st===1&&A.t>0){A.st=2;A.x=-1.72;A.y=-2.62;A.vx=.12;A.vy=0;A.a=0;sfx('knk',.12,1.7)}
       else if(A.st===2){A.vy+=13*dt;A.x+=A.vx*dt;A.y+=A.vy*dt;const f=.155;if(A.y>f&&A.vy>0&&A.x<-.1){A.y=f;if(A.vy>1){sfx('stomp',.12+.03*A.vy,1.6);A.vy*=-.34;A.vx=1.25}else A.vy=0}A.a+=A.vx/.125*dt;if(A.x>-.06){A.st=3;A.vx=.1;A.vy=.6}}
-      else if(A.st===3){A.vy+=10*dt;A.y+=A.vy*dt;A.x+=A.vx*dt;A.a+=5*dt;if(A.y>6){A.st=4;A.t=0}}
+      else if(A.st===3){if(!A.kn&&PLE.on&&A.y>PLE.y-.14&&PLE.y>.3){A.kn=1;A.y=PLE.y-.14;A.vy=-1.5;A.vx=1.25;sfx('knk',.22,1.5);PLE.t=.03;PLE.k=.12}if(A.kn&&A.x>.34){A.x=.34;A.vx=0}A.vy+=10*dt;A.y+=A.vy*dt;A.x+=A.vx*dt;A.a+=5*dt;if(A.y>6){A.st=4;A.t=0}}
       else if(A.st===4){if(A.t>.55&&A.t-dt<=.55)sfx('munch',.5,.8);if(A.t>.95&&A.t-dt<=.95)sfx('munch',.45,.74);if(A.t>1.55){if(S.st==='knock'||S.st==='hush'){A.st=5;A.x=.02;A.y=2.2;A.vx=-.03;A.vy=-8.3;A.a=0;sfx('swL',.35,1.3)}else A.st=0}}
-      else if(A.st===5||A.st===6){A.vy+=(A.st===5?9.6:12)*dt;if(A.st===5&&A.y<.2){A.vx=A.vy<0?-.12:-.62;}A.x+=A.vx*dt;A.y+=A.vy*dt;A.a+=(A.st===5?6:5)*dt*(A.vx<0?-1:1);if(A.st===5&&A.vy>0&&A.y>-.66-.1*(1-ME.pk)&&low()&&ME.kl>.8){A.st=6;A.vx=1.15;A.vy=-3.2;ME.hd-=.35;ME.blk=.22;sfx('stomp',.16,1.9)}else if(A.st===5&&A.vy>0&&A.y>-.3)A.st=6;if(A.y>.2&&A.vy>0&&(A.st===6)){if(Math.abs(A.x)<.17&&A.y<1){}else{A.y=.2;if(A.vy>1.5){A.vy*=-.35;A.vx*=.5}else{A.vy=0;A.vx=0;A.st=7}}}}}
+      else if(A.st===5||A.st===6){A.vy+=(A.st===5?9.6:12)*dt;if(A.st===5&&A.y<.2){A.vx=A.vy<0?-.12:-.62;}A.x+=A.vx*dt;A.y+=A.vy*dt;A.a+=(A.st===5?6:5)*dt*(A.vx<0?-1:1);if(A.st===5&&A.vy>0&&A.y>-.66-.1*(1-ME.pk)&&low()&&ME.kl>.8){A.st=6;A.vx=1.15;A.vy=-3.2;ME.hd-=.35;ME.blk=.22;sfx('stomp',.16,1.9);A.hh=0}else if(A.st===5&&A.vy>0&&A.y>-.3)A.st=6;if(A.hh>0)A.hh-=dt;
+        // it comes down on the hen, of all people: she jumps, and then she looks at him
+        if(A.st===6&&A.vy>0&&!A.hx&&!HN.fl&&Math.abs(A.x-HN.x)<.2&&A.y>-.42){A.hx=1;A.hh=1.1;A.vy=-1.9;A.vx=1.1;HN.sq=1;HN.f=-1;hHop(1.5);sfx('hen',.55,1.25);feathers(HN.x,-.4,1)}
+        if(A.y>.2&&A.vy>0&&(A.st===6)){if(Math.abs(A.x)<.17&&A.y<1){}else{A.y=.2;if(A.vy>1.5){A.vy*=-.35;A.vx*=.5}else{A.vy=0;A.vx=0;A.st=7}}}}}
     // his cap, when it has lost him: it lies on the hole until somebody pulls it in
     if(CAP.on===2)CAP.s+=(0-CAP.s)*(1-Math.exp(-dt*14));else if(CAP.on===3){CAP.vy+=16*dt;CAP.y+=CAP.vy*dt;if(CAP.y>6)CAP.on=0}else if(CAP.on===4){CAP.vy+=6.2*dt;CAP.y+=CAP.vy*dt;CAP.a+=CAP.va*dt;CAP.va*=Math.exp(-dt*1.2);if(CAP.y>7)CAP.on=0}};
 const bitStep=dt=>{{let n=0;for(let i=BITS.length-1;i>=0;i--){const b=BITS[i];if(b.on&&b.k!=='f'&&++n>13&&b.T>b.t+.5)b.T=b.t+.5}}if(BITS.length>110){const i=BITS.findIndex(b=>b.on);if(i>=0)BITS.splice(i,1)}for(let i=BITS.length-1;i>=0;i--){const b=BITS[i];b.t+=dt;if(b.t<0)continue;if(b.t>b.T){BITS.splice(i,1);continue}if(S.brk&&b.fl<9&&(b.y>.3||Math.abs(b.x)<.19)){b.fl=99;b.on=0;b.T=b.t+1.6}if(b.on)continue;
@@ -55,12 +58,12 @@ const bitStep=dt=>{{let n=0;for(let i=BITS.length-1;i>=0;i--){const b=BITS[i];if
     MAL.fly=0;MAL.y=RY;MAL.set=0;MAL.x=Math.max(MAL.x,-1.98);sfx('stomp',.5,1.1);sfx('knk',.4,.7,.02);dustAt(MAL.x,5,.8);shake(.02)}}else if(MAL&&MAL.set!==undefined)MAL.set=Math.min(1,MAL.set+dt*5);
   gapStep(dt)};
 /* the hen. She takes it personally */
-const hHop=v=>{if(!HN.fl)HN.vz=Math.max(HN.vz,v)},henAt=()=>{if(HN.fl){const f=HN.fl,k=clamp(f.t/f.T,0,1),y1=f.top?.09-PO.h:f.y1;return[lerp(f.x0,f.x1,k),lerp(f.y0,y1,k)-4*f.h*k*(1-k)]}return HN.on?[HN.px,.09-PO.h*Math.cos(PO.lean)-HN.z]:[HN.x,.27-HN.z]},
+const hHop=v=>{if(!HN.fl)HN.vz=Math.max(HN.vz,v)},henAt=()=>{if(HN.fl){const f=HN.fl,k=clamp(f.t/f.T,0,1),y1=f.top?.09-PO.h:f.y1;return[lerp(f.x0,f.x1,k),lerp(f.y0,y1,k)-4*f.h*k*(1-k)]}return HN.on?[HN.px,.09-PO.h*Math.cos(PO.lean)-HN.z]:[HN.x,.27-HN.z+.1*(HN.nap||0)]},
   henFly=(x,y,h,T,top)=>{const[a,b]=henAt();HN.fl={x0:a,y0:b,x1:x,y1:y,h,T,t:0,top};HN.on=0;HN.z=HN.vz=0;if(Math.abs(x-a)>.2)HN.f=x>a?1:-1;sfx('flp',.6);feathers(a,b-.3,h>.8?2:1)},henUp=T=>henFly(0,0,.7,T||.42,1);
 const henStep=dt=>{const h=HN,s=S.T;h.ph=(h.ph||0)+dt*58;h.fly=.5+.5*Math.sin(h.ph);h.air=0;if(h.fl){h.fl.t+=dt;h.air=1;h.wg=0;h.lg='fly';h.eye=1;h.tl=lerp(h.tl,h.f*-.24,.2);h.N=[.03,-.05,-.1];if(h.fl.t>=h.fl.T){const f=h.fl;h.fl=null;if(f.top){h.on=1;h.f=-1;h.px=0}else{h.x=f.x1;h.f=-1}h.sq=1;h.bk=0;sfx('hen',.5)}}
   // the mallet comes down on what she is sitting on: she is out of the way in time, every time
   else if(h.hp){const p=h.hp;p.t+=dt;const t=p.t;h.air=1;h.lg='fly';h.eye=1;h.wg=0;h.px+=(PO.h*Math.sin(PO.lean)+.46*Math.sin(Math.PI*clamp((t-.05)/.44,0,1))-h.px)*Math.min(1,dt*16);h.z=t<.1?lerp(p.z0,p.h,eo(t/.1)):t<.26?p.h+.07*Math.sin(Math.PI*(t-.1)/.16):p.h*(1-((t-.26)/.24)**2);h.tl=lerp(h.tl,h.f*-.3,.3);h.N=[.02,-.07,-.2];if(t>=.5){h.hp=null;h.z=0;h.vz=0;h.bk=0;if(!h.on)h.z=0}}
-  else{h.bk*=Math.exp(-dt*9);if(h.on)h.px+=(PO.h*Math.sin(PO.lean)-h.px)*Math.min(1,dt*(h.z>.04?5:45));if(h.z>0||h.vz>0){h.vz=Math.max(-2.6,h.vz-15*dt);h.z=Math.max(0,h.z+h.vz*dt);if(h.z===0&&h.vz<0)h.vz=0}const up=h.z>.03;h.air=h.z>.1?1:0;h.wg=up?.4+.4*Math.sin(s*46):h.wg*Math.exp(-dt*16);h.lg=h.air?'fly':up?'air':h.on?'sit':'stand';h.eye=up?1:h.eye*Math.exp(-dt*3);h.tl+=(h.TL-h.tl)*Math.min(1,dt*9);
+  else{h.bk*=Math.exp(-dt*9);if(h.on)h.px+=(PO.h*Math.sin(PO.lean)-h.px)*Math.min(1,dt*(h.z>.04?5:45));if(h.z>0||h.vz>0){h.vz=Math.max(-2.6,h.vz-15*dt);h.z=Math.max(0,h.z+h.vz*dt);if(h.z===0&&h.vz<0)h.vz=0}const up=h.z>.03;h.air=h.z>.1?1:0;h.wg=up?.4+.4*Math.sin(s*46):h.wg*Math.exp(-dt*16);h.lg=h.air?'fly':up?'air':h.on||h.nap>.35?'sit':'stand';h.eye=up?1:h.eye*Math.exp(-dt*3);h.tl+=(h.TL-h.tl)*Math.min(1,dt*9);
     // left alone she pecks: down, up, a look, and again
     if(h.still>0)h.still-=dt;else if(!h.on&&S.st==='drive'&&!BL&&!CH){h.nx-=dt;if(h.nx<0){if(h.pk<0)h.pk=0;h.pk+=dt;const c=h.pk%.34;h.N=c<.17?[.1,.37,.55]:[.1,.2,.35];if(h.pk>.66+.34*((s*7|0)%2)){h.pk=-1;h.nx=rand(1.4,3.2);h.N=[0,0,0]}}else h.N=[0,0,Math.sin(s*.9)>.75?.18:0]}else if(!h.on){h.pk=-1;h.N=PO.h>1.2?[-.02,-.05,-.35]:[-.02,0,-.12]}
     if(h.on)h.N=ME.y<-.2||S.st==='tower'?[-.08,.05,.35]:[0,0,.1];

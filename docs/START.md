@@ -16,7 +16,7 @@ So `start/` is what somebody sees who has just installed the game: **each time i
 | 2. The way from there into the game: the people up there have heard the bang and let the lift down for him; it takes him up past the sleeper, and in the dark the new game begins in the lift house, from zero | done 26 December |
 | 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December, Potions & Spells ✓, the Museum ✓ and the Vault ✓ 30 December; the Training Hall is built and waits for Daniel's word on its new trainer (`start/?go=log`); the other houses are open as they always were until their turn comes |
 | 4. The moment of danger in the great view, with the village's lullaby | after that (chosen by four readers: the lights go out, an eye opens, the village plays him back to sleep) |
-| 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | in turn with 3 and 4 |
+| 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | the garden ✓ 30 December; the fall and the landing come next, in turn with 3 and 4 |
 | 6. The regular game begins anew one single time with this opening | only on his word |
 
 **Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back), `?go=bump` (he comes up in the lift with a bump on his head), `?go=clink` (he comes up in the lift with his first find), `?go=crow` (the same, and the Museum is awake already).
@@ -324,14 +324,15 @@ Before anything of it counts as done, three people who know nothing play it with
 
 Daniel, 26 December 2026, about 14:40 UTC: "all the animations have to not just look good but also make sense." Six people who had never seen the game watched the whole opening as strips of pictures, without a word of explanation, and said what happens and why. This is what they could not explain, or explained in another way than it is meant (how bad it is from 1 to 5, and how many said it). What is repaired is struck off here.
 
-**The garden**
-- (4, two people, for both the worst) *Why does he hammer at all?* The picture itself has to hold the goal: the post stands higher than its neighbours in the fence; at first he drives it level with them, sights along the tops, nods and is content; only when it comes up behind his back does he drive it into the ground out of anger.
-- (4, three) The three tunnels of the turnip thieves vanish at the big blow. The break in the ground has to run through them.
-- (3, two) He pops out of the hole with nothing pushing him. Whoever is below treats him like the post: knocks from below that lift him a little each time, until he shoots out with a plug of earth under his boots.
-- (3, three) Both fists beside his face for seconds: a short start, then he listens, a hand behind his ear.
-- (3, three) The apple falls without a cause: the mallet tears at the branch in the great blow, the first bump from below shakes it off.
-- (3, three) The sun goes down like on a hoist: tie it to the post and to the time that really passes.
-- (3, one) What the post hangs on after it has been struck; the umbrella hook that comes up for his boot. (2) The last blow of the "answer" way needs a bigger wind-up; his lamp goes out by itself; the post under his chin. (1 to 2) The hen should look at him when the core lands on her; the mallet needs a visible hand while he is in the ground.
+**The garden** (repaired 30 December; two rounds of strangers after it, three and then two of them: sense 7.5 and 7.5 of 10, drawing 8.5, fun 8.5, nobody finds it creepy or childish)
+- *Why he hammers:* the post stands higher than its neighbours; three blows bring it level, he sights along the tops, nods and turns away. Only when it comes up behind his back does he drive it into the ground.
+- *The sun* follows what happens, never the instant of a blow: it rises with the post that creeps up, and it sets while he sits stuck in the ground. There he nods off and the hen with him; three knocks from below wake him and lift him by a hand each, the fourth throws him out on a clod of earth.
+- *The tall post* gives by a hand under each blow and comes straight back: somebody holds against it. Its two neighbours twitch.
+- *The great blow:* the mallet tears at the branch, so the apple falls at the first bump from below; a slab of the path tips under him like a see-saw and throws him up; the bank breaks through the thieves' tunnels and slides toward the hole.
+- *His lamp* shines down to the first stones, flickers, dies and smokes; two more knocks on it are in vain, so he knocks on the ground.
+- *The answer from below* is seen before anybody jumps: a light at the bottom, the blow runs up the walls and shakes stones loose, dust shoots out of the hole, and only then he and the hen start. Then he listens, a hand behind his ear.
+- *The umbrella's crook* takes hold of his boot and pulls him through; below he holds himself with his back against one wall and both boots against the other, slips twice, and his own cap is the last straw.
+- Left as it is on purpose (one voice each): the hand behind his ear is half hidden by his cap; the post meets his face before it carries him up; the hammered-down neighbours have no explanation of their own.
 
 **The fall**
 - (5, 5, 4) The pole falls through a shaft that is full of things a moment later, and closed by boards: the things have to BE the pole, which comes apart and wedges itself.
