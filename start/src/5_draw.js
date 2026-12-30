@@ -1,5 +1,6 @@
 /* ---- the picture ---- */
-warhammer=function(L){mallet(L)};
+// (MHK 1: only note where it is, 2: leave it out)
+let MHK=0,MHM=null;warhammer=function(L){if(MHK===1){MHM=[g.getTransform(),K,L];return}if(MHK!==2)mallet(L)};
 const inPx=fn=>{const k=K;g.save();g.scale(1/u,1/u);K=1;try{fn()}finally{K=k;g.restore()}};
 // a picture painted once with the brush and then only moved: b its box in units
 const own=(id,b,fn)=>{const n='bit_'+id;let c=KEEP[n];if(!c){const k=u*dpr;c=KEEP[n]=document.createElement('canvas');c.width=Math.ceil((b[2]-b[0])*k);c.height=Math.ceil((b[3]-b[1])*k);c.b=[b[0],b[1],b[0]+c.width/k,b[1]+c.height/k];const sg=g,sk=K;g=c.getContext('2d');K=u;g.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);try{fn()}finally{g=sg;K=sk}}return c},
@@ -39,13 +40,15 @@ const HKF=[.15,.1],crookC=()=>own('crook',[-.25,-.2,.35,7.4],crookA),manO=()=>{c
   return o};
 const LMP={},ballPick=k=>{const[deg,,x,y]=keyAt(RK,k),a=(deg-149)*Math.PI/180,e=ease(clamp((k-.13)/.31,0,1)),d=1.41*(1-e);tf(0,0,SCF()*u,()=>tf(x-d*Math.cos(a),y-d*Math.sin(a),lerp(1.265,1,e),()=>pickaxe(lerp(.62,.38,e)),a))};
 const manAt=()=>[ME.x+(ME.shk?.007*Math.sin(S.T*190):0),.1+ME.y+ME.dig*1.12+ME.kl*KND*SZ],
-  manF=()=>{const[x,y]=manAt();if(ME.lamp>0||ME.smk>0)LMP.m=g.getTransform();g.save();g.translate(x,y);if(ME.rot){const c=.6*SCF()/SZ;g.translate(0,-c);g.rotate(ME.rot);g.translate(0,c)}const q=ME.sq*(ME.ko>.5||ME.kl>.5?.7:1);g.scale(1+q*.55,1-q);
+  manF=()=>{const[x,y]=manAt();if(ME.lamp>0||ME.smk>0)LMP.m=g.getTransform();g.save();g.translate(x,y);if(ME.rot){const c=.6*SCF()/SZ;g.translate(0,-c);g.rotate(ME.rot);g.translate(0,c)}const q=(ME.sq+(ME.trn?.045*Math.sin(Math.PI*clamp(ME.trn.t/ME.trn.T,0,1)):0))*(ME.ko>.5||ME.kl>.5?.7:1);g.scale(1+q*.55,1-q);
     if(ME.ball>=0)inPx(()=>{const w=S.st==='gal'&&ME.ball<.46;if(w)ballPick(ME.ball);rollFig(0,0,SCF()*u,{k:ME.ball,D:0,X:0,v:0},{face:1,tool:S.st==='gal'&&!w?'pick':null,lamp0:1,nsh:1,nc:S.st==='fall'&&ME.nc})});
-    else if(ME.trn){const T=ME.trn,k=clamp(T.t/T.T,0,1),q=T.from*Math.cos(Math.PI*k),m=ease(k),z=T.from>0?m:1-m,hx=lerp(-.52,.52,z),hy=-.84-.05*Math.sin(Math.PI*k),a=lerp(-117,-63,z)*Math.PI/180;const ham=()=>{g.save();g.scale(SZ,SZ);tf(hx-(.66+MLN)*Math.cos(a),hy-(.66+MLN)*Math.sin(a),1,()=>mallet(.66),a);g.restore()};
+    else if(ME.trn&&ME.trn.t>=ME.trn.p){const T=ME.trn,H=T.h||[.52,-.84],k=clamp((T.t-T.p)/(T.T-T.p),0,1),q=T.from*Math.cos(Math.PI*k),m=ease(k),z=T.from>0?m:1-m,hx=lerp(-H[0],H[0],z),hy=H[1]+(-.89-H[1])*Math.sin(Math.PI*k),a=lerp(-117,-63,z)*Math.PI/180;const ham=()=>{g.save();g.scale(SZ,SZ);tf(hx-(.66+MLN)*Math.cos(a),hy-(.66+MLN)*Math.sin(a),1,()=>mallet(.66),a);g.restore()};
       ham();inPx(()=>drawBack(0,0,SZ*u,{q,tool:'none',free:1,L:[-.12+hx*.2,-.5],R:[.12+hx*.2,-.5]}));g.save();g.beginPath();g.rect(-3,-4,6,4-.6*SZ);g.clip();ham();g.restore()}
-    else{const o=manO();if(ME.lamp>0||ME.smk>0){const M0=LMP.m;o.lm=(m,x,y)=>{const I=M0.inverse().multiply(m);LMP.x=I.a*x+I.c*y+I.e;LMP.y=I.b*x+I.d*y+I.f;LMP.a=Math.atan2(I.b,I.a)}}if(S.st==='fall'||S.st==='gal'){o.lm=(m,x,y)=>{TT.lm=[m,x,y]}}inPx(()=>drawDwarf(0,0,SCF()*u,o));ME.tip=o.tip}g.restore()},
+    else{const o=manO();if(ME.lamp>0||ME.smk>0){const M0=LMP.m;o.lm=(m,x,y)=>{const I=M0.inverse().multiply(m);LMP.x=I.a*x+I.c*y+I.e;LMP.y=I.b*x+I.d*y+I.f;LMP.a=Math.atan2(I.b,I.a)}}if(S.st==='fall'||S.st==='gal'){o.lm=(m,x,y)=>{TT.lm=[m,x,y]}}inPx(()=>drawDwarf(0,0,SCF()*u,o));ME.tip=o.tip;if(ME.trn&&o.tip){/* where the head of the mallet is, for the moment his back comes past */const a=ME.P[2]*Math.PI/180;ME.trn.h=[-(o.tip[0][0]+.16*Math.cos(a)),o.tip[0][1]+.16*Math.sin(a)]}}g.restore()},
   man=()=>{const inG=S.st==='cork'||S.st==='gone';g.save();if(ME.dig>0||inG){g.beginPath();g.rect(-20,-20,40,inG?20.17:20.15);if(inG&&ME.fly<1){const h=.07+.13*(1-ME.fly);g.rect(-20,.1,19.64,h);g.rect(.36,.1,20,h)}g.clip()}manF();g.restore();if(ME.dig>.02)mound(ME.x,.115,1.25*Math.min(1,.5+ME.dig),0)};
-const henA=()=>{const[x,y]=henAt();hen(x,y,.74,{f:HN.f,neck:HN.nk,tilt:HN.tl,wing:HN.air?0:HN.wg,fly:HN.air?HN.fly:undefined,legs:HN.lg,beak:HN.bk,eye:HN.eye>.4?'wide':0,up:0})};
+const henA=()=>{const[x,y]=henAt(),w=Math.abs(HN.fd)||1;if(w<1){g.save();g.translate(x,0);g.scale(w,1);g.translate(-x,0)}hen(x,y,.74,{f:HN.fd,neck:HN.nk,tilt:HN.tl,wing:HN.air?0:Math.max(HN.wg,.6*HN.wt),fly:HN.air?HN.fly:undefined,legs:HN.lg,beak:HN.bk,eye:HN.eye>.4?'wide':0,up:0});if(w<1)g.restore()};
+// while he puts his mallet down behind him, and when he takes it up again, it is behind him all the way: first it is drawn by itself, then he without it
+const backM=()=>{const G=g,c=pool('mhk',2,2);c.x.setTransform(g.getTransform());g=c.x;MHK=1;MHM=null;try{man()}finally{g=G;MHK=0}if(MHM){const k=K;g.save();g.setTransform(MHM[0]);K=MHM[1];mallet(MHM[2]);K=k;g.restore()}};
 // the mallet by itself: x, y the middle of its head, a the way from the handle's end to the head
 const malA=()=>{if(!MAL)return;const a=MAL.set===undefined?MAL.a:lerp(MAL.a+Math.round((RA-MAL.a)/TAU)*TAU,RA+.13*Math.exp(-MAL.set*4)*Math.sin(MAL.set*9),ease(clamp(MAL.set*3,0,1)));tf(MAL.x,MAL.y,SZ,()=>{g.rotate(a);g.translate(-.6-MLN,0);mallet(.6)})};
 const postA=()=>{if(PO.h<.05)return;mound(0,.13,PO.m,1);post(0,.08,PO.h,PO.lean);mound(0,.13,PO.m,0,1)},
@@ -56,7 +59,7 @@ const postA=()=>{if(PO.h<.05)return;mound(0,.13,PO.m,1);post(0,.08,PO.h,PO.lean)
   pitA=()=>{if(S.pit<.2||ME.dig>.05&&Math.abs(ME.x-MX)<.2)return;const k=Math.min(1,.45+.6*S.pit);cel(EL(MX,.14,.43*k,.105*k),'#8d5938',{sd:.03,lw:.95});fl(ELL(MX,.135,.34*k,.07*k),'!#1a0f0b');stk(ELL(MX,.135,.34*k,.07*k),.85);[[-.44,.13,.032],[.4,.17,.036],[.3,.2,.022],[-.2,.225,.028]].forEach(([a,c,r])=>cel(EL(MX+a*k,c,r*1.3,r),'#a06a45',{sd:.01,lw:.65}))},
   capA=()=>{g.save();g.translate(CAP.x-.04,.17+CAP.y);if(CAP.on===4){g.translate(0,-.25);g.rotate(CAP.a);g.translate(0,.25)}g.scale(SZ*.97,SZ*.97*(1-.25*(CAP.s||0)));g.translate(-.03,.03);g.rotate(-.03);K=u*SZ;inPx2(()=>dwarfHat({lamp0:1},0,.1,0));K=u;g.restore()},inPx2=fn=>{const k=K;K=k;fn();K=k};
 // (each of them in the light of the place where he is)
-const actors=()=>{const[hx,hy]=henAt(),hen_=()=>inDay(hx,hy-.35,henA),mal=()=>inDay(MAL.x,MAL.y,malA),hb=HN.on||HN.fl&&HN.fl.top||S.st==='bonk';inDay(MX,.14,pitA);inDay(0,-PO.h*.5,postA);if(MAL&&!MAL.fly)mal();if(hb)hen_();poleUp();if(!SQZ()&&S.st!=='gone')inDay(ME.x,ME.y-.6,man);if(!hb)hen_();if(MAL&&MAL.fly)mal()};
+const actors=()=>{const[hx,hy]=henAt(),hen_=()=>inDay(hx,hy-.35,henA),mal=()=>inDay(MAL.x,MAL.y,malA),hb=HN.on||HN.fl&&HN.fl.top||S.st==='bonk';inDay(MX,.14,pitA);inDay(0,-PO.h*.5,postA);if(MAL&&!MAL.fly)mal();if(hb)hen_();poleUp();if(!SQZ()&&S.st!=='gone'){const b=ME.bt>0&&ME.tool&&!ME.trn;if(b){inDay(ME.x,ME.y-.6,backM);MHK=2}inDay(ME.x,ME.y-.6,man);MHK=0}if(!hb)hen_();if(MAL&&MAL.fly)mal()};
 // how much of the picture they need at this moment
 const boxA=()=>{const[hx,hy]=henAt(),w=SW/u/2+.1,L=V.cx+S.cx-w,R=V.cx+S.cx+w;let x0=Math.min(ME.x-1.9,hx-.65,-.5),x1=Math.max(ME.x+1.6,hx+.65,.55),y0=Math.min(ME.y-2.35,-PO.h-.3,hy-.95),y1=HN.peer>.2||S.brk?1.05:.5;if(MAL){x0=Math.min(x0,MAL.x-1);x1=Math.max(x1,MAL.x+1);y0=Math.min(y0,MAL.y-1.1)}if(S.pit>0)x0=Math.min(x0,MX-.6);if(PLE.on)y0=Math.min(y0,PLE.y-.2);return[Math.max(L,x0),Math.max(-V.top-1.2,y0),Math.min(R,x1),y1]};
 // the plain shapes of their shades: him standing, sitting or on his knees, his mallet, the post, the hen
@@ -68,9 +71,9 @@ const beams=()=>{const l=litAt(.35);if(l<=.02)return;const w=.2,H=1.5;g.save();g
 /* ---- the hole, cut open ---- */
 const HOLE=SP([...SHG.L.flat(),...SHG.R.slice().reverse().flat(),...SHG.T.flat()],.7),PLUG=[[SHG.PL,-1],[SHG.PR,1]].map(([Q,s])=>{const p=SO(Q.flat()),n=Q[Q.length-1];p.lineTo(s*1.0,n[1]);p.lineTo(s*1.0,.02);p.lineTo(Q[0][0],.02);p.closePath();return[p,SO(Q.slice(0,-1).flat())]});
 // whatever is in there has the light of its depth: dusk at the mouth, dark further down, and warm where the lamp gets to. It is painted as if a lamp stood beside it, and then it gets a veil that is thicker the deeper it is
-const hole_=L=>{const st=[],y1=L.y0+L.h/L.k;for(let i=0;i<=10;i++){const y=lerp(L.y0,y1,i/10);st.push([y,lerp(.2,S.lI>.05?.72:.45,ease(clamp((y-.1)/1.1,0,1)))*(1-Math.min(1,litAt(y)*.95))])}return veil(L,st)},
+const hole_=L=>{const st=[],y1=L.y0+L.h/L.k;for(let i=0;i<=10;i++){const y=lerp(L.y0,y1,i/10);st.push([y,lerp(.2,lerp(.45,.72,ease(clamp(S.lI/.35,0,1))),ease(clamp((y-.1)/1.1,0,1)))*(1-Math.min(1,litAt(y)*.95))])}return veil(L,st)},
   // him too, but he stays easier to see
-  dimU=L=>{const st=[],y1=L.y0+L.h/L.k;for(let i=0;i<=10;i++){const y=lerp(L.y0,y1,i/10);st.push([y,(S.lI>.05?.22:.52)*ease(clamp((y-.05)/1.5,0,1))*(1-Math.min(1,litAt(y)*.8))])}return veil(L,st)},
+  dimU=L=>{const st=[],y1=L.y0+L.h/L.k;for(let i=0;i<=10;i++){const y=lerp(L.y0,y1,i/10);st.push([y,lerp(.52,.22,ease(clamp(S.lI/.35,0,1)))*ease(clamp((y-.05)/1.5,0,1))*(1-Math.min(1,litAt(y)*.8))])}return veil(L,st)},
   // through the neck of the hole he goes only squeezed: every slice of him is as wide as there is room for it
   // (it begins behind the ring of earth, so above the ground he keeps his shape; hands and sleeves just move closer; the share of his width that gets through is NCK)
   SQZ=()=>S.st==='cork'||S.st==='gone'&&ME.y<2.2,NCK=.42,ROOM=y=>y<.03?1:y<.2?lerp(1,NCK,ease((y-.03)/.17)):y<.42?NCK:y<.98?lerp(NCK,1,ease((y-.42)/.56)):1,
@@ -80,7 +83,7 @@ const hole_=L=>{const st=[],y1=L.y0+L.h/L.k;for(let i=0;i<=10;i++){const y=lerp(
       else if(Y>.2)g.drawImage(L.c,0,r,L.w,n,X0-c*s*z,dy,L.w*s*z,dh);
       else{const h=core*s*z;g.drawImage(L.c,c-core,r,2*core,n,X0-h,dy,2*h,dh);g.drawImage(L.c,0,r,c-core,n,X0-h-(c-core)*z,dy,(c-core)*z,dh);g.drawImage(L.c,c+core,r,L.w-c-core,n,X0+h,dy,(L.w-c-core)*z,dh)}};
     // (slices of two or three rows where he gets narrower, one piece where he doesn't)
-    for(let r=0;r<L.h;){const s=ROOM(L.y0+(r+.5)/k);let n=1;if(s>.998||s===NCK)while(r+n<L.h&&ROOM(L.y0+(r+n+.5)/k)===s)n++;else n=Math.min(L.h-r,L.y0+r/k<.2?2:3);row(r,n);r+=n}g.restore()};
+    for(let r=0;r<L.h;){const s=ROOM(L.y0+(r+.5)/k);let n=1;if(s>.998||s===NCK)while(r+n<L.h&&ROOM(L.y0+(r+n+.5)/k)===s)n++;else n=Math.min(L.h-r,k>170?2:1);row(r,n);r+=n}g.restore()};
 // a part of a kept picture
 const layR=(n,x0,y0,x1,y1)=>{const c=keep(n);if(!c)return;const k=c.width/(c.b[2]-c.b[0]);x0=Math.max(x0,c.b[0]);y0=Math.max(y0,c.b[1]);x1=Math.min(x1,c.b[2]);y1=Math.min(y1,c.b[3]);if(x1>x0&&y1>y0)g.drawImage(c,(x0-c.b[0])*k,(y0-c.b[1])*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0)},
   // the rock of the hole as the lamp shows it, only as far up as its light gets: painted anew when that changes, and laid on as strongly as it shines
@@ -97,7 +100,7 @@ const underA=bg=>{const e='earth_'+V.nm;if(!S.brk||!keep(e))return;const bot=SH/
   if(S.tp>.02&&S.st==='gone'){const G=g.createLinearGradient(0,.1,0,4.4);[[0,.2],[.25,.15],[.6,.07],[1,0]].forEach(([p,v])=>G.addColorStop(p,`!rgba(255,196,142,${v*S.tp})`));g.save();g.clip(HOLE);g.globalCompositeOperation='screen';g.fillStyle=G;for(const m of[1,.78,.56,.34]){g.beginPath();g.moveTo(-.24*m,0);g.lineTo(.27*m,0);g.lineTo(.56*m,4.5);g.lineTo(-.46*m,4.5);g.closePath();g.fill()}g.restore()}
   if(PLE.on&&PLE.y<bot)put(hole_(onto('plo',-.72,Math.max(.12,PLE.y-.2),.72,bot,()=>{const y=Math.max(PLE.y,.17);g.translate(0,y+.9);g.rotate(PLE.l);g.translate(0,PLE.y-y-.9);putOwn(poleC(1))})));
   if((AP.st===3||AP.st===5)&&AP.y<bot)putBit(AP.st===3?bit('ap',.22,()=>appleV(0,0,.125)):bit('co',.3,()=>coreV(0,0,.16)),AP.x,AP.y,AP.a);
-  if(CAP.on>2&&CAP.y<bot+.6)put(hole_(tone(LAMP,0,()=>onto('cau',-.8,Math.max(.12,CAP.y-.75),.8,Math.max(CAP.y-.5,Math.min(bot,CAP.y+.65))+.01,capA))));
+  if(CAP.on>2&&CAP.y<bot+.6)put(dimU(tone(LAMP,0,()=>onto('cau',-.8,Math.max(.12,CAP.y-.75),.8,Math.max(CAP.y-.5,Math.min(bot,CAP.y+.65))+.01,capA))));
   g.restore();
   PLUG.forEach(([p,l],i)=>{g.save();g.clip(p);layR(e,...PLB[i]);g.restore();g.save();g.clip(HOLE);stk(l,1);g.restore()});
   {const a=litAt(2.6)*.16;if(a>.01){g.save();g.globalCompositeOperation='screen';g.globalAlpha=a;putOwn(holeG());g.restore()}}

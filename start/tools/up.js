@@ -39,11 +39,11 @@ const LOOK=`JSON.stringify({size:[SW,SH,K,OLW,U,GY,dpr],scene,room:room&&room.k,
         say(!df.length&&y.title==='Deepshift Start',name,where+': the very same as in a new game without the opening',df.join(' || ').slice(0,700))};
       const a=await ride(0);say(a[0],name,`it takes him up into the dark, and the game begins (${a[1].toFixed(1)} s from the ground)`);
       await cmp('the lift house',1500);
-      if(name==='upright'||name==='lying'||part){await p.waitForFunction(()=>__said.length>2,null,{timeout:16000}).catch(()=>0);const d=await p.evaluate(()=>__said);say(d.length===3&&/bell/.test(d[0])&&/rope/.test(d[1])&&/brass 1/.test(d[2]),name,'the lift man says three things, one after another',d.join(' / '))}
+      if(name==='upright'||name==='lying'||part){await p.waitForFunction(()=>__said.length>3,null,{timeout:26000}).catch(()=>0);const d=await p.evaluate(()=>__said);say(d.length===4&&/bell/.test(d[0])&&/ladle/.test(d[1])&&/Dig the way free/.test(d[2])&&/brass 1/.test(d[3]),name,'the lift man says four things, one after another',d.join(' / '));say(await till('M.ldl===1&&!room.tk&&!!playerLook().ldl',9),name,'the ladle he has brought up is in his belt')}
       // the brass 1, and down he goes
       const P1=await X('(()=>{const L=liftLay(U,GY),z=L.ts,b=room.fbox;return [b.x+12+z/2,b.y+12+Math.max(22,.4*z)-4+L.rp*.6]})()');
       if(P1){await tap(P1[0],P1[1]);const m=await till('scene==="mine"&&F&&F.D===1&&!TRP',14);say(m,name,'the brass 1 takes him down to floor 1');await q.evaluate(()=>__t.X('liftGo(1);1'));await q.waitForFunction(()=>__t.X('scene==="mine"&&!!F&&!TRP'),null,{timeout:15000});
-        const v=await till('SAY&&/village/.test(SAY.t||SAY.s||SAY.text||JSON.stringify(SAY))',9);say(v,name,'down there he says what he wants');
+        const v=await till('SAY&&/ladle/.test(SAY.t||SAY.s||SAY.text||JSON.stringify(SAY))',9);say(v,name,'down there he says what he wants');
         const x0=await X('P.x');await hold('mvR','ArrowRight');await w(500);await let_('ArrowRight');const x1=await X('P.x');say(x1>x0+.5,name,`he walks (${(x1-x0).toFixed(2)})`)}
       if(touch){const s0=await X('JSON.stringify([SW,SH])');await p.setViewportSize({width:H,height:W});await w(700);const s1=await X('JSON.stringify([SW,SH,scene])');await p.setViewportSize({width:W,height:H});await w(700);const s2=await X('JSON.stringify([SW,SH])');say(s1===JSON.stringify([H,W,'mine'])&&s2===s0,name,'a phone that is turned: the picture turns with it, and back',s1)}
       // and the valley, where the walking buttons stand at another place

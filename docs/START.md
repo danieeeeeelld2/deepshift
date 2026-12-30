@@ -15,8 +15,8 @@ So `start/` is what somebody sees who has just installed the game: **each time i
 | 1. The opening: the post that comes back up, the fall past the name of the game, the old gallery and its wall, the great view | done 26 December, plays at every entry |
 | 2. The way from there into the game: he rings the bell of the old lift himself, it is answered, the cage comes down and takes him up past the sleeper, and in the dark the new game begins in the lift house, from zero | done 26 December; since 30 December he rings |
 | 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December, Potions & Spells ✓, the Museum ✓ and the Vault ✓ 30 December; the Training Hall is built and waits for Daniel's word on its new trainer (`start/?go=log`); the other houses are open as they always were until their turn comes |
-| 4. The moment of danger in the great view, and with it the reason why he leaves and why he comes back | next (below: "Why he leaves and why he comes back") |
-| 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | the garden ✓, the fall ✓, the landing, the wall and the great view ✓ 30 December; what is still open there is step 4 |
+| 4. The moment of danger in the great view, and with it the reason why he leaves and why he comes back | done 30 December (below: "Why he leaves and why he comes back") |
+| 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | the garden ✓, the fall ✓, the landing, the wall and the great view ✓ 30 December |
 | 6. The regular game begins anew one single time with this opening | only on his word |
 
 **Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back), `?go=bump` (he comes up in the lift with a bump on his head), `?go=clink` (he comes up in the lift with his first find), `?go=crow` (the same, and the Museum is awake already).
@@ -315,7 +315,7 @@ What they liked best and what has to stay: the pole of everything somebody down 
 6. **(done)** The picture's edge (3, 3, 3): on an upright phone the nose is cut off for two seconds, on a wide screen the crown's towers while he walks.
 7. **(done, still small)** From behind he is a skittle for three to six seconds (4): his head should go slowly back as the towers come out, until the cap slips, the pick sinks, half a step back.
 8. **(done)** The blow at the wall (3, 3): the arm works and the back hardly does, and in the end he strikes empty air a man's width from the next stone.
-9. **(comes with the moment of danger)** All three are annoyed that he walks right over the ladle and nothing happens; all three want to strike the kettle and find a way up.
+9. **(done with the moment of danger: he catches it and takes it along)** All three are annoyed that he walks right over the ladle and nothing happens; all three want to strike the kettle and find a way up.
 10. **(done)** The name of the game (3): the whole picture is small, its lower half dark, and the F, a grey pipe on black, is not read.
 11. **(done)** The shaft of light on the ground reads as a mound (3), dust as popcorn (3, 3), the flames under the kettle as orange paper that lights nothing, the same even line of light round every stone as an effect that is switched on, the claw marks as one stamp. Dull: bobbing on the pickaxe for a second and a half, six times the same blow.
 
@@ -344,7 +344,7 @@ Daniel, 26 December 2026, about 14:40 UTC: "all the animations have to not just 
 - *Why he falls each time:* his weight tips every thing; the pipe has had enough; he looks after the shadow and pulls at the pickaxe twice; the boards are the broken ones the pole has come through; he looks after the rat that runs, leans, and over he goes.
 - Left as it is on purpose: the last board that comes sailing after him; that the worm is a worm; that he holds himself in the hole with his back and boots, which one sees better large than small.
 
-**Landing, wall, great view** (repaired 30 December; two rounds of two strangers: sense 7 to 7.5 of 10, drawing 9, fun 7 to 8.5; then two others who saw the new strips: 6, drawing 8, fun 7, because now the last big question stands alone, see "Why he leaves and why he comes back")
+**Landing, wall, great view** (repaired 30 December; two rounds of two strangers: sense 7 to 7.5 of 10, drawing 9, fun 7 to 8.5; then two others who saw the new strips: 6, drawing 8, fun 7, because then the last big question stood alone, see "Why he leaves and why he comes back")
 - *What has pushed and pulled him:* a lever, a long plank over a stone with a tin cup at its short end. The handle of his pickaxe comes down in the cup, the plank throws the rat up, its pan flies off and lands on its head again.
 - *The roof of boards* has the gap the pole has made, its boards bent upwards; he breaks what is left. *The lantern* hangs on a nail, swings, falls, goes out and smokes, so the light behind the wall becomes the way.
 - *The rat* bangs its pan twice against the stone before it gets through the gap. He looks after it, leans, tips over with the pickaxe and rolls against the wall; that bump shakes the stone loose which drops into the gap, and it puts out the lamp on his cap.
@@ -353,17 +353,33 @@ Daniel, 26 December 2026, about 14:40 UTC: "all the animations have to not just 
 - *The steam* streams from the first moment to one place on the right, before one sees that a nose is there. *The village has heard the crash:* its windows light up one after another. *The rat* runs to its kettle and looks out from behind it.
 - Left as it is: the rows of the clouds are rather regular; he walks past in front of the heap; on a very wide screen the gallery's floor ends at the left in a straight corner.
 
-### Why he leaves and why he comes back (next)
+### Why he leaves and why he comes back (30 December)
 
-Two readers of the page (`ON_PAPER.md`) and two strangers before the pictures ask the same: he finds the thief, his turnips and a whole village on a sleeping giant, and goes home; and a minute later he wants to dig his way back down, although there is a hole in his garden. One chain of causes is to answer all of it, and it brings the moment of danger that Daniel misses down there:
+Two readers of the page (`ON_PAPER.md`) and two strangers before the pictures asked the same: he finds the thief, his turnips and a whole village on a sleeping giant, and goes home; and a minute later he wants to dig his way back down, although there is a hole in his garden. One chain of causes answers all of it, and it brings the moment of danger that Daniel missed down there:
 
-1. The old shaft falls in behind him as he rolls away: no way back up, only on, toward the light. Whatever was left of the long pole lies under it.
-2. The last stone throws the ladle up, he catches it out of the air and hooks it onto the pickaxe on his back: my turnips, your ladle.
-3. The rat has been kept from its soup all this time, and now it has no ladle. The soup burns, the white steam turns black. The giant's snoring stops, the windows go dark one after another, and **one eye opens** and looks at him. He only wants to get away: bell, cage, up past the giant's face.
-4. From up there he sees too late what the turnips are for: the rat stirs with its own saucepan, much too short, the smoke turns pale again, and the eye beside him falls shut. The giant only sighs, and that alone makes the whole mine shake: below the cage the lift shaft falls in.
-5. The lift man asks what he has on his back. Now he wants to bring the ladle back before the giant wakes, and because the shaft is blocked he digs his way down, floor by floor, and the lift follows him. The ladle goes along on his back.
+1. **The old shaft falls in** where he stood a moment ago (`7_shaft.js`): crumbs on his cap, he looks up, throws himself aside. No way back up, only on, toward the light. A board with an arrow says LIFT and points at the wall.
+2. **The last stone throws the ladle up, he catches it** and sticks it into his belt: my turnips, your ladle.
+3. **The soup burns** (`7_wake.js`): nobody has stirred it since the pole broke. The steam turns into black smoke, the snoring stops, a little mole looks up, blows out its lantern and runs home, the windows go dark one after another, and **one eye opens** and looks at him.
+4. **He tries to give the ladle back, twice.** He holds it up to the cook; the giant catches his breath, and everybody freezes. From the cage he pushes it out between the bars, the rat bites on to it, but the bowl is too wide and sticks. **The giant sneezes.** That tears the two apart, and the shaft falls in below the cage. The rat stirs with its pan, which only half helps: the eye gets heavy and doesn't shut.
+5. **In the lift house** he says what he has in his hand, and the lift man understands why the mine was closed. He digs his way down, floor by floor, the ladle in his belt, and the lift follows him with turnips for the pot.
 
-The plan is read as plain text by people who know nothing (three rounds of three so far), and only what survives that is built.
+Seen by strangers in seven rounds (table in `ON_PAPER.md`); the last two who watched it without a word gave 7 of 10 for sense, 8.5 and 9 for the drawing, 8 for the fun, and asked for three things, which are in: why the ladle doesn't leave the cage, his face while the soup burns, a sneeze that takes its time. The best of it for all of them: the castle that turns out to be a crown, and the lights that go out before the one eye opens.
+
+- Rules it keeps: nothing can fail, there is no meter and no text; everything is understood without sound; the cage never comes before the eye is open.
+- Left as it is: the second lean over the edge; the ladle is hidden behind the post in the first moment after the landing; the last stone that flips the ladle is a stroke of luck; in the cage one sees more of his cap than of his face; on a phone on its side he has to take one step into the cage himself.
+
+## Every single picture of it (30 December, evening)
+
+Daniel, about 19:00 UTC: "ואתה תעבור על כל ממש פריים, לראות שהכל נראה שם הגיוני". So the whole opening was filmed at 60 pictures a second on an upright phone (390x844, somebody who plays the usual way), 6,275 pictures on 82 sheets. I went through all of them in order, and nine people who had never seen the game went through the same sheets, each a part. What they and I found was enlarged and looked at picture by picture, then repaired and filmed again. On a phone on its side only the falling wall was gone through picture by picture; of the way into the gallery and of the ride in the cage I looked at strips. How it is done stands in `CLAUDE.md` under "Every single frame".
+
+What was wrong and is right now, though strangers had judged it in seven rounds from strips of chosen moments:
+
+- **In the garden:** he stands up straight before he turns, and then his back comes past; the mallet is behind him all the way when he puts it down or picks it up; he sinks into the ground instead of being in it at once; the hen turns, opens her wings before she lands and leaves the post before the big blow meets it; the slab under his boots lifts from flat; the core and the crook of the umbrella come up from below the picture; he drops into the hole and doesn't change into a head; his cap keeps its colour as it falls in.
+- **In the fall:** a torn string springs back from its middle; each letter takes five pictures to light up; the picture sets off gently; the beam of his lamp turns with his head.
+- **In the gallery:** the lantern's glass flickers with its light; his head doesn't jerk before he throws himself aside; stones come out of the dark of the shaft and aren't there all at once; **the blow that takes the third stone out brings the wall down** (before, one more blow at nothing was needed); a split stone topples over and goes to pieces instead of sinking into the ground.
+- **In the view and the lift:** the little mole climbs up from behind the paw and goes back there; the night comes slowly; **the kettle stays as solid as it is when the cage with its lamp hangs before it** (it used to melt away and come back); the stones of the sneeze fall clear of the giant's nose and of the cage; the plates of the game come in with the light of the lift house.
+
+Wanted, and left: the lamp that fails twice before it goes out, the hanging in the air before the big blow (the game waits for the finger there), the sky that follows the post.
 
 **What must stay exactly as it is, said by all six:** the post that creeps up while his eyes are shut, the nap on the stump, one down and two up, he is driven in like a nail and his hole stays, the hen on the tall post, apple down, core up, nose, hen, the pole of household things, he plugs the hole ("now he is the post"), the cap as a lid, the hen that pecks at the lamp, the last straw, his weight that turns the things into letters, the rung that stays broken, how he tugs at the pickaxe he stands on, the pan that jumps, plank and pan and rat and how he leans, tips and rolls to the wall, the bottom stones that go first, the castle that turns out to be a crown, the steam that goes with the giant's breath.
 

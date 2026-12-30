@@ -10,10 +10,10 @@ const MX=-1.3,GR=[1.3,1.5,1.82,2.2],HIN=.1,LEV=.7,HX_=.92,KX=-.84,CKY=.64,BRY=2.
 let FLK=null,BL=null,CH=0,FI=new Set(),FT0=0,QU=0,FLS=null,MAL=null;
 const reset=()=>{Object.assign(S,{st:'drive',t:0,d:0,n:0,way:'',used:{},day:0,dA:0,dB:0,dq:1,pan:0,panQ:1,up:0,cx:0,sh:0,hs:0,brk:0,film:1,hits:0,dg:-9,fin:0,ans:0,re:0,idle:0,Tb:-99,zm:1,pit:0,lI:0,lF:9,lb:0,lf:9,tp:0,nB:0,bk:-1,slo:1,tB:-9,lv:LEV,h0:HIN});
   Object.assign(PO,{h:GR[0],to:GR[0],v:0,lean:.03,lv:0,m:.76,pk:[0,0],pv:[0,0],pt:[0,0]});
-  Object.assign(ME,{x:MX,y:0,vy:0,face:1,P:CARRY.slice(),rdy:0,shk:0,fly:0,st:'open',lk:null,hd:0,cy:0,cv:0,ko:0,dang:0,lg:0,rot:0,dig:0,tool:1,mw:0,fr:0,coil:0,big:0,ln:0,sq:0,wr:0,kl:0,pk:0,ar:0,a0:0,a1:1,hi:0,kn:0,kh:0,of:0,hit:0,hT:1,dip:0,ball:-1,bu:0,nc:0,trn:null,lau:0,blk:0,brc:0,gd:0,top:0,ea:0,tp:0,lamp:0,smk:0,kn2:0,dg:undefined});
-  Object.assign(HN,{x:HX_,z:0,vz:0,f:-1,on:0,nk:[0,0,0],N:[0,0,0],wg:0,tl:0,TL:0,bk:0,eye:0,pk:-1,nx:1.4,fl:null,still:0,px:0,hp:null,fly:0,peer:0,ph:0,air:0,hd:0});Object.assign(KN,{mine:[],ans:null,r:0,idle:0,sat:-9,fr:-9,f0:-9});Object.assign(PLE,{on:0,y:9,b:9,to:9,t:9,l:0,s:1});Object.assign(AP,{st:0,x:0,y:0,vx:0,vy:0,a:0,t:0,hx:0,hh:0,kn:0});CRHK.on=0;CRHK.vy=0;CRHK.k=0;CRHK.pl=0;Object.assign(CAP,{on:0});Object.assign(FP,{on:0,t:0,h:0});
+  Object.assign(ME,{x:MX,y:0,vy:0,face:1,P:CARRY.slice(),rdy:0,shk:0,fly:0,st:'open',lk:null,hd:0,cy:0,cv:0,ko:0,dang:0,lg:0,rot:0,dig:0,tool:1,mw:0,fr:0,coil:0,big:0,ln:0,sq:0,wr:0,kl:0,pk:0,ar:0,a0:0,a1:1,hi:0,kn:0,kh:0,of:0,hit:0,hT:1,dip:0,ball:-1,bu:0,nc:0,trn:null,lau:0,blk:0,brc:0,gd:0,top:0,ea:0,tp:0,lamp:0,smk:0,kn2:0,dg:undefined,dgT:0,bt:0});
+  Object.assign(HN,{x:HX_,z:0,vz:0,f:-1,on:0,nk:[0,0,0],N:[0,0,0],wg:0,tl:0,TL:0,bk:0,eye:0,pk:-1,nx:1.4,fl:null,still:0,px:0,hp:null,fly:0,peer:0,ph:0,air:0,hd:0,ff:-1,fd:-1,tn:0,wt:0});Object.assign(KN,{mine:[],ans:null,r:0,idle:0,sat:-9,fr:-9,f0:-9});Object.assign(PLE,{on:0,y:9,b:9,to:9,t:9,l:0,s:1});Object.assign(AP,{st:0,x:0,y:0,vx:0,vy:0,a:0,t:0,hx:0,hh:0,kn:0});CRHK.on=0;CRHK.vy=0;CRHK.k=0;CRHK.pl=0;Object.assign(CAP,{on:0});Object.assign(FP,{on:0,t:0,h:0});
   BITS.length=DUS.length=LUM.length=0;GAP.on=0;plant();BL=null;CH=0;QU=0;FLS=null;MAL=null;FI.clear()};
-const go=st=>{S.st=st;S.t=0;S.d=0},at=x=>S.t>=x&&S.t-S.d<x,pt=(a,b)=>clamp((S.t-a)/(b-a),0,1),hour=(d,T)=>{S.dA=S.day;S.dB=d;S.dq=0;S.dT=T||.7},
+const go=st=>{S.st=st;S.t=0;S.d=0},/* how deep one sees */botY=()=>SH/u-V.top+V.deep*S.pan+.1,at=x=>S.t>=x&&S.t-S.d<x,pt=(a,b)=>clamp((S.t-a)/(b-a),0,1),hour=(d,T)=>{S.dA=S.day;S.dB=d;S.dq=0;S.dT=T||.7},
   // the sun goes up with the post: k how far it has come on its way
   sunK=k=>{const n=S.n;if(!has(n)||!has(n+1))return;if(k<=0&&S.day>=n)return;S.dq=1;S.day=Math.max(S.day,n+clamp(k,0,1));if(k>=1&&S.dB<n+1){S.dB=n+1;want()}},shake=v=>{S.sh=Math.max(S.sh,v)},to=(o,k,v,r)=>{o[k]+=(v-o[k])*(1-Math.exp(-r*S.d))},low=()=>S.st==='look'||S.st==='knock'||S.st==='hush'||S.st==='bonk'||S.st==='cork'||S.st==='gone';
 
@@ -25,7 +25,7 @@ const mixP=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k)),STK=(()=>{const P=CARRY.slice()
 const windP=(C,v)=>{const P=clipAt(C,.7).slice();P[0]+=.07*v;P[1]-=.05*v;P[2]+=17*v;P[6]-=.05*v;P[7]+=.02*v;P[11]-=.05*v;return P};
 // pow 0: a quick blow. Above it: a blow he has held back, 1 with everything he has
 const lastB=()=>S.way==='answer'&&S.st==='drive'&&S.ans===1;
-const strike=pow=>{const h=PO.to,C=clipOf(h),fin=!pow&&lastB(),far=Math.abs(ME.P[2]+116)+(ME.P[14]>.5?40:0),stuckIn=ME.dig>.05;S.nB++;ME.trn=null;ME.face=1;
+const strike=pow=>{const h=PO.to,C=clipOf(h),fin=!pow&&lastB(),far=Math.abs(ME.P[2]+116)+(ME.P[14]>.5?40:0),stuckIn=ME.dig>.05;S.nB++;ME.trn=null;ME.face=1;ME.dgT=0;ME.bt=0;
   BL={t:0,h,P0:ME.P.slice(),y0:ME.y,x0:ME.x,C,pow,v:pow?0:[-.6,.7,.1,-1,1,.35][S.nB%6],hi:!pow&&C.hop>.3,Tw:pow?.1+.07*pow:C.hop>.3?.15:far>30?.066:.045,Ts:pow?.085:.07,hop:C.hop,lift:pow?C.hop+.12+.4*pow:C.hop>.03?C.hop*.35:S.nB%3===0?.1:0,hit:0};if(fin){BL.v=1;BL.hi=false;BL.Tw=.17;BL.Ts=.08;BL.lift=C.hop+.34}
   ME.rdy=.12;CH=0;ME.vy=0;ME.sq=C.hop>.03||pow?.1:.03;
   // out of the ground like a cork, and what he leaves is a hole
@@ -47,13 +47,13 @@ const blowStep=dt=>{const B=BL,T=B.Tw+B.Ts;B.t+=dt;const t=B.t;ME.coil=B.pow?B.p
   fall(dt,B.pow?30:B.hi?36:24);
   if(k>=1)BL=null};
 // whoever is in the air comes down. After a blow on the tall post he goes into the ground like a nail, every time a little further
-const land=()=>{const v=ME.vy;ME.vy=0;const d=S.st==='tower'?[0,.3,.52,.68][Math.min(3,S.hits)]:0;ME.lg=0;if(d>ME.dig){ME.dig=d;S.pit=Math.max(S.pit,d*.8);ME.sq=.14;sfx('stomp',.75,.9);dustAt(MX,8,1.1);crumbs(MX,.12,9,1.1);shake(.035)}else if(v>2){ME.sq=.11;sfx('stomp',.18+.1*v/6);if(v>4)dustAt(ME.x,3,.6)}},
+const land=()=>{const v=ME.vy;ME.vy=0;const d=S.st==='tower'?[0,.3,.52,.68][Math.min(3,S.hits)]:0;ME.lg=0;if(d>ME.dig){/* (he sinks as fast as he has come down) */ME.dgT=d;ME.dig+=.05;ME.sq=.14;sfx('stomp',.75,.9);dustAt(MX,8,1.1);crumbs(MX,.12,9,1.1);shake(.035)}else if(v>2){ME.sq=.11;sfx('stomp',.18+.1*v/6);if(v>4)dustAt(ME.x,3,.6)}},
   fall=(dt,G)=>{if(ME.y<0||ME.vy){ME.vy+=(G||24)*dt;ME.y=Math.min(0,ME.y+ME.vy*dt);ME.lg=lerp(ME.lg,1,.18);if(ME.y===0)land()}},
   // something gives him a start: a small jump back
   start_=v=>{if(ME.y===0&&!BL){ME.vy=-v;ME.y=-.001;ME.sq=-.06}ME.ln=-.16};
 // it lands
 const impact=B=>{const p=B.pow,fin=!p&&lastB(),big=p>.85||fin;S.hs=big?.09:p?.055:.03;shake(big?.075:p?.045:.02);if(S.st!=='tower'&&Math.abs(PO.h-B.h)<.6)PO.h=B.h;FLS={t:0,k:p,y:.08-B.h};
-  if(S.st==='drive'||S.st==='back'){const lv=S.n||p>.85?HIN:LEV,d=p?lerp(.36,1.6,p*p):S.way==='answer'?.27:[.2,.36,.44][Math.min(2,S.n)],was=PO.to;PO.to=Math.max(lv,PO.to-d);PO.v=-6;PO.lean+=rand(-.02,.02);sfx(big?'pstB':'pst',big?.95:p?.8:.62,big?1:rand(.95,1.06));chips(0,.08-was,p?6:2);crumbs(0,.1,p?10:3,p?1.5:.9);dustAt(0,p?9:4,p?1.5:.8);PO.pv=[-1.2-2*p,1.1+1.8*p];hHop(1.3+1.6*p);ME.last=p;
+  if(S.st==='drive'||S.st==='back'){const lv=S.n||p>.85?HIN:LEV,d=p?lerp(.36,1.6,p*p):S.way==='answer'?.27:[.2,.36,.44][Math.min(2,S.n)],was=PO.to;PO.to=Math.max(lv,PO.to-d);PO.v=-6;PO.lean+=rand(-.02,.02);sfx(big?'pstB':'pst',big?.95:p?.8:.62,big?1:rand(.95,1.06));chips(0,.08-was,p?6:2);crumbs(0,.1,p?10:3,p?1.5:.9);dustAt(0,p?9:4,p?1.5:.8);PO.pv=[-1.2-2*p,1.1+1.8*p];hHop(1.3+1.6*p);ME.last=p;if(!S.n&&PO.to>LEV)steal();
     if(S.way==='answer'&&S.st==='drive'&&S.ans>0){S.ans--;S.re=.2;if(!S.ans){S.way='';PO.to=HIN;PO.v=-9}}
     if(PO.to<=lv+.07){PO.to=S.lv=lv;go('in')}else if(PO.to<lv+.1)PO.to=lv+.1}
   else if(S.st==='in')thud(p);
@@ -64,7 +64,7 @@ const impact=B=>{const p=B.pow,fin=!p&&lastB(),big=p>.85||fin;S.hs=big?.09:p?.05
 const thud=p=>{// he hits what is already in: it stays there, and its two neighbours are pushed up instead
   sfx('pst',.5,.8);crumbs(0,.08,5,.8);dustAt(0,5,1);if(S.n>=2)return goTower();
   if(S.way==='pickets'){PO.pt=[0,0];sfx('pop',.7,1.05);up(GR[S.n+1],.9);S.way='';start_(2.6);next();return}
-  if(!S.used.pickets){if(S.lv===LEV){PO.to=.42;PO.v=-5}S.way='pickets';S.used.pickets=1;S.t=0;PO.pt=[-.34,-.4];steal(S.n);PO.pv=[-7,-8];sfx('pop',.55,1.25);sfx('knk',.4,1.2,.05);for(const x of[-.5,.52]){crumbs(x,.06,6,1);dustAt(x,4,.6)}hHop(3);ME.st='wide';ME.lk=[.2,.4]}
+  if(!S.used.pickets){if(S.lv===LEV){PO.to=.42;PO.v=-5}S.way='pickets';S.used.pickets=1;S.t=0;PO.pt=[-.34,-.4];PO.pv=[-7,-8];sfx('pop',.55,1.25);sfx('knk',.4,1.2,.05);for(const x of[-.5,.52]){crumbs(x,.06,6,1);dustAt(x,4,.6)}hHop(3);ME.st='wide';ME.lk=[.2,.4]}
   else if(!S.used.answer)back('answer')};
 const next=()=>{S.n++;hour(S.n,2.2);go('drive')},up=(h,k)=>{PO.to=h;PO.v=9*k;crumbs(0,.08,10*k|0,1.4*k);dustAt(0,6*k|0,1.1*k);shake(.03*k);PO.m=.76+.14*S.n;hHop(2.6*k)};
 const back=w=>{S.way=w;S.used[w]=1;go('back')};
@@ -106,7 +106,7 @@ const step=dt=>{S.T+=dt;if(S.hs>0){S.hs-=dt;return}S.d=dt;S.t+=dt;if(S.st==='fal
   // it has been quiet for a moment: she comes and sits on it
   if(S.way==='answer'&&S.ans>0&&PO.h>.4&&!HN.on&&!HN.fl&&S.T-S.tB>.5)henUp();
   // his arms
-  const held=FI.size>0;ME.big=0;
+  const held=FI.size>0;ME.big=0;if(ME.bt>0)ME.bt-=dt;if(ME.dgT){ME.dig=Math.min(ME.dgT,ME.dig+dt*7);if(ME.dig>=ME.dgT){S.pit=Math.max(S.pit,ME.dgT*.8);ME.dgT=0}}
   if(BL)blowStep(dt);else if(ME.tool&&S.st!=='great'&&!low()){const a=ME.rdy>0;ME.rdy-=dt;if(!a){const br=Math.sin(S.T*2.3),P=CARRY.slice();P[1]+=br*.006;P[2]+=br*1.2;P[13]=1-ME.mw;
       // he laughs from his belly: shoulders, cap and mallet go along
       if(ME.lau>.02){const h=Math.abs(Math.sin(S.T*15)),l=ME.lau;P[7]*=1+(.05*h-.025)*l;P[6]-=(.05+.03*h)*l;P[1]-=.03*h*l;P[2]-=4*h*l;P[11]-=.08*h*l}ME.P=mixP(ME.P,ME.dig>.4?mixP(P,STK,clamp((ME.dig-.4)/.36,0,1)):P,1-Math.exp(-dt*(ME.lau>.02?24:9)))}else ME.P=mixP(ME.P,windP(clipOf(PO.to),0),1-Math.exp(-dt*16))}
@@ -120,13 +120,13 @@ const step=dt=>{S.T+=dt;if(S.hs>0){S.hs-=dt;return}S.d=dt;S.t+=dt;if(S.st==='fal
   if(ME.blk>0)ME.blk-=dt;
   // his cap: it leaps when he is thrown, and lands on his head again
   if(ME.cy||ME.cv){ME.cv+=15*dt;ME.cy+=ME.cv*dt;if(ME.cy>=0&&ME.cv>0){ME.cv=ME.cv>1.2?-.22*ME.cv:0;ME.cy=0}}
-  if(ME.trn&&(ME.trn.t+=dt)>=ME.trn.T){ME.face=ME.trn.to;ME.trn=null}
+  if(ME.trn){const T=ME.trn;T.t+=dt;if(T.t<T.p){const k=ease(T.t/T.p);ME.hd=T.h0*(1-k);ME.ln=T.l0*(1-k);ME.lau=0;if(ME.tool)ME.P=mixP(T.P0,CARRY,k)}else{ME.hd=ME.ln=ME.lau=0;ME.P=CARRY.slice();if(T.t>=T.T){ME.face=T.to;ME.trn=null}}}
   {const A=AP;A.wv=(A.wv||0)+(-70*(A.w||0)-2.2*(A.wv||0))*dt;A.w=(A.w||0)+A.wv*dt;if(ME.y<-.5&&ME.x<-1&&A.st<1&&S.T-(A.wt||-9)>.4){A.wt=S.T;A.wv+=3.2*(Math.sin(S.T*9)>0?1:-1)}}
   underStep(dt);henStep(ds);bitStep(ds);cropStep(ds);dusStep(ds)};
 
 /* ---- the parts ---- */
 // he turns round: his back comes past, the mallet goes over his head to the other shoulder
-const turn=(f,T)=>{if(ME.face!==f&&!ME.trn){ME.trn={t:0,T:T||.24,from:ME.face,to:f};ME.sq=.05}};
+const turn=(f,T)=>{if(ME.face!==f&&!ME.trn){ME.trn={t:0,T:T||.24,p:.05,from:ME.face,to:f,h0:ME.hd,l0:ME.ln,P0:ME.P.slice()}}};
 const PARTS={
   drive(dt){if(BL||CH)return void(S.idle=0);S.idle=(S.idle||0)+dt;ME.st=PO.h>1.25&&S.t<1.1||S.t<.4&&S.n?'wide':'open';const hi=PO.h>1.2;to(ME,'hd',hi?-.12:0,8);ME.lk=hi?[.5,-.9]:S.idle>1&&S.idle%5<3?[.6,.3]:null;
     // he waits and never strikes by himself; the post does: a finger higher, and he looks at it sideways
@@ -140,23 +140,25 @@ const PARTS={
     if(ME.last>.85&&!S.used.stool&&t>.5)return back('stool');
     if(t>1.0)back(!S.used.creep?'creep':!S.used.stool?'stool':'creep')},
   back(dt){WAYS[S.way](dt)},
-  tower(dt){const t=S.t;if(at(.02))steal(2);if(t<.4){if(at(.02)){sfx('crp',.7)}if(at(.12)||at(.24)){crumbs(0,.08,4,.7);hHop(1.2)}shake(.012);ME.lk=[.7,.8];ME.st='open';to(ME,'hd',.1,12);return}
+  tower(dt){const t=S.t;if(t<.4){if(at(.02)){sfx('crp',.7)}if(at(.12)||at(.24)){crumbs(0,.08,4,.7);hHop(1.2)}shake(.012);ME.lk=[.7,.8];ME.st='open';to(ME,'hd',.1,12);return}
     if(at(.4)){up(GR[3],1.35);PO.v=17;sfx('pop',1,.82);sfx('knk',.5,.8,.12);shake(.05);ME.cv=-2.8;start_(3.2);PO.pv=[-5,-5.5];henUp(.55)}
     if(ME.wr>0)ME.wr-=dt;if(BL||CH)return;ME.st='wide';ME.lk=[.4,-1];to(ME,'hd',-.26,9);if(QU&&t>.62&&ME.gd>.035&&!stuck()){QU=0;strike(0);return}
     // he is driven in like a nail, up to his beard: then somebody below has had enough
     // (three times he tries to get out by himself, and each time he sinks back; the hen looks on, and the afternoon goes by. He is sitting in the very hole they need down there: three knocks from below, each lifts him by a hand's breadth, the fourth throws him out, and a touch calls it at once)
     if(stuck()&&!ME.y){const w=t-S.dg,K=2.12,tg=x=>w>x&&w<x+.42?Math.sin(Math.PI*Math.min(1,(w-x)/.42)**.7):0,z=Math.max(tg(.5),tg(1.02),tg(1.54));
-      if(w<K){ME.lk=z>.05?null:w<.5?[.4,-1]:[-.5,.6];ME.st=w<.5?'wide':z>.05?'squint':w>1.96?'blink':'open';to(ME,'hd',w<.5?-.26:z>.05?-.12:.1,w<.5?9:14);ME.shk=z>.35;if(ME.dw===undefined)ME.dw=ME.dig;ME.dig=ME.dw-.085*z;HN.N=[.05*z,.02+.06*z,.24+.2*z];HN.f=-1;HN.still=1;[.5,1.02,1.54].forEach((x,i)=>{if(at(S.dg+x)){sfx('crp',.45,.8+.06*i);sfx('stR',.3,.8);crumbs(MX,.1,4,.7);dustAt(MX,2,.5)}if(at(S.dg+x+.4)){sfx('thud',.22,.9);ME.sq=.07}});if(at(S.dg+1.98))for(let i=0;i<2;i++)puff(ME.x+.52+.05*i,-.04,.5+.25*i,-.12,.055+.03*i,.5,.05*i)}
+      if(w<K){ME.lk=z>.05?null:w<.5?[.4,-1]:[-.5,.6];ME.st=w<.5?'wide':z>.05?'squint':w>1.96?'blink':'open';to(ME,'hd',w<.5?-.26:z>.05?-.12:.1,w<.5?9:14);ME.shk=z>.35;if(ME.dw===undefined&&!ME.dgT)ME.dw=ME.dig;if(ME.dw!==undefined)ME.dig=ME.dw-.085*z;HN.N=[.05*z,.02+.06*z,.24+.2*z];HN.f=-1;HN.still=1;[.5,1.02,1.54].forEach((x,i)=>{if(at(S.dg+x)){sfx('crp',.45,.8+.06*i);sfx('stR',.3,.8);crumbs(MX,.1,4,.7);dustAt(MX,2,.5)}if(at(S.dg+x+.4)){sfx('thud',.22,.9);ME.sq=.07}});if(at(S.dg+1.98))for(let i=0;i<2;i++)puff(ME.x+.52+.05*i,-.04,.5+.25*i,-.12,.055+.03*i,.5,.05*i)}
       else{ME.shk=0;if(ME.dw!==undefined){ME.dig=ME.dw;ME.dw=undefined}ME.st='wide';ME.lk=[.1,1];to(ME,'hd',.16,18)}
-      [K,K+.46,K+.92].forEach((q,i)=>{if(at(S.dg+q)){sfx('kn',.6+.12*i,1.05-.04*i);ME.dg=ME.dig-.17;ME.sq=-.12;ME.cv=-1.6-.35*i;crumbs(MX,.1,7+2*i,1.1+.2*i);dustAt(MX,3+i,.7);shake(.022+.007*i);PO.pv=[-1.5,-1.7];hHop(1.1);HN.N=[.06,.12,.3];HN.still=1}});if(ME.dg!==undefined&&w>K-.05)ME.dig+=(ME.dg-ME.dig)*Math.min(1,dt*30);if(at(S.dg+K+1.42)){out();return}}
+      [K,K+.46,K+.92].forEach((q,i)=>{if(at(S.dg+q)){sfx('kn',.6+.12*i,1.05-.04*i);ME.dg=ME.dig-.17;ME.sq=-.12;ME.cv=-1.6-.35*i;crumbs(MX,.1,7+2*i,1.1+.2*i);dustAt(MX,3+i,.7);shake(.022+.007*i);PO.pv=[-1.5,-1.7];hHop(1.1);HN.N=[.06,.12,.3];HN.still=1}});if(ME.dg!==undefined&&w>K-.05)ME.dig+=(ME.dg-ME.dig)*Math.min(1,dt*30);/* then a pause, as if somebody took a run-up */if(at(S.dg+K+1.72)){out();return}}
     if(t>3.4&&(t-3.4)%2.6<dt){PO.lv+=5;sfx('crp',.4);HN.N=[.06,.1,.2];HN.still=.8}},
   great(dt){const t=S.t,G=S.gr,C=clipOf(1.6),W=windP(C,.3);
     // what threw him out: a plug of earth, under his boots for as long as he goes up
     if(G.plug){const p=G.plug;if(t<.2){p.x=ME.x+.02;p.y=.34+ME.y}else{if(!p.vy)p.vy=-3.2;p.vy+=15*dt;p.y+=p.vy*dt;p.x-=.35*dt;p.a-=2.6*dt;if(p.vy>0&&p.y>.06){G.plug=null;crumbs(p.x,.1,9,1.2);dustAt(p.x,5,.9);sfx('stomp',.35,1.15);shake(.015)}}}
     if(t<.3){const k=eo(t/.3);ME.y=lerp(G.y0,-2.05,k);ME.dig=Math.max(0,ME.dig-dt*11);ME.x=lerp(ME.x,MX+.1,k*.2);ME.P=mixP(G.P0,W,ease(Math.min(1,t/.14)));ME.coil=lerp(G.c0,.7,k);ME.st='squint';ME.lk=null;ME.hd=0;ME.lg=lerp(-1,0,k)}
-    else if(t<.5){ME.y=-2.05-.07*Math.sin(Math.PI*Math.min(1,(t-.3)/.2));ME.P=W;ME.coil=lerp(.7,1,(t-.3)/.2);ME.lg=0;if(at(.34)){HN.f=-1;HN.eye=1;HN.bk=.8;sfx('henS',.7)}
+    else if(t<.5){ME.y=-2.05-.07*Math.sin(Math.PI*Math.min(1,(t-.3)/.2));ME.P=W;ME.coil=lerp(.7,1,(t-.3)/.2);ME.lg=0;
+      // the hen has seen enough: she is off the post before he comes down on it, and hangs in the air like everything else for as long as he does
+      if(at(.3)){henFly(1.24,.27,1.3,.95);HN.fl.q=1;HN.eye=1;HN.bk=.8;sfx('henS',.7)}
       // thrown out of the ground he hangs up there, wound up as far as he goes, until a finger lets him
-      if(G.wait&&t>=.4&&!G.go){S.t=.4;G.w=(G.w||0)+dt;ME.shk=1;ME.y+=.06*G.w;if(G.w>(G.hd?2.6:1.7))G.go=1;return}if(at(.42)){ME.shk=0;henFly(1.24,.27,1.2,.95)}}
+      if(G.wait&&t>=.4&&!G.go){S.t=.4;G.w=(G.w||0)+dt;ME.shk=1;ME.y+=.06*G.w;if(G.w>(G.hd?2.6:1.7))G.go=1;return}if(at(.42))ME.shk=0}
     else if(t<.565){const k=(t-.5)/.065;ME.shk=0;ME.coil=1-k;ME.P=mixP(W,clipAt(clipOf(2.2),.999),Math.pow(k,1.2));ME.y=lerp(-2.05,-clipOf(2.2).hop,k);if(at(.5)){sfx('swH',1,.8);if(!AP.st){AP.wt=S.T+9;AP.wv=11;sfx('crp',.45,1.5);for(let i=0;i<5;i++)BITS.push({k:'f',i:3+i%2,x:-1.7+rand(-.35,.3),y:-2.85+rand(-.2,.15),vx:rand(-.2,.7),vy:-rand(.1,.7),r:1,a:rand(0,6),va:rand(-3,3),g:1.9,fl:rand(.14,.3),t:0,T:rand(1.8,2.6),ph:rand(0,6)})}}}
     else if(t<.68){// the post and the mallet go down together, and he behind them
       const q=(t-.565)/.115,h=lerp(2.2,-.02,q*(.55+.45*q));if(at(.565)){S.hs=.06;shake(.06);sfx('pst',1,.8);FLS={t:0,k:1,y:.08-2.2};chips(0,-2.1,4)}PO.h=PO.to=h;PO.v=0;ME.P=clipAt(clipOf(Math.max(0,h)),0);ME.y=-clipOf(Math.max(0,h)).hop;ME.lg=-.6;if(Math.random()<.5)crumbs(0,.1,2,1.3)}
@@ -190,6 +192,8 @@ const PARTS={
     act_(dt)},
   // the post stands right under his nose, and nothing happens
   hush(dt){const t=S.t,cu=AP.st===5?clamp((.05-AP.y)/.9,0,1):0;bounce(dt);to(S,'zm',1.13,1.4);PLE.to=.74;if(at(.02)){ME.vy=-2;ME.sq=-.05;HN.eye=1;hHop(1.6)}ME.st=t<.5||t>1.5?'wide':'open';const l=t>1.05&&t<1.5;ME.lk=cu>.1?[.5,-1]:l?[1,0]:[.3,1];to(ME,'hd',cu>.1?-.95*cu:l?-.5:t<.3?-.34:.14,cu>.1?18:t<.3?22:10);to(ME,'pk',cu>.1?.1:l?.8:t<.34?.15:1,cu>.1?9:t<.34?16:5);HN.peer=AP.hh>0?-.45:cu>.1?-.7*cu:t<.3?.2:1;HN.eye=cu>.1||AP.hh>0?1:0;if(at(.5))inHole(1);
+    // and up it comes, faster and faster, the last bit too quick for him
+    {const q=Math.min(S.bk>=0?S.bk:9,2.1-t);if(q<.06)PLE.b=PLE.to=lerp(.74,-.3,(1-q/.06)**2)}
     if(S.bk>=0)S.bk-=dt;if(S.bk>=0&&S.bk<=dt||t>2.1){S.bk=-1;go('bonk');bonk()}},
   bonk(dt){const t=S.t,T=2.36,TF=.46,YP=-2.62;to(S,'zm',1,5);
     // up it comes with him on top of it, bent over it like a coat over a rail. At the end of its way it stops with a jerk, and he doesn't
@@ -200,25 +204,25 @@ const PARTS={
       if(at(TF+.04)){PLE.to=-6.56;PLE.f=8.5}}
     if(t>.5&&t<.72)shake(.01);if(at(1.0)){sfx('crp',.5,1.3);shake(.02);PLE.q=.05}
     // pulled in again, hand over hand
-    [[1.12,-4.75],[1.34,-2.75],[1.56,-.75]].forEach(([x,y],i)=>{if(at(x)){PLE.to=y;PLE.f=17;sfx('swL',.3,.72+.05*i);sfx('crp',.55,1+.1*i);crumbs(.05,.1,3,.7);PLE.s=-PLE.s;PLE.q=.05;shake(.012)}});if(at(1.76)){PLE.to=9;PLE.f=9;sfx('slid',.25,1.5)}
+    [[1.12,-4.75],[1.34,-2.75],[1.56,-.75]].forEach(([x,y],i)=>{if(at(x)){PLE.to=y;PLE.f=17;sfx('swL',.3,.72+.05*i);sfx('crp',.55,1+.1*i);crumbs(.05,.1,3,.7);PLE.s=-PLE.s;PLE.q=.05;shake(.012)}if(t>=x&&t<x+.3)PLE.f=lerp(7,18,clamp((t-x)/.05,0,1))});if(at(1.76)){PLE.vd=5;sfx('slid',.25,1.5)}if(t>1.76){/* (faster and faster) */PLE.vd+=34*dt;PLE.b+=PLE.vd*dt;PLE.to=PLE.b}
     HN.eye=t<1.0||t>2.0?1:0;HN.peer=t<.34?0:t<1.1?-.6:t<1.86?lerp(-.3,.75,pt(1.1,1.64)):t<2.0?.85:-.7;if(at(2.14)){hHop(1.8);sfx('hen',.5,1.2)}
     if(at(1.96))sfx('swH',.6,.75);S.lb=t<1.74?1:.85;
-    if(t>=T){ME.y=CKY;go('cork');ME.sq=.2;ME.bu=0;ME.ball=-1;ME.cy=0;ME.cv=-1.6;sfx('stomp',.8,.8);sfx('pop',.7,.6);dustAt(-.1,7,1);crumbs(0,.1,10,1.2);shake(.06);hHop(2.4);pebHop(1.6)}},
+    if(t>=T){const y=Math.max(0,ME.y);go('cork');ME.y=S.y0=y;ME.bu=0;ME.ball=-1;ME.cy=0}},
   // now he sits in the ground where the post was
-  cork(dt){const t=S.t;PLE.on=0;ME.x=0;ME.kick=t>.35?1:0;S.lb=.9;S.lf=.6;ME.fly=t<.2?1-t/.2:0;HN.peer=t<.4?0:t<1.2?.35:0;HN.eye=t<.5||t>1.3?1:0;
+  cork(dt){const t=S.t;PLE.on=0;ME.x=0;if(at(.05)){ME.sq=.2;ME.cv=-1.6;sfx('stomp',.8,.8);sfx('pop',.7,.6);dustAt(-.1,7,1);crumbs(0,.1,10,1.2);shake(.06);hHop(2.4);pebHop(1.6)}ME.kick=t>.35?1:0;S.lb=.9;S.lf=.6;ME.fly=t<.2?1-t/.2:0;HN.peer=t<.4?0:t<1.2?.35:0;HN.eye=t<.5||t>1.3?1:0;
     ME.st=t<.4?'wide':t<.5||t>.62&&t<.7?'blink':t<1.3?'open':'wide';ME.lk=t<.4?[.6,.1]:t<1?[.35,.9]:t<1.72?[1,.25]:[.6,-.6];to(ME,'hd',t>1.7?-.34:t>.7&&t<1?.12:t>1?.03:0,t>1.7?30:12);
     // a quiver, two tugs. One has seen that before
     if(at(1.3))sfx('crp',.5,1.2);ME.x=t>1.3&&t<1.72?.018*Math.sin(t*62):0;
     if(at(1.72)||at(2.14)){sfx('pst',.6,.75);sfx('crp',.4);crumbs(0,.12,6,.9);dustAt(0,4,.6);shake(.02);hHop(1.6)}
-    ME.y=t<1.72?CKY:t<2.14?CKY+.22*eo(clamp((t-1.72)/.07,0,1))-.05*ease(clamp((t-1.8)/.2,0,1)):CKY+.17+.26*eo(clamp((t-2.14)/.07,0,1))-.05*ease(clamp((t-2.22)/.2,0,1));
+    ME.y=t<.05?lerp(S.y0,CKY,t/.05):t<1.72?CKY:t<2.14?CKY+.22*eo(clamp((t-1.72)/.07,0,1))-.05*ease(clamp((t-1.8)/.2,0,1)):CKY+.17+.26*eo(clamp((t-2.14)/.07,0,1))-.05*ease(clamp((t-2.22)/.2,0,1));
     // somebody has the umbrella now: its crook comes up, feels for his boot, and has it. Then he pulls
-    {const pl=t>1.72&&t<2.14?1-pt(1.8,2.05):t>2.14?1-.5*pt(2.22,2.5):0;CRHK.pl=pl;const X=HKF[0]*SZ+.065,Y=.1+ME.y+(HKF[1]+.05*pl)*SZ-.135;if(t>.72){if(!CRHK.on){CRHK.on=1;CRHK.y=3.2}const a=ease(pt(.72,1.04)),b=ease(pt(1.1,1.26)),c=ease(pt(1.26,1.36));CRHK.k=ease(pt(1.02,1.2));CRHK.x=lerp(-.02+.05*Math.sin(t*9),X,b);CRHK.y=t<1.04?lerp(3.2,Y+.1,a):lerp(Y+.1-.12*b,Y,c)-(t<1.26?.02*b:0);if(at(1.04))sfx('tock',.2,1.3);if(at(1.32))sfx('tock',.3,1)}}
+    {const pl=t>1.72&&t<2.14?1-pt(1.8,2.05):t>2.14?1-.5*pt(2.22,2.5):0;CRHK.pl=pl;const X=HKF[0]*SZ+.065,Y=.1+ME.y+(HKF[1]+.05*pl)*SZ-.135;if(t>.62){const YB=Math.max(3.2,botY()+.25);if(!CRHK.on){CRHK.on=1;CRHK.y=YB}const a=ease(pt(.62,1.04)),b=ease(pt(1.1,1.26)),c=ease(pt(1.26,1.36));CRHK.k=ease(pt(1.02,1.2));CRHK.x=lerp(-.02+.05*Math.sin(t*9),X,b);CRHK.y=t<1.04?lerp(YB,Y+.1,a):lerp(Y+.1-.12*b,Y,c)-(t<1.26?.02*b:0);if(at(1.04))sfx('tock',.2,1.3);if(at(1.32))sfx('tock',.3,1)}}
     if(t>2.6)go('gone')},
-  gone(dt){const t=S.t,T1=.22,T2=1.44;if(at(.001)){sfx('pop',1,.62);sfx('swH',.5,.7);crumbs(0,.12,12,1.4);dustAt(0,7,1);shake(.04);ME.y0=ME.y;ME.h0=ME.hd;ME.sq=-.2;ME.bu=0;S.hat=1}
+  gone(dt){const t=S.t,T1=.22,T2=1.44;if(at(.001)){sfx('pop',1,.62);sfx('swH',.5,.7);crumbs(0,.12,12,1.4);dustAt(0,7,1);shake(.04);ME.y0=ME.y;ME.h0=ME.hd;ME.bu=0;S.hat=1}
     ME.kick=0;if(CRHK.on){if(t<T1){CRHK.pl=1;CRHK.x=HKF[0]*SZ+.065;CRHK.y=.1+ME.y+(HKF[1]+.05)*SZ-.135}else{CRHK.k=0;CRHK.vy=(CRHK.vy||0)+9*dt;CRHK.y+=CRHK.vy*dt;if(at(T1)){CRHK.vy=1.5;sfx('tock',.25,.9)}if(CRHK.y>7)CRHK.on=0}}
-    if(t<T1){const k=t/T1;ME.y=lerp(ME.y0,BRY,k*k*.55+k*.45);ME.fly=k;ME.brc=0;ME.kick=1;ME.st='wide';ME.lk=[.4,-.6];ME.hd=lerp(ME.h0,-.2,k);ME.bu=.25*k}
+    if(t<T1){const k=t/T1;ME.y=lerp(ME.y0,BRY,k*k*.55+k*.45);ME.fly=k;ME.sq=-.2*k;ME.brc=0;ME.kick=1;ME.st='wide';ME.lk=[.4,-.6];ME.hd=lerp(ME.h0,-.2,k);ME.bu=.25*k}
     // he takes his cap along as far as the rim, there it stays
-    if(S.hat&&(ME.y>1.1||t>=T1)){S.hat=0;ME.nc=1;CAP.on=2;CAP.x=0;CAP.y=.02;CAP.a=0;CAP.s=1}
+    if(S.hat&&(ME.y>1.24||t>=T1)){S.hat=0;ME.nc=1;CAP.on=2;CAP.x=0;CAP.y=.02;CAP.a=0;CAP.s=1}
     if(t<T1);else if(t<T2){// hands and boots against the walls. He looks up to where he has just been
       if(at(T1)){ME.sq=.17;sfx('stomp',.6,.8);sfx('knk',.4,.8);shake(.03);for(const s of[-1,1])for(let i=0;i<4;i++)BITS.push({k:'c',i:1+i,x:wallX(s,BRY-.7)-s*.05,y:BRY-.75*(i%2),vx:-s*rand(.2,1),vy:-rand(.1,1),r:1,a:rand(0,6),va:rand(-9,9),g:12,fl:99,t:0,T:1.4})}
       const u1=ease(clamp((t-.74)/.07,0,1)),u2=ease(clamp((t-1.08)/.07,0,1));ME.brc=Math.min(1,(t-T1)/.07);ME.x=BRC.x*ME.brc;ME.shk=t>.62?1:0;ME.fly=0;ME.y=BRY+.07*u1+.09*u2;if(Math.floor(t/.07)!==Math.floor((t-dt)/.07)){const s=(t/.07|0)%3?1:-1;BITS.push({k:'c',i:(t*20|0)%6,x:wallX(s,ME.y-(s<0?.75:0))-s*.05,y:s<0?ME.y-.72:ME.y+rand(-.05,.3),vx:-s*rand(.05,.5),vy:rand(0,.4),r:1,a:0,va:rand(-7,7),g:12,fl:99,t:0,T:1.4})}if(at(.74)||at(1.08)){sfx('crp',.5,1.2);ME.sq=.06;for(const s of[-1,1])BITS.push({k:'c',i:3,x:wallX(s,ME.y-.1)-s*.05,y:ME.y-.1,vx:-s*.4,vy:-.2,r:1,a:0,va:7,g:12,fl:99,t:0,T:1.4})}
@@ -240,12 +244,12 @@ const rise=(a,b,h0,h1)=>{if(S.t>=a&&S.t<=b+.05){PO.h=PO.to=lerp(h0,h1,ease(pt(a,
   // nobody touches it: he turns his back on it, content. It creeps up behind him, stops when he looks, and goes on
   creep(dt){const t=S.t,H=GR[S.n+1];ME.rdy=0;if(at(.001)){ME.st='open';turn(-1,.26)}to(ME,'x',t<3.05?MX+.02:MX,5);if(at(.001))S.h0=S.lv;const h0=S.h0,h1=h0+.3;/* up there hangs an apple */ME.st=t<.95?'open':t<1.35?'happy':t<2.05?'open':t<2.5?'open':t<3.05?'happy':'wide';ME.lk=t>1.4&&t<2.05?[-1.5,.1]:t<3.05?[.45,-1]:null;to(ME,'hd',t>1.4&&t<2.05?-.05:t<3.05?-.3:0,9);
     rise(.55,1.35,h0,h1);rise(2.2,2.95,h1,H);sunK((PO.h-h0)/(H-h0));if(at(.55)||at(2.2))sfx('crp',.6);if(at(.8)||at(1.1)||at(2.4)||at(2.7))crumbs(0,.08,3,.5);
-    HN.still=1;HN.N=t<.6?[0,0,0]:t<1.4?[-.02,.1,.1]:t<2.2?[.0,.02,-.1]:[-.03,-.04-.05*pt(2.2,2.95),-.3*pt(2.2,2.95)];if(at(1.0)||at(2.6))hHop(.8);if(at(1.45))steal(S.n);if(t>1.6&&t<2.2){HN.N=[.07,.3,.55];HN.f=-1}
+    HN.still=1;HN.N=t<.6?[0,0,0]:t<1.4?[-.02,.1,.1]:t<2.2?[.0,.02,-.1]:[-.03,-.04-.05*pt(2.2,2.95),-.3*pt(2.2,2.95)];if(at(1.0)||at(2.6))hHop(.8);if(t>1.6&&t<2.2){HN.N=[.07,.3,.55];HN.f=-1}
     if(at(3.05)){turn(1,.2);sfx('hen',.6);PO.v=0}if(at(3.26))start_(2.4);if(t>3.45){PO.v=0;S.way='';S.n++;if(S.day<S.n)hour(S.n);go('drive')}},
   // he sits down on it for a rest, and it goes up with him
-  stool(dt){const t=S.t,H=GR[S.n+1];ME.rdy=0;if(at(1.0))steal(S.n);
+  stool(dt){const t=S.t,H=GR[S.n+1];ME.rdy=0;
     // first the mallet goes down behind him, on its head
-    if(t<.3){if(at(.001))S.p0=ME.P.slice();ME.P=mixP(S.p0,GRD,ease(pt(0,.27)));ME.st='happy';return}if(at(.3)){MAL={x:MX-.12*SZ,y:RY,a:RA};ME.tool=0;sfx('knk',.3,.7);dustAt(MAL.x,3,.5)}
+    if(t<.3){if(at(.001))S.p0=ME.P.slice();ME.bt=.1;ME.P=mixP(S.p0,GRD,ease(pt(0,.27)));ME.st='happy';return}if(at(.3)){MAL={x:MX-.12*SZ,y:RY,a:RA};ME.tool=0;sfx('knk',.3,.7);dustAt(MAL.x,3,.5)}
     if(at(.5))henFly(1.2,.27,.3,.36);
     if(t<.86){const k=ease(pt(.36,.78));ME.x=lerp(MX,-.02,k);ME.mw=Math.sin(Math.PI*pt(.32,.82));ME.fr+=dt*Math.PI*3.2;ME.st='happy'}
     else if(t<1.08){ME.mw=0;ME.ko=ease(pt(.86,1.06));ME.dang=.8*ME.ko;ME.y=-HIN*ME.ko*.6}else ME.ko=1;
@@ -253,14 +257,14 @@ const rise=(a,b,h0,h1)=>{if(S.t>=a&&S.t<=b+.05){PO.h=PO.to=lerp(h0,h1,ease(pt(a,
     rise(1.55,3,HIN,H*.8);if(at(1.55)||at(2.3))sfx('crp',.6);sunK((PO.h-HIN)/(H*.8-HIN));if(t>1.08){ME.y=-(PO.h-.04);ME.dang=lerp(.8,1,ease(clamp((PO.h-.18)/.3,0,1)))}
     ME.st=t<2.35?'happy':'wide';ME.lk=t>2.35?[.3,1]:null;to(ME,'hd',t>2.35&&t<3.1?.14:0,9);HN.still=1;HN.N=[0,-.02-.12*pt(1.6,3),-.45*pt(1.6,3)];
     if(at(3.25)){sfx('pop',.8);PO.h=PO.to=H*.8;PO.to=H;S.way='stool!';PO.v=6;crumbs(0,.08,8,1.2);S.fl={t:0,y:ME.y};henFly(HX_,.27,.5,.55)}},
-  'stool!'(dt){const k=clamp((S.fl.t+=dt)/.62,0,1);ME.x=lerp(-.02,MX,k);ME.y=lerp(S.fl.y,0,k)-4*.42*k*(1-k);ME.ko=1-ease(clamp(k/.4,0,1));ME.dang=ME.ko;ME.fly=Math.sin(Math.PI*Math.min(1,k*1.1));ME.lg=lerp(-.8,1,k);ME.st='wide';ME.lk=null;if(k>=1){ME.y=0;ME.fly=0;ME.ko=0;ME.sq=.13;ME.tool=1;ME.P=GRD.slice();MAL=null;sfx('stomp',.45);dustAt(MX,5,.8);S.way='';S.n++;if(S.day<S.n)hour(S.n);ME.face=1;go('drive')}},
+  'stool!'(dt){const k=clamp((S.fl.t+=dt)/.62,0,1);ME.x=lerp(-.02,MX,k);ME.y=lerp(S.fl.y,0,k)-4*.42*k*(1-k);ME.ko=1-ease(clamp(k/.4,0,1));ME.dang=ME.ko;ME.fly=Math.sin(Math.PI*Math.min(1,k*1.1));ME.lg=lerp(-.8,1,k);ME.st='wide';ME.lk=null;if(k>=1){ME.y=0;ME.fly=0;ME.ko=0;ME.sq=.13;ME.tool=1;ME.bt=.34;ME.P=GRD.slice();MAL=null;sfx('stomp',.45);dustAt(MX,5,.8);S.way='';S.n++;if(S.day<S.n)hour(S.n);ME.face=1;go('drive')}},
   // he goes on hammering: it answers every blow, always a little higher, and the hen rides on it
-  answer(dt){steal(S.n);S.ans=6;S.re=.12;S.n++;PO.to=HIN;go('drive')}
+  answer(dt){S.ans=6;S.re=.12;S.n++;PO.to=HIN;go('drive')}
 };
 /* ---- taller than he is. A quick blow drives nobody in but himself ---- */
 const tower=p=>{sfx('pst',1,1.2);sfx('knk',.35,.8,.03);PO.lv+=p?6.5:4.2;/* it gives by a hand and comes straight back up: somebody holds against it */PO.v=p?-34:-27;PO.pv=[-2.6,-3];crumbs(0,.08,5,.9);dustAt(0,3,.7);S.dg=S.t;S.hits++;/* he sits in the ground until the evening */if(S.hits>2&&S.dB<3)hour(3,2.2)};
 const out=()=>{HN.nap=0;ME.shk=0;ME.dw=undefined;sfx('kn',1,.9);sfx('pop',.8,.7);S.pit=1;ME.dg=undefined;great(1);S.gr.plug={x:MX,y:.4,vy:0,a:.2}};
-const great=self=>{HN.nap=0;ME.shk=0;ME.dw=undefined;S.gr={y0:ME.y,P0:ME.P.slice(),c0:ME.coil,wait:self?1:0,go:0,hd:0,w:0};BL=null;CH=0;QU=0;ME.tool=1;sfx('swH',.7,.7);dustAt(MX,8,1.2);crumbs(MX,.1,self?14:5,1.4);shake(.03);ME.sq=-.14;go('great')};
+const great=self=>{HN.nap=0;ME.shk=0;ME.dw=undefined;ME.dgT=0;S.gr={y0:ME.y,P0:ME.P.slice(),c0:ME.coil,wait:self?1:0,go:0,hd:0,w:0};BL=null;CH=0;QU=0;ME.tool=1;sfx('swH',.7,.7);dustAt(MX,8,1.2);crumbs(MX,.1,self?14:5,1.4);shake(.03);ME.sq=-.14;go('great')};
 // when the post hits a wall on its way down: the times of the recording (music-src/sfx/opening.py, 'fal')
 const FALL=[.24,.61,.93,1.23,1.5,1.74,1.96,2.16,2.35,2.53];
 const boom=()=>{S.Tb=S.T;shake(.15);FLS={t:-.03,k:2,y:0};PO.h=PO.to=-1;FP.on=1;FP.t=0;FP.h=0;breakOff();S.brk=1;S.panQ=0;sfx('pstB',1);sfx('stomp',.7,.6);sfx('fal',.85,1,.2);sfx('brk',.75,1,.05);sfx('flp',.7,1,.05);sfx('slid',.6,1,.35);ring();crumbs(0,.1,22,2.2);PO.pv=[-9,-9.5];hour(4,2.7);

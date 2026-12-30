@@ -36,7 +36,7 @@ const GSM=-9.95,GPT=.62,// (GPT: how long before he lands he goes through the bo
   gLant=l=>{const[x,y,a,o]=lnA(),f=lnF(),s=1.12,t0=GA.rt;if(!l)gShade(x+.02,GLY+.03,.3,o?.4:.14);if(l&&f>0){g.save();g.globalCompositeOperation='screen';const X=x,Y=y,q=g.createRadialGradient(X,Y,0,X,Y,LNR);[[0,.8],[.05,.5],[.14,.32],[.3,.22],[.54,.13],[.8,.05],[1,0]].forEach(([p,v])=>q.addColorStop(p,`!rgba(255,178,92,${v*f})`));g.clip(GCLO);g.fillStyle=q;g.fillRect(X-LNR,Y-LNR,LNR*2,LNR*2);g.restore()}if(l)return;
     // the nail in the post on which it hangs: it swings about that, and comes off it with the blow
     fl(PL([LNX-.075,LNH-.2,LNX+.17,LNH-.175,LNX+.17,LNH-.145,LNX-.06,LNH-.168,LNX-.085,LNH-.24,LNX-.105,LNH-.235],1),OUT);
-    g.save();if(!o){g.translate(x,y-.17);g.rotate(a);g.translate(0,.17)}else{g.translate(x,y);g.rotate(a);g.translate(0,-.12*s)}g.scale(s/1.0001,s/1.0001);if(f>0)putOwn(own('glan1',[-.2,-.16,.2,.42],()=>lantern(0,0,1,1)));else putOwn(tone(HXf('#7d6864'),0,()=>own('glan0',[-.2,-.16,.2,.42],()=>lantern(0,0,1))));g.restore();
+    g.save();if(!o){g.translate(x,y-.17);g.rotate(a);g.translate(0,.17)}else{g.translate(x,y);g.rotate(a);g.translate(0,-.12*s)}g.scale(s/1.0001,s/1.0001);/* (its glass is as bright as the light it gives) */if(f<.95)putOwn(tone(HXf('#7d6864'),0,()=>own('glan0',[-.2,-.16,.2,.42],()=>lantern(0,0,1))));if(f>0){g.globalAlpha*=Math.min(1,f*1.05);putOwn(own('glan1',[-.2,-.16,.2,.42],()=>lantern(0,0,1,1)))}g.restore();
     // the wick smokes for a moment when it has gone out
     const w=GA.ph==='l'&&t0>LNO?ease(clamp((t0-LNO)/.25,0,1))*(1-ease(clamp((t0-LNO-1)/1.1,0,1))):0;if(w>.03){g.save();g.translate(x-.14,y-.14);g.scale(1/U,1/U);smokeThread(0,0,.62*w,GA.T);g.restore()}},
   // what came down here before him: the post, and the umbrella with which he was pulled. They stick in the heap or lie beside it
@@ -56,7 +56,7 @@ const GSM=-9.95,GPT=.62,// (GPT: how long before he lands he goes through the bo
     g.restore();if(!k&&!(G.ph==='l'&&(G.lp==='r'||G.lp==='o')))gLev(1)},
   /* stones that lie loose inside the heap, behind the others. The saucepan that bangs twice against the edge of the hole shakes one of them down: it drops into that very hole and shuts it, before he can go after whoever has just slipped through.
      GLS: [which stone it is drawn like, where it lies and how it is turned, which stones hold it, and where it comes to rest]; TPG: when it lets go; gLsF: how long it falls */
-  GLS=[[64,5.5,-2.62,.8,[39,55,66,74,75],6.03,-1.08,3.24],[70,5.68,-2.66,2.2,[]],[57,4.8,-.31,3.3,[52,66,68,75]]],TPG=3.0,gLsF=.42,
+  GLS=[[64,5.5,-2.62,.8,[39,55,66,74,75],6.03,-1.08,3.52],[70,5.68,-2.66,2.2,[]],[57,4.8,-.31,3.3,[52,66,68,75]]],TPG=3.5,gLsF=.42,
   gLsA=j=>{const q=GLS[j],t=GA.rt-TPG;if(j||t<=0)return q.slice(1,4);const k=Math.min(1,t/gLsF),w=t>gLsF?t-gLsF:0;return[lerp(q[1],q[5],k),lerp(q[2],q[6],k*k)-(w?.05*Math.abs(Math.sin(w*17))*Math.exp(-w*9):0),lerp(q[3],q[7],k)+(w?.09*Math.sin(w*24)*Math.exp(-w*8):0)]},
   gLoose=()=>{if(GA.go2)return;GLS.forEach((q,j)=>{if(GA.plo>>j&1)return;const[x,y,a]=gLsA(j),h=hAt(q[0]);g.save();g.translate(x,y);g.rotate(a);g.drawImage(h[0],h[1],h[2],h[3],h[4],-h[7]/2,-h[8]/2,h[7],h[8]);g.restore()})},
   // whatever held it is gone: it goes out backwards like the rest

@@ -22,7 +22,8 @@ const DUS=[],dusStep=dt=>{for(let i=DUS.length-1;i>=0;i--){const q=DUS[i];q.t+=d
     [[1,0,0,1],[.86,-.05,-.13,1],[.56,-.13,-.3,1-a]].forEach(([k,dx,dy,m],i)=>{const p=new Path2D();for(const[x,y,r]of q.L){const n=r*s*k,X=q.x+x*s*q.f+dx*s,Y=q.y+y*s*.8-s*.5+dy*s;p.moveTo(X+n,Y);p.arc(X,Y,n,0,TAU)}g.save();g.globalAlpha=A*m;fl(p,C[i]);g.restore()})}};
 // his turnips. Whoever lives down there helps himself while he looks the other way: a quiver, two tugs, gone
 const CROP=[],plant=()=>{CROP.length=0;[[-1.94,1.05,.8,1],[-1.2,1.03,.92,5],[-.62,1.07,.8,3],[.46,1.04,.86,4],[1.05,1.06,.68,2],[-7.6,1.05,.9,4],[-6.75,1.04,.8,3],[-5.0,1.07,.84,2],[-4.1,1.04,.98,0],[-2.78,1.06,.74,4],[1.86,1.03,.96,0],[3.3,1.04,.84,3],[4.05,1.03,.94,1],[5.75,1.06,.86,5],[7.3,1.04,.95,2]].forEach(([x,y,s,k],i)=>CROP.push({x,y,s,k,i,t:0,on:0,dx:0,dy:0,vy:0,gone:0,fall:0}))},
-  steal=n=>{const q=CROP[[3,2,4][n]];if(q&&!q.on&&!q.gone&&!q.fall)q.on=1},
+  // as long as the post isn't in the way, one turnip after another is fetched from below while he hammers and thinks nothing of it. Afterwards the hook finds the post instead, and comes back empty
+  steal=()=>{const q=[3,2,4].map(i=>CROP[i]).find(q=>!q.on&&!q.gone&&!q.fall);if(q)q.on=1},
   cropStep=dt=>{for(const q of CROP){if(q.fall){q.w-=dt;if(q.w<0){q.vy+=9*dt;q.dy+=q.vy*dt;q.dx+=q.vx*dt;q.a+=q.va*dt}continue}if(!q.on||q.gone)continue;q.t+=dt;const t=q.t,b=t-dt;if(t<.5){q.dx=.011*Math.sin(t*62)*Math.min(1,t*6);if(b<=0)sfx('crp',.28,1.3)}else if(t<.8){q.dx=0;q.dy=.1*ease(clamp((t-.5)/.07,0,1))-.045*ease(clamp((t-.6)/.18,0,1));if(b<.5)crumbs(q.x,q.y+.02,2,.22)}else{q.dy=.055+((t-.8)/.2)**2*.95;if(b<.8){sfx('pop',.28,.72);crumbs(q.x,q.y+.04,4,.3)}if(t>1){q.gone=1;q.on=0}}}};
 /* ---- what happens in the hole ---- */
 const inHole=n=>{for(let i=0;i<n;i++)BITS.push({k:'c',i:(Math.random()*4)|0,x:rand(-.13,.13),y:.24,vx:rand(-.12,.12),vy:0,a:0,va:rand(-9,9),g:9.5,fl:99,t:-.04*i,T:1.5})},
@@ -44,7 +45,7 @@ const inHole=n=>{for(let i=0;i<n;i++)BITS.push({k:'c',i:(Math.random()*4)|0,x:ra
     const A=AP;if(A.st){A.t+=dt;if(A.st===1&&A.t>0){A.st=2;A.x=-1.72;A.y=-2.62;A.vx=.12;A.vy=0;A.a=0;sfx('knk',.12,1.7)}
       else if(A.st===2){A.vy+=13*dt;A.x+=A.vx*dt;A.y+=A.vy*dt;const f=.155;if(A.y>f&&A.vy>0&&A.x<-.1){A.y=f;if(A.vy>1){sfx('stomp',.12+.03*A.vy,1.6);A.vy*=-.34;A.vx=1.25}else A.vy=0}A.a+=A.vx/.125*dt;if(A.x>-.06){A.st=3;A.vx=.1;A.vy=.6}}
       else if(A.st===3){if(!A.kn&&PLE.on&&A.y>PLE.y-.14&&PLE.y>.3){A.kn=1;A.y=PLE.y-.14;A.vy=-1.5;A.vx=1.25;sfx('knk',.22,1.5);PLE.t=.03;PLE.k=.12}if(A.kn&&A.x>.34){A.x=.34;A.vx=0}A.vy+=10*dt;A.y+=A.vy*dt;A.x+=A.vx*dt;A.a+=5*dt;if(A.y>6){A.st=4;A.t=0}}
-      else if(A.st===4){if(A.t>.55&&A.t-dt<=.55)sfx('munch',.5,.8);if(A.t>.95&&A.t-dt<=.95)sfx('munch',.45,.74);if(A.t>1.55){if(S.st==='knock'||S.st==='hush'){A.st=5;A.x=.02;A.y=2.2;A.vx=-.03;A.vy=-8.3;A.a=0;sfx('swL',.35,1.3)}else A.st=0}}
+      else if(A.st===4){if(A.t>.55&&A.t-dt<=.55)sfx('munch',.5,.8);if(A.t>.95&&A.t-dt<=.95)sfx('munch',.45,.74);if(A.t>1.36&&A.t-dt<=1.36&&(S.st==='knock'||S.st==='hush'))sfx('knk',.5,.62);if(A.t>1.5){if(S.st==='knock'||S.st==='hush'){A.st=5;A.x=.02;/* (thrown up from where nobody sees, just as high as ever) */A.y=Math.max(2.2,botY()+.25);A.vx=-.03;A.vy=-Math.sqrt(19.2*(A.y+1.39));A.a=0;sfx('swL',.35,1.3)}else A.st=0}}
       else if(A.st===5||A.st===6){A.vy+=(A.st===5?9.6:12)*dt;if(A.st===5&&A.y<.2){A.vx=A.vy<0?-.12:-.62;}A.x+=A.vx*dt;A.y+=A.vy*dt;A.a+=(A.st===5?6:5)*dt*(A.vx<0?-1:1);if(A.st===5&&A.vy>0&&A.y>-.66-.1*(1-ME.pk)&&low()&&ME.kl>.8){A.st=6;A.vx=1.15;A.vy=-3.2;ME.hd-=.35;ME.blk=.22;sfx('stomp',.16,1.9);A.hh=0}else if(A.st===5&&A.vy>0&&A.y>-.3)A.st=6;if(A.hh>0)A.hh-=dt;
         // it comes down on the hen, of all people: she jumps, and then she looks at him
         if(A.st===6&&A.vy>0&&!A.hx&&!HN.fl&&Math.abs(A.x-HN.x)<.2&&A.y>-.42){A.hx=1;A.hh=1.1;A.vy=-1.9;A.vx=1.1;HN.sq=1;HN.f=-1;hHop(1.5);sfx('hen',.55,1.25);feathers(HN.x,-.4,1)}
@@ -58,17 +59,19 @@ const bitStep=dt=>{{let n=0;for(let i=BITS.length-1;i>=0;i--){const b=BITS[i];if
     MAL.fly=0;MAL.y=RY;MAL.set=0;MAL.x=Math.max(MAL.x,-1.98);sfx('stomp',.5,1.1);sfx('knk',.4,.7,.02);dustAt(MAL.x,5,.8);shake(.02)}}else if(MAL&&MAL.set!==undefined)MAL.set=Math.min(1,MAL.set+dt*5);
   gapStep(dt)};
 /* the hen. She takes it personally */
-const hHop=v=>{if(!HN.fl)HN.vz=Math.max(HN.vz,v)},henAt=()=>{if(HN.fl){const f=HN.fl,k=clamp(f.t/f.T,0,1),y1=f.top?.09-PO.h:f.y1;return[lerp(f.x0,f.x1,k),lerp(f.y0,y1,k)-4*f.h*k*(1-k)]}return HN.on?[HN.px,.09-PO.h*Math.cos(PO.lean)-HN.z]:[HN.x,.27-HN.z+.1*(HN.nap||0)]},
+const hHop=v=>{if(!HN.fl)HN.vz=Math.max(HN.vz,v)},henAt=()=>{if(HN.fl){const f=HN.fl,k=clamp(f.t/f.T,0,1),y1=f.top?.09-PO.h:f.y1;return[lerp(f.x0,f.x1,f.q?eo(k):k),lerp(f.y0,y1,k)-4*f.h*k*(1-k)]}return HN.on?[HN.px,.09-PO.h*Math.cos(PO.lean)-HN.z]:[HN.x,.27-HN.z+.1*(HN.nap||0)]},
   henFly=(x,y,h,T,top)=>{const[a,b]=henAt();HN.fl={x0:a,y0:b,x1:x,y1:y,h,T,t:0,top};HN.on=0;HN.z=HN.vz=0;if(Math.abs(x-a)>.2)HN.f=x>a?1:-1;sfx('flp',.6);feathers(a,b-.3,h>.8?2:1)},henUp=T=>henFly(0,0,.7,T||.42,1);
-const henStep=dt=>{const h=HN,s=S.T;h.ph=(h.ph||0)+dt*58;h.fly=.5+.5*Math.sin(h.ph);h.air=0;if(h.fl){h.fl.t+=dt;h.air=1;h.wg=0;h.lg='fly';h.eye=1;h.tl=lerp(h.tl,h.f*-.24,.2);h.N=[.03,-.05,-.1];if(h.fl.t>=h.fl.T){const f=h.fl;h.fl=null;if(f.top){h.on=1;h.f=-1;h.px=0}else{h.x=f.x1;h.f=-1}h.sq=1;h.bk=0;sfx('hen',.5)}}
+const henStep=dt=>{const h=HN,s=S.T;h.ph=(h.ph||0)+dt*58;h.fly=.5+.5*Math.sin(h.ph);h.air=0;if(h.fl){h.fl.t+=dt;h.air=1;h.wg=0;h.lg='fly';h.eye=1;h.tl=lerp(h.tl,h.f*-.24,.2);h.N=[.03,-.05,-.1];if(h.fl.t>=h.fl.T){const f=h.fl;h.fl=null;if(f.top){h.on=1;h.f=-1;h.px=0}else{h.x=f.x1;h.f=-1}h.sq=1;h.bk=0;h.wg=.95;sfx('hen',.5)}}
   // the mallet comes down on what she is sitting on: she is out of the way in time, every time
-  else if(h.hp){const p=h.hp;p.t+=dt;const t=p.t;h.air=1;h.lg='fly';h.eye=1;h.wg=0;h.px+=(PO.h*Math.sin(PO.lean)+.46*Math.sin(Math.PI*clamp((t-.05)/.44,0,1))-h.px)*Math.min(1,dt*16);h.z=t<.1?lerp(p.z0,p.h,eo(t/.1)):t<.26?p.h+.07*Math.sin(Math.PI*(t-.1)/.16):p.h*(1-((t-.26)/.24)**2);h.tl=lerp(h.tl,h.f*-.3,.3);h.N=[.02,-.07,-.2];if(t>=.5){h.hp=null;h.z=0;h.vz=0;h.bk=0;if(!h.on)h.z=0}}
+  else if(h.hp){const p=h.hp;p.t+=dt;const t=p.t;h.air=1;h.lg='fly';h.eye=1;h.wg=0;h.px+=(PO.h*Math.sin(PO.lean)+.46*Math.sin(Math.PI*clamp((t-.05)/.44,0,1))-h.px)*Math.min(1,dt*16);h.z=t<.1?lerp(p.z0,p.h,ease(t/.1)):t<.26?p.h+.07*Math.sin(Math.PI*(t-.1)/.16):p.h*(1-((t-.26)/.24)**2);h.tl=lerp(h.tl,h.f*-.3,.3);h.N=[.02,-.07,-.2];if(t>=.5){h.hp=null;h.z=0;h.vz=0;h.bk=0;h.wg=.95;if(!h.on)h.z=0}}
   else{h.bk*=Math.exp(-dt*9);if(h.on)h.px+=(PO.h*Math.sin(PO.lean)-h.px)*Math.min(1,dt*(h.z>.04?5:45));if(h.z>0||h.vz>0){h.vz=Math.max(-2.6,h.vz-15*dt);h.z=Math.max(0,h.z+h.vz*dt);if(h.z===0&&h.vz<0)h.vz=0}const up=h.z>.03;h.air=h.z>.1?1:0;h.wg=up?.4+.4*Math.sin(s*46):h.wg*Math.exp(-dt*16);h.lg=h.air?'fly':up?'air':h.on||h.nap>.35?'sit':'stand';h.eye=up?1:h.eye*Math.exp(-dt*3);h.tl+=(h.TL-h.tl)*Math.min(1,dt*9);
     // left alone she pecks: down, up, a look, and again
     if(h.still>0)h.still-=dt;else if(!h.on&&S.st==='drive'&&!BL&&!CH){h.nx-=dt;if(h.nx<0){if(h.pk<0)h.pk=0;h.pk+=dt;const c=h.pk%.34;h.N=c<.17?[.1,.37,.55]:[.1,.2,.35];if(h.pk>.66+.34*((s*7|0)%2)){h.pk=-1;h.nx=rand(1.4,3.2);h.N=[0,0,0]}}else h.N=[0,0,Math.sin(s*.9)>.75?.18:0]}else if(!h.on){h.pk=-1;h.N=PO.h>1.2?[-.02,-.05,-.35]:[-.02,0,-.12]}
     if(h.on)h.N=ME.y<-.2||S.st==='tower'?[-.08,.05,.35]:[0,0,.1];
     // she looks into the hole, with all the neck she has
     if(low()){const p=h.peer||0;h.N=[.27*p,-.02+.43*p,-.12+1.05*p];h.TL=-.42*p}}
+  // she turns round within four pictures, her wings out for a moment
+  if(h.f!==h.ff){h.ff=h.f;h.tn=.075}if(h.tn>0){h.tn-=dt;const k=clamp(1-h.tn/.075,0,1);h.fd=k<.5?-h.f*(1-.9*k):h.f*(.1+.9*k);h.wt=Math.sin(Math.PI*k)}else{h.fd=h.f;h.wt=0}
   for(let i=0;i<3;i++)h.nk[i]+=(h.N[i]-h.nk[i])*Math.min(1,dt*(h.pk>=0?26:13))};
 /* what one hears. The sounds are recordings (music-src/sfx/opening.py), volumes in SV as in the game; birds and crickets go round */
 Object.assign(SV,{pst:.42,pstB:1,pop:.5,crp:.2,fal:.62,kn:.62,ku:.36,crk:.4,slid:.5,brk:.7,hen:.24,henS:.4,flp:.3});
