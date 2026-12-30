@@ -135,6 +135,16 @@ Creepy to nobody, "for everybody". Best, leave alone: the bump as the one thing 
 - What sets everything off must not play on top of a lettering, and a bell has to be seen ringing (two short bows of sound on the side where the clapper strikes), until just before the "Ouch!".
 - A bubble that cuts off a hen's head is seen by everybody.
 
+### Next: the Museum (story chosen on 30 December, not built yet)
+
+Four readers who don't know the game chose between three stories, all four the same one (makes sense 7, 7, 7, 7; shows what the house is for 8, 8, 8, 9; funny 8, 9, 8, 7; different from the first two houses 9, 10, 9, 9). What all of them wanted changed is already in it:
+
+- One sentence: the director has fallen asleep on his feet on an empty plinth, white with his own plaster dust, so that he looks like a statue; the first odd thing the miner has found swings from his belt and clinks at every step, and at every clink the sleeper leans one notch further after it, until it touches his nose.
+- **The player's own steps run it.** No step, no clink, no movement; a step back, and he leans back. It is counted in clinks and never needs a stop. Whoever runs past loses nothing: he stays as he is and goes on at the next pass.
+- His eyes are SHUT until he sneezes, and only the clink moves him, like a sleeper who follows a smell. (A statue that moves when nobody looks, or whose eyes follow somebody, belongs to other games and is creepy.) He leans from the side with his feet on the plinth, a sparrow in his hair holds on.
+- He sneezes: he stands there in colour, the miner is white, the sparrow changes heads. The miner shakes himself clean at once, before anything else happens.
+- What the house is for: the bowl of plaster has stood at the foot of the plinth from the first moment on. He presses the thing into it, hangs it back on the miner's belt, and turns a white copy out, like a sand cake, onto his own plinth, between his two footprints. A lamp goes on over it. "There. Now it can't get lost." The door stands open, and behind it one sees stands that are still empty.
+
 ## The first thirty minutes, as they were drawn up on 26 December
 
 This timeline was written for a game without the rigs, whose first region lies behind the great view. Up to the great view it stands as it is in `start/`. What follows after it in Start is the game of today, so the later lines are a store of ideas for how things arrive, not a list of what is built.
