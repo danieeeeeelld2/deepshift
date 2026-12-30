@@ -11,7 +11,7 @@ G=[('הליכה',[('stD','בעיירה'),('stS','במוזיאון'),('stM','במ
 ('יכולות, לחשים ושיקויים',[('slam','Ground Slam'),('smoke','Smoke Step'),('stoneUp','Rock Shield, Stone Wall'),('boom','פיצוץ'),('fuse','פתיל'),('splat','רעל מתפוצץ'),('zap','ניצוצות'),('heal','Second Wind'),('fire','Fireball יוצא'),('fireL','Fireball פוגע'),('cloud','Venom Cloud'),('bolt','ברק'),('horn','החצוצרה: השאגה של מכה טעונה'),('drink','שתיית שיקוי'),('glass','בקבוק')]),
 ('כרייה וכסף',[('pick','פיקקס על סלע'),('pickP','מכת כוח'),('slip','מכה שהחליקה'),('rubble','אבנים נופלות'),('rig','מקדחה נבנית'),('rigUp','מקדחה משתדרגת'),('coin','מטבע'),('pay','הרבה מטבעות'),('buy','קנייה'),('gem','אבן חן')]),
 ('עיירה וחדרים',[('anv','הנפח עובד'),('forge1','הנפח מכין הזמנה'),('doorO','דלת נפתחת'),('doorC','דלת נסגרת'),('lever','ידית המעלית'),('lift','מעלית נוסעת'),('liftL','מעלית נעצרת'),('gate','שער המעלית'),('bell','פעמון הבהלה לזהב'),('page','דף'),('charm','רליק על החגורה'),('equip','ציוד'),('unlock','מנעול נפתח'),('ui','כפתור'),('no','אי אפשר'),('bubble','בועת דיבור')]),
-('חיות ועצים',[('cluck','תרנגולת'),('meow','חתול'),('flap','ציפור ממריאה'),('tweet','ציוץ'),('mole','חפרפר'),('mtlk','החפרפר מדבר בשפה שלו'),('rustle','עלים'),('creak','שלט חורק'),('ladr','הסולם נאנק'),('bat','עטלף'),('tock','נקישה על עץ'),('snap','תפוח ניתק'),('thud','תפוח נופל'),('pop','קטיף')]),
+('חיות ועצים',[('cluck','תרנגולת'),('meow','חתול'),('caw','עורב'),('flap','ציפור ממריאה'),('tweet','ציוץ'),('mole','חפרפר'),('mtlk','החפרפר מדבר בשפה שלו'),('rustle','עלים'),('creak','שלט חורק'),('ladr','הסולם נאנק'),('bat','עטלף'),('tock','נקישה על עץ'),('snap','תפוח ניתק'),('thud','תפוח נופל'),('pop','קטיף')]),
 ('אימונים',[('tic','ספירה לאחור'),('go','יוצאים'),('note','מושלם'),('good','טוב'),('nail','קורה ננעצת'),('dlog','בול העץ בחצר'),('dfall','הבול נופל'),('dsack','שק החצץ על הגלגל'),('dboot','המגף על הגלגל'),('dpot','הסיר על הגלגל'),('dbkt','דלי האבנים באולם'),('rail','עגלה על פסים')]),
 ('ניגונים קצרים',[('joy','הצלחה'),('lvl','עלייה ברמה'),('won','ניצחון'),('lost','הפסד'),('relic','רליק נדיר')])]
 OLD=None
@@ -65,7 +65,7 @@ button.ch:after{content:"";flex:none;margin-inline-start:auto;width:14px;height:
 </head>
 <body>
 <main><h1>כל הצלילים של Deepshift</h1><p>לחיצה משמיעה את הצליל בעוצמה שלו במשחק. לא מתאים? כתוב לי את המספר.</p><p id="s">טוען...</p>'''+('<p>נקודה ירוקה: צליל שהשתנה בבדיקת התדרים. עם שני הכפתורים אפשר להשוות.</p><div class="sw"><button data-w="0" class="on">עכשיו</button><button data-w="1">קודם</button></div>' if OLD else '')+PICK+h+'''</main>
-<script src="../v2/sfx.js?v=18"></script>
+<script src="../v2/sfx.js?v=19"></script>
 '''+('<script src="hurt.js?v=1"></script>\n' if HU else '')+'''<script>
 const SV='''+json.dumps(SV,separators=(',',':'))+''',B={},last={};let ac=null,bus=null;
 const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dc=new OC(1,64,44100),q=[];let left=0;

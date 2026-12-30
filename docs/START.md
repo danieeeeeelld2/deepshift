@@ -14,12 +14,12 @@ So `start/` is what somebody sees who has just installed the game: **each time i
 |---|---|
 | 1. The opening: the post that comes back up, the fall past the name of the game, the old gallery and its wall, the great view | done 26 December, plays at every entry |
 | 2. The way from there into the game: the people up there have heard the bang and let the lift down for him; it takes him up past the sleeper, and in the dark the new game begins in the lift house, from zero | done 26 December |
-| 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December, Potions & Spells ✓ and the Museum ✓ 30 December; the other houses are open as they always were until their turn comes |
+| 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December, Potions & Spells ✓, the Museum ✓ and the Vault ✓ 30 December; the other houses are open as they always were until their turn comes |
 | 4. The moment of danger in the great view, with the village's lullaby | after that (chosen by four readers: the lights go out, an eye opens, the village plays him back to sleep) |
 | 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | in turn with 3 and 4 |
 | 6. The regular game begins anew one single time with this opening | only on his word |
 
-**Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back), `?go=bump` (he comes up in the lift with a bump on his head), `?go=clink` (he comes up in the lift with his first find).
+**Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back), `?go=bump` (he comes up in the lift with a bump on his head), `?go=clink` (he comes up in the lift with his first find), `?go=crow` (the same, and the Museum is awake already).
 
 ## It has to run smoothly on his phone (26 December)
 
@@ -55,7 +55,7 @@ One sentence: the lift man has heard the crash and lets the cage down on all the
 
 ## The mechanics and the houses, one after another (step 3)
 
-**The idea.** Since the mine went quiet the whole street has fallen asleep in the middle of what it was doing. Everybody is seen asleep where they stood; nothing is locked, nothing has a question mark on it. The lift man is awake, because his rope moved. Each of them sleeps through any noise, but not through the one small thing that is theirs, so whatever wakes them says what their house is for: the smith wakes over iron on his anvil, whoever makes the potions over somebody who says "Ouch!". Which house comes first depends on what the player does, never on a clock or a list, and at most one house arrives each time he comes up.
+**The idea.** Since the mine went quiet the whole street has fallen asleep in the middle of what it was doing. Everybody is seen asleep where they stood; nothing is locked, nothing has a question mark on it. The lift man is awake, because his rope moved. Each of them sleeps through any noise, but not through the one small thing that is theirs, so whatever wakes them says what their house is for: the smith wakes over iron on his anvil, whoever makes the potions over somebody who says "Ouch!", the keeper of the Vault over a hand on his wheel. Which house comes first depends on what the player does, never on a clock or a list, and at most one house arrives each time he comes up.
 
 It is built one house at a time, each with a push of its own; a house whose turn has not come yet is open as it always was.
 
@@ -69,6 +69,7 @@ It is built one house at a time, each with a push of its own; a house whose turn
 | right after it | Up with the lift, a moustache of iron under his nose. The lift man says who can help, "if you can wake him". In the valley one hears the snoring first. | **the Forge** |
 | then | Down again: the same rock gives way. | sharpening is worth something |
 | when he comes up with his first odd old thing (the third creature he meets guards one) | It clinks on his back at every step, and **the white statue beside the Museum leaps after it**, sneezes, and is the director. | **the Museum**, and what a find is |
+| the same moment, if he goes left; else the next time he comes up with a find on his pickaxe | **A crow steals it** and carries it home to its nest, on the cap of somebody who sleeps before a round iron door, locks the find in without waking up, and then calls the miner a thief. | **the Vault**: carry it and risk it, or leave it and be sure of it |
 
 (The minutes are those of `v2/tools/sim.js` for a player who digs most of the time.)
 
@@ -169,17 +170,52 @@ Creepy to nobody, "a great-looking game for everybody". Best in every round, lea
 - A thing that changes hands needs half a second alone in clean air.
 - An Enter button that comes before the door is open spoils the opening of the door.
 
-### Next: the Vault (story chosen on 30 December, not built yet)
+### The Vault (30 December)
 
-Four readers who don't know the game chose between three stories; three of them took this one, the fourth the tug-of-war over the sandwich, whose best joke went into it. (Makes sense 8, 8, 7, 6; shows what the house is for 8, 8, 9, 7.) What they wanted changed is already in it:
+One sentence: a crow that has its nest on the cap of the sleeping keeper steals the miner's find and carries it home, the thing dangles against the sleeper's nose, and the keeper does his duty without waking up: he takes it from both of them, locks it into the Vault beside his lunch and sits down again; only when the miner's own hand turns his wheel does he wake, and calls him a thief.
 
-- One sentence: a crow steals the shiniest thing off the miner's belt, his own steps drive it down the street until the only quiet place left is the cap of the sleeping keeper of the Vault, and this man, who sleeps through everything, does not sleep through a theft.
-- **Before that:** the keeper sits asleep on a stool before his round iron door, his moustache rises and falls; the crow has often sat on his cap with an empty beak, and he slept on. From the first find on the crow turns its head after everything shiny on the miner's belt. It strikes when he comes up with two.
-- **The player drives it:** it hops on only when he comes near, always the way he is going, three perches at most, never out of the picture for long. The empty loop on his belt swings, the thing is drawn large in the beak. Whoever stops or walks off loses nothing: the crow flies to the keeper by itself, and he holds the thing until the miner is back.
-- **The catch:** the thing dangles from the beak and taps his nose; a big hand closes round the THING, not round the bird, eyes shut. The crow pulls, lets go, tumbles, flaps off.
-- **What the house is for, in one picture:** he spins the wheel, the door as thick as a man swings open, in the huge room hangs one bitten crust of bread. He hangs the thing on the hook beside it, the four bolts go home; the crow pecks at the iron, ding. Then he wakes, sees the empty loop, opens again and holds the thing out halfway between belt and hook: "Carry it, or leave it?" The miner may take it or let him hang it up, and both can be undone at once.
-- The crow gives up for good: it sits on the dome and looks at the door. What the street can't teach (that whoever beats him down there wears his things) the first lost fight does.
-- To settle: that a thing on the hook does nothing in a fight has to be seen, not said; the crow never feels shame, it is a bird.
+- **Before that** (`VAC`, `vaKeep`): the keeper sits asleep on a stool beside his round iron door, snoring, a z over him with every breath, his moustache rising and falling, and on his cap sits a crow in a nest of twigs with a spoon and a brass ring in it. No Enter button. Who comes by without a find hears about a guard who sleeps on guard; a touch shakes him, and wakes nobody.
+- **The theft:** when the miner comes up with a find on his pickaxe the crow sits on the beam of the lift house and looks down on it. It strikes as he sets off (with the Museum still asleep only when he goes left: right is the Museum, left the crow, so his way decides which of the two comes first). It takes half a second, and a held arrow is never dropped. "Hey! Give that back!" It flees before him, always in the picture, over the FORGE sign and on, and home to its nest. Whoever turns back or goes down again loses nothing: it waits for him there.
+- **The catch** (`VA.k==='c'`, its moments in `VQC`): the thing swings twice against the sleeper's nose; the miner reaches for it, and the sleeper's hand is quicker and shuts round the string. Two tugs, the crow lets go. The miner pulls too, the string is taut between them, the sleeper pulls it back and hugs it. He slides off his stool and walks straight into the miner, who lands on his seat: that is why he can only look on while the sleeper opens the door as thick as a man, hangs the thing on the hook beside a bitten slice of bread, goes home and pushes. He scrambles up, and the door slams right before his fingers. **7.6 seconds after the catch began the miner is the player's again.** "He locked it up. In his sleep!", and the crow pecks at the iron.
+- **His hand on the wheel** ("Open the door", `VQO`): it creaks and clicks, and that is what wakes the keeper: eyes first, then one leap onto the step, the nest flies off his cap and lands on the stool. "Stop, thief!" The miner starts back, spreads his arms, hops and points up: there sits the crow on the golden key of the tower. "Oh. The crow?" He opens, and sees what hangs there: "A Toad in a Jar? Next to my lunch?" A moment later: "Yours? Carry it, or leave it?", and only with that question come the two buttons (`VQW`).
+- **The choice** says what each answer gives before it is pressed: "Carry it", what the thing does in a few words (`VRL`) and "Lose a fight, lose it."; "Leave it", "It is safe here. It can't help you." Carried, he throws it over his shoulder onto the pickaxe, the crow leans down for it, "Shoo!", and "Hang on to it! Whoever beats you takes it." Left behind, he waves it goodbye while the door closes, and the crow scolds from its key. Whoever walks away from the question has left it there. Then the Vault has its Enter button and is the ordinary Vault.
+- Not together with others: while his pickaxe is bent, he has the bump, or for 45 seconds after another house has woken, the find stays on his belt and the crow at home.
+- Link: `start/?go=crow` (the Museum is awake already; he comes up in the lift with a find). Test: `node start/tools/vault.js`.
+- v2 and V3 by themselves know nothing of it. The crow's voice (`caw`) is a real one.
+
+**What strangers said.** Four readers chose the story out of three before a line was drawn (three of them this one; the best joke of the runner-up, the lunch in the big Vault, went into it). Then new people each time, strips of pictures; out of 10:
+
+| | understood | drawing | fun |
+|---|---|---|---|
+| first round (three) | 7, 6.5, 6 | 8, 8.5, 8 | 7, 7, 6 |
+| second round (three) | 7, 7, 6 | 8, 8, 8 | 7, 7, 7 |
+| third round (two) | 7, 7 | 8, 7.5 | 7, 6.5 |
+| fourth round (two), after which the last three things were put right: he reaches instead of shaking a fist, he is knocked down instead of standing by, the buttons come with the question | 7, 7 | 8, 8 | 8, 7 |
+
+Creepy to nobody; "simply a good-looking game". Best in every round, leave alone: that he does it all perfectly in his sleep and then calls the owner a thief, the crow on the golden key, the nest that flies onto the stool, the lunch, the toss over the shoulder, two short lines on each button. Still open: the keeper and the miner are built alike (the keeper's own shape is for Daniel to see as a picture first), and the miner has one face for most of it. What they taught, for the next houses:
+
+- Somebody whose thing hangs within reach has to be seen to try, and to fail for a reason one can see.
+- A line about somebody far away needs a hand that points there, with free air round it, and a face that looks there.
+- Whoever carries a thing off needs a reason to go just there (the nest).
+- Sleep has to be staged: a z that goes along with him, a snore, a slack brow. Shut eyes alone are not enough once he walks.
+- Hanging a thing up is done from beside, with the hand under it, or the head covers the one deed the house exists for.
+- What wakes somebody has to be alone in the picture for that moment.
+- Both answers to a question need something to happen, or one of them feels like the wrong one.
+- A figure that could step in and doesn't looks switched off: give him a reason one can see (he sits on the ground).
+- A raised fist in front of a wheel reads as a knock on it.
+- A question and its buttons come together.
+- A scene that lasts half a second must not drop a held arrow (found by the test with real touches, not by any film).
+
+### Next: the Training Hall (story chosen 30 December, nothing drawn yet)
+
+Three stories, four strangers, three of them for the same one, and all four with nearly the same correction. One sentence: **the log in the yard knocks the miner down however hard he strikes it, until the old champion, woken by that very log in his flat hand, puts the miner's feet apart and his back straight; now the log no longer moves him, and his next blow sends it through the red door.** The same log and the same button before and after: that is what the house is for, shown and not said.
+
+1. The trainer sleeps standing on his good leg beside the log, one arm hanging, the palm open. The miner strikes the log (his number over it, as in a fight); it swings back and sits him down.
+2. His biggest blow: the log flies round to the other side, straight at the sleeper, and stops at his flat hand. Silence. A hen falls over. **That is what wakes him** (not again somebody who does his work in his sleep: the smith and the keeper of the Vault have done that). One eye opens. One finger, a small push, and the log floors the miner again.
+3. Wide awake and on purpose he puts him right, in two large movements that change the miner's outline: boots apart, back straight. The same finger, the same push, the same log: the miner slides back by a hand's breadth and **stays standing** (he can take more). He looks at his own boots.
+4. The player strikes, the same plain blow as at first: a bigger number, and the log goes through the red door and rolls on inside for a long time (he hits harder). "Again!" The door has a hole in the shape of a log, and stands open.
+
+To keep in mind: three presses, about twenty seconds; the number is there from the first blow on, looks like the one in a fight, and what he has gained is his for good and shows in the next fight; the yard has its log again afterwards (the trainer carries it out through its own hole). For later, inside the hall: his flat hand as the yardstick, which gives a hair, then a foot, and one day he sits down; and, from the story that came second, arms that stay up in the air by themselves after a long hold and have to be pulled down one with the other.
 
 ## The first thirty minutes, as they were drawn up on 26 December
 

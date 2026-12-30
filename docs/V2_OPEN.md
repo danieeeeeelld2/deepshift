@@ -17,7 +17,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 ## The opening (26 December, `V2_OPENING.md`): the heart of Deepshift Start
 
 - **What is new is shown to him on a page that holds only that** (26 December), under `new/`; see CLAUDE.md. This goes for everything on this list.
-- **The mechanics and buildings a few at a time** in Start, each with its own arrival (the Forge ✓ 29 December, potions ✓ and Museum ✓ 30 December; Vault, Training Hall, mole's house still to come); then the regular game begins anew one single time (copy of the old save, a way back in the settings), only when he says it's ready.
+- **The mechanics and buildings a few at a time** in Start, each with its own arrival (the Forge ✓ 29 December, potions ✓, Museum ✓ and Vault ✓ 30 December; Training Hall, mole's house still to come); then the regular game begins anew one single time (copy of the old save, a way back in the settings), only when he says it's ready.
 - **The moment of danger that is still missing** down there. His own idea: all the windows go dark at once, something enormous passes, the lights come back. "Find the best one."
 - **Never planned out:** rooms drawn by hand and put together anew, creatures in other mixes and places; what he has made his own stays; nobody points the way. The test: several fresh players in the same region who do not all do the same in the same order.
 - **Every world a meal, not a snack:** length out of depth, a second visit that is worth it.

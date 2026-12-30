@@ -13,7 +13,7 @@ LIMIT={'always':(-35,-39,-27),'often':(-33,-37,-25),'blow':(-30.5,-36,-22),'now'
 HOW={'always':'stD stS stM stB stR pick slip anv coin note dig ui bubble',
  'often':'kinS pickP crack rubble land roll swL swM swH guard eff hurt hurtH puff ratA ratH ratD bruA bruC bruH bruD no tic doorO doorC lever lift gate ladr page tock rail good thud perf mole mtlk bat stomp chg equip creak knk munch sizz ahh dlog dfall dsack dboot dpot dbkt',
  'blow':'hit hitH hitC cut ham block glance nail parry shbrk splat fireL slam boom bolt zap horn',
- 'rare':'won lost relic unlock bell lvl joy kinD kinL kinC forge1 tweet meow'}
+ 'rare':'won lost relic unlock bell lvl joy kinD kinL kinC forge1 tweet meow caw'}
 OFTEN={k:c for c,l in HOW.items() for k in l.split()}
 # ISO 226, 60 phon: how loud a tone has to be to sound as loud as 60 dB at 1 kHz
 _f=[20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,20000]

@@ -225,6 +225,8 @@ def S():
     s['pop']=[mix(o(N('FEETHmn_ShoeDirtRun',i),d=.2,r=.9,lp=2400),o('UIClick_CasualPopsConfirm_OS_01',d=.16,r=.6,g=-3)) for i in (1,3)]
     s['cluck']=[e('3-187549-A-6',a,d=d,fi=.006,hp=300) for a,d in ((.72,.15),(.94,.19),(.49,.11))]
     s['meow']=[e('5-256452-A-5',d=.82,hp=250),e('2-110010-A-5',d=.55,hp=250),e('5-214759-A-5',d=.75,hp=250)]
+    # the crow of the valley: one short call each, a little lower and softer than the bird on the recording
+    s['caw']=[e('4-188287-A-9',a,d=d,fi=.012,hp=220,r=.9,lp=3200) for a,d in ((.05,.24),(.65,.22),(2.53,.23))]
     s['bell']=[mix(e('5-219044-A-46',1.56,d=2.6,r=.8,hp=160,lp=1500,fi=.004,fo=1.8))]
     # the ear trumpet's roar: a real horn, short and low, on top of the thump of the blow
     s['horn']=[mix(v('Brass/F Horn/sus/MOHorn_sus_'+n,d=.5,lp=1500,fi=.012,fo=.3),kick(i,g=-5),dirt(i,g=-9)) for i,n in ((1,'A#1_v3_1'),(2,'D#1_v3_1'),(3,'A#1_v2_1'))]
