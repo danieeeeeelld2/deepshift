@@ -17,7 +17,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 ## The opening (26 December, `V2_OPENING.md`): the heart of Deepshift Start
 
 - **What is new is shown to him on a page that holds only that** (26 December), under `new/`; see CLAUDE.md. This goes for everything on this list.
-- **The mechanics and buildings a few at a time** in Start, each with its own arrival (the Forge ✓ 29 December, potions ✓, Museum ✓ and Vault ✓ 30 December; Training Hall, mole's house still to come); then the regular game begins anew one single time (copy of the old save, a way back in the settings), only when he says it's ready.
+- **The mechanics and buildings a few at a time** in Start, each with its own arrival (the Forge ✓ 29 December, potions ✓, Museum ✓ and Vault ✓ 30 December; Training Hall built, `start/?go=log`, waits for his word on the new trainer; mole's house still to come); then the regular game begins anew one single time (copy of the old save, a way back in the settings), only when he says it's ready.
 - **The moment of danger that is still missing** down there. His own idea: all the windows go dark at once, something enormous passes, the lights come back. "Find the best one."
 - **Never planned out:** rooms drawn by hand and put together anew, creatures in other mixes and places; what he has made his own stays; nobody points the way. The test: several fresh players in the same region who do not all do the same in the same order.
 - **Every world a meal, not a snack:** length out of depth, a second visit that is worth it.
@@ -42,6 +42,9 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 
 | What | The question |
 |---|---|
+| The new trainer (30 December) | Does he take the old one's place, or is another one to be drawn? He and the arrival of the Training Hall are to be seen at `start/?go=log` only |
+| Start after the opening | Should it go on as the game without the rigs (V3)? |
+| Digging in V3 | Should he strike the rock himself, with the Strike button of a fight? |
 | Characters (23 December) | Which of the three directions of the pictures, and which character bothers him most |
 | A lost fight | Stay as he chose it (one chance for revenge, then the relics are gone) or become softer. It has to fit the number of tries a boss is meant to take |
 | The common resource of a fight | He asked for one resource that everything draws on. Today each Power fills on its own button. He was told, he has not said whether he likes it |

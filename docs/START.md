@@ -14,7 +14,7 @@ So `start/` is what somebody sees who has just installed the game: **each time i
 |---|---|
 | 1. The opening: the post that comes back up, the fall past the name of the game, the old gallery and its wall, the great view | done 26 December, plays at every entry |
 | 2. The way from there into the game: the people up there have heard the bang and let the lift down for him; it takes him up past the sleeper, and in the dark the new game begins in the lift house, from zero | done 26 December |
-| 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December, Potions & Spells ✓, the Museum ✓ and the Vault ✓ 30 December; the other houses are open as they always were until their turn comes |
+| 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December, Potions & Spells ✓, the Museum ✓ and the Vault ✓ 30 December; the Training Hall is built and waits for Daniel's word on its new trainer (`start/?go=log`); the other houses are open as they always were until their turn comes |
 | 4. The moment of danger in the great view, with the village's lullaby | after that (chosen by four readers: the lights go out, an eye opens, the village plays him back to sleep) |
 | 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | in turn with 3 and 4 |
 | 6. The regular game begins anew one single time with this opening | only on his word |
@@ -206,16 +206,41 @@ Creepy to nobody; "simply a good-looking game". Best in every round, leave alone
 - A question and its buttons come together.
 - A scene that lasts half a second must not drop a held arrow (found by the test with real touches, not by any film).
 
-### Next: the Training Hall (story chosen 30 December, nothing drawn yet)
+### The Training Hall (30 December, waits for Daniel's word on the new trainer)
 
-Three stories, four strangers, three of them for the same one, and all four with nearly the same correction. One sentence: **the log in the yard knocks the miner down however hard he strikes it, until the old champion, woken by that very log in his flat hand, puts the miner's feet apart and his back straight; now the log no longer moves him, and his next blow sends it through the red door.** The same log and the same button before and after: that is what the house is for, shown and not said.
+One sentence: **the log in the yard knocks the miner down however hard he strikes it, because an old champion who has fallen asleep with his flat hand held out stops it; once the miner stands with his boots apart the log no longer moves him, and the same blow on the same hand sends the old man sliding along his own door and pulls it open.** Same log, same hand, same blow: only his feet have changed, and the player has changed them.
 
-1. The trainer sleeps standing on his good leg beside the log, one arm hanging, the palm open. The miner strikes the log (his number over it, as in a fight); it swings back and sits him down.
-2. His biggest blow: the log flies round to the other side, straight at the sleeper, and stops at his flat hand. Silence. A hen falls over. **That is what wakes him** (not again somebody who does his work in his sleep: the smith and the keeper of the Vault have done that). One eye opens. One finger, a small push, and the log floors the miner again.
-3. Wide awake and on purpose he puts him right, in two large movements that change the miner's outline: boots apart, back straight. The same finger, the same push, the same log: the miner slides back by a hand's breadth and **stays standing** (he can take more). He looks at his own boots.
-4. The player strikes, the same plain blow as at first: a bigger number, and the log goes through the red door and rolls on inside for a long time (he hits harder). "Again!" The door has a hole in the shape of a log, and stands open.
+**Where it is to be seen:** only at `start/?go=log`, until Daniel has said yes to the new trainer (his picture was shown on 30 December). `M.trn` is the switch: without it the old trainer stands in the yard and the Training Hall is open from the beginning, in Start as well. When he says yes: `train:1` into `M.slp` and `trn:1` into `freshMeta`, and the new trainer into v2 and V3 too.
 
-To keep in mind: three presses, about twenty seconds; the number is there from the first blow on, looks like the one in a fight, and what he has gained is his for good and shows in the next fight; the yard has its log again afterwards (the trainer carries it out through its own hole). For later, inside the hall: his flat hand as the yardstick, which gives a hair, then a foot, and one day he sits down; and, from the story that came second, arms that stay up in the air by themselves after a long hold and have to be pulled down one with the other.
+- **Before that:** he sits on a broken piece of the main beam before his red door, head back, snoring, and holds out one bandaged hand as one does for a pupil's blows; a forked stick holds the arm up. No Enter button. The house wakes once the miner has won a fight (or the potion shop is awake), and not while his pickaxe is bent, he has the bump or a find on his pickaxe. The lift man then says "Go and hit something that can't hit back."
+- **"Hit the log"** (or a tap on it): 110 over the log, as in a fight; it goes over and comes back, and he sits on the ground.
+- **"Harder!":** 160; the log stops dead in the sleeper's hand. One more snore, then one eye opens, one finger pushes, and the miner is down again, his cap over his eyes. The old man catches the log, points: "Feet."
+- **No button now:** the two walking arrows show a boot each, and are his two boots. Each press puts one out with a thud, and that arrow stays pressed down. "Apart." comes after a moment, and after five seconds a button "Feet apart" for whoever finds nothing. An arrow that is held walks him off, as always.
+- **The same push:** he stays on his feet. "Better." Health 1,000 becomes 1,140, over his own head.
+- **"Hit it!":** 176. The hand holds, but the old man goes: he catches the handle of the door, is dragged off on his beam, the stick falls over, and the door rolls on by itself to its stop. The log comes back, and the miner stands that too. "Good!", Strength 110 becomes 121, "In here." The miner is the player's again 2.95 seconds after that press.
+- What he has won is two levels each of Endurance and Strength, his for good.
+
+All names with `kr…`/`KR…`; `TRM` is the drawing of the trainer (`TRM.draw(x,y,s,{_P:pose,face,t})`, poses in `KRP`), `KRQ` holds the moments of the four parts, `krPose` what he does, `krMine` what the miner does, `krDoor` the door that really rolls and `krRoom` what stands behind it, `krBoots` the arrows, `krHall` he inside his hall. Test: `node start/tools/train.js`.
+
+**What strangers said.** Three stories, four readers; then two endings of the winner, three readers. Turned down: a log that flies through the door (the door faces us, the blow goes along the street, and the best toy of the yard would be gone), a trainer who limps round and puts the miner's back straight (the player only watches), "hands apart" as a sign (can't be seen from the side). Then new people each time, strips of pictures; out of 10:
+
+| | understood | drawing | fun |
+|---|---|---|---|
+| first round (three) | 7.5, 7, 7 | 8, 8, 8 | 6.5, 7, 7 |
+| second round (three) | 7, 7, 7 | 8, 8, 8 | 7, 7, 6 |
+| third round (two), after which the last six things were put right | 8, 7.5 | 8, 8 | 7, 7 |
+
+Creepy to nobody. Leave alone: the log that always comes back, the hand held up in his sleep and the long pause before one eye opens, the single finger, one word at a time, the same push twice, his own blow that opens the house. What they taught:
+
+- What the player has won stands over his own head; over the log it reads as the health of the log. Old number, then new number: "+140" says nothing.
+- An arm that stays up in sleep needs something that holds it.
+- When a button does something else for a moment, its picture has to say so, and a press has to leave its mark on it.
+- Two orders one after the other ("Again!", "In here.") contradict each other.
+- The figure at the end of a movement has to be inside the picture: an upright phone shows 4.4 units.
+- What opens a house must be seen to do it: first he slides, then the door rolls on out of his hand.
+- The new thing one is to be curious about (the bucket behind the door) must not be covered by a hand or a bubble.
+
+For later, inside the hall: his flat hand as the yardstick, which gives a hair, then a foot, and one day he sits down.
 
 ## The first thirty minutes, as they were drawn up on 26 December
 
