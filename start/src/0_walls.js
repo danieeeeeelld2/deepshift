@@ -1,5 +1,7 @@
-// the walls of the deep shaft with the buried title in it: A on the left, B on the right, each from above to below. The painter (start/paint/title.js) and the game use the same ones. x 0: its middle, y 0: where the word begins
-const TWALL=(()=>{const P8=1.27+8*1.885-.34,E=(d,s)=>{const q=mulb(s),a=[];for(let y=-2.5;y<=22.2;y+=.42){
+// the walls of the deep shaft, from the narrow neck right under the garden (its path lies at -4.3) down to the light, with the buried title in it: A on the left, B on the right, each from above to below. The painter (start/paint/title.js) and the game use the same ones. x 0: its middle, y 0: where the word begins
+const TWALL=(()=>{const P8=1.27+8*1.885-.34,E=(d,s)=>{const q=mulb(s),a=[];for(let y=-1.24;y<=22.2;y+=.42){
   // on the left it runs close behind the things, on the right there is room to fall, most of all beside the coat pegs; where the pickaxe hangs it is so narrow that both its points hold
   const w=d<0?.82+.09*Math.sin(y*1.7+s):1.12+.15*Math.sin(y*1.7+s)+.2*Math.exp(-(((y-3.2)/1.1)**2)),k=Math.exp(-(((y-P8)/.42)**2));
-  a.push([d*(lerp(w+.12*(q()-.5),.73,k)+(y<.6?Math.min(.14,(.6-y)*.2):0)+Math.max(0,y-17)*.16),y+(q()-.5)*.12])}return a};return{A:E(-1,3),B:E(1,8)}})();
+  a.push([d*(lerp(w+.12*(q()-.5),.73,k)+(y<.6?Math.min(.14,(.6-y)*.2):0)+Math.max(0,y-17)*.16),y+(q()-.5)*.12])}return a},
+  // up there it is only as wide as a post, then it is the slot one knows from the garden (0_shaft.js, as large as things are here: 1.278 times), and further down it opens
+  N=d=>(d<0?[[.235,-4.12],[.21,-3.98],[.25,-3.84],[.36,-3.7],[.55,-3.54],[.63,-3.32],[.52,-3.08],[.46,-2.84],[.57,-2.6],[.66,-2.36],[.55,-2.14],[.6,-1.98],[.76,-1.86],[.96,-1.72],[1.04,-1.5]]:[[.24,-4.1],[.22,-3.96],[.28,-3.8],[.31,-3.66],[.5,-3.52],[.66,-3.36],[.63,-3.12],[.5,-2.92],[.47,-2.7],[.58,-2.48],[.69,-2.3],[.6,-2.08],[.67,-1.95],[.86,-1.85],[1.06,-1.7],[1.14,-1.48]]).map(([x,y])=>[d*x,y]);return{A:[...N(-1),...E(-1,3)],B:[...N(1),...E(1,8)]}})();

@@ -12,7 +12,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 - **Deepshift V3** (about 15:10 UTC, `V3.md`): a version like v2 with only the tycoon mechanic taken out. It stands since the evening of 26 December and can be played from beginning to end. The same evening strangers judged each of its features (necessary, only there, forced? does the build matter?) and, in three rounds, its two new animations, which were drawn again after what they said; all of it stands in `V3.md`. Open: what they call forced waits for Daniel's word, because he said "that's all".
 - **All animations of the game** judged by others, from the point of view of a human being who sees them for the first time.
 
-- **"All the animations have to not just look good but also make sense"** (26 December, about 14:40 UTC, typed): every animation is asked for its sense, the opening's first (list in `START.md`; its garden is repaired since 30 December, the fall and the landing are not yet), then the rest of the game. People who have never seen them say what happens and why; what they cannot say, or what has no cause, is changed. (The rule stands in CLAUDE.md.)
+- **"All the animations have to not just look good but also make sense"** (26 December, about 14:40 UTC, typed): every animation is asked for its sense, the opening's first (list in `START.md`; its garden and the fall are repaired since 30 December, the landing, the wall and the great view are not yet), then the rest of the game. People who have never seen them say what happens and why; what they cannot say, or what has no cause, is changed. (The rule stands in CLAUDE.md.)
 
 ## The opening (26 December, `V2_OPENING.md`): the heart of Deepshift Start
 

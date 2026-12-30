@@ -16,7 +16,7 @@ So `start/` is what somebody sees who has just installed the game: **each time i
 | 2. The way from there into the game: the people up there have heard the bang and let the lift down for him; it takes him up past the sleeper, and in the dark the new game begins in the lift house, from zero | done 26 December |
 | 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December, Potions & Spells ✓, the Museum ✓ and the Vault ✓ 30 December; the Training Hall is built and waits for Daniel's word on its new trainer (`start/?go=log`); the other houses are open as they always were until their turn comes |
 | 4. The moment of danger in the great view, with the village's lullaby | after that (chosen by four readers: the lights go out, an eye opens, the village plays him back to sleep) |
-| 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | the garden ✓ 30 December; the fall and the landing come next, in turn with 3 and 4 |
+| 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | the garden ✓ and the fall ✓ 30 December; the landing, the wall and the great view come next, in turn with 3 and 4 |
 | 6. The regular game begins anew one single time with this opening | only on his word |
 
 **Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back), `?go=bump` (he comes up in the lift with a bump on his head), `?go=clink` (he comes up in the lift with his first find), `?go=crow` (the same, and the Museum is awake already).
@@ -40,6 +40,8 @@ So `start/` is what somebody sees who has just installed the game: **each time i
 The longest single stops (on this computer, against the pictures beside them): garden into the fall 203 against 23 ms, now 74 against 44; fall into the gallery 481 against 115, now 85 against 86; three in the great view of up to 185, now none.
 
 **How it is done now** (the rules stand in CLAUDE.md under "Deepshift Start"): every figure is painted in the light of the place it stands in, instead of having the light laid over it; one thin bright edge goes round it; what stands still is one kept picture; a worker unpacks the big paintings; what a new place needs is painted ahead in a quiet moment. It looks the same: 27 moments compared side by side, before and after.
+
+**Bare spots** (30 December): the canvas keeps what was painted before, so a spot that a picture leaves out shows the picture before. Two strangers saw it in the title, and `start/tools/bare.js`, written for it, found three more in the garden that had been live: a strip at the bottom during the great blow on every upright phone, the left edge on a tablet, both edges on a very wide phone. It paints each picture over black and over white and compares.
 
 **Found on the way:** an iPhone draws nothing at all when the piece cut out of a bitmap reaches a thousandth of a point beyond its edge. In a test with the engine of Safari the garden had no ground. So whatever changes how pictures are loaded or cut is looked at in that engine before it goes out (`start/tools/wk.py`).
 
@@ -334,12 +336,17 @@ Daniel, 26 December 2026, about 14:40 UTC: "all the animations have to not just 
 - *The umbrella's crook* takes hold of his boot and pulls him through; below he holds himself with his back against one wall and both boots against the other, slips twice, and his own cap is the last straw.
 - Left as it is on purpose (one voice each): the hand behind his ear is half hidden by his cap; the post meets his face before it carries him up; the hammered-down neighbours have no explanation of their own.
 
-**The fall**
-- (5, 5, 4) The pole falls through a shaft that is full of things a moment later, and closed by boards: the things have to BE the pole, which comes apart and wedges itself.
-- (4, 4, 3) Where the light from below comes from: the rat's own lantern on the heap. The beam from above: the hen takes her head out of the hole.
-- (3, 2, 2) The pipe should stay hanging. (2, 2, 4) A ruler-straight line where shaft and gallery meet.
+**The fall** (repaired 30 December; three rounds of strangers, three and twice two of them: sense 6.5 to 7.5 of 10, drawing 8.5 to 9, fun 8 to 8.5, nobody finds it creepy; "best idea of the whole intro": that the things are the name of the game and he is one of its letters)
+- *The things ARE the pole.* What had come up through the hole (broom, stocking, half a wheel, coat rack, stool …) comes apart on its way down and wedges itself, all of it tied with one and the same pale twine. The shaft under the garden is the narrow slot with grey stones one knows from there; only below it does it open.
+- *The title is a poster with the evening garden on top of it.* It is dark because the hen has sat down on the hole. He looks up, his lamp shines at her from below, she jumps up, the day falls in and runs down the letters one after another. She pecks at the core of the apple, it falls past every letter (the picture goes along with it), taps him on the cap, and that is too much for the pipe he stands on: it bends, he slides off, it springs back.
+- *Two lights, two causes.* Pale day from above, for as long as nothing lies on the hole (his cap, then the hen). Warm light from below: the lantern of the rat that lives there. It goes down together with the umbrella, sways when somebody comes along with it, throws the rat's own shadow on the wall (saucepan with its long handle, ladle), and it falls over, goes out and smokes when he lands beside it.
+- *Why he falls each time:* his weight tips every thing; the pipe has had enough; he looks after the shadow and pulls at the pickaxe twice; the boards are the broken ones the pole has come through; he looks after the rat that runs, leans, and over he goes.
+- Left as it is on purpose: the last board that comes sailing after him; that the worm is a worm; that he holds himself in the hole with his back and boots, which one sees better large than small.
 
 **Landing, wall, great view**
+- (4, 3, two of the last round) The rat looks far too small to have thrown a man into the sky: one readable thing in the picture of the landing has to have done the pushing and pulling, and the rat has to be busy with it.
+- (3) The roof of boards is still nearly closed, though the pole and the light have come through it. (2) The lantern goes out half hidden behind the dust. (1, 1) He never picks up the pickaxe before he rolls: one hand stays on it, and it sticks out of the ball.
+- On a wide screen the floor of the gallery ends at the left in a straight line.
 - (4, 4, 2) The rat vanishes under the falling wall and its ladle comes from nowhere: it has to be seen running to the pot first.
 - (4, 3, 3) Two dozen boulders fall and seven are left lying.
 - (3, three) The mist needs a cause, and the giant and the village notice nothing of the crash.

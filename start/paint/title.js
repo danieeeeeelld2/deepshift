@@ -49,15 +49,19 @@ const down=(P,i,s)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];re
   lens=(r,s,w)=>{const q=sampleSO(r.flat(),1),n=q.length/2,A=[],B=[];for(let i=0;i<n;i++){const t=i/(n-1),k=w*Math.sin(Math.PI*Math.pow(t,.8))**.8;A.push(q[i*2]-s*.01,q[i*2+1]);B.unshift(q[i*2+1]);B.unshift(q[i*2]+s*k)}const p=PL(A.concat(B),1);p.closePath();return p};
 const flint=(x,y,r,seed,c)=>{const Q=mulb(seed),n=6+(Q()*3|0),P=[],st=1+Q()*.95,a0=Q()*3,cs=Math.cos(a0),sn=Math.sin(a0);for(let i=0;i<n;i++){const a=(i+Q()*.5)/n*TAU,z=r*(.84+Q()*.24),X=Math.cos(a)*z*st,Y=Math.sin(a)*z/Math.sqrt(st);P.push(x+X*cs-Y*sn,y+X*sn+Y*cs)}const p=SP(P,.38+Q()*.3);p._bb=[x-r*1.8,y-r*1.4,x+r*1.8,y+r*1.4];cel(p,c,{sd:r*.42,lw:.8,dx:-.5,dy:.8});g.save();g.clip(p);const i=Q()*n|0,j=(i+(n>>1))%n;if(r>.12)stk(PL([P[i*2],P[i*2+1],lerp(P[i*2],x,.7),lerp(P[i*2+1],y,.75),lerp(P[j*2],x,.55),lerp(P[j*2+1],y,.5)],1),.5,sh(c,.22));g.restore();ink(p,.8)};
 // how much of the light down there reaches this depth
-const lit=y=>clamp((y-15.4)/5.2,0,1),FAR=21.5,deep=(x0,x1,ox,oy)=>{const X=0,seed=14;
-  g.fillStyle=W.lg(0,0,0,21.6,[[0,'#80503a'],[.08,'#704632'],[.24,'#5a392c'],[.45,'#452d27'],[.65,'#332525'],[.82,'#272120'],[1,'#2c2420']]);g.fillRect(x0-1,-2.6,x1-x0+2,25.6);
-  [[-1.0,.7,'#6e4430',.3],[.9,.5,'#94603f',.3],[2.6,.42,'#45291f',.4],[4.0,.9,'#6a4433',.28],[6.3,.45,'#2e1e1b',.42],[8.4,1.1,'#553a30',.24],[10.7,.5,'#241918',.5],[13.2,1.2,'#453230',.24],[15.6,.5,'#191517',.5],[18.1,1.0,'#46342c',.26],[20.3,.4,'#1c1717',.42]].forEach(([d,t,c,a],i)=>{const w=earthWave(-FAR,FAR,1.5,d,31+i*17,.45,.14,.5),v=earthWave(-FAR,FAR,1.3,d+t,77+i*13,.45,.18,.5);fl(waveBand(w,v),rgba(c,a))});
+const lit=y=>clamp((y-15.4)/5.2,0,1),FAR=31,GT=-4.3,
+// whatever reaches up to the garden reaches as far as its path lies
+upT=P=>P.map((v,i)=>i%2&&v<-1?-1+(v+1)*(GT+1)/-1.9:v),
+// the edge of the path above, cut open: the garden lies on it (land_x, land_xt of land.js, laid under this picture by title.py), and where the hole is it rises a little
+CUT=(()=>{const o=[],q=mulb(5);for(let x=-31;x<=31;x+=.17){const d=Math.abs(x);if(d<.27)continue;o.push(x,GT+.396-.19*ease(clamp((1.0-d)/.77,0,1))+(d<.4?0:(q()-.5)*.04))}return o})(),deep=(x0,x1,ox,oy)=>{const X=0,seed=14;
+  g.fillStyle=W.lg(0,0,0,21.6,[[0,'#80503a'],[.08,'#704632'],[.24,'#5a392c'],[.45,'#452d27'],[.65,'#332525'],[.82,'#272120'],[1,'#2c2420']]);g.fillRect(x0-1,GT-.05,x1-x0+2,27.4);
+  [[-3.7,.5,'#6e452f',.26],[-3.02,.34,'#96603c',.3],[-2.42,.44,'#a5673f',.34],[-1.75,.4,'#6a402c',.3],[-1.0,.7,'#6e4430',.3],[.9,.5,'#94603f',.3],[2.6,.42,'#45291f',.4],[4.0,.9,'#6a4433',.28],[6.3,.45,'#2e1e1b',.42],[8.4,1.1,'#553a30',.24],[10.7,.5,'#241918',.5],[13.2,1.2,'#453230',.24],[15.6,.5,'#191517',.5],[18.1,1.0,'#46342c',.26],[20.3,.4,'#1c1717',.42]].forEach(([d,t,c,a],i)=>{const w=earthWave(-FAR,FAR,1.5,d,31+i*17,.45,.14,.5),v=earthWave(-FAR,FAR,1.3,d+t,77+i*13,.45,.18,.5);fl(waveBand(w,v),rgba(c,a))});
   const R=mulb(seed);
   // the roots of the tree that stands behind him, and what lies in the earth beside the way: only just to be seen
-  W.root([-3.3,-2,-3.05,-1.1,-3.5,-.2,-3.24,.7,-3.6,1.5,-3.36,2.4,-3.6,3.3],.24,'#7c5638');W.root([-3.3,.6,-2.76,1.1,-2.6,1.8,-2.2,2.2],.11,'#7c5638');W.root([2.5,-2,2.62,-1.0,2.42,-.1,2.7,.6],.09,'#7c5638');
+  W.root(upT([-4.3,-2.8,-3.72,-2.45,-3.3,-1.85,-3.05,-1.1,-3.5,-.2,-3.24,.7,-3.6,1.5,-3.36,2.4,-3.6,3.3]),.24,'#7c5638');W.root([-3.3,.6,-2.76,1.1,-2.6,1.8,-2.2,2.2],.11,'#7c5638');W.root(upT([2.3,-2.8,2.5,-2,2.62,-1.0,2.42,-.1,2.7,.6]),.09,'#7c5638');
   // whoever pulls his turnips away from below has a way of their own for each of them: narrow burrows that wind down from the field, all of them to where the light is
   const G_=[[0,'#5a3a2b'],[.2,'#40291f'],[.5,'#2b1d1b'],[.76,'!#251919'],[.88,'!#54301f'],[1,'!#c07a38']],
-   bur=(P,w,seed,room)=>{const Q=mulb(seed),q=sampleSO(P,1),n=q.length/2,L=[],R=[],ph=Q()*9;for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1),dx=q[b*2]-q[a*2],dy=q[b*2+1]-q[a*2+1],l=Math.hypot(dx,dy)||1,y=q[i*2+1],r=room?room[2]*Math.exp(-(((y-room[1])/room[3])**2)):0,W0=w*(1+.16*Math.sin(i*.21+ph)+.09*Math.sin(i*.53+ph*2)),k=W0/2+r;L.push([q[i*2]-dy/l*k*-1,q[i*2+1]-dx/l*W0/2]);R.push([q[i*2]+dy/l*-1*k,q[i*2+1]+dx/l*W0/2])}
+   bur=(P,w,seed,room)=>{const Q=mulb(seed),q=sampleSO(upT(P),1),n=q.length/2,L=[],R=[],ph=Q()*9;for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1),dx=q[b*2]-q[a*2],dy=q[b*2+1]-q[a*2+1],l=Math.hypot(dx,dy)||1,y=q[i*2+1],r=room?room[2]*Math.exp(-(((y-room[1])/room[3])**2)):0,W0=w*(1+.16*Math.sin(i*.21+ph)+.09*Math.sin(i*.53+ph*2)),k=W0/2+r;L.push([q[i*2]-dy/l*k*-1,q[i*2+1]-dx/l*W0/2]);R.push([q[i*2]+dy/l*-1*k,q[i*2+1]+dx/l*W0/2])}
     const l=L.filter((_,i)=>!(i%5)||i===n-1),r=R.filter((_,i)=>!(i%5)||i===n-1),p=PL([...sampleSO(l.flat(),1),...sampleSO(r.slice().reverse().flat(),1)],1);p.closePath();return{p,l,r}},
    burs=(L,on)=>{L.forEach(b=>ink(b.p,1.7));L.forEach(b=>fl(b.p,W.lg(0,0,0,21.6,G_)));
     // the side one looks at has a little light on it, the upper one lies in the dark
@@ -66,12 +70,12 @@ const lit=y=>clamp((y-15.4)/5.2,0,1),FAR=21.5,deep=(x0,x1,ox,oy)=>{const X=0,see
     cel(SP([-.16,-.1,.0,-.25,.24,-.24,.4,-.1,.62,-.02,.8,.03,.6,.05,.4,.13,.22,.25,.0,.25,-.16,.1],.85),c||'#d9c6b4',{sd:.05,lw:.85});g.save();g.clip(SP([-.16,-.1,.0,-.25,.24,-.24,.4,-.1,.62,-.02,.8,.03,.6,.05,.4,.13,.22,.25,.0,.25,-.16,.1],.85));fl(SP([-.2,-.3,.04,-.3,.12,-.1,.1,.1,.04,.3,-.2,.3],.8),'#9c6a80');stk(SO([.3,-.1,.34,.0,.31,.09]),.45,'#b59f8c');g.restore()},r);
   const den=(x,y,w,h,sd)=>{const Q=mulb(sd),P=[],n=9;for(let i=0;i<n;i++){const a=i/n*TAU,z=.9+Q()*.2;P.push([x+Math.cos(a)*w*z,y+Math.sin(a)*h*z*(Math.sin(a)>0?.8:1)])}const c=P.flat();const p=SP(c,.85);return{p,floor:[[x-w*.8,y+h*.42],[x-w*.3,y+h*.74],[x+w*.3,y+h*.72],[x+w*.8,y+h*.38]]}};
   // the mouths of two of them open in the wall of the shaft: MO
-  const BU=[bur([-2.35,-2,-2.15,-.6,-2.6,.9,-3.35,2.4,-3.3,4.0,-2.75,5.4,-2.55,7.0,-3.1,8.6,-3.85,10.0,-3.7,11.8,-2.8,13.1,-2.5,14.6,-2.75,16.0,-2.3,17.1,-1.5,17.7,-.8,17.98],.42,5),den(-3.3,6.15,.72,.5,3),bur([-2.8,5.5,-3.0,5.9,-3.3,6.1],.36,6),
-    bur([3.6,-2,3.5,-.4,2.75,.9,2.55,2.5,3.25,3.9,3.7,5.6,3.05,7.1,2.45,8.4,2.7,10.1,3.6,11.4,3.85,13.2,3.1,14.6,2.55,16.0,2.75,17.2,2.1,18.2,1.1,18.72],.38,11),
+  const BU=[bur([-2.42,-2.9,-2.35,-2,-2.15,-.6,-2.6,.9,-3.35,2.4,-3.3,4.0,-2.75,5.4,-2.55,7.0,-3.1,8.6,-3.85,10.0,-3.7,11.8,-2.8,13.1,-2.5,14.6,-2.75,16.0,-2.3,17.1,-1.5,17.7,-.8,17.98],.42,5),den(-3.3,6.15,.72,.5,3),bur([-2.8,5.5,-3.0,5.9,-3.3,6.1],.36,6),
+    bur([3.66,-2.9,3.6,-2,3.5,-.4,2.75,.9,2.55,2.5,3.25,3.9,3.7,5.6,3.05,7.1,2.45,8.4,2.7,10.1,3.6,11.4,3.85,13.2,3.1,14.6,2.55,16.0,2.75,17.2,2.1,18.2,1.1,18.72],.38,11),
     bur([2.7,8.0,3.4,8.8,3.75,9.9,3.55,11.5],.28,17)];
-  if(x1>5)BU.push(bur([-7.4,-2,-7.0,-.2,-7.7,1.9,-7.2,4.1,-6.3,6.0,-6.5,8.3,-5.6,10.6,-5.9,12.6,-4.9,13.9,-3.7,14.4,-2.5,14.7],.4,23),bur([7.2,-2,7.7,.0,7.0,2.3,7.4,4.6,6.6,7.0,5.7,8.7,6.1,11.0,5.4,13.0,4.5,14.2,3.6,14.9,2.9,15.1],.4,29),den(8.0,4.9,.66,.46,8),bur([7.3,4.6,7.7,4.8,8.0,4.9],.34,9),
-    bur([-12.6,-2,-13.1,.2,-12.3,2.4,-11.0,4.4,-11.3,6.9,-10.0,9.0,-8.6,10.3,-7.4,12.2,-5.7,12.7],.4,31),bur([12.0,-2,11.5,-.2,12.4,2.0,11.9,4.4,10.6,6.2,10.9,8.6,9.5,10.4,8.0,11.4,7.0,12.6,5.4,13.1],.4,37),
-    bur([-18.2,-2,-17.8,.4,-18.6,2.8,-17.3,5.0,-15.6,6.4,-15.2,8.7,-13.4,10.2,-11.4,10.9,-9.7,12.3,-7.3,12.3],.38,41),bur([17.4,-2,18.0,.2,17.2,2.6,16.0,4.6,16.2,7.0,14.4,8.8,12.6,9.8,11.2,11.4,8.6,11.2],.38,43));
+  if(x1>5)BU.push(bur([-7.2,-2.9,-7.4,-2,-7.0,-.2,-7.7,1.9,-7.2,4.1,-6.3,6.0,-6.5,8.3,-5.6,10.6,-5.9,12.6,-4.9,13.9,-3.7,14.4,-2.5,14.7],.4,23),bur([7.0,-2.9,7.2,-2,7.7,.0,7.0,2.3,7.4,4.6,6.6,7.0,5.7,8.7,6.1,11.0,5.4,13.0,4.5,14.2,3.6,14.9,2.9,15.1],.4,29),den(8.0,4.9,.66,.46,8),bur([7.3,4.6,7.7,4.8,8.0,4.9],.34,9),
+    bur([-12.8,-2.9,-12.6,-2,-13.1,.2,-12.3,2.4,-11.0,4.4,-11.3,6.9,-10.0,9.0,-8.6,10.3,-7.4,12.2,-5.7,12.7],.4,31),bur([12.2,-2.9,12.0,-2,11.5,-.2,12.4,2.0,11.9,4.4,10.6,6.2,10.9,8.6,9.5,10.4,8.0,11.4,7.0,12.6,5.4,13.1],.4,37),
+    bur([-18.0,-2.9,-18.2,-2,-17.8,.4,-18.6,2.8,-17.3,5.0,-15.6,6.4,-15.2,8.7,-13.4,10.2,-11.4,10.9,-9.7,12.3,-7.6,12.4,-6.4,12.7],.38,41),bur([17.2,-2.9,17.4,-2,18.0,.2,17.2,2.6,16.0,4.6,16.2,7.0,14.4,8.8,12.6,9.8,11.2,11.4,8.6,11.2],.38,43),bur([-25.6,-2.9,-25.3,-1.6,-24.7,.2,-25.5,2.4,-24.3,4.6,-22.7,6.2,-22.2,8.2,-20.3,9.4,-18.4,10.5,-16.0,11.6,-13.0,11.9,-11.0,12.1,-9.7,12.35],.38,47),bur([25.0,-2.9,25.3,-1.4,24.5,.6,25.1,2.8,23.8,4.9,22.0,6.4,21.6,8.6,19.4,9.8,17.0,10.3,14.4,10.6,12.4,10.8,11.4,11.0],.38,53));
   burs(BU);
   // some of them have not got there yet
   nip(-3.62,6.32,.5,.42,'#cdb8a6');nip(-3.12,6.38,2.75,.44);nip(-3.4,6.06,-.25,.38,'#d2bda9');nip(3.52,5.3,1.25,.4);nip(-3.72,11.0,1.75,.38,'#cbb6a2');nip(3.4,14.05,2.2,.36,'#c6b19d');
@@ -79,15 +83,15 @@ const lit=y=>clamp((y-15.4)/5.2,0,1),FAR=21.5,deep=(x0,x1,ox,oy)=>{const X=0,see
   // where the earth was full of stones they went round it: a nest of them on each side, none like the next, and quiet earth between
   const ST=[[-4.55,7.7,.46],[-4.2,8.4,.2],[-3.72,8.0,.1],[-4.75,8.75,.3],[4.45,7.6,.44],[4.7,8.35,.3],[4.05,8.2,.12],[-4.5,16.4,.36],[-3.85,15.4,.14],[4.4,16.3,.32],[4.75,16.95,.4],[3.95,16.8,.12],[4.3,1.6,.16],[-4.35,1.9,.2]];
   if(x1>5){const Q=mulb(5);for(const s of[-1,1])for(let x=8.6;x<x1;x+=3.6+Q()*2.4){const y=2.5+Q()*15,r=.26+Q()*.3;ST.push([s*(x+Q()),y,r]);const n=1+Q()*3.4|0;for(let i=0;i<n;i++)ST.push([s*(x+.55+Q()*.6),y+(Q()-.3)*.9,r*(.25+Q()*.35)])}
-    W.root([-9.0,-2,-9.2,-.5,-8.9,1.2,-9.4,2.6,-9.0,3.9],.2,'#7c5638');W.root([-9.0,1.2,-8.3,1.7,-8.1,2.5],.09,'#7c5638');W.root([10.3,-2,10.6,-.6,10.2,.9,10.7,2.2],.15,'#7c5638')}
+    W.root([-8.7,-4.1,-9.0,-2,-9.2,-.5,-8.9,1.2,-9.4,2.6,-9.0,3.9],.2,'#7c5638');W.root([-9.0,1.2,-8.3,1.7,-8.1,2.5],.09,'#7c5638');W.root([10.0,-4.1,10.3,-2,10.6,-.6,10.2,.9,10.7,2.2],.15,'#7c5638')}
   ST.forEach(([x,y,r],i)=>flint(x,y,r,200+i*7,['#76695b','#675c53','#5e544c','#6d6050'][(i*5)%4]));
-  {const R=mulb(77);for(let i=0;i<1500;i++){const x=(R()*2-1)*20.5,y=R()*23.2-1.6,r=.012+R()*.024,a=R()*3,l=R()<.6;if(x>x0&&x<x1)fl(EL(x,y,r*1.5,r,a),l?'rgba(30,18,14,.36)':'rgba(190,140,100,.2)')}}
+  {const R=mulb(77);for(let i=0;i<2450;i++){const x=(R()*2-1)*30,y=R()*25.7-4.1,r=.012+R()*.024,a=R()*3,l=R()<.6;if(x>x0&&x<x1)fl(EL(x,y,r*1.5,r,a),l?'rgba(30,18,14,.36)':'rgba(190,140,100,.2)')}}
   // the way the post has torn open
-  const A=W.TWALL.A.map(([x,y])=>[X+x,y]),B=W.TWALL.B.map(([x,y])=>[X+x,y]).reverse(),tr=PL(A.concat(B).flat(),1);tr.closePath();tr._bb=[-1.46,-2.6,1.54,22.5];
+  const A=W.TWALL.A.map(([x,y])=>[X+x,y]),B=W.TWALL.B.map(([x,y])=>[X+x,y]).reverse(),tr=PL(A.concat(B).flat(),1);tr.closePath();tr._bb=[-1.46,-4.15,1.54,22.5];
   fl(tr,W.lg(0,0,0,21.6,[[0,'#4e3126'],[.16,'#3a2620'],[.5,'#241a1c'],[.72,'#20171a'],[.78,'!#2c1c19'],[.85,'!#573020'],[.92,'!#a85c2a'],[1,'!#f6b25a']]));g.save();g.clip(tr);
   // layers of the earth at the back, none like the next. Each sticks out a little: up here its upper edge has the light, down there its lower one
   {const Q=mulb(97),lay=(y,h,sl,dn,k,c0,c1)=>{const n=[],m=[];for(let x=-2.6;x<=2.61;x+=.16+Q()*.26){n.push(x,y+sl*x+(Q()-.5)*.13+.05*Math.sin(x*3+y));m.push(x,y+h+sl*x*.6+(Q()-.5)*.15+.06*Math.sin(x*2.3+y*2))}const q=[];for(let i=m.length-2;i>=0;i-=2)q.push(m[i],m[i+1]);const a=sampleSO(n,1),b=sampleSO(q,1),p=PL([...a,...b],1);p.closePath();g.save();g.globalAlpha=k;fl(p,W.lg(0,y-.1,0,y+h+.1,dn?[[0,'!'+c0],[.55,'!'+mix(c0,c1,.35)],[1,'!'+c1]]:[[0,'!'+c1],[.4,'!'+mix(c0,c1,.3)],[1,'!'+c0]]));g.restore()};
-   let y=-1.7;while(y<11.5){const h=.3+Q()*.75,k=clamp(1-Math.max(0,y)/11.5,0,1);lay(y,h,(Q()-.5)*.16,0,.18+.42*k,mix('#241a1c','#4a2c22',k),mix('#33252a','#a5603a',k));y+=h+Q()*.5}
+   let y=-4.2;while(y<11.5){const h=.3+Q()*.75,k=clamp(1-Math.max(0,y)/11.5,0,1);lay(y,h,(Q()-.5)*.16,0,.18+.42*k,mix('#241a1c','#4a2c22',k),mix('#33252a','#a5603a',k));y+=h+Q()*.5}
    // further down nobody has fallen, somebody has dug, with broad paws and from below: four claws side by side, again and again
    const claw=(x,y,l,r,sc,al,bow)=>tf(x,y,sc,()=>{for(let i=0;i<4;i++){const u=(i-1.5)*(.1+.03*Q()),h=l*(1-.2*Math.abs(i-1.3)-.12*Q()),t=(i-1.5)*.05,y0=.12*Q(),P=[u,h/2+y0,u+t*.4+(bow||0),h*.08,u+t,-h/2+y0],k=lit(y);
       const o=sampleSO(P,1),n=o.length/2,L=[],R=[],w0=.022+.014*Q();for(let j=0;j<n;j++){const q=j/(n-1),w=w0*Math.sin(Math.PI*Math.pow(q,.6))**.8;L.push(o[j*2]-w,o[j*2+1]);R.unshift(o[j*2+1]);R.unshift(o[j*2]+w)}const p=PL([...L,...R],1);p.closePath();
@@ -114,12 +118,14 @@ const lit=y=>clamp((y-15.4)/5.2,0,1),FAR=21.5,deep=(x0,x1,ox,oy)=>{const X=0,see
   cel(EL(X-.88,Y(4)+.56,.2,.14),'#1a1211',{sd:0,lw:.9});
   plank(X-1.6,Y(7)+.36,X-.4,Y(7)+.36,.21,'#5b5c60',{sd:.06,lw:1});plank(X-.86,Y(7)+.36,X-.75,Y(7)+.36,.3,'#505156',{sd:.05,lw:.95});
   W.glow(X,22.3,3.6,'!#ffdc96',.6,.9);g.restore();[[A,17.7,18.24],[B.slice().reverse(),18.47,18.98]].forEach(([P,a,b])=>{ink(SO(P.filter(q=>q[1]<a).flat()),1);ink(SO(P.filter(q=>q[1]>b).flat()),1)});
-  {const q=mulb(23);[[-1,2.35,.13],[1,3.0,.2],[1,3.34,.08],[-1,5.6,.09],[1,6.1,.12],[-1,8.0,.17],[-1,8.3,.07],[1,9.7,.1],[1,11.2,.21],[-1,11.7,.1],[-1,13.6,.19],[1,14.3,.09],[-1,17.35,.12],[1,17.9,.17],[-1,18.75,.2],[-1,19.1,.08],[1,19.6,.1],[1,20.7,.21],[-1,20.9,.13]].forEach(([s,y,r],i)=>{const L=s<0?A:B;let x=0,b=9;for(const[X_,Y_]of L)if(Math.abs(Y_-y)<b){b=Math.abs(Y_-y);x=X_}x+=(q()-.5)*r*.5;if(y>15)lump(x,y,r,-s,i+3);else flint(x,y,r,400+i*11,mix('#8a6248','#4e3a38',clamp(y/14,0,1)))})}
+  {const q=mulb(23);[[-1,-3.36,.15],[1,-3.02,.18],[1,-2.74,.08],[-1,-2.42,.11],[1,-2.16,.12],[-1,2.35,.13],[1,3.0,.2],[1,3.34,.08],[-1,5.6,.09],[1,6.1,.12],[-1,8.0,.17],[-1,8.3,.07],[1,9.7,.1],[1,11.2,.21],[-1,11.7,.1],[-1,13.6,.19],[1,14.3,.09],[-1,17.35,.12],[1,17.9,.17],[-1,18.75,.2],[-1,19.1,.08],[1,19.6,.1],[1,20.7,.21],[-1,20.9,.13]].forEach(([s,y,r],i)=>{const L=s<0?A:B;let x=0,b=9;for(const[X_,Y_]of L)if(Math.abs(Y_-y)<b){b=Math.abs(Y_-y);x=X_}x+=(q()-.5)*r*.5;if(y>15)lump(x,y,r,-s,i+3);else flint(x,y,r,400+i*11,y<-1?['#8d8378','#7f776e'][i%2]:mix('#8a6248','#4e3a38',clamp(y/14,0,1)))})}
   // only a breath of it outside the hole
-  W.glow(X,22.6,4.6,'!#ff9c4c',.2,.95)};
-const UP=1.6,MID=10;
-W.pic('title_t',{w:14,h:TH+UP,u:48},()=>{g.translate(7,UP);deep(-7,7,7,UP)});
-W.pic('title_w',{w:41,h:TH+UP,u:48},()=>{g.translate(20.5,UP);deep(-20.5,20.5,20.5,UP)});
+  W.glow(X,22.6,4.6,'!#ff9c4c',.2,.95);
+  // above the edge of the path there is nothing yet: the garden
+  if(oy>2){const p=PL([-32,-9,-32,CUT[1],...CUT,32,CUT[CUT.length-1],32,-9],1);p.closePath();g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.fill(p);g.restore();const h=CUT.findIndex((v,i)=>!(i%2)&&v>0);stk(PL(CUT.slice(0,h),1),1.05);stk(PL(CUT.slice(h),1),1.05)}};
+const UP=1.6,MID=10,TOP=7.3;
+W.pic('title_t',{w:15.6,h:TH+TOP,u:55},()=>{g.translate(7.8,TOP);deep(-7.8,7.8,7.8,TOP)});
+W.pic('title_w',{w:60,h:TH+TOP,u:36},()=>{g.translate(30,TOP);deep(-30,30,30,TOP)});
 // the shaft as one sees it from close by, in two pictures, thinning out at the sides
 for(const[i,y0,y1]of[[1,-UP,MID],[2,MID,TH]])W.pic('title_n'+i,{w:4.4,h:y1-y0,u:100},()=>{g.save();g.translate(2.2,-y0);deep(-7,7,2.2,-y0);g.restore();g.globalCompositeOperation='destination-in';g.fillStyle=W.lg(0,0,4.4,0,[[0,'rgba(0,0,0,0)'],[.1,'#000'],[.9,'#000'],[1,'rgba(0,0,0,0)']]);g.fillRect(-.1,-.1,4.6,y1-y0+.2);g.globalCompositeOperation='source-over'});
 // the nine things, each in a field of its own, with the light of the place where it hangs

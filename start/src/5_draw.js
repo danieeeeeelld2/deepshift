@@ -3,7 +3,7 @@ warhammer=function(L){mallet(L)};
 const inPx=fn=>{const k=K;g.save();g.scale(1/u,1/u);K=1;try{fn()}finally{K=k;g.restore()}};
 // a picture painted once with the brush and then only moved: b its box in units
 const own=(id,b,fn)=>{const n='bit_'+id;let c=KEEP[n];if(!c){const k=u*dpr;c=KEEP[n]=document.createElement('canvas');c.width=Math.ceil((b[2]-b[0])*k);c.height=Math.ceil((b[3]-b[1])*k);c.b=[b[0],b[1],b[0]+c.width/k,b[1]+c.height/k];const sg=g,sk=K;g=c.getContext('2d');K=u;g.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);try{fn()}finally{g=sg;K=sk}}return c},
-  putOwn=c=>g.drawImage(c,c.b[0],c.b[1],c.b[2]-c.b[0],c.b[3]-c.b[1]),LAMP=[1,.863,.67],poleC=l=>l?tone(LAMP,0,()=>own('pole_l',[-.46,-.12,.66,7.5],poleA)):inDay(0,-.4,()=>own('pole_d',[-.46,-.12,.66,7.5],poleA)),fpC=()=>tone(LAMP,0,()=>own('fpost',[-.24,-.12,.26,2.6],()=>{post(0,1.95,1.95,0);stickB()}));
+  putOwn=c=>g.drawImage(c,c.b[0],c.b[1],c.b[2]-c.b[0],c.b[3]-c.b[1]),LAMP=[1,.863,.67],poleC=l=>l?tone(LAMP,0,()=>own('pole_l',[-.66,-.12,.66,10.95],poleA)):inDay(0,-.4,()=>own('pole_d',[-.66,-.12,.66,7.5],poleA)),fpC=()=>tone(LAMP,0,()=>own('fpost',[-.24,-.12,.26,2.6],()=>{post(0,1.95,1.95,0);stickB()}));
 /* ---- him, as he stands, strikes, kneels or flies at this moment ---- */
 const upB=r=>(r>0?.2:.11)*Math.sin(Math.abs(r)),ftA=(x,dy,r)=>[x,-dy-upB(r),r],mix3=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k)),
   // his boots in the air: as he pushes off they trail, stretched; up there he hangs with one knee ahead; coming down they feel for the ground
@@ -52,7 +52,6 @@ const postA=()=>{if(PO.h<.05)return;mound(0,.13,PO.m,1);post(0,.08,PO.h,PO.lean)
   // what comes out of the hole, as far as it is above the ground
   poleUp=()=>{if(!PLE.on||PLE.y>.17)return;g.save();g.beginPath();g.rect(-3,-9,6,9.17);g.clip();g.translate(0,.17);g.rotate(PLE.l);g.translate(0,PLE.y-.17);putOwn(poleC());g.restore()},
   // the rope at the end of it. y1: how far down one sees
-  tether=y1=>{if(y1<7.3)return;const T=S.st==='bonk'&&S.t>1.0&&S.t<1.8?1:.35,w=(1-T)*.16,v=.02*Math.sin(S.T*60)*T,p=new Path2D();p.moveTo(.13,7.3);p.bezierCurveTo(.1+w+v,7.3+(y1-7.3)*.35,-.02-w-v,7.3+(y1-7.3)*.65,.02,y1);cord(p,.052,'#a58a62');cord(SO([.06,7.31,.13,7.37,.2,7.3]),.05,'#a58a62');cord(SO([.05,7.24,.13,7.3,.2,7.22]),.05,'#a58a62')},
   // where he was driven in, a hole stays
   pitA=()=>{if(S.pit<.2||ME.dig>.05&&Math.abs(ME.x-MX)<.2)return;const k=Math.min(1,.45+.6*S.pit);cel(EL(MX,.14,.43*k,.105*k),'#8d5938',{sd:.03,lw:.95});fl(ELL(MX,.135,.34*k,.07*k),'!#1a0f0b');stk(ELL(MX,.135,.34*k,.07*k),.85);[[-.44,.13,.032],[.4,.17,.036],[.3,.2,.022],[-.2,.225,.028]].forEach(([a,c,r])=>cel(EL(MX+a*k,c,r*1.3,r),'#a06a45',{sd:.01,lw:.65}))},
   capA=()=>{g.save();g.translate(CAP.x-.04,.17+CAP.y);if(CAP.on===4){g.translate(0,-.25);g.rotate(CAP.a);g.translate(0,.25)}g.scale(SZ*.97,SZ*.97*(1-.25*(CAP.s||0)));g.translate(-.03,.03);g.rotate(-.03);K=u*SZ;inPx2(()=>dwarfHat({lamp0:1},0,.1,0));K=u;g.restore()},inPx2=fn=>{const k=K;K=k;fn();K=k};
@@ -94,7 +93,9 @@ const underA=bg=>{const e='earth_'+V.nm;if(!S.brk||!keep(e))return;const bot=SH/
   if(S.lI>.02&&S.lF<bot+1){const c=shaftL();if(c){g.save();g.globalAlpha=Math.min(1,S.lI);g.drawImage(c,c.b[0],c.b[1],c.b[2]-c.b[0],c.b[3]-c.b[1]);g.restore()}}
   g.save();g.clip(HOLE);
   if(FP.on){const f=fpAt(FP.t);if(f.y<bot+.2)put(hole_(onto('fpo',-.75,Math.max(.1,f.y-.3),.75,Math.max(.4,Math.min(bot,f.y+2.75)),()=>{g.translate(f.x,f.y+.95);g.rotate(f.l);g.translate(0,-.95);putOwn(fpC())})))}
-  if(PLE.on&&PLE.y<bot)put(hole_(onto('plo',-.6,Math.max(.12,PLE.y-.2),.6,bot,()=>{const y=Math.max(PLE.y,.17);g.translate(0,y+.9);g.rotate(PLE.l);g.translate(0,PLE.y-y-.9);putOwn(poleC(1));tone(LAMP,0,()=>tether(bot+.4-PLE.y))})));
+  // the cap has gone from the hole: the evening falls in
+  if(S.tp>.02&&S.st==='gone'){const G=g.createLinearGradient(0,.1,0,4.4);[[0,.2],[.25,.15],[.6,.07],[1,0]].forEach(([p,v])=>G.addColorStop(p,`!rgba(255,196,142,${v*S.tp})`));g.save();g.clip(HOLE);g.globalCompositeOperation='screen';g.fillStyle=G;for(const m of[1,.78,.56,.34]){g.beginPath();g.moveTo(-.24*m,0);g.lineTo(.27*m,0);g.lineTo(.56*m,4.5);g.lineTo(-.46*m,4.5);g.closePath();g.fill()}g.restore()}
+  if(PLE.on&&PLE.y<bot)put(hole_(onto('plo',-.72,Math.max(.12,PLE.y-.2),.72,bot,()=>{const y=Math.max(PLE.y,.17);g.translate(0,y+.9);g.rotate(PLE.l);g.translate(0,PLE.y-y-.9);putOwn(poleC(1))})));
   if((AP.st===3||AP.st===5)&&AP.y<bot)putBit(AP.st===3?bit('ap',.22,()=>appleV(0,0,.125)):bit('co',.3,()=>coreV(0,0,.16)),AP.x,AP.y,AP.a);
   if(CAP.on>2&&CAP.y<bot+.6)put(hole_(tone(LAMP,0,()=>onto('cau',-.8,Math.max(.12,CAP.y-.75),.8,Math.max(CAP.y-.5,Math.min(bot,CAP.y+.65))+.01,capA))));
   g.restore();
@@ -117,9 +118,11 @@ const sunA=()=>{const H=hourL(),i=Math.min(3,S.day|0),f=S.day-i,r=lerp(SUN[i][0]
 const CR_=[.018,.024,.03,.037,.045,.056];
 const draw=()=>{if(S.st==='fall')return fallDraw();if(S.st==='gal')return galDraw();const d=S.day,i=Math.min(4,d|0),f=d-i,nm=V.nm,ok=has(i);g=cx0;K=u;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(!ok){g.fillStyle='#180e08';g.fillRect(0,0,SW,SH);return}
   // where one stands: the ground line slides up once the ground has opened; when it gets quiet one leans in
-  const top=V.top-V.deep*S.pan+S.up;g.save();g.translate(SW/2+S.sx*u,(top+S.sy)*u);g.scale(u,u);g.translate(-V.cx-S.cx,0);if(S.zm!==1){g.translate(-.2,.1);g.scale(S.zm,S.zm);g.translate(.2,-.1)}
+  const top=V.top-V.deep*S.pan+S.up;g.save();g.translate(SW/2+S.sx*u,(top+S.sy)*u);g.scale(u,u);{const B=BOX[nm],w=SW/u/2/Math.min(1,S.zm)+Math.abs(S.sx),c=V.cx+S.cx;g.translate(-(B[2]-B[0]>2*w?clamp(c,B[0]+w,B[2]-w):c),0)}if(S.zm!==1){g.translate(-.2,.1);g.scale(S.zm,S.zm);g.translate(.2,-.1)}
   const two=(k,w)=>{const a=lay(k+(w?nm+'_':'')+(i+1));if(f>0)lay(k+(w?nm+'_':'')+(i+2),f);return a};
   const bg=still_();if(bg)putOwn(bg);else{two('sky_',1);sunA();two('land_',1)}
+  // while the ground opens the picture already slides down, deeper than the garden's own earth reaches
+  if(GAP.on===1&&SH/u-top>BOX[nm][3]-.1&&keep('earth_'+nm)){g.save();g.beginPath();g.rect(-9,BOX[nm][3]-.06,18,5);g.clip();lay('earth_'+nm);g.restore()}
   if(GAP.on===1){cropA(1);crackA(clamp(.55+GAP.t/.05*.45,0,1));if(GAP.r>0){g.save();g.clip(gapP());underA();g.restore();rimA()}}else underA(bg);
   if(!bg)two('tree_');if(AP.st<2){const w=.05*Math.sin(S.T*1.3)+(AP.st===1?.3*Math.sin(S.T*60):0)+S.sx*3+(AP.w||0);putBit(bit('ap',.22,()=>appleV(0,0,.125)),-1.72-.17*Math.sin(w),-2.79+.17*Math.cos(w),w)}if(!S.brk)cropA();
   // the two pickets beside the post: when it goes down they are pushed up, and one sees what they had in the ground

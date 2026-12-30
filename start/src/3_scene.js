@@ -8,7 +8,7 @@ const MX=-1.3,GR=[1.3,1.5,1.82,2.2],HIN=.1,LEV=.7,HX_=.92,KX=-.84,CKY=.64,BRY=2.
   S={st:'drive',t:0,d:0,T:0,n:0,way:'',used:{},day:0,dA:0,dB:0,dq:1,dT:1,pan:0,panQ:1,up:0,cx:0,sh:0,sa:0,sx:0,sy:0,hs:0,brk:0,film:1,touches:0,zm:1},
   CRHK={on:0,x:0,y:9,k:0,pl:0},PO={},ME={},HN={},KN={},PLE={},AP={},CAP={},FP={},BITS=[];
 let FLK=null,BL=null,CH=0,FI=new Set(),FT0=0,QU=0,FLS=null,MAL=null;
-const reset=()=>{Object.assign(S,{st:'drive',t:0,d:0,n:0,way:'',used:{},day:0,dA:0,dB:0,dq:1,pan:0,panQ:1,up:0,cx:0,sh:0,hs:0,brk:0,film:1,hits:0,dg:-9,fin:0,ans:0,re:0,idle:0,Tb:-99,zm:1,pit:0,lI:0,lF:9,lb:0,lf:9,nB:0,bk:-1,slo:1,tB:-9,lv:LEV,h0:HIN});
+const reset=()=>{Object.assign(S,{st:'drive',t:0,d:0,n:0,way:'',used:{},day:0,dA:0,dB:0,dq:1,pan:0,panQ:1,up:0,cx:0,sh:0,hs:0,brk:0,film:1,hits:0,dg:-9,fin:0,ans:0,re:0,idle:0,Tb:-99,zm:1,pit:0,lI:0,lF:9,lb:0,lf:9,tp:0,nB:0,bk:-1,slo:1,tB:-9,lv:LEV,h0:HIN});
   Object.assign(PO,{h:GR[0],to:GR[0],v:0,lean:.03,lv:0,m:.76,pk:[0,0],pv:[0,0],pt:[0,0]});
   Object.assign(ME,{x:MX,y:0,vy:0,face:1,P:CARRY.slice(),rdy:0,shk:0,fly:0,st:'open',lk:null,hd:0,cy:0,cv:0,ko:0,dang:0,lg:0,rot:0,dig:0,tool:1,mw:0,fr:0,coil:0,big:0,ln:0,sq:0,wr:0,kl:0,pk:0,ar:0,a0:0,a1:1,hi:0,kn:0,kh:0,of:0,hit:0,hT:1,dip:0,ball:-1,bu:0,nc:0,trn:null,lau:0,blk:0,brc:0,gd:0,top:0,ea:0,tp:0,lamp:0,smk:0,kn2:0,dg:undefined});
   Object.assign(HN,{x:HX_,z:0,vz:0,f:-1,on:0,nk:[0,0,0],N:[0,0,0],wg:0,tl:0,TL:0,bk:0,eye:0,pk:-1,nx:1.4,fl:null,still:0,px:0,hp:null,fly:0,peer:0,ph:0,air:0,hd:0});Object.assign(KN,{mine:[],ans:null,r:0,idle:0,sat:-9,fr:-9,f0:-9});Object.assign(PLE,{on:0,y:9,b:9,to:9,t:9,l:0,s:1});Object.assign(AP,{st:0,x:0,y:0,vx:0,vy:0,a:0,t:0,hx:0,hh:0,kn:0});CRHK.on=0;CRHK.vy=0;CRHK.k=0;CRHK.pl=0;Object.assign(CAP,{on:0});Object.assign(FP,{on:0,t:0,h:0});
@@ -230,7 +230,9 @@ const PARTS={
     if(CAP.on===3&&CAP.y>.1+ME.y-1.28*SZ){CAP.on=0;ME.nc=0;ME.cy=-.05;ME.cv=0;ME.sq=.12;ME.hd+=.42;ME.st='blink';sfx('stomp',.16,1.7)}
     // down he goes, quicker than a cap can fall: it comes after him, and in the fall it finds him again (6_title.js)
     if(t>T2+.1&&!ME.nc&&!CAP.on){ME.nc=1;CAP.on=4;CAP.x=ME.x;CAP.y=.1+ME.y-1.28*SZ+ME.cy*SZ;CAP.vy=.5;CAP.a=0;CAP.va=2.1;sfx('swL',.25,1.5)}
-    if(at(2.3)){S.lb=0;sfx('knk',.12,.5)}if(t>2.8)S.film=Math.min(1,(t-2.8)/.5);if(t>3.4&&titleOk())fallGo();else if(t>7){reset();S.film=1}}
+    // whoever has the umbrella takes the light along with it
+    S.lf=t<T1?.6:S.lF=Math.min(9,Math.max(S.lF,CRHK.on?CRHK.y-2:S.lF+5*dt));if(at(.4)){sfx('knk',.26,.62);sfx('tock',.2,.7,.09);sfx('knk',.14,.5,.2)}if(at(1.3))S.lb=0;
+    S.tp+=((t>1.24?1-.35*HN.peer:0)-S.tp)*(1-Math.exp(-dt*9));if(t>2.8)S.film=Math.min(1,(t-2.8)/.5);if(t>3.4&&titleOk())fallGo();else if(t>7){reset();S.film=1}}
 };
 /* ---- the ways it comes back, each of them once. GRD: he holds the mallet that stands on its head behind him; RA, RY how it stands there ---- */
 const RA=1.43,RY=.13-.29*SZ,GRD=(()=>{const P=CARRY.slice(),a=RA-TAU;P[0]=-.12-(.66+MLN)*Math.cos(a);P[1]=(RY-.1)/SZ-(.66+MLN)*Math.sin(a);P[2]=a*180/Math.PI;return P})();

@@ -6,7 +6,9 @@
 //   tree_<hour>           the old apple tree in front of the fence, on its own, so that it can sway round its foot (TX, 0). The apple at (-1.72,-2.62) is drawn by the page
 //   pick_<hour>           the two pickets beside the post, which can jump
 (()=>{const W=window.W1,P=W.postKit,{only,cast,rim,picket}=P,PI=Math.PI;
-const BOX=W.BOX={t:[-2.6,-3.2,2.6,4],w:[-8.4,-4.9,8.4,3.2],tree:[-5.75,-4.25,-1.05,.3],pick:[-.75,-.95,.75,.15],earth_t:[-2.6,.1,2.6,7.4],earth_w:[-8.4,.1,8.4,5.2],sky_t:[-2.6,-5.4,2.6,0],sky_w:[-8.4,-5,8.4,0]},U_={t:100,w:60,tree:90,pick:100};
+const BOX=W.BOX={t:[-2.6,-3.2,2.6,4],w:[-8.4,-4.9,8.4,3.2],tree:[-5.75,-4.25,-1.05,.3],pick:[-.75,-.95,.75,.15],earth_t:[-2.6,.1,2.6,7.4],earth_w:[-8.4,.1,8.4,5.2],sky_t:[-2.6,-5.4,2.6,0],sky_w:[-8.4,-5,8.4,0],x:[-24,-2.6,24,.5],xt:[-6.4,-2.6,6.4,.5],sky_x:[-24,-5,24,0]},U_={t:100,w:60,tree:90,pick:100,x:36,xt:60};
+// (x, xt: the same evening seen from very far away, as wide as the title of the game under it needs it: start/paint/title.js. EX: how far the hills and the hedge reach)
+let EX=9.4;const FAR_=nm=>nm[0]==='x',WIDE=nm=>nm!=='t';
 const TX=-3.6,ROOTX=-3.05;
 /* ================= the hours =================
    sun: where the page draws the disc. sky: [y, colour]. r1 r2 r3: far ridge, hills, near slope [colour above, below], t2 t3 the trees on them. amb: the light in the shade, sl: the sun on things [how far, colour, how much], fr: how much deeper the front is,
@@ -29,7 +31,7 @@ const HRS=[
    r1:['#c3a694','#f6cc92'],r2:['#b99c6c','#f0c67f'],r3:['#9b8d4e','#d6b266'],t2:'#a08c5e',t3:'#7d7543',mist:['#ffdf9e',.3],
    amb:'#e2cab0',sl:[5,'#ffc470',.62],fr:.93,dr:.8,lf:['#d3b356',1.1,5],rim:['#fff0c0',.55],sh:[-.6,.12,.45,.9,'#4c4a6c']},
   {sun:[1.0,-1.74],sky:[[-4.9,'#5a6890'],[-3.9,'#76749a'],[-3.2,'#a07f96'],[-2.5,'#d58f80'],[-1.9,'#f3ac70'],[-1.4,'#ffca7e'],[-.9,'#ffd994']],gl:[3.7,'#ffc47a',.86],
-   cl:[[-.9,-2.72,1.9,.09,3,.8],[2.5,-2.62,2.1,.1,5,.8],[.2,-3.25,1.3,.06,8,.5],[-6.0,-2.9,2.5,.12,6,.8],[5.9,-3.05,2.4,.12,9,.8]],cc:['#a86f80','#f2a274'],
+   cl:[[-.9,-2.72,1.9,.09,3,.8],[2.5,-2.62,2.1,.1,5,.8],[.2,-3.25,1.3,.06,8,.5],[-6.0,-2.9,2.5,.12,6,.8],[5.9,-3.05,2.4,.12,9,.8],[-10.8,-2.6,2.0,.1,11,.8],[-15.6,-2.86,2.6,.12,12,.8],[-20.9,-2.55,2.0,.09,13,.8],[10.7,-2.66,2.2,.1,14,.8],[15.4,-2.9,2.6,.12,15,.8],[20.8,-2.62,2.1,.1,16,.8]],cc:['#a86f80','#f2a274'],
    r1:['#a5808a','#eaa67a'],r2:['#8a6a74','#d88f68'],r3:['#6d5661','#aa7058'],t2:'#7b606c',t3:'#584754',mist:['#ffc58a',.3],
    amb:'#b0909c',sl:[4.6,'#ffae62',.8],fr:.95,dr:.92,lf:['#d99a4e',1.2,4.2],rim:['#ffc684',.6],sh:[-.25,.3,.55,.8,'#5a3a5c']}];
 /* ================= the hand ================= */
@@ -74,9 +76,9 @@ const bareF=(x,y,s,seed,c)=>{[[[0,.05,.05],[.03,-.25,.038],[-.04,-.52,.028],[.02
 const thornF=(x,y,s,seed,c,l)=>{fl(tube([[x,y+.05*s,.055*s],[x+.03*s,y-.16*s,.045*s],[x+.1*s,y-.36*s,.03*s]],seed,.2),c);[[.12,-.56,.27,.26],[-.14,-.4,.17,.13],[.36,-.4,.17,.13],[.2,-.74,.16,.13]].forEach(([a,b,p,q],i)=>fl(lobes(x+a*s,y+b*s,p*s,q*s,seed+i,.13*s),c));[[.06,-.66,.17,.12],[-.17,-.44,.1,.05]].forEach(([a,b,p,q],i)=>fl(lobes(x+a*s,y+b*s,p*s,q*s,seed+7+i,.11*s),l))};
 const bushF=(x,y,s,seed,c)=>fl(lobes(x,y-.1*s,.32*s,.17*s,seed,.13*s),c);
 /* ================= the tangle behind the fence, and what stands out of it ================= */
-const RID1=[-9.5,-1.95,-8.3,-2.12,-7.7,-2.34,-7.3,-2.2,-6.6,-1.98,-6.0,-2.16,-5.55,-2.42,-5.3,-2.38,-4.9,-2.12,-4.2,-2.02,-3.5,-1.93,-2.95,-1.82,-2.35,-1.7,-1.9,-1.75,-1.5,-1.88,-1.16,-2.08,-.92,-2.2,-.72,-2.16,-.5,-2.02,-.26,-2.04,.02,-1.93,.36,-1.74,.8,-1.6,1.25,-1.55,1.7,-1.66,2.2,-1.92,2.7,-2.02,3.3,-1.9,4.2,-1.84,4.9,-1.9,5.45,-2.06,5.9,-2.1,6.35,-2.24,6.7,-2.21,7.2,-2.0,7.9,-1.94,8.6,-2.1,9.5,-1.95],
-  RID2=[-9.5,-1.3,-7.6,-1.52,-6.1,-1.3,-4.9,-1.54,-3.8,-1.42,-2.9,-1.2,-2.1,-1.18,-1.2,-1.36,-.4,-1.3,.4,-1.14,1.2,-1.2,2.1,-1.46,3.3,-1.4,4.6,-1.2,5.8,-1.44,7.2,-1.26,9.5,-1.5],
-  RID3=[-9.5,-1.0,-7.4,-.98,-5.6,-1.14,-4.0,-.94,-2.9,-.98,-2.0,-.86,-1.0,-.98,.0,-.86,1.0,-.98,2.0,-1.08,3.5,-.98,5.2,-1.14,7.0,-.96,9.5,-1.1];
+const RID1=[-25,-1.9,-23.4,-2.14,-22.6,-2.4,-21.9,-2.2,-20.4,-1.86,-19.2,-1.98,-18.1,-2.3,-17.5,-2.52,-17.0,-2.36,-16.1,-2.02,-14.6,-1.84,-13.4,-2.0,-12.5,-2.2,-11.9,-2.12,-10.8,-1.86,-9.5,-1.95,-8.3,-2.12,-7.7,-2.34,-7.3,-2.2,-6.6,-1.98,-6.0,-2.16,-5.55,-2.42,-5.3,-2.38,-4.9,-2.12,-4.2,-2.02,-3.5,-1.93,-2.95,-1.82,-2.35,-1.7,-1.9,-1.75,-1.5,-1.88,-1.16,-2.08,-.92,-2.2,-.72,-2.16,-.5,-2.02,-.26,-2.04,.02,-1.93,.36,-1.74,.8,-1.6,1.25,-1.55,1.7,-1.66,2.2,-1.92,2.7,-2.02,3.3,-1.9,4.2,-1.84,4.9,-1.9,5.45,-2.06,5.9,-2.1,6.35,-2.24,6.7,-2.21,7.2,-2.0,7.9,-1.94,8.6,-2.1,9.5,-1.95,10.6,-1.8,11.7,-1.98,12.5,-2.3,13.0,-2.5,13.5,-2.34,14.4,-2.02,15.8,-1.82,17.2,-1.96,18.2,-2.2,18.9,-2.12,20.2,-1.84,21.6,-2.06,22.5,-2.34,23.2,-2.2,25,-1.9],
+  RID2=[-25,-1.4,-22.8,-1.2,-20.9,-1.5,-18.8,-1.26,-16.7,-1.18,-15.0,-1.46,-13.1,-1.34,-11.2,-1.5,-9.5,-1.3,-7.6,-1.52,-6.1,-1.3,-4.9,-1.54,-3.8,-1.42,-2.9,-1.2,-2.1,-1.18,-1.2,-1.36,-.4,-1.3,.4,-1.14,1.2,-1.2,2.1,-1.46,3.3,-1.4,4.6,-1.2,5.8,-1.44,7.2,-1.26,9.5,-1.5,11.3,-1.24,13.2,-1.38,15.4,-1.54,17.3,-1.2,19.4,-1.3,21.4,-1.5,23.2,-1.28,25,-1.42],
+  RID3=[-25,-1.0,-22.4,-1.12,-20.1,-.94,-17.8,-1.02,-15.6,-1.16,-13.4,-.96,-11.4,-1.08,-9.5,-1.0,-7.4,-.98,-5.6,-1.14,-4.0,-.94,-2.9,-.98,-2.0,-.86,-1.0,-.98,.0,-.86,1.0,-.98,2.0,-1.08,3.5,-.98,5.2,-1.14,7.0,-.96,9.5,-1.1,11.6,-.94,13.8,-1.06,16.2,-1.16,18.4,-.96,20.8,-1.1,23.0,-.98,25,-1.06];
 // cow parsley: from one point many rays, and a shallow, broken roof of tiny flowers over them; a smaller one stands beside it
 const umbel=(x,y,h,ln,s,c,st)=>{const one=(X,Y,w,k,a)=>tf(X,Y,1,()=>{const n=w>.14?7:5,q=[];for(let i=0;i<n;i++){const u=i/(n-1)*2-1;q.push([u*w,-.095*k-.05*k*(1-u*u)+.007*((i*5)%3-1)])}q.forEach(([a,b])=>stk(SO([0,.0,a*.35,b*.6,a,b]),.6));const H=q.map(([a,b],i)=>lobes(a,b-.012*k,w/n*1.62,(.028+.008*((i*3)%2))*k,i*13+(x*31|0)+60,.05*k));g.lineWidth=OLW/K*1.42;g.strokeStyle=OUT;g.lineJoin='round';H.forEach(p=>g.stroke(p));H.forEach(p=>fl(p,sh(c,.05)));q.forEach(([a,b],i)=>fl(lobes(a-.004,b-.021*k,w/n*1.3,.017*k,i*17+5,.045*k),hi(c,.03)))},a);
   const tx=x+ln,ty=y-h;cord(SO([x+ln*.42,y-h*.55,x+ln*.6+.13*s,y-h*.72,x+ln*.6+.19*s,y-h*.84]),.013,st);cord(SO([x,y,x+ln*.3,y-h*.45,tx,ty+.1*s]),.021,st);one(x+ln*.6+.19*s,y-h*.84,.085*s,.72*s,.16);one(tx,ty+.1*s,.165*s,s,ln*.8)};
@@ -104,9 +106,9 @@ const pkt=(x,y,h,w,l,top,k,gr)=>{const c=mix(mix('#c99d6a','#a87b4e',k),'#a39781
   if(top==='p')a.push(X(1)-q*.12,y-h-.075,X(1)+q*.2,y-h-.07,X(.9)+q,y-h*.91);else if(top==='s')a.push(X(1)-q*.9,y-h-.04,X(1)+q*.9,y-h+.03);else if(top==='r')a.push(X(1)-q*.7,y-h-.03,X(1),y-h-.055,X(1)+q*.75,y-h-.02,X(.92)+q,y-h*.92);else a.push(X(1)-q*.7,y-h+.02,X(1)-q*.2,y-h-.05,X(1)+q*.1,y-h+.01,X(1)+q*.6,y-h-.03,X(.92)+q*.96,y-h*.9);
   a.push(X(.45)+q*1.02,y-h*.45,X(0)+q,y+.01);const p=OPL(a);p.closePath();p._bb=bbOf(a);cel(p,c,{sd:w*.3,lw:.95});g.save();g.clip(p);stk(SO([X(.1)-q*.3,y-h*.08,X(.4)-q*.18,y-h*.42,X(.7)-q*.34,y-h*.72]),.42,sh(c,.17));stk(SO([X(.5)+q*.42,y-h*.5,X(.8)+q*.34,y-h*.88]),.42,sh(c,.17));fl(rectP(x-1,y-.09,x+1,y+.03),rgba(sh(c,.3),.35));g.restore()};
 const RIGHT=[[1.88,.58,.14,.03,'s',.35],[2.3,.61,.13,-.02,'p',.55],[2.74,.55,.14,.02,'r',.3]];
-const rails=nm=>{const rail=(x0,x1,v,c,d)=>plank(x0,-v,x1,-v-d,.085,c,{sd:.025,lw:.9}),e=nm==='w'?2.04:2.9;rail(-2.56,-.38,.36,'#b98a56',.012);rail(-8.9,-2.5,.35,'#a98a66',.0);rail(-3.5,-.41,.13,'#b2834f',-.012);rail(-8.9,-3.42,.12,'#a08463',.01);rail(1.6,e,.365,'#a98459',.01);rail(.4,1.7,.35,'#b98a56',-.015);rail(1.58,e,.115,'#b2834f',-.01);rail(.42,1.7,.12,'#ad7f4e',.012)};
-const fenceA=(nm,bend)=>{rails(nm);const more=nm==='w'?[[-6.8,.61,.14,.03,'p',.3],[-7.24,.55,.135,-.02,'s',.6],[-7.7,.63,.15,.01,'r',.2],[-8.15,.57,.13,-.03,'p',.5]]:RIGHT;
-  P.FL.concat(P.FR,more).forEach(([x,h,w,l,t,k])=>{if(x===-.5||x===.52)return;const b=l+(bend?bend(x):0),gr=x<0?clamp((-x-.9)/3.4,0,.8):clamp((x-1)*.18,0,.3);
+const rails=nm=>{const rail=(x0,x1,v,c,d)=>plank(x0,-v,x1,-v-d,.085,c,{sd:.025,lw:.9}),e=WIDE(nm)?2.04:2.9;if(FAR_(nm)){rail(-13.4,-8.7,.36,'#a5865f',.0);rail(-13.1,-8.6,.125,'#a98a66',.012);rail(-19.0,-13.2,.35,'#a08463',.01);rail(-18.7,-12.9,.12,'#a5865f',.0);rail(-25,-18.8,.36,'#a98a66',-.01);rail(-25,-18.5,.13,'#a08463',.0);rail(9.2,13.6,.35,'#a5865f',.012);rail(9.3,13.4,.12,'#a08463',.0);rail(13.3,19.4,.35,'#a98a66',-.012);rail(13.1,18.9,.13,'#a5865f',.01);rail(19.2,25,.34,'#a5865f',.01);rail(18.7,25,.13,'#a08463',-.012)}rail(-2.56,-.38,.36,'#b98a56',.012);rail(-8.9,-2.5,.35,'#a98a66',.0);rail(-3.5,-.41,.13,'#b2834f',-.012);rail(-8.9,-3.42,.12,'#a08463',.01);rail(1.6,e,.365,'#a98459',.01);rail(.4,1.7,.35,'#b98a56',-.015);rail(1.58,e,.115,'#b2834f',-.01);rail(.42,1.7,.12,'#ad7f4e',.012)};
+const fenceA=(nm,bend)=>{rails(nm);const more=FAR_(nm)?[[-6.8,.61,.14,.03,'p',.3],[-7.24,.55,.135,-.02,'s',.6],[-7.7,.63,.15,.01,'r',.2],[-8.15,.57,.13,-.03,'p',.5],...(()=>{const q=mulb(77),L=[];for(const[a,b]of[[-24.8,-8.5],[9.3,24.8]])for(let x=a;x<b;x+=.43+.07*q())if(q()>.07)L.push([x,.54+.11*q(),.13+.02*q(),(q()-.5)*.07,'psrpb'[q()*5|0],q()*.7]);return L})()]:nm==='w'?[[-6.8,.61,.14,.03,'p',.3],[-7.24,.55,.135,-.02,'s',.6],[-7.7,.63,.15,.01,'r',.2],[-8.15,.57,.13,-.03,'p',.5]]:RIGHT;
+  P.FL.concat(P.FR,more).forEach(([x,h,w,l,t,k])=>{if(!FAR_(nm)&&(x===-.5||x===.52))return;const b=l+(bend?bend(x):0),gr=x<0?clamp((-x-.9)/3.4,0,.8):clamp((x-1)*.18,0,.3);
     if(x===.95){// this one broke long ago. What was left of a handle holds it together
       const c=mix(mix('#c99d6a','#a87b4e',k),'#a39781',.12),lo=[-.066,.03,-.068,-.24,-.05,-.29,-.03,-.255,-.012,-.315,.012,-.27,.034,-.3,.066,-.25,.066,.035],up=[-.062,-.03,-.036,.01,-.014,-.04,.014,.0,.036,-.03,.066,.004,.062,-.17,.054,-.24,.004,-.3,-.05,-.25],P2=(a,X,Y,r)=>tf(X,Y,1,()=>{const p=OPL2(a);cel(p,c,{sd:.04,lw:.95})},r);
       P2(lo,x,.0,0);P2(up,x+.03,-.335,.13);const H=[[x+.006,-.03,.026],[x+.026,-.3,.028],[x+.05,-.575,.027]];wood([[H,9,.08]],'#94703f',[-.8,-.5]);[-.11,-.2,-.42,-.5].forEach((v,i)=>{const X=x+.016+(-v)*.05;cord(SO([X-.084,v+.012,X,v+.03,X+.084,v-.008]),.021,'#c0a878')});return}
@@ -203,7 +205,7 @@ const shot=(nm,i)=>{const b=BOX[nm],o=HRS[i],[x0,y0,x1,y1]=b,h=y1-y0,[sx,sy]=o.s
   // where the light comes from at a place, and how strong it is there: a low sun is seen among the leaves, a high one stands far away
   at=(x,y)=>{const dx=sx-x,dy=sy-y,l=Math.hypot(dx,dy)||1,ux=dx/l*o.dr,uy=dy/l*o.dr-(1-o.dr),m=Math.hypot(ux,uy)||1;return [ux/m,uy/m,clamp(o.lf[1]*(1-l/(o.lf[2]*1.9)),.1,1)]},
   // the colour of the air on near things: a little deeper towards the front, and the sun gives its own colour back
-  Y=v=>clamp((v-y0)/h,0,1),amb=[[0,o.amb],[Y(.2),o.amb],[Y(.8),mix('#000000',o.amb,o.fr)],[Y(1.5),mix(o.amb,'#e6dcd2',.6)],[1,mix(o.amb,'#f2e8de',.7)]],sun=[[sx-x0,sy+.35-y0,...o.sl]],
+  Y=v=>clamp((v-y0)/h,0,1),amb=FAR_(nm)?[[0,o.amb],[1,mix(o.amb,mix('#000000',o.amb,o.fr),.5)]]:[[0,o.amb],[Y(.2),o.amb],[Y(.8),mix('#000000',o.amb,o.fr)],[Y(1.5),mix(o.amb,'#e6dcd2',.6)],[1,mix(o.amb,'#f2e8de',.7)]],sun=[[sx-x0,sy+.35-y0,...o.sl]],
   lit=L=>W.lit(L,amb,sun),near=(fn,rm,cx,cy)=>{const L=lit(lay(fn));if(rm!==0){const [a,c]=at(cx||0,cy===undefined?-.5:cy);rim(L,a,c,.028,o.rim[0],o.rim[1])}return L};
   return{b,o,lay,at,near,lit,dir:(x,y)=>at(x,y).slice(0,2)}};
 const mixY=(S,y)=>{let i=0;while(i<S.length-2&&y>S[i+1][0])i++;const [a,c]=S[i],[b,d]=S[i+1];return mix(c,d,clamp((y-a)/(b-a),0,1))};
@@ -213,29 +215,29 @@ const sky=(nm,i)=>{const [x0,y0,x1,y1]=BOX['sky_'+nm],o=HRS[i],R=mulb(i*7+3),w=x
   for(let k=0;k<w*22;k++){const y=-5+R()*4.4,x=x0-1+R()*(w+2),l=.7+R()*2.2,t=.03+R()*.07;fl(SP([x-l/2,y,x-l*.2,y-t*.6,x+l*.25,y-t*.5,x+l/2,y+.01,x+l*.2,y+t*.5,x-l*.25,y+t*.45]),rgba(mixY(o.sky,y+(R()-.5)*.8),.3))}
   const [gx,gy]=o.sun,[r,c,a]=o.gl;W.glow(gx,gy,r,c,a);W.glow(gx,gy,r*.42,c,a*.8);g.restore()};
 // the tangle: two masses of one family of green, the farther one paler, and a few tall weeds
-const TANG={b:[[-9,1.1],[-7.2,1.3],[-6,1.04],[-5,1.26],[-4.1,1.02],[-3.4,.74],[-2.7,.58],[-1.6,.56],[-.9,.62],[-.3,.58],[.25,.66],[.62,.96],[1.05,1.2],[1.55,1.24],[2.2,1.16],[4.5,1.2],[5.6,1.5],[7,1.2],[9,1.3]],f:[[-9,.8],[-6.5,.94],[-4.8,.74],[-3,.5],[-2.2,.45],[-1.2,.48],[-.3,.5],[.45,.68],[1.15,.86],[2.2,.82],[4.5,.78],[6,.98],[9,.84]]};
+const TANG={b:[[-25,1.2],[-23,1.34],[-21.2,1.06],[-19.4,1.3],[-17.8,1.0],[-16.2,1.22],[-14.6,1.42],[-13,1.1],[-11.4,1.28],[-10.1,1.02],[-9,1.1],[-7.2,1.3],[-6,1.04],[-5,1.26],[-4.1,1.02],[-3.4,.74],[-2.7,.58],[-1.6,.56],[-.9,.62],[-.3,.58],[.25,.66],[.62,.96],[1.05,1.2],[1.55,1.24],[2.2,1.16],[4.5,1.2],[5.6,1.5],[7,1.2],[9,1.3],[10.6,1.08],[12.2,1.36],[13.8,1.5],[15.4,1.14],[17.2,1.0],[18.8,1.32],[20.6,1.2],[22.4,1.44],[25,1.16]],f:[[-25,.9],[-22.6,1.0],[-20.4,.76],[-18.4,.94],[-16.4,.7],[-14.2,.98],[-12.2,.82],[-10.6,.72],[-9,.8],[-6.5,.94],[-4.8,.74],[-3,.5],[-2.2,.45],[-1.2,.48],[-.3,.5],[.45,.68],[1.15,.86],[2.2,.82],[4.5,.78],[6,.98],[9,.84],[11,.76],[13.2,1.04],[15.2,.86],[17.4,.72],[19.4,.98],[21.6,.8],[25,.94]]};
 const N1=nz(5),N2=nz(9),N3=nz(21),N4=nz(33),topB=(q=>x=>-(q(x)+.2*(N1(x/.62)-.5)+.1*(N2(x/.27)-.5)))(along(TANG.b)),topF=(q=>x=>-(q(x)+.17*(N3(x/.52)-.5)+.09*(N4(x/.24)-.5)))(along(TANG.f));
-const mass=(f,seed,sz,C,o)=>{const p=edge(-9.4,9.4,f,seed,sz),[sx]=o.sun,q=W.lg(sx-3.4,0,sx+3.4,0,[[0,C.m],[.5,mix(C.m,o.lf[0],clamp(o.lf[1]*.62,0,.8))],[1,C.m]]);silU(p,C.m);g.save();g.clip(p);fl(p,q);
-  fl(edge(-9.4,9.4,x=>f(x)+.055+.05*N2(x/.4+seed),seed+3,sz*.9),C.m);fl(edge(-9.4,9.4,x=>f(x)+.2+.14*N1(x/.5+seed),seed+5,sz*1.05),C.d);fl(edge(-9.4,9.4,x=>f(x)+.42+.12*N3(x/.45+seed),seed+7,sz),C.e);
-  const R=mulb(seed+1);for(let i=0;i<360;i++){const x=-9+R()*18,d=.05+R()*.42,y=f(x)+d,c=d<.16?(R()<.5?C.d:C.m):d<.3?(R()<.5?C.m:C.e):R()<.5?C.d:C.e;tf(x,y,1,()=>fl(leafP(sz*(.45+R()*.4)),c),R()*TAU)}g.globalAlpha*=.24;g.fillStyle=brushPat();g.fillRect(-10,-2,20,2.4);g.restore()};
+const mass=(f,seed,sz,C,o)=>{const p=edge(-EX,EX,f,seed,sz),[sx]=o.sun,q=W.lg(sx-3.4,0,sx+3.4,0,[[0,C.m],[.5,mix(C.m,o.lf[0],clamp(o.lf[1]*.62,0,.8))],[1,C.m]]);silU(p,C.m);g.save();g.clip(p);fl(p,q);
+  fl(edge(-EX,EX,x=>f(x)+.055+.05*N2(x/.4+seed),seed+3,sz*.9),C.m);fl(edge(-EX,EX,x=>f(x)+.2+.14*N1(x/.5+seed),seed+5,sz*1.05),C.d);fl(edge(-EX,EX,x=>f(x)+.42+.12*N3(x/.45+seed),seed+7,sz),C.e);
+  const R=mulb(seed+1);for(let i=0,n=EX>10?940:360;i<n;i++){const x=(EX-.4)*(2*R()-1),d=.05+R()*.42,y=f(x)+d,c=d<.16?(R()<.5?C.d:C.m):d<.3?(R()<.5?C.m:C.e):R()<.5?C.d:C.e;tf(x,y,1,()=>fl(leafP(sz*(.45+R()*.4)),c),R()*TAU)}g.globalAlpha*=.24;g.fillStyle=brushPat();g.fillRect(-EX-.6,-2,2*EX+1.2,2.4);g.restore()};
 const weeds=(nm,k)=>{const S='#747a48',D='#66713e',U='#c4b88f',L=[
   // behind: they stand in the light. In front: nearer ones, darker
-  [[umbel,.56,0,1.4,.05,.95,U,S],[umbel,-5.02,0,1.72,.09,1.1,U,S],[nettle,-6.0,0,1.5,-.05,1.1,'#7c8850',S],[umbel,5.2,0,1.78,.08,1.15,U,S],[nettle,6.6,0,1.62,.05,1.1,'#7c8850',S],[umbel,-7.5,0,1.6,-.07,1,U,S]],
+  [[umbel,.56,0,1.4,.05,.95,U,S],[umbel,-5.02,0,1.72,.09,1.1,U,S],[nettle,-6.0,0,1.5,-.05,1.1,'#7c8850',S],[umbel,5.2,0,1.78,.08,1.15,U,S],[nettle,6.6,0,1.62,.05,1.1,'#7c8850',S],[umbel,-7.5,0,1.6,-.07,1,U,S],...(EX>10?[[umbel,-11.7,0,1.66,.06,1.1,U,S],[nettle,-13.4,0,1.56,-.05,1.1,'#7c8850',S],[umbel,-16.0,0,1.6,-.05,1,U,S],[umbel,-20.6,0,1.62,.07,1.1,U,S],[nettle,9.6,0,1.58,.05,1.1,'#7c8850',S],[umbel,11.9,0,1.78,-.06,1.1,U,S],[umbel,16.5,0,1.5,.08,1,U,S],[nettle,19.9,0,1.62,-.05,1.1,'#7c8850',S],[umbel,21.7,0,1.7,.05,1.05,U,S]]:[])],
   [[nettle,1.02,0,1.16,-.05,.9,'#6f7b42',D],[nettle,-4.6,0,1.14,.05,1,'#6f7b42',D],[nettle,5.72,0,1.3,-.05,1.05,'#6f7b42',D]]][k];L.forEach(([fn,...a])=>{if(a[0]>BOX[nm][0]-.6&&a[0]<BOX[nm][2]+.6)fn(...a)})};
 // the bed behind the fence: a low ridge of earth and what grows on it
 const bedA=()=>{cel(SP([-3.72,.04,-3.6,-.1,-3.2,-.15,-2.8,-.12,-2.3,-.17,-1.9,-.12,-1.68,-.08,-1.6,.04]),'#7a4d30',{sd:.05,lw:.9});[[-3.36,.92,2],[-2.92,1.1,0],[-2.5,.85,3],[-1.99,1.02,1]].forEach(([x,s,k])=>W.topsV&&tf(x,-.11,s,()=>W.topsV(k)))};
-const paint=(nm,i)=>{const q=shot(nm,i),{b,o,lay,near,lit}=q,[x0,y0,x1,y1]=b,last=i===4,w=x1-x0,[sx,sy]=o.sun,OX=x=>x>x0-1&&x<x1+1,
+const paint=(nm,i)=>{EX=FAR_(nm)?25:9.4;const q=shot(nm,i),{b,o,lay,near,lit}=q,[x0,y0,x1,y1]=b,last=i===4,w=x1-x0,[sx,sy]=o.sun,OX=x=>x>x0-1&&x<x1+1,
     air=a=>{const [r,c,s]=o.gl,G=W.layer(()=>W.glow(sx-x0,sy-y0,r*.9,c,s*a));g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.drawImage(G,0,0);g.restore()},
     haze=(L,c,y,yy,a)=>{const x=L.getContext('2d'),k=W.view.u*W.D,G=x.createLinearGradient(0,(y-y0)*k,0,(yy-y0)*k);G.addColorStop(0,rgba(c,0));G.addColorStop(1,rgba(c,a));x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=G;x.fillRect(0,0,W.view.W,W.view.H);x.restore();return L};
   W.put(lay(()=>o.cl.forEach(c=>OX(c[0])&&cloudA(c,o.cc))));
   // the far ridge, then the hills with trees of every kind on them, none twice
   W.put(lay(()=>{const p=land(RID1,o.r1[0],o.r1[1],-2.3,-1.15);g.save();g.clip(p);[[-.92,-2.24,1.9,1],[-5.52,-2.46,1.5,1],[-7.7,-2.38,1.0,.9],[2.62,-2.06,1.3,.8],[6.36,-2.28,1.2,.9]].forEach(([x,y,w,k],j)=>{const e=sx>.5?-1:1,R=mulb(j+4),A=[x-.02*e,y-.1];let X=x,Y=y;while(Y<-1.1){Y+=.07+R()*.09;X+=(R()-.42)*.16*e;A.push(X,Y)}const f=x+w*.75*e,p=OPL2([...A,x+w*1.2*e,-1.1,f,yOn(RID1,f)+.01,f,-2.8,x-.02*e,-2.8]);fl(p,rgba(sh(o.r1[0],.07),.34*k))});g.restore()}));air(.6);
   W.put(haze(lay(()=>{const T=(x,s,fn,k)=>fn(x,yOn(RID2,x)+.03,s,k,o.t2,mix(o.t2,o.r2[1],.4));
-    T(-7.9,.6,oakF,3);T(-6.75,.62,poplar,4);T(-6.58,.5,poplar,8);T(-5.4,.55,pineF,5);T(-4.75,.45,oakF,9);T(-2.2,.42,thornF,6);T(.36,.5,poplar,12);T(.5,.63,poplar,15);T(.63,.42,poplar,19);T(1.7,.5,oakF,23);T(4.9,.52,pineF,25);T(5.5,.6,oakF,27);T(6.7,.5,poplar,29);
+    T(-7.9,.6,oakF,3);T(-6.75,.62,poplar,4);T(-6.58,.5,poplar,8);T(-5.4,.55,pineF,5);T(-4.75,.45,oakF,9);T(-2.2,.42,thornF,6);T(.36,.5,poplar,12);T(.5,.63,poplar,15);T(.63,.42,poplar,19);T(1.7,.5,oakF,23);T(4.9,.52,pineF,25);T(5.5,.6,oakF,27);T(6.7,.5,poplar,29);if(EX>10){T(-10.9,.55,pineF,61);T(-12.3,.6,poplar,62);T(-12.5,.46,poplar,63);T(-14.8,.58,oakF,64);T(-17.6,.5,thornF,65);T(-19.0,.6,pineF,66);T(-19.35,.45,pineF,67);T(-21.9,.56,oakF,68);T(9.4,.6,oakF,71);T(11.0,.5,poplar,72);T(11.2,.62,poplar,73);T(13.9,.5,pineF,74);T(16.1,.56,oakF,75);T(18.5,.5,poplar,76);T(20.9,.6,oakF,77);T(22.6,.5,pineF,78)}
     const p=land(RID2,o.r2[0],o.r2[1],-1.5,-.8);g.save();g.clip(p);[[-6.4,-1.1,1.5],[-3.4,-1.05,1.2],[-.5,-1.12,1.0],[1.6,-1.1,1.1],[5.4,-1.12,1.4]].forEach(([x,y,l],j)=>{fl(SP([x-l*.6,y+.03,x-l*.2,y-.08,x+l*.4,y-.05,x+l*.7,y+.05,x+l*.1,y+.1]),rgba(j%2?o.r3[0]:o.r2[1],.3))});g.restore()}),o.r2[1],-1.25,-.85,.55));air(.42);
   {g.save();W.mist(-1.02-y0,.34,...o.mist,5,8);g.restore()}
   W.put(haze(lay(()=>{const T=(x,s,fn,k)=>fn(x,yOn(RID3,x)+.03,s,k,o.t3,mix(o.t3,o.r3[1],.42));
-    T(-8.0,.7,thornF,33);T(-6.1,.75,oakF,31);T(-5.7,.3,bushF,32);T(-2.62,.3,bushF,35);T(-.62,.34,bushF,38);T(1.0,.72,oakF,41);T(1.42,.3,bushF,43);T(1.95,.7,bareF,44);T(5.05,.66,bareF,45);T(6.3,.8,oakF,47);
+    T(-8.0,.7,thornF,33);T(-6.1,.75,oakF,31);T(-5.7,.3,bushF,32);T(-2.62,.3,bushF,35);T(-.62,.34,bushF,38);T(1.0,.72,oakF,41);T(1.42,.3,bushF,43);T(1.95,.7,bareF,44);T(5.05,.66,bareF,45);T(6.3,.8,oakF,47);if(EX>10){T(-10.0,.3,bushF,81);T(-11.2,.74,oakF,82);T(-14.0,.7,bareF,83);T(-15.9,.8,oakF,84);T(-18.1,.32,bushF,85);T(-20.3,.7,thornF,86);T(-23.0,.76,oakF,87);T(8.9,.3,bushF,91);T(10.2,.74,thornF,92);T(12.7,.66,bareF,93);T(14.9,.8,oakF,94);T(17.6,.3,bushF,95);T(19.2,.72,oakF,96);T(21.9,.66,bareF,97)}
     land(RID3,o.r3[0],o.r3[1],-1.15,-.55)}),o.r3[1],-1.0,-.6,.5));air(.3);
   // the tangle
   const G1={m:'#7f8a50',d:'#687442',e:'#5a6539',l:o.lf[0]},G2={m:'#717d42',d:'#5b6735',e:'#4d582f',l:o.lf[0]};
@@ -243,10 +245,10 @@ const paint=(nm,i)=>{const q=shot(nm,i),{b,o,lay,near,lit}=q,[x0,y0,x1,y1]=b,las
   W.put(lit(lay(()=>weeds(nm,1))));W.put(lit(lay(()=>mass(topF,83,.15,G2,o))));
   {const L=lit(lay(()=>ground(nm,last)));if(last)only(L,-9,.31-y0);W.put(L)}
   // the shades first, all of them as one, then what stands there
-  const bend=last?x=>.05*Math.sign(x)*Math.max(0,1-Math.abs(x)/1.6):null,[kx,ky,sa,bl,sc]=o.sh,wide=nm==='w',FN=()=>fenceA(nm,bend),
+  const bend=last?x=>.05*Math.sign(x)*Math.max(0,1-Math.abs(x)/1.6):null,[kx,ky,sa,bl,sc]=o.sh,wide=WIDE(nm),FN=()=>fenceA(nm,bend),
     C=[()=>{if(wide)treeAll(q)},()=>{bedA();FN();[P.FL[0],P.FR[0]].forEach(([x,h,w,l,t,k])=>picket(x,.03,h,w,l+(bend?bend(x):0),t,k))}];if(wide)C.push(()=>{hut();oldMallets()});
   {const L=lay(()=>C.forEach(f=>f()));g.save();const t=L;cast(t,.03-y0,kx,ky,sc,sa,bl);g.restore()}
-  W.put(near(bedA,0));if(wide){W.put(near(hut,1,3.2,-1.2));W.put(near(oldMallets,1,4,-.3))}W.put(near(FN,1,sx<-2?0:sx>.5?-1:-.6,-.3));
+  W.put(near(bedA,0));if(wide){W.put(near(hut,1,3.2,-1.2));W.put(near(oldMallets,1,4,-.3))}W.put(near(FN,1,sx<-2?0:sx>.5?-1:-.6,-.3));if(FAR_(nm))W.put(near(()=>treeAll(q),0));
   if(last){g.save();g.globalCompositeOperation='destination-out';fl(rectP(-1,.312-y0,w+2,y1-y0+2),'!#000');g.restore()}};
 // the tree in its layers
 const treeAll=q=>{const c={m:'#76833f',d:'#5f6c36',sz:.135,at:q.at,l:q.o.lf[0]},cb=Object.assign({},c,{m:'#68763a',d:'#55622f'}),d=q.dir(-3.2,-1.7);treeB(cb);poleB(d);woodT(d);poleF(d);
@@ -256,6 +258,9 @@ const treeAll=q=>{const c={m:'#76833f',d:'#5f6c36',sz:.135,at:q.at,l:q.o.lf[0]},
 for(const nm of['t','w']){const [x0,y0,x1,y1]=BOX[nm];for(let i=0;i<5;i++){W.pic('land_'+nm+'_'+(i+1),{w:x1-x0,h:y1-y0,u:U_[nm]},()=>paint(nm,i));const q=BOX['sky_'+nm];W.pic('sky_'+nm+'_'+(i+1),{w:q[2]-q[0],h:q[3]-q[1],u:14},()=>sky(nm,i))}}
 for(let i=0;i<5;i++){{const b=BOX.tree;W.pic('tree_'+(i+1),{w:b[2]-b[0],h:b[3]-b[1],u:U_.tree},()=>{const q=shot('tree',i);W.put(q.near(()=>treeAll(q),0))})}
   {const b=BOX.pick;W.pic('pick_'+(i+1),{w:b[2]-b[0],h:b[3]-b[1],u:U_.pick},()=>{const q=shot('pick',i);W.put(q.near(()=>[P.FL[0],P.FR[0]].forEach(([x,h,w,l,t,k])=>{const e=i===4?l+.05*Math.sign(x)*Math.max(0,1-Math.abs(x)/1.6):l;picket(x,.03,h,w,e,t,k);marks(x,h,e);nail2(x+e*.6-.012,-.355);nail2(x+e*.25+.014,-.125)}),1,q.o.sun[0]<-2?0:q.o.sun[0]>.5?-1:-.6,-.3))})}}
+// the last hour once more, as far to both sides as one sees it when the whole title is in the picture; its sky with it, for the light round the sun
+for(const nm of['x','xt'])W.pic('land_'+nm,{w:BOX[nm][2]-BOX[nm][0],h:BOX[nm][3]-BOX[nm][1],u:U_[nm]},()=>paint(nm,4));
+W.pic('sky_x',{w:48,h:5,u:14},()=>sky('x',4));
 /* ---- the earth cut open. The hole itself is drawn live, a free strip stays for it in the middle ---- */
 const EARTH='58,42,36';
 const earth=nm=>{const [x0,y0,x1,y1]=BOX['earth_'+nm],w=x1-x0,h=y1-y0,PX=-x0,CY=.31-y0,X=v=>PX+v,D=v=>CY+v,R=mulb(14),E=[];{const q=mulb(5);for(let x=-1;x<=w+1;x+=.13){const d=Math.abs(x-PX);E.push(x,CY-.15*ease(clamp((.78-d)/.6,0,1))+(d<.3?0:(q()-.5)*.03))}}
