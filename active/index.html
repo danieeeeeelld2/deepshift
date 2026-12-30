@@ -573,7 +573,7 @@ let rDirty=true,rCache=0,rT=0;
 const oreOf=L=>L<10?L/300:(rigK(L)+1)/30;
 let ORC=[0,0,0,0];   // ore a second from all rigs, by type: each rig trickles its vein's ore to the Forge's stockpile
 function allRate(){if(rDirty||rT>.5){rDirty=false;rT=0;let s=0;ORC=[0,0,0,0];for(const D in M.fl)M.fl[D].forEach(v=>{if(v[2]){s+=rateFor(+D,v[0],v[1],v[2]);ORC[v[0]]+=oreOf(v[2])*(v[1]?2:1)}});rCache=s}return rCache}
-const paused=()=>!$('ov').classList.contains('hide')||!!mg||!!room||!!FT||!!TRP||!!(FZ&&FZ.hold)||!!OZ||mzOn()||vaOn()||krOn();
+const paused=()=>!$('ov').classList.contains('hide')||!!mg||!!room||!!FT||!!TRP||!!(FZ&&FZ.hold)||!!OZ||mzOn()||vaOn()||krOn()||gnOn();
 
 /* ---------- painterly drawing helpers (local units, y down) ---------- */
 const LW=()=>clamp(T*.021,1.1,2.4);
@@ -1508,7 +1508,7 @@ function drawDwarf(px,py,s,o){const P_=charPose(o),f=o.face<0?-1:1,{tm,sd,ph,br,
   const SR=SM?smRig(SM,o.anv,bob,lean,sqx,sqy,shF):null,nhy2=nhy-(o.hold==='hammer'?.04:0);let aN=0;
   if(SR){limb([SR.SB[0],SR.SB[1],SR.EB[0],SR.EB[1],SR.HB[0],SR.HB[1]],.15,sh(coat,.08),sh(coat,.16));smTongs(SR);{const v=SR.toT(SR.X+SMA.rv+SR.fd,SR.my);fist(SR.HB[0],SR.HB[1],.115,(SR.tg||Math.atan2(v[1]-SR.HB[1],v[0]-SR.HB[0]))+.12,sh(glove,.07),0)}
     const a=reach(SR.S,SR.H[0],SR.H[1],0,SR.bk>.5);tf(SR.H[0],SR.H[1],SMA.k,()=>{hammer(SMA.hl);if(o.hm)o.hm()},SR.a);fist(SR.H[0],SR.H[1],.12,a,glove,0)}
-  else if(!BP){aN=(o.hands?free:arm)(shF,nhx,nhy2,0);if(o.hh)o.hh(nhx,nhy);if(!o.hold)fist(nhx,nhy,.12,aN,glove,0)}else blow();
+  else if(!BP){if(o.hug)o.hh(nhx,nhy);aN=(o.hands?free:arm)(shF,nhx,nhy2,0);if(o.hh&&!o.hug)o.hh(nhx,nhy);if(!o.hold)fist(nhx,nhy,.12,aN,glove,0)}else blow();
   if(o.wb&&!o.fc)ozFlask(.245,-.115,.33,.05*Math.sin(tm*2.1)+(mw?Math.sin(ph*2)*.12*mw:0));
   // head
   const nod=(BP?BP[11]:SM?SM.n:.2*ko)+(o.hd||0);if(nod){g.save();g.translate(0,-.5);g.rotate(nod);g.translate(0,.5)}
@@ -2010,7 +2010,7 @@ function drawPlayer(mine){if(window.__hideP)return;{const n=performance.now(),dt
   if(FT&&mine){fightMiner();return}
   if(FZ&&FZ.hold&&FZ.ph!=='go'){fzMine((P.x-camX)*U);return}
   if(OZ&&!mine){ozMine((P.x-camX)*U);return}
-  if(mzOn()&&!mine){mzMine((P.x-camX)*U);return}if(vaHas()&&!mine){vaMine((P.x-camX)*U);return}if(krHas()&&!mine){krMine((P.x-camX)*U);return}
+  if(mzOn()&&!mine){mzMine((P.x-camX)*U);return}if(vaHas()&&!mine){vaMine((P.x-camX)*U);return}if(krHas()&&!mine){krMine((P.x-camX)*U);return}if(GN&&!mine){gnMine((P.x-camX)*U);return}
   if(BND&&mine){gearOn();bndMine();return}
   rduDraw();if(DST.length)dustDraw(DST,DST.c);if(P.roll){P.mw=0;gearOn();rollArt((P.x-camX)*U,{k:P.roll.t/AQ.roll.T,D:P.roll.D,X:rollAt(P.roll),v:P.roll.v,dir:P.roll.dir},Object.assign(playerLook(),{face:P.face,fr:P.fr,sm:1,lampA:mine?1:.3,tool:mine&&(M.wpn==='hammer'?'war':M.wpn==='dagger'?'dagger':true),q:mine?QR:null,pack:!mine,glow:mine,shc:mine?'#080402':'#2a1810',shA:mine?.4:.3}));return}
   const mining=mine&&atWork(),chunk=mining&&cur===500,way=mine&&wayWork(),bk=mine&&V3?rokNow():9,fo=bk<(ROKF&&ROKF.w?.5:.2),act=rokAct(bk);
@@ -2291,7 +2291,7 @@ const inShade=x=>TOWN.B.reduce((n,b)=>Math.max(n,clamp((b.w/2+.1-Math.abs(x-b.x-
   LOGS=o=>{const R=DM.log.R,s=Math.sin(o.a),c=Math.cos(o.a),X=R*o.a,p=blobP([[X,-R*.55,R,R*.55]]);[[-.15,0],[-.15,-.93],[.14,-.93],[.15,0]].forEach(([x,y],i)=>p[i?'lineTo':'moveTo'](X+x*c-y*s,-R+x*s+y*c));p.closePath();return p};
 // the far layers: paler and cooler the further away (T: a wash from top to bottom), then the same light
 function dayFar(c,k,T,o){const x=c.getContext('2d'),G=x.createLinearGradient(0,0,0,c.height);T.forEach(([p,col,al])=>G.addColorStop(p,rgba(col,al)));x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=G;x.fillRect(0,0,c.width,c.height);x.restore();daylit(c,k,o)}
-const TD={trees:[[.7,1.15,0],[5.75,.95,1],[11.9,1.0,2],[20.06,.92,3],[27.1,1.05,4],[37.7,1.12,5]],lamps:[[5.25,1],[16.95,-1],[30.7,1]]};
+const TD={trees:[[.7,1.15,0],[5.75,.95,1],[11.9,1.0,2],[20.06,.92,3],[27.1,1.05,4],[37.7,1.12,5],[33.55,.86,6]],lamps:[[5.25,1],[16.95,-1],[30.7,1]]};
 /* ---- sky, sun, clouds ---- */
 let skyG=null,skyK='';
 function townSky(t){
@@ -2443,6 +2443,7 @@ const APL={};
 // bl bunches of blossom [cushion, x, height over its edge, flowers [x,y,r]…, leaves [turn, size]…]
 const CROWN={0:{L:[[[-.34,-2.74,.3],[.08,-2.72,.42]],[[-.82,-2.32,.36]],[[.43,-2.26,.28],[.82,-2.42,.36]],[[-.6,-1.9,.26],[-.27,-1.95,.33]]],ap:[[1,-.8,.082,1,1],[3,-.3,.082,0,2],[0,.2,.078,3,2],[2,.4,.082,2,1],[2,.84,.078,0,2]]},
  3:{L:[[[-.06,-2.86,.4],[.38,-2.8,.3]],[[.34,-2.3,.28],[.73,-2.4,.38]],[[-.6,-2.08,.38],[-.22,-1.96,.27]]],ap:[[0,-.02,.08,0,1],[2,-.18,.085,1,2],[1,.36,.078,2,1],[1,.82,.08,3,2],[0,.46,.076,1,0]]},
+ 6:{L:[[[-.5,-2.5,.36],[-.12,-2.62,.34]],[[.42,-2.02,.33],[.78,-2.2,.3]]],ap:[[1,.4,.078,2,1],[1,.62,.072,0,2],[0,-.42,.074,3,1]]},
  1:{L:[[[-.68,-2.8,.3],[-.36,-2.82,.24]],[[0,-3.02,.35]]],bl:[[0,-.57,.02,[[-.075,-.012,.05],[.072,-.03,.054],[0,.02,.062]],[[2.75,1.35],[-.75,1.2],[.55,1.3]]],[1,-.1,.02,[[.05,.01,.046],[-.03,-.01,.056]],[[2.2,1.15],[.35,1.3]]],[1,.17,.2,[[0,0,.05]],[[.9,1.2],[2.6,1.1]]]]},
  4:{L:[[[-.05,-3.02,.28],[.31,-3.2,.26]],[[-.06,-2.08,.34],[.32,-2.04,.28]],[[-.9,-2.5,.3]]],bl:[[0,.03,.02,[[-.06,0,.05],[.045,-.012,.06]],[[2.7,1.3],[1.1,1.15]]],[0,.32,.02,[[-.075,-.02,.052],[.07,-.03,.05],[0,.025,.064]],[[2.45,1.3],[-.5,1.25],[.5,1.35]]],[1,-.08,.02,[[.066,-.015,.05],[-.012,.012,.062]],[[2.6,1.25],[.6,1.3]]],[1,.2,.02,[[0,0,.05]],[[.3,1.2],[2.3,1.1]]],[2,-.97,.05,[[0,0,.054]],[[2.5,1.2],[.3,1.2]]]]}};
 // the lower edge of a cushion at x, and its shade: a cushion overhangs what is behind it, so a shade in the crown's own flat dark tone c lies along
@@ -2529,7 +2530,7 @@ function fishBones(x,y,R){const fd=R()<.5?-1:1,rot=(R()-.5)*.4,bc='#e4d5b2',bs='
   const sk=SP([-.43,.0,-.4,-.06,-.32,-.11,-.23,-.11,-.18,-.04,-.19,.05,-.27,.09,-.38,.06]);cel(sk,bc,{sd:.02,lw:.75});
   fl(EL(-.31,-.04,.03,.028),'#3a2418');stk(SO([-.42,.025,-.34,.035,-.27,.06]),.32,bs);stk(SO([-.21,-.08,-.235,0,-.22,.06]),.36,bs)},rot)}
 /* ---- three secret gems, half-buried around town: tap one to dig it up (each only once) ---- */
-const SECRETS=[{x:5.32,y:1.9,s:.95},{x:1.82,y:.02,s:.85},{x:33.82,y:-.01,s:.85}];let SECFX=null;
+const SECRETS=[{x:5.32,y:1.9,s:.95},{x:1.82,y:.02,s:.85},{x:34.1,y:.05,s:.6}];let SECFX=null;
 function secretGem(t,i,s){tf(0,0,s,()=>{const cut=PL([-.13,-.02,-.08,-.1,.08,-.1,.13,-.02,0,.16]),face=()=>{cel(cut,'#a9d4d8',{sd:.03,dx:-.6,lw:.8});fl(PL([-.08,-.1,-.03,-.02,.03,-.02,.08,-.1]),'rgba(240,252,255,.55)');stk(SO([-.13,-.02,.13,-.02]),.35,'rgba(60,110,120,.6)');stk(SO([-.03,-.02,0,.1]),.3,'rgba(60,110,120,.45)')};
   if(i===0){fl(SP([-.24,.02,-.17,-.15,.02,-.19,.19,-.13,.25,.03,.15,.18,-.02,.23,-.17,.17]),'rgba(50,24,12,.26)');tf(0,-.02,1.1,face,-.22)}
   else{g.save();const vis=new Path2D();vis.rect(-1,-1,2,1.03);g.clip(vis);face();g.restore();
@@ -2740,8 +2741,8 @@ function doorStone(cx,y,w,c,seed,o){o=o||{};const hw=w/2,dp=o.dish||.014,t=y-.00
   fl(EL(cx+hw*.1,t+dp+.012,hw*.45,.012),rgba(sh(c,.2),.35));stk(SO([cx-hw+.02,y+.037,cx,y+.048+dp*.4,cx+hw-.02,y+.035]),.5,sh(c,.3));
   if(o.crack)stk(SO([cx+o.crack,y+.04,cx+o.crack+.02,y+.065,cx+o.crack-.01,fy-.01]),.4,sh(c,.3));g.restore();ink(p,.85)}
 /* ---- buildings ---- */
-const LEAN={forge:-.018,lift:.008,train:.014,vault:0,museum:0,altar:-.016,mole:0,apoth:-.014};
-function bldSprite(b){return sprite('b_'+b.k+(fzBare(b.k)?'0':''),[-b.w/2-1.6,-Math.max(b.h,3)-1.1,b.w/2+1.6,.35],()=>{if(b.k==='lift')shadowE(0,-.02,b.w*.62,.2,.32,'#1d3a12');else shadowE(0,.04,b.w*.6,.15,.2,'#3a2214');g.transform(1,0,LEAN[b.k]||0,1,0,0);
+const LEAN={forge:-.018,lift:.008,train:.014,vault:0,museum:0,altar:0,mole:0,apoth:-.014};
+function bldSprite(b){return sprite('b_'+b.k+(fzBare(b.k)||b.k==='altar'&&!M.ldl?'0':''),[-b.w/2-1.6,-Math.max(b.h,3)-1.1,b.w/2+1.6,.35],()=>{if(b.k==='lift')shadowE(0,-.02,b.w*.62,.2,.32,'#1d3a12');else shadowE(0,.04,b.w*.6,.15,.2,'#3a2214');g.transform(1,0,LEAN[b.k]||0,1,0,0);
   if(b.sm)bSoon(b);else if(b.k==='forge')bForge(b);else if(b.k==='lift')bLift(b);else if(b.k==='train')bTrain(b);else if(b.k==='apoth')bApoth(b)},1,s=>dayS(s,{eave:EAVE[b.k],flat:!'altar mole'.includes(b.k),...HLIT[b.k]}))}
 // hand-made repairs: rope bindings, nailed board patches, stitched cloth patches
 function ropeWrap(x,y,len,ang,n){n=n||3;lash(x,y,ang,n*.05+.01,len,n)}
@@ -3063,32 +3064,277 @@ function museumName(x,y,cap){const k=K,s='MuseuM';g.save();g.translate(x,y);g.sc
 function museumClock(){const d=new Date(),m=d.getMinutes()+d.getSeconds()/60,h=d.getHours()%12+m/60,C=MSC;tf(0,C.cy,1,()=>{[[h/12,C.cr*.52,1.75],[m/60,C.cr*.8,1.25]].forEach(([u,l,w])=>{const a=u*TAU;stk(SO([-Math.sin(a)*.022,Math.cos(a)*.022,Math.sin(a)*l,-Math.cos(a)*l]),w)});cel(CIR(0,0,.017),'#c49a44',{sd:0,lw:.5})})}
 // SACRIFICE MACHINE footing: it is a machine, so it stands on an iron skid (a riveted runner with an upturned toe) bedded in a low mound
 // of soil that has crept up over its lower edge; the dust sheet pools on the ground in soft folds instead of stopping on a ruled line.
-// ---------- the SACRIFICE MACHINE, delivered but not yet unpacked: a brass engine on an iron base under a purple dust sheet. The sheet hangs from what
-// stands beneath it (the boiler's dome and a bent flue), a rope is tied right round it, and at the lower right it has slipped: there the boiler shows ----------
-function bAltar(){cShad(-.95,.9,.05,.065,.42);const br='#b98a3a',cp='#b86a3c';
-  // the copper pipe leaves the boiler low on its right side, climbs and goes back in under the sheet; a flange at each end
-  cord(SO([.66,-.42,.86,-.42,.99,-.5,1.02,-.68,1.0,-.98,.9,-1.13,.6,-1.15]),.085,cp);
-  // the boiler: riveted brass, a round glass port with a dim violet glow
-  const bo=RPB([-.5,-.12,.78,-.12,.76,-1.2,-.48,-1.2],.12,.006,3);cel(bo,br,{sd:.07,dx:-.6});g.save();g.clip(bo);[-.24,-1.0].forEach(y=>{fl(rectP(-.6,y-.05,.9,y+.05),tone(br,-.07,0,0));ln(-.6,y-.05,.9,y-.05);ln(-.6,y+.05,.9,y+.05)});g.restore();ink(bo);
-  [-.24,-1.0].forEach(y=>[.3,.5,.68].forEach(x=>fl(CIR(x,y,.018),'#5e4218')));
-  cel(CIR(.46,-.565,.2),'#8a6428',{sd:.03,dx:-.5});const pt=CIR(.46,-.565,.133),pg=g.createRadialGradient(.44,-.545,.01,.46,-.565,.138);pg.addColorStop(0,'#c79ad6');pg.addColorStop(.55,'#7c5290');pg.addColorStop(1,'#3e2648');fl(pt,pg);g.save();g.clip(pt);fl(PL([.33,-.52,.46,-.715,.515,-.715,.385,-.455]),'rgba(255,240,255,.28)');g.restore();ink(pt);
-  [0,1,2,3,4,5,6,7].forEach(i=>{const q=i*TAU/8+.39;fl(CIR(.46+Math.cos(q)*.167,-.565+Math.sin(q)*.167,.012),'#3e2a10')});
-  cel(RR(.735,-.49,.07,.14,.015),tone(cp,-.05,0,0),{sd:.015});
-  // the iron base it was bolted to for the journey
-  cel(RPB([-.96,.035,1.04,.035,1.02,-.135,-.94,-.135],.03,.004,5),PAL.iron,{sd:.03});[.2,.52,.84].forEach(x=>cel(CIR(x,-.052,.024),'#8a857c',{sd:.006}));
-  // the sheet
-  const dr=new Path2D();dr.moveTo(-1.12,.05);dr.quadraticCurveTo(-1.04,-.3,-.93,-.64);dr.quadraticCurveTo(-.9,-.72,-.86,-.78);dr.quadraticCurveTo(-.8,-1.12,-.6,-1.42);dr.quadraticCurveTo(-.4,-1.72,-.1,-1.7);dr.quadraticCurveTo(.06,-1.7,.16,-1.64);
-    dr.quadraticCurveTo(.2,-1.94,.36,-1.97);dr.quadraticCurveTo(.56,-1.98,.6,-1.7);dr.quadraticCurveTo(.66,-1.36,.86,-1.07);dr.quadraticCurveTo(.9,-1.0,.86,-.93);dr.quadraticCurveTo(.62,-.98,.44,-.9);dr.quadraticCurveTo(.2,-.78,.12,-.5);dr.quadraticCurveTo(.04,-.22,.16,.05);
-    dr.quadraticCurveTo(.02,.1,-.12,.04);dr.quadraticCurveTo(-.28,-.0,-.4,.055);dr.quadraticCurveTo(-.54,.1,-.68,.045);dr.quadraticCurveTo(-.82,-.0,-.92,.05);dr.quadraticCurveTo(-1.02,.09,-1.12,.05);dr.closePath();dr._bb=[-1.12,-1.98,.9,.1];
-  const cl='#7e5a72',dk=tone(cl,-.075,0,0),lt=tone(cl,.028,0,0);cel(dr,cl,{sd:.07,dx:-.6});g.save();g.clip(dr);
-    // folds: they fall from the two high points and open toward the hem; the ones over the slipped corner gather up to the right
-    [[-.42,-1.42,-.92,-.05,.1],[-.24,-1.56,-.54,.02,.11],[-.06,-1.56,-.16,-.02,.11],[.3,-1.8,.06,-.3,.1],[.45,-1.82,.42,-.7,.075]].forEach(([x0,y0,x1,y1,w])=>{const mx=lerp(x0,x1,.42)+.03,my=lerp(y0,y1,.5);fl(SP([x0,y0,mx+w*.24,my,x1+w*.6,y1,x1,y1+.04,x1-w*.5,y1,mx-w*.18,my]),dk)});
-    [[-.52,-1.3,-.74,.1,.035],[-.14,-1.52,-.34,.1,.035],[.52,-1.72,.66,-.8,.035]].forEach(([x0,y0,x1,y1,w])=>{const mx=lerp(x0,x1,.42)+.02,my=lerp(y0,y1,.5);fl(SP([x0,y0,mx+w*.4,my,x1+w*.5,y1,x1-w*.5,y1,mx-w*.3,my]),lt)});
-    // the rope goes right round: both ends of it are lost behind the machine
-    const rp=SO([-1.0,-.8,-.86,-.74,-.5,-.64,-.1,-.68,.3,-.9,.62,-1.13,.98,-1.36]);cord(rp,.045,'#c2a674');
-    cord(SO([-.34,-.61,-.4,-.44,-.36,-.3]),.036,'#c2a674');cord(SO([-.3,-.61,-.22,-.46,-.24,-.34]),.036,'#c2a674');g.restore();ink(dr);
-  cel(SP([-.4,-.66,-.32,-.7,-.24,-.66,-.24,-.58,-.32,-.55,-.4,-.58]),'#c8ad7c',{sd:.02});
-  dirtLap(.5,1.18,.055,.05,62,{pk:.6})}
+/*GARDEN*/
+/* ---------- the miner's garden, between the Museum and the last house: the apple tree, his fence, his bed of turnips, and the crate for the cook (docs/ON_PAPER.md, C1) ----------
+   From left to right: the crate, the hollow, the hen, the bed. He stands to the right of whatever he pulls, so he never hides the hollow, the hen or the crate.
+   With the opening (M.ldl) there is a gap in the fence where the new post went right through into the deep, and a hollow where the old shaft fell in: stones up to its rim, and the ground beside it is warm. Without it the fence is whole and the bed is only his.
+   GNP: the plants of the bed, each [x, which root, which leaves, how large]; M.trp how ripe each is (0 a few leaves … 1 ripe: its shoulder stands out of the soil). GNX: where the things stand, counted from the middle of the plot */
+const GNP=[[1.3,0,0,.46],[.82,3,2,.46],[1.06,4,4,.45],[.57,1,1,.46],[.25,5,5,.6]],GNX={bed:[-.02,1.5],gap:-.58,cr:-1.2};
+const gnTal=(x,y,h,n,seed,c)=>{const R=mulb(seed),cut=(a,b,p,d)=>stk(SO([a,b,(a+p)/2+(R()-.5)*.006,(b+d)/2,p,d]),.62,c);for(let i=0;i<Math.min(4,n);i++){const X=x+(i-1.5)*.0235+(R()-.5)*.005,q=h*(.44+R()*.12);cut(X-(R()-.5)*.008,y-q,X,y+q*(.9+R()*.2))}if(n>4)cut(x-.054,y+h*(.2+R()*.15),x+.054,y-h*(.2+R()*.18))};
+// a picket: x, height, width, lean, how its top is cut, how old
+const gnPkt=(x,h,w,l,top,k)=>{const c=mix(mix('#c99d6a','#a87b4e',k),'#a39781',.28),X=v=>x+l*v,q=w/2,y=.03,a=[X(0)-q*.98,y,X(.45)-q*1.03,y-h*.45,X(.9)-q*.94,y-h*.9];
+  if(top==='p')a.push(X(1)-q*.12,y-h-.075,X(1)+q*.2,y-h-.07,X(.9)+q,y-h*.91);else if(top==='s')a.push(X(1)-q*.9,y-h-.04,X(1)+q*.9,y-h+.03);else a.push(X(1)-q*.7,y-h-.03,X(1),y-h-.055,X(1)+q*.75,y-h-.02,X(.92)+q,y-h*.92);
+  a.push(X(.45)+q*1.02,y-h*.45,X(0)+q,y+.01);const p=OPL2(a);cel(p,c,{sd:w*.3,lw:.95});g.save();g.clip(p);stk(SO([X(.1)-q*.3,y-h*.08,X(.4)-q*.18,y-h*.42,X(.7)-q*.34,y-h*.72]),.42,sh(c,.17));fl(rectP(x-1,y-.1,x+1,y+.03),rgba(sh(c,.3),.35));g.restore();ink(p);return c};
+const GNF=[[-1.72,.62,.14,.02,'r',.2],[-1.37,.7,.13,-.02,'p',.5],[-1.0,.64,.145,.03,'s',.3],[-.2,.69,.135,-.04,'r',.55],[.17,.65,.14,-.03,'p',.25],[.53,.7,.13,.02,'r',.45],[.88,.66,.145,-.01,'s',.2],[1.24,.69,.13,.03,'p',.4],[1.59,.65,.14,-.02,'r',.3]],
+  GNM={'-0.2':[[-.53,5]],'0.17':[[-.5,5]],'0.53':[[-.53,5]],'0.88':[[-.5,5]],'1.24':[[-.52,3]]};// the marks: one for every turnip that is gone
+const gnLobes=(p,c,A,k)=>{silU(p,c);g.save();g.clip(p);fl(p,tone(c,-.07,0,0));const q=new Path2D();for(let i=0;i<A.length;i+=3){const[x,y,r]=A.slice(i,i+3);q.moveTo(x-.05+r*.97,y-.075);q.arc(x-.05,y-.075,r*.97,0,TAU)}fl(q,c);const h=new Path2D();for(let i=0;i<A.length;i+=3){const[x,y,r]=A.slice(i,i+3);if(y>k)continue;h.moveTo(x-r*.2+r*.55,y-r*.38);h.ellipse(x-r*.2,y-r*.38,r*.55,r*.34,0,0,TAU)}fl(h,tone(c,.045,.02,0));g.restore()};
+const gnBerry=(x,y)=>{[[0,0],[.045,.02],[.018,.052]].forEach(([a,b])=>cel(CIR(x+a,y+b,.026),'#a8463a',{sd:.008,lw:.5}))};
+function gnHedge(){g.save();const z=new Path2D();z.rect(-3,-4,6,4.03);g.clip(z);const A=[-1.62,-.5,.3,-1.3,-.66,.33,-.9,-.56,.31,-.52,-.72,.35,-.1,-.6,.31,.26,-.7,.33,.66,-.58,.3,1.04,-.68,.32,1.42,-.56,.31,1.7,-.45,.25,-1.4,-.2,.35,-.8,-.2,.38,-.2,-.2,.38,.4,-.2,.38,1,-.2,.38,1.5,-.2,.35];gnLobes(PUFF(A),'#7c8c46',A,-.4);
+  [[-1.36,-.86],[-1.02,-.68],[-.56,-.94],[-.32,-.76],[.12,-.82],[.36,-.92],[.72,-.74],[1.1,-.88],[1.34,-.7]].forEach(q=>gnBerry(...q));g.restore()}
+function bGarden(){const op=!!M.ldl,wd=(x0,y0,x1,y1,c)=>plank(x0,y0,x1,y1,.085,c,{sd:.025,lw:.9});
+  gnHedge();
+  cShad(-1.75,1.75,.03,.05,.32);
+  // the rails: where the post went down they have come out of it and hang
+  if(op){wd(-1.8,-.45,-.84,-.41,'#a5865f');wd(-1.78,-.17,-.8,-.13,'#a98a66');wd(-.34,-.4,1.78,-.45,'#a98a66');wd(-.3,-.13,1.76,-.17,'#a08463')}
+  else{wd(-1.8,-.44,1.78,-.45,'#a98a66');wd(-1.78,-.17,1.76,-.16,'#a08463')}
+  const nail=(x,y)=>fl(CIR(x,y,.016),'#4a3b34');
+  [...GNF,...(op?[]:[[-.6,.66,.14,.01,'s',.35]])].forEach(([x,h,w,l,t,k])=>{const c=gnPkt(x,h,w,l,t,k);if(op)(GNM[x]||[]).forEach(([y,n],i)=>gnTal(x+l*.6,y,.075,n,Math.round(x*100)+i*17+400,sh(c,.42)));nail(x+l*.6,-.445+(op?.02:0));nail(x+l*.2,-.165+(op?.02:0))});
+  // the bed: one long heap of dug earth, with a dip where each stolen one sat
+  {const[a,b]=GNX.bed,p=new Path2D();p.moveTo(a,.08);p.bezierCurveTo(a+.07,-.03,a+.12,-.1,a+.28,-.11);p.bezierCurveTo(a+.5,-.135,a+.62,-.075,a+.78,-.1);p.bezierCurveTo(a+.98,-.13,a+1.1,-.085,a+1.28,-.115);p.bezierCurveTo(a+1.46,-.14,a+1.6,-.09,b-.13,-.08);p.bezierCurveTo(b-.05,-.05,b,.03,b+.03,.08);p.quadraticCurveTo((a+b)/2,.12,a,.08);p.closePath();p._bb=[a,-.14,b+.03,.11];
+    cel(p,'#7a5236',{sd:.05,dx:-.3});g.save();g.clip(p);fl(SP([a+.1,-.02,a+.5,-.07,a+1,-.05,a+1.5,-.06,b-.1,.0,b-.3,.03,a+1.1,.01,a+.5,.02]),'#87603f');[[-.82,.01],[-.5,.03],[-.12,-.0],[.24,.035],[-1.1,.05],[.5,.02]].forEach(([x,y])=>stk(SO([x-.035,y+.006,x,y-.012,x+.036,y+.004]),.55,'#553620'));g.restore();ink(p);
+    [[-.83,-.085,.034],[-.47,-.09,.04],[.22,-.1,.036]].forEach(([x,y,r],i)=>fl(CIR(x,y+.03,r*.5),'#5c3b24'))}
+  // the hollow: here the old shaft fell in. The ground has gone down with it and its rim has cracked; two of the shaft's boards stick up out of it, and stones are jammed between them, lower than the rim
+  if(op){const x=GNX.gap,rx=.315,ry=.1,E=ELL(x,.015,rx,ry);cel(E,'#4a2f20',{sd:0});g.save();g.clip(E);fl(ELL(x+.015,.045,rx*.86,ry*.72),'#2f1d13');g.restore();ink(E);
+    const st=(a,b,k,c,P)=>tf(a,b,1,()=>cel(SP(P.map((v,i)=>v*k)),c,{sd:.03*k,lw:.95})),bd=(a,b,l,w,r,c,n)=>tf(a,b,1,()=>{const p=OPL2([-w,.02,-w*.92,-l*.6,-w,-l,-w*.45,-l-.035,-w*.2,-l+.02,w*.2,-l-.06,w*.55,-l+.005,w,-l+.03,w*.94,-l*.4,w,.02]);cel(p,c,{sd:.02,lw:.95});g.save();g.clip(p);stk(SO([-w*.3,-l*.1,-w*.2,-l*.5,-w*.35,-l*.86]),.5,sh(c,.2));g.restore();fl(CIR(n,-l*.72,.013),'#4a3b34')},r);
+    g.save();{const c=new Path2D();c.rect(x-1,-1,2,1.03);c.ellipse(x,.015,rx,ry,0,0,TAU);g.clip(c)}
+    bd(x-.17,.02,.3,.055,-.42,'#8a6e52',.012);bd(x+.2,.03,.2,.05,.5,'#97795a',-.01);
+    st(x-.15,.045,1,'#a8967f',[-.105,.03,-.09,-.045,-.02,-.075,.06,-.05,.085,.02,.05,.06,-.05,.062]);st(x+.14,.04,1,'#b9a88f',[-.09,.04,-.085,-.04,-.01,-.082,.085,-.05,.115,.015,.07,.062,-.03,.066]);st(x-.005,.055,.95,'#c4b399',[-.1,.045,-.085,-.05,-.025,-.095,.06,-.07,.1,-.01,.085,.05,0,.068]);g.restore();
+    // the near rim lies over their feet
+    {const p=new Path2D();p.moveTo(x-rx-.02,.03);p.quadraticCurveTo(x-rx*.75,.082,x-.08,.093);p.quadraticCurveTo(x+rx*.7,.095,x+rx+.02,.03);p.quadraticCurveTo(x+rx*.96,.14,x,.15);p.quadraticCurveTo(x-rx*.98,.14,x-rx-.02,.03);p.closePath();fl(p,'#d8b27c');stk(SO([x-rx,.035,x-rx*.7,.078,x-.06,.095,x+rx*.68,.083,x+rx,.035]),1,OUT)}
+    stk(SO([x-rx,.0,x-rx-.06,-.012,x-rx-.1,.012]),.7,'#4d3323');stk(SO([x+rx-.01,.05,x+rx+.05,.06,x+rx+.09,.085]),.7,'#4d3323');stk(SO([x-.1,.108,x-.13,.128,x-.12,.15]),.6,'#7a5a3c')}}
+// the crate the lift man has put there: the turnips he has pulled lie in it, and one sees how many. L: the kinds of root in it, in the order in which they came; the fat one always sits on top
+function gnCrate(L){const W=.315,h=.42;tf(GNX.cr,.07,1,()=>{shadowE(.02,.01,W+.05,.05,.3,'#3a2a18');
+  // its back wall, then what lies in it, then the front
+  cel(OPL2([-W+.03,-h-.06,W-.03,-h-.06,W-.03,-h+.04,-W+.03,-h+.04]),'#7d5a3a',{sd:0});
+  g.save();{const c=new Path2D();c.rect(-1,-2,2,2-h-.02);c.rect(-W,-h-.03,2*W,h/2);g.clip(c)}let n=0,m=0;[...L].sort((a,b)=>(a===5)-(b===5)).forEach(k=>{const[x,y,a]=k===5?gnSlot(n,1,m++):gnSlot(n),q=GNP.find(q=>q[1]===k)||GNP[0];if(k!==5)n++;tf(x,y,q[3],()=>{tnTop(q[2]);tnRt(k)},a)});g.restore();
+  [-h,-h/2].forEach((y,i)=>{const p=OPL2([-W,y+.008,W,y+.004,W-.008,y+h/2-.006,-W+.006,y+h/2-.004]);cel(p,i?'#b98a58':'#c29460',{sd:.02})});[-1,1].forEach(d=>cel(OPL2([d*W-.03,-h-.03,d*W+.03,-h-.03,d*W+.03,.015,d*W-.03,.015]),'#a5774a',{sd:.015}));
+  txt('FOR THE',0,-h*.75+.004,.125,'#4a2d18',{st:false});txt('COOK',0,-h*.25+.004,.125,'#4a2d18',{st:false})})}
+// what grows in the bed: q how ripe. The leaves come first, then the shoulder of the root rises out of the soil
+const gnSz=(i,q)=>i===4?lerp(.46,GNP[4][3],clamp((q-1/3)*1.5,0,1)):GNP[i][3],
+  // sown: a flat little heap of trodden earth, later with the first green in it
+  gnSown=(x,s)=>{const w=.2*s/.46;fl(SP([x-w,-.07,x-w*.6,-.104,x-w*.1,-.116,x+w*.45,-.108,x+w,-.07,x+w*.5,-.056,x-w*.4,-.054]),'#8a6243');stk(SO([x-w*.95,-.07,x-w*.55,-.103,x-w*.1,-.114,x+w*.45,-.106,x+w*.95,-.07]),.55,'#4d3323');stk(SO([x-w*.35,-.082,x-w*.05,-.076,x+w*.3,-.084]),.5,'#5c3b24')};
+function gnPlant(i,q,sw){const[x,r,l]=GNP[i],s=gnSz(i,q);if(i===4)q=Math.min(1,q*3);if(q<.3)gnSown(x,s);if(q<.02)return;if(q<.1){tf(x,-.1,s*lerp(.16,.3,(q-.02)/.08),()=>tnTop(3),sw);return}tf(x,-.075,s,()=>{if(q>.45){const u=ease(clamp((q-.45)/.55,0,1));g.save();const c=new Path2D();c.rect(-.6,-1,1.2,1.02);g.clip(c);tf(0,.02-.25*u,1,()=>tnRt(r));g.restore();tf(0,-.25*u,lerp(.62,1,q),()=>tnTop(l),sw);
+      fl(SP([-.4,.05,-.3,-.03,-.1,.02,.12,-.025,.32,-.01,.42,.05,0,.1]),'#7a5236')}else tf(0,0,lerp(.3,.62,q/.45),()=>tnTop(l),sw)})}
+// the turnips themselves, the same ones as in the opening's picture: a root's outline, its violet shoulder, its scars; leaves with a rib each
+const tnLine=(a,B)=>{const n=a.length/2,q=(i,k)=>a[((i+n)%n)*2+k],L=[];for(let i=0;i<n;i++)for(let j=0;j<7;j++){const t=j/7,f=k=>.5*(2*q(i,k)+(q(i+1,k)-q(i-1,k))*t+(2*q(i-1,k)-5*q(i,k)+4*q(i+1,k)-q(i+2,k))*t*t+(3*q(i,k)-q(i-1,k)-3*q(i+1,k)+q(i+2,k))*t*t*t);L.push([f(0),f(1)])}
+    if(!B)return L;const inB=(x,y,j)=>B.some(([a,b,r],i)=>i!==j&&(x-a)**2+(y-b)**2<r*r),inL=(x,y)=>{let c=false;for(let i=0,j=L.length-1;i<L.length;j=i++){const[a,b]=L[i],[p,s]=L[j];if((b>y)!==(s>y)&&x<(p-a)*(y-b)/(s-b)+a)c=!c}return c},i0=L.findIndex(([x,y])=>inB(x,y)),R=[],A=[];
+    B.forEach(([a,b,r],j)=>{for(let k=0;k<=14;k++){const t=-Math.PI*(.42+k/14*1.16),x=a+Math.cos(t)*r,y=b+Math.sin(t)*r;if(inL(x,y)&&!inB(x,y,j))A.push([x,y])}});L.forEach(([x,y],i)=>{if(i===i0)R.push(...A);if(!inB(x,y))R.push([x,y])});return R},
+  tnPath=L=>{const p=new Path2D();let a=9,b=9,c=-9,d=-9;L.forEach(([x,y],i)=>{i?p.lineTo(x,y):p.moveTo(x,y);a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)});p.closePath();p._bb=[a,b,c,d];return p},
+  // p its outline, c its skin, v the violet and how far down it runs (from right to left), d how the shade lies, m its scars, h the fine roots at its side, b a bite
+  TNP=[
+  // squat, wider than high
+  {p:[-.1,-.012,0,.014,.1,-.018,.25,.028,.345,.14,.34,.265,.235,.372,.1,.425,.055,.5,.03,.64,-.01,.79,-.06,.91,-.04,.76,-.03,.62,-.045,.5,-.1,.435,-.25,.382,-.352,.26,-.33,.115,-.22,.022],c:'#e6d6b8',v:['#94607f',.4,.17,.27,.215,.15,.185,.02,.235,-.1,.2,-.22,.25,-.4,.19],d:[-.075,-.045],m:[[-.2,.31,-.13,.33],[.13,.36,.19,.335],[-.02,.545,.02,.55]],h:[[.03,.6,.11,.655],[-.03,.7,-.1,.76]]},
+  // long and bent
+  {p:[-.08,-.01,0,.012,.085,-.015,.165,.05,.2,.2,.19,.38,.2,.55,.24,.72,.31,.88,.395,1.02,.45,1.12,.33,1.0,.21,.86,.11,.7,.04,.54,-.03,.4,-.12,.27,-.175,.15,-.155,.045],c:'#e9d9b2',v:['#9d6678',.3,.33,.17,.27,.1,.35,.0,.24,-.09,.2,-.25,.21],d:[-.06,-.015],m:[[.02,.43,.09,.425],[.12,.6,.18,.585],[.15,.74,.2,.725],[.13,.46,.17,.45]],h:[[.03,.53,-.06,.585],[.2,.86,.13,.95]]},
+  // it has grown round a stone: two tails
+  {p:[-.09,-.01,0,.012,.09,-.02,.22,.04,.278,.18,.25,.33,.205,.45,.215,.58,.25,.71,.24,.86,.195,.72,.13,.6,.055,.51,-.01,.56,-.065,.7,-.1,.86,-.18,1.03,-.15,.84,-.16,.66,-.175,.5,-.24,.35,-.28,.2,-.23,.05],c:'#e2d1b3',v:['#875a80',.4,.2,.24,.25,.13,.3,.03,.24,-.09,.28,-.2,.235,-.4,.25],d:[-.055,-.03],m:[[-.12,.4,-.05,.425],[.02,.4,.045,.46],[-.15,.63,-.105,.645],[.17,.55,.205,.54]],h:[[-.13,.78,-.2,.82]]},
+  // the small one
+  {p:[-.07,-.008,0,.012,.07,-.014,.16,.036,.205,.155,.165,.28,.07,.36,.04,.43,.05,.53,.095,.62,.07,.72,.035,.62,.0,.53,-.01,.43,-.06,.37,-.16,.305,-.2,.17,-.155,.04],c:'#ecdcbf',v:['#9a6488',.3,.13,.13,.185,.03,.15,-.06,.2,-.14,.17,-.3,.21],d:[-.05,-.035],m:[[-.09,.29,-.03,.305]],h:[[.04,.5,.11,.5]]},
+  // somebody has been at this one
+  {p:[-.09,-.01,0,.012,.1,-.02,.23,.045,.29,.17,.265,.32,.19,.44,.105,.53,.07,.63,.09,.77,.06,.92,.0,1.04,.02,.9,.03,.77,-.005,.64,-.06,.55,-.17,.46,-.255,.33,-.275,.18,-.22,.045],c:'#e5d4b3',v:['#8f5c74',.4,.2,.18,.18,.07,.25,-.04,.21,-.15,.265,-.4,.2],d:[-.06,-.04],b:[[.285,.225,.062],[.262,.318,.068],[.21,.405,.056]],m:[[-.15,.37,-.09,.385],[.02,.7,.055,.695]],h:[[.06,.62,.14,.66],[.03,.82,-.05,.86]]},
+  // the biggest of the bed
+  {p:[-.13,-.015,0,.018,.12,-.02,.29,.02,.405,.15,.425,.32,.37,.49,.26,.62,.155,.7,.1,.79,.085,.9,.05,1.03,.0,1.13,.005,.98,-.005,.86,-.04,.765,-.13,.7,-.27,.61,-.39,.47,-.435,.3,-.4,.13,-.27,.02],c:'#e3d2b2',v:['#895a77',.5,.24,.35,.3,.24,.255,.12,.33,-.02,.27,-.13,.35,-.25,.3,-.36,.37,-.5,.29],d:[-.095,-.06],m:[[-.3,.45,-.2,.5],[-.1,.6,-.02,.615],[.2,.53,.28,.49],[.02,.72,.07,.71],[.04,.42,.09,.45]],h:[[-.27,.61,-.36,.68],[.09,.86,.17,.9]]}],
+  tnSil=k=>{const t=TNP[k%6];return tnPath(tnLine(t.p,t.b))},
+  // where one sat: its shape without the dip, and below it the way it went, o how wide that is by now (0 to 1)
+  tnHole=(k,o)=>{const L=tnLine(TNP[k%6].p),n=L.length,w=lerp(.03,.115,o),y1=Math.max(...L.map(q=>q[1]));let H=L.map(([x,y],i)=>{const[a,b]=L[(i+n-2)%n],[c,d]=L[(i+2)%n],l=Math.hypot(c-a,d-b)||1,u=clamp((y/y1-.42)/.25,0,1),e=.006+w*u*u*(3-2*u);if(y<.03&&Math.abs(x)<.13)return[x,-.024];return[x+(d-b)/l*e,y-(c-a)/l*e]});
+    for(let q=0;q<6;q++)H=H.map(([x,y],i)=>{const[a,b]=H[(i+n-1)%n],[c,d]=H[(i+1)%n],v=y/y1>.5?1:0;return[lerp(x,(a+c)/2,v),lerp(y,(b+d)/2,v)]});return tnPath(H)},
+  tnRoot=(t,p)=>{const[a,b]=t.d,all=tnPath([[-2,-2],[2,-2],[2,2],[-2,2]]),off=(x,y)=>{const q=new Path2D(all);q.addPath(p,new DOMMatrix([1,0,0,1,x,y]));return q};t.h.forEach(([x,y,u,v])=>stk(SO([x,y,(x+u)/2+.012,(y+v)/2-.014,u,v]),.55,'#4d3626'));fl(p,t.c);g.save();g.clip(p);
+    const[c,...l]=t.v,A=[];for(let i=0;i<l.length;i+=2)A.push(l[i],l[i+1]);const cap=SO(A);cap.lineTo(-.6,-.3);cap.lineTo(.6,-.3);cap.closePath();fl(cap,c);
+    // the skin turns away from the light on one side, and is a little lighter on the other
+    g.save();g.clip(cap);tnFl(off(.045,.03),hi(c,.06));g.restore();if(t.g)fl(SP(t.g),'#8b9259');tnFl(off(a,b),'rgba(74,38,40,.2)');t.m.forEach(([x,y,u,v],i)=>stk(SO([x,y,(x+u)/2,(y+v)/2+(i%2?.008:-.006),u,v]),.42,t.k||'#a98f6b'));
+    if(t.b){t.b.forEach(([x,y,r])=>fl(CIR(x,y,r+.034),'#f4ebd3'));t.b.forEach(([x,y,r],i)=>stk(SO([x-r*1.02,y-r*.35,x-r*1.36,y-r*.2+.01*i]),.4,'#c9b48f'))}g.restore();ink(p)},
+  tnFl=(p,c)=>{g.fillStyle=c;g.fill(p,'evenodd')},
+  tnRt=k=>{const t=TNP[k%6];tnRoot(t,tnSil(k))},
+  // one leaf: its rib from the root to the tip (three points after the first), half its width, its green; s how much of it is stalk, f 1 when its darker half is the right one, b where it is bitten [from,to,side], e where it has been bitten off
+  tnLeaf=(q,w,c,o)=>{o=o||{};const s=o.s===undefined?.36:o.s,E=o.e||1,N=30,at=t=>{const u=1-t;return[0,1].map(k=>u*u*u*q[k]+3*u*u*t*q[2+k]+3*u*t*t*q[4+k]+t*t*t*q[6+k])},wd=(t,d)=>{if(t<s)return .015+.004*t;const u=(t-s)/(1-s);let h=w*Math.pow(Math.sin(Math.PI*Math.pow(u,.78)),.72)*(1+.1*Math.sin(u*13+(o.z||0)+d)+.05*Math.sin(u*27+(o.z||0)*2-d))+.015*(1-u);if(o.b&&o.b[2]===d&&t>o.b[0]&&t<o.b[1])h=Math.min(h,w*(.2+.3*Math.abs(Math.cos((t-o.b[0])/(o.b[1]-o.b[0])*Math.PI*2))));return Math.max(h,.004)},A=[],B=[],M=[];
+    for(let i=0;i<=N;i++){const t=i/N*E,[x,y]=at(t),[a,b]=at(Math.max(0,t-.02)),[p,r]=at(Math.min(1,t+.02)),l=Math.hypot(p-a,r-b)||1,nx=-(r-b)/l,ny=(p-a)/l;M.push([x,y]);const h1=wd(t,1),h2=wd(t,-1);A.push([x+nx*h1,y+ny*h1]);B.push([x-nx*h2,y-ny*h2])}
+    let T=[];if(E<1){const[a,b]=A[N],[p,r]=B[N],[x,y]=at(E-.13);T=[[lerp(a,x,.55),lerp(b,y,.6)],[lerp(a,x,.8),lerp(b,y,.25)],[lerp(x,p,.35),lerp(y,r,.75)],[lerp(x,p,.6),lerp(y,r,.35)]]}
+    const P=tnPath([...A,...T,...B.slice().reverse()]),H=tnPath([...(o.f?A:B),...M.slice().reverse()]);fl(P,c);g.save();g.clip(P);fl(H,sh(c,.055));g.restore();const V=[];M.forEach(([x,y],i)=>{if(i>N*.2&&i<N*(E<1?.8:.9)&&i%4===0)V.push(x,y)});stk(SO(V),.45,'#5f7038');
+    if(w>.075)[.5,.68].forEach((t,i)=>{if(t<E-.15){const[x,y]=at(t),d=i?1:-1,[a,b]=at(t+.13),l=Math.hypot(a-x,b-y)||1,nx=-(b-y)/l*d,ny=(a-x)/l*d;stk(SO([x,y,a+nx*w*.34-(a-x)*.35,b+ny*w*.34-(b-y)*.35,a+nx*w*.62,b+ny*w*.62]),.38,'#66783a')}});cel(P,'rgba(0,0,0,0)',{sd:0,lw:.85})},
+  TNG1='#8fa24e',TNG2='#7f9246',TNG3='#9aa853',TNG4='#b0a453',
+  TNTO=[
+  ()=>{tnLeaf([.02,.0,.12,-.1,.26,-.16,.33,-.3],.075,TNG2,{z:4,f:1});tnLeaf([-.03,.0,-.1,-.12,-.26,-.2,-.35,-.31],.09,TNG2,{z:1});tnLeaf([.0,.005,-.01,-.16,.07,-.34,.05,-.5],.105,TNG1,{z:2,f:1})},
+  ()=>{tnLeaf([.02,.0,.08,-.18,.24,-.32,.34,-.14],.056,TNG4,{z:3,f:1,s:.5});tnLeaf([-.02,.0,-.04,-.18,-.19,-.33,-.17,-.5],.066,TNG2,{z:6});tnLeaf([.0,.005,.03,-.17,.03,-.31,.11,-.46],.062,TNG1,{z:9,f:1})},
+  ()=>{tnLeaf([-.03,.0,-.14,-.08,-.22,-.12,-.37,-.13],.062,TNG2,{z:8});tnLeaf([.03,.0,.12,-.1,.22,-.24,.21,-.4],.075,TNG2,{z:5,f:1,b:[.56,.82,1]});tnLeaf([-.01,.0,-.05,-.16,-.16,-.3,-.13,-.44],.078,TNG1,{z:2});tnLeaf([.02,.005,.1,-.05,.2,-.06,.33,-.13],.045,TNG3,{z:1,f:1})},
+  ()=>{tnLeaf([.01,.0,.06,-.1,.16,-.18,.19,-.31],.062,TNG2,{z:3,f:1});tnLeaf([-.01,.005,-.03,-.12,-.12,-.22,-.09,-.38],.07,TNG3,{z:7})},
+  ()=>{tnLeaf([.02,.0,.1,-.12,.2,-.2,.31,-.34],.08,TNG2,{z:2,f:1,e:.7});tnLeaf([-.02,.0,-.1,-.16,-.28,-.3,-.37,-.1],.062,TNG3,{z:5,s:.44});tnLeaf([.0,.005,.0,-.18,-.06,-.3,-.05,-.5],.092,TNG1,{z:3,b:[.6,.86,-1]})},
+  ()=>{tnLeaf([.05,.0,.18,-.12,.37,-.22,.39,-.01],.07,TNG4,{z:4,f:1,s:.42});tnLeaf([-.05,.0,-.14,-.1,-.3,-.16,-.39,-.28],.092,TNG2,{z:1,b:[.52,.78,-1]});tnLeaf([.03,.0,.06,-.15,.2,-.26,.21,-.42],.088,TNG2,{z:7,f:1});tnLeaf([-.01,.008,-.03,-.15,-.1,-.3,-.06,-.49],.1,TNG1,{z:9})}],
+  tnTop=k=>TNTO[k%6]();
+/*PULL*/
+/* ---- pulling the turnips (docs/ON_PAPER.md, the garden). Every press is one tug. He stands to the right of the ripe one, so that the crate is before him: at the first tug it gives a little, at the last it comes out with a plop and he stumbles back;
+   with the next press he throws it into the crate. As soon as he takes hold of one the hen stands beside it, because there is a worm in every hole; then he drops seeds into it and puts his boot on them. The fat one by the hollow (the ground is warm there) needs five tugs and throws him on his seat,
+   and the worm of a fat one is as fat: she has to tug at it just as he did, and lands on her seat just as he did.
+   GN is the scene (k: which part of it, u: its clock), GNH the hen, GNA what is flying, GNZ what else moves (wm the worm, sd the seeds he lets go of as he walks off); M.trp how ripe each of the five is (0 to 1), M.crt what lies in the crate (the kinds of root), M.crs how many full crates the lift man has fetched ---- */
+const GNO=32.4,GND=.54,GNB=8,// where the garden is, how far from the turnip he stands, how many the crate holds
+  GNS={tg:.46,pk:.17,st:.3,pop:.12,bk:.36,sit:.54,up:.28,wu:.24,rl:.36,fly:.44,tEnd:.56,pc:.2,ho:.36,dr:.42,la:.6,bo:1.0,sm:1.14,sE:1.38};// a tug: its length, when he leans back furthest, until when he strains; the plop; the step back; the seat; getting up; the throw: wound up, let go, its flight, over; the seed: hand in the pocket, over the hole, let go, landed; the boot up, down, over
+let GN=null,GNA=null,GNZ={w:-9,k:1,d:[],wm:null,sd:null},GNH={x:-.15,h:0,f:1,st:'sit',t:0};
+const GNHX=-.15;// her place: between the hollow, where the ground is warm, and the bed
+const gnT=()=>M.trp||(M.trp=[.5,1,.3,.75,.4]),gnFat=i=>i===4,gnU=()=>(M.crt||[]).reduce((s,k)=>s+(k===5?3:1),0),gnFull=()=>gnU()>=GNB,gnOn=()=>!!GN,
+  gnHenOn=()=>!!M.ldl&&!FZO&&!FZ,// (one hen: while she sits by the smith's hearth she is not here)
+  gnNear=()=>{if(!M.ldl||GN||gnFull()||room)return -1;let b=-1,e=.86;gnT().forEach((q,i)=>{const d=Math.abs(P.x-GNO-GNP[i][0]);if(q>=1&&d<e){e=d;b=i}});return b},
+  // whose turn it is: the next button. While he is walking, throwing or planting there is none
+  gnAsk=()=>!GN||GN.no?null:GN.k==='pull'?'b86':GN.k==='arm'&&GN.u>.12?'b87':null;
+// they grow while he is down in the mine, and stop when they are ripe; the one on the warm ground grows as fast as they do, but goes on until it is as fat as a pumpkin (1 is three times the way)
+const gnGrow=dt=>{if(!M.ldl)return;const T=gnT();for(let i=0;i<5;i++)T[i]=Math.min(1,T[i]+dt/60*(gnFat(i)?.03:.09))};
+function gnGo(i,no){if(GN||i<0)return;P.target=P.goal=P.run=P.set=null;P.roll=null;SAY=TSAY=null;pk=null;GN={i,no:no?1:0,k:'go',u:0,t:0,n:0,T:no?1:gnFat(i)?5:2,q:1,r:0,tg:9,fr:P.fr,mw:0}}
+function gnTap(){const Z=GN;if(!Z||Z.no)return;if(Z.k==='pull'){if(Z.tg>GNS.st)gnTug();else Z.q=1}else if(Z.k==='arm'){if(!tooSoon())gnToss()}else if(Z.k==='seed')Z.ff=1}
+const gnCrumb=(x,n,k)=>{for(let i=0;i<n;i++)GNZ.d.push({x:x+rand(-.12,.12),y:-.09,vx:(i%2?1:-1)*rand(.1,.8)*k,vy:-rand(.7,1.7)*k,t:0,T:rand(.5,.9),r:rand(.016,.038),c:i%3?'#6b4630':'#7a5236'})};
+function gnTug(){const Z=GN;Z.tg=Z.n?0:-.14;Z.n++;Z.q=0;const x=GNO+GNP[Z.i][0];if(Z.n===1&&!Z.no)gnCome(GNP[Z.i][0]);snd('rustle',.5,lerp(1.05,.9,Z.n/Z.T),x);snd('dsack',.22,1.5,x);if(gnFat(Z.i)&&Z.n>2)grunt(.5)}
+function gnToss(){const Z=GN;Z.k='toss';Z.u=0;Z.rel=0;pk=null}
+// a finger on one that isn't ripe: he tries it, it holds fast, and he lets it be. At a full crate, or from too far away, nothing
+function gnNudge(wx,h){if(!M.ldl||GN||h<-.12||h>.5)return false;const x=wx-GNO;let b=-1,e=.17;gnT().forEach((q,i)=>{const d=Math.abs(x-GNP[i][0]);if(d<e){e=d;b=i}});if(b<0||Math.abs(P.x-GNO-GNP[b][0])>1.1)return false;const r=gnT()[b]>=1;if(r&&gnFull())return false;if(!r&&gnT()[b]<.3)return false;gnGo(b,!r);return true}
+const gnLook=()=>mSay(!M.ldl?'My turnips. Not ripe yet.':gnFull()?'The crate is full. The rest can wait.':gnT().some(q=>q>=1)?'That one is ripe!':'My turnips. A little longer.',3);
+const gnStop=()=>{const Z=GN;GN=null;pk=null;P.st=0;lastIn=performance.now()},gnShut=()=>{if(GN){if(GN.k!=='go'&&GN.k!=='pull'&&!GN.no){if(GN.k!=='seed'&&!GN.rel)gnPut(GN.i);M.trp[GN.i]=0}GN=null}if(GNA){gnPut(GNA.i);GNA=null}GNZ.d=[];GNZ.wm=GNZ.sd=null;Object.assign(GNH,{x:GNHX,h:0,f:1,st:'sit',t:0})},
+  gnPut=i=>{(M.crt=M.crt||[]).push(GNP[i][1]);M.trp[i]=0;save()};
+function gnStep(dt){const Z=GN,S=GNS,q=GNP[Z.i],fat=gnFat(Z.i)&&!Z.no,X=GNO+q[0]+GND+(fat?.06:0);if(scene!=='town'||room){gnShut();return}Z.t+=dt;
+  const ar=SET.on?0:bdir||(keys.ArrowRight||keys.d?1:keys.ArrowLeft||keys.a?-1:0),rl=performance.now()-RLQ<RLW,go=ar||rl;
+  const wk=(x,v)=>{const d=x-P.x,st=v*dt,f0=P.fr;P.pace=v;if(Math.abs(d)<=st){P.x=x;P.mv=false;return 1}P.x+=Math.sign(d)*st;P.mv=true;P.fr+=dt*8.8*Math.sqrt(v/2.4);if(footDown(f0,P.fr))snd('stD');return 0};
+  vaCam(GNO+.12,dt);gnHen(dt);gnMole();
+  if(Z.k==='go'){if(go&&Z.t>.25){gnStop();return}P.face=Math.sign(X-P.x)||-1;if(wk(X,2.8)){P.face=-1;P.fr=0;Z.k='pull';Z.u=0;gnTug()}return}
+  P.mv=false;P.st=0;Z.u+=dt*(Z.k==='seed'&&Z.ff?2.6:1);const u=Z.u;
+  if(Z.k==='pull'){const a=Z.tg;Z.tg+=dt;const on=t=>a<t&&Z.tg>=t,last=!Z.no&&Z.n>=Z.T;
+    // the ground gives way round it a little more with each tug, and it slips back by half of that
+    if(on(S.pk)&&!Z.no){gnCrumb(q[0],fat?6:4,.6)}
+    if(last&&Z.tg>=S.pk+.04){Z.k='out';Z.u=0;Z.x0=P.x;M.trp[Z.i]=0;snd('pop',1,fat?.62:.9,P.x);gnCrumb(q[0],fat?12:8,1);if(!fat)grunt(.3);gnPop(q[0],fat);return}
+    if(Z.no&&Z.tg>.95){const b=gnFat(Z.i)&&gnT()[Z.i]>.33;gnStop();if(b)mSay("This one isn't done growing.",3);return}
+    if(Z.q&&Z.tg>S.st)gnTug();else if(go&&Z.tg>.12&&!Z.no){gnStop();return}else if(go&&Z.no&&Z.tg>.2){gnStop();return}return}
+  if(Z.k==='out'){const T=fat?S.sit:S.bk,d=fat?.48:.3,k=clamp((u-.04)/(T-.04),0,1),x=Z.x0+d*eo(k);P.fr-=(x-P.x)*9;P.x=x;if(!fat&&u>=.2&&!Z.a){Z.a=1;snd('stD',1,.9)}if(fat&&u>=.4&&!Z.a){Z.a=1;snd('land',.8,.9);dustUp(RDU,P.x+.1,0,.24,6,.7);HSHK=.12}if(u>=T+.08){Z.k='arm';Z.u=0}return}
+  if(Z.k==='arm'){if(go&&u>.1)gnToss();return}
+  if(Z.k==='toss'){const p=fat?S.up:0;if(!Z.rel&&u>=p+S.rl){Z.rel=1;Z.xr=P.x;const x0=Z.hx===undefined?P.x-GNO-.6:Z.hx,h0=Z.hh===undefined?.6:Z.hh,n=(M.crt||[]).filter(k=>k!==5).length,[sx,sy,sa]=gnSlot(n,fat,(M.crt||[]).length-n),e=.2*q[3];snd('swL',.5,.8);GNA={i:Z.i,x0,h0,x1:GNX.cr+sx+Math.sin(sa)*e,h1:-sy-.07+Math.cos(sa)*e,a0:Z.ha===undefined?2:Z.ha,a1:fat?sa:sa+TAU,t:0,T:S.fly*(fat?1.02:1)*lerp(.85,1.1,clamp((x0-GNX.cr-.6)/1.6,0,1)),s:q[3],fat}}
+    if(fat&&Z.rel){const x=Z.xr-.24*eo(clamp((u-p-S.rl)/.24,0,1));P.fr+=(P.x-x)*9;P.x=x;if(!Z.b&&u>=p+S.rl+.14){Z.b=1;snd('stD',.9,.9)}}
+    if(u>=p+S.tEnd+(fat?.1:0)){Z.k='seed';Z.u=0;Z.x0=P.x}return}
+  // the seeds: he steps up to the hole, his hand goes to his pocket and out over it; as long as she is still at her worm he waits, unless somebody is in a hurry; then the boot. An arrow, and he is off at once: the seeds go in as he turns away and his first step scrapes the earth over them
+  if(Z.k==='seed'){const H=GNH,bz=/^(start|fly|gape|worm|grab|tug)$/.test(H.st)&&!!GNZ.wm;if(go){if(!Z.st)GNZ.sd={x:q[0],s:q[3],t:0,g:Z.u<S.dr?1:0,hx:Z.gx===undefined?P.x-GNO-.5:Z.gx,hh:Z.gh===undefined?.35:Z.gh};save();gnStop();P.fr=0;return}
+    if(Z.u>=S.ho&&bz){if(Z.ff){if(H.st==='tug')H.t=9;else{GNZ.wm=null;H.st='tum';H.t=0;H.x0=H.x;H.wf=0}}else{Z.u=S.ho;Z.wt=(Z.wt||0)+dt}}
+    const v=Z.u,k=ozE(v,.02,S.ho),a=Z.pu||0;P.x=lerp(Z.x0,X-.02,k);P.fr+=k<1?dt*9:0;Z.pu=v;const on=t=>a<t&&v>=t;if(on(S.dr)&&gnHenOn()&&!H.wf&&!H.nap&&/^(sated|home|down|sit)$/.test(H.st)){H.st='peek';H.t=0;H.x0=H.x;H.g=q[0]}if(on(S.la)){snd('tic',.14,1.6,P.x);snd('tic',.1,1.8,P.x,.09);snd('tic',.1,1.7,P.x,.18)}if(on(S.sm)){snd('stD',1,.75);snd('thud',.3,1.1);Z.st=1;gnCrumb(q[0],3,.4)}
+    if(v>=S.sE){if(!GNA)save();gnStop();P.fr=0}}}
+// the mole next door does not peek while he is at it: half a face at the edge of the picture would only draw the eye away
+const gnMole=()=>{if(TI.ml)return;const n=TI.now(),c=(n+3-(TI.mlE||0))/9,k=Math.floor(c);if((c-k)*9>5)TI.mlE=n-3-9*k};
+// where the next one comes to lie in the crate: across, up, turned
+// where each of them lies in the crate, and how it leans: those at the sides with their roots toward the middle, so that none hangs over the edge; m how many fat ones lie there before it
+const GNL=[[-.15,-.49,-.5],[.01,-.49,.12],[.155,-.49,.42],[-.085,-.54,.3],[.085,-.54,-.28],[-.165,-.555,-.55],[.165,-.585,.5],[0,-.6,-.12]],gnSlot=(n,fat,m)=>fat?(m?[.075,-.78,.3]:[0,-.66,-.12]):GNL[n%8];
+// what goes on by itself, whether a scene holds him or not: the one in the air, crumbs, the worm, the hen
+function gnIdle(dt){if(GNA){const f=GNA;f.t+=dt;if(f.t>=f.T){gnPut(f.i);GNA=null;GNZ.w=0;GNZ.k=f.fat?3.4:1.7;if(f.fat&&/^(sit|gape|worm|home|sated|down|foil)$/.test(GNH.st))GNH.hop=.26;const n=M.crt.length;snd(n===1?'dlog':'thud',n===1?.6:.6,n===1?.8:f.fat?.75:1,GNO+GNX.cr);if(n===1)snd('thud',.5,.7,GNO+GNX.cr);if(f.fat){snd('crack',.2,.8,GNO+GNX.cr);HSHK=.1;dustUp(RDU,GNO+GNX.cr,0,.34,6,.6)}}}
+  GNZ.w+=dt;for(const p of GNZ.d){p.vy+=9*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.t+=dt;if(p.y>.02&&p.vy>0){p.y=.02;p.vx=p.vy=0}}GNZ.d=GNZ.d.filter(p=>p.t<p.T);if(GNZ.wm)GNZ.wm.t+=dt;{const s=GNZ.sd;if(s){const a=s.t;s.t+=dt;if(a<.3&&s.t>=.3){gnCrumb(s.x,4,.5);snd('dsack',.2,1.4,GNO+s.x)}if(s.t>.5)GNZ.sd=null}}if(!GN)gnHen(dt)}
+/* ---- the hen: she sits on the warm ground beside the hollow and has her eye on the ripe one ---- */
+const gnCome=x=>{const H=GNH;if(!gnHenOn())return;H.g=x;if(/^(sit|home|down)$/.test(H.st)){if(H.st==='sit')snd('cluck',.4,1.15,GNO+H.x);H.st=H.st==='sit'?'rise':'come';H.t=0}},
+  // it is out: up comes the worm; she starts back, and at the fat one she goes up into the air
+  gnPop=(x,fat)=>{const H=GNH;if(!gnHenOn())return;H.g=x;GNZ.wm={x,t:0,fat,L:fat?.3:.19};if(fat){H.st='fly';H.t=0;H.x0=H.x;H.h0=H.h;H.wf=1;snd('cluck',1,1.35,GNO+H.x);snd('flap',.7,1,GNO+H.x)}else{H.wf=0;if(H.st==='watch'){H.st='start';H.t=0;H.x0=H.x;snd('cluck',.5,1.1,GNO+H.x)}else if(H.st!=='come'&&H.st!=='rise'){H.st='come';H.t=0}}},
+  GNT={tug:.24,tugF:1.02,gulp:.5};// how long she tugs at a worm, at the worm of the fat one; how long she swallows
+function gnHen(dt){const H=GNH,a=H.t,t=H.t+=dt;if(H.hop>0)H.hop-=dt;const on=q=>a<q&&t>=q,W=GNZ.wm,to=(x,v)=>{const d=x-H.x,s=v*dt;if(Math.abs(d)>.03)H.f=Math.sign(d);if(Math.abs(d)<=s){H.x=x;return 1}H.x+=Math.sign(d)*s;return 0},st=k=>{H.st=k;H.t=0;H.x0=H.x};
+  if(H.st==='rise'){H.h=.09*Math.sin(Math.PI*Math.min(1,t/.2));if(t>=.2){H.h=0;st('come')}}
+  else if(H.st==='come'){if(to(H.g-.52,2.7)){H.f=1;st(W?'worm':'watch')}}
+  else if(H.st==='watch'){if(W)st('worm');else if((!GN||GN.no)&&t>.5)st('home')}
+  else if(H.st==='start'){const k=Math.min(1,t/.2);H.x=H.x0-.07*k;H.h=.1*Math.sin(Math.PI*k);if(t>.3)st('worm')}
+  else if(H.st==='fly'){const T=.68,k=Math.min(1,t/T);H.f=1;H.x=lerp(H.x0,H.g-.5,k);H.h=lerp(H.h0,0,k)+1.0*Math.sin(Math.PI*Math.pow(k,.72));if(k>=1){H.h=0;st('gape')}}
+  // she stares at the thing he has pulled out, then at what looks out of the hole
+  else if(H.st==='gape'){if(t>.62||GN&&GN.k==='seed'&&t>.2)st('worm')}
+  else if(H.st==='worm'){if(!W)st('home');else if(to(W.x-.4,3)){H.f=1;st('grab')}}
+  else if(H.st==='grab'){if(on(.12))snd('tic',.2,.9,GNO+H.x);if(t>.16){if(W){W.b=1;W.t0=W.t}st('tug')}}
+  else if(H.st==='tug'){const T=W&&W.fat?GNT.tugF:GNT.tug;if(W&&W.fat)for(const q of [.02,.34,.66])if(on(q))snd('rustle',.3,1.4,GNO+H.x);H.x=H.x0-gnHeave(H)*.07;if(t>=T||!W){if(W){W.b=2;W.t0=W.t;snd('pop',W.fat?.7:.3,W.fat?1.25:1.7,GNO+H.x);gnCrumb(W.x,W.fat?5:3,.5)}st(W&&W.fat?'tum':'gulp')}}
+  // the fat worm lets go: she tumbles back and sits there with it
+  else if(H.st==='tum'){const k=Math.min(1,t/.3);H.x=H.x0-.07*eo(k);H.h=.15*Math.sin(Math.PI*k);if(on(.27)){snd('stD',.5,1.5,GNO+H.x);if(H.wf)snd('cluck',.5,1.25,GNO+H.x)}if(t>(W?.5:.32))st(W?'gulp':'home')}
+  else if(H.st==='gulp'){if(on(.12))snd('munch',.35,W&&W.fat?1.2:1.5,GNO+H.x);if(t>=GNT.gulp){GNZ.wm=null;st('sated')}}
+  else if(H.st==='sated'){if(t>.35)st('home')}
+  // seeds! She runs up and stretches her neck for them, and there stands his boot
+  else if(H.st==='peek'){if(to(H.g-.5,3.6)){H.f=1;H.z=0;st('foil')}}
+  else if(H.st==='foil'){if(!H.z&&(!GN||GN.k!=='seed'||GN.u>=GNS.bo-.03))H.z=t||.001;if(H.z&&t>H.z+.85)st('home')}
+  else if(H.st==='home'){if(to(GNHX-(H.wf?.05:0),1.4)){H.f=H.wf?-1:1;st('down')}}
+  else if(H.st==='down'){if(t>.24){st('sit');H.nap=H.wf?6:0;H.wf=0}}
+  else if(H.st==='sit'){if(H.nap&&t>H.nap){H.nap=0;H.f=1;st('down')}}
+  if(W&&!W.b&&W.t>4){GNZ.wm=null}}
+// how far she leans back while she tugs, 0 to 1: once at a thin worm, three times and further each time at the fat one
+const gnHeave=H=>{const W=GNZ.wm,t=H.t;if(!W)return 0;if(!W.fat)return ozE(t,0,GNT.tug);const i=Math.min(2,Math.floor(t/.32)),u=t-i*.32;return[.55,.8,1.15][i]*(i<2?ozE(u,0,.14)*(1-.75*ozE(u,.2,.32)):ozE(u,0,.2))+[0,.14,.2][i]*(1-ozE(u,0,.14))};
+function gnHenArt(){const H=GNH,t=H.t,n=performance.now()/1000,s=H.st,o={f:H.f},W=GNZ.wm,hp=H.hop>0?.09*Math.sin(Math.PI*(1-H.hop/.26)):0;let y=.05-H.h-hp;
+  const tw=(GN&&GN.k==='pull'?clamp(1-GN.tg/.3,0,1):0);
+  if(s==='sit'||s==='down'&&t>.12){const rp=gnT().some(q=>q>=1)&&!gnFull(),q=Math.floor(n*.8)%5;o.legs='sit';o.neck=[[.02,.05,.0,.04,.03][q],-.03+.008*Math.sin(n*2.1),rp?[.18,.1,.24,.14,.2][q]:[.0,-.05,.08,.02,-.03][q]];if(n%3.7<.11)o.eye='shut';const z=H.nap?ozE(t,.1,.5)*(1-ozE(t,H.nap-.4,H.nap)):0;if(z>0){o.neck=[lerp(o.neck[0],-.05,z),lerp(o.neck[1],.035+.012*Math.sin(n*2.1),z),lerp(o.neck[2],.12,z)];if(z>.4)o.eye='shut'}}
+  else if(s==='rise'){o.legs='air';o.wing=.35+.25*Math.sin(n*40);o.neck=[.04,-.05,.05]}
+  else if(s==='down'){o.neck=[.02,0,.05]}
+  else if(s==='come'||s==='home'||s==='worm'||s==='peek'){const w=Math.sin(H.x*22);if(Math.abs(H.x-H.x0)>.02)o.legs=w>0?'run':undefined;o.neck=[.05+.04*w,-.01,.08]}
+  // she watches how it comes up: her head goes along with each tug
+  else if(s==='watch'){const q=Math.floor(n*1.6)%4;o.neck=[[.07,.09,.05,.08][q],-.02+.05*tw,[.32,.2,.38,.28][q]+.16*tw];if(n%2.9<.1)o.eye='shut'}
+  else if(s==='start'){o.eye='wide';o.neck=[-.05,-.05,-.12];o.wing=.6*ozU(t,0,.05)*(1-ozE(t,.12,.28));o.beak=t<.2?1:0;if(t<.2)o.legs='air'}
+  else if(s==='fly'){o.legs='fly';o.fly=1;o.wing=.5+.5*Math.sin(n*46);o.eye='wide';o.neck=[.04,-.06,-.2];o.beak=1}
+  else if(s==='gape'){const a=ozE(t,.06,.2),b=ozE(t,.42,.56);o.eye='wide';o.neck=[lerp(.02,-.05,a)+.12*b,lerp(0,-.07,a)+.07*b,lerp(0,-.3,a)+.75*b];o.beak=t>.08&&t<.44?1:0}
+  // her beak is almost there when the boot comes down: she pulls her head back, looks at the boot, then up at him
+  else if(s==='foil'){const a=ozE(t,0,.14),b=H.z?ozE(t,H.z,H.z+.1):0,c=H.z?ozE(t,H.z+.38,H.z+.52):0;o.neck=[lerp(lerp(.04,.08,a),-.05,b)+.04*c,lerp(lerp(0,.12,a),-.03,b)-.04*c,lerp(lerp(.05,.6,a),.15,b)-.55*c];o.tilt=.14*a*(1-b);o.eye=b>0?'wide':undefined;if(b>0&&b<1||H.z&&t<H.z+.22)o.wing=.4}
+  else if(s==='grab'){const d=ozE(t,.0,.13);o.neck=[lerp(.05,.12,d),lerp(-.01,.27,d),lerp(.08,.95,d)];o.tilt=.24*d}
+  else if(s==='tug'){const h=gnHeave(H),z=h>.7&&W&&W.fat?.012*Math.sin(n*70):0;o.neck=[lerp(.12,.1,h)+z,lerp(.27,.03,h),lerp(.95,.5,h)];o.tilt=lerp(.24,-.3,h);if(W&&W.fat){o.eye=h>.45?'shut':undefined;if(h>.5)o.wing=.3*h}}
+  else if(s==='tum'){const k=ozE(t,0,.12),e=ozE(t,.26,.44);if(W&&W.fat){o.legs=t<.28?'air':'sit';o.eye='wide';o.tilt=-.55*k*(1-e);o.wing=.8*k*(1-ozE(t,.24,.4));o.neck=[-.03,-.06,-.3*(1-e)]}else{o.legs=t<.28?'air':undefined;o.neck=[-.04,-.05,-.15];o.wing=.5*k*(1-e);o.eye='wide'}}
+  else if(s==='gulp'){const u=ozE(t,0,.1)*(1-ozE(t,.38,.5));o.neck=[.02-.03*u,-.04-.06*u,-.5*u];o.eye=t>.16&&t<.42?'shut':undefined;if(W&&W.fat)o.legs='sit'}
+  else if(s==='sated'){const u=Math.sin(Math.PI*clamp(t/.3,0,1));o.neck=[.02,-.02,.05];o.wing=.35*u;if(H.wf&&t<.18)o.legs='sit'}
+  // what flies low over her head makes her duck
+  if(GNA&&GNA.x!==undefined&&!/^(fly|tug|tum|grab)$/.test(s)){const d=clamp(1-Math.abs(GNA.x-H.x)/.5,0,1);if(d>0&&o.neck){o.neck=[o.neck[0]+.02*d,o.neck[1]+(GNA.fat?.16:.06)*d,lerp(o.neck[2],GNA.fat?.1:-.4,d)];if(GNA.fat&&d>.3)o.eye='shut'}}
+  // her wings unfold and fold again, they are never there from one picture to the next
+  {const dt=clamp(n-(H.wn||n),0,.05),w=o.fly||(o.wing||0)>.1?1:0;H.wn=n;H.wv=clamp(w?(H.wv||0)+dt*15:(H.wv||0)-dt*9,0,1);if(o.fly)H.wv=1;else if(H.wv>.02){o.wing=Math.max(.11,o.wing||0,w?0:H.lw*H.wv);o.wo=.4+.6*ease(H.wv);if(w)H.lw=o.wing}else o.wing=0;if(o.fly)H.lw=.5}
+  // where the tip of her beak is: the worm hangs there
+  const I=g.getTransform().inverse();o.hold=()=>{const m=I.multiply(g.getTransform()).transformPoint(new DOMPoint(.19,-.1));H.bx=m.x;H.by=m.y};
+  tf(H.x,.05,1,()=>{castS(HENS_);shadowE(0,0,.19*(1-.5*clamp(H.h,0,1)),.04,o.legs==='sit'?0:.3,'#2a1810')});henArt(H.x,y,.62,o)}
+// the worm: it looks out of the hole and feels about; between the hole and her beak it is pulled thin; then it hangs from her beak and goes down
+const gnBody=(a,w,rg)=>{const[x0,y0,x1,y1,x2,y2,x3,y3]=a,s=new Path2D();s.moveTo(x0,y0);s.bezierCurveTo(x1,y1,x2,y2,x3,y3);cord(s,w,'#d98079');const at=t=>{const v=1-t,f=k=>v*v*v*a[k]+3*v*v*t*a[2+k]+3*v*t*t*a[4+k]+t*t*t*a[6+k];return[f(0),f(1)]},cut=(t,o,c,l)=>{const[x,y]=at(t),[p,q]=at(Math.min(1,t+.03)),[m,n]=at(Math.max(0,t-.03)),d=Math.hypot(p-m,q-n)||1,X=-(q-n)/d*w*o,Y=(p-m)/d*w*o;stk(PL([x-X,y-Y,x+X,y+Y]),l,c)};
+  g.save();g.lineCap='butt';{const s=new Path2D(),A=[];for(let i=0;i<=5;i++)A.push(...at(.5+i*.03));s.moveTo(A[0],A[1]);for(let i=2;i<A.length;i+=2)s.lineTo(A[i],A[i+1]);g.lineWidth=w*.96;g.strokeStyle='#eab0a4';g.stroke(s)}g.restore();for(let i=0;i<rg;i++){const t=.16+.76*i/(rg-1);cut(t,.4,'#a8564f',.42)}};
+function gnWorm(){const W=GNZ.wm;if(!W)return;const n=performance.now()/1000,H=GNH,w=W.fat?.068:.052,x=W.x-.03,y=-.085,rg=W.fat?9:6;
+  if(!W.b){const L=W.L*ozE(W.t,W.fat?.3:.1,W.fat?.75:.32)*(W.t>3.6?1-ozU(W.t,3.6,4):1);if(L>.02){const a=Math.sin(W.t*6.5),b=Math.sin(W.t*4.1+1),e=W.fat?-.12:-.05;g.save();const k=new Path2D();k.rect(W.x-1,-1.5,2,1.5-.079);g.clip(k);gnBody([x,y+.05,x+L*(.55+.2*b),y-L*.35,x-L*(.6+.15*a),y-L*.62,x+e+L*(.12+.35*a),y-L*(.92+.06*b)],w,rg);g.restore()}return}
+  if(H.bx===undefined)return;if(W.b===1){const h=clamp(gnHeave(H),0,1),d=.09*(1-h),dx=H.bx-x,dy=H.by-y-.04,z=.004*Math.sin(n*60);g.save();const k=new Path2D();k.rect(W.x-2,-1.5,4,1.5-.079);g.clip(k);gnBody([x+.01,y+.04,x+dx*.33+d,y+.04+dy*.33+z,x+dx*.66-d,y+.04+dy*.66+d*.6-z,H.bx,H.by],w*lerp(1,.72,h),rg);g.restore();return}
+  const k=H.st==='gulp'?1-ozE(H.t,.08,.36):1,L=W.L*1.05*k;if(L>.02){const v=Math.sin(n*17)*k,f=H.f*L;gnBody([H.bx+.01*H.f,H.by,H.bx+f*(.42+.2*v),H.by+L*.2,H.bx-f*(.1-.3*v),H.by+L*.62,H.bx+f*(.3-.38*v),H.by+L*.92],w*.95,Math.max(2,Math.round(rg*k)))}}
+/* ---- what is painted ---- */
+// one in his hands or in the air: the place where it is held is at 0 (a hand's breadth up in its leaves), a how it is turned (0: it hangs down)
+const GNA0=-.42,// how the fat one leans in his arms: its leaves away from his face
+  gnTips=(x,y,a)=>tf(x,y,1,()=>{for(const[u,v]of[[-.205,.27],[-.215,.325],[-.2,.38]])cel(RRc(u-.045,v-.026,u+.05,v+.026,.024),sh('#8a6040',.08),{sd:.012,lw:.85})},a);// the fingertips of his far hand on its other side
+const gnTurn=(i,a,x,y,z=1)=>{const[,r,l,s]=GNP[i];tf(x,y,s*z,()=>{g.translate(0,.2);tnTop(l);tnRt(r)},a)};
+// while he tugs: the root is still in the ground, r how far it has come up, (hx,hy) where his hands hold the leaves
+function gnTugged(i,r,hx,hy){const[x,k,l]=GNP[i],s=gnSz(i,GN&&GN.no?gnT()[i]:1),y0=-.075,cy=y0-.25*s-r,a=clamp(Math.atan2(hx-x,Math.max(.05,cy-hy)),-.45,.45),d=Math.hypot(hx-x,cy-hy)/(.2*s);tf(x,y0,s,()=>{const c=new Path2D();c.rect(-.7,-1.6,1.4,1.62);g.save();g.clip(c);tf(0,(cy-y0)/s,1,()=>tnRt(k),a*.25);g.restore()});g.save();g.translate(x,cy);g.rotate(a);g.scale(lerp(1,.8,clamp(d-1,0,1)),clamp(d,.75,1.6));tf(0,0,s,()=>tnTop(l));g.restore();
+  fl(SP([x-.4*s,y0+.05*s,x-.3*s,y0-.03*s-r*.2,x-.1*s,y0+.02*s,x+.12*s,y0-.025*s-r*.3,x+.32*s,y0-.01*s,x+.42*s,y0+.05*s,x,y0+.1*s]),'#7a5236');[[-1,.42],[1,.4]].forEach(([d,w])=>{if(r>.015)stk(SO([x+d*w*s*.7,y0-.01,x+d*w*s,y0+.012,x+d*(w+.16)*s,y0+.002]),.6,'#4d3323')})}
+// the hole it leaves, and his boot's print once the seed is under the earth
+const gnHole=(x,s,k)=>{const y=-.082;if(k<1){cel(ELL(x,y,.19*s/.46,.036),'#4a2e1e',{sd:0});fl(ELL(x+.01,y+.012,.13*s/.46,.018),'#2e1b12');[[-.2,.0,.022],[.21,.008,.026],[.14,-.03,.016],[-.12,-.034,.018]].forEach(([a,b,r])=>cel(ELL(x+a*s/.46,y+b,r*1.2,r),'#7a5236',{sd:0,lw:.7}))}else{fl(ELL(x,y+.004,.2*s/.46,.034),'#6b4630');stk(SO([x-.13,y+.006,x-.02,y+.02,x+.12,y+.004]),.5,'#4d3323')}};
+// the smoke of the burnt soup: loose puffs that squeeze up between the stones, rise, widen and thin out until nothing is left of them. The deeper he has dug (d, 0 to 1), the higher and the broader
+const gnSmoke=(x,d,t)=>{const H=lerp(1.05,2.3,d),w=lerp(.085,.15,d),sp=lerp(.2,.14,d),n=15,A=[];for(let i=0;i<n;i++){const k=(t*sp+i/n)%1,s=[1,.74,1.1,.86,.96,.7,1.12,.8][i%8],r=w*(.55+1.75*k)*s*Math.min(1,k/.04);A.push([x+[-.1,.05,.12][i%3]*(1-ozE(k,0,.22))+k*k*H*.3+Math.sin(k*5.2-t*.7)*w*1.2*k+(i%2?1:-1)*w*.7*k,-.02-k*H,r])}
+  const L=(dx,dy,f)=>{const m=new Path2D();A.forEach(([a,b,r])=>{m.moveTo(a+dx*r+r*f,b+dy*r);m.arc(a+dx*r,b+dy*r,r*f,0,TAU)});return m},G=(c,a)=>{const z=g.createLinearGradient(0,0,0,-H*1.02);z.addColorStop(0,rgba(c,a));z.addColorStop(.3,rgba(c,a*.86));z.addColorStop(.7,rgba(c,a*.38));z.addColorStop(1,rgba(c,0));return z};
+  g.save();const m=new Path2D();m.rect(x-4,-6,8,6.03);g.clip(m);g.fillStyle=G('#8f867c',.92);g.fill(L(0,0,1));g.fillStyle=G('#bdb4a8',.9);g.fill(L(-.2,-.22,.74));g.restore()};
+function gnLive(t){const Z=GN,T=M.ldl?gnT():[.62,.8,.5,.72,.42];
+  if(M.ldl){// down there the soup is still burning: the deeper he has dug, the longer it has been
+    const d=clamp(((M.deep||1)-1)/9,0,1);gnSmoke(GNX.gap+.03,d,t)}
+  GNP.forEach((q,i)=>{if(Z&&Z.i===i){if(Z.k==='out'||Z.k==='arm'||Z.k==='toss'||Z.k==='seed'){gnHole(q[0],q[3],Z.st?1:0);return}if(Z.k==='pull')return}if(GNZ.sd&&GNZ.sd.x===q[0]){gnHole(q[0],q[3],GNZ.sd.t>=.3?1:0);return}gnPlant(i,T[i],Math.sin(t*1.3+i*2.1)*.03)});
+  if(!M.ldl)return;gnGrains();
+  const w=GNZ.w,sh_=w>=0&&w<1.1?Math.exp(-w*(GNZ.k>2?4.6:7))*GNZ.k:0,rk=.036*sh_*Math.sin(w*(GNZ.k>2?17:24)),px_=GNX.cr+(rk>0?.31:-.31),sq=sh_*Math.exp(-w*9);g.save();g.translate(px_,.07);g.scale(1+.03*sq,1-.05*sq);g.rotate(rk);g.translate(-px_,-.07);gnCrate(M.crt||[]);g.restore();
+  if(gnHenOn()){gnHenArt();gnWorm()}
+  for(const p of GNZ.d)crumbAt(p);
+  if(GNA){const f=GNA,k=f.t/f.T,top=Math.max(f.h0,f.h1)+(f.fat?.12:.42)+(f.fat?.03:.12)*Math.abs(f.x0-f.x1),b=2*(top-f.h0+Math.sqrt(Math.max(0,(top-f.h0)*(top-f.h1)))),y=f.h0+b*k-(b-(f.h1-f.h0))*k*k;g.save();const c=new Path2D();c.rect(-9,-9,18,9.3);c.rect(GNX.cr-.345,-.38,.69,.5);g.clip(c,'evenodd');f.x=lerp(f.x0,f.x1,k);gnTurn(f.i,lerp(f.a0,f.a1,k),f.x,-y);g.restore()}}
+// the seeds: three pale grains in his glove, then out of it into the hole, one after the other
+const gnSeed=(x,y,i,r)=>tf(x,y,1.35,()=>cel(SP([-.04,.002,-.014,-.024,.034,-.006,.014,.022,-.016,.022]),['#ead9a4','#e2cd92','#efe0b0'][i],{sd:.01,lw:.75}),r);
+function gnGrains(){const Z=GN,S=GNS,D=GNZ.sd,fall=(x,x0,h0,k,i)=>{if(k>0)gnSeed(lerp(x0+[-.03,.03,0][i],x+[-.085,.075,-.01][i],k),lerp(-h0,[-.092,-.095,-.078][i],k*k),i,k*2.2+i)};
+  if(D){if(D.g&&D.t<.3)for(let i=0;i<3;i++)fall(D.x,D.hx,D.hh,ozU(D.t,i*.03,.17+i*.03),i);return}
+  if(!Z||Z.k!=='seed'||Z.u>=S.sm||Z.gx===undefined)return;for(let i=0;i<3;i++)fall(GNP[Z.i][0],Z.gx,Z.gh,ozU(Z.u,S.dr+i*.09,S.la+i*.09),i)}
+const crumbAt=p=>tf(p.x,p.y,1,()=>cel(PL([-p.r,-.2*p.r,-.1*p.r,-p.r,p.r,-.5*p.r,.8*p.r,.7*p.r,-.4*p.r,.9*p.r],1),p.c||'#6b4630',{sd:0,lw:.6}),p.t*6);
+/* ---- the miner ---- */
+const GNK=[[.5,-.54],[.61,-.56]];// one of the thin ones held out before him, clear of his beard
+const GNE=[[.52,-.31],[.6,-.29]];// where his hands are, leaned right back, as it comes loose
+function gnMine(px){const Z=GN,S=GNS,u=Z.u,fat=gnFat(Z.i)&&!Z.no,o={...playerLook(),face:P.face,fr:P.fr,mw:0,mv:false,pace:P.pace,sm:1,lampA:.3,tool:false,pack:true,shc:'#2a1810',shA:.3,ez:1},R=[[.5,-.4],[.58,-.38]],mixH=(a,b,k)=>a.map((p,i)=>[lerp(p[0],b[i][0],k),lerp(p[1],b[i][1],k)]);let st=Z.t%2.9>2.76?'blink':'open',lk=[1,.55],hd=.12,cp=null,H=null,lean=.15,kn=.4,ft=null,at=null,an=0,rise=0,hg=0,dn_=0;const HU=[[.5,-.42],[.56,-.25]];
+  if(Z.k==='go'){o.mv=P.mv;o.mw=P.mv?1:0;drawChar(px,GY+.1*U,U*.98,o);return}
+  if(Z.k==='pull'){const a=Z.tg,last=!Z.no&&Z.n>=Z.T,k=ozE(a,.0,S.pk)*(last?1:1-ozE(a,S.st,S.tg)),in_=Z.n===1?ozE(a,-.13,.01):1,sh_=k>.9?.012*Math.sin(a*70):0,off=Z.no?ozE(a,.52,.7):0;const G=fat?.04:.024,UP=[0,.03,.075,.135,.205],up=q=>q.map(p=>[p[0],p[1]-(fat?.92*UP[Z.n-1]+.04:0)]);lean=lerp(.15,fat?lerp(-.2,-.34,(Z.n-1)/4):-.27,k)+sh_;kn=lerp(.4,.75,k);H=mixH(mixH([[-.36,-.195],[.41,-.185]],up(R),in_),up(Z.no?[[.53,-.17],[.62,-.15]]:fat?[[.54,last?-.36:-.32],[.62,last?-.34:-.3]]:last?GNE:[[.52,-.27],[.6,-.25]]),k);ft=[[lerp(-.1,-.2,k),0,0],[lerp(.14,.24,k),0,-.16*k]];st=k>.4?'squint':st;hd=lerp(.12,-.06,k);
+    rise=Z.no?.012*k:fat?UP[Z.n-1]+(last?.075:lerp(.05,.1,(Z.n-1)/3))*k:G*(Z.n-1)+G*1.6*k*(last?1.5:1);at='soil';if(off>0){H=mixH(H,[[-.36,-.195],[.41,-.185]],off);lean=lerp(lean,-.04,off);kn*=1-off;ft=null;st=a>.62?'open':st;lk=[1,.7]}}
+  else if(Z.k==='out'){const k=ozE(u,0,S.pop),e=ozE(u,.12,S.bk+.06);if(!fat){H=mixH(GNE,[[.42,-.6],[.52,-.58]],k);H=mixH(H,GNK,e);lean=lerp(lerp(-.3,-.36,k),-.05,e);kn=lerp(.7,.25,e);o.mw=.8*(1-ozE(u,S.bk-.06,S.bk+.04));an=lerp(-.35,lerp(1.1,.4,e),k);at='hand';st=u<.26?'wide':'happy';lk=[.9,.3];cp=[0,.12*Math.sin(Math.PI*clamp(u/.26,0,1)),0];hd=lerp(-.14,.04,e)}
+    else{const q=clamp((u-.04)/.36,0,1);o.ko=q*q-(u>.42&&u<.56?.1*Math.sin(Math.PI*(u-.42)/.14):0);H=mixH([[.54,-.57],[.62,-.55]],HU,ease(q));hg=ozU(q,.25,.95);lean=lerp(-.3,-.12,q);an=lerp(-.2,GNA0,ease(clamp(q*1.05,0,1)));at='hand';st=u<.54?'wide':'blink';lk=[.8,.2];cp=[-.02,.2*ozE(u,.2,.4),0];hd=-.08;kn=0;if(q<.9)ft=null}}
+  else if(Z.k==='arm'){const b=Math.sin(Z.t*2.4);if(fat){// it is heavy: it slips down out of his arms, and he hoists it up again
+      const v=u%1.35,sl=ozU(v,.15,1.05)*(1-ozE(v,1.05,1.25)),hv=Math.sin(Math.PI*ozU(v,1.05,1.3));o.ko=1;hg=1;dn_=.075*sl-.02*hv;H=HU.map(([x,y])=>[x,y+.03*sl-.035*hv]);an=GNA0+.1*sl-.05*hv;cp=[-.02,.2*(1-ozE(u,.34,.44)),0];at='hand';lean=-.12+.07*sl-.09*hv;st=u<.4?'blink':hv>.1?'squint':Z.t%2.9>2.76?'blink':'open';lk=[.8,.5];hd=lerp(-.08,.02,ozE(u,.2,.3))-.22*Math.sin(Math.PI*ozU(u,.3,.52))+.05*sl-.06*hv;kn=0;Z.sl=sl}else{H=GNK.map(([x,y])=>[x,y+.012*b]);an=.4+.2*Math.sin(u*4.2)*ozU(u,0,.4);at='hand';lean=-.04+.02*Math.sin(u*4.2);kn=.1;st=Z.t%2.9>2.76?'blink':'happy';lk=[1,.3];hd=.04}}
+  else if(Z.k==='toss'){const p=fat?S.up:0,v=u-p,L=[[.5,-.6],[.64,-.6]];at=Z.rel?null:'hand';hg=fat?1:0;
+    if(fat){const w=ozE(u,0,.25),r=ozU(u,.25,p+S.rl),R=Math.pow(r,1.5),f=ozE(v,S.rl+.14,S.tEnd+.1),sl=(Z.sl||0)*(1-w);o.ko=1-ozE(u,.12,.44);H=mixH(mixH(HU,[[.46,-.3],[.52,-.17]],w),[[.54,-.74],[.64,-.66]],R);H=mixH(H,[[-.36,-.195],[.41,-.185]],f);dn_=.075*sl;an=lerp(lerp(GNA0,GNA0+.25,w),.75,R);
+      lean=Z.rel?lerp(-.2,.2,ozE(v,S.rl,S.rl+.2))*(1-f):lerp(lerp(-.12,.2,w),-.2,r);kn=lerp(.9*w,.05,r);hd=Z.rel?.05:lerp(.12*w,-.16,r);st=Z.rel?'open':'squint';lk=[1,-.2];if(o.ko<.05)ft=[[-.14,0,0],[.24,0,0]]}
+    else{const w=ozE(v,0,S.wu),r=ozU(v,S.wu,S.rl),f=ozE(v,S.rl+.02,S.tEnd);H=mixH(mixH(GNK,[[.24,-.2],[.42,-.2]],w),L,Math.pow(r,1.4));H=mixH(H,[[-.36,-.195],[.41,-.185]],f);an=lerp(lerp(.4,-.75,w),2.0,Math.pow(r,1.3));lean=lerp(lerp(-.04,.24,w),-.14,r)*(1-f)+.02*f;kn=lerp(lerp(.1,.95,w),.0,r);st=v<S.rl?'open':'happy';lk=v<S.rl?[1,.1]:[1,-.35];hd=lerp(.1,-.12,r)*(1-f);ft=[[lerp(-.1,-.2,w),0,0],[lerp(.14,.24,w),0,0]]}}
+  else{const k=ozE(u,.02,S.pc),b=ozE(u,S.pc+.02,S.ho),z=ozE(u,S.la+.2,S.bo+.05),bt=ozE(u,S.bo-.06,S.bo+.02)*(1-ozU(u,S.bo+.02,S.sm)),dn=ozE(u,S.sm,S.sm+.04)*(1-ozE(u,S.sE-.14,S.sE));H=mixH(mixH([[-.36,-.195],[.41,-.185]],[[-.36,-.195],[.16,-.2]],k),[[-.36,-.195],[.58,-.42]],b);H=mixH(H,[[-.36,-.195],[.41,-.185]],z);lean=.12*b*(1-z)-.1*bt+.1*dn;kn=.15*b*(1-z)+.5*dn;o.mw=u<S.ho?.7*(1-ozE(u,S.ho-.1,S.ho)):0;hd=.16*b*(1-ozE(u,S.sE-.2,S.sE));lk=[1,.8];st=u>S.sm?'happy':'open';if(u>S.ho)ft=[[-.1,0,0],[lerp(.14,.54,Math.max(bt,dn,ozU(u,S.bo-.06,S.sm)*(u<S.sm?1:0))),.2*bt,-.35*bt]]}
+  if(Z.k==='seed'&&u<S.dr+.2)at='seed';
+  if(H)o.hands=H;if(ft&&!(o.ko>.05))o.ft=ft;o.st=st;o.lk=lk;o.hd=hd;o.lean=lean;o.kn=kn;if(cp)o.cp=cp;
+  o.hug=fat&&at==='hand'&&hg>.05;
+  if(at){const B=g.getTransform(),K0=K,I=B.inverse(),X=(GNO-camX)*U;o.hh=(x,y)=>{const m=I.multiply(g.getTransform()).transformPoint(new DOMPoint(x,y)),wx=(m.x-X)/U,wy=(m.y-GY)/U,A=an*(P.face<0?1:-1),vx=lerp(wx+.02,wx-.07+.3*Math.sin(A),hg),vy=lerp(wy,wy-.07+dn_-.3*Math.cos(A),hg);if(at==='seed'){Z.gx=wx-.05;Z.gh=.07-wy;return}Z.hx=vx;Z.hh=-vy;Z.ha=A;g.save();g.setTransform(B);const k=K;K=K0;tf(X,GY,U,()=>{if(at==='soil'){gnTugged(Z.i,rise,wx,wy);const s=gnSz(Z.i,1);Z.so=[GNP[Z.i][0],-.075-.45*s-rise]}else{const b=Z.k==='out'&&Z.so?ozU(u,0,.085):1;if(b<1){const c=new Path2D();c.rect(-9,-9,18,8.925);g.save();g.clip(c);gnTurn(Z.i,A*b,lerp(Z.so[0],vx,b),lerp(Z.so[1],vy,b));g.restore()}else gnTurn(Z.i,A,vx,vy);if(hg>.8)gnTips(vx,vy,A)}});K=k;g.restore()}}
+  drawChar(px,GY+.1*U,U*.98,o);
+  if(at==='seed'&&u>S.pc+.1&&Z.gx!==undefined)tf((GNO-camX)*U,GY,U,()=>{for(let i=0;i<3;i++)if(u<S.dr+i*.09)gnSeed(Z.gx+[-.03,.03,0][i],-Z.gh+[0,.008,-.02][i],i,i)})}
+/* ---- the full crates in the lift house: the lift man fetches one while the miner is down in the mine and puts an empty one there; they stand beside the cage until the way down is through. No two are packed alike ---- */
+const gnFetch=()=>{if(!M.ldl||!gnFull())return 0;M.crs=(M.crs||0)+1;M.crk=[M.crt.slice(),...(M.crk||[])].slice(0,3);M.crt=[];save();return 1},
+  ldCrates=(L,fy)=>{const{cx,cu,land}=L,n=Math.min(land?3:2,M.crs||0);for(let i=0;i<n;i++){const k=(M.crk||[])[i]||[[0,3,4,1,0,4,3],[4,1,3,0,3],[1,0,4,3,5]][i],s=1.3*cu,x=cx+(land?[-1.72,-2.7,-3.62]:[-.66,.24])[i]*cu,y=fy+((land?.64:.66)+[0,.03,-.02][i])*cu;still('crate'+i+k.join(''),x,y,s,[-.5,-1.05,.5,.15],()=>{g.translate(-GNX.cr,-.07);gnCrate(k)})}},
+  // what he says about it: the first one, and those after it
+  gnFull1=()=>M.crs>1?['Another one! That cook will be busy.','One more? How big IS that giant?','Stop, stop! My lift has to carry all that.'][(M.crs-2)%3]:/King/.test(goalText())?'Full to the brim! First that King, then the cook, and down it goes.':'Full to the brim! Dig through to the cook, and down it goes.';
+/*PULLEND*/
+/*GARDENEND*/
 // MOLE DEN footing: no masonry at all. Loose dug earth has slumped against the dome and climbs its sides with a lumpy, uneven crest;
 // it parts in front of the round door, where the two stepping stones lie in a trodden gap. Kept narrow, with only a few crumbs.
 const MSOIL='#ad8152';
@@ -3407,7 +3653,7 @@ function bApoth(b){footApoth('pre');
   footApoth('corners');
 }
 function bSoon(b){const k=b.k;
-  if(k==='vault')bVault();else if(k==='altar')bAltar();else if(k==='mole'){footMole('pre');bMole()}else if(k==='museum')bMuseum()}
+  if(k==='vault')bVault();else if(k==='altar')bGarden();else if(k==='mole'){footMole('pre');bMole()}else if(k==='museum')bMuseum()}
 /* per-frame animated bits for each building */
 function sgSw(id,A){const e=TI.sg[id]!==undefined?TI.now()-TI.sg[id]:9;return e<4?(A||.24)*Math.exp(-e*1.3)*Math.sin(e*6.2):0}
 const SIGNT=[{id:'forge',x:8.6+1.95,a:1.5,rx:.6,ry:.26},{id:'hammer',x:8.6-2.455,a:1.88,rx:.36,ry:.3},{id:'apoth',x:18.3+1.51,a:2.05,rx:.28,ry:.34}];
@@ -3455,7 +3701,7 @@ function bldAnim(b,t){
       else{cel(PL([-.115,-.012,.115,-.012,.13+s*.5,.2,.115+s,.44,.03+s,.44,0,.2,-.03+s,.44,-.115+s,.44,-.13+s*.5,.2]),'#b98a68',{sd:.03});stk(PL([0,.02,0,.13],1));fl(CIR(.03,.05,.012),'#4a3222')}
       [-w,w].forEach(d=>cel(RR(d-.014,-.05,.028,.085,.008),'#c79a62',{sd:0}))},Math.sin(t*1.6+i*1.9)*.05)});
   }else if(b.soon){
-    if(b.k==='altar')lglow(.44,-.6,.4,'#c890e0',.2+.12*Math.sin(t*1.6));
+    if(b.k==='altar')gnLive(t);
     if(b.k==='mole')moleAnim(t);
     if(b.k==='mole'){smoke(.63,-1.67,t,3,.08)}
   }
@@ -3466,7 +3712,7 @@ function bldLabel(b,t){const sm=b.sm,y=sm?(b.k==='mole'?-1.75:-2.95):(b.k==='lif
 /* the grass growing over each tree's root flare: the same three tufts (shapes, colour, seeds, places) that used to be baked into the
    tree sprite, now drawn after the buildings, their props and the lamp posts, with the tree's own sway, so nothing can cover them */
 const TROOT=[[-.42,.06,.75],[.0,.075,.85],[.4,.065,.8]],TRR=[];
-function treeRootGrass(vis){TD.trees.forEach(([x,s,v],i)=>{if(!vis(x,2))return;tf((x-camX)*U,GY,U*s,()=>TROOT.forEach(([gx,gy,gs],q)=>grassTuft(gx,gy,gs,'#7b8746',v*5+q)),TRR[i]||0)})}
+function treeRootGrass(vis){TD.trees.forEach(([x,s,v],i)=>{if(!vis(x,2)||v===6)return;tf((x-camX)*U,GY,U*s,()=>TROOT.forEach(([gx,gy,gs],q)=>grassTuft(gx,gy,gs,'#7b8746',v*5+q)),TRR[i]||0)})}
 /*SLEEP*/
 /* ---- THE FORGE ASLEEP (Deepshift Start; the story stands in docs/START.md) ----
    The street fell asleep in the middle of what it was doing when the mine went quiet. The smith sleeps on his feet with his hammer up, because nobody has brought him any iron since; a hen has made her nest on it.
@@ -3494,7 +3740,7 @@ const henArt=(px,py,s,o)=>tf(px,py,s,()=>{o=o||{};if(o.f<0)g.scale(-1,1);const c
     const wg=o.wing||0,nk=o.neck||[0,0,0],HX=.25+nk[0],HY=-.5+nk[1];
     // the wing on the far side
     const fy=o.fly;if(fy!==undefined)tf(.05,-.46,1,()=>{const p=SP(HWF,.8);cel(p,c2,{sd:.03,sc:sh(c,.17),lw:.85});stk(SO([.0,-.12,.02,-.3,.0,-.46]),.42,sh(c,.22))},lerp(.42,-1.72,fy));
-    else if(wg>.1)tf(.03,-.45,1,()=>cel(SP([-.08,.09,-.12,-.08,-.14,-.24,-.1,-.37,-.05,-.31,.0,-.43,.05,-.35,.12,-.42,.14,-.28,.18,-.27,.16,-.12,.11,.0,.05,.08]),c2,{sd:.03,sc:sh(c,.17),lw:.85}),-.55*wg+.24+(1-wg)*-.8);
+    else if(wg>.1)tf(.03,-.45,o.wo||1,()=>cel(SP([-.08,.09,-.12,-.08,-.14,-.24,-.1,-.37,-.05,-.31,.0,-.43,.05,-.35,.12,-.42,.14,-.28,.18,-.27,.16,-.12,.11,.0,.05,.08]),c2,{sd:.03,sc:sh(c,.17),lw:.85}),-.55*wg+.24+(1-wg)*-.8);
     // tail, body and neck are one shape
     const bd=o.legs==='sit'?SP([-.4,-.4,-.41,-.5,-.36,-.62,-.29,-.57,-.2,-.5,.0,-.47,.2,-.48,.33,-.44,.36,-.3,.3,-.17,.12,-.11,-.12,-.1,-.3,-.18]):SP([-.4,-.46,-.43,-.55,-.38,-.67,-.31,-.62,-.24,-.53,-.1,-.5,.1,-.48,.26,-.5,.35,-.42,.34,-.28,.2,-.17,-.02,-.13,-.2,-.18,-.31,-.29]);
     const hr=nk[2]||0,hx=HX+.12*Math.sin(hr),hy=HY-.12*Math.cos(hr),n0=[.13,-.31],[mx,my]=o.bow||[(n0[0]+hx)/2+.05,(n0[1]+hy+.02)/2-.02],NK=[],NP=(()=>{const q=sampleSO([n0[0],n0[1],mx,my,hx,hy+.02],1),n=q.length/2,A=[],B=[];for(let i=0;i<n;i++){const j=Math.max(0,i-1),k=Math.min(n-1,i+1),dx=q[k*2]-q[j*2],dy=q[k*2+1]-q[j*2+1],l=Math.hypot(dx,dy)||1,r=lerp(.15,.112,Math.pow(i/(n-1),.6));NK.push([q[i*2],q[i*2+1],dx/l,dy/l,r]);A.push([q[i*2]-dy/l*r,q[i*2+1]+dx/l*r]);B.unshift([q[i*2]+dy/l*r,q[i*2+1]-dx/l*r])}const p=PL(A.concat(B).flat(),1);p.closePath();return p})();
@@ -3505,7 +3751,7 @@ const henArt=(px,py,s,o)=>tf(px,py,s,()=>{o=o||{};if(o.f<0)g.scale(-1,1);const c
     stk(SO([-.36,-.6,-.31,-.52,-.25,-.46]),.45,sh(c,.2));stk(SO([-.41,-.52,-.35,-.46,-.27,-.41]),.45,sh(c,.2));[[.19,-.3],[.12,-.23],[.24,-.22]].forEach(([x,y])=>stk(SO([x-.03,y-.012,x,y+.012,x+.03,y-.01]),.42,sh(c,.17)));
     // the near wing
     if(fy!==undefined)tf(-.04,-.45,1,()=>{const p=SP(HWN,.8);cel(p,c3,{sd:.045,sc:sh(c,.14),lw:.9});[[-.1,-.2,-.09,-.4],[.0,-.22,.02,-.48],[.09,-.2,.13,-.42]].forEach(a=>stk(SO(a),.42,sh(c,.2)))},lerp(.05,-2.06,fy));
-    else if(wg>.1)tf(-.02,-.44,1,()=>{const p=SP([-.08,.09,-.13,-.06,-.17,-.22,-.15,-.36,-.09,-.33,-.05,-.47,.01,-.39,.07,-.46,.1,-.33,.15,-.33,.14,-.17,.11,-.02,.06,.08]);cel(p,c3,{sd:.04,sc:sh(c,.14),lw:.9});[[-.09,-.3,-.05,-.12],[-.0,-.36,.01,-.14],[.08,-.3,.05,-.12]].forEach(a=>stk(SO(a),.42,sh(c,.2)))},-.55*wg-.05+(1-wg)*-.9);
+    else if(wg>.1)tf(-.02,-.44,o.wo||1,()=>{const p=SP([-.08,.09,-.13,-.06,-.17,-.22,-.15,-.36,-.09,-.33,-.05,-.47,.01,-.39,.07,-.46,.1,-.33,.15,-.33,.14,-.17,.11,-.02,.06,.08]);cel(p,c3,{sd:.04,sc:sh(c,.14),lw:.9});[[-.09,-.3,-.05,-.12],[-.0,-.36,.01,-.14],[.08,-.3,.05,-.12]].forEach(a=>stk(SO(a),.42,sh(c,.2)))},-.55*wg-.05+(1-wg)*-.9);
     else tf(.0,-.42,1,()=>{const p=SP([-.2,.0,-.14,-.06,.02,-.07,.12,.0,.1,.09,-.02,.13,-.14,.11,-.1,.07,-.2,.075]);cel(p,c3,{sd:.03,sc:sh(c,.12),lw:.8});stk(SO([-.1,.03,-.02,.055,.05,.045]),.42,sh(c,.2))},.05);
     // the head
     tf(HX,HY,1,()=>{const bk=o.beak||0;cel(SP([-.07,-.21,-.075,-.29,-.035,-.27,-.005,-.335,.035,-.275,.08,-.32,.09,-.215,.01,-.2]),red,{sd:.015,lw:.8});
@@ -4654,7 +4900,7 @@ function renderTown(t){SUNNY=0;
   const SMX=window.__smX||SMX0,fb=TOWN.B[1];if(vis(fb.x+2,2)){const sc=smithClock(),hs=window.__smHS!==undefined?window.__smHS:sc%1,sx=(fb.x+SMX-camX)*U,sy=GY+.06*U,ss=U*.9,ao=(SMX0-SMX)/.9;
     if(FZ||asleep('forge'))fzTown(sx,sy,ss,ao,t);else{tf(sx,sy,ss,()=>smMetal(hs,ao));drawChar(sx,sy,ss,{...NPCS.smith,face:1,seed:4,smh:hs,anv:ao});tf(sx,sy,ss,()=>smSparks(hs,ao,Math.floor(sc-.78)))}if(FZO)fzHome()}
   drawSecrets(t);
-  secretFound();drawPlayer(false);
+  secretFound();townLeaves(t);drawPlayer(false);
   // the hens scratch nearer to us than he walks: he passes behind them
   HENS.forEach((x,i)=>{x=henX(i);if(vis(x,1))chicken((x+Math.sin(t*.35+i*2)*.35-camX)*U,GY+.18*U,U*.55,t+i*1.7,Math.cos(t*.35+i*2)>0?1:-1,TI.ck[i]!==undefined?TI.now()-TI.ck[i]:9)});
   if(FZ)fzFront();if(OZ)ozFore();if(M.slp){mzFore();vaFore();krFore()}
@@ -4689,10 +4935,16 @@ function townLife(t,vis){const W=(x,y)=>[(x-camX)*U,GY+y*U];
 // people of the town, drawn after the lamp posts: they walk and stand on the road, nearer to you than the posts
 const TMEN=[{x:14.95,n:'keeper',f:-1,s:.86,seed:5},{x:24.2,n:'coach',f:1,s:.86,seed:2}];
 // where the young worker stands: further off as long as a find clinks on the miner's back, so that nobody is in the way at the Museum
-const swpX=()=>!M.slp?31:MZC?33.5:31.6;
+const swpX=()=>37.2;
 function townFolk(t,vis){TMEN.forEach(m=>{if(m.n==='coach'&&krIn())krFolk(t);else if(vis(m.x,1.2))drawChar((m.x-camX)*U,GY+.05*U,U*m.s,{...NPCS[m.n],face:Math.abs(P.x-m.x)<2.6&&Math.abs(P.x-m.x)>.15?(P.x>m.x?1:-1):m.f,seed:m.seed,...(m.n==='keeper'&&M.slp?vaWatch(m):{})})});
   const sx=swpX()+Math.sin(t*.25)*.4;if(vis(sx,1.5))drawChar((sx-camX)*U,GY+.05*U,U*.82,{...NPCS.sweeper,face:Math.cos(t*.25)>0?1:-1,seed:6})}
 /* ---- ambient life: butterflies, drifting leaves ---- */
+function townLeaves(t){
+  // leaves drift down from the real trees, in world space: they stay with their tree when you walk
+  if(!TOWN.lv3){TOWN.lv3=[];TD.trees.forEach(([x,sc,v],ti)=>{for(let k=0;k<3;k++)TOWN.lv3.push({tx:x,ts:sc,dx:(k-1)*.5+((ti*7+k*3)%5)*.08,P:5.5+((ti+k*2)%4)*1.3,o:(ti*.31+k*.37)%1,s:.7+((ti+k)%3)*.2,p:ti*1.7+k*2.1,c:(ti+k)%3===0?'#c49a52':'#8f9752'})})}
+  TOWN.lv3.forEach(l=>{const ph=(t/l.P+l.o)%1,wx=l.tx+l.dx+Math.sin(t*1.1+l.p)*.22+ph*.35,h=(2.3*l.ts)*(1-ph),px=(wx-camX)*U;if(px<-40||px>SW+40)return;
+    const py=GY-h*U+.05*U,a=(ph<.08?ph/.08:ph>.9?(1-ph)/.1:1)*(FZQT&&Math.abs(wx-11.2)<1.7?1-FZQT:1)*((MZ||MZO)&&Math.abs(wx-27.6)<3.4?MZ?1-ozE(MZ.t,0,.5):0:1)*(M.slp&&Math.abs(wx-4)<3?VAF:1)*(KR&&Math.abs(wx-21.3)<2.4?1-ozE(KR.t,0,.5):1);if(a<.02)return;
+    g.save();g.globalAlpha=a;g.translate(px,py);g.rotate(Math.sin(t*2+l.p)*1.1);const s=U*.06*l.s;g.scale(s,s);const k=K;K=s;const lf=SP([-1,0,0,-.55,1,0,0,.55]);cel(lf,l.c,{sd:.15,lw:.7});stk(SO([-.9,0,.9,0]),.35,'#55602f');K=k;g.restore()});}
 function townAmbient(t){const now=TI.now(),dt=Math.min(.05,Math.max(0,now-(TI.bft||now)));TI.bft=now;TI.bf=TI.bf||[];
   for(let i=0;i<4;i++){const B=TI.bf[i]||(TI.bf[i]={ox:0,oy:0,ph:0,t0:-9,dir:1}),fe=now-B.t0,fk=fe<2.6?(1-fe/2.6)**1.5:0;
     B.ox+=B.dir*dt*2.4*fk;B.oy=Math.max(-1.1,Math.min(0,B.oy-dt*.9*fk+dt*.12*(1-fk)));B.ph+=dt*fk*5;const tt=t+B.ph;
@@ -4701,11 +4953,6 @@ function townAmbient(t){const now=TI.now(),dt=Math.min(.05,Math.max(0,now-(TI.bf
     g.save();g.translate(px,py);const s=U*.075;g.scale(s,s);const k=K;K=s;
     [-1,1].forEach(d=>{g.save();g.scale(d*(.4+.6*fl_),1);cel(SP([.08,.1,.55,.18,.95,.5,.8,.98,.38,.86,.1,.45]),sh(c,.1),{sd:0});cel(SP([.06,.12,.25,-.5,.85,-1.05,1.35,-.8,1.2,-.15,.6,.16]),c,{sd:0});g.restore()});
     stk(SO([-.05,-.35,-.16,-.75,-.38,-.98]));stk(SO([.05,-.35,.16,-.75,.38,-.98]));fl(ELL(0,.12,.15,.6),OUT);K=k;g.restore()}
-  // leaves drift down from the real trees, in world space: they stay with their tree when you walk
-  if(!TOWN.lv3){TOWN.lv3=[];TD.trees.forEach(([x,sc,v],ti)=>{for(let k=0;k<3;k++)TOWN.lv3.push({tx:x,ts:sc,dx:(k-1)*.5+((ti*7+k*3)%5)*.08,P:5.5+((ti+k*2)%4)*1.3,o:(ti*.31+k*.37)%1,s:.7+((ti+k)%3)*.2,p:ti*1.7+k*2.1,c:(ti+k)%3===0?'#c49a52':'#8f9752'})})}
-  TOWN.lv3.forEach(l=>{const ph=(t/l.P+l.o)%1,wx=l.tx+l.dx+Math.sin(t*1.1+l.p)*.22+ph*.35,h=(2.3*l.ts)*(1-ph),px=(wx-camX)*U;if(px<-40||px>SW+40)return;
-    const py=GY-h*U+.05*U,a=(ph<.08?ph/.08:ph>.9?(1-ph)/.1:1)*(FZQT&&Math.abs(wx-11.2)<1.7?1-FZQT:1)*((MZ||MZO)&&Math.abs(wx-27.6)<3.4?MZ?1-ozE(MZ.t,0,.5):0:1)*(M.slp&&Math.abs(wx-4)<3?VAF:1)*(KR&&Math.abs(wx-21.3)<2.4?1-ozE(KR.t,0,.5):1);if(a<.02)return;
-    g.save();g.globalAlpha=a;g.translate(px,py);g.rotate(Math.sin(t*2+l.p)*1.1);const s=U*.06*l.s;g.scale(s,s);const k=K;K=s;const lf=SP([-1,0,0,-.55,1,0,0,.55]);cel(lf,l.c,{sd:.15,lw:.7});stk(SO([-.9,0,.9,0]),.35,'#55602f');K=k;g.restore()});
 }
 
 function chicken(px,py,s,t,f,ce=9){const ca=ce<1,pk=ca?0:Math.max(0,Math.sin(t*2.2))**6,hop=ca?Math.max(0,Math.sin(Math.min(1,ce/.42)*Math.PI))*.075:0,bob=Math.abs(Math.sin(t*6))*.02+hop,
@@ -5269,7 +5516,7 @@ const TOWN={kind:'town',len:38.4,B:[
   {k:'apoth',n:'Potions & Spells',x:18.3,w:2.6,h:3.8,th:4.38,d:'A bottle for your belt, spells for good.'},
   {k:'train',n:'Training Hall',x:23.8,w:4.2,h:3.8,th:3.6,hx:-.84,hw:3.36,d:'Play training games to grow stronger for good.'},
   {k:'museum',n:'Museum',x:29,w:3.2,h:3.1,sm:1,th:3.66,d:'Every relic you have ever found.'},
-  {k:'altar',n:'Sacrifice Machine',x:32.4,w:2.4,h:2.6,sm:1,soon:1,th:2.04,d:'Cold and silent. Nobody in town knows how to work it yet.'},
+  {k:'altar',n:'Garden',x:32.4,w:2.4,h:2.6,sm:1,soon:1,th:.72,d:'His own turnips.'},
   {k:'mole',n:'Mole Den',x:35.7,w:2.4,h:2.2,sm:1,soon:1,th:1.75,d:'Something snores inside.'}],
     clouds:Array.from({length:9},(_,i)=>[i*5.5+rand(0,3),rand(.8,2.6),rand(.7,1.3),rand(.04,.12)])};
 // each world brings its own ore: W1 copper (a rare silver vein on F4-5 teases World 2), W2 silver and crystal (a rare gold vein on F9-10 teases World 3)
@@ -5411,7 +5658,7 @@ const goX=(x,d,len)=>{const e=scene==='hall'?.5:.8;return d<0?Math.max(Math.min(
 const besideCh=d=>{const x=F.chunk.x+d*CHD;return x<.5||x>F.len-.5?F.chunk.x-d*CHD:x};
 function nearest(){
   if(scene==='hall')return null;
-  if(scene==='town'){if(M.bent&&asleep('forge')&&Math.abs(P.x-11.65)<.93)return 90;if(M.slp){const q=vaAsk();if(q)return q>94?null:q;if(krNear())return 96}let b=null,bd=9;TOWN.B.forEach((x,i)=>{if(M.slp&&(M.slp[x.k]||x.k==='museum'&&mzDark()))return;const d=Math.abs(P.x-x.x-(x.hx||0));if(d<(x.hw||x.w)*.5+.12&&d<bd){bd=d;b=i}});return b}
+  if(scene==='town'){if(M.bent&&asleep('forge')&&Math.abs(P.x-11.65)<.93)return 90;if(M.slp){const q=vaAsk();if(q)return q>94?null:q;if(krNear())return 96}if(gnNear()>=0)return 88;let b=null,bd=9;TOWN.B.forEach((x,i)=>{if(x.k==='altar'||M.slp&&(M.slp[x.k]||x.k==='museum'&&mzDark()))return;const d=Math.abs(P.x-x.x-(x.hx||0));if(d<(x.hw||x.w)*.5+.12&&d<bd){bd=d;b=i}});return b}
   if(!F)return null;if(F.chunk&&Math.abs(P.x-F.chunk.x)<1.08)return 500;let b=null,bd=VSIDE+.1;F.veins.forEach((v,i)=>{const d=rkB(v)?9:Math.abs(P.x-v.x);if(d<bd){bd=d;b=i}});
   if(b===null&&Math.abs(P.x-F.lift.x)<.95)b=200;
   const gr=sealed(F.D)&&gdOf(F.D)?2.25:1.15;if(b===null&&Math.abs(P.x-F.gate.x)<gr)b=300;
@@ -5425,7 +5672,7 @@ const TI={t:0,now:()=>performance.now()/1000,tree:{},bird:{},ck:{},cat:null,sg:{
 function tapLife(wx,above){const now=TI.now(),t=TI.t;
   // butterflies
   if(TI.bf)for(let i=0;i<TI.bf.length;i++){const B=TI.bf[i];if(B&&B.above>-5&&Math.abs(wx-B.x)<.32&&Math.abs(above-B.above)<.32){B.t0=now;B.dir=B.x>=P.x?1:-1;snd('flap',.22,1.7,B.x);return true}}
-  if(fzNudge(wx,above)||ozNudge(wx,above)||mzNudge(wx,above)||vaNudge(wx,above)||krNudge(wx,above))return true;
+  if(fzNudge(wx,above)||ozNudge(wx,above)||mzNudge(wx,above)||vaNudge(wx,above)||krNudge(wx,above)||gnNudge(wx,above))return true;
   // chickens
   for(let i=0;i<HENS.length;i++){const cx=henX(i)+Math.sin(t*.35+i*2)*.35;if(Math.abs(wx-cx)<.3&&above>-.3&&above<.4){if(!TI.ck[i]||now-TI.ck[i]>.6){TI.ck[i]=now;snd('cluck',1,1,cx)}petA('chick');return true}}
   // the dummies in the yard: a tap is a blow. If he stands beside it, he is the one who strikes, so it goes away from him; else away from the finger
@@ -5451,7 +5698,7 @@ function tapWorld(sx,sy){
   const wx=camX+sx/U,above=(GY-sy)/U,far=x=>mvShow(x<P.x?-1:1);
   if(scene==='hall'){hallTap(wx,above);return}
   if(scene==='town'){if(tapSecret(wx,sy))return;if(tapCart(wx,above))return;if(tapLife(wx,above))return;
-    const i=TOWN.B.findIndex(b=>Math.abs(wx-b.x-(b.hx||0))<(b.hw||b.w)/2&&above>-.1&&above<b.th),b=TOWN.B[i];if(b){if(i===cur)enterBld(b);else if(!asleep(b.k)&&!(b.k==='museum'&&mzDark()))far(b.x+(b.hx||0))}return}
+    const i=TOWN.B.findIndex(b=>Math.abs(wx-b.x-(b.hx||0))<(b.hw||b.w)/2&&above>-.1&&above<b.th),b=TOWN.B[i];if(b){if(i===cur||b.k==='altar'&&Math.abs(P.x-b.x)<1.9)enterBld(b);else if(!asleep(b.k)&&!(b.k==='museum'&&mzDark()))far(b.x+(b.hx||0))}return}
   if(tapMineSecret(wx,above))return;
   cur=nearest();
   // of a creature and the rock he works on, the one nearer to the finger
@@ -5529,8 +5776,8 @@ function nextFloor(){
   snd('pay');M.coins-=floorCost(D);M.deep=D;openStats();M.best=Math.max(M.best,D);M.rec.depth=Math.max(M.rec.depth,D);
   const gw=gemsFor(D,1),w=WORLD(D);M.gems+=gw;
   go(()=>{if(D%5===1&&WLINE[w]){banner(WNAME[w]+'!','World '+w+' · Floor '+D+' · +'+gw+' gems');sayQ([WLINE[w]],2900)}else banner('Floor '+D+'!','New floor · +'+gw+' gems')});return true}
-function goUp(q){if(V3)rokAll();if(room)leaveRoom(1);if(!q)snd('lift',.9);R=null;F=null;scene='town';WD=TOWN;P.x=TOWN.B[2].x-.6;P.face=1;P.target=null;P.goal=null;pk=null;closeOv();rDirty=true;save();enterRoom('lift');room.rise=CGN;room.film=1;room.w=1;const bt=M.bent&&asleep('forge'),bp=!bt&&M.bmp&&asleep('apoth');if(bp)room.h2='Next door they have something for bumps. If anybody is awake!';if(bt)room.h2=room.asked?'The smith can fix that pickaxe. If you can wake him!':'The smith can fix that. If you can wake him!';
-  room.hi=room.asked?room.say:bt?'Is that a pickaxe, or a moustache?':bp?'My, how you have grown!':MZC?asleep('museum')?'You rattle so loud, you could wake a statue.':'Hold on tight to that. We have crows up here.':krMayL()?'Go and hit something that can\'t hit back.':pick(['Welcome back up!','Good haul down there?','Back in daylight!']);room.say=''}
+function goUp(q){if(V3)rokAll();if(room)leaveRoom(1);if(!q)snd('lift',.9);R=null;F=null;scene='town';WD=TOWN;P.x=TOWN.B[2].x-.6;P.face=1;P.target=null;P.goal=null;pk=null;closeOv();rDirty=true;save();enterRoom('lift');room.rise=CGN;room.film=1;room.w=1;const bt=M.bent&&asleep('forge'),bp=!bt&&M.bmp&&asleep('apoth');if(bp)room.h2='Next door they have something for bumps. If anybody is awake!';const cr=!bt&&!bp&&!MZC&&!room.asked&&gnFetch();if(bt)room.h2=room.asked?'The smith can fix that pickaxe. If you can wake him!':'The smith can fix that. If you can wake him!';
+  room.hi=room.asked?room.say:bt?'Is that a pickaxe, or a moustache?':bp?'My, how you have grown!':MZC?asleep('museum')?'You rattle so loud, you could wake a statue.':'Hold on tight to that. We have crows up here.':cr?gnFull1():krMayL()?'Go and hit something that can\'t hit back.':pick(['Welcome back up!','Good haul down there?','Back in daylight!']);room.say=''}
 function endFloor(){return nextFloor()}
 function speedBonus(){return 0}
 // a price on a paper tag, its string tied at (x,y). What you are still short of is written in faded ink
@@ -5824,8 +6071,8 @@ let FADE=0;
 // lies under the finger behind it, on a slow phone too, where the first picture of a room takes its time: so the clock starts once that picture is out (loop)
 let RGAP=0;// how long the last picture really took (dt stops at a tenth of a second): whatever happens at a moment of real time asks for this one, or a slow picture jumps over it
 let NEWP=0,NEWT=-1e9;const newPlace=()=>{NEWP=2},tooSoon=()=>NEWP>0||performance.now()-NEWT<350;
-function enterBld(b){if(!b)return;if(b.soon){if(b.k==='mole')moleSay();else mSay(pick(["Cold and silent. Nobody in town knows how to work it.","Some kind of machine. It hasn't moved in years."]),3.6);return}if(b.k==='museum')enterHall();else enterRoom(b.k)}
-function enterRoom(k){FADE=.18;newPlace();fzShut();ozShut();mzShut();vaShut();krShut();mzWear();panel.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>panel.style.transition=''));room={k,say:roomLine(k),sayT:0,bump:[0,0,0,0],drop:0,dropD:1,shake:0,spark:0};P.target=null;P.goal=null;pk=null;panel.classList.add('hide');hint.style.display='none';$('back').style.display=k==='stop'||k==='result'?'none':'block';if(k==='lift')snd('lever',.8);else if(k!=='result'&&k!=='stop')snd('doorO');askRoom(k);if(k==='lift'&&M.bent&&asleep('forge'))room.bk=1}
+function enterBld(b){if(!b)return;if(b.soon){if(b.k==='mole')moleSay();else gnLook();return}if(b.k==='museum')enterHall();else enterRoom(b.k)}
+function enterRoom(k){FADE=.18;newPlace();fzShut();ozShut();mzShut();vaShut();krShut();gnShut();mzWear();panel.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>panel.style.transition=''));room={k,say:roomLine(k),sayT:0,bump:[0,0,0,0],drop:0,dropD:1,shake:0,spark:0};P.target=null;P.goal=null;pk=null;panel.classList.add('hide');hint.style.display='none';$('back').style.display=k==='stop'||k==='result'?'none':'block';if(k==='lift')snd('lever',.8);else if(k!=='result'&&k!=='stop')snd('doorO');askRoom(k);if(k==='lift'&&M.bent&&asleep('forge'))room.bk=1}
 function leaveRoom(q){if(!q&&room&&!room.drop&&room.k!=='stop'&&room.k!=='result')snd('doorC');FADE=.18;newPlace();room=null;$('back').style.display='none';pk=null;if(scene==='town')mzWear()}
 function roomLine(k){if(k==='stop'||k==='result')return '';if(k==='lift'&&M.bent&&asleep('forge'))return 'The smith can fix that pickaxe. If you can wake him!';if(k==='lift'&&M.bmp&&asleep('apoth'))return 'Next door they have something for bumps. If anybody is awake!';if(k==='vault')return vaultIdle();if(k==='apoth')return apIdle();if(k==='forge')return forgeIdle();if(k==='train'){const n=(M.unlN||[]).shift(),q=n&&STATS.find(s=>s.k===n);return q?`New: ${q.game}! Train it, and ${q.d[0].toLowerCase()+q.d.slice(1)}`:lv('str')<1?'Try the pickaxe first! It makes you hit harder.':'Pick a station and train.'}if(M.rush&&Date.now()<M.rush.end&&M.rush.D<=M.deep)return `Gold rush on floor ${M.rush.D}! Its button's glowing.`;if(beltAny()&&!M.tipK)return 'Your belt hangs right there. Tap it and choose what you take down!';return M.runs===0?'Tap the brass 1, and down we go!':M.runs%2?'Down we go! Tap the cage for your deepest floor.':`Deepest so far: floor ${M.deep}.`}
 function say(x){room.say=x;room.sayT=0}
@@ -6965,7 +7212,7 @@ let JPG=0,HC=null,HCL={};
 const hallZ=()=>SW>SH&&SH>=560;
 // the top bar grows on a big screen: x1 on a phone, up to x1.75 on a desktop
 const hudZ=()=>+clamp(Math.min(SW/760,SH/560),1,1.75).toFixed(3);
-function enterHall(){FADE=.18;newPlace();mzShut();vaShut();krShut();scene='hall';if(SW>SH)resize();const L=hallLay();WD=L;P.x=L.ex[0].x+.75;P.face=1;HCL={};P.target=null;P.goal=null;HC=null;JPG=0;camX=0;pk=null;panel.classList.add('hide');hint.style.display='none';snd('doorO',1,.84);
+function enterHall(){FADE=.18;newPlace();mzShut();vaShut();krShut();gnShut();scene='hall';if(SW>SH)resize();const L=hallLay();WD=L;P.x=L.ex[0].x+.75;P.face=1;HCL={};P.target=null;P.goal=null;HC=null;JPG=0;camX=0;pk=null;panel.classList.add('hide');hint.style.display='none';snd('doorO',1,.84);
   if(!M.hallV){M.hallV=1;setTimeout(()=>{if(scene==='hall')mSay('So this is where they keep it all.',3.4)},500)}}
 function leaveHall(){snd('doorC',1,.84);FADE=.18;newPlace();scene='town';$('back').style.display='none';if(SW>SH)resize();WD=TOWN;HC=null;JPG=0;const b=TOWN.B.find(b=>b.k==='museum');P.x=b.x;P.face=1;P.target=null;P.goal=null;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));pk=null;mzWear();save()}
 // he walks along with the arrows. Where he stands still, the card of what he has come to opens: of two within reach it is the one before his face
@@ -7271,7 +7518,7 @@ function drawLiftRoom(t,u,fy){
     if(!window.__hideP){g.save();g.beginPath();g.rect(cx-.79*cu,0,1.58*cu,SH);g.clip();gearOn();const s=.98*k*cu;g.save();g.translate(cx+CGX*k*cu,foot-.2206*cu);g.scale(1,1+(room.drop?.03:0)*clamp(C.m/.1,0,1)+(room.rise?.07*Math.sin(Math.PI*clamp((CGN-room.rise-.25)/.2,0,1)):0));const nod=room.nod?.13*Math.sin(Math.PI*clamp((room.nod-.16)/.42,0,1))**2:0,sw=room.bk?bndShow():0;drawChar(0,0,s,cageLook(-1,null,sw?{lean:0,tool:null,pack:false,...sw}:M.bmp?{lean:nod,...ozCage()}:MZC?{lean:nod,...mzCage()}:room.tk?{lean:nod,...ldCage()}:{lean:nod}));if(sw)bndTache(s);g.restore();g.restore();tf(cx,foot,cu,cagePosts)}
     if(C.gate<1)tf(cx,foot,cu,()=>cageGate(C.gate));else still('cagegate',cx,foot,cu,CAGEB,()=>cageGate(1));
     if(room.tk&&room.tk.D.length){const c=camX,u0=U,y0=GY;camX=0;U=cu;GY=fy-.05*cu;g.translate(cx,0);dustDraw(room.tk.D,'#8a6f58');camX=c;U=u0;GY=y0}g.restore()}
-  if(room.tk)ldHold();if(room.hen)ldHen(L,fy);
+  if(room.tk)ldHold();if(M.crs)ldCrates(L,fy);if(room.hen)ldHen(L,fy);
   // chalk on the slate
   tf(B.x,B.y,B.s,()=>{const C='#e8e0cc',fit=(s,z,W)=>Math.min(z,W/Math.max(.1,txtW(s,1))),a=`Deepest floor ${M.deep}`,b=V3?`Rocks broken: ${num(M.rec.rocks||0)}`:`Rigs ${fmt(allRate())}/s`,c='Next: '+goalText();txt(a,0,.36,fit(a,.23,2),C,{st:false});txt(b,0,.635,fit(b,.19,2),'#cfc6b2',{st:false});stk(SO([-.74,.815,0,.805,.74,.82]),.4,'rgba(232,224,204,.4)');txt(c,0,1.03,fit(c,.19,2.02),'#e6dca8',{st:false})});
   // the floor panel: a brass plate screwed to the wall, one push-button per floor
@@ -7528,6 +7775,7 @@ function setH(el,h){if(el&&el._h!==h){el.innerHTML=h;el._h=h}}
 function buildPanel(key){
   if(!key){panel.classList.add('hide');return}
   panel.classList.remove('hide');panel.dataset.k=/^v/.test(key)?'v':key==='way'||key==='b94'?'lad':key[0]==='b'?'b':key;
+  if(/^b8[678]$/.test(key)){panel.innerHTML='<button class="btn gold wide" style="margin:0" data-a="turnip">'+{b86:'Pull!',b87:'Throw it in',b88:'Pull it out'}[key]+'</button>';return}
   if(/^b9[6-9]$/.test(key)){panel.innerHTML='<button class="btn gold wide" style="margin:0" data-a="log">'+['Hit the log','Harder!','Feet apart','Hit it!'][key[2]-6]+'</button>';return}
   if(key==='b93'){panel.innerHTML='<button class="btn gold wide" style="margin:0" data-a="vault">Open the door</button>';return}if(key==='b94'){panel.innerHTML='<div class="btns"><button class="btn gold" data-a="vtake">Carry it<small>'+vaDoes()+'<br>Lose a fight, lose it.</small></button><button class="btn gold" data-a="vleave">Leave it<small>It is safe here.<br>It can\'t help you.</small></button></div>';return}
   if(key==='b90'||key==='b91'||key==='b92'){panel.innerHTML='<button class="btn gold wide" style="margin:0" data-a="anvil">'+{b90:'Put it on the anvil',b91:'Again!',b92:'Once more!'}[key]+'</button>';return}
@@ -7546,7 +7794,7 @@ function stake(w,nc){return wears(w)?`He wears ${tkNames(w.tk,'your')}. Win, and
 function payB(b,h,have,c){setH(b,h);const no=have<c,f=no?Math.floor(200*have/c)/2:100;b.disabled=no||F.done;if(b._f!==f){b._f=f;b.style.setProperty('--f',f+'%')}}
 function updPanel(){
   if(scene==='hall'){panel.classList.add('hide');hint.style.display='none';pk=null;const b=$('back'),d=JPG||paused()?'none':'block';if(b.style.display!==d)b.style.display=d;return}
-  const off=()=>{panel.classList.add('hide');hint.style.display='none';pk=null};if(OZ||mzOn()||vaHas()){off();return}if(krOn()){const k=krAsk();hint.style.display='none';if(!k)off();else if(k!==pk){pk=k;newPlace();buildPanel(k)}return}if(FZ&&FZ.hold){const k=fzAsk();hint.style.display='none';if(!k)off();else if(k!==pk){pk=k;buildPanel(k)}return}if(paused()||P.run||scene==='mine'&&!FT&&crCome()){off();return}
+  const off=()=>{panel.classList.add('hide');hint.style.display='none';pk=null};if(OZ||mzOn()||vaHas()){off();return}if(krOn()){const k=krAsk();hint.style.display='none';if(!k)off();else if(k!==pk){pk=k;newPlace();buildPanel(k)}return}if(GN){const k=gnAsk();hint.style.display='none';if(!k)off();else if(k!==pk){pk=k;newPlace();buildPanel(k)}return}if(FZ&&FZ.hold){const k=fzAsk();hint.style.display='none';if(!k)off();else if(k!==pk){pk=k;buildPanel(k)}return}if(paused()||P.run||scene==='mine'&&!FT&&crCome()){off();return}
   // the hand that was just fighting is still hammering: his options come back once he takes a step, or when no finger has come down for a moment
   if(AFT){const n=performance.now();if(P.mv||n-AFT>700&&n-lastIn>900)AFT=0;else{off();return}}
   const t=cur;let key=null;
@@ -7649,7 +7897,7 @@ function askRoom(k){const A=askNow();if(!A||A.b!==k)return;
   else{room.say=A.ask;room.asked=1}}
 function hintUpd(){hint.style.display='none'}// the parchment hint bar is gone: the miner says what matters (hintTick)
 function act(a){
-  if(scene==='town'){if(a==='anvil')FZ?fzTap():fzGo();else if(a==='log')KR?krNext():krGo();else if(a==='vault'||a==='vtake'||a==='vleave')vaAct(a);else if(a==='enter'&&cur!==null&&!tooSoon())enterBld(TOWN.B[cur]);return}
+  if(scene==='town'){if(a==='anvil')FZ?fzTap():fzGo();else if(a==='log')KR?krNext():krGo();else if(a==='turnip'){if(GN)gnTap();else if(!tooSoon())gnGo(gnNear())}else if(a==='vault'||a==='vtake'||a==='vleave')vaAct(a);else if(a==='enter'&&cur!==null&&!tooSoon())enterBld(TOWN.B[cur]);return}
   if(scene!=='mine')return;
   if(!F)return;
   if(a==='goup'||a==='lf0'){if(scene==='mine'&&F&&!room)rideTo(0);else goUp();return}
@@ -7732,6 +7980,8 @@ function update(dt){
   if(MZ){mzStep(dt);if(mzOn()){fxTick(dt);return}}
   if(vaOn()){vaStep(dt);if(vaOn()){fxTick(dt);return}}
   if(KR){krStep(dt);if(krOn()){fxTick(dt);return}}
+  if(scene==='town')gnIdle(dt);else if(scene==='mine')gnGrow(dt);
+  if(GN){gnStep(dt);fxTick(dt);return}
   if(paused())return;
   if(scene==='hall'&&JPG)return;
   let ix=bdir;const kx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);if(kx)ix=kx;
@@ -11761,7 +12011,7 @@ function setShut(){if(!SET.on||SET.off)return;SET.off=1;clearTimeout(SET.tm);vol
     if(v.key==='Escape'||v.key==='Enter'&&i<n){v.preventDefault();if(!v.repeat)setShut()}
     else if(v.key==='ArrowDown'||v.key==='ArrowUp'){v.preventDefault();document.body.classList.add('kb');F[i<0?0:clamp(i+(v.key==='ArrowDown'?1:-1),0,n)].focus()}
     else if(d!==undefined&&i<n){v.preventDefault();document.body.classList.add('kb');const r=SROW[Math.max(0,i)];if(i<0)r.e.focus();setTo(r,clamp(Math.round((VOL[r.k]+d)*20)/20,0,1));if(r.done&&!v.repeat)r.done(VOL[r.k])}},true)}
-cv.addEventListener('pointerdown',e=>{if((OZ||mzOn()||vaOn()||krOn())&&!SET.on){e.preventDefault();OZ?ozTap():mzOn()?mzTap():vaOn()?vaTap():krTap();return}if(FZ&&FZ.hold&&!SET.on){e.preventDefault();fzTap();return}if(e.pointerType!=='mouse'){const d=mvNear(e.clientX,e.clientY);if(d){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}mvDown(e,d);return}if(rlNear(e.clientX,e.clientY)){e.preventDefault();RLP.add(e.pointerId);rollAsk();return}}if(room&&!mg&&$('ov').classList.contains('hide')){if(room.ptr&&room.v&&room.v.dg)return;room.ptr={y:e.clientY,x:e.clientX,s:room.fs||0,id:e.pointerId};room.dragged=false;return}if(FT)return;if(TRP){if(TRP.pic&&!TRP.lift){const y=(GY+TRP.dy-(TRP.asc?TRP.Hp:0)-e.clientY)/U;if(Math.abs(camX+e.clientX/U-TRP.gx)<1.05&&y>-.1)TRP.nx=y>2.09?-1:1}return}if(!paused()&&!tooSoon()&&!nearPanel(e.clientX,e.clientY))tapWorld(e.clientX,e.clientY)});
+cv.addEventListener('pointerdown',e=>{if((OZ||mzOn()||vaOn()||krOn()||GN)&&!SET.on){e.preventDefault();OZ?ozTap():mzOn()?mzTap():vaOn()?vaTap():krOn()?krTap():gnTap();return}if(FZ&&FZ.hold&&!SET.on){e.preventDefault();fzTap();return}if(e.pointerType!=='mouse'){const d=mvNear(e.clientX,e.clientY);if(d){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}mvDown(e,d);return}if(rlNear(e.clientX,e.clientY)){e.preventDefault();RLP.add(e.pointerId);rollAsk();return}}if(room&&!mg&&$('ov').classList.contains('hide')){if(room.ptr&&room.v&&room.v.dg)return;room.ptr={y:e.clientY,x:e.clientX,s:room.fs||0,id:e.pointerId};room.dragged=false;return}if(FT)return;if(TRP){if(TRP.pic&&!TRP.lift){const y=(GY+TRP.dy-(TRP.asc?TRP.Hp:0)-e.clientY)/U;if(Math.abs(camX+e.clientX/U-TRP.gx)<1.05&&y>-.1)TRP.nx=y>2.09?-1:1}return}if(!paused()&&!tooSoon()&&!nearPanel(e.clientX,e.clientY))tapWorld(e.clientX,e.clientY)});
 cv.addEventListener('pointermove',e=>{HMP=e.pointerType==='mouse'?{x:e.clientX,y:e.clientY}:null;if(FT)return;if(room&&room.ptr){const dy=e.clientY-room.ptr.y;if(Math.abs(dy)>8)room.dragged=true;
   // a charm in the Vault comes along with the finger, a little above it so that it can be seen
   if(room.k==='vault'&&room.v&&room.ptr.id===e.pointerId){const V=room.v;if(!V.dg&&Math.hypot(dy,e.clientX-room.ptr.x)>8){const h=hotAt(room.ptr.x,room.ptr.y);if(h&&h.ch){V.dg={id:h.ch,up:e.pointerType==='mouse'?0:26};V.sel=h.ch;snd('ui',.6)}room.dragged=true}if(V.dg){V.dg.x=e.clientX;V.dg.y=e.clientY}}if(room.dragged&&room.fmax)room.fs=clamp(room.ptr.s-dy,0,room.fmax)}});
@@ -11791,7 +12041,7 @@ function bindMv(el,d){el.addEventListener('pointerdown',e=>{e.preventDefault();e
 bindMv($('mvL'),-1);bindMv($('mvR'),1);
 {const el=$('rl');el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();RLP.add(e.pointerId);rollAsk()});el.addEventListener('contextmenu',e=>e.preventDefault())}
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touchUI){touchUI=true}},true);
-function mvUpd(){const show=touchUI&&(!paused()||!!TRP||!!VA&&VA.k==='g'||krWait())&&!JPG;const el=$('mv'),q=$('rl'),w=q.offsetWidth;el.style.display=show?'block':'none';q.style.display=show?'flex':'none';
+function mvUpd(){const show=touchUI&&(!paused()||!!TRP||!!VA&&VA.k==='g'||krWait()||!!GN)&&!JPG;const el=$('mv'),q=$('rl'),w=q.offsetWidth;el.style.display=show?'block':'none';q.style.display=show?'flex':'none';
   krBoots();if(w&&q._w!==w){q._w=w;round(q,w,'wood');paintIcon(ensureCv('rl'),()=>ICO('roll'),icoPx(w))}if(!show&&bdir)mvOff()}
 const MOVE=['ArrowLeft','ArrowRight','a','d'];
 const kn=e=>e.code&&/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():e.key.length===1?e.key.toLowerCase():e.key;
@@ -11800,13 +12050,13 @@ addEventListener('keydown',e=>{const k=kn(e);
   if(room){if(room.k==='stop'||room.k==='result'){if(room.k==='result'&&(k==='Enter'||k===' '))leaveRoom();else if(room.k==='stop'){if(/^[1-3]$/.test(k)&&R.opts[+k-1])chooseTunnel(+k-1);else if(k==='u')goUp()}return}if(k==='ArrowDown'||k==='s')leaveRoom();else if(/^[1-4]$/.test(k)){const n=+k-1;if(room.k==='forge'){if(V3){if(RACK[n])rackTap(RACK[n],n)}else if(!n)steelBuy()}else if(room.k==='train')trainTap(n);else liftGo(n===0?1:M.deep)}return}
   if(!$('ov').classList.contains('hide')){if(k==='Escape'&&sheetClosable)closeOv();return}
   if(FT){e.preventDefault();return}
-  if(OZ||mzOn()||vaOn()||krOn()||FZ&&FZ.hold){if(MOVE.includes(k))keys[k]=1;else if(!e.repeat&&(k==='e'||k==='Enter'||k===' '))OZ?ozTap():mzOn()?mzTap():vaOn()?vaTap():krOn()?krTap():fzTap();e.preventDefault();return}
+  if(OZ||mzOn()||vaOn()||krOn()||GN||FZ&&FZ.hold){if(MOVE.includes(k))keys[k]=1;else if(!e.repeat&&(k==='e'||k==='Enter'||k===' '))OZ?ozTap():mzOn()?mzTap():vaOn()?vaTap():krOn()?krTap():GN?gnTap():fzTap();e.preventDefault();return}
   if(k==='k'||k==='Shift'){if(!e.repeat)rollAsk();return}
   if(scene==='hall'&&(k==='ArrowDown'||k==='s')){leaveHall();e.preventDefault();return}
   // the ladder: up and down, and on to the next floor while the key is held
   if(scene==='mine'&&F&&['ArrowUp','w','ArrowDown','s'].includes(k)){const d=k==='ArrowUp'||k==='w'?-1:1;e.preventDefault();if(TRP){if(!TRP.lift)TRP.nx=d}else if(cur===300&&!paused())ladderTo(d);return}
   if(MOVE.includes(k)){keys[k]=1;touchUI=false;if(TRP)TRP.own=1;e.preventDefault()}
-  if((k==='e'||k==='Enter'||k==='ArrowUp'||k==='w')&&scene==='town'&&cur!==null){if(cur===90)fzGo();else if(cur===96)krGo();else if(cur===93)vaAct('vault');else if(cur===94)vaAct('vtake');else enterBld(TOWN.B[cur])}
+  if((k==='e'||k==='Enter'||k==='ArrowUp'||k==='w')&&scene==='town'&&cur!==null){if(cur===90)fzGo();else if(cur===96)krGo();else if(cur===88)gnGo(gnNear());else if(cur===93)vaAct('vault');else if(cur===94)vaAct('vtake');else enterBld(TOWN.B[cur])}
 });
 addEventListener('keyup',e=>{const k=kn(e);keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 
@@ -11951,6 +12201,7 @@ const GOTO={mine(){M.deep=5;M.askNx=Date.now()+6e4;if(!V3)M.fl[3]=[[0,0,0],[1,0,
   mole(){tMine(4);setTimeout(()=>startFight(putCr(4,{k:'brute',c:1,el:0,tut:0},P.x+2.6)),900)}};
 // how far a new miner is when his pickaxe meets the hard rock: three floors down, one rig, his first fight won, and a smith who sleeps
 function goSleep(k){M.slp={forge:1,apoth:1,museum:1,vault:1};if(k==='log'){M.slp.train=1;M.trn=1}M.runs=3;M.pwTold=1;M.tutF=1;M.wins=1;M.met={rat:1};M.deep=3;M.gems=4;M.askNx=Date.now()+6e5;for(let D=1;D<=3;D++)if(!M.fl[D])genFloor(D);if(!V3){M.coins=420;M.fl[1][0][2]=3}if(k==='smith'){M.bent=2;for(let D=1;D<=3;D++)M.fseen[D]=1;GOTO.town();P.x=TOWN.B[2].x-.6;P.face=-1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));return}
+  if(k==='garden'){for(let D=1;D<=3;D++)M.fseen[D]=1;M.ldl=1;M.trp=[1,1,.55,1,1];M.crt=[0,3,4];GOTO.town();P.x=31;P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));return}
   if(k==='bump'){M.deep=2;M.bmp=1;for(let D=1;D<=2;D++)M.fseen[D]=1;GOTO.town();goUp(1);return}
   if(k==='crow'){delete M.slp.museum;M.slpC=['mirror','c'];M.wins=3;for(let D=1;D<=3;D++)M.fseen[D]=1;M.carry=[gainRel('toad','c').id];GOTO.town();goUp(1);return}
   if(k==='log'){for(let D=1;D<=3;D++)M.fseen[D]=1;GOTO.town();goUp(1);return}
@@ -11959,7 +12210,7 @@ function goSleep(k){M.slp={forge:1,apoth:1,museum:1,vault:1};if(k==='log'){M.slp
 function goGame(k){enterRoom('train');openMini(k);mg.cd=2.6;mg.lastCd=3}
 // a link without a place of its own here opens a brand-new game with nothing unlocked: ?go=new
 // ?go=fight&vs=first: the very first fight of the game, as a new miner meets it on floor 2, with nothing but his pickaxe
-function goTo(k){{const q=/[?&]go=(rock|smith|bump|clink|crow|log)\b/.exec(location.search);if(q){goSleep(q[1]);return}}if(!GOTO[k])return;if(k==='fight'&&/[?&]vs=first\b/.test(location.search)){M.runs=1;M.deep=2;for(let D=1;D<=2;D++)if(!M.fl[D])genFloor(D);if(!V3){M.coins=250;M.fl[1][0][2]=2}tMine(2);return}tUnlock();GOTO[k]()}
+function goTo(k){{const q=/[?&]go=(rock|smith|bump|clink|crow|log|garden)\b/.exec(location.search);if(q){goSleep(q[1]);return}}if(!GOTO[k])return;if(k==='fight'&&/[?&]vs=first\b/.test(location.search)){M.runs=1;M.deep=2;for(let D=1;D<=2;D++)if(!M.fl[D])genFloor(D);if(!V3){M.coins=250;M.fl[1][0][2]=2}tMine(2);return}tUnlock();GOTO[k]()}
 function tWake(gr,el){if(scene!=='mine'||!F||FT){mSay('Go down to a floor first.',3);return}putCr(F.D,{...grpK(gr),el,tut:0,af:el?pick(Object.keys(AFX)):null},P.x+(P.x<F.len-9?1:-1)*4.2)}
 // a creature of one's choice, right there
 function putCr(D,o,x){const wd=wdOf(D);wd.w=null;wd.w=Object.assign(mkWander(D)||{},{ks:undefined,rl:undefined},o);wd.x=x;wd.fl=F.len;CR=null;rDirty=true;return curW()}

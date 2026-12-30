@@ -99,7 +99,17 @@ What was changed in the game after the first round: he no longer nods off in the
 
 This keeps the promise of A26 and answers what weighs most with everybody who has read the page of the game: the mine simply ends. Two rounds of three readers each, 30 December: first 6, 6, 6.5 of 10 for the logic, then 6, 6.5, 6.5, and 7, 8, 7.5 for how good an end it is. What two or more marked is worked in below: the giant has to push back once; the player hands over the ladle, pulls the rope and throws the turnips himself; the turnips come from somewhere one has seen; why the moles fight him is seen and not told; it ends in the garden, and with the very same post.
 
-C1. The miner's garden lies on the street, between the Museum and the last house: his fence with the marks, the stump, and the turnip bed. Where the shaft fell in there is a hollow, and beside it a gap in the fence, because the new post went right through into the deep. The few turnips he has left grow on. Whenever he comes home, one or two more are ripe, and the player pulls them out. By the fence stands a crate on which the lift man has written FOR THE COOK. He throws them in there, and the crate gets fuller each time one comes by; when it is needed below, the lift man fetches it.
+C1. *In the game since 30 December (`start/?go=garden`). Five rounds of strangers, three with the page alone and two with the pictures as well; what two or more of them marked is changed. The last round: 7, 8, 7 for how much sense the pictures make, 7.5 and 8 for the page.* The miner's garden lies on the street, between the Museum and the mole's house, where a boarded-up machine used to stand that nobody needed. It is the garden of the opening: his fence with a cut for every stolen turnip, the apple tree behind it, and the turnip bed.
+
+- Beside the bed the old shaft has fallen in: a hollow with stones and two broken boards in it. Smoke comes up between the stones, a thin column at first and a broad, tall one the deeper he has dug his way, because down there the soup is still burning. Right there the fence has a gap, where his new post went down into the deep. He leaves it open, because he wants that post back.
+- Five turnips are left in the bed. When he passes for the first time one of them is ripe and shows its violet shoulder; the others are smaller, each of another size.
+- In front of the fence stands an empty crate on which the lift man has written FOR THE COOK: since the pole is broken no turnip gets down any more, and he has promised to send some in his lift as soon as the way is free.
+- Every press is one tug. At the first the miner reaches for the leaves and leans back, and the earth gives a little; at the second the turnip comes out with a plop, and he stumbles back a step. He holds it by its leaves and lets it swing: with the next press it goes into the crate, which rocks a little. The first one lands on the bare boards with a hollow thump. Whoever walks off lets go of the leaves; with a turnip in his hand he throws it at once.
+- As soon as he takes hold of one the hen comes running, because there is a worm under every one of them. The worm looks out of the hole, she pulls it out and swallows it. Then he takes three seeds out of his pocket and drops them into the hole. She runs up for those too, but his boot is quicker and treads the earth down over them; she looks at the boot, looks up at him and goes home. A small trodden heap stays, and after a while there is a first green in it. He needn't wait for any of this: whoever presses an arrow walks off, the seeds fall, and his first step scrapes the earth over them.
+- They grow while he is down in the mine: after a few minutes one or two are ripe, after a quick ride nothing has changed. A ripe one waits for him. One that isn't ripe holds fast ("This one isn't done growing.").
+- The one beside the hollow stands on ground that the fire below keeps warm. It grows like the others, but it doesn't stop when they do, and in the end it is as fat as a pumpkin. Each tug lifts it a little further, at the fifth it lets go so suddenly that he sits down with it in his arms and his cap over his eyes, and the hen flies up shrieking. Its worm is just as fat: now she has to tug three times herself, and lands on her seat as he did. After such a meal she turns to the warm stones and dozes. He throws it with one swing of both arms and stumbles after it; the crate rocks from one corner to the other. It takes up the room of three.
+- Eight fill the crate; then the ripe ones stay in the ground. The lift man fetches it while the miner is down in the mine and puts an empty one there. At the next homecoming the full one stands beside the cage, with exactly what he has thrown into it, and the lift man says: "Full to the brim! First that King, then the cook, and down it goes." Of the later ones he says something else each time.
+- What for: at the end (C3 to C9) all of it goes down into the kettle.
 
 C2. On the way down the giant is never quite forgotten. Already on floor 3 dust trickles from the ceiling now and then, in the rhythm of a slow breath. From floor 6 on the lanterns swing a little with it, all in the same direction. On floor 8 the breath catches halfway, in the middle of a fight: the moles and rats stop dead, look down at the ground, and only when it goes on do they point at his pickaxe and come for him again. So that is what they have against him: he makes a noise over the giant's head. On floor 9 it smells of burnt soup, and thin dark smoke comes up out of the way down. One never hears a real snore: the giant is drowsy, not asleep.
 
@@ -123,14 +133,23 @@ C11. In the garden the player hammers the post into the gap in the fence, the la
 
 C12. After that the lift man has told the neighbours what sleeps under their street, and one after another they dig a turnip bed in front of their own house and bring what is ripe to the crate. The lift has one more stop at the very bottom, the Kitchen: he can take the crate down there himself, throw the turnips in, and look at the village with all its lights on. For every crate the cook fills him a flask of soup. On the upper floors there are still some who have not heard the news and hear only a pickaxe over the giant's head. Whoever of them gets a sip of it before his feet yawns and lies down.
 
-It is built in four steps, each with its readers and its link: the garden (C1); the signs on the way down (C2); the kitchen (C3 to C9); home again and what comes after it (C10 to C12). The region with its boss that Daniel wants down there (`V2_WORLD.md`) begins in this cave; nothing here stands in its way.
+What the readers of the garden's page (30 December) add to this plan, each marked by most of them:
+
+- *"He falls asleep in any case, more turnips only make a louder snore."* So every turnip does something one can see: with each that goes into the kettle one dark window of the village lights up again, and whoever has sent full crates lights the whole castle.
+- The last harvest is his own work: before the last ride the lift man says that the cook is waiting, and the player pulls the ripe ones himself. Whoever has never pulled one is asked for just that one.
+- Many crates are no toil: with quick presses a crate is empty in a few seconds.
+- Up on the street one can see that it has helped: no more smoke comes out of the hollow.
+- The cuts in the fence come to something: at the end he draws one long cut across all of them. Nobody steals from him any more, he sends them.
+- The garden is needed afterwards too: the cook goes on cooking (C12).
+
+It is built in four steps, each with its readers and its link: the garden (C1, done); the signs on the way down (C2); the kitchen (C3 to C9); home again and what comes after it (C10 to C12). The region with its boss that Daniel wants down there (`V2_WORLD.md`) begins in this cave; nothing here stands in its way.
 
 ## The game after the opening
 
 A first page of it (57 lines) was read by three people on 30 December: 5.5, 6 and 6 of 10. All three mark:
 
 - (5, 5, 5) The mine simply ends: the lower floors repeat the upper ones, and the giant with his village never comes back.
-- (4, 4, 4) The boarded-up house: nobody needs it.
+- (4, 4, 4) The boarded-up house: nobody needs it. *(Gone: his garden lies there now, C1.)*
 - (4, 4, 4) Of the four games of the Training Hall only one fits what it gives.
 - (4, 4, 3) Finds in seven ranks, in broken parts and with curses.
 - (3, 3, 3) The King sleeps beside the way down and not on it, so nobody has a reason to wake him. *(Here the page was wrong and not the game: he lies right across the way down, and nobody gets past him.)*
