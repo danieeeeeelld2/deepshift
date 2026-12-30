@@ -37,10 +37,10 @@ const HKF=[.15,.1],crookC=()=>own('crook',[-.25,-.2,.35,7.4],crookA),manO=()=>{c
     if(f>0&&S.st==='great'){const q=S.T*13;N=[lerp(N[0],-.3+.2*Math.cos(q),f),lerp(N[1],-.72+.24*Math.sin(q),f)];F=[lerp(F[0],.44+.1*Math.cos(q+2.2),f),lerp(F[1],-.6+.26*Math.sin(q+2.2),f)]}
     else if(f>0){const h=S.st==='gone';N=[lerp(N[0],(h?-.3:-.4)+w*.6,f),lerp(N[1],(h?-.92:-.82)+w,f)];F=[lerp(F[0],h?.42:.5,f),lerp(F[1],(h?-.9:-.62)-w,f)]}o.hands=[N,F]}
   return o};
-const LMP={};
+const LMP={},ballPick=k=>{const[deg,,x,y]=keyAt(RK,k),a=(deg-149)*Math.PI/180,e=ease(clamp((k-.13)/.31,0,1)),d=1.41*(1-e);tf(0,0,SCF()*u,()=>tf(x-d*Math.cos(a),y-d*Math.sin(a),lerp(1.265,1,e),()=>pickaxe(lerp(.62,.38,e)),a))};
 const manAt=()=>[ME.x+(ME.shk?.007*Math.sin(S.T*190):0),.1+ME.y+ME.dig*1.12+ME.kl*KND*SZ],
   manF=()=>{const[x,y]=manAt();if(ME.lamp>0||ME.smk>0)LMP.m=g.getTransform();g.save();g.translate(x,y);if(ME.rot){const c=.6*SCF()/SZ;g.translate(0,-c);g.rotate(ME.rot);g.translate(0,c)}const q=ME.sq*(ME.ko>.5||ME.kl>.5?.7:1);g.scale(1+q*.55,1-q);
-    if(ME.ball>=0)inPx(()=>rollFig(0,0,SCF()*u,{k:ME.ball,D:0,X:0,v:0},{face:1,tool:S.st==='gal'?'pick':null,lamp0:1,nsh:1,nc:S.st==='fall'&&ME.nc}));
+    if(ME.ball>=0)inPx(()=>{const w=S.st==='gal'&&ME.ball<.46;if(w)ballPick(ME.ball);rollFig(0,0,SCF()*u,{k:ME.ball,D:0,X:0,v:0},{face:1,tool:S.st==='gal'&&!w?'pick':null,lamp0:1,nsh:1,nc:S.st==='fall'&&ME.nc})});
     else if(ME.trn){const T=ME.trn,k=clamp(T.t/T.T,0,1),q=T.from*Math.cos(Math.PI*k),m=ease(k),z=T.from>0?m:1-m,hx=lerp(-.52,.52,z),hy=-.84-.05*Math.sin(Math.PI*k),a=lerp(-117,-63,z)*Math.PI/180;const ham=()=>{g.save();g.scale(SZ,SZ);tf(hx-(.66+MLN)*Math.cos(a),hy-(.66+MLN)*Math.sin(a),1,()=>mallet(.66),a);g.restore()};
       ham();inPx(()=>drawBack(0,0,SZ*u,{q,tool:'none',free:1,L:[-.12+hx*.2,-.5],R:[.12+hx*.2,-.5]}));g.save();g.beginPath();g.rect(-3,-4,6,4-.6*SZ);g.clip();ham();g.restore()}
     else{const o=manO();if(ME.lamp>0||ME.smk>0){const M0=LMP.m;o.lm=(m,x,y)=>{const I=M0.inverse().multiply(m);LMP.x=I.a*x+I.c*y+I.e;LMP.y=I.b*x+I.d*y+I.f;LMP.a=Math.atan2(I.b,I.a)}}if(S.st==='fall'||S.st==='gal'){o.lm=(m,x,y)=>{TT.lm=[m,x,y]}}inPx(()=>drawDwarf(0,0,SCF()*u,o));ME.tip=o.tip}g.restore()},

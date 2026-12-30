@@ -4,7 +4,9 @@ Written on 25 December 2026, after going through the whole chat request by reque
 
 The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that nothing falls out of it.
 
-## His newest words (26 December)
+## His newest words (26 and 30 December)
+
+- **"If you describe every detail of the animation and the gameplay on a page, all of it has to read as sensible and logical, and nothing may sound strange, without a point, unrelated or without a purpose"** (30 December, about 12:12 UTC, Hebrew, word for word in `ON_PAPER.md`). The page of the opening stands there and was read by five people who don't know the game; what they marked is changed step by step. **Open:** why he leaves the giant and why he comes back (next), then the page of the whole game after the opening.
 
 - **Deepshift Start** (about 15:10 UTC, word for word in `START.md`): every time he opens it the whole animation of the beginning, and after it the showing of all the game's mechanics, tutorial and all, as somebody sees it who installs the game from the App Store for the first time. The opening and the way into the game stand; of the mechanics and the houses, which come one after another, two stand: the Forge (29 December) and Potions & Spells (30 December); **the other houses are open.**
 - **One link that shows the whole** (about 16:15 UTC, Hebrew: not only short separate pieces behind separate links): from 26 December, evening, that is Deepshift V3, the whole game from the first moment. Pages with only one new thing stay for what is new.
@@ -12,7 +14,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 - **Deepshift V3** (about 15:10 UTC, `V3.md`): a version like v2 with only the tycoon mechanic taken out. It stands since the evening of 26 December and can be played from beginning to end. The same evening strangers judged each of its features (necessary, only there, forced? does the build matter?) and, in three rounds, its two new animations, which were drawn again after what they said; all of it stands in `V3.md`. Open: what they call forced waits for Daniel's word, because he said "that's all".
 - **All animations of the game** judged by others, from the point of view of a human being who sees them for the first time.
 
-- **"All the animations have to not just look good but also make sense"** (26 December, about 14:40 UTC, typed): every animation is asked for its sense, the opening's first (list in `START.md`; its garden and the fall are repaired since 30 December, the landing, the wall and the great view are not yet), then the rest of the game. People who have never seen them say what happens and why; what they cannot say, or what has no cause, is changed. (The rule stands in CLAUDE.md.)
+- **"All the animations have to not just look good but also make sense"** (26 December, about 14:40 UTC, typed): every animation is asked for its sense, the opening's first (list in `START.md`; all of it is repaired since 30 December but for the end of the great view: why he leaves, and why he comes back), then the rest of the game. People who have never seen them say what happens and why; what they cannot say, or what has no cause, is changed. (The rule stands in CLAUDE.md.)
 
 ## The opening (26 December, `V2_OPENING.md`): the heart of Deepshift Start
 

@@ -26,7 +26,7 @@ const LOOK=`JSON.stringify({size:[SW,SH,K,OLW,U,GY,dpr],scene,room:room&&room.k,
       // the way up, once in full and once cut short by a touch
       const ride=async skip=>{await p.goto(url+'?test&go=lift');await p.waitForFunction(()=>window.__op&&__op.X('GA.ph')==='v',null,{timeout:name==='computer'?90000:30000});/* the big screen is slow without a graphics card, slower still beside other checks */
         await p.evaluate(()=>{window.__said=[];const b=document.getElementById('tst');if(b)b.remove();const f=()=>{requestAnimationFrame(f);if(window.OPENING===0){const s=__op.X('room?room.say:""');if(s&&__said[__said.length-1]!==s)__said.push(s)}};f()});const o=await till('LF.ph==="o"&&LF.t>.9',30);if(!skip){say(o,name,'the lift comes down and opens its gate');
-          await X('A.p.x=lfX()-.62;A.p.face=1;1');await hold('fst','KeyJ');await w(60);await let_('KeyJ');await w(700);say(await X('LF.ph==="o"&&A.p.hp===A.p.max&&(A.p.hp>0)'),name,'a blow at the cage: it stands there still, and he is unharmed');
+          await X('A.p.x=lfX()-1.2;A.p.face=1;1');await hold('fst','KeyJ');await w(60);await let_('KeyJ');await w(700);say(await X('LF.ph==="o"&&A.p.hp===A.p.max&&(A.p.hp>0)'),name,'a blow at the cage: it stands there still, and he is unharmed');
           await X('A.p.x=lfX()-2.2;A.p.face=1;1');await w(1500);say(await X('LF.ph==="o"'),name,'it waits for him as long as he stands somewhere else')}
         else await X('A.p.x=lfX()-2.2;A.p.face=1;1');
         await hold('mvR','KeyD');await till('A.p.x>lfX()-.2',6);await let_('KeyD');const i=await till('LF.ph==="i"||LF.ph==="u"',4);if(!skip)say(i,name,'he stops before it and steps in');
@@ -39,7 +39,7 @@ const LOOK=`JSON.stringify({size:[SW,SH,K,OLW,U,GY,dpr],scene,room:room&&room.k,
         say(!df.length&&y.title==='Deepshift Start',name,where+': the very same as in a new game without the opening',df.join(' || ').slice(0,700))};
       const a=await ride(0);say(a[0],name,`it takes him up into the dark, and the game begins (${a[1].toFixed(1)} s from the ground)`);
       await cmp('the lift house',1500);
-      if(name==='upright'||name==='lying'||part){await p.waitForFunction(()=>__said.length>2,null,{timeout:16000}).catch(()=>0);const d=await p.evaluate(()=>__said);say(d.length===3&&/bang/.test(d[0])&&/rope/.test(d[1])&&/brass 1/.test(d[2]),name,'the lift man says three things, one after another',d.join(' / '))}
+      if(name==='upright'||name==='lying'||part){await p.waitForFunction(()=>__said.length>2,null,{timeout:16000}).catch(()=>0);const d=await p.evaluate(()=>__said);say(d.length===3&&/bell/.test(d[0])&&/rope/.test(d[1])&&/brass 1/.test(d[2]),name,'the lift man says three things, one after another',d.join(' / '))}
       // the brass 1, and down he goes
       const P1=await X('(()=>{const L=liftLay(U,GY),z=L.ts,b=room.fbox;return [b.x+12+z/2,b.y+12+Math.max(22,.4*z)-4+L.rp*.6]})()');
       if(P1){await tap(P1[0],P1[1]);const m=await till('scene==="mine"&&F&&F.D===1&&!TRP',14);say(m,name,'the brass 1 takes him down to floor 1');await q.evaluate(()=>__t.X('liftGo(1);1'));await q.waitForFunction(()=>__t.X('scene==="mine"&&!!F&&!TRP'),null,{timeout:15000});

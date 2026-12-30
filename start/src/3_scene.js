@@ -144,10 +144,10 @@ const PARTS={
     if(at(.4)){up(GR[3],1.35);PO.v=17;sfx('pop',1,.82);sfx('knk',.5,.8,.12);shake(.05);ME.cv=-2.8;start_(3.2);PO.pv=[-5,-5.5];henUp(.55)}
     if(ME.wr>0)ME.wr-=dt;if(BL||CH)return;ME.st='wide';ME.lk=[.4,-1];to(ME,'hd',-.26,9);if(QU&&t>.62&&ME.gd>.035&&!stuck()){QU=0;strike(0);return}
     // he is driven in like a nail, up to his beard: then somebody below has had enough
-    // (the afternoon goes by, he nods off and the hen with him; three knocks from below wake him, each lifts him by a hand's breadth; the fourth throws him out, and a touch calls it at once)
-    if(stuck()&&!ME.y){const w=t-S.dg,K=2.12,z=ease(clamp((w-.62)/.45,0,1))*(w<K?1:0),br=Math.sin((w-.9)*4.6);
-      if(w<K){ME.lk=[.4,-1];ME.st=w<.62?'wide':w<.8?'open':'blink';to(ME,'hd',w<.62?-.26:lerp(.0,.3,z)+.05*z*br,w<.62?9:6);ME.sq+=.012*z*br;HN.N=[.02*z,.1*z,.42*z];HN.still=1;HN.nap=z;if(z>.4)HN.eye=0;if(at(S.dg+1.1))sfx('kinS',.4,1.35);if(at(S.dg+1.2)||at(S.dg+1.78))for(let i=0;i<2;i++)puff(ME.x+.52+.05*i,-.04,.5+.25*i,-.12,.055+.03*i,.5,.05*i)}
-      else{HN.nap=0;ME.st='wide';ME.lk=[.1,1];to(ME,'hd',.16,18)}
+    // (three times he tries to get out by himself, and each time he sinks back; the hen looks on, and the afternoon goes by. He is sitting in the very hole they need down there: three knocks from below, each lifts him by a hand's breadth, the fourth throws him out, and a touch calls it at once)
+    if(stuck()&&!ME.y){const w=t-S.dg,K=2.12,tg=x=>w>x&&w<x+.42?Math.sin(Math.PI*Math.min(1,(w-x)/.42)**.7):0,z=Math.max(tg(.5),tg(1.02),tg(1.54));
+      if(w<K){ME.lk=z>.05?null:w<.5?[.4,-1]:[-.5,.6];ME.st=w<.5?'wide':z>.05?'squint':w>1.96?'blink':'open';to(ME,'hd',w<.5?-.26:z>.05?-.12:.1,w<.5?9:14);ME.shk=z>.35;if(ME.dw===undefined)ME.dw=ME.dig;ME.dig=ME.dw-.085*z;HN.N=[.05*z,.02+.06*z,.24+.2*z];HN.f=-1;HN.still=1;[.5,1.02,1.54].forEach((x,i)=>{if(at(S.dg+x)){sfx('crp',.45,.8+.06*i);sfx('stR',.3,.8);crumbs(MX,.1,4,.7);dustAt(MX,2,.5)}if(at(S.dg+x+.4)){sfx('thud',.22,.9);ME.sq=.07}});if(at(S.dg+1.98))for(let i=0;i<2;i++)puff(ME.x+.52+.05*i,-.04,.5+.25*i,-.12,.055+.03*i,.5,.05*i)}
+      else{ME.shk=0;if(ME.dw!==undefined){ME.dig=ME.dw;ME.dw=undefined}ME.st='wide';ME.lk=[.1,1];to(ME,'hd',.16,18)}
       [K,K+.46,K+.92].forEach((q,i)=>{if(at(S.dg+q)){sfx('kn',.6+.12*i,1.05-.04*i);ME.dg=ME.dig-.17;ME.sq=-.12;ME.cv=-1.6-.35*i;crumbs(MX,.1,7+2*i,1.1+.2*i);dustAt(MX,3+i,.7);shake(.022+.007*i);PO.pv=[-1.5,-1.7];hHop(1.1);HN.N=[.06,.12,.3];HN.still=1}});if(ME.dg!==undefined&&w>K-.05)ME.dig+=(ME.dg-ME.dig)*Math.min(1,dt*30);if(at(S.dg+K+1.42)){out();return}}
     if(t>3.4&&(t-3.4)%2.6<dt){PO.lv+=5;sfx('crp',.4);HN.N=[.06,.1,.2];HN.still=.8}},
   great(dt){const t=S.t,G=S.gr,C=clipOf(1.6),W=windP(C,.3);
@@ -259,8 +259,8 @@ const rise=(a,b,h0,h1)=>{if(S.t>=a&&S.t<=b+.05){PO.h=PO.to=lerp(h0,h1,ease(pt(a,
 };
 /* ---- taller than he is. A quick blow drives nobody in but himself ---- */
 const tower=p=>{sfx('pst',1,1.2);sfx('knk',.35,.8,.03);PO.lv+=p?6.5:4.2;/* it gives by a hand and comes straight back up: somebody holds against it */PO.v=p?-34:-27;PO.pv=[-2.6,-3];crumbs(0,.08,5,.9);dustAt(0,3,.7);S.dg=S.t;S.hits++;/* he sits in the ground until the evening */if(S.hits>2&&S.dB<3)hour(3,2.2)};
-const out=()=>{HN.nap=0;sfx('kn',1,.9);sfx('pop',.8,.7);S.pit=1;ME.dg=undefined;great(1);S.gr.plug={x:MX,y:.4,vy:0,a:.2}};
-const great=self=>{HN.nap=0;S.gr={y0:ME.y,P0:ME.P.slice(),c0:ME.coil,wait:self?1:0,go:0,hd:0,w:0};BL=null;CH=0;QU=0;ME.tool=1;sfx('swH',.7,.7);dustAt(MX,8,1.2);crumbs(MX,.1,self?14:5,1.4);shake(.03);ME.sq=-.14;go('great')};
+const out=()=>{HN.nap=0;ME.shk=0;ME.dw=undefined;sfx('kn',1,.9);sfx('pop',.8,.7);S.pit=1;ME.dg=undefined;great(1);S.gr.plug={x:MX,y:.4,vy:0,a:.2}};
+const great=self=>{HN.nap=0;ME.shk=0;ME.dw=undefined;S.gr={y0:ME.y,P0:ME.P.slice(),c0:ME.coil,wait:self?1:0,go:0,hd:0,w:0};BL=null;CH=0;QU=0;ME.tool=1;sfx('swH',.7,.7);dustAt(MX,8,1.2);crumbs(MX,.1,self?14:5,1.4);shake(.03);ME.sq=-.14;go('great')};
 // when the post hits a wall on its way down: the times of the recording (music-src/sfx/opening.py, 'fal')
 const FALL=[.24,.61,.93,1.23,1.5,1.74,1.96,2.16,2.35,2.53];
 const boom=()=>{S.Tb=S.T;shake(.15);FLS={t:-.03,k:2,y:0};PO.h=PO.to=-1;FP.on=1;FP.t=0;FP.h=0;breakOff();S.brk=1;S.panQ=0;sfx('pstB',1);sfx('stomp',.7,.6);sfx('fal',.85,1,.2);sfx('brk',.75,1,.05);sfx('flp',.7,1,.05);sfx('slid',.6,1,.35);ring();crumbs(0,.1,22,2.2);PO.pv=[-9,-9.5];hour(4,2.7);

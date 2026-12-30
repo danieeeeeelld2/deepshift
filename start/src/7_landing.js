@@ -6,18 +6,19 @@ const GSM=-9.95,GPT=.62,// (GPT: how long before he lands he goes through the bo
   // a piece of an old board, broken at both ends
   gBoard=i=>own('gbd'+i,[-.6,-.16,.6,.16],()=>{const p=PL(GBS[i],1);p.closePath();p._bb=[-.5,-.09,.5,.09];cel(p,['#7a5638','#6d4c33','#80603f','#74522f'][i],{sd:.035,lw:1,sc:'#4d3322'});g.save();g.clip(p);stk(SO([-.4,-.02,-.05,.0,.3,-.015]),.45,'#4d3322');stk(SO([-.2,.035,.05,.03,.22,.04]),.4,'#4d3322');g.restore()}),
   // the roof: what is left of it on both sides, and as long as nobody has come through, the broken boards that reach into the hole from both sides, with the light between them
+  gRofL=()=>{g.save();g.translate(GLX,GSM);const q=g.createLinearGradient(0,-1.1,0,1.1);[[0,0],[.22,.25],[.42,.86],[.5,1],[.58,.9],[.78,.3],[1,0]].forEach(([p,v])=>q.addColorStop(p,`!rgba(253,204,124,${v})`));g.fillStyle=q;g.fill(PL([-.5,-1.1,.5,-1.1,.86,-.6,.97,-.28,.99,1.1,-.99,1.1,-.97,-.28,-.86,-.6],1));g.restore()},
   gRoof=()=>{g.save();g.translate(GLX,GSM);const W=SW/u/GA.z/2+4,x0=GA.cx-GLX-W,x1=GA.cx-GLX+W;
     for(const[d,X,E]of[[-1,-x0,[.98,-.3,.86,-.2,.9,-.08,.8,.02,.88,.12,.86,.2,.97,.26,1.02,.36]],[1,x1,[1.0,-.31,.9,-.22,.95,-.1,.84,-.02,.9,.1,.87,.19,.99,.24,1.03,.36]]]){const p=new Path2D();p.moveTo(d*E[0],E[1]);for(let i=2;i<E.length;i+=2)p.lineTo(d*E[i],E[i+1]);for(let x=1.4;x<X+.7;x+=.7)p.lineTo(d*x,.3+.05*Math.sin(x*1.9)+.03*Math.sin(x*4.3+2));for(let x=X+.7;x>1.1;x-=.7)p.lineTo(d*x,-.3+.05*Math.sin(x*2.3+1)+.03*Math.sin(x*5.1));p.closePath();fl(p,'#1f130e')}
     putOwn(own('groof',[-2.6,-.5,2.6,.62],()=>{const w='#5a3f2a',o={sd:.05,sc:'#37241a',lw:1},L='#d99a52',P=(a,c)=>{const p=PL(a,1);p.closePath();const x=a.filter((v,i)=>!(i%2)),y=a.filter((v,i)=>i%2);p._bb=[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)];cel(p,c||w,o);return p};
       // the beam at the back of the hole: the earth above rests on it, and below it the shaft is narrower
-      P([-1.3,-.17,-.4,-.19,.5,-.165,1.3,-.18,1.3,.1,.4,.085,-.5,.11,-1.3,.09],'#4a3121');stk(SO([-.9,-.05,-.3,-.035,.2,-.06]),.45,'#33211a');stk(SO([.3,.03,.6,.02,.9,.035]),.45,'#33211a');
+      P([-1.3,-.17,-.86,-.19,-.6,-.3,-.66,-.17,-.52,-.13,-.64,-.03,-.58,.06,-.8,.1,-1.3,.09],'#4a3121');P([1.3,-.18,.92,-.17,.7,-.27,.74,-.14,.56,-.12,.68,.0,.62,.05,.8,.09,1.3,.1],'#4a3121');stk(SO([-1.2,-.05,-.95,-.035,-.74,-.08]),.45,'#33211a');stk(SO([.76,-.06,.95,.0,1.2,.02]),.45,'#33211a');
       // the boards that are left, broken off and bent down, then the beams they were nailed on
       P([-1.75,-.3,-1.0,-.27,-.78,-.16,-.6,.02,-.7,.03,-.66,.13,-.86,.03,-1.02,-.1,-1.75,-.14]);P([1.7,-.31,.98,-.28,.8,-.14,.7,.1,.79,.06,.82,.18,.95,.0,1.06,-.12,1.7,-.15],'#64472f');P([-1.6,.13,-1.02,.14,-.84,.24,-.9,.29,-.8,.38,-1.0,.33,-1.12,.27,-1.6,.27],'#4f3725');
       P([-2.6,-.16,-1.04,-.14,-.98,.0,-1.03,.17,-2.6,.16]);P([2.6,-.17,1.05,-.15,1.0,.02,1.06,.17,2.6,.15],'#543a26');stk(SO([-2.4,-.02,-1.8,.01,-1.3,-.02]),.5,'#37241a');stk(SO([1.3,.0,1.8,-.03,2.4,.01]),.5,'#37241a');
       for(const[x,y]of[[-1.3,-.2],[1.28,-.21]]){fl(CIR(x,y,.034),OUT);fl(CIR(x-.008,y-.01,.017),'#8d8478')}
       // the light is below: every lower edge has some of it
-      for(const l of[[-.98,.085,-.5,.095,.4,.075,.98,.08],[-1.02,.145,-1.4,.14,-2.0,.14],[1.06,.145,1.5,.135,2.1,.13],[-.86,-.0,-.98,-.1,-1.1,-.15],[.84,.13,.95,-.03,1.05,-.13]])stk(PL(l),1.1,L)}));
-    if(!GA.rb)for(const[x,y,a,s,i]of[[-.8,-.24,-.1,.92,0],[.86,-.2,.13,-.84,3],[-.86,-.02,.06,.8,2],[.84,.03,-.05,-.9,1],[-.82,.2,.1,.95,3],[.88,.24,.02,-.8,2]]){g.save();g.translate(x,y);g.rotate(a);g.scale(s,Math.abs(s)>.9?1.25:1.35);putOwn(gBoard(i));g.restore()}
+      for(const l of[[-1.02,.145,-1.4,.14,-2.0,.14],[1.06,.145,1.5,.135,2.1,.13],[-.86,-.0,-.98,-.1,-1.1,-.15],[.84,.13,.95,-.03,1.05,-.13]])stk(PL(l),1.1,L)}));
+    if(!GA.rb)for(const[x,y,a,s,i]of[[-.8,-.36,-.46,.8,0],[.84,-.34,.52,-.74,3],[-.84,-.1,-.24,.72,2],[.86,-.06,.3,-.78,1],[-.88,.16,-.1,.66,3],[.92,.2,.14,-.6,2]]){g.save();g.translate(x,y);g.rotate(a);g.scale(s,Math.abs(s)>.9?1.25:1.35);putOwn(gBoard(i));g.restore()}
     g.restore()},
   // the outline of the hollow, its shaft open at the top (the roof is drawn over that)
   GCUP=SO(CAVE.map((v,i)=>i%2&&v<-9.5&&CAVE[i-1]<4?v-3:v)),
@@ -29,34 +30,60 @@ const GSM=-9.95,GPT=.62,// (GPT: how long before he lands he goes through the bo
     g.globalAlpha*=Math.min(1,a*1.15);g.translate(GLX,y0);putOwn(own('gclaw',[-.8,0,.8,5.1],()=>{const R=mulb(41);for(const[x,y,l,b,n]of[[-.2,.5,.7,.16,4],[.34,1.05,.62,-.2,3],[-.36,1.75,.74,.1,4],[.2,2.35,.66,-.14,4],[-.24,3.15,.6,.2,3],[.3,3.7,.7,-.1,4]])for(let i=0;i<n;i++){const o=i-(n-1)/2,X=x+o*.105+(R()-.5)*.03,L=l*(1-.2*Math.abs(o-.3)+(R()-.5)*.16),Y=y+.05*o*Math.sign(b)+(R()-.5)*.08,P=[X,Y,X+b*.34,Y+L*.34,X+b*.8,Y+L*.72,X+b,Y+L];stk(SO(P),.9,'#8f4f26');stk(SO(P.map((v,j)=>j%2?v+.008:v+.017)),.45,'#f2b978')}}));g.restore()},
   /* the light down here is a lantern. Whoever pushed the pole up has it standing beside the heap: it shines up the shaft, and it throws the shadow of whoever bends over it. When he comes down on the heap it hops, falls over, comes to lie before the post, and goes out; that is why it is dark here from then on.
      lnF: how well it burns; lnA: where it is and how far it has fallen over */
-  LNX=3.06,LNR=5.4,lnF=()=>{const t=GA.rt;if(GA.ph!=='l')return 0;return t<.05?1:t<LNO?lerp(1,.35,(t-.05)/(LNO-.05))*(.72+.28*Math.sin(t*61)*Math.sin(t*23)):0},LNO=.7,
-  lnA=()=>{const t=GA.ph==='l'?GA.rt:9,h=t>0&&t<.24?.2*Math.sin(Math.PI*t/.24):0,k=clamp((t-.12)/.3,0,1);return[LNX+.03*ease(clamp((t-.1)/.5,0,1)),GLY+.07-h,1.62*k*k+(t>.42?.1*Math.sin((t-.42)*22)*Math.exp(-(t-.42)*7):0)]},
-  gLant=()=>{const[x,y,a]=lnA(),f=lnF(),s=1.12,t0=GA.rt;gShade(x+.1,GLY+.0,.3,.4);if(f>0){g.save();g.globalCompositeOperation='screen';const X=x+.2*Math.sin(a),Y=y-.22,q=g.createRadialGradient(X,Y,0,X,Y,LNR);[[0,.86],[.05,.62],[.16,.42],[.34,.28],[.58,.14],[.8,.05],[1,0]].forEach(([p,v])=>q.addColorStop(p,`!rgba(255,178,92,${v*f})`));g.clip(GCLO);g.fillStyle=q;g.fillRect(X-LNR,Y-LNR,LNR*2,LNR+.8);g.restore()}
-    // it turns over the lower edge of its foot
-    g.save();g.translate(x+.12*s,y);g.rotate(a);g.translate(-.12*s,-.38*s);if(f>0)putOwn(own('glan1',[-.2,-.16,.2,.42],()=>lantern(0,0,1,1),s));else putOwn(tone(HXf('#7d6864'),0,()=>own('glan0',[-.2,-.16,.2,.42],()=>lantern(0,0,1))));g.restore();
+  LNX=3.585,LNR=5.4,LNH=-1.5,LNF=.46,// (LNH: how high it hangs, LNF: when it comes off its nail)
+  lnF=()=>{const t=GA.rt;if(GA.ph!=='l')return 0;return t<.05?1:t<LNF?1-.45*Math.max(0,Math.sin(t*34))*Math.exp(-t*2):t<LNO?.8+.2*Math.sin(t*61):t<LNO+.16?(Math.sin((t-LNO)*70)>0?.5:.08):0},LNO=.93,
+  lnA=()=>{const t=GA.ph==='l'?GA.rt:9,q=clamp((t-LNF)/(LNO-LNF),0,1),y1=GLY+.09,sw=t>0&&t<LNF?.55*Math.sin(t*15)*Math.exp(-t*1.2):0;return[LNX-.1*q,t<LNF?LNH:lerp(LNH,y1,q*q),t<LNF?sw:-1.62*q+(t>LNO?.12*Math.sin((t-LNO)*24)*Math.exp(-(t-LNO)*8):0),t<LNF?0:1]},
+  gLant=l=>{const[x,y,a,o]=lnA(),f=lnF(),s=1.12,t0=GA.rt;if(!l)gShade(x+.02,GLY+.03,.3,o?.4:.14);if(l&&f>0){g.save();g.globalCompositeOperation='screen';const X=x,Y=y,q=g.createRadialGradient(X,Y,0,X,Y,LNR);[[0,.8],[.05,.5],[.14,.32],[.3,.22],[.54,.13],[.8,.05],[1,0]].forEach(([p,v])=>q.addColorStop(p,`!rgba(255,178,92,${v*f})`));g.clip(GCLO);g.fillStyle=q;g.fillRect(X-LNR,Y-LNR,LNR*2,LNR*2);g.restore()}if(l)return;
+    // the nail in the post on which it hangs: it swings about that, and comes off it with the blow
+    fl(PL([LNX-.075,LNH-.2,LNX+.17,LNH-.175,LNX+.17,LNH-.145,LNX-.06,LNH-.168,LNX-.085,LNH-.24,LNX-.105,LNH-.235],1),OUT);
+    g.save();if(!o){g.translate(x,y-.17);g.rotate(a);g.translate(0,.17)}else{g.translate(x,y);g.rotate(a);g.translate(0,-.12*s)}g.scale(s/1.0001,s/1.0001);if(f>0)putOwn(own('glan1',[-.2,-.16,.2,.42],()=>lantern(0,0,1,1)));else putOwn(tone(HXf('#7d6864'),0,()=>own('glan0',[-.2,-.16,.2,.42],()=>lantern(0,0,1))));g.restore();
     // the wick smokes for a moment when it has gone out
-    const w=GA.ph==='l'&&t0>LNO?ease(clamp((t0-LNO)/.25,0,1))*(1-ease(clamp((t0-LNO-1)/1.1,0,1))):0;if(w>.03){g.save();g.translate(x+.36,y-.24);g.scale(1/U,1/U);smokeThread(0,0,.62*w,GA.T);g.restore()}},
+    const w=GA.ph==='l'&&t0>LNO?ease(clamp((t0-LNO)/.25,0,1))*(1-ease(clamp((t0-LNO-1)/1.1,0,1))):0;if(w>.03){g.save();g.translate(x-.14,y-.14);g.scale(1/U,1/U);smokeThread(0,0,.62*w,GA.T);g.restore()}},
   // what came down here before him: the post, and the umbrella with which he was pulled. They stick in the heap or lie beside it
   gPole=()=>putOwn(tone(HXf('#a58d88'),0,()=>own('gpole',[.4,-1.75,2.6,.45],()=>{const k=GSC/SZ,at=(x,y,a,f)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);f();g.restore()};
     at(1.98,.12,-.5,()=>{g.translate(0,-1.75);post(0,1.9,1.9,0);bind(-.012,1.2,.3,'#d8c7a4',3)});at(1.74,.02,-.8,()=>{g.scale(1,-1);brolly(0,-.55)})}))),
+  /* how the pole was pushed up: a long plank over a stone. In the tin cup nailed to its short end stood the pole, and on its long end jumped whoever sent it up. Now the handle of his pickaxe comes down in that very cup, and whoever stands on the long end flies up.
+     gSl: how the plank slopes (down on the right as long as somebody stands there, up as long as he presses on the cup); gPY: how high its top is at a place */
+  LVX=3.16,LVY=-.46,gSl=()=>{const G=GA,t=G.ph==='l'?G.rt:99,a=.342,b=-.29;if(t<0||G.ph==='l'&&G.lp==='f')return a;const q=(t-GLT.r-.12)/.34;if(q>0){const k=Math.min(1,q);return q<1?lerp(b,a,k*k):a-.1*Math.abs(Math.sin((q-1)*5))*Math.exp(-(q-1)*3)}
+    return lerp(a,b,clamp((G.y-GY1)/GRM,0,1))+(t>TRA?.075*Math.sin((t-TRA)*26)*Math.exp(-(t-TRA)*7):0)-(t>TRU?.06*Math.sin((t-TRU)*24)*Math.exp(-(t-TRU)*7):0)},
+  gPY=x=>LVY+(x-LVX)*gSl()-.05,
+  gLev=k=>{const G=GA,s=gSl(),M=HXf('#b7a09a');if(!k){gShade(LVX,GLY-.1,.42,.35);putOwn(tone(M,0,()=>own('glst',[2.8,-.62,3.5,.12],()=>{const p=PL([2.93,.02,2.96,-.2,3.05,-.4,3.14,-.46,3.24,-.43,3.36,-.26,3.41,-.04,3.36,.04,3.1,.06],1);p.closePath();p._bb=[2.92,-.46,3.41,.06];cel(p,'#86766e',{sd:.05,lw:1,sc:'#5c4e4c'});g.save();g.clip(p);stk(SO([3.05,-.4,3.12,-.3,3.23,-.27,3.36,-.26]),.5,'#5c4e4c');stk(PL([3.12,-.3,3.1,-.16,3.13,-.06],1),.5,'#5c4e4c');g.restore()})))}
+    g.save();g.translate(LVX,LVY);g.rotate(Math.atan(s));
+    if(!k)putOwn(tone(M,0,()=>own('glev',[-.95,-.3,2.1,.16],()=>{const p=PL([-.86,-.05,-.3,-.058,.5,-.046,1.3,-.055,1.86,-.05,1.93,-.045,1.88,-.012,1.95,.012,1.87,.034,1.9,.052,1.2,.047,.4,.055,-.4,.046,-.88,.05],1);p.closePath();p._bb=[-.88,-.058,1.95,.055];cel(p,'#93704e',{sd:.03,lw:1,sc:'#61452f'});g.save();g.clip(p);stk(SO([-.5,.012,.0,-.004,.42,.014]),.5,'#61452f');stk(SO([.78,-.012,1.2,.006,1.62,-.006]),.5,'#61452f');stk(SO([1.9,.02,1.72,.012,1.6,.022]),.5,'#61452f');fl(EL(.62,.0,.045,.016),'#61452f');g.restore();
+      // the back of the cup
+      cel(EL(-.66,-.235,.115,.03),'#3e444c',{sd:0,lw:.9})})));
+    else putOwn(tone(M,0,()=>own('glcu',[-.95,-.3,-.35,.1],()=>{const p=cornerP([-.775,-.232,'c',-.75,-.1,-.735,-.05,-.585,-.05,-.57,-.1,-.545,-.232,'c',-.6,-.2,-.72,-.2,-.775,-.232,'c']);p._bb=[-.78,-.235,-.54,-.05];cel(p,'#7d868f',{sd:.05,lw:.95,sc:'#545b66'});g.save();g.clip(p);stk(SO([-.735,-.19,-.72,-.12,-.712,-.07]),.7,'#a9b1b8');g.restore();stk(SO([-.775,-.232,-.72,-.2,-.6,-.2,-.545,-.232]),.8,OUT)})));
+    g.restore();if(!k&&!(G.ph==='l'&&(G.lp==='r'||G.lp==='o')))gLev(1)},
+  /* stones that lie loose inside the heap, behind the others. The saucepan that bangs twice against the edge of the hole shakes one of them down: it drops into that very hole and shuts it, before he can go after whoever has just slipped through.
+     GLS: [which stone it is drawn like, where it lies and how it is turned, which stones hold it, and where it comes to rest]; TPG: when it lets go; gLsF: how long it falls */
+  GLS=[[64,5.5,-2.62,.8,[39,55,66,74,75],6.03,-1.08,3.24],[70,5.68,-2.66,2.2,[]],[57,4.8,-.31,3.3,[52,66,68,75]]],TPG=3.0,gLsF=.42,
+  gLsA=j=>{const q=GLS[j],t=GA.rt-TPG;if(j||t<=0)return q.slice(1,4);const k=Math.min(1,t/gLsF),w=t>gLsF?t-gLsF:0;return[lerp(q[1],q[5],k),lerp(q[2],q[6],k*k)-(w?.05*Math.abs(Math.sin(w*17))*Math.exp(-w*9):0),lerp(q[3],q[7],k)+(w?.09*Math.sin(w*24)*Math.exp(-w*8):0)]},
+  gLoose=()=>{if(GA.go2)return;GLS.forEach((q,j)=>{if(GA.plo>>j&1)return;const[x,y,a]=gLsA(j),h=hAt(q[0]);g.save();g.translate(x,y);g.rotate(a);g.drawImage(h[0],h[1],h[2],h[3],h[4],-h[7]/2,-h[8]/2,h[7],h[8]);g.restore()})},
+  // whatever held it is gone: it goes out backwards like the rest
+  gLsGo=j=>{const[x,y,a]=gLsA(j),h=hAt(GLS[j][0]),cx=h[5]+h[7]/2,cy=h[6]+h[8]/2;GPI.push({q:h,p:null,cx,cy,x:x-cx,y:y-cy,y0:-cy,vx:rand(-.2,.2),vy:-rand(.3,.8),a,va:rand(-1.5,1.5),s:1,b:.3,t:0})},
+  gLsStep=dt=>{const G=GA,t=G.rt,d=x=>t>=x&&t-dt<x;if(d(TPG-.02))sfx('crk',.4,1.1);if(d(TPG+gLsF)){sfx('stomp',.55,1.15);sfx('thud',.5,.8);shake(.035);G.hsh=Math.max(G.hsh,.8);gDust(5.95,-1.0,5,1,3);gChips(6.0,-.9,5,.9)}
+    GLS.forEach((q,j)=>{if(!(G.plo>>j&1)&&(j||t>TPG+gLsF)&&(G.go2||q[4].some(i=>GH.st[i]===2))){G.plo|=1<<j;gLsGo(j)}})},
   // he goes through the boards
   gBreak=()=>{const G=GA;G.rb=1;sfx('brk',.8,.8);sfx('crack',.6,.8);sfx('slip',.4,.9);shake(.05);for(let i=0;i<4;i++)GBD.push({i,x:GLX+[.32,-.5,.42,-.28][i],y:GSM+[0,.1,.2,-.1][i],vx:[0,-.2,.1,.15][i],vy:[-4.5,2.2,3.6,.4][i],a:rand(-.4,.4),va:[7,-6,8,-9][i],n:0,s:[1,.95,1.05,.8][i],fl:GLY+[.0,.12,.2,.04][i],l:i?0:1});for(let i=0;i<9;i++)BITS.push({k:'c',i:(Math.random()*6)|0,x:GLX+rand(-.6,.6),y:GSM+rand(-.2,.3),vx:rand(-1,1),vy:rand(-2,3),r:1,a:rand(0,6),va:rand(-9,9),g:9.5,fl:rand(.1,.34),t:0,T:rand(1.8,2.6)})},
   gBoards=dt=>{const G=GA;for(const q of GBD){if(q.n>3)continue;
       // the last one: it strikes the edge of the shaft, turns over in the air and comes down on a saucepan
-      if(q.l===1){const t=G.rt+G.tb,D=1.08+G.tb,k=t/D,yy=lerp(GSM,-.8,0)+q.v0*t+.5*GG*t*t;q.a+=q.va*dt;q.y=yy;const e=D-.33;if(t<e)q.x=lerp(GLX+.32,3.12,t/e);else{if(t-dt<e){sfx('tock',.4,.8);q.va=-9}q.x=lerp(3.12,4.62,(t-e)/.33)}if(G.rt>=1.08){q.l=2;q.y=-.86;q.vx=-1.1;q.vy=-2.6;q.va=-8;q.a=0;gBonk()}continue}
+      if(q.l===1){const w=G.rt;if(w<TCP){const t=w+G.tb,T=TCP+G.tb;q.a=q.va*(t-T);q.y=GSM+q.v0*t+.5*GG*t*t;q.x=lerp(GLX+.32,GLX+.22,clamp(t/T,0,1))}else{const t=w-TCP,D=TBK-TCP,vy=(YPN-YCP-.5*GG*D*D)/D;if(!q.cp){q.cp=1;sfx('tock',.75,.9);sfx('hurt',.22,1.1);shake(.01)}q.x=lerp(GLX+.22,4.78,t/D);q.y=YCP+vy*t+.5*GG*t*t;q.a=TAU*t/D}if(w>=TBK){q.l=2;q.y=YPN;q.vx=-.75;q.vy=.4;q.va=-7;q.a=0;q.fl=GLY+.16;gBonk()}continue}
       q.vy+=GG*.9*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.va*dt;const w=q.y<-5?1.95:.95,W=q.y<-5?3.1:q.l?4.4:3.6;if(q.x<w||q.x>W){q.x=clamp(q.x,w,W);q.vx*=-.5;q.va*=-.7}
       if(q.y>q.fl-.05&&q.vy>0){q.n++;const v=q.vy;q.y=q.fl-.05;sfx('tock',Math.min(.5,.07*v),rand(.75,1.1));if(v>1.6&&q.n<3){q.vy=-v*.26;q.vx=(q.vx||.2)*.6+rand(-.4,.4);q.va*=.5;gDust(q.x,q.fl,1,.5)}else{q.n=9;q.vy=q.vx=0;q.a=Math.round(q.a/Math.PI)*Math.PI+rand(-.09,.09)}}}},
-  gBonk=()=>{const R=GA.R;sfx('dpot',.95,.85);sfx('ratD',.4,1.4);R.pv=0;R.bk=1;R.sq=.24;shake(.014)};
+  // TRA: whoever flew up comes down on the plank again; TCP: the board strikes his cap; TBK: the saucepan; TRU: it runs. YCP, YPN: how high the cap and the saucepan are
+  TRA=.98,TCP=1.24,TBK=1.56,TRU=1.62,YCP=-2.72,YPN=-2.14,gBonk=()=>{const R=GA.R;sfx('dpot',.95,.85);sfx('ratD',.4,1.4);R.pv=0;R.bk=1;R.sq=.24;shake(.014)};
 /* ---- whoever stands there and looks up: its fright. rt: seconds since he landed. The blow lifts it and its saucepan off the ground, and the two of them stare at each other. Then the last board comes down on it, the saucepan is over its eyes, and blind as it is it runs for the hole and into its edge, twice ---- */
-const GRT=[[-9,4.9],[1.12,4.9],[1.17,4.78],[1.25,5.03],[1.31,5.06],[1.44,5.7],[1.66,6.6]],
-  potIn=()=>{Object.assign(GA.R={},{x:4.9,v:0,f:-1,fw:1,walk:0,wd:0,lu:0,sq:0,hd:1,sn:0,h:0,pa:0,px:0,py:0,pf:0,rl:-1,po:null,in:0,H:[],to:null,sl:0,kn:null,pend:0,tp:-9,idle:0,ans:0,dr:0,p0:0,bl:0,bk:0})},
-  potRun=dt=>{const R=GA.R,t=GA.rt,d=x=>t>=x&&t-dt<x,x0=R.x,E=(a,b)=>ease(clamp((t-a)/(b-a),0,1));if(GA.ph==='l'){if(d(.42)){sfx('dpot',.4,1.9);sfx('tock',.35,1.5)}if(d(LNO))sfx('slid',.12,2)}R.x=kf_(GRT.map(([a,b])=>[a,[b]]),t)[0]+(t>.4&&t<1.08?.004*Math.sin(t*70):0);R.walk+=Math.abs(R.x-x0)*stepsPer({k:'rat',sc:RZ},4);
+const GRT=[[-9,4.92],[TRU,4.92],[1.7,4.78],[1.82,5.1],[1.9,5.36],[1.95,5.4],[2.01,5.34],[2.08,5.46],[2.13,5.49],[2.24,5.95],[2.46,6.8]],
+  // how high the ground is on which it stands: the plank, the stone beside it, and behind the wall the ground there
+  ratGr=(t,x)=>{const y0=gPY(Math.min(x,5.06));if(t<1.82)return y0;if(t<1.92){const k=(t-1.82)/.1;return lerp(y0,-.76,k)-.16*Math.sin(Math.PI*k)}if(t<2.22)return -.76;const k=clamp((t-2.22)/.3,0,1);return lerp(-.76,GLY-.25,k*k)},
+  potIn=()=>{Object.assign(GA.R={},{x:4.92,lx:.34,gy:GLY+.02,dl:0,go:0,out:0,gone:0,want:-1,v:0,f:-1,fw:1,walk:0,wd:0,lu:0,sq:0,hd:1,sn:0,h:0,pa:0,px:0,py:0,pf:0,rl:-1,po:null,in:0,H:[],to:null,sl:0,kn:null,pend:0,tp:-9,idle:0,ans:0,dr:0,p0:0,bl:0,bk:0})},
+  potRun=dt=>{const R=GA.R,t=GA.rt,d=x=>t>=x&&t-dt<x,x0=R.x,E=(a,b)=>ease(clamp((t-a)/(b-a),0,1));R.x=kf_(GRT.map(([a,b])=>[a,[b]]),t)[0]+(t>TRA&&t<TBK?.004*Math.sin(t*70):0);R.walk+=Math.abs(R.x-x0)*stepsPer({k:'rat',sc:RZ},4);
     // it looks up into the shaft from where the noise comes, sees what is coming, and ducks; then its head stays where he stands on his handle
-    R.hd=t<-.3?1:t<.05?lerp(1,.1,E(-.3,-.05)):t<1.08?lerp(.1,.62,E(.3,.5))+.25*E(1.0,1.08):0;R.sq=t<0?.16*E(-.24,-.04):R.sq*Math.exp(-dt*9);R.h=t>0&&t<.27?.24*Math.sin(Math.PI*t/.27):t>1.1&&t<1.24?.12*Math.sin(Math.PI*(t-1.1)/.14):0;
-    if(d(0)){R.sq=0;R.pv=5}if(d(.27))R.sq=.14;
-    R.py=t>.02&&t<.44?-.42*Math.sin(Math.PI*(t-.02)/.42):R.bk?lerp(.075,0,E(1.56,1.68)):0;if(d(.44)){sfx('tock',.4,1.2);sfx('dpot',.22,1.3);R.pv=4;R.p0=-.34}
-    R.bl=t>.8&&t<.9?1:0;
-    R.fw=t>1.12&&t<1.2?Math.max(.12,Math.abs(1-2*(t-1.12)/.08)):1;R.f=t<1.16?-1:1;R.px=-.075*E(.3,.44)*(1-E(1.02,1.08));if(R.bk||t>1.2)R.p0=0;R.gp=.34*E(.42,.52)*(1-E(1.06,1.1));
-    for(const x of[1.34,1.52])if(d(x)){sfx('dpot',x>1.4?.7:.95,x>1.4?1.2:1);R.pv=x>1.4?7:10;R.sq=.16;shake(.012);gDust(5.3,-.86,2,.6);gChips(5.3,-.86,2,.6)}if(d(1.62))sfx('pop',.5,.9);
-    R.pv=(R.pv||0)+(-190*(R.pa-R.p0+(t>1.5&&t<1.64?.4:0))-9*(R.pv||0))*dt;R.pa=clamp(R.pa+R.pv*dt,-.9,.6);
-    if(t>1.34&&t<1.62)R.walk+=24*dt;R.in=t>1.34?1:0;if(t>1.95&&GA.ph==='p'){R.ph='c';R.v=0;R.in=2;R.py=0;R.bk=0;R.bl=0}};
+    R.hd=t<-.3?1:t<.05?lerp(1,.1,E(-.3,-.05)):t<TBK?lerp(.1,.45,E(.3,.5)):0;R.sq=t<0?.16*E(-.24,-.04):R.sq*Math.exp(-dt*9);R.gy=ratGr(t,R.x);{const Y=GLY+.02-8.1*t+6.75*t*t;R.h=t>0&&t<TRA?Math.max(0,R.gy-Y):t>TRU&&t<TRU+.16?.14*Math.sin(Math.PI*(t-TRU)/.16):0;R.tn=t>0&&t<TRA?.5*Math.sin(TAU*t/TRA):0}if(d(.02)){sfx('swL',.6,1.3);sfx('ratD',.55,1.5)}
+    if(d(0)){R.sq=0;R.pv=5}if(d(TRA)){R.sq=.2;sfx('stR',.5,1.3);sfx('crp',.4,1.1)}
+    R.py=t>.12&&t<TRA+.12?-.6*Math.sin(Math.PI*(t-.12)/TRA):R.bk?lerp(.075,0,E(2.1,2.22)):0;if(d(TRA+.12)){sfx('tock',.4,1.2);sfx('dpot',.3,1.3);R.pv=4;R.p0=-.34;R.sq=.1}
+    R.bl=t>1.16&&t<1.25?1:0;
+    R.fw=t>TRU&&t<TRU+.16?Math.max(.72,Math.abs(1-(t-TRU)/.08)):1;R.f=t<TRU+.08?-1:1;R.px=-.075*E(.3,.44)*(1-E(TBK-.06,TBK));if(R.bk||t>TRU+.08)R.p0=0;R.gp=t<TRA?.5*E(.02,.08):.34*(1-E(TBK-.02,TBK+.02));
+    for(const x of[1.95,2.13])if(d(x)){sfx('dpot',x>2?.7:.95,x>2?1.2:1);R.pv=x>2?7:10;R.sq=.16;shake(.012);FSA.push({x:5.95,y:-1.45,t:0,T:.3,w:.12,g:[]});gChips(5.8,-1.5,3,.6)}if(d(2.2))sfx('pop',.5,.9);if(d(GLT.r+.46)){sfx('thud',.5,1);sfx('tock',.5,.7);gDust(5,GLY,2,.7)}if(d(LNF))sfx('stR',.3,1.5);if(d(LNO)){sfx('tock',.5,1.5);sfx('dpot',.2,1.9)}
+    R.pv=(R.pv||0)+(-190*(R.pa-R.p0+(t>2.1&&t<2.24?.4:0))-9*(R.pv||0))*dt;R.pa=clamp(R.pa+R.pv*dt,-.9,.6);
+    if(t>1.94&&t<2.2)R.walk+=24*dt;R.in=t>1.95?1:0;if(t>2.62&&GA.ph==='p'){R.ph='c';R.v=0;R.in=2;R.py=0;R.bk=0;R.bl=0;R.gy=undefined;R.h=0;R.tn=0}R.lx=.34*(1-E(2.3,2.6))};
