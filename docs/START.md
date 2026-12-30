@@ -14,12 +14,12 @@ So `start/` is what somebody sees who has just installed the game: **each time i
 |---|---|
 | 1. The opening: the post that comes back up, the fall past the name of the game, the old gallery and its wall, the great view | done 26 December, plays at every entry |
 | 2. The way from there into the game: the people up there have heard the bang and let the lift down for him; it takes him up past the sleeper, and in the dark the new game begins in the lift house, from zero | done 26 December |
-| 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December; the other houses are open as they always were until their turn comes |
+| 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December, Potions & Spells ✓ 30 December; the other houses are open as they always were until their turn comes |
 | 4. The moment of danger in the great view, with the village's lullaby | after that (chosen by four readers: the lights go out, an eye opens, the village plays him back to sleep) |
 | 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | in turn with 3 and 4 |
 | 6. The regular game begins anew one single time with this opening | only on his word |
 
-**Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back).
+**Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back), `?go=bump` (he comes up in the lift with a bump on his head).
 
 ## It has to run smoothly on his phone (26 December)
 
@@ -55,7 +55,7 @@ One sentence: the lift man has heard the crash and lets the cage down on all the
 
 ## The mechanics and the houses, one after another (step 3)
 
-**The idea.** Since the mine went quiet the whole street has fallen asleep in the middle of what it was doing. Everybody is seen asleep where they stood; nothing is locked, nothing has a question mark on it. The lift man is awake, because his rope moved. Each of them sleeps through any noise, but not through the one small thing that is theirs, so whatever wakes them says what their house is for: the smith wakes over iron on his anvil. Which house comes first depends on what the player does, never on a clock or a list, and at most one house arrives each time he comes up.
+**The idea.** Since the mine went quiet the whole street has fallen asleep in the middle of what it was doing. Everybody is seen asleep where they stood; nothing is locked, nothing has a question mark on it. The lift man is awake, because his rope moved. Each of them sleeps through any noise, but not through the one small thing that is theirs, so whatever wakes them says what their house is for: the smith wakes over iron on his anvil, whoever makes the potions over somebody who says "Ouch!". Which house comes first depends on what the player does, never on a clock or a list, and at most one house arrives each time he comes up.
 
 It is built one house at a time, each with a push of its own; a house whose turn has not come yet is open as it always was.
 
@@ -64,6 +64,7 @@ It is built one house at a time, each with a push of its own; a house whose turn
 | 0:00 | The lift man, two lines; the brass 1 takes him down. | the lift |
 | from 0:30 | Floor 1: he digs, the ring, the first machine. | digging |
 | about 1:30 to 4:00 | Floor 2; there the first rat comes to him by itself. | the ladder, a fight |
+| after the first fight that hurt him, whichever that is | **The gem he has won comes down on his head**, and a bump lifts his cap like a lid. Up in the lift: "My, how you have grown!" On his way past the shop he runs into its bell; the bell wakes nobody, his "Ouch!" does. | **Potions & Spells**, the bottle on his belt |
 | about 4:00 to 8:00 | **Floor 3: the rock is harder than his pickaxe.** First one point curls up, then the other. | something he can't do yet |
 | right after it | Up with the lift, a moustache of iron under his nose. The lift man says who can help, "if you can wake him". In the valley one hears the snoring first. | **the Forge** |
 | then | Down again: the same rock gives way. | sharpening is worth something |
@@ -102,6 +103,37 @@ Told right without a word by everybody from the second round on; creepy to nobod
 - What promises something has to keep it or go: a crate of dynamite beside flying sparks, a pale sack behind a white hen that looked like a giant egg.
 - Whoever could notice something, notices it: the miner shrinks back from the fire, the cat on the roof raises its head.
 - When it is the player's turn the game has to say so.
+
+### Potions & Spells (30 December)
+
+One sentence: whoever makes the potions has fallen asleep on their feet, the nose flat on the shop window, because nobody has been hurt for so long; the bell beside the door may ring as it likes, but at an "Ouch!" the eyes open, and before the miner can say a word he has a bottle in his mouth.
+
+- **Down in the mine** (`ozHurt`, `ozTock`, `ozGem`, `ozStung`): after a fight that hurt him (he has less than half of his health left; with every fight he wins the measure gets easier, up to 85 of 100, so a very good player gets his bump as well) the gem he has won flies up, he looks after it, it comes down on his cap, he catches it as it hops off, and then a bump pushes the cap up from below (`M.bmp`). After a lost fight he wakes with the bump. No dead end and no hurry: he digs, climbs and fights with it as always.
+- **Up in the lift:** "My, how you have grown!" and "Next door they have something for bumps. If anybody is awake!" (When his pickaxe is bent as well, the lift man speaks of that; both houses stay possible, and the way he walks decides which comes first.)
+- **At the shop** (`OZ`, in the same block as the Forge, from `/*SLEEP*/` to `/*SLEEPEND*/`): the bell hangs just high enough that he has always passed under it. With the bump he runs into it, from either side; in a roll he goes under it. The bell rings for a second and the sleeper sleeps on, the breath comes and goes on the pane. "Ouch!": one eye, the other eye, the head goes back, the nose sticks to the glass, grows long and pops off. A look at the bump, down under the sill, up again with a red bottle; a hand pushes the window up, an arm puts the bottle to his mouth, he takes it himself and drinks. The red rises in his face, the bump holds out for a moment and gives way, the cap comes down. The empty bottle fills up again in his hand, and what it is for one is told: "Keep it! Good for bumps and bites." 8 seconds; a touch makes it go faster.
+- **What stays:** the window is open from now on, and two eyes follow him past it. The Tonic hangs on his belt for everybody to see; in a fight it is missing once he has drunk it, and after the first such fight he finds it full again and says so. The house has its door, and nothing is given to him twice.
+- Link: `start/?go=bump` (up in the lift with the bump). Test: `node start/tools/potions.js`.
+- v2 and V3 by themselves know nothing of it.
+
+**What strangers said** (new people each time, strips of pictures without a word; out of 10):
+
+| | understood without a word | drawing | fun |
+|---|---|---|---|
+| first round (three) | 7, 7, 7 | 7, 8, 7 | 7, 7, 7 |
+| second round (three) | 8, 8, 8 | 8, 8, 8 | 7, 8, 8 |
+| third round (two), after which the last things were put right | 8, 8 | 8, 8 | 8, 7 |
+
+Creepy to nobody, "for everybody". Best, leave alone: the bump as the one thing that causes everything that follows; "My, how you have grown!" word for word; the red that rises like juice in a glass until the cap drops. What they taught, for the next houses:
+
+- A cause has to be SEEN and nothing may lie over it: with a "+1 Glowcap" in front of the falling gem nobody knew where the bump came from. What hits him comes first, everything else that he has won a moment later.
+- A joke about something that does NOT work needs a second of its own: with the bell and the "Ouch!" .4 seconds apart the bell seemed to have woken the sleeper.
+- What is at somebody's mouth needs a hand that holds it and a mouth one can see.
+- Glass is only seen when it shines, when something sticks to it or when it moves.
+- A small thing in a small window needs one clear movement, straight at us, with nothing crossing the face, held for a good quarter of a second. The nose that was pulled away sideways read as a hand rubbing the eyes; pulled straight back everybody sees a long nose.
+- Words and picture have to say the same thing: "full again after every fight" while the bottle fills up in his hand, without a fight, was the one sentence all three of them stumbled over. And words are for what the picture can't show: that the bottle fills up again one sees, what it is good for one doesn't.
+- Two gloves of one colour at one place are one muddle: the hand that gives holds the foot of the bottle, the hand that takes comes from below, and both are on it for a quarter of a second.
+- What sets everything off must not play on top of a lettering, and a bell has to be seen ringing (two short bows of sound on the side where the clapper strikes), until just before the "Ouch!".
+- A bubble that cuts off a hen's head is seen by everybody.
 
 ## The first thirty minutes, as they were drawn up on 26 December
 
