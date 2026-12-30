@@ -14,12 +14,12 @@ So `start/` is what somebody sees who has just installed the game: **each time i
 |---|---|
 | 1. The opening: the post that comes back up, the fall past the name of the game, the old gallery and its wall, the great view | done 26 December, plays at every entry |
 | 2. The way from there into the game: the people up there have heard the bang and let the lift down for him; it takes him up past the sleeper, and in the dark the new game begins in the lift house, from zero | done 26 December |
-| 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December, Potions & Spells ✓ 30 December; the other houses are open as they always were until their turn comes |
+| 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December, Potions & Spells ✓ and the Museum ✓ 30 December; the other houses are open as they always were until their turn comes |
 | 4. The moment of danger in the great view, with the village's lullaby | after that (chosen by four readers: the lights go out, an eye opens, the village plays him back to sleep) |
 | 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | in turn with 3 and 4 |
 | 6. The regular game begins anew one single time with this opening | only on his word |
 
-**Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back), `?go=bump` (he comes up in the lift with a bump on his head).
+**Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back), `?go=bump` (he comes up in the lift with a bump on his head), `?go=clink` (he comes up in the lift with his first find).
 
 ## It has to run smoothly on his phone (26 December)
 
@@ -68,6 +68,7 @@ It is built one house at a time, each with a push of its own; a house whose turn
 | about 4:00 to 8:00 | **Floor 3: the rock is harder than his pickaxe.** First one point curls up, then the other. | something he can't do yet |
 | right after it | Up with the lift, a moustache of iron under his nose. The lift man says who can help, "if you can wake him". In the valley one hears the snoring first. | **the Forge** |
 | then | Down again: the same rock gives way. | sharpening is worth something |
+| when he comes up with his first odd old thing (the third creature he meets guards one) | It clinks on his back at every step, and **the white statue beside the Museum leaps after it**, sneezes, and is the director. | **the Museum**, and what a find is |
 
 (The minutes are those of `v2/tools/sim.js` for a player who digs most of the time.)
 
@@ -135,15 +136,50 @@ Creepy to nobody, "for everybody". Best, leave alone: the bump as the one thing 
 - What sets everything off must not play on top of a lettering, and a bell has to be seen ringing (two short bows of sound on the side where the clapper strikes), until just before the "Ouch!".
 - A bubble that cuts off a hen's head is seen by everybody.
 
-### Next: the Museum (story chosen on 30 December, not built yet)
+### The Museum (30 December)
 
-Four readers who don't know the game chose between three stories, all four the same one (makes sense 7, 7, 7, 7; shows what the house is for 8, 8, 8, 9; funny 8, 9, 8, 7; different from the first two houses 9, 10, 9, 9). What all of them wanted changed is already in it:
+One sentence: the director has fallen asleep on his feet on an empty stand, white with his own plaster dust, so that everybody takes him for a statue; the first odd old thing the miner brings up clinks on his back at every step, and that is the one sound the sleeper cannot resist: he leaps after it with his eyes shut until it touches his nose, and sneezes.
 
-- One sentence: the director has fallen asleep on his feet on an empty plinth, white with his own plaster dust, so that he looks like a statue; the first odd thing the miner has found swings from his belt and clinks at every step, and at every clink the sleeper leans one notch further after it, until it touches his nose.
-- **The player's own steps run it.** No step, no clink, no movement; a step back, and he leans back. It is counted in clinks and never needs a stop. Whoever runs past loses nothing: he stays as he is and goes on at the next pass.
-- His eyes are SHUT until he sneezes, and only the clink moves him, like a sleeper who follows a smell. (A statue that moves when nobody looks, or whose eyes follow somebody, belongs to other games and is creepy.) He leans from the side with his feet on the plinth, a sparrow in his hair holds on.
-- He sneezes: he stands there in colour, the miner is white, the sparrow changes heads. The miner shakes himself clean at once, before anything else happens.
-- What the house is for: the bowl of plaster has stood at the foot of the plinth from the first moment on. He presses the thing into it, hangs it back on the miner's belt, and turns a white copy out, like a sand cake, onto his own plinth, between his two footprints. A lamp goes on over it. "There. Now it can't get lost." The door stands open, and behind it one sees stands that are still empty.
+- **Before that** (`MZS`): a white statue with a sparrow on its bald head stands beside the Museum, a pail of plaster at its foot; windows and lamps are dark, the house has no Enter button. The first time the miner stops near it without a find he puts his head back: "Fine statue. Could do with a dusting." A knock on it gives dust, and wakes nobody.
+- **Up in the lift** he holds his first find up by its cord, it swings against the cage and clinks: "You rattle so loud, you could wake a statue." In the valley it hangs from the pickaxe on his back. (While his pickaxe is bent or he has the bump it stays on his belt and is quiet, and for 45 seconds after another house has woken as well: one house at a time.)
+- **At the stand:** only once he has passed does the statue start, bend its knees and leap after him, nose first, in full view behind him. It works from both sides, walking, rolling, and wherever he stops; whoever runs on is followed as far as the plot goes, and then the sleeper hops home.
+- **The scene** (`MZ`, its moments in `MZQ`): the thing knocks twice against the nose, his own white goes up it with a long breath, he leans far back, and the sneeze throws him forward. One cloud, and when it is gone the director stands there in colour and the miner is white, the sparrow on his cap. A white arm out of the cloud has caught the thing. He shakes himself clean. "Oh! A Toad in a Jar!" The director has it, presses it into the plaster in his pail, gives it back; the miner throws it over his shoulder onto the pickaxe as if it were nothing, and the director reaches after it with both hands.
+- **From here on the miner is the player's again** (`mzOn()` is false, 7.2 seconds after the scene began; a touch makes it go faster): he may stay and watch, or go. The director goes on by himself: he turns the pail so that one sees the hollow, fills it with a handful of white, turns it over onto his own stand, two knocks, up; a white block, he taps it with his knuckles, it cracks, and there stands a white copy, on which the sparrow settles. "There. Now it can't get lost." Then he passes in front of the miner, climbs his own steps, opens his door and makes light, and only now does the Museum have its Enter button. Whoever walks off in the middle of it loses nothing: when he comes back the copy stands there and the house is open.
+- **What stays:** stand, copy, sparrow and a few crumbs. The Museum is the ordinary Museum from then on. The thing hangs on the pickaxe until the next door he goes through, then on his belt.
+- Link: `start/?go=clink` (up in the lift with the first find). Test: `node start/tools/museum.js`.
+- v2 and V3 by themselves know nothing of it. One thing changed for all three: the valley's hens stand nearer to us than he walks, so he passes behind them.
+
+**What strangers said.** Four readers chose this story out of three before a line was drawn (all four the same one). Then new people each time, strips of pictures without a word; out of 10:
+
+| | understood without a word | drawing | fun |
+|---|---|---|---|
+| first round (three) | 7, 7, 7 | 8, 8, 8 | 8, 8, 8 |
+| second round (three) | 8, 7, 7 | 8, 8, 8 | 8, 8, 8 |
+| third round (three) | 7, 7, 8 | 8, 8, 8 | 8, 8, 8 |
+| fourth round (two) | 8, 7 | 8, 8 | 8, 8 |
+| fifth round (two), after which the last things were put right | 8, 8 | 8, 8 | 8, 8 |
+
+Creepy to nobody, "a great-looking game for everybody". Best in every round, leave alone: the sneeze that swaps the two, the hand out of the cloud, the sparrow that always sits on whatever is the statue. Still open: that the whole village has fallen asleep is not seen, nor why he stands there white, nor that only OLD things reach him; and in front of the statue it is crowded (trainer, wheel, hen). What they taught, for the next houses:
+
+- What a whole scene leads to (here the door) has to stand free of the main figure.
+- The payoff needs more time than the preparations, and a mould has to be filled before a solid thing can come out of it.
+- As soon as the player's own part is over he has to be free. Everything after that is a thing he may watch, never one he has to wait for.
+- The strongest pose of a movement has to be seen before anything covers it: a sneeze needs its snap before the cloud, a leap its crouch and its push.
+- Whoever sets off lets his words end first, and passes in front of the main figure.
+- A thing that changes hands needs half a second alone in clean air.
+- An Enter button that comes before the door is open spoils the opening of the door.
+
+### Next: the Vault (story chosen on 30 December, not built yet)
+
+Four readers who don't know the game chose between three stories; three of them took this one, the fourth the tug-of-war over the sandwich, whose best joke went into it. (Makes sense 8, 8, 7, 6; shows what the house is for 8, 8, 9, 7.) What they wanted changed is already in it:
+
+- One sentence: a crow steals the shiniest thing off the miner's belt, his own steps drive it down the street until the only quiet place left is the cap of the sleeping keeper of the Vault, and this man, who sleeps through everything, does not sleep through a theft.
+- **Before that:** the keeper sits asleep on a stool before his round iron door, his moustache rises and falls; the crow has often sat on his cap with an empty beak, and he slept on. From the first find on the crow turns its head after everything shiny on the miner's belt. It strikes when he comes up with two.
+- **The player drives it:** it hops on only when he comes near, always the way he is going, three perches at most, never out of the picture for long. The empty loop on his belt swings, the thing is drawn large in the beak. Whoever stops or walks off loses nothing: the crow flies to the keeper by itself, and he holds the thing until the miner is back.
+- **The catch:** the thing dangles from the beak and taps his nose; a big hand closes round the THING, not round the bird, eyes shut. The crow pulls, lets go, tumbles, flaps off.
+- **What the house is for, in one picture:** he spins the wheel, the door as thick as a man swings open, in the huge room hangs one bitten crust of bread. He hangs the thing on the hook beside it, the four bolts go home; the crow pecks at the iron, ding. Then he wakes, sees the empty loop, opens again and holds the thing out halfway between belt and hook: "Carry it, or leave it?" The miner may take it or let him hang it up, and both can be undone at once.
+- The crow gives up for good: it sits on the dome and looks at the door. What the street can't teach (that whoever beats him down there wears his things) the first lost fight does.
+- To settle: that a thing on the hook does nothing in a fight has to be seen, not said; the crow never feels shame, it is a bird.
 
 ## The first thirty minutes, as they were drawn up on 26 December
 
