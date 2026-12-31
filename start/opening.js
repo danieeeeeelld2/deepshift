@@ -2006,7 +2006,7 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
       if(t>Q.ce)mrGo('h');return}
     if(p==='h'){ME.st=t<Q.y0+.2?'happy':t%2.7<.08?'blink':'happy';ME.lk=[.7,.1];to(ME,'hd',.03*Math.sin(t*1.6),5);HN.still=1;
       // the steam goes past her beak: she yawns, turns round once, and that was that
-      const y=mrI(Q.y0,Q.y0+.25)*(1-mrI(Q.y1-.22,Q.y1));if(y>.02){HN.bk=1.5*y;HN.N=[-.03,-.09,-.55*y]}else if(t<Q.y0)HN.N=[.05,.02,.12];if(at(Q.y0-.75))for(let i=0;i<4;i++)MSM.push({x:rand(-.4,-.24),y:-.1-.14*i,vx:.02,vy:-.62,r:rand(.055,.08),L:LOB[i%3],f:1,t:0,T:1.9,b:1,h:1});if(at(Q.y0+.1))snd('ahh',.16,2.1);
+      const y=mrI(Q.y0,Q.y0+.25)*(1-mrI(Q.y1-.22,Q.y1));if(y>.02){HN.bk=1.5*y;HN.N=[-.03,-.09,-.55*y]}else if(t<Q.y0)HN.N=[.05,.02,.12];if(at(Q.y0-1.45))snd('kinS',.32,.6);if(t>Q.y0-1.4&&t<Q.y0-.8){MRN.ph=(MRN.ph||0)+dt*17;while(MRN.ph>=1){MRN.ph--;MSM.push({x:rand(-.32,-.17),y:rand(.03,.09),vx:rand(-.1,-.02),vy:-rand(.88,1.18),r:rand(.045,.085),L:LOB[(Math.random()*3)|0],f:Math.random()<.5?-1:1,t:0,T:rand(1.7,2.2),b:1,h:1})}}if(at(Q.y0+.1))snd('ahh',.16,2.1);
       if(at(Q.tu)||at(Q.tu+.2)){HN.f=-HN.f;hHop(.7)}if(t>Q.tu+.3){HN.f=-1;HN.nap=mrI(Q.tk,Q.tk+.35);HN.N=[-.13*HN.nap,.15*HN.nap,.42*HN.nap];HN.eye=0}
       if(t>Q.en)mrGo('x');return}
     if(p==='x'){S.film=Math.min(1,S.film+dt/.9+dt/.7);if(S.film>=1&&!MRN.fin){MRN.fin=1;mrEnd()}}},
@@ -2036,8 +2036,8 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
       o.hands=H;if(MRN.st&&mrPo()){o.hug=true;o.hh=()=>{const k=K;g.save();g.setTransform(MRN.M);K=u;/* (what goes into the ground is not seen any more) */if(p==='w'&&t>Q.ra){g.beginPath();g.rect(-9,-9,18,9.15);g.clip()}mrPst(...mrPo());K=k;g.restore()}}if(o.ko>0&&as){o.sw=[.03*Math.sin(MRN.T*2.1),-.03*Math.sin(MRN.T*2.1)]}return o}
     // the knock: with the hand that is free, the mallet stays on his shoulder
     if(p==='k'&&MRN.nk){/* knuckles on the wood, as on a door; then the hand stays on the head of the post while he listens */let h=0;const r=I(0,.1)*(1-I(Q.ha+.5,Q.ha+.8)),e=I(Q.kn[2]+.1,Q.ls);for(const q of Q.kn)h=Math.max(h,1-Math.min(1,Math.abs(t-q)/.1));const X=lerp(lerp(.5,.6,h),.62,e),Y=lerp(lerp(-.52,-.5,h),-.6,e);o.nh=[lerp(.41,X,r),lerp(-.185,Y,r),1]}
-    // the knife out of his pocket, up to the first mark, and down through all of them
-    if(p==='c'){const a=I(Q.kr-.3,Q.kr-.06),s=I(Q.kr,Q.kr+.22),r=I(Q.kh,Q.ku),c=mrU(Q.kc,Q.kd),z=I(Q.kd+.25,Q.kp-.05);const T0=[(-.512-MCUT)/SZ-.265,-.61/SZ+.03],T1=[(-.442-MCUT)/SZ-.25,-.13/SZ-.1];let h=[lerp(.41,.18,a),lerp(-.185,-.2,a)];h=[lerp(h[0],.6,s),lerp(h[1],-.52,s)];h=[lerp(h[0],T0[0],r),lerp(h[1],T0[1],r)];h=[lerp(h[0],T1[0],c),lerp(h[1],T1[1],c)];h=[lerp(h[0],.2,z),lerp(h[1],-.2,z)];const e=I(Q.kp,Q.kp+.25);h=[lerp(h[0],.41,e),lerp(h[1],-.185,e)];o.nh=[h[0],h[1],1];if(t>Q.kr-.04&&t<Q.kp)o.hh=(x,y)=>mrKnife(x,y,lerp(lerp(lerp(1.3,-1.0,s),-.12,r)+.5*c,1.3,z))}
+    // the knife from his belt, behind the beard (there it is taken in hand and put away again, unseen), up to the first mark, and down through all of them
+    if(p==='c'){const a=I(Q.kr-.3,Q.kr-.06),s=I(Q.kr,Q.kr+.22),r=I(Q.kh,Q.ku),c=mrU(Q.kc,Q.kd),z=I(Q.kd+.25,Q.kp-.05);const T0=[(-.512-MCUT)/SZ-.265,-.61/SZ+.03],T1=[(-.442-MCUT)/SZ-.25,-.13/SZ-.1];let h=[lerp(.41,.08,a),lerp(-.185,-.4,a)];h=[lerp(h[0],.6,s),lerp(h[1],-.52,s)];h=[lerp(h[0],T0[0],r),lerp(h[1],T0[1],r)];h=[lerp(h[0],T1[0],c),lerp(h[1],T1[1],c)];h=[lerp(h[0],.08,z),lerp(h[1],-.4,z)];const e=I(Q.kp,Q.kp+.25);h=[lerp(h[0],.41,e),lerp(h[1],-.185,e)];o.nh=[h[0],h[1],1];if(t>Q.kr-.04&&t<Q.kp)o.hh=(x,y)=>mrKnife(x,y,lerp(lerp(lerp(-2,-1.0,s),-.12,r)+.5*c,-2,z))}
     // she has made him yawn as well; but he has slept enough
     if(p==='h'){const y=I(2.75,3.05)*(1-I(3.4,3.65));if(y>.01){o.mo=.9*y;o.hd=(o.hd||0)-.26*y;o.st='blink';o.cp=[0,-.03*y,0]}}
     return o},
