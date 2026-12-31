@@ -408,3 +408,20 @@ Its page is C2, S4 to S8, in `ON_PAPER.md`; the link is `start/?go=ah`, where on
   - The block of ore fell out of nowhere → crumbs trickle from its place first, he looks up, it tumbles as it falls, glints, and lies there to be broken.
 - **Then two people read only the page (6 and 6 of 10) and marked the same lines of his:** he spoke of the hiccups as if he had just found it out, though he had already shouted BOO; after a sneeze he knew at once that a fright helps; he heard the tired cook and never thought of the ladle in his own belt; "Hold it, then let go!" is not what somebody says to himself; and nothing led to "They think my pickaxe will wake him!". So he now says "It worked, just like with hiccups! One good fright and it's gone.", "A good fright cures my hiccups. Maybe his sneezes too?", "That's the cook, still stirring! Hold on, I've got your ladle!", "Too soft! I have to wind up longer." and "So that's why they go for me: they're afraid I'll wake the giant!"
 - **Left as it is:** the first thing a press on the Strike button does is a quick blow, so there is always one before the big one; going on to strike somebody who lies on their back is "a bit mean", but it is what a chance in a fight is; the pickaxe stands over his cap for a moment without an arm in sight (that is his blow, everywhere).
+
+## The last signs of the giant: the noses, the smoke, the bowls and the stones (31 December)
+
+Their page is C2, S1 and S9 to S11, in `ON_PAPER.md`; the links are `start/?go=bowls` (floor 9: a mole and two rats with empty soup bowls recognise the ladle) and `start/?go=lid` (floor 10: the stones that lie on the way down). Two or three people who had never seen the game looked at both strips in every round, and two read only the page.
+
+- **What they did not understand on floor 9, and what became of it:**
+  - Why three animals that are about to strike suddenly don't → he spins round to them, and as he does so the ladle knocks against the bottle at his belt: "clink!", written right beside it. All three look at it, the mole with its paw still in the air.
+  - The bowls looked like coins, slices of a log, or full of soup → they stand upright on the ground, bare wood inside with the marks of the turning.
+  - Two recognitions, one after the other, and a second way past them with a price that was torn off → one recognition, one button, and floor 10 costs nothing.
+  - The heavy mole flew through the air like a cardboard figure and slipped into the hole like a loaf of bread → it lets itself in backwards, sits fast with its belly, wriggles, hangs on to the rim. The rats dive.
+- **And on floor 10:**
+  - A man with a pickaxe who stands before stones and doesn't strike (marked by everybody, in three rounds) → he does, once, and hears where the pieces go: "clonk!". The reason is his own and one has seen it.
+  - The mole waved its paws before the stone without touching it → it scratches over the stone's face, crumbs fall, and then it leans against it with all its weight; the stone trembles, its feet slip.
+  - After a sneeze that bowls over a grown man the heap looked as before → the big stones hop like the lid of a pot and come down askew, the small loose ones fly off for good.
+  - The rat on top sat there for nothing → it tugs at a stone with its teeth, and at the first "Ah" it turns round and gets down in time.
+  - White slips of paper where the lanterns had been → a flame that has gone out leaves dusky glass; it comes back as a spark, a small flame, the whole one.
+- **Found by looking at every single picture:** whoever pressed "Go down" while the mole sat in the hole was simply standing on the next floor, in the middle of digging. Now he waits until the hole is free. And the rats he overtook were down there before him; now they come down the ladder after him. With two daggers in his hands one of them vanished before he knocked; now it goes into his belt first.
