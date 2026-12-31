@@ -353,6 +353,8 @@ So with the pickaxe and the roll alone the rat asks for an answer: a player who 
 
 So it changes a fight and not its outcome: three seconds in which nobody defends himself help whoever has little time to think a bit more than somebody who wins anyway.
 
+Measured again with the noses in (whoever stands about lays its nose to the ground for a moment after a heavy blow): 68.0 as often as in the game, 72.8 once in every fight. That habit is for the eye and decides nothing.
+
 The King's goals (`docs/V2_NEXT.md`, Part 4) are about 40 of 100 for the average player with the usual gear and 65 prepared; he gets his last tuning with Part 4.
 
 ## 9. Fight simulator (N1) (history: the fights before 25 December 2026)
