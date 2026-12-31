@@ -33,11 +33,11 @@ const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[
       say(await till('!KGO',14),name,'he and his crown are out of the picture');
       // he breathes
       await X('P.x=F.gate.x+1.2;P.calm=1e9;1');const a5=await lean();say(a5>.12&&a5<.4,name,'the lanterns lean and swing back',a5);say(await X('__snd.includes("kinS")'),name,'and one hears him breathe out');
-      say(await till('__say.some(s=>/giant, breathing/.test(s))',26),name,'he says who it is',await X('__say.join(" | ").slice(0,200)'));
+      say(await till('__say.some(s=>/giant.s breath/.test(s))',26),name,'he says who it is',await X('__say.join(" | ").slice(0,200)'));
       // down to floor 6, with the button that is really there
       let b=null;for(let i=0;i<60&&!b;i++){b=await mid('#panel [data-a=buyfl]');if(!b){if(i===20)await X('P.x=F.gate.x+.9;P.st=1;1');await w(150)}}say(!!b,name,'the button for the way down',b&&b[2]);if(b){await w(450);b=await mid('#panel [data-a=buyfl]')||b;await tap(b[0],b[1])}say(await till('F.D===6&&!TRP',8),name,'floor 6');
       await X('{const q=wdOf(F.D);if(q){q.w=null;q.T=1e9}CR=null}ZG.pt=.2;__snd.length=0;1');const a6=await lean(8.2);say(a6>a5*.95,name,'here they lean at least as far',a6);say(await X('__snd.filter(k=>k==="dpot").length>=4'),name,'and one hears the pan');say(await till('__say.some(s=>/That.s the cook/.test(s))',34),name,'a word about the cook');
-      say(await X('__say.filter(s=>/giant, breathing/.test(s)).length===1&&__say.filter(s=>/the cook/.test(s)).length===1'),name,'each line once');
+      say(await X('__say.filter(s=>/giant.s breath/.test(s)).length===1&&__say.filter(s=>/the cook/.test(s)).length===1'),name,'each line once');
       // a heavy blow: they twitch and hang still, the pan hurries
       if(name!=='narrow'){await X('startFight({k:"brute",c:1,el:0,x:P.x+1.9},0);FT.foes[0].hp=FT.foes[0].max=1e6;FT.p.hp=1e6;1');await w(800);let tw=0;for(let i=0;i<5&&!tw;i++){if(touch){const q=await mid('#fst');await T('touchStart',[q[0],q[1]]);await w(950);await T('touchEnd')}else{await p.keyboard.down('KeyJ');await w(950);await p.keyboard.up('KeyJ')}tw=await till('ZG.tw>0',.9)}say(tw,name,'a heavy blow: he feels it');say(await X('ZG.pan.length>=5'),name,'the pan scrapes in a hurry');await X('FT.foes.forEach(f=>aDmg(f,1e9,{big:1}));1');await till('!FT',8)}
       // up on floor 4 they stir a little; in the lift house nothing of it goes on
