@@ -124,6 +124,7 @@ As in `V2_NEXT.md`. He may also become the one to trade with; what he trades lie
 - Two old judges and a new one play the whole game again; then the full bug check of `V2_REVIEW.md` on every screen size, in motion, with long numbers, with the phone turned, locked and left in the middle of things; again and again until a round finds nothing.
 - How long until the first Rare, Epic and Legendary relic: to be counted and shown to him.
 - After every big new part a small review of it with its neighbours.
+- On a phone of 320x568 the two walking buttons and the roll lie over the ground, so in the mine they cover the figures (seen again on floors 9 and 10, 31 December). The picture would have to stand a little higher there, or the buttons lower.
 
 ## Later
 
