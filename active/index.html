@@ -5478,7 +5478,7 @@ function minePaint(t,me){const w=SW,h=SH,D=F.D,pl=mpal(D);
 // lantern light: cool shadows, warm pools
 function mineLamps(){const lights=[];F.beams.forEach(b=>{if(b.lamp){const z=zgFl(b.lx??b.x);const k=hzFl(b.lx??b.x);lights.push([((b.lx??b.x)+z[0]-camX)*U,GY+(z[1]-2.45)*U,2.9*U*lerp(.6,1,k),lerp(.3,1,k),k])}});
   if(gdOf(F.D)&&sealed(F.D)&&!(FT&&FT.w.g))lights.push([(F.gate.x-camX+.35)*U,GY-.7*U,1.7*U,.62,.3]);
-  lights.push([(F.lift.x-camX)*U,GY+((LIN?LIN.dy:0)-1.4)*U,1.8*U,.9,.8]);{const o=F.D+1<=M.deep||(!sealed(F.D)&&canBuy(F.D+1));if(o)lights.push([(F.gate.x-camX)*U,GY-.6*U,1.7*U,.85*wayK()*kgoK(),.7])}
+  lights.push([(F.lift.x-camX)*U,GY+((LIN?LIN.dy:0)-1.4)*U,1.8*U,.9,.8]);{const o=F.D+1<=M.deep||(!sealed(F.D)&&canBuy(F.D+1))||dgOpen();if(o)lights.push([(F.gate.x-camX)*U,GY-.6*U,1.7*U,.85*wayK()*kgoK(),.7])}
   F.veins.forEach(v=>{if((v.lv||v.rich||v.t===3)&&!rkB(v))lights.push([(v.x-camX)*U,GY-.95*U,(v.lv?1.7:1.25)*U,.8,v.t===3?0:.5])});
   {const w=curW();if(!FT&&w)CR.m.forEach(m=>lights.push([(m.x-camX)*U,GY-.6*U,1.3*U,.62,m.el?.5:.15],...(m.k==='shiver'?[[(m.x+m.face*.42-camX)*U,GY-.4*U,1.15*U,.75,.62]]:[])))}
   return lights}
@@ -5927,7 +5927,7 @@ const drawNap=t=>tf(-.08,.1,1.25,()=>{const L=(M.gt||{})[F.D];kingNap(t,L&&L.len
    When four stones are out the heap has lost its hold. The next one brings it all down: the stones sink a little, hang for a moment, and drop one after the other into the shaft; it rumbles far below, the light of the next floor comes up the ladder,
    he bends over the curb and looks after them, and then he picks up his gems. The way is open for ever.
    WAYS: by floor what is left of it. st: the stones that are still there (sl: the place in S each one lies in), hp of n blows, gw: all its gems, pd: those that have come out, ev: how many stones are out, fl: what is on its way out, ph: 0 he digs, 1 the rest falls. M.wy keeps how far he is: [floor, share of the work left, gems that have come out] */
-const WAYS={},WRO=[[-.08,.27,4,1.44],[-.4,.27,3,1.28],[-.72,.25,3,.98],[-.98,.2,2,.62]],wayN=D=>5+Math.round((D-1)*.6),wayBl=D=>V3&&D===M.deep&&!sealed(D),
+const WAYS={},WRO=[[-.08,.27,4,1.44],[-.4,.27,3,1.28],[-.72,.25,3,.98],[-.98,.2,2,.62]],wayN=D=>5+Math.round((D-1)*.6),wayBl=D=>V3&&D===M.deep&&!sealed(D)&&!(D===10&&M.ldl&&M.lds>3)/* (floor 10: the giant has blown that way free himself) */,
   wayG=W=>Math.min(4,Math.floor((1-W.hp/W.n)*5+1e-6)),// so many of its stones are out
   wayPt=()=>M.wpn==='dagger'?[1.31,.36]:(p=>[p[0]*.98,-.1-p[1]*.98])(BLOWS[M.wpn==='hammer'?'warH':'pickH'].pt),// where his tool lands: so far before him, so high
   wayWork=()=>V3&&scene==='mine'&&!!F&&cur===300&&!P.mv&&P.st>=DW&&!crCome()&&!bentOff()&&wayBl(F.D)&&supWork()&&(d=>d>.55&&d<1.25)(Math.abs(P.x-F.gate.x)),
@@ -7860,7 +7860,7 @@ function updPanel(){
   // the hand that was just fighting is still hammering: his options come back once he takes a step, or when no finger has come down for a moment
   if(AFT){const n=performance.now();if(P.mv||n-AFT>700&&n-lastIn>900)AFT=0;else{off();return}}
   const t=cur;let key=null;
-  if(t!==null){if(scene==='town')key='b'+t;else if(t===200)key='lift';else if(t===300){const dn=(F.D<M.deep||!V3&&!floorPay(F.D+1))&&!sealed(F.D)&&!kitOff();key=dn&&F.D>1||performance.now()-LND>450?dn&&!wayBusy()?'lad':dn||wayBl(F.D)||kitOff()?F.D>1?'way':null:'gate':null}/* what costs something never slides under a thumb that is still down */else if(t<100)key=V3?null:'v'+t+(F.veins[t].lv?'s':'n')}
+  if(t!==null){if(scene==='town')key='b'+t;else if(t===200)key='lift';else if(t===300){const dn=(F.D<M.deep||!V3&&!floorPay(F.D+1)||kitWay())&&!sealed(F.D)&&!kitOff();key=dn&&F.D>1||performance.now()-LND>450?dn&&!wayBusy()?'lad':dn||wayBl(F.D)||kitOff()?F.D>1?'way':null:'gate':null}/* what costs something never slides under a thumb that is still down */else if(t<100)key=V3?null:'v'+t+(F.veins[t].lv?'s':'n')}
   if(supAsk())key='b100'+(cur===300&&F.D<M.deep&&!wayBusy()?'d':'');// (S9) the ladle
   else if(cur===300&&supKeep()){off();return}
   // what he only walks past says nothing. But a panel that is up stays up for as long as he is in reach of its thing, however he moves there
@@ -8203,7 +8203,7 @@ const DGX=.68,DGW=[2,5,1],DGM=[{},{2:0,4:0,5:[.43,-.34,.9]},{5:0,3:0,1:[.42,-.33
     g.save();g.rotate(t);g.clip(O);g.rotate(-t);dgLn(ln);g.restore()})},dgLn=ln=>ln.forEach(l=>stk(l,1)),
   // stone number n is out of the heap: its pieces, and the small one that has lost its hold. done: they lie there already
   dgOut=(n,done)=>{const i=DGW[n],[X,Y,t]=dgAt(i,n),r=LDS[i][2];DGR[i].forEach((q,j)=>DGS.pc.push({i,j,t,r,x0:X+(done?0:LIDO)+DGC[j][0]*r,y0:Y+DGC[j][1]*r,q,u:done?9:-1}));if(done)dgSm(n,1)},
-  dgSm=(n,done)=>{const i=[4,3][n];if(i===undefined)return;const s=LDS[i],p={i,j:-1,t:0,r:s[2],x0:s[0],y0:s[1],q:done?DGR[i][0]:n?[-1.02,.2,-2.2]:[1.34,.2,2.4],u:done?9:0};DGS.pc.push(p);if(!done)DGS.sh={p,to:DGR[i][0],i}},
+  dgSm=(n,done)=>{const i=[4,3][n];if(i===undefined)return;const s=LDS[i],p={i,j:-1,t:0,r:s[2],x0:s[0],y0:s[1],q:done?DGR[i][0]:n?[-1.02,.2,-2.2]:[1,.2,2.4]/* down before the mole's nose, never across its face */,u:done?9:0};DGS.pc.push(p);if(!done)DGS.sh={p,to:DGR[i][0],i}},
   // the small stones on the sill and at the posts: the sneeze sweeps them to both sides, and there they stay; those a rat has shoved down lie where they lay
   dgSw=done=>{const T=[[-1.7,.12,-2.6],[1.44,.05,2.8],[-.74,.33,-3],[.5,.36,2.4],[1.78,.13,2.2]];lidSt().forEach(s=>{if(s.k===-1){const i=(s.sd-F.D*57)/11;DGS.pc.push({i,j:-2,t:0,r:s.r,sd:s.sd,c:s.c,x0:s.x,y0:s.y,q:T[i],u:done?9:.02})}else if(s.k===4&&s.i!==1)DGS.pc.push({i:s.i,j:-2,t:0,r:s.r,sd:s.sd,c:s.c,x0:0,y0:0,q:[s.to[0],s.to[1],s.a1||0],u:9})})},
   // a piece on its way. u: since when it flies (below 0: it is still in its place); one throw in an arc, a small hop where it strikes, and there it lies. [x, height of its middle over the line he walks on, turned]
@@ -8242,7 +8242,7 @@ function dgHit(){const n=DGS.v;M.lds=n+1;M.ldf=1;DGS.pc=DGS.pc.filter(p=>p.u>=0)
 /* the last of them: round, and nothing to hold on to. It sits in the hole like a cork, and no smoke gets past it any more but a puff each time he breathes out: then it lifts a hair and sits down again. He watches that, and has an idea.
    DGS.c: {st: try (the mole's claws slip off it) · look (they all look at it) · say · go (the mole fetches the crate and pulls it up to the hole, going backwards) · wait (all of them behind it), n how often it has lifted, r how far it has turned on the spot, cx where the crate is, from the middle of the hole}
    M.crp: the crate stands at the hole. DGS.p: how long the stone has been out (dgPop), M.lds 4: the hole is open, and the giant has nothing before his nose any more (zgSniff) */
-const DGX2=1.02,DGP=2.44,/* he */DGR2=[1.06,1.62,2.4],/* mole and rats, from the crate */dgCork=()=>!!F&&F.D===10&&lidOn()&&dgV()===3&&!DGS.st,dgLift=()=>HZ.ph?0:clamp((LID.e-.4)/.6,0,1),
+const DGX2=1.02,DGP=2.76,/* he: so far behind the mole that its whole head is free of him */DGR2=[.96,2.38,3.1],/* mole and rats, from the crate */dgCork=()=>!!F&&F.D===10&&lidOn()&&dgV()===3&&!DGS.st,dgLift=()=>HZ.ph?0:clamp((LID.e-.4)/.6,0,1),
   // the beam over the way down jumps as the stone strikes it from below
   dgJt=()=>{const u=(dgOpen()?DGS.p??9:9)-DGB[0];return u<0||u>.7?0:.075*Math.exp(-7*u)*Math.cos(34*u)},
   // the hole is open and nobody has been down there yet

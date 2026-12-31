@@ -1,11 +1,11 @@
 // The end of the way down with real fingers and at its own speed (start/?go=lid, docs/ON_PAPER.md S12 and C3 to C11). On floor 10 the mole pulls, he splits: three big stones, a tap is too weak; then the round one sits in the hole like a cork, he has an idea, the three fetch his crate, the giant sneezes the stone out, and "to the cook" stands on the button.
 // Down in the kitchen: the ladle, seven turnips (as slowly as he likes; the phone may be turned), the supper with three gulps. Then the morning in his garden: three blows on the post, a knock, and nobody pushes it up again, however long he waits. Afterwards the street and floor 10 are what the page says, the game goes on, and every press belongs to the game again.
-//   node start/tools/cook.js [part of a screen's name] [--url http://…/start/]      four screens, about six minutes; nothing else should run beside it
+//   node start/tools/cook.js [part of a screen's name] [--url http://…/start/]      four screens and V3 (the same story after its own opening), about eight minutes; nothing else should run beside it
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const A=process.argv.slice(2),ui=A.indexOf('--url'),URL_=ui<0?null:A.splice(ui,2)[1],part=A[0]||'',root=process.env.ROOT||path.join(__dirname,'..','..');
 const TYPE={html:'text/html',js:'text/javascript',webp:'image/webp',mp3:'audio/mpeg',png:'image/png',woff2:'font/woff2'};
 let bad=0;const say=(ok,...a)=>{if(!ok)bad++;console.log(ok?'ok ':'BAD',...a)};
-const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[1440,900,0]},HURRY='lying',IDLE='narrow',TURN='upright';
+const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[1440,900,0],v3:[390,844,1]},HURRY='lying',IDLE='narrow',TURN='upright';
 (async()=>{let srv=null,url=URL_;if(!url){srv=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':TYPE[f.split('.').pop()]||'application/octet-stream'});r.end(b)})}).listen(0,'127.0.0.1');await new Promise(s=>srv.once('listening',s));url=`http://127.0.0.1:${srv.address().port}/start/`}
   const br=await chromium.launch({args:['--autoplay-policy=user-gesture-required']}),V2=url.replace(/start\/$/,'v2/');
   const one=async([name,[W,H,touch]])=>{const ctx=await br.newContext({viewport:{width:W,height:H},hasTouch:!!touch,isMobile:!!touch,deviceScaleFactor:1}),p=await ctx.newPage(),errs=[];
@@ -21,7 +21,7 @@ const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[
       const clear=async()=>{if(!touch)return true;const b=await box('#hzb'),all=await Promise.all(['#mvL','#mvR','#rl'].map(box)),hit=(a,b)=>a&&b&&a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];return !!b&&!all.some(q=>hit(b,q))&&b[0]>=0&&b[1]>=0&&b[2]<=W&&b[3]<=H};
       const open=async q=>{await p.goto(q);await p.waitForFunction(()=>window.__t&&__t.X('!!P&&U>9'),null,{timeout:40000});await p.evaluate(()=>{const b=document.getElementById('tst');if(b)b.remove()});await X('window.__say=[];{const a=mSay;mSay=(s,...r)=>{__say.push(s);return a(s,...r)}};1')};
       /* ---------- floor 10 ---------- */
-      await open(url+'?test&go=lid');await X('M.pax=1;M.hz1=M.hzf=M.hzs=M.hzk=M.hzh=1;M.zg3=1;M.hzl=1;M.ldf=1;M.lds=0;M.crs=1;M.crd=0;M.crk=[[0,3,4,1,0,4,3]];1');
+      await open(name==='v3'?V2+'?test&v3&go=lid':url+'?test&go=lid');if(name==='v3')say(await X('V3&&!!M.ldl'),name,'this is Deepshift V3, after its opening');await X('M.pax=1;M.hz1=M.hzf=M.hzs=M.hzk=M.hzh=1;M.zg3=1;M.hzl=1;M.ldf=1;M.lds=0;M.crs=1;M.crd=0;M.crk=[[0,3,4,1,0,4,3]];1');
       await till('F.D===9&&!TRP',8);{const d=await X('P.x<F.gate.x?1:-1');await hold(d);await till('Math.abs(P.x-F.gate.x)<1.1',6);await off(d)}say(await till('F.D===9&&cur===300&&!TRP',8),name,'floor 9, beside the ladder');await w(700);await down();say(await till('F.D===10&&!TRP',10),name,'floor 10');
       for(let i=0;i<3;i++){say(await till('dgHeld()&&hzUp()&&!HZ.ph',30),name,`the mole holds stone ${i+1} out, the Strike button is there`);await w(400);
         if(!i){if(touch)say(await clear(),name,'the button lies on nothing');await blow(70);say(await till('__say.some(s=>/Too soft/.test(s))',3)&&await X('M.lds===0'),name,'a tap is too weak, and he says so');await till('!HZ.k&&dgHeld()',5);await w(300)}

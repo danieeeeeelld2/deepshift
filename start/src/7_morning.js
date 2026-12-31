@@ -78,7 +78,9 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
       if(at(Q.tu)||at(Q.tu+.2)){HN.f=-HN.f;hHop(.7)}if(t>Q.tu+.3){HN.f=-1;HN.nap=mrI(Q.tk,Q.tk+.35);HN.N=[-.13*HN.nap,.15*HN.nap,.42*HN.nap];HN.eye=0}
       if(t>Q.en)mrGo('x');return}
     if(p==='x'){S.film=Math.min(1,S.film+dt/.9+dt/.7);if(S.film>=1&&!MRN.fin){MRN.fin=1;mrEnd()}}},
-  mrEnd=()=>{MRN.on=0;giveBack();opDone()},
+  mrEnd=()=>{MRN.on=0;giveBack();opDone();
+    // the plates at the top come with the light, not before it
+    for(const id of['hud','mv'])$(id).animate?.([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:900,easing:'ease-out'})},
 /* ---- the picture ---- */
   // the crate as the kitchen had it, empty but for him
   mrCrate=()=>{g.save();g.translate(MCX,.05);g.scale(1.16,1.16);putOwn(inDay(MCX,-.2,()=>own('mcr',[-.5,-.62,.5,.15],()=>{g.translate(-GNX.cr,-.07);gnCrate([])})));g.restore()},
