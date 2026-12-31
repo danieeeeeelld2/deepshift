@@ -41,7 +41,12 @@ const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[
         await down();say(await till('F.D===10&&!TRP',10),name,'he climbs down without a word');say(await till('!!CR&&CR.w.sup===10&&CR.m.some(m=>m.hop&&m.hop.dn)',4),name,'and they come down the shaft after him');say(await till('CR.m.every(m=>!m.off&&!m.q.length&&!m.bwh)',9),name,'put their bowls down and settle',await X('CR?CR.m.map(m=>m.q.length+" "+m.bwh).join():""'))}
       const ls=await p.evaluate(()=>Object.keys(localStorage));say(!ls.length,name,'nothing is written into the browser',ls.join(' '));
       if(name==='upright'||part){await open(V2+'?test&go=mine&at=way');await X('M.deep=10;M.ldl=0;M.slp=undefined;tMine(9);CR=null;moveIn(9,1);1');await w(300);say(await X('!(wdOf(9).w&&wdOf(9).w.sup)&&!fumOn()&&!lidOn()'),name,'v2 by itself knows nothing of it');
-        await open(V2+'?test&v3&go=mine&at=way');await X('M.deep=9;M.ldl=1;M.dn=M.dn||{};delete M.pax;1')}
+        // Deepshift V3: there the way down is full of stones that he has to strike away first; whoever wants down waits for it
+        await open(V2+'?test&v3&go=mine&at=way');await X('goBowls();M.deep=9;tMine(9);CR=null;for(const k in WAYS)delete WAYS[k];M.wy=null;wdOf(9).w=null;moveIn(9,1);P.x=F.gate.x-.9;P.face=1;1');
+        say(await till('SUP.st==="ask"',9)&&await X('wayBl(9)'),name,'V3: they sit there too, and stones lie on the way down');await w(700);say(!!await box('#panel [data-a=ladle]'),name,'V3: "Show the ladle" is there');await press('#panel [data-a=ladle]');
+        say(await till('SUP.st==="wait"',14),name,'V3: then they wait beside the stones',await X(ST));await w(1500);say(await X('CR.m.length===3&&CR.m.every(m=>!m.off)&&!FT'),name,'V3: nobody goes through the stones, nobody strikes');
+        say(await till('!wayBl(9)||!!(WAYS[9]&&WAYS[9].ph)',25),name,'V3: he strikes the stones away',await X('JSON.stringify(M.wy)'));say(await till('SUP.st==="go"||SUP.st==="out"',6),name,'V3: now they take their bowls');say(await till('SUP.st==="out"&&!CR',14),name,'V3: and are down the hole before him');
+        await till('cur===300',5);await w(700);await down();say(await till('F.D===10&&!TRP',10)&&await X('CR&&CR.w.sup===10'),name,'V3: floor 10, there they are')}
       say(!errs.length,name,'no errors',errs.slice(0,3).join(' | '))
     }catch(e){say(0,name,e.message.split('\n')[0].slice(0,260),errs.slice(0,2).join(' | '))}await ctx.close()};
   const Q=Object.entries(VIEWS).filter(([n])=>n.includes(part));await Promise.all([0,1].map(async()=>{while(Q.length)await one(Q.shift())}));
