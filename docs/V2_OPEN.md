@@ -64,6 +64,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 - The four pale cream panels that are left (over a vein, over a rig, at the way down, the keys of the lift) join the family of the choosing screen.
 - People in town ask for something again and again, one at a time, and not only once; the trainer and the smith too, and from the lift one hears who wants something.
 - One sentence for each kind of fight, and no two that could be swapped, for the newer groups of floors 6 to 10 as well.
+- Where the Burrow King sleeps now (31 December, asked by the readers of the last three rounds): beaten, he goes off to look for another bed, and nobody ever sees him again. One should come upon him somewhere, asleep and content. First on the page (`ON_PAPER.md`), then in the game.
 
 ## The build (Part 1), what is left (open again since his newest message: what follows holds for weapons, a second hand and tools now, and for the relics only if they stay)
 
