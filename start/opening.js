@@ -1896,7 +1896,7 @@ then the player strikes as he did on the first day (S.st 'drive' and 'in', 3_sce
 n he nods, turns away, and spins round: it stays where it is · a he goes up to it · k he knocks on it (a press; or he does it by himself) and listens: only a snore comes up · c one long cut through all the marks · h the hen on the post, asleep · x dark, and out into the street ---- */
 const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   // where the crate stands, where he comes to stand with the post, where he knocks, where he cuts
-  MCX=-2.02,MSX=-.6,MNX=-.87,MCUT=-1.36,
+  MCX=-2.02,MSX=-.6,MNX=-.87,MCUT=-1.42,
   // where his mallet waits behind him (its handle stands clear of his head), and his arms with his hand on it
   MOF=.3,GR2=(()=>{const P=GRD.slice();P[0]-=MOF-.12;return P})(),
   MRQ={dk:4.1, p1:1.35,p2:1.62,p3:1.89,wk:2.0, hu:0,lh:.52,ok:.98,up:1.3,j0:1.62,j1:2.05,g0:2.2,g1:2.85,li:2.95,ra:3.22,dn:3.3,sh:3.62,b0:4.1,b1:4.85,

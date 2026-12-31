@@ -17,9 +17,10 @@ So `start/` is what somebody sees who has just installed the game: **each time i
 | 3. The mechanics and the houses, one after another, each with an arrival of its own | begun: the Forge ✓ 29 December, Potions & Spells ✓, the Museum ✓ and the Vault ✓ 30 December; the Training Hall is built and waits for Daniel's word on its new trainer (`start/?go=log`); the other houses are open as they always were until their turn comes |
 | 4. The moment of danger in the great view, and with it the reason why he leaves and why he comes back | done 30 December (below: "Why he leaves and why he comes back") |
 | 5. What strangers could not explain in the opening, repaired (the garden, the fall, the landing and the wall) | the garden ✓, the fall ✓, the landing, the wall and the great view ✓ 30 December |
-| 6. The regular game begins anew one single time with this opening | only on his word |
+| 6. The end of the way down: the signs of the giant, the three with the empty bowls, the digging together, his kitchen, the morning in the garden, and what is different afterwards | done 31 December (below: "The end of the way down"; the page is C2 to C11 in `ON_PAPER.md`) |
+| 7. The regular game begins anew one single time with this opening | only on his word |
 
-**Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back), `?go=bump` (he comes up in the lift with a bump on his head), `?go=clink` (he comes up in the lift with his first find), `?go=garden` (in the valley, before his garden with ripe turnips), `?go=breath` (floor 5: one more blow, and the King is beaten; then the lanterns begin to breathe), `?go=ah` (floor 8, a fight: the cook nods off, and the giant nearly sneezes), `?go=crow` (the same, and the Museum is awake already).
+**Links for the work on it** (they play on from there): `start/?go=fall`, `?go=gallery` (he lands), `?go=lift` (the wall comes down at once and the lift soon after), `?go=house` (straight into the lift house), `?go=rock` (floor 3, two steps before the first hard rock), `?go=smith` (in the valley, the bent pickaxe on his back), `?go=bump` (he comes up in the lift with a bump on his head), `?go=clink` (he comes up in the lift with his first find), `?go=garden` (in the valley, before his garden with ripe turnips), `?go=breath` (floor 5: one more blow, and the King is beaten; then the lanterns begin to breathe), `?go=ah` (floor 8, a fight: the cook nods off, and the giant nearly sneezes), `?go=bowls` (floor 9: the three with the empty bowls), `?go=lid` (floor 9, and the way down beside him leads to the stones of floor 10), `?go=cook` (straight into the giant's kitchen, and on from there to the morning in the garden), `?go=crow` (the same, and the Museum is awake already).
 
 ## It has to run smoothly on his phone (26 December)
 
@@ -430,3 +431,23 @@ Their page is C2, S1 and S9 to S11, in `ON_PAPER.md`; the links are `start/?go=b
   - The eleventh round (readers only) marked almost nothing of floors 9 and 10 any more, only the end that comes after them; what was changed there stands in `ON_PAPER.md` over C3.
   - White slips of paper where the lanterns had been → a flame that has gone out leaves dusky glass; it comes back as a spark, a small flame, the whole one.
 - **Found by looking at every single picture:** whoever pressed "Go down" while the mole sat in the hole was simply standing on the next floor, in the middle of digging. Now he waits until the hole is free. And the rats he overtook were down there before him; now they come down the ladder after him. With two daggers in his hands one of them vanished before he knocked; now it goes into his belt first.
+
+## The end of the way down: the digging together, the giant's kitchen, the morning (31 December)
+
+The page is S12 and C3 to C11 in `ON_PAPER.md`. Links: `start/?go=lid` (floor 9, and the way down beside him leads to the stones, then on to the end) and `start/?go=cook` (straight into the kitchen, and on to the morning in the garden). It belongs to every game that began with the opening, so to V3 as well. Tests: `cook.js`, `away.js`.
+
+**In a few sentences:** the mole pulls the stones out of the hole and the miner splits them, one after another, with the held blow of a fight. The last one is round and sits in the hole like a cork, and a sneeze of the giant is what gets it out: the one time one lets the "Ah" come. With the sneeze the last of the soup is gone too, and the giant begins to wake. Down in the kitchen the miner gives the cook its ladle back and says he is sorry, throws his turnips into the kettle one by one, and with each of them the giant's head sinks, until he yawns and snores. Then they all eat. The miner falls asleep over his third gulp, and the mole sends him home in the empty crate, with his fence post in his arms. In the morning he sets it back into the gap where the whole story began, three blows as in the very first moment, and draws one long cut through all the marks in his fence.
+
+**What strangers marked in the finished pictures, and what became of it** (rounds 13 to 15, two of them each time, and one or two who read only the page):
+
+- The smoke stopped while the last stone was still on its way → it stops when the stone sits in the hole, and that is what gives him his idea.
+- The pickaxe came down beside the mole's paws → the half that is struck lies clear of them, and he stands a little further back for it.
+- He called "Quick, down to the cook!" and stood still → he runs round the crate to the ladder himself.
+- A sneeze on purpose, without a word to the cook who sits right under it → "Hold on tight down there!"
+- The apology came when the ladle had long changed hands → he says it as he holds the ladle out, and the bubble leaves the hands free.
+- The cook was simply back on its rim → one sees the pan's handle, then the pan, then the cook climb over it.
+- The giant's open eye stared and nobody minded → it wanders, blinks sleepily, the cook lies flat under it, and at the yawn the miner starts back: it could have been a sneeze.
+- The post lay as if the giant held it in his fist → it lies in the rubble beside the fire.
+- A bowl was in two places at once; turnips changed their size in the air; the mole ate first and did the heavy work afterwards → found and put right.
+- **The long cut through the marks, the end of the whole story, was over before anybody had seen it** → the picture moves in on the fence, he takes the knife out, holds it up, and draws it down slowly while the chips fly.
+- "They have it all in hand down there. I'd only be in the way" shut the door on his new friends → "Shh! Let them sleep."
