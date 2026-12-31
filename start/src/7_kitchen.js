@@ -25,7 +25,7 @@ const KLX=16.05,KCX=14.5,KMX=15.62,KMT=15.3,// where the ladder stands, the crat
     // the sleeper: sniffing instead of snoring. sn: how hard he sniffs just now
     KK.sn*=Math.exp(-dt*5);const sniff=(v,r)=>{KK.sn=Math.max(KK.sn,v);kkS('snz',.42*v,r||.55);kkS('kinS',.12*v,1.15)};
     for(let i=KK.dr.length-1;i>=0;i--){const d=KK.dr[i];d.t+=dt;d.vy+=9.5*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.vy>0&&(d.y>KPY+.05&&Math.abs(d.x-KPX-KK.pl)<.9||d.y>GLY+.05))KK.dr.splice(i,1)}for(let i=KK.spl.length-1;i>=0;i--)if((KK.spl[i].t+=dt)>.9)KK.spl.splice(i,1);if(KK.say&&(KK.say.t+=dt)>KK.say.T)KK.say=null;
-    if(P==='c'){for(const q of[.35,.8,2.3])if(on(q))sniff(q===.8?1:.8);if(on(.4))kkS('dpot',.12,1.7);if(on(1.6)){kkS('dpot',.22,1.4);kkSoot(9)}for(const q of[1.8,2.0])if(on(q))kkSoot(5);if(on(.12))kkS('ladr',.5);if(on(.2))kkS('roll',.3,.9);if(on(1.18))kkS('land',.35,1);if(on(KQ.cd)){kkS('land',.5,1);gDust(KMX,GLY,3,.8)}if(t>KQ.ce)kkGo('w')}
+    if(P==='c'){for(const q of[.35,.8,2.3])if(on(q))sniff(q===.8?1:.8);if(on(.4))kkS('dpot',.12,1.7);if(on(1.6)){kkS('dpot',.22,1.4);kkSoot(9)}for(const q of[1.8,2.0])if(on(q))kkSoot(5);if(on(.12))kkS('ladr',.5);if(on(.2))kkS('roll',.3,.9);if(on(1.18))kkS('land',.35,1);if(on(KQ.cd)){kkS('land',.5,1);kkDu(KMX,.6,7,.9)}if(t>KQ.ce)kkGo('w')}
     else if(P==='w'){KK.wt+=dt;const s=t%1.9;if(s<dt&&t>1)sniff(.8);if(t%2.6<dt&&t>.5)kkS('ratD',.16,1.5);kkTo('up',.35*Math.min(1,t/6),1.5,dt);if(KK.q){KK.q=0;kkGo('g')}}
     else if(P==='g'){if(on(.05)){kkS('swL',.35,1.4);KK.say={s:"It's yours. I'm sorry!",t:0,T:2.3,w:1}}if(on(KQ.gt+.04))kkS('swL',.25,1.7);if(on(KQ.gb))kkS('knk',.3,1.4);if(on(KQ.gp)){kkS('dpot',.35,1.6)}if(on(KQ.gs-.16))kkS('swM',.35,1.2);if(on(KQ.gs)){kkS('dpot',.7,.62);kkS('anv',.28,.7);shake(.035);kkSoot(6,1)}if(t>KQ.ge)kkGo('s')}
     else if(P==='s'){if(on(KQ.sp)){kkS('tock',.5,1.1);kkS('splat',.25,1.3)}KK.w=t>KQ.sp?wkIn(t,KQ.sp,KQ.sp+.1)*(1-wkIn(t,3.0,3.5)):0;if(t>3.45&&KK.wd===undefined)KK.wd=0;KK.wl=.96*wkIn(t,KQ.sp+.2,3.2);for(const q of[1.3,1.9,2.5])if(on(q))kkS('bubble',.35,.8+.1*q);kkTo('st',t>1.7?.3:.02,1.2,dt);kkTo('bk',t>1.4?0:.3,2,dt);
@@ -44,7 +44,7 @@ const KLX=16.05,KCX=14.5,KMX=15.62,KMT=15.3,// where the ladder stands, the crat
     if(t>Q.cs-.1){c.on=1;const k=clamp((t-Q.cs)/(Q.cf-Q.cs),0,1),s=clamp((t-Q.pu-.05)/(Q.ce-Q.pu-.05),0,1),q=t-Q.ce,w=1-ozE(t,Q.pu,Q.pu+.2),sw=Math.sin((t-Q.cs)*4.2)*k;
       /* (they pay it out hand over hand: quick, and slower toward the ground) */const e=eo(k)*.35+ease(k)*.65;c.h=q>=0?0:lerp(lerp(KLH+.25,KHG,e),0,Math.pow(s,2.2));c.x=q>=0?KCX:s>0?lerp(KRX-.08,KCX,1-Math.pow(1-s,1.5)):lerp(KLX-.18,KRX-.08,k)+.035*sw*w*KLS(c.h);
       c.a=q>=0?.1*Math.exp(-q*8)*Math.cos(q*24):s>0?-.12*Math.sin(Math.PI*Math.min(1,s*1.6))+.05*s:.035*sw*w;c.b=q<0?0:.05*Math.abs(Math.sin(q*15))*Math.exp(-q*8);c.sq=q<0?0:.12*Math.exp(-q*16);c.hp=q>=0&&q<.42?q/.42:0}
-    if(on(Q.pu+.03)){kkS('eff',.6,.95);kkS('swM',.25,.9)}if(on(Q.ce)){kkS('stomp',.5,1.1);kkS('tock',.6,.6);shake(.045);for(const d of[-1,1])for(let i=0;i<2;i++)puff(KCX+d*.36,GLY-.02,d*rand(.25,.7),-rand(.05,.2),rand(.05,.09),rand(.5,.8),.03*i)}if(on(Q.ce+.42))kkS('tock',.25,1.3);
+    if(on(Q.pu+.03)){kkS('eff',.6,.95);kkS('swM',.25,.9)}if(on(Q.ce)){kkS('stomp',.5,1.1);kkS('tock',.6,.6);shake(.045);kkDu(KCX,.5,8,1)}if(on(Q.ce+.42))kkS('tock',.25,1.3);
     if(t>Q.en)kkGo('t')},
   /* the turnips: one with every press. n: taken out, m: in the kettle, thr: the throw he is at (u: since when) */
   KTT={g:.14,r:.31,e:.46,F:.5},
@@ -67,7 +67,7 @@ const KLX=16.05,KCX=14.5,KMX=15.62,KMT=15.3,// where the ladder stands, the crat
   // the moments of the parts
   KQ={cd:1.68,ce:2.45, gt:.42,gb:.8,gl:1.25,gp:1.52,gs:2.32,ge:3.2, sp:1.05,ey:3.12,se:4.45},
   // dust, sparks, soot, steam
-  kkFx=dt=>{const G=GA;if(DUS.length||GCH.length||BITS.length||MOT.length)gFly(dt);for(let i=BITS.length-1;i>=0;i--){const b=BITS[i];b.t+=dt;if(b.t>b.T)BITS.splice(i,1)}gSteam(dt,kkB_());wkSmoke(dt);if(Math.random()<dt*9){const w=SW/u/G.z/2;MOT.push({x:G.cx+rand(-w,w),y:-rand(.1,1)*rand(.3,5.5),vx:0,vy:0,r:rand(.007,.017),p:rand(0,6),t:0,T:rand(2.6,5),w:1})}},
+  kkFx=dt=>{const G=GA;if(KK.du)dustStep(KK.du,dt);if(DUS.length||GCH.length||BITS.length||MOT.length)gFly(dt);for(let i=BITS.length-1;i>=0;i--){const b=BITS[i];b.t+=dt;if(b.t>b.T)BITS.splice(i,1)}gSteam(dt,kkB_());wkSmoke(dt);if(Math.random()<dt*9){const w=SW/u/G.z/2;MOT.push({x:G.cx+rand(-w,w),y:-rand(.1,1)*rand(.3,5.5),vx:0,vy:0,r:rand(.007,.017),p:rand(0,6),t:0,T:rand(2.6,5),w:1})}},
   // what the steam and the smoke do with his breath: when he sniffs it runs to his nose
   kkB_=()=>{const b=gBr();return{b:b.b,o:b.o,i:Math.max(b.i,.9*KK.sn,KK.p==='t'?.5*KK.sc:0)}},
   kkBr=dt=>{const G=GA;if(KK.hs>.5){G.bT=3;return}G.bT+=dt;if(G.bT>7.4){G.bT=0;kkS('kinS',.42,.6)}},
@@ -127,7 +127,7 @@ const KLX=16.05,KCX=14.5,KMX=15.62,KMT=15.3,// where the ladder stands, the crat
         // what it holds into the kettle: the ladle's bowl, or the pan by the end of its handle
         const body=()=>tf(x,y,z,()=>{g.scale(R.f,1);turn(R.tn);ratArt({fur:R.so?'#6d5a4c':'#8d7563',walk:wk,t:T,br:T*4,seed:3,wind:0,lunge:0,sq:R.sq||0,hd:R.hd,sn:R.sn,ang:0,mild:1,stun:0,fond:R.fd||0,gape:R.gp,pot:{l:0,x:0,y:R.oy||0,a:R.oa||0,f:0,on:R.on},gt:gaitOf({k:'rat',sc:z},x,wk,T,z,.125),zz:R.zz})}),
           held=()=>tf(x,y,z,()=>{g.scale(R.f,1);turn(R.tn);if(R.mt==='ladle'){g.translate(MTH[0],MTH[1]+.05);g.rotate((R.la||.1)+.16*(R.px||0));g.translate(-.3,-.03);ladR();if(R.full)fl(EL(.96,-.05,.145,.028),'#d99a50')}else if(R.mt==='pan'){g.translate(PNM[0],PNM[1]);g.rotate(R.pa);g.translate(.74,.06);potR()}});
-        if(R.mt&&R.mt!=='plug'){if(R.in||R.tn>.2&&R.tn<.8&&R.mt==='ladle')g.translate(KK.pl,0),kkIn_(()=>{g.translate(-KK.pl,0);held()}),g.translate(-KK.pl,0);else held()}body();
+        if(R.mt&&R.mt!=='plug'){if(R.in||R.tn>.2&&R.tn<.8&&R.mt==='ladle')g.translate(KK.pl,0),kkIn_(()=>{g.translate(-KK.pl,0);held()}),g.translate(-KK.pl,0);else held()}if(KK.p!=='s')kkTip();body();
 }));put(L);sides_(L,[[.5,.7,.035,'!#ffb45e',.7]])},
 /* ---- what stands there: the wooden spout, the old ladder, and what has come down of the lift's shaft ---- */
   // the ladder leans toward us: up there it is further away. h: how high; the picture is KLS as large there as on the ground
