@@ -39,7 +39,7 @@ const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[
       const pan=()=>p.evaluate(()=>{const e=document.getElementById('panel');return !e.classList.contains('hide')});say(await pan(),name,'he works at a rock, and the panel is up');
       await X('__say.length=0;M.hzh=0;HZ.w=.05;1');say(await till('HZ.ph==="a"',10),name,'and he hears it again');await w(500);const hz=async()=>touch?!!await mid('#hzb'):X('hzUp()');say(await hz()&&!await pan(),name,'the Strike button stands where the panel was');
       if(touch)say(await p.evaluate(()=>{const R=id=>document.getElementById(id).getBoundingClientRect(),a=R('hzb');return ['mvL','mvR','rl'].every(k=>{const b=R(k);return !b.width||a.right<=b.left-4||b.right<=a.left-4||a.bottom<=b.top-4||b.bottom<=a.top-4})&&a.bottom<=innerHeight&&a.width>=60}),name,'it lies on no other button');
-      await btn('#hzb',60);await w(450);say(await X('HZ.ph==="a"')&&await X('__say.some(s=>/Harder/.test(s))'),name,'a tap is too weak, and he says so',await X('HZ.ph+" "+HZ.t.toFixed(2)+" "+__say.join(" | ")'));
+      await btn('#hzb',60);await w(450);say(await X('HZ.ph==="a"')&&await X('__say.some(s=>/Too soft/.test(s))'),name,'a tap is too weak, and he says so',await X('HZ.ph+" "+HZ.t.toFixed(2)+" "+__say.join(" | ")'));
       await btn('#hzb',850);say(await till('HZ.ph==="f"',1.2),name,'held and let go it is the fright',await X('HZ.ph+" "+HZ.t.toFixed(2)'));say(await till('!!F.chunk&&Math.abs(F.chunk.x-P.x)<2.6',2),name,'a block of ore comes down beside him');
       say(await till('HZ.ph===""&&!HZ.k',6),name,'it is over');await w(900);say(await pan()&&!(touch&&await mid('#hzb')),name,'the panel is back and the button gone');
       // a creature of the floor, and the gust

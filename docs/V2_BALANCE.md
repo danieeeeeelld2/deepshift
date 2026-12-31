@@ -348,8 +348,8 @@ So with the pickaxe and the roll alone the rat asks for an answer: a player who 
 | | newbie | weak | average | good | all |
 |---|---|---|---|---|---|
 | without it (v2 by itself) | 33 | 62 | 84 | 97 | 68.8 |
-| as often as in the game | 36 | 62 | 85 | 97 | 69.9 |
-| once in every single fight | 40 | 65 | 88 | 97 | 72.5 |
+| as often as in the game | 36 | 56 | 85 | 96 | 68.1 |
+| once in every single fight | 40 | 66 | 86 | 98 | 72.6 |
 
 So it changes a fight and not its outcome: three seconds in which nobody defends himself help whoever has little time to think a bit more than somebody who wins anyway.
 
