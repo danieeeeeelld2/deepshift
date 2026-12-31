@@ -6088,12 +6088,12 @@ function tripEnd(){const T=TRP;TRP=null;if(T.pic)T.pic.width=T.pic.height=1;else
 /* ---- into the giant's kitchen (docs/ON_PAPER.md, C4 to C8; link start/?go=cook) ----
    The cave below floor 10 is the one of the opening: the same giant, the same kettle, painted by start/src (7_kitchen.js). So the game fetches that file when he comes near (opLoad), runs it inside its own scope exactly as the Start page does, and rests meanwhile (OPQ.on; OPENING is set as well, so nothing is saved).
    What stands in the mine is put aside in OPQ.k; the opening gives everything back that it has changed (giveBack in 8_up.js) and then calls opDone ---- */
-const OPQ={s:'',q:{},on:0,k:null,mu:'',im:[],v:'',w:0},// w: he has pressed, and waits until all of it is there
+const OPQ={s:'',q:{},on:0,k:null,mu:'',im:[],v:'',w:0,f:0},// w: he has pressed, and waits until all of it is there
   kitOff=()=>!!F&&F.D===10&&scene==='mine'&&gnDone(),// it is done down there: he doesn't climb down any more, the giant sleeps
   kitWay=()=>!!M.ldl&&M.lds===4&&scene==='mine'&&!!F&&F.D===10,
   // the file, and then the pictures of the cave and of the garden in the morning (KITP in that file says which; OPB keeps them, and urlP there asks for them). A fetch that hangs is given up and tried again
-  opGet=(u,o)=>{const c=window.AbortController?new AbortController():null,t=setTimeout(()=>{if(c)c.abort()},25e3);return fetch(u,{...o,...(c?{signal:c.signal}:{})}).then(r=>{if(!r.ok)throw r.status;return o?r.text():r.blob()}).finally(()=>clearTimeout(t))},
-  opLoad=()=>{const B=window.OPB||(window.OPB={}),q=OPQ.q,get=(k,u,o,fn)=>{q[k]=1;opGet(u,o).then(v=>{fn(v);q[k]=0}).catch(()=>setTimeout(()=>{q[k]=0},2500))};
+  opGet=(u,o)=>{const c=window.AbortController?new AbortController():null,t=setTimeout(()=>{if(c)c.abort()},25e3*2**Math.min(4,OPQ.f)/* (a slow line gets more time with every try) */);return fetch(u,{...o,...(c?{signal:c.signal}:{})}).then(r=>{if(!r.ok)throw r.status;return o?r.text():r.blob()}).finally(()=>clearTimeout(t))},
+  opLoad=()=>{const B=window.OPB||(window.OPB={}),q=OPQ.q,get=(k,u,o,fn)=>{q[k]=1;opGet(u,o).then(v=>{fn(v);q[k]=0}).catch(()=>{OPQ.f++;setTimeout(()=>{q[k]=0},2500)})};
     if(!OPQ.s){if(!q.js)get('js','../start/opening.js',{cache:'no-cache'},s=>{OPQ.v=(/const VER='(\d+)'/.exec(s)||[])[1];OPQ.im=((/KITP='([^']+)'/.exec(s)||[])[1]||'').split(' ').filter(Boolean);OPQ.s=s});return}
     for(const n of opPic())if(!B[n]&&!q[n]&&Object.values(q).filter(Boolean).length<4)get(n,'../start/art/'+n+'.webp?v='+OPQ.v,0,b=>{B[n]=URL.createObjectURL(b)})},
   opPic=()=>OPQ.im.map(n=>n.replace('*',innerWidth/innerHeight>.58?'w':'t')),
@@ -8302,7 +8302,7 @@ function dgPop(dt){if(P.mv||P.roll)DGS.kp=0;if(DGS.p===undefined)return;const G=
   if(on(.4)){snd('dlog',.45,.9,G+DGX2);dustUp(HZ.d,G+DGX2-.3,.03,.08,3,.6)}
   if(on(4.7)&&!SAY&&!P.run&&!TRP)mSay("He's waking up! Me\u00a0first, then the\u00a0turnips!",2.9);
   // and he does what he says: past the crate to the edge of the hole, and there he can hardly wait (dgMan). A finger on an arrow takes over at once
-  if(u>5.5&&!DGS.w2){if(P.mv||P.roll||P.tum||TRP||P.set||atWork()||P.x-G>3.3)DGS.w2=1;else{DGS.kp=0;const x=G+DGN,d=clamp(x-P.x,-2.7*dt,2.7*dt);if(Math.abs(x-P.x)<.04){DGS.w2=1;DGS.wt=u;P.face=-1}else{P.x=goX(P.x,d,worldLen());P.fr+=Math.abs(d)*4.2;P.face=Math.sign(d)||1;P.st=0;SUP.wk=n_0()}}}}
+  if(u>5.5&&!DGS.w2){if(P.mv||P.roll||P.tum||TRP||P.set||atWork()||cur===200||P.x-G>3.3||P.x-G<-1.5)DGS.w2=1;/* (whoever stands before the lift or at a rock stays there) */else{DGS.kp=0;const x=G+DGN,d=clamp(x-P.x,-2.7*dt,2.7*dt);if(Math.abs(x-P.x)<.04){DGS.w2=1;DGS.wt=u;P.face=-1}else{P.x=goX(P.x,d,worldLen());P.fr+=Math.abs(d)*4.2;P.face=Math.sign(d)||1;P.st=0;SUP.wk=n_0()}}}}
 // from then on the giant doesn't snore any more, he sniffs: there is nothing before his nose. ZG.sn since when he does it
 function zgSniff(dt){const u0=ZG.sn??-2.9,u=ZG.sn=u0+dt;for(const q of [0,.36,.66])if(u0<q&&u>=q){snd('snz',.26,.72);ZG.v+=1.3;if(F.D===10)HSHK=Math.max(HSHK,.02)}if(u>5.2)ZG.sn=-.01}
 function lidSt(){const n=lidHere(F.D)?dgV():0;if(LID.D===F.D&&LID.A&&LID.n===n&&LID.ct===DGS.ct)return LID.A;const R=mulb(F.D*23+5),pl=mpal(F.D),A=[];LID.n=n;LID.ct=DGS.ct;LDS.forEach(([,,r,k],i)=>{const p=dgAt(i,n),q=R();if(p&&!(DGS.ct&&i===DGW[n]))A.push({x:p[0],y:p[1],b:p[2],r,k:n&&p[2]?0:k,i,c:[2,1,0,1,2,0][i],sd:F.D*131+i*7+3,q,cork:!i,scr:n<3&&i===DGW[n]})});
@@ -8348,7 +8348,7 @@ const SUP={w:null,st:'sit',t:0,seen:0,lf:0,rm:0},
   supKeep=()=>scene==='mine'&&!!CR&&CR.F===F&&CR.w.sup===9&&!M.pax,
   supWork=()=>!CR||CR.F!==F||CR.w.sup!==9||SUP.w!==CR.w||/^(wait|go|out)$/.test(SUP.st);// (V3) may he clear the way down now? They sit round it, so he has to show them the ladle first, as everywhere
 // who lives on the two lowest floors. by: he is just coming (nobody appears before his eyes)
-function supWho(D,wd,by){const w=wd.w;if(D<9||!M.ldl||!gdUp(5)||waitsFor(w)||D===10&&!M.pax)return;if(D===9&&by&&TRP&&TRP.asc&&!M.pax){if(w&&w.sup)wd.w=null;wd.wk=1e6;wd.T=1;return}/* (he comes up out of the very hole they sit round: they come when he has gone away from it) */const want=D===9?!M.pax:D===10;if(w&&w.sup===10&&gnDone()&&w.ks.length>2){wd.w=null;return}
+function supWho(D,wd,by){const w=wd.w;if(D<9||!M.ldl||!gdUp(5)||waitsFor(w)||D===10&&!M.pax)return;if(D===9&&by&&TRP&&TRP.asc&&!M.pax&&F.gate.x+2.8<F.len-VW){wd.w=null;wd.wk=1e6;wd.T=1;return}/* (he comes up out of the very hole they sit round: they come when he has gone away from it; on a window so wide that it never leaves the picture they are there at once) */const want=D===9?!M.pax:D===10;if(w&&w.sup===10&&gnDone()&&w.ks.length>2){wd.w=null;return}
   if(w?!!w.sup===want&&want||w.sup&&SUP.w===w&&SUP.st==='go':!want)return;if(!by&&Math.abs(F.gate.x-camX-VW/2)<VW/2+2.6)return;wd.w=want?{k:'brute',c:3,ks:gnDone()?['brute','rat']:['brute','rat','rat'],sup:D}:null;wd.x=F.gate.x+1.1;wd.fl=F.len;wd.T=1e9;CR=null}
 // (also for the same three when he has been up and comes back to their floor: they are painted from new ones then, and those know nothing yet)
 function supNew(c){const S=SUP,G=F.gate.x,D=c.w.sup;S.w=c.w;S.st='sit';S.ld=S.dn=0;S.t=S.pk=0;c.see=0;

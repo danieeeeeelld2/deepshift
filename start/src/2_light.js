@@ -9,7 +9,7 @@ function fit(){const wide=SW/SH>.58;u=wide?clamp(Math.max(SH/6.6,SW/16.4),46,200
 const PICT={},KEEP={},imW=im=>im.naturalWidth||im.width,urlP=n=>window.OPB&&OPB[n]||new URL('../start/art/'+n+'.webp?v='+VER,document.baseURI).href,/* OPB: what the game has already fetched for the way down into the kitchen */
   // what has to be there before he climbs down to the cook: the cave, and the garden of the morning after (*: t upright, w sideways; read by opLoad in v2)
   KITP='gal_w gal_g kit_f heap_a heap_b view_mid view_far kit_p sky_*_1 land_*_1 tree_1 pick_1',
-  plainP=(n,a)=>{const im=new Image(),done=()=>{a.im=im;a.ok=1};im.onload=()=>{im.decode?im.decode().then(done,done):done()};im.onerror=()=>{setTimeout(()=>{if(PICT[n]===a)delete PICT[n]},900)};im.src=urlP(n)},
+  plainP=(n,a)=>{const im=new Image(),done=()=>{a.im=im;a.ok=1};im.onload=()=>{im.decode?im.decode().then(done,done):done()};im.onerror=()=>{if(window.OPB)delete OPB[n];/* (what the phone has thrown away meanwhile comes from the network again) */setTimeout(()=>{if(PICT[n]===a)delete PICT[n]},900)};im.src=urlP(n)},
   WRK={w:null,ok:0,off(){if(WRK.w)WRK.w.terminate();WRK.w=null;for(const n in PICT)if(!PICT[n].ok)plainP(n,PICT[n])}},
   letGo=n=>{const a=PICT[n];if(!a)return;delete PICT[n];if(a.im){if(a.im.close)a.im.close();else a.im.src=''}},
   fetchP=n=>{const a=PICT[n]={im:null,ok:0};if(WRK.w)WRK.w.postMessage(['d',n,urlP(n)]);else plainP(n,a)};
