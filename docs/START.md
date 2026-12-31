@@ -451,3 +451,14 @@ The page is S12 and C3 to C11 in `ON_PAPER.md`. Links: `start/?go=lid` (floor 9,
 - A bowl was in two places at once; turnips changed their size in the air; the mole ate first and did the heavy work afterwards → found and put right.
 - **The long cut through the marks, the end of the whole story, was over before anybody had seen it** → the picture moves in on the fence, he takes the knife out, holds it up, and draws it down slowly while the chips fly.
 - "They have it all in hand down there. I'd only be in the way" shut the door on his new friends → "Shh! Let them sleep."
+
+**Every single picture of the kitchen, the supper and the morning looked at** (60 a second on the phone, the key moments on three other screens). Nobody had marked any of this, and it was wrong all the same:
+
+- The ladle got as thin as a line as it flew from the cook to the rat, and was gone for one picture → it stands in the soup between the two, and its handle tips over from one mouth to the other.
+- The pan jumped as it landed on the cook's head → it lands exactly where it sits.
+- Dust lay like a lump of sand on his lap and at the crate's foot → see-through dust, behind the bodies.
+- He hopped onto the crate as high as his own cap → only as high as the crate.
+- The soup bowl lit up and slid under the mole's paws in one picture as it was put down → one light, and the paws stay on the ground.
+- The post changed its colour as he took it into his arms → the fire lights it from the moment it comes out of the rubble.
+- The knife was simply there in his fist → he takes it from his belt behind his beard, and puts it away there.
+- The steam that makes the hen yawn stood in the air like a small white fir tree → it rises from between the stones, right after a breath one hears.
