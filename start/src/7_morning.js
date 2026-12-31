@@ -9,7 +9,7 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   // where his mallet waits behind him (its handle stands clear of his head), and his arms with his hand on it
   MOF=.3,GR2=(()=>{const P=GRD.slice();P[0]-=MOF-.12;return P})(),
   MRQ={dk:4.1, p1:1.35,p2:1.62,p3:1.89,wk:2.0, hu:0,lh:.52,ok:.98,up:1.3,j0:1.62,j1:2.05,g0:2.2,g1:2.85,li:2.95,ra:3.22,dn:3.3,sh:3.62,b0:4.1,b1:4.85,
-    ns:1.12,nb:1.5,ne:3.05, kn:[.14,.38,.62],ls:.95,sn:2.3,ha:3.2,ke:4.4, kf:.34,kr:.62,kc:.86,kd:1.1,kp:1.6,hf:1.45,ce:2.1, y0:1.0,y1:1.75,tu:1.95,tk:2.4,en:4.6},
+    ns:1.12,nb:1.5,ne:3.05, kn:[.14,.38,.62],ls:.95,sn:2.3,ha:3.2,ke:4.4, kf:.34,kr:.72,kh:1.12,ku:1.42,kc:1.5,kd:2.45,kp:3.1,hf:3.05,ce:3.75, y0:1.0,y1:1.75,tu:1.95,tk:2.4,en:4.9},
   mrI=(a,b)=>ozE(MRN.t,a,b),mrU=(a,b)=>ozU(MRN.t,a,b),mrGo=p=>{MRN.p=p;MRN.t=0;MRN.q=0},
   // the opening's own sounds (the post, the birds): the kitchen has done without them
   mrSnd=()=>{if(MRN.sq||!SB||SB.pst)return;MRN.sq=1;const s=document.createElement('script');s.async=true;s.src='../start/sfx.js?v=6';s.onload=()=>{const D=window.SFXD;window.SFXD=null;if(!D)return;const q=[];for(const k in D)if(!SB[k])D[k].forEach(b=>q.push([k,b]));const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc;try{dc=OC?new OC(1,64,44100):ac}catch(e){dc=ac}if(!dc)return;const B=SB;
@@ -23,7 +23,7 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   mrOn=x=>MRN.t>=x&&MRN.t-S.d<x,
   mrTap=()=>{const p=MRN.p;if(p==='k'&&!MRN.nk)MRN.q=1;else if(p==='a')MRN.q=1;else MRN.fs=.7},
   // white steam: it comes up between the stones, more of it when he breathes out down there
-  MSM=[],mrPuff=(n,b)=>{MRN.pf=(MRN.pf||0)+n;while(MRN.pf>=1){MRN.pf--;MSM.push({x:rand(-.3,.3),y:rand(.02,.1),vx:rand(-.05,.05),vy:-rand(.3,.45)*(b?1.9:1),r:rand(.055,.09)*(b?1.45:1),L:LOB[(Math.random()*3)|0],f:Math.random()<.5?-1:1,t:0,T:rand(1.7,2.5)*(b?.75:1),b})}},
+  MSM=[],mrPuff=(n,b)=>{MRN.pf=(MRN.pf||0)+n;while(MRN.pf>=1){MRN.pf--;MSM.push({x:rand(-.3,.3),y:rand(.02,.1),vx:rand(-.05,.05),vy:-rand(.3,.45)*(b?1.9:1),r:rand(.055,.09)*(b?1.15:1),L:LOB[(Math.random()*3)|0],f:Math.random()<.5?-1:1,t:0,T:rand(1.7,2.5)*(b?.75:1),b})}},
 /* ---- the clock ---- */
   mrStep=dt=>{const Q=MRQ,at=mrOn;MRN.T+=dt;/* (who presses while there is nothing to press makes it go a little faster) */if(MRN.fs>0){MRN.fs-=dt;dt*=1.7;S.d=dt}MRN.t+=dt;const t=MRN.t,p=MRN.p;ME.rdy=0;mrPuff(p==='d'?0:dt*1.7,0);for(let i=MSM.length-1;i>=0;i--){const q=MSM[i];q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx+=dt*.05;q.vy*=Math.exp(-dt*.5);if(q.t>q.T)MSM.splice(i,1)}
     if(MRN.st&&p!=='d')MRN.sg+=dt;to(MRN,'cxk',0,1);HN.still=1;
@@ -65,11 +65,13 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
       const l=mrI(Q.ls-.2,Q.ls+.1)*(1-mrI(Q.ha-.35,Q.ha));ME.ln=.1+.2*l;to(ME,'hd',t<Q.ls-.2?.06:t<Q.sn+.2?.16:t<Q.ha?-.12:.0,11);ME.st=t<Q.ls-.2?'open':t<Q.sn+.12?(t%.9<.06?'blink':'squint'):t<Q.ha-.1?'wide':'happy';ME.lk=t<Q.ls?[.9,.3]:t<Q.sn+.12?[.6,1]:[.4,1];HN.N=t<Q.ls?[-.05,-.08,-.3]:t<Q.sn?[.02,.02,.45]:[-.04,-.1,-.4];HN.f=-1;
       // one long, deep breath from down there, and a puff of steam between the stones
       if(at(Q.sn)){snd('kinS',.6,.6);pebHop(.8)}
-      if(t>Q.sn&&t<Q.ha+.4){MRN.tr=Math.sin(Math.PI*mrU(Q.sn,Q.ha+.4));mrPuff(dt*8*MRN.tr,1);if(MRN.tr>.3)shake(.004)}else MRN.tr=0;
+      if(t>Q.sn&&t<Q.ha+.4){MRN.tr=Math.sin(Math.PI*mrU(Q.sn,Q.ha+.4));mrPuff(dt*5*MRN.tr,1);if(MRN.tr>.3)shake(.004)}else MRN.tr=0;
       if(t>Q.ha){const n=t-Q.ha;ME.hd=.2*Math.max(0,Math.sin(n*8.5))*(n<.75?1:0)}
       if(t>Q.ke-.4){mrGo('c')}return}
-    if(p==='c'){const b=mrI(0,Q.kf);ME.x=lerp(MNX,MCUT,b);ME.mw=b>0&&b<1?.8:0;ME.fr-=dt*8*ME.mw;ME.st=t<Q.kc?'open':t<Q.kd+.05?'squint':'happy';ME.lk=t<Q.kr?[.4,.8]:[.9,t<Q.kd?.1:.3];to(ME,'hd',t<Q.kr?.14:.02,11);ME.ln=0;
-      MRN.cut=mrU(Q.kc,Q.kd);if(at(Q.kr-.12))snd('slip',.25,1.4);if(at(Q.kc))sfx('crp',.8,1.5);if(at(Q.kd)){snd('tic',.3,.9);for(let i=0;i<3;i++)BITS.push({k:'h',i:i%3,x:-.47,y:-.3+.08*i,vx:rand(.2,.9),vy:-rand(.4,1.1),r:1,a:rand(0,6),va:rand(-9,9),g:7,fl:rand(.14,.24),t:0,T:1.6})}
+    // the picture leans in on the picket with the marks, and back again when the account is settled
+    {const z=V.nm==='t'?1.5:1.4;to(S,'zm',p==='c'&&t>.2&&t<Q.kp-.15?z:1,p==='c'&&t<1?4.5:3.2);if(p==='c'||p==='h')MRN.cx=lerp(0,-.65*z-.2-V.cx,(S.zm-1)/(z-1))}
+    if(p==='c'){const b=mrI(0,Q.kf);ME.x=lerp(MNX,MCUT,b);ME.mw=b>0&&b<1?.8:0;ME.fr-=dt*8*ME.mw;ME.st=t<Q.ku?'open':t<Q.kd+.12?'squint':'happy';ME.lk=t<Q.kr?[.4,.8]:t<Q.kh?[.9,-.2]:[.9,lerp(.1,.7,mrU(Q.kc,Q.kd))];to(ME,'hd',t<Q.kr?.14:t<Q.kh?-.05:.02+.1*mrU(Q.kc,Q.kd)*(t<Q.kd+.2?1:0),11);ME.ln=.06*mrI(Q.kh,Q.ku)*(1-mrI(Q.kd+.2,Q.kp));
+      MRN.cut=mrU(Q.kc,Q.kd);if(at(Q.kr-.12))snd('slip',.25,1.4);for(let i=0;i<5;i++)if(at(Q.kc+.02+.18*i)){sfx('crp',.5,1.45+.06*i);BITS.push({k:'h',i:i%3,x:-.5,y:lerp(-.6,-.2,i/4),vx:rand(.15,.7),vy:-rand(.2,.8),r:1,a:rand(0,6),va:rand(-9,9),g:7,fl:rand(.14,.24),t:0,T:2.2})}if(at(Q.kd))snd('tic',.3,.9);
       if(at(Q.hf)){PO.lean=.02;henUp(.5);OPQ.mu='town'}HN.N=t<Q.kc?[-.02,-.05,-.3]:HN.N;
       if(t>Q.ce)mrGo('h');return}
     if(p==='h'){ME.st=t<Q.y0+.2?'happy':t%2.7<.08?'blink':'happy';ME.lk=[.7,.1];to(ME,'hd',.03*Math.sin(t*1.6),5);HN.still=1;
@@ -97,7 +99,7 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   mrPo=()=>{const p=MRN.p,t=MRN.t,Q=MRQ;if(!MRN.st)return null;const A=[MCX+.36,.0,.1],pk=(MRN.pk||0);if(p==='d'||p==='z')return[A[0],A[1],A[2]+pk*Math.sin(MRN.T*60)];
     const u=mrI(Q.up,Q.j0),c=[ME.x+.56,.06+ME.y-.14-.32*(1-mrU(Q.j0,Q.j1))*u,.03];let P=[lerp(A[0],c[0],u),lerp(A[1],c[1],u),lerp(A[2],c[2],u)];if(t>Q.j1)P=[ME.x+.56,-.08+.03*Math.sin(ME.fr*2),.03];
     const li=mrI(Q.li,Q.ra-.04),d=mrU(Q.ra,Q.dn);if(t>Q.g1){const X=lerp(ME.x+.56,0,mrI(Q.g1,Q.li+.12));P=[X,lerp(-.08-.34*li,.08+.65,d*d),lerp(.03,0,li)]}return P},
-  mrKnife=(x,y,a)=>tf(x,y,1,()=>{cel(OPL2([-.03,-.026,.1,-.028,.1,.026,-.03,.024]),'#7a4c30',{sd:.012,lw:.8});cel(OPL2([.1,-.022,.22,-.016,.275,.012,.1,.022]),'#c6ccd4',{sd:.012,lw:.8})},a),
+  mrKnife=(x,y,a)=>tf(x,y,1.3,()=>{cel(OPL2([-.03,-.026,.1,-.028,.1,.026,-.03,.024]),'#7a4c30',{sd:.012,lw:.8});cel(OPL2([.1,-.022,.22,-.016,.275,.012,.1,.022]),'#c6ccd4',{sd:.012,lw:.8})},a),
   mrOx=o=>{const p=MRN.p,t=MRN.t,Q=MRQ,I=mrI;if(!MRN.on||p==='-')return o;o.lamp0=1;
     if(p==='d'||p==='z'||p==='w'){const br=.5+.5*Math.sin(MRN.T*2.1),as=p==='w'?0:1,N=[.41,-.185],F=[-.36,-.195],hug=[[.52,-.34],[.56,-.6]],b=I(Q.sh+.34,Q.b0+.1);let H=hug;
       if(p==='w'){const li=I(Q.li,Q.ra-.04)*(1-mrU(Q.ra,Q.dn));H=[[.5,-.34-.2*li],[.58,-.6-.2*li]];const d=mrU(Q.ra,Q.dn)*(1-b);H=kkTo_(H,[[.42,-.3],[.52,-.46]],d);if(b>0)H=kkTo_(H,[F,N],b);if(ME.rg>0)H=[[lerp(H[0][0],GR2[0],ME.rg),lerp(H[0][1],GR2[1],ME.rg)],H[1]];/* (his head comes up, it isn't simply up) */{const u=1-I(0,.12);o.hd=(o.hd||0)*(1-u)+.24*u;o.cp=[0,.05*u,0]}o.lean=.04-.12*li+.16*d*(1-I(Q.dn+.1,Q.sh))+(t>Q.sh&&t<Q.sh+.34?.035*Math.sin((t-Q.sh)*36):0);o.kn=.6*mrU(Q.ra,Q.dn)*(1-I(Q.dn+.1,Q.sh))}else{o.lean=.02+.02*br;o.hd=.24-.03*br;o.cp=[0,.05,0]}
@@ -105,10 +107,12 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
     // the knock: with the hand that is free, the mallet stays on his shoulder
     if(p==='k'&&MRN.nk){/* knuckles on the wood, as on a door; then the hand stays on the head of the post while he listens */let h=0;const r=I(0,.1)*(1-I(Q.ha+.5,Q.ha+.8)),e=I(Q.kn[2]+.1,Q.ls);for(const q of Q.kn)h=Math.max(h,1-Math.min(1,Math.abs(t-q)/.1));const X=lerp(lerp(.5,.6,h),.62,e),Y=lerp(lerp(-.52,-.5,h),-.6,e);o.nh=[lerp(.41,X,r),lerp(-.185,Y,r),1]}
     // the knife out of his pocket, up to the first mark, and down through all of them
-    if(p==='c'){const a=I(Q.kr-.2,Q.kr),r=I(Q.kr+.02,Q.kc-.03),c=mrU(Q.kc,Q.kd),z=I(Q.kd+.12,Q.kp);const T0=[(-.535-MCUT)/SZ-.265,-.61/SZ+.03],T1=[(-.465-MCUT)/SZ-.25,-.13/SZ-.1];let h=[lerp(.41,.18,a),lerp(-.185,-.2,a)];h=[lerp(h[0],T0[0],r),lerp(h[1],T0[1],r)];h=[lerp(h[0],T1[0],c),lerp(h[1],T1[1],c)];h=[lerp(h[0],.2,z),lerp(h[1],-.2,z)];const e=I(Q.kp,Q.kp+.25);h=[lerp(h[0],.41,e),lerp(h[1],-.185,e)];o.nh=[h[0],h[1],1];if(t>Q.kr&&t<Q.kp)o.hh=(x,y)=>mrKnife(x,y,lerp(1.1,-.12+.5*c,r*(1-z)))}
+    if(p==='c'){const a=I(Q.kr-.3,Q.kr-.06),s=I(Q.kr,Q.kr+.22),r=I(Q.kh,Q.ku),c=mrU(Q.kc,Q.kd),z=I(Q.kd+.25,Q.kp-.05);const T0=[(-.535-MCUT)/SZ-.265,-.61/SZ+.03],T1=[(-.465-MCUT)/SZ-.25,-.13/SZ-.1];let h=[lerp(.41,.18,a),lerp(-.185,-.2,a)];h=[lerp(h[0],.6,s),lerp(h[1],-.52,s)];h=[lerp(h[0],T0[0],r),lerp(h[1],T0[1],r)];h=[lerp(h[0],T1[0],c),lerp(h[1],T1[1],c)];h=[lerp(h[0],.2,z),lerp(h[1],-.2,z)];const e=I(Q.kp,Q.kp+.25);h=[lerp(h[0],.41,e),lerp(h[1],-.185,e)];o.nh=[h[0],h[1],1];if(t>Q.kr-.04&&t<Q.kp)o.hh=(x,y)=>mrKnife(x,y,lerp(lerp(lerp(1.3,-1.0,s),-.12,r)+.5*c,1.3,z))}
+    // she has made him yawn as well; but he has slept enough
+    if(p==='h'){const y=I(2.75,3.05)*(1-I(3.4,3.65));if(y>.01){o.mo=.9*y;o.hd=(o.hd||0)-.26*y;o.st='blink';o.cp=[0,-.03*y,0]}}
     return o},
   // the long cut: fresh wood, through every mark on the picket beside the post
-  mrCut=()=>{const k=MRN.cut;if(!(k>0))return;const x0=-.535,y0=-.61,x1=-.465,y1=-.13,p=SO([x0,y0,lerp(x0,x1,.5*k)+.006,lerp(y0,y1,.5*k),lerp(x0,x1,k),lerp(y0,y1,k)]);g.save();g.lineCap='round';g.lineWidth=.034;g.strokeStyle='#5a3820';g.stroke(p);g.lineWidth=.017;g.strokeStyle='#fae8bd';g.translate(.004,0);g.stroke(p);g.restore()},
+  mrCut=()=>{const k=MRN.cut;if(!(k>0))return;const x0=-.535,y0=-.61,x1=-.465,y1=-.13,p=SO([x0,y0,lerp(x0,x1,.5*k)+.006,lerp(y0,y1,.5*k),lerp(x0,x1,k),lerp(y0,y1,k)]);g.save();g.lineCap='round';g.lineWidth=.042;g.strokeStyle='#5a3820';g.stroke(p);g.lineWidth=.022;g.strokeStyle='#fae8bd';g.translate(.004,0);g.stroke(p);g.restore()},
   mrSteam=()=>{for(const q of MSM){const a=q.t/q.T,s=q.r*(.55+.65*eo(Math.min(1,a*2)))*(1+.6*a),A=(q.b?.62:.5)*Math.min(1,q.t*5)*Math.min(1,(1-a)*1.7);if(A<.02)continue;
     [[1,0,0,'#e4ded0'],[.84,-.05,-.12,'#f3efe5'],[.55,-.13,-.28,'#fffdf7']].forEach(([k,dx,dy,c])=>{const p=new Path2D();for(const[x,y,r]of q.L){const n=r*s*k,X=q.x+x*s*q.f+dx*s,Y=q.y+y*s*.85-s*.5+dy*s;p.moveTo(X+n,Y);p.arc(X,Y,n,0,TAU)}g.save();g.globalAlpha=A;fl(p,c);g.restore()})}},
   mrTool=()=>{if(M.wpn&&M.wpn!=='pick')return;tf(MCX-.44,-.02,1,()=>{g.scale(SZ,SZ);g.rotate(-1.32);pickaxe(.62)})},

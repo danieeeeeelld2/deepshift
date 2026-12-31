@@ -121,7 +121,7 @@ const sunA=()=>{const H=hourL(),i=Math.min(3,S.day|0),f=S.day-i,r=lerp(SUN[i][0]
 const CR_=[.018,.024,.03,.037,.045,.056];
 const draw=()=>{if(S.st==='fall')return fallDraw();if(S.st==='gal')return galDraw();const d=S.day,i=Math.min(4,d|0),f=d-i,nm=V.nm,ok=has(i);g=cx0;K=u;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';if(!ok){g.fillStyle='#180e08';g.fillRect(0,0,SW,SH);if(MRN.on)mrDark();return}
   // where one stands: the ground line slides up once the ground has opened; when it gets quiet one leans in
-  const top=V.top-V.deep*S.pan+S.up;g.save();g.translate(SW/2+S.sx*u,(top+S.sy)*u);g.scale(u,u);{const B=BOX[nm],w=SW/u/2/Math.min(1,S.zm)+Math.abs(S.sx),c=V.cx+S.cx;g.translate(-(B[2]-B[0]>2*w?clamp(c,B[0]+w,B[2]-w):c),0)}if(S.zm!==1){g.translate(-.2,.1);g.scale(S.zm,S.zm);g.translate(.2,-.1)}
+  const top=V.top-V.deep*S.pan+S.up;g.save();g.translate(SW/2+S.sx*u,(top+S.sy)*u);g.scale(u,u);{const B=BOX[nm],Z=Math.max(1,S.zm),w=SW/u/2/Math.min(1,S.zm)+Math.abs(S.sx),c=V.cx+S.cx,b0=(B[0]+.2)*Z-.2,b2=(B[2]+.2)*Z-.2;g.translate(-(b2-b0>2*w?clamp(c,b0+w,b2-w):c),0)}if(S.zm!==1){g.translate(-.2,.1);g.scale(S.zm,S.zm);g.translate(.2,-.1)}
   const two=(k,w)=>{const a=lay(k+(w?nm+'_':'')+(i+1));if(f>0)lay(k+(w?nm+'_':'')+(i+2),f);return a};
   const bg=still_();if(bg)putOwn(bg);else{two('sky_',1);sunA();two('land_',1)}
   // while the ground opens the picture already slides down, deeper than the garden's own earth reaches
