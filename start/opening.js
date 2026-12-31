@@ -616,7 +616,7 @@ const henStep=dt=>{const h=HN,s=S.T;h.ph=(h.ph||0)+dt*58;h.fly=.5+.5*Math.sin(h.
   else{h.bk*=Math.exp(-dt*9);if(h.on)h.px+=(PO.h*Math.sin(PO.lean)-h.px)*Math.min(1,dt*(h.z>.04?5:45));if(h.z>0||h.vz>0){h.vz=Math.max(-2.6,h.vz-15*dt);h.z=Math.max(0,h.z+h.vz*dt);if(h.z===0&&h.vz<0)h.vz=0}const up=h.z>.03;h.air=h.z>.1?1:0;h.wg=up?.4+.4*Math.sin(s*46):h.wg*Math.exp(-dt*16);h.lg=h.air?'fly':up?'air':h.on||h.nap>.35?'sit':'stand';h.eye=up?1:h.eye*Math.exp(-dt*3);h.tl+=(h.TL-h.tl)*Math.min(1,dt*9);
     // left alone she pecks: down, up, a look, and again
     if(h.still>0)h.still-=dt;else if(!h.on&&S.st==='drive'&&!BL&&!CH){h.nx-=dt;if(h.nx<0){if(h.pk<0)h.pk=0;h.pk+=dt;const c=h.pk%.34;h.N=c<.17?[.1,.37,.55]:[.1,.2,.35];if(h.pk>.66+.34*((s*7|0)%2)){h.pk=-1;h.nx=rand(1.4,3.2);h.N=[0,0,0]}}else h.N=[0,0,Math.sin(s*.9)>.75?.18:0]}else if(!h.on){h.pk=-1;h.N=PO.h>1.2?[-.02,-.05,-.35]:[-.02,0,-.12]}
-    if(h.on)h.N=ME.y<-.2||S.st==='tower'?[-.08,.05,.35]:[0,0,.1];
+    if(h.on&&!MRN.on)h.N=ME.y<-.2||S.st==='tower'?[-.08,.05,.35]:[0,0,.1];
     // she looks into the hole, with all the neck she has
     if(low()){const p=h.peer||0;h.N=[.27*p,-.02+.43*p,-.12+1.05*p];h.TL=-.42*p}}
   // she turns round within four pictures, her wings out for a moment
@@ -676,7 +676,7 @@ const manAt=()=>[ME.x+(ME.shk?.007*Math.sin(S.T*190):0),.1+ME.y+ME.dig*1.12+ME.k
       ham();inPx(()=>drawBack(0,0,SZ*u,{q,tool:'none',free:1,L:[-.12+hx*.2,-.5],R:[.12+hx*.2,-.5]}));g.save();g.beginPath();g.rect(-3,-4,6,4-.6*SZ);g.clip();ham();g.restore()}
     else{const o=manO();if(ME.lamp>0||ME.smk>0){const M0=LMP.m;o.lm=(m,x,y)=>{const I=M0.inverse().multiply(m);LMP.x=I.a*x+I.c*y+I.e;LMP.y=I.b*x+I.d*y+I.f;LMP.a=Math.atan2(I.b,I.a)}}if(S.st==='fall'||S.st==='gal'){o.lm=(m,x,y)=>{TT.lm=[m,x,y]}}inPx(()=>drawDwarf(0,0,SCF()*u,o));ME.tip=o.tip;if(ME.trn&&o.tip){/* where the head of the mallet is, for the moment his back comes past */const a=ME.P[2]*Math.PI/180;ME.trn.h=[-(o.tip[0][0]+.16*Math.cos(a)),o.tip[0][1]+.16*Math.sin(a)]}}g.restore()},
   man=()=>{const inG=S.st==='cork'||S.st==='gone';g.save();if(ME.dig>0||inG){g.beginPath();g.rect(-20,-20,40,inG?20.17:20.15);if(inG&&ME.fly<1){const h=.07+.13*(1-ME.fly);g.rect(-20,.1,19.64,h);g.rect(.36,.1,20,h)}g.clip()}manF();g.restore();if(ME.dig>.02)mound(ME.x,.115,1.25*Math.min(1,.5+ME.dig),0)};
-const henA=()=>{const[x,y]=henAt(),w=Math.abs(HN.fd)||1;if(w<1){g.save();g.translate(x,0);g.scale(w,1);g.translate(-x,0)}hen(x,y,.74,{f:HN.fd,neck:HN.nk,tilt:HN.tl,wing:HN.air?0:Math.max(HN.wg,.6*HN.wt),fly:HN.air?HN.fly:undefined,legs:HN.lg,beak:HN.bk,eye:HN.eye>.4?'wide':0,up:0});if(w<1)g.restore()};
+const henA=()=>{const[x,y]=henAt(),w=Math.abs(HN.fd)||1;if(w<1){g.save();g.translate(x,0);g.scale(w,1);g.translate(-x,0)}hen(x,y,.74,{f:HN.fd,neck:HN.nk,tilt:HN.tl,wing:HN.air?0:Math.max(HN.wg,.6*HN.wt),fly:HN.air?HN.fly:undefined,legs:HN.lg,beak:HN.bk,eye:HN.eye>.4?'wide':MRN.on&&HN.nap>.5?'shut':0,up:0});if(w<1)g.restore()};
 // while he puts his mallet down behind him, and when he takes it up again, it is behind him all the way: first it is drawn by itself, then he without it
 const backM=()=>{const G=g,c=pool('mhk',2,2);c.x.setTransform(g.getTransform());g=c.x;MHK=1;MHM=null;try{man()}finally{g=G;MHK=0}if(MHM){const k=K;g.save();g.setTransform(MHM[0]);K=MHM[1];mallet(MHM[2]);K=k;g.restore()}};
 // the mallet by itself: x, y the middle of its head, a the way from the handle's end to the head
@@ -1898,7 +1898,7 @@ then the player strikes as he did on the first day (S.st 'drive' and 'in', 3_sce
 n he nods, turns away, and spins round: it stays where it is · a he goes up to it · k he knocks on it (a press; or he does it by himself) and listens: only a snore comes up · c one long cut through all the marks · h the hen on the post, asleep · x dark, and out into the street ---- */
 const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   // where the crate stands, where he comes to stand with the post, where he knocks, where he cuts
-  MCX=-2.02,MSX=-.6,MNX=-.63,MCUT=-1.07,
+  MCX=-2.02,MSX=-.6,MNX=-.87,MCUT=-1.36,
   MRQ={dk:4.1, p1:1.35,p2:1.62,p3:1.89,wk:2.0, hu:0,lh:.52,ok:.98,up:1.3,j0:1.62,j1:2.05,g0:2.2,g1:2.85,li:2.95,ra:3.22,dn:3.3,sh:3.62,b0:4.1,b1:4.85,
     ns:1.12,nb:1.5,ne:3.05, kn:[.14,.38,.62],ls:.95,sn:2.3,ha:3.2,ke:4.4, kf:.34,kr:.62,kc:.86,kd:1.1,kp:1.6,hf:1.45,ce:2.1, y0:1.0,y1:1.75,tu:1.95,tk:2.4,en:4.6},
   mrI=(a,b)=>ozE(MRN.t,a,b),mrU=(a,b)=>ozU(MRN.t,a,b),mrGo=p=>{MRN.p=p;MRN.t=0;MRN.q=0},
@@ -1908,13 +1908,15 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   // out of the kitchen: what only the cave needed is given back to the phone, and the garden is fetched as it was on the first morning
   mrBoot=()=>{KK.on=0;for(const k in KEEP){KEEP[k].width=KEEP[k].height=1;delete KEEP[k]}for(const k in PICT)if(!PH(0).includes(k))letGo(k);if(GH.c)GH.c.width=1;for(const k of['edge','vs','fkeep'])if(GA[k]){GA[k].width=1;GA[k]=null}$('hzb').style.display='none';galPads(0);
     reset();Object.assign(MRN,{on:1,T:0,cx:-.3,cut:0,st:1,sg:0,wg:0,tr:0,nk:0});mrGo('d');Object.assign(S,{st:'home',film:1,day:0,dA:0,dB:0,dq:1,way:'home',used:{creep:1,stool:1,pickets:1,answer:1}});S.cx=MRN.cx;
-    Object.assign(PO,{h:0,to:0,v:0,lean:0,lv:0});Object.assign(ME,{x:MCX,y:-.2,face:1,tool:0,ko:1,dang:.55,st:'blink'});MAL={x:MX-.12*SZ,y:RY,a:RA};Object.assign(HN,{x:-.7,f:-1,ff:-1,on:0});Object.assign(AP,{st:3,y:99});
+    Object.assign(PO,{h:0,to:0,v:0,lean:0,lv:0});Object.assign(ME,{x:MCX,y:-.2,face:1,tool:0,ko:1,dang:.55,st:'blink'});MAL={x:MX-.12*SZ,y:RY,a:RA};Object.assign(HN,{x:-.7,f:-1,ff:-1,on:0});
     // his bed: nobody has pulled a turnip into the ground this night
     size();want();mrSnd()},
   mrOn=x=>MRN.t>=x&&MRN.t-S.d<x,
   mrTap=()=>{const p=MRN.p;if(p==='k'&&!MRN.nk)MRN.q=1;else if(p==='a')MRN.q=1;else MRN.fs=.7},
+  // white steam: it comes up between the stones, more of it when he breathes out down there
+  MSM=[],mrPuff=(n,b)=>{MRN.pf=(MRN.pf||0)+n;while(MRN.pf>=1){MRN.pf--;MSM.push({x:rand(-.3,.3),y:rand(.02,.1),vx:rand(-.05,.05),vy:-rand(.3,.45)*(b?1.9:1),r:rand(.055,.09)*(b?1.45:1),L:LOB[(Math.random()*3)|0],f:Math.random()<.5?-1:1,t:0,T:rand(1.7,2.5)*(b?.75:1),b})}},
 /* ---- the clock ---- */
-  mrStep=dt=>{const Q=MRQ,at=mrOn;MRN.T+=dt;/* (who presses while there is nothing to press makes it go a little faster) */if(MRN.fs>0){MRN.fs-=dt;dt*=1.7;S.d=dt}MRN.t+=dt;const t=MRN.t,p=MRN.p;ME.rdy=0;
+  mrStep=dt=>{const Q=MRQ,at=mrOn;MRN.T+=dt;/* (who presses while there is nothing to press makes it go a little faster) */if(MRN.fs>0){MRN.fs-=dt;dt*=1.7;S.d=dt}MRN.t+=dt;const t=MRN.t,p=MRN.p;ME.rdy=0;mrPuff(p==='d'?0:dt*1.7,0);for(let i=MSM.length-1;i>=0;i--){const q=MSM[i];q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx+=dt*.05;q.vy*=Math.exp(-dt*.5);if(q.t>q.T)MSM.splice(i,1)}
     if(MRN.st&&p!=='d')MRN.sg+=dt;to(MRN,'cxk',0,1);HN.still=1;
     if(p==='d'){S.film=1;
       if(at(.15))snd('roll',.4,.7);for(const q of[.3,.75,1.2])if(at(q)){snd('ladr',.4,.8);snd('tock',.22,.7,undefined,.06)}if(at(1.75)||at(2.05))snd('bell',.35);if(at(2.35))snd('lift',.5);for(const q of[.55,2.75])if(at(q))snd('kinS',.13,1.9);if(at(3.85))snd('gate',.35);if(at(3.95))snd('dsack',.25,.9);
@@ -1922,7 +1924,7 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
     if(p==='z'){MRN.cx=-.3;ME.x=MCX;ME.ko=1;ME.dang=.55;ME.st='blink';if(at(.2))snd('kinS',.13,1.9);
       // she comes by, looks at the thing in his arms, and there is something in the wood
       {const k=mrI(.1,.8);HN.x=lerp(-.7,-1.24,k);HN.f=-1;if(k>0&&k<1){HN.N=[.05,.0,.12*Math.sin(t*22)];if(HN.z<=0)HN.vz=.55}else if(t<1.2)HN.N=[-.05,-.1,-.45];}
-      for(const q of[Q.p1,Q.p2,Q.p3]){if(t>q-.13&&t<q-.02)HN.N=[-.1,-.02,-.35];else if(t>=q-.02&&t<q+.06)HN.N=[.17,.02,.2];if(at(q)){HN.nk=[.15,.02,.18];snd('tock',.5,1.05);MRN.pk=.02;chips(MCX+.5,-.62,1)}}
+      for(const q of[Q.p1,Q.p2,Q.p3]){if(t>q-.13&&t<q-.02)HN.N=[-.1,-.02,-.35];else if(t>=q-.02&&t<q+.06)HN.N=[.17,.02,.2];if(at(q)){HN.nk=[.15,.02,.18];snd('tock',.5,1.05);MRN.pk=.02;BITS.push({k:'h',i:0,x:MCX+.56,y:-.5,vx:rand(.3,.7),vy:-rand(.5,.9),r:1,a:rand(0,6),va:rand(-9,9),g:7,fl:.26,t:0,T:.7})}}
       if(t>Q.wk)mrGo('w');return}
     if(p==='w'){
       if(at(.001)){ME.sq=-.05;ME.cy=-.04;ME.cv=-2.3;snd('eff',.7,1.15)}
@@ -1951,8 +1953,8 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
       for(const q of Q.kn)if(at(q)){snd('tock',.55,.85);PO.lv+=.5;sfx('ku',.25,1.3);hHop(.6)}
       const l=mrI(Q.ls-.2,Q.ls+.1)*(1-mrI(Q.ha-.35,Q.ha));ME.ln=.1+.2*l;to(ME,'hd',t<Q.ls-.2?.06:t<Q.sn+.2?.16:t<Q.ha?-.12:.0,11);ME.st=t<Q.ls-.2?'open':t<Q.sn+.12?(t%.9<.06?'blink':'squint'):t<Q.ha-.1?'wide':'happy';ME.lk=t<Q.ls?[.9,.3]:t<Q.sn+.12?[.6,1]:[.4,1];HN.N=t<Q.ls?[-.05,-.08,-.3]:t<Q.sn?[.02,.02,.45]:[-.04,-.1,-.4];HN.f=-1;
       // one long, deep breath from down there, and a puff of steam between the stones
-      if(at(Q.sn)){snd('kinS',.6,.6);MRN.wg=1;pebHop(.8);for(let i=0;i<6;i++)puff(rand(-.32,.32),-.04-.05*(i%3),rand(-.12,.12),-rand(.55,1),rand(.09,.15),rand(1,1.5),i*.08)}
-      if(t>Q.sn&&t<Q.ha+.4){MRN.tr=Math.sin(Math.PI*mrU(Q.sn,Q.ha+.4));if(MRN.tr>.3)shake(.004)}else MRN.tr=0;
+      if(at(Q.sn)){snd('kinS',.6,.6);pebHop(.8)}
+      if(t>Q.sn&&t<Q.ha+.4){MRN.tr=Math.sin(Math.PI*mrU(Q.sn,Q.ha+.4));mrPuff(dt*8*MRN.tr,1);if(MRN.tr>.3)shake(.004)}else MRN.tr=0;
       if(t>Q.ha){const n=t-Q.ha;ME.hd=.2*Math.max(0,Math.sin(n*8.5))*(n<.75?1:0)}
       if(t>Q.ke-.4){mrGo('c')}return}
     if(p==='c'){const b=mrI(0,Q.kf);ME.x=lerp(MNX,MCUT,b);ME.mw=b>0&&b<1?.8:0;ME.fr-=dt*8*ME.mw;ME.st=t<Q.kc?'open':t<Q.kd+.05?'squint':'happy';ME.lk=t<Q.kr?[.4,.8]:[.9,t<Q.kd?.1:.3];to(ME,'hd',t<Q.kr?.14:.02,11);ME.ln=0;
@@ -1961,8 +1963,8 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
       if(t>Q.ce)mrGo('h');return}
     if(p==='h'){ME.st=t<Q.y0+.2?'happy':t%2.7<.08?'blink':'happy';ME.lk=[.7,.1];to(ME,'hd',.03*Math.sin(t*1.6),5);HN.still=1;
       // the steam goes past her beak: she yawns, turns round once, and that was that
-      const y=mrI(Q.y0,Q.y0+.25)*(1-mrI(Q.y1-.22,Q.y1));if(y>.02){HN.bk=y;HN.N=[-.03,-.09,-.55*y]}else if(t<Q.y0)HN.N=[.05,.02,.12];if(at(Q.y0+.1))snd('ahh',.16,2.1);
-      if(at(Q.tu)||at(Q.tu+.2)){HN.f=-HN.f;hHop(.7)}if(t>Q.tu+.3){HN.f=-1;HN.nap=mrI(Q.tk,Q.tk+.35);HN.N=[-.16*HN.nap,.13*HN.nap,1.15*HN.nap];HN.eye=0}
+      const y=mrI(Q.y0,Q.y0+.25)*(1-mrI(Q.y1-.22,Q.y1));if(y>.02){HN.bk=1.5*y;HN.N=[-.03,-.09,-.55*y]}else if(t<Q.y0)HN.N=[.05,.02,.12];if(at(Q.y0-.75))for(let i=0;i<4;i++)MSM.push({x:rand(-.34,-.12),y:-.1-.12*i,vx:0,vy:-.62,r:rand(.06,.09),L:LOB[i%3],f:1,t:0,T:1.9,b:1});if(at(Q.y0+.1))snd('ahh',.16,2.1);
+      if(at(Q.tu)||at(Q.tu+.2)){HN.f=-HN.f;hHop(.7)}if(t>Q.tu+.3){HN.f=-1;HN.nap=mrI(Q.tk,Q.tk+.35);HN.N=[-.13*HN.nap,.15*HN.nap,.42*HN.nap];HN.eye=0}
       if(t>Q.en)mrGo('x');return}
     if(p==='x'){S.film=Math.min(1,S.film+dt/.9+dt/.7);if(S.film>=1&&!MRN.fin){MRN.fin=1;mrEnd()}}},
   mrEnd=()=>{MRN.on=0;giveBack();opDone()},
@@ -1988,19 +1990,19 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
       if(p==='w'){const li=I(Q.li,Q.ra-.04)*(1-mrU(Q.ra,Q.dn));H=[[.5,-.34-.2*li],[.58,-.6-.2*li]];const d=mrU(Q.ra,Q.dn)*(1-b);H=kkTo_(H,[[.42,-.3],[.52,-.46]],d);if(b>0)H=kkTo_(H,[F,N],b);o.lean=.04-.12*li+.16*d*(1-I(Q.dn+.1,Q.sh))+(t>Q.sh&&t<Q.sh+.34?.035*Math.sin((t-Q.sh)*36):0);o.kn=.6*mrU(Q.ra,Q.dn)*(1-I(Q.dn+.1,Q.sh))}else{o.lean=.02+.02*br;o.hd=.24-.03*br;o.cp=[0,.05,0]}
       o.hands=H;if(MRN.st&&mrPo()){o.hug=true;o.hh=()=>{const k=K;g.save();g.setTransform(MRN.M);K=u;/* (what goes into the ground is not seen any more) */if(p==='w'&&t>Q.ra){g.beginPath();g.rect(-9,-9,18,9.15);g.clip()}mrPst(...mrPo());K=k;g.restore()}}if(o.ko>0&&as){o.sw=[.03*Math.sin(MRN.T*2.1),-.03*Math.sin(MRN.T*2.1)]}return o}
     // the knock: with the hand that is free, the mallet stays on his shoulder
-    if(p==='k'&&MRN.nk){let h=0,r=I(0,.1)*(1-I(Q.kn[2]+.14,Q.ls-.02));for(const q of Q.kn)h=Math.max(h,1-Math.min(1,Math.abs(t-q)/.09));const e=I(Q.ls-.05,Q.ls+.2)*(1-I(Q.ha-.3,Q.ha-.05));o.nh=[lerp(.41,lerp(.33,.44,h),r),lerp(-.185,lerp(-.66,-.6,h),r),1];if(e>0)o.nh=[lerp(.41,.1,e),lerp(-.185,-.66,e),1]}
+    if(p==='k'&&MRN.nk){/* knuckles on the wood, as on a door; then the hand stays on the head of the post while he listens */let h=0;const r=I(0,.1)*(1-I(Q.ha+.5,Q.ha+.8)),e=I(Q.kn[2]+.1,Q.ls);for(const q of Q.kn)h=Math.max(h,1-Math.min(1,Math.abs(t-q)/.1));const X=lerp(lerp(.5,.6,h),.62,e),Y=lerp(lerp(-.52,-.5,h),-.6,e);o.nh=[lerp(.41,X,r),lerp(-.185,Y,r),1]}
     // the knife out of his pocket, up to the first mark, and down through all of them
-    if(p==='c'){const a=I(Q.kr-.2,Q.kr),r=I(Q.kr+.02,Q.kc-.03),c=mrU(Q.kc,Q.kd),z=I(Q.kd+.12,Q.kp);const T0=[(-.535-MCUT)/SZ-.2,(-.63-.1)/SZ],T1=[(-.465-MCUT)/SZ-.2,(-.13-.1)/SZ];let h=[lerp(.41,.18,a),lerp(-.185,-.2,a)];h=[lerp(h[0],T0[0],r),lerp(h[1],T0[1],r)];h=[lerp(h[0],T1[0],c),lerp(h[1],T1[1],c)];h=[lerp(h[0],.2,z),lerp(h[1],-.2,z)];const e=I(Q.kp,Q.kp+.25);h=[lerp(h[0],.41,e),lerp(h[1],-.185,e)];o.nh=[h[0],h[1],1];if(t>Q.kr&&t<Q.kp)o.hh=(x,y)=>mrKnife(x,y,lerp(1.1,-.12+.5*c,r*(1-z)))}
+    if(p==='c'){const a=I(Q.kr-.2,Q.kr),r=I(Q.kr+.02,Q.kc-.03),c=mrU(Q.kc,Q.kd),z=I(Q.kd+.12,Q.kp);const T0=[(-.535-MCUT)/SZ-.265,-.61/SZ+.03],T1=[(-.465-MCUT)/SZ-.25,-.13/SZ-.1];let h=[lerp(.41,.18,a),lerp(-.185,-.2,a)];h=[lerp(h[0],T0[0],r),lerp(h[1],T0[1],r)];h=[lerp(h[0],T1[0],c),lerp(h[1],T1[1],c)];h=[lerp(h[0],.2,z),lerp(h[1],-.2,z)];const e=I(Q.kp,Q.kp+.25);h=[lerp(h[0],.41,e),lerp(h[1],-.185,e)];o.nh=[h[0],h[1],1];if(t>Q.kr&&t<Q.kp)o.hh=(x,y)=>mrKnife(x,y,lerp(1.1,-.12+.5*c,r*(1-z)))}
     return o},
   // the long cut: fresh wood, through every mark on the picket beside the post
   mrCut=()=>{const k=MRN.cut;if(!(k>0))return;const x0=-.535,y0=-.61,x1=-.465,y1=-.13,p=SO([x0,y0,lerp(x0,x1,.5*k)+.006,lerp(y0,y1,.5*k),lerp(x0,x1,k),lerp(y0,y1,k)]);g.save();g.lineCap='round';g.lineWidth=.034;g.strokeStyle='#5a3820';g.stroke(p);g.lineWidth=.017;g.strokeStyle='#fae8bd';g.translate(.004,0);g.stroke(p);g.restore()},
-  // white steam out of the hollow: two soft wisps, more of it when he breathes out down there
-  mrSteam=()=>{const w=.5+.5*(MRN.tr||0);g.save();for(let i=0;i<3;i++){const q=(MRN.T*.22+i/3)%1,X=[-.2,.24,.02][i],Y=.08-.75*q*(1+.4*w),A=[];for(let j=0;j<=7;j++)A.push(X+(.02+.05*j/7)*Math.sin(j*1.05-MRN.T*2+i*2)+.05*q,Y-.055*j);g.globalAlpha=(.34+.3*w)*Math.sin(Math.PI*q);stk(SO(A),5.2-2*q,'#fffaf0')}g.restore()},
+  mrSteam=()=>{for(const q of MSM){const a=q.t/q.T,s=q.r*(.55+.65*eo(Math.min(1,a*2)))*(1+.6*a),A=(q.b?.62:.5)*Math.min(1,q.t*5)*Math.min(1,(1-a)*1.7);if(A<.02)continue;
+    [[1,0,0,'#e4ded0'],[.84,-.05,-.12,'#f3efe5'],[.55,-.13,-.28,'#fffdf7']].forEach(([k,dx,dy,c])=>{const p=new Path2D();for(const[x,y,r]of q.L){const n=r*s*k,X=q.x+x*s*q.f+dx*s,Y=q.y+y*s*.85-s*.5+dy*s;p.moveTo(X+n,Y);p.arc(X,Y,n,0,TAU)}g.save();g.globalAlpha=A;fl(p,c);g.restore()})}},
   mrTool=()=>{if(M.wpn&&M.wpn!=='pick')return;tf(MCX-.44,-.02,1,()=>{g.scale(SZ,SZ);g.rotate(-1.32);pickaxe(.62)})},
   mrActors=()=>{MRN.M=g.getTransform();MRN.pk=Math.max(0,(MRN.pk||0)-S.d*.12);const[hx,hy]=henAt(),hen_=()=>inDay(hx,hy-.35,henA),p=MRN.p,In=p==='d'||p==='z'||p==='w'&&MRN.t<MRQ.j0+.12;mrHolB();if(PO.h>.05)inDay(0,-PO.h*.5,()=>post(0,.13,PO.h+.05,PO.lean));mrHolF();if(HN.on||HN.fl&&HN.fl.top)hen_();
     inDay(MCX,-.4,mrTool);mrCrate();if(MAL)inDay(MAL.x,MAL.y,malA);const b=ME.bt>0&&ME.tool&&!ME.trn;if(b){inDay(ME.x,ME.y-.6,backM);MHK=2}g.save();if(In)g.clip(mrSeat());inDay(ME.x,ME.y-.6,man);g.restore();MHK=0;if(!(HN.on||HN.fl&&HN.fl.top))hen_()},
   // in the dark: that he sleeps is all one sees of it
-  mrDark=()=>{if(MRN.p!=='d')return;const t=MRN.t,c=Math.min(SW,SH);g.save();g.setTransform(dpr,0,0,dpr,0,0);const k0=K;K=1;for(let i=0;i<5;i++){const a=t-.35-i*.72,q=a/1.9;if(q<=0||q>=1)continue;g.globalAlpha=Math.sin(Math.PI*q)*.85*(1-ozE(t,MRQ.dk-.35,MRQ.dk));txt('z',SW/2-c*.03+c*.13*q+6*Math.sin(a*3),SH*.5-c*.2*q,c*lerp(.05,.095,q),'#cbb590',{st:false})}K=k0;g.restore()};
+  mrDark=()=>{if(MRN.p!=='d')return;const t=MRN.t,c=Math.min(SW,SH);g.save();g.setTransform(dpr,0,0,dpr,0,0);const k0=K;K=1;for(let i=0;i<5;i++){const a=t-.35-i*.72,q=a/1.9;if(q<=0||q>=1)continue;g.globalAlpha=Math.sin(Math.PI*q)*.85*(1-ozE(t,MRQ.dk-.35,MRQ.dk));txt('z',SW/2-c*.03+c*.13*q+6*Math.sin(a*3),SH*.5-c*.2*q,c*lerp(.07,.13,q),'#cbb590',{st:false})}K=k0;g.restore()};
 /* ---- the way back is gone. The old shaft has been battered all day: the post, the pole, the blow that broke it open at the top, and he himself, who has come down it on a pickaxe. As he rolls away from its foot it falls in: earth trickles, a first stone comes down where he has just stood,
    and then everything that hung up there. It buries what was left of the long pole. The shock puts out his lamp and shakes the stone loose that shuts the rat's gap (GLS). What stays is a heap that reaches up into the shaft.
    SFS: the stones [which one it is drawn like, where its middle comes to rest, how it is turned, how large, when it is there (counted like GA.rt)], from the back to the front ---- */
