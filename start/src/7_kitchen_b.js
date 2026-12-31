@@ -60,9 +60,9 @@ const KW={ms:.05,ml:1.35,mt:1.85,mw:2.4, a1:2.3,put:3.95,mb:5.05, rs:.95,rl:2.5,
     if(s<Q.mt){const k=U(Q.ml,Q.mt),e=ease(clamp(k*1.25-.15,0,1));o.x=lerp(KLX,15.55,e);o.rr=1-e;o.gw=1-ease(clamp(k*2,0,1));o.gp=[[.43,-1.5,-1.6],[-.43,-1.42,-1.55]];o.sq=.3*Math.exp(-(s-Q.ml)*9);return o}
     o.x=lerp(15.55,15.1,U(Q.mt,Q.mw));o.run=s<Q.mw?.8:0;o.hd=.55*E(Q.mw,Q.mw+.3)*(1-E(Q.put-.1,Q.put+.1));o.fill=kkDip(s,Q.a1).gone;
     // it puts it down before him, looks at him, and makes room
-    const p=E(Q.put,Q.put+.2),b=E(Q.put+.46,Q.put+.7);o.sn=p*(1-b);o.x-=.3*p*(1-E(Q.mb,Q.mb+.6))-.5*E(Q.mb,Q.mb+.6);if(s>Q.mb&&s<Q.mb+.6)o.run=-.8;o.hk=1-E(Q.put+.1,Q.put+.36);if(s>Q.put+.4)o.bw=0;o.hd=Math.max(o.hd,.35*b*(1-E(Q.go-.5,Q.go)));if(s<Q.go)return o;
+    const p=E(Q.put,Q.put+.2),b=E(Q.put+.46,Q.put+.7);o.sn=p*(1-b);o.x-=.3*p*(1-E(Q.mb,Q.mb+.6))-.5*E(Q.mb,Q.mb+.6);if(s>Q.mb&&s<Q.mb+.6)o.run=-.8;{const k=E(Q.j0-.3,Q.j1-.04);o.x+=.24*k;if(k>0&&k<1)o.run=-.8}/* he wants to sit down right before its nose: it takes a step back */o.hk=1-E(Q.put+.1,Q.put+.36);if(s>Q.put+.4)o.bw=0;o.hd=Math.max(o.hd,.35*b*(1-E(Q.go-.5,Q.go)));if(s<Q.go)return o;
     // the post: it goes over there, noses at it, takes hold of it with both paws, and out it comes
-    const X=12.12,w=U(Q.go,Q.mp);o.x=lerp(15.6,X,ease(w)*.3+w*.7);if(w<1){o.run=1.5;return o}o.sn=.55*E(Q.mp,Q.mp+.15)*(1-E(Q.gr-.15,Q.gr));o.gw=E(Q.gr-.1,Q.gr+.2);o.post=1;const hv=E(Q.gr+.25,Q.pl),out=ozU(s,Q.pl,Q.pl+.16);o.ln=-.75*hv*(1-E(Q.pl,Q.pl+.25))+.12*(1-hv)*o.gw;o.sq=.12*E(Q.gr+.2,Q.gr+.4)*(1-out);
+    const X=12.12,w=U(Q.go,Q.mp);o.x=lerp(15.84,X,ease(w)*.3+w*.7);if(w<1){o.run=1.5;return o}o.sn=.55*E(Q.mp,Q.mp+.15)*(1-E(Q.gr-.15,Q.gr));o.gw=E(Q.gr-.1,Q.gr+.2);o.post=1;const hv=E(Q.gr+.25,Q.pl),out=ozU(s,Q.pl,Q.pl+.16);o.ln=-.75*hv*(1-E(Q.pl,Q.pl+.25))+.12*(1-hv)*o.gw;o.sq=.12*E(Q.gr+.2,Q.gr+.4)*(1-out);
     let P=[KPT[0],KPT[1],KPT[2]];const al=.1*hv*hv+.98*ease(out);P=[KPT[0]+al*Math.sin(KPT[2]),KPT[1]-al*Math.cos(KPT[2]),KPT[2]+.012*Math.sin(s*60)*hv*(1-out)];
     // it holds it steep before its chest, turns round and carries it over
     const c=E(Q.pl+.16,Q.bk),tf_=s>=Q.bk?1:-1,cy=GLY-.3,C=(x,f)=>[x+f*.52,cy,f*-.1];{const q=C(X,-1);P=P.map((v,i)=>lerp(v,q[i],c))}

@@ -36,7 +36,7 @@ const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[
       if(name===IDLE){await w(6500);say(await O('KK.p==="w"&&KK.up<.6'),name,'who takes his time: they wait')}
       await blow(80);say(await tillO('KK.p==="g"',2),name,'the hands meet');say(await tillO('KK.p==="b"',12)&&await O('KK.wl>.8'),name,'water runs into the bare kettle, and it smells of nothing');say(await tillO('kkAsk()==="turnip"',9),name,'the crate has come down');await w(400);
       for(let i=0;i<7;i++){await blow(60);if(!await tillO(`KK.n>=${i+1}`,2)){await w(350);await blow(60)}say(await tillO(`KK.n===${i+1}`,2.5),name,`turnip ${i+1}`);
-        if(i===1&&name===IDLE){const u=await O('KK.up');await w(6000);say(await O('KK.up')>=u-.05&&await O('KK.p==="t"&&KK.ey<.5'),name,'he dawdles: the head comes up a little, the eye stays a crack',await O('[KK.up.toFixed(2),KK.ey.toFixed(2)].join(" ")'))}
+        if(i===1&&name===IDLE){await w(1500);const u=await O('KK.up');await w(5000);say(await O('KK.up')>=u-.05&&await O('KK.up<=2.2')&&await O('KK.p==="t"&&KK.ey<.5'),name,'he dawdles: the head comes up a little, the eye stays a crack',await O('[KK.up.toFixed(2),KK.ey.toFixed(2)].join(" ")'))}
         if(i===2&&name===TURN){await p.setViewportSize({width:H,height:W});await w(900);const q=await mid('#hzb');say(!!q&&q[0]<H&&q[1]<W&&await O('SW===844&&SH===390'),name,'the phone is turned: the button is in the picture');await p.setViewportSize({width:W,height:H});await w(900);say(await O('SW===390&&SH===844'),name,'and back')}
         await w(330)}
       say(await tillO('KK.p==="y"',6),name,'the giant yawns');say(await tillO('KK.p==="u"||KK.p==="e"',14),name,'and the supper begins');

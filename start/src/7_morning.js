@@ -6,6 +6,8 @@ n he nods, turns away, and spins round: it stays where it is · a he goes up to 
 const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   // where the crate stands, where he comes to stand with the post, where he knocks, where he cuts
   MCX=-2.02,MSX=-.6,MNX=-.87,MCUT=-1.36,
+  // where his mallet waits behind him (its handle stands clear of his head), and his arms with his hand on it
+  MOF=.3,GR2=(()=>{const P=GRD.slice();P[0]-=MOF-.12;return P})(),
   MRQ={dk:4.1, p1:1.35,p2:1.62,p3:1.89,wk:2.0, hu:0,lh:.52,ok:.98,up:1.3,j0:1.62,j1:2.05,g0:2.2,g1:2.85,li:2.95,ra:3.22,dn:3.3,sh:3.62,b0:4.1,b1:4.85,
     ns:1.12,nb:1.5,ne:3.05, kn:[.14,.38,.62],ls:.95,sn:2.3,ha:3.2,ke:4.4, kf:.34,kr:.62,kc:.86,kd:1.1,kp:1.6,hf:1.45,ce:2.1, y0:1.0,y1:1.75,tu:1.95,tk:2.4,en:4.6},
   mrI=(a,b)=>ozE(MRN.t,a,b),mrU=(a,b)=>ozU(MRN.t,a,b),mrGo=p=>{MRN.p=p;MRN.t=0;MRN.q=0},
@@ -15,7 +17,7 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   // out of the kitchen: what only the cave needed is given back to the phone, and the garden is fetched as it was on the first morning
   mrBoot=()=>{KK.on=0;for(const k in KEEP){KEEP[k].width=KEEP[k].height=1;delete KEEP[k]}for(const k in PICT)if(!PH(0).includes(k))letGo(k);if(GH.c)GH.c.width=1;for(const k of['edge','vs','fkeep'])if(GA[k]){GA[k].width=1;GA[k]=null}$('hzb').style.display='none';galPads(0);
     reset();Object.assign(MRN,{on:1,T:0,cx:-.3,cut:0,st:1,sg:0,wg:0,tr:0,nk:0});mrGo('d');Object.assign(S,{st:'home',film:1,day:0,dA:0,dB:0,dq:1,way:'home',used:{creep:1,stool:1,pickets:1,answer:1}});S.cx=MRN.cx;
-    Object.assign(PO,{h:0,to:0,v:0,lean:0,lv:0});Object.assign(ME,{x:MCX,y:-.2,face:1,tool:0,ko:1,dang:.55,st:'blink'});MAL={x:MX-.12*SZ,y:RY,a:RA};Object.assign(HN,{x:-.7,f:-1,ff:-1,on:0});
+    Object.assign(PO,{h:0,to:0,v:0,lean:0,lv:0});Object.assign(ME,{x:MCX,y:-.2,face:1,tool:0,ko:1,dang:.55,st:'blink'});MAL={x:MX-MOF*SZ,y:RY,a:RA};Object.assign(HN,{x:-.7,f:-1,ff:-1,on:0});
     // his bed: nobody has pulled a turnip into the ground this night
     size();want();mrSnd()},
   mrOn=x=>MRN.t>=x&&MRN.t-S.d<x,
@@ -47,7 +49,9 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
       if(at(Q.sh)||at(Q.sh+.17)){PO.lv+=at(Q.sh)?1.1:-1.1;snd('creak',.25,1.2)}
       // back to where he stood on the first day, and there is his mallet
       const b=mrU(Q.b0,Q.b1);if(b>0){ME.x=lerp(MSX,MX,ease(b));ME.mw=b<1?Math.min(1,b*6,(1-b)*6):0;ME.fr-=dt*8*ME.mw}
-      if(b>=1){ME.tool=1;ME.bt=.34;ME.P=GRD.slice();MAL=null;ME.ko=ME.dang=0;ME.mw=0;ME.x=MX;ME.st='open';ME.lk=null;MRN.cx=0;snd('knk',.3,.8);S.lv=LEV;S.idle=0;go('drive');MRN.p='-'}return}
+      // on the last steps his hand goes back for the handle; then the head comes off the ground heavily, and only after that quickly
+      ME.rg=mrI(Q.b1-.24,Q.b1);const u=(t-Q.b1)/.16;
+      if(b>=1){if(!ME.tool){ME.tool=1;MAL=null;ME.ko=ME.dang=0;ME.mw=0;ME.x=MX;ME.st='open';ME.lk=null;snd('knk',.3,.8)}ME.rg=0;ME.bt=.34;ME.P=mixP(GR2,CARRY,.35*clamp(u,0,1)**2);if(u>=1){MRN.cx=0;S.lv=LEV;S.idle=0;go('drive');MRN.p='-'}}return}
     if(p==='n'){// he turns to nicer things, as he did then
       if(at(.001)){ME.st='open';turn(-1,.26)}ME.x=lerp(ME.x,MX+.02,Math.min(1,dt*5));ME.st=t<.25?'open':t<Q.ns-.12?'happy':t<Q.nb?'open':t<Q.ne-.5?'wide':'squint';ME.lk=t<Q.ns-.12?[.45,-1]:t<Q.nb?[-1.4,.1]:[.8,.55];to(ME,'hd',t<Q.ns-.12?-.3:t<Q.nb?-.04:t<Q.ne-.6?-.08:.1,9);
       if(t>.3&&t<Q.ns-.15)ME.lau=lerp(ME.lau,.5,Math.min(1,dt*6));
@@ -94,7 +98,7 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   mrKnife=(x,y,a)=>tf(x,y,1,()=>{cel(OPL2([-.03,-.026,.1,-.028,.1,.026,-.03,.024]),'#7a4c30',{sd:.012,lw:.8});cel(OPL2([.1,-.022,.22,-.016,.275,.012,.1,.022]),'#c6ccd4',{sd:.012,lw:.8})},a),
   mrOx=o=>{const p=MRN.p,t=MRN.t,Q=MRQ,I=mrI;if(!MRN.on||p==='-')return o;o.lamp0=1;
     if(p==='d'||p==='z'||p==='w'){const br=.5+.5*Math.sin(MRN.T*2.1),as=p==='w'?0:1,N=[.41,-.185],F=[-.36,-.195],hug=[[.52,-.34],[.56,-.6]],b=I(Q.sh+.34,Q.b0+.1);let H=hug;
-      if(p==='w'){const li=I(Q.li,Q.ra-.04)*(1-mrU(Q.ra,Q.dn));H=[[.5,-.34-.2*li],[.58,-.6-.2*li]];const d=mrU(Q.ra,Q.dn)*(1-b);H=kkTo_(H,[[.42,-.3],[.52,-.46]],d);if(b>0)H=kkTo_(H,[F,N],b);/* (his head comes up, it isn't simply up) */{const u=1-I(0,.12);o.hd=(o.hd||0)*(1-u)+.24*u;o.cp=[0,.05*u,0]}o.lean=.04-.12*li+.16*d*(1-I(Q.dn+.1,Q.sh))+(t>Q.sh&&t<Q.sh+.34?.035*Math.sin((t-Q.sh)*36):0);o.kn=.6*mrU(Q.ra,Q.dn)*(1-I(Q.dn+.1,Q.sh))}else{o.lean=.02+.02*br;o.hd=.24-.03*br;o.cp=[0,.05,0]}
+      if(p==='w'){const li=I(Q.li,Q.ra-.04)*(1-mrU(Q.ra,Q.dn));H=[[.5,-.34-.2*li],[.58,-.6-.2*li]];const d=mrU(Q.ra,Q.dn)*(1-b);H=kkTo_(H,[[.42,-.3],[.52,-.46]],d);if(b>0)H=kkTo_(H,[F,N],b);if(ME.rg>0)H=[[lerp(H[0][0],GR2[0],ME.rg),lerp(H[0][1],GR2[1],ME.rg)],H[1]];/* (his head comes up, it isn't simply up) */{const u=1-I(0,.12);o.hd=(o.hd||0)*(1-u)+.24*u;o.cp=[0,.05*u,0]}o.lean=.04-.12*li+.16*d*(1-I(Q.dn+.1,Q.sh))+(t>Q.sh&&t<Q.sh+.34?.035*Math.sin((t-Q.sh)*36):0);o.kn=.6*mrU(Q.ra,Q.dn)*(1-I(Q.dn+.1,Q.sh))}else{o.lean=.02+.02*br;o.hd=.24-.03*br;o.cp=[0,.05,0]}
       o.hands=H;if(MRN.st&&mrPo()){o.hug=true;o.hh=()=>{const k=K;g.save();g.setTransform(MRN.M);K=u;/* (what goes into the ground is not seen any more) */if(p==='w'&&t>Q.ra){g.beginPath();g.rect(-9,-9,18,9.15);g.clip()}mrPst(...mrPo());K=k;g.restore()}}if(o.ko>0&&as){o.sw=[.03*Math.sin(MRN.T*2.1),-.03*Math.sin(MRN.T*2.1)]}return o}
     // the knock: with the hand that is free, the mallet stays on his shoulder
     if(p==='k'&&MRN.nk){/* knuckles on the wood, as on a door; then the hand stays on the head of the post while he listens */let h=0;const r=I(0,.1)*(1-I(Q.ha+.5,Q.ha+.8)),e=I(Q.kn[2]+.1,Q.ls);for(const q of Q.kn)h=Math.max(h,1-Math.min(1,Math.abs(t-q)/.1));const X=lerp(lerp(.5,.6,h),.62,e),Y=lerp(lerp(-.52,-.5,h),-.6,e);o.nh=[lerp(.41,X,r),lerp(-.185,Y,r),1]}
