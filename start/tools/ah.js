@@ -20,7 +20,7 @@ const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[
       const open=async q=>{await p.goto(q);await p.waitForFunction(()=>window.__t&&__t.X('!!P&&U>9'),null,{timeout:40000});await p.evaluate(()=>{const b=document.getElementById('tst');if(b)b.remove()});
         /* what he says and which sounds there are, noted down */await X('window.__say=[];window.__snd=[];{const a=mSay,b=snd;mSay=(s,...r)=>{__say.push(s);return a(s,...r)};snd=(k,...r)=>{__snd.push(k);return b(k,...r)}};1')};
       const btn=async(sel,ms)=>{if(touch){const q=await mid(sel);if(!q)return 0;await tap(q[0],q[1],ms)}else{await p.keyboard.down('KeyJ');await w(ms);await p.keyboard.up('KeyJ')}return 1};
-      await open(url+'?test&go=ah');say(await till('!!FT&&FT.foes.length===2',6)&&await X('F.D===8'),name,'floor 8: a rat and a mole stand before him');await X('FT.foes.forEach(f=>{f.hp=f.max=1e6});1');
+      await open(url+'?test&go=ah');say(await till('!!FT&&FT.foes.length===2',6)&&await X('F.D===8'),name,'floor 8: a rat and a mole stand before him');await X('FT.foes.forEach(f=>{f.hp=f.max=1e6});FT.p.hp=FT.p.max=1e6;1');
       say(await till('HZ.ph==="n"',8),name,'the scraping gets slower and stops');say(await till('HZ.ph==="a"',8)&&await X('HZ.T>5'),name,'he draws breath, the first time in two goes');
       await w(900);say(await X('FT.foes.every(f=>f.held&&f.hb>.6)'),name,'both hold their breath',await X('FT.foes.map(f=>f.k+" "+f.st+" "+(f.hb||0).toFixed(2)).join(", ")'));
       {const x0=await X('FT.foes.map(f=>f.x.toFixed(3)).join()'),hp=await X('FT.p.hp');await w(1100);say(x0===await X('FT.foes.map(f=>f.x.toFixed(3)).join()')&&hp===await X('FT.p.hp'),name,'neither moves nor strikes')}

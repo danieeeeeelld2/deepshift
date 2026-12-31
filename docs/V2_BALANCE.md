@@ -343,6 +343,16 @@ The healer, 60 fights a cell: somebody who minds it (strikes the wheel back, goe
 
 So with the pickaxe and the roll alone the rat asks for an answer: a player who has the skill to give one loses about a quarter of his fights more if he doesn't. With two Powers, a bottle and relics the fight is over before the cheese counts: the build is one of the answers. A mouthful gives back about half of a rat and two fifths of a Mole Brute (80 and 240 health at the base numbers, 55 and 150 before); that is what one sees, the wins hardly move with it, because whoever eats does not strike.
 
+**The giant's "Ah" (31 December, `AH=1` and `AH=2` in `fightsim.js`), floors 8 to 10, ten groups, 60 fights a cell with the usual gear.** The bots know nothing of it: they neither hold a blow on purpose nor roll into the gust.
+
+| | newbie | weak | average | good | all |
+|---|---|---|---|---|---|
+| without it (v2 by itself) | 33 | 62 | 84 | 97 | 68.8 |
+| as often as in the game | 36 | 62 | 85 | 97 | 69.9 |
+| once in every single fight | 40 | 65 | 88 | 97 | 72.5 |
+
+So it changes a fight and not its outcome: three seconds in which nobody defends himself help whoever has little time to think a bit more than somebody who wins anyway.
+
 The King's goals (`docs/V2_NEXT.md`, Part 4) are about 40 of 100 for the average player with the usual gear and 65 prepared; he gets his last tuning with Part 4.
 
 ## 9. Fight simulator (N1) (history: the fights before 25 December 2026)
