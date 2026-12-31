@@ -4,8 +4,9 @@ Written on 25 December 2026, after going through the whole chat request by reque
 
 The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that nothing falls out of it.
 
-## His newest words (26 and 30 December)
+## His newest words (26, 30 and 31 December)
 
+- **"The lower jaw of the giant mole looks strange"** (31 December, about 19:00 UTC, Hebrew: "הלסת התחתונה של החפרפרת הענקית נראת מוזר"): *done the same evening on every big mole he can have meant.* The sleeping giant (great view, kitchen, yawn): his jaw was a dark wedge let into the cheek; now chin and cheek are one form in one light, and in the yawn a round chin comes down with a smooth line under it. The Burrow King and the Mole Brute in a fight: they had no jaw at all, only a dark red flap under a finished head; now a real mouth that opens out of the line of the lips. Three strangers saw old and new without knowing which was which: all three took the new one in all three pairs. If he means yet another one, his word decides.
 - **"If you describe every detail of the animation and the gameplay on a page, all of it has to read as sensible and logical, and nothing may sound strange, without a point, unrelated or without a purpose"** (30 December, about 12:12 UTC, Hebrew, word for word in `ON_PAPER.md`). The page of the opening stands there and was read by five people who don't know the game; what they marked is changed step by step. Why he leaves the giant and why he comes back ✓ 30 December. **Open:** where the way down leads (step 1 of 4: his garden on the street), then the page of the whole game after the opening.
 - **"And you go through literally every single frame, to see that everything there looks logical"** (30 December, about 19:00 UTC, Hebrew, word for word in `ON_PAPER.md`; also: that everything he has said is really followed to the maximum, and the page test done properly for each thing). The opening ✓ 30 December (`START.md`). **Open:** the scenes on the street in Start (Forge, Potions & Spells, Museum, Vault, Training Hall) picture by picture, then every animation of v2; and from now on each new one before it is pushed.
 

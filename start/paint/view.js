@@ -62,7 +62,7 @@ const crown=()=>{const c='#d6a652',c2='#96682f',DK='#4c2c36',LT='#ffd694';// a b
 const TOP=[1.0,1.2,1.04,-.2,1.2,-1.6,1.6,-3.0,2.32,-4.3,3.28,-5.36,4.4,-6.1,5.5,-6.4,6.5,-6.24,7.3,-5.8,7.95,-5.25,8.6,-4.82,9.35,-4.62,10.02,-4.26,10.36,-3.82,10.68,-3.45,10.98,-3.19,11.26,-3.05,11.46,-2.99],
  NOSE=[11.46,-2.99,11.56,-2.975,11.7,-2.99,11.88,-2.94,12.02,-2.79,12.06,-2.62,12.0,-2.45,11.87,-2.33,11.71,-2.285,11.57,-2.295,11.45,-2.26,11.3,-2.17,11.14,-2.06,11.02,-1.96],
  LIP=[11.02,-1.96,10.86,-1.925,10.62,-1.885,10.36,-1.825,10.16,-1.775,9.97,-1.75,9.84,-1.765,9.74,-1.8],// the mouth, shut: one line that sets back under the snout
- JAW=[11.02,-1.96,10.93,-1.925,10.905,-1.86,10.84,-1.77,10.68,-1.67,10.46,-1.57,10.24,-1.455],// the lower jaw of a mole is narrow and short, tucked beneath it
+ JAW=[11.02,-1.96,10.975,-1.93,10.955,-1.85,10.88,-1.74,10.72,-1.63,10.5,-1.535,10.24,-1.455],// the lower jaw of a mole is short: a round chin tucked beneath the snout, one flesh and one fur with the cheek (7_kitchen.js, KJW, knows this line too)
  CHEEK=[10.24,-1.455,10.02,-1.33,9.74,-1.22,9.42,-1.16],CUFF=[9.42,-1.16,9.34,-.98,9.2,-.74,9.02,-.5,8.86,-.28,8.7,0,8.55,.5,8.5,1.2];
 // fur that falls over something: tufts of every length side by side, all of them lying the way a says
 const fringe=(P,seed,a,L,w)=>{const{T,at}=along(P),R=mulb(seed),out=[];let d=0;while(d<T-.02){const b=Math.min(T,d+w*(.7+R()*.75)),p=at(d),q=at(b),aa=a+(R()-.5)*.34,l=L*(R()<.35?.45+R()*.25:.8+R()*.5),m=[(p[0]+q[0])/2+Math.cos(aa)*l,(p[1]+q[1])/2+Math.sin(aa)*l+.02],c0=[p[0]+Math.cos(aa)*l*.62-Math.sin(aa)*-.02,p[1]+Math.sin(aa)*l*.5-.035],c1=[q[0]+Math.cos(aa)*l*.42,q[1]+Math.sin(aa)*l*.42+.0];
@@ -91,18 +91,23 @@ const bow=(a,w,c)=>{const S=sampleSO(a,1),n=S.length/2,A=[],Z=[];for(let i=0;i<n
 W.pic('view_mid',{...B,u:75},()=>{V.length=LM.length=0;const CR=[8.72,-4.42,.16];
   // the masses the light falls on: skull with snout and cheek, lower jaw, the fur over the wrist
   const HEADP=POLY([...sampleSO([7.4,-4.6,8.6,-4.9,9.35,-4.62,9.95,-4.2,10.32,-3.78,10.66,-3.43,10.98,-3.18,11.26,-3.05,11.46,-2.99],1),...sampleSO(NOSE,1),...sampleSO(LIP.slice(0,12),1),...sampleSO([9.97,-1.735,9.98,-1.55,9.94,-1.36,9.7,-1.2,9.42,-1.14,8.7,-1.25,8.0,-1.75,7.55,-2.5,7.35,-3.5,7.4,-4.6],1)]),
-    JAWP=POLY([...sampleSO(LIP.slice(0,12),1),...sampleSO([9.97,-1.735,9.98,-1.55,9.94,-1.36,10.02,-1.33,10.24,-1.455,10.46,-1.57,10.68,-1.67,10.84,-1.77,10.905,-1.86,10.93,-1.925],1)]),
+    FACEP=POLY([...sampleSO([7.4,-4.6,8.6,-4.9,9.35,-4.62,9.95,-4.2,10.32,-3.78,10.66,-3.43,10.98,-3.18,11.26,-3.05,11.46,-2.99],1),...sampleSO(NOSE,1),...sampleSO(JAW,1),...sampleSO([10.24,-1.455,10.02,-1.33,9.74,-1.22,9.42,-1.14,8.7,-1.25,8.0,-1.75,7.55,-2.5,7.35,-3.5,7.4,-4.6],1)]),
+    JAWP=POLY([...sampleSO(LIP,1),9.6,-1.3,10.02,-1.33,...sampleSO(JAW,1).reduce((a,v,i,A)=>(i%2||a.unshift(v,A[i+1]),a),[])]),
     CUFFP=POLY([...sampleSO(CUFF,1),6.2,1.2,6.4,-1,7.4,-2.4,9.35,-2.4]),BOD=BODY(),LID=LIDP(),BALL=BALLP(),
     PALM=SP([8.5,-1.25,9.4,-1.4,10.0,-1.42,10.44,-1.36,10.74,-1.16,10.84,-.9,10.76,-.68,10.5,-.55,9.9,-.47,9.1,-.46,8.5,-.6],.95);
   const FI=[13.4,0];
   const F=LY(()=>{g.fillStyle='!#000000';g.fillRect(0,-12.4,15,13.4);
     band(CUFFP,1,.15,1.0,.5,[11.4,-.4,4.6]);soft(SP([9.0,-1.35,9.5,-1.35,9.95,-1.1,9.9,-.6,9.4,.3,8.9,.6,8.7,0,9.0,-.6]),'!#5c5c5c',1,.13);fl(HEADP,'!#000000');
-    band(HEADP,.45,.9,1.35,.44,[12.6,-1.2,5.0]);band(HEADP,.5,.86,.62,.46,[12.3,-1.4,3.9]);band(HEADP,.5,.86,.2,.3,[12.2,-1.6,3.2]);
-    g.save();g.clip(JAWP);g.fillStyle='!#181818';g.fillRect(9,-3,3,3);band(JAWP,.5,.86,.24,.5,[12.2,-1.2,3.2]);band(JAWP,.5,.86,.1,.3,[12.2,-1.2,3]);g.restore();
+    // the fire lights the whole face from below, chin and cheek as one; the snout has its own bright edge along the mouth, which loses itself in the cheek
+    band(FACEP,.45,.9,1.35,.44,[12.6,-1.2,5.0]);band(FACEP,.5,.86,.62,.3,[12.3,-1.4,3.9]);band(FACEP,.5,.86,.2,.34,[12.1,-1.3,3.0]);
+    soft(SP([8.5,-1.45,9.0,-1.4,9.36,-1.3,9.42,-1.02,9.1,-.8,8.5,-.8]),'!#000000',.5,.12);// where the cheek goes over into the fur at his wrist it is dusk again
+    {const t=LY(()=>{g.fillStyle='!#000000';g.fillRect(8,-5,5,5);band(HEADP,.45,.9,1.35,.44,[12.6,-1.2,5.0]);band(HEADP,.5,.86,.62,.46,[12.3,-1.4,3.9]);band(HEADP,.5,.86,.2,.3,[12.2,-1.6,3.2])}),x=t.getContext('2d'),k=W.view.u*W.D,m=LY(()=>fl(POLY([...sampleSO(LIP,1),9.2,-2.1,8.6,-5,13,-5,13,-2]),'!#ffffff'));x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);const q=x.createLinearGradient(9.75*k,0,10.5*k,0);q.addColorStop(0,'!rgba(255,255,255,0)');q.addColorStop(1,'!rgba(255,255,255,1)');x.fillStyle=q;x.fillRect(0,0,t.width,t.height);g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighten';g.drawImage(t,0,0);g.restore()}
     // the ball of the eye under its lids
     {const t=LY(()=>{g.fillStyle='!#000000';g.fillRect(8,-4,3,2);band(BALL,.6,.8,.42,.2,[11.7,-1.3,4.2]);band(LID,.3,.95,.1,.2,[11.4,-1.7,3.5])}),x=t.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';const m=LY(()=>soft(BALL,'!#ffffff',1,.035));x.drawImage(m,0,0);raw(t)}
     // what stands off over an edge is lit like the edge
-    {const c=document.createElement('canvas'),k=W.view.u*W.D;c.width=W.view.W;c.height=W.view.H;c.getContext('2d').drawImage(g.canvas,0,0);g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighten';[[.05,.06],[-.03,.08]].forEach(([a,b])=>g.drawImage(c,a*k,b*k));g.restore()}});
+    {const c=document.createElement('canvas'),k=W.view.u*W.D;c.width=W.view.W;c.height=W.view.H;c.getContext('2d').drawImage(g.canvas,0,0);g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='lighten';[[.05,.06],[-.03,.08]].forEach(([a,b])=>g.drawImage(c,a*k,b*k));g.restore()}
+    // the lower lip lies in the shade of the upper one: deepest at the corner of his mouth, and it runs out softly on the chin
+    inside(JAWP,()=>soft(POLY([...sampleSO(LIP,1),9.86,-1.7,10.0,-1.66,10.36,-1.72,10.62,-1.785,10.86,-1.85,11.02,-1.9]),'!#000000',.6,.05))});
   const D=LY(()=>{g.fillStyle='!#808080';g.fillRect(0,-12.4,15,13.4);
     band(BOD,-.25,-1,1.5,.34,[4.6,-7.2,7]);band(HEADP,.2,-1,.7,.16,[10,-4.5,3]);
     soft(SP([7.35,-4.5,7.12,-3.7,7.1,-2.6,7.5,-1.7,8.3,-1.05,8.9,-.95,8.2,-1.6,7.72,-2.5,7.5,-3.5,7.6,-4.4]),'!#000000',.33,.2);soft(BALL,'!#ffffff',.17,.05);
@@ -137,7 +142,7 @@ W.pic('view_mid',{...B,u:75},()=>{V.length=LM.length=0;const CR=[8.72,-4.42,.16]
       const q=g.createRadialGradient(11.78,-2.66,.1,11.7,-2.66,1.0);q.addColorStop(0,'rgba(226,120,116,.72)');q.addColorStop(.36,'rgba(214,116,108,.6)');q.addColorStop(.6,'rgba(196,116,100,.3)');q.addColorStop(1,'rgba(190,110,96,0)');g.fillStyle=q;g.fillRect(10.6,-3.4,2,1.5);
       bow([11.53,-2.98,11.45,-2.85,11.43,-2.68,11.48,-2.5],.032,'#7d4346');bow([11.85,-2.76,11.92,-2.69,11.93,-2.58,11.87,-2.52],.075,'#46202a');bow([11.99,-2.72,12.02,-2.66,12.01,-2.58],.04,'#46202a');
       // the mouth, shut: the upper lip lies over the lower one
-      inside(JAWP,()=>{fl(POLY([...sampleSO(LIP.slice(0,12),1),...sampleSO([9.97,-1.735,10.1,-1.64,10.36,-1.7,10.62,-1.77,10.86,-1.84,10.95,-1.9],1)]),rgba('#4a2622',.42))});bow(LIP,.052);
+      bow(LIP,.052);
       // the eye, shut: a big ball under a heavy lid, and one strong line where the lids meet
       bow(SLIT,.07);});
     ink(BOD,1.1)});
