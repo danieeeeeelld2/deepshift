@@ -7,7 +7,7 @@ const KW={ms:.05,ml:1.35,mt:1.85,mw:2.4, a1:2.3,put:3.95,mb:5.05, rs:.95,rl:2.5,
     x0:.55,x1:1.95,say:2.05,p1:2.7,p2:3.2,p3:3.65,slip:4.2,up:4.85,rt:5.2,at:5.65,got:6.0,j0:6.2,j1:6.55,u:6.8, go:7.4,mp:9.6,gr:10,pl:10.75,bk:11.2,wt:12.9},
   WZ={ya:.25,ye:1.5,sl:2.15,bo:2.35,in0:2.7,in1:3.35,hug:3.6,pk:3.95,a3:3.7,end:5.7},
   KPT=[KHX+.78,GLY+.24,.42],KTX=12.05,KBG=13.95,KBR=14.78,KSX=KCX+.05,KPH=-1.79,// where the post sticks in the rubble, where he pulls, where the mole puts the bowl, where the rat's bowl stands on the scaffold, where he sits, how high the scaffold is
-  KF=[{k:'brute',i:0,seed:3.7,x:0,face:-1,sc:1},{k:'rat',i:1,seed:9}],
+  KF=[{k:'brute',i:0,seed:3.7,x:0,face:-1,sc:1},{k:'rat',i:1,seed:9},{k:'rat',i:2,seed:14.3}],
   kkWi=(a,b)=>ozE(KK.s,a,b),kkWu=(a,b)=>ozU(KK.s,a,b),kkZ=(a,b)=>KK.p==='z'?ozE(KK.zt,a,b):0,
   // one helping: the ladle dips, comes up full, reaches out over the rim and tips. pr: how strong it runs just now, gone: how much of it is in the bowl
   kkDip=(t,a)=>{const E=(p,q)=>ozE(t,a+p,a+q),dp=E(0,.22)*(1-E(.24,.42)),up=E(.24,.62)*(1-E(1.4,1.65)),ti=E(.72,.9)*(1-E(1.34,1.5));return{dp,up,ti,pr:ozE(t,a+.86,a+.96)*(1-ozE(t,a+1.24,a+1.38)),gone:ozU(t,a+1.05,a+1.45),on:t>a&&t<a+1.65}},
@@ -34,10 +34,16 @@ const KW={ms:.05,ml:1.35,mt:1.85,mw:2.4, a1:2.3,put:3.95,mb:5.05, rs:.95,rl:2.5,
       // off it comes, up in the air, and it has it by the end of the handle; and it stirs as the cook did
       const up=E(Q.gv,Q.gv+.16)*(1-E(Q.gv+.2,Q.ct-.05));R.tn=-.42*up;R.gp=Math.max(R.gp,.6*E(Q.gv+.06,Q.gv+.16)*(1-ozE(s,Q.ct-.05,Q.ct)));if(s>=Q.ct){const d=E(Q.ct,Q.ct+.25);R.mt='ladle';R.x=lerp(X1,X1-.1,d);R.px=d*Math.sin(KK.T*5);kkLad_(R,KK.p==='z'?kkDip(KK.zt,WZ.a3):kkDip(-9,0),lerp(.05,.62,d),.1*d);if(d<.5)R.in=0;R.hd=.3*(1-d)}}
     return R},
+  // the third one comes when there is room on the scaffold, and the bowl that has been left standing there is still full
+  kkRatC=()=>{const t0=7.4,s=KK.s-t0,Q=KW,E=(a,b)=>ozE(s,a,b),U=(a,b)=>ozU(s,a,b);if(s<Q.rs)return null;const R={x:KBR+.72,y:KPH,f:-1,run:0,tn:0,hd:0,sn:0,gp:0,mt:0,px:0,s:1,hk:1,bw:0,fill:0,m:KF[2]};
+    if(s<Q.rl){const h=lerp(KLH+.7,2.45,Math.pow(U(Q.rs,Q.rl),.9)),k=KLS(h);R.x=KLX-(.4*k+.02);R.y=KFY-h;R.ro=1.5;R.s=k;R.run=4.6;R.wk=-h*stepsPer({k:'rat',sc:1},3);return R}
+    if(s<Q.rp){const k=U(Q.rl,Q.rp),x0=KLX-(.4*KLS(2.45)+.02);R.x=lerp(x0,KBR+.72,k);R.y=lerp(KFY-2.45,KPH,k*k)-.16*Math.sin(Math.PI*k);R.ro=1.5*(1-ease(k));R.s=lerp(KLS(2.45),1,k);return R}
+    // a sniff at it, a look at the two on the rim, and it laps
+    const l=E(Q.rp+.55,Q.rp+.8);R.sn=E(Q.rp,Q.rp+.15)*(1-E(Q.rp+.3,Q.rp+.5))+l*(.9+.1*Math.sin(s*24));R.hd=.5*E(Q.rp+.2,Q.rp+.35)*(1-E(Q.rp+.5,Q.rp+.7));R.chew=l;return R},
   kkBowl2=R=>{const z=RZ*.86*(R.s||1),la=(R.la||.1)+.16*(R.px||0),px=MTH[0]+.66*Math.cos(la)+.03*Math.sin(la),py=MTH[1]+.05+.66*Math.sin(la)-.03*Math.cos(la),C=Math.cos(R.tn),N=Math.sin(R.tn),x=-.12+(px+.12)*C-py*N,y=(px+.12)*N+py*C,a=R.tn+la;return[R.x+(R.w?0:KK.pl)+z*R.f*x,(R.w?R.y:KRM[2]+.06+krY(R.x)-R.y)+z*y,R.f>0?a:Math.PI-a]},
   // a rat of the kitchen with a bowl or the ladle between its teeth, painted in its own small picture like the cook
-  kkRatD=(R,id)=>{const m=KF[1],z=RZ*.86*R.s,x=R.x,y=R.y,T=GA.T,wk=R.wk!==undefined?R.wk:R.x*R.f*stepsPer({k:'rat',sc:z},2.6);m.hk=R.hk;m.bwh=R.bw;m.fill=0;m.bz=R.s;m.gx=KBR;m.gy=KPH+.02;
-    const L=tone(HXf('#b08a80'),0,()=>onto(id,x-1.8,y-1.9,x+1.7,y+1.9,()=>{KK.M=g.getTransform();const body=()=>tf(x,y,z,()=>{g.scale(R.f,1);if(R.ro){g.translate(0,-.26);g.rotate(R.ro);g.translate(0,.26)}if(R.tn){g.translate(-.12,0);g.rotate(R.tn);g.translate(.12,0)}const h=supMouth;supMouth=kkMth;NOSHD=1;try{ratArt({fur:RATS[1][0],walk:R.run?wk:0,t:T,br:T*3,seed:9,wind:0,lunge:0,sq:R.sq||0,hd:R.hd,sn:R.sn,ang:0,mild:1,stun:0,gape:R.gp,chew:R.chew||0,hold:R.bw?{m}:null,gt:gaitOf({k:'rat',sc:z},x,R.run?wk:0,T,z,.125)})}finally{supMouth=h;NOSHD=0}}),
+  kkRatD=(R,id)=>{const m=R.m||KF[1],z=RZ*.86*R.s,x=R.x,y=R.y,T=GA.T,wk=R.wk!==undefined?R.wk:R.x*R.f*stepsPer({k:'rat',sc:z},2.6);m.hk=R.hk;m.bwh=R.bw;m.fill=0;m.bz=R.s;m.gx=KBR;m.gy=KPH+.02;
+    const L=tone(HXf('#b08a80'),0,()=>onto(id,x-1.8,y-1.9,x+1.7,y+1.9,()=>{KK.M=g.getTransform();const body=()=>tf(x,y,z,()=>{g.scale(R.f,1);if(R.ro){g.translate(0,-.26);g.rotate(R.ro);g.translate(0,.26)}if(R.tn){g.translate(-.12,0);g.rotate(R.tn);g.translate(.12,0)}const h=supMouth;supMouth=kkMth;NOSHD=1;try{ratArt({fur:RATS[1][0],walk:R.run?wk:0,t:T,br:T*3+m.seed,seed:m.seed,wind:0,lunge:0,sq:R.sq||0,hd:R.hd,sn:R.sn,ang:0,mild:1,stun:0,gape:R.gp,chew:R.chew||0,hold:R.bw?{m}:null,gt:gaitOf({k:'rat',sc:z},x,R.run?wk:0,T,z,.125)})}finally{supMouth=h;NOSHD=0}}),
       held=()=>tf(x,y,z,()=>{g.scale(R.f,1);if(R.tn){g.translate(-.12,0);g.rotate(R.tn);g.translate(.12,0)}g.translate(MTH[0],MTH[1]+.05);g.rotate((R.la||.1)+.16*(R.px||0));g.translate(-.3,-.03);ladR();if(R.full)fl(EL(.96,-.05,.145,.028),'#d99a50')});
       if(R.mt==='ladle'){if(R.in){g.translate(KK.pl,0);kkIn_(()=>{g.translate(-KK.pl,0);held()});g.translate(-KK.pl,0)}else held()}body()}));put(L);sides_(L,[[-.5,.7,.03,'!#ffb45e',.6]])},
 /* ---- the bowl between somebody's teeth: like supMouth in the mine, but counted in this cave. hk 1 it hangs from the teeth, 0 it stands on its ground (gx, gy) ---- */
@@ -70,7 +76,7 @@ const KW={ms:.05,ml:1.35,mt:1.85,mw:2.4, a1:2.3,put:3.95,mb:5.05, rs:.95,rl:2.5,
     const h=supMouth;supMouth=kkMth;NOSHD=1;g.save();g.translate(0,GLY-.06-R.h);try{kkFoe(m,{hold:{m},walk:v?wk:0,sn:R.sn,hd:R.hd,sq:R.sq,wind:0})}finally{supMouth=h;NOSHD=0;g.restore()}},
 /* ---- what goes on ---- */
   kkSup=(t,on,dt,sniff)=>{const Q=KW,P=KK.p,s0=KK.s||0;if(P==='u'&&KK.s<Q.wt+2||P==='e'||P==='z')KK.s=s0+dt;else KK.s=s0+dt;const s=KK.s,at=q=>s0<q&&s>=q;KK.st=1;KK.sc=1;KK.wl=1;KK.up=-.12;KK.ey=0;KK.yw=0;KK.li=1;KK.dk=.4;KK.lm+=dt;
-    kkTo('sx',0,2,dt);if(at(Q.ms))kkS('roll',.4,.7);if(at(Q.ml)){kkS('stomp',.6,.75);shake(.06);gDust(KLX,GLY,7,1.1)}for(let i=0;i<2;i++)if(at(Q.mt+.1+.3*i))kkS('stB',.6);if(at(Q.rs))kkS('ratS',.3,1.1);for(let i=0;i<5;i++)if(at(Q.rs+.25*i))kkS('ladr',.12,1.4);if(at(Q.rp)){kkS('stB',.3,1.4);kkS('tock',.2,1.2)}if(at(Q.rb+.3))kkS('tic',.3,.7);
+    kkTo('sx',0,2,dt);if(at(Q.ms))kkS('roll',.4,.7);if(at(Q.ml)){kkS('stomp',.6,.75);shake(.06);gDust(KLX,GLY,7,1.1)}for(let i=0;i<2;i++)if(at(Q.mt+.1+.3*i))kkS('stB',.6);if(at(Q.rs)||at(Q.rs+7.4))kkS('ratC',.25,1.2);for(let i=0;i<5;i++)if(at(Q.rs+7.4+.25*i))kkS('ladr',.1,1.4);if(at(Q.rp+7.4)){kkS('stB',.25,1.4);kkS('tock',.16,1.2)}for(let i=0;i<5;i++)if(at(Q.rs+.25*i))kkS('ladr',.12,1.4);if(at(Q.rp)){kkS('stB',.3,1.4);kkS('tock',.2,1.2)}if(at(Q.rb+.3))kkS('tic',.3,.7);
     for(const a of[Q.a1,Q.a2]){if(at(a+.15))kkS('bubble',.3,.8);if(at(a+.9))kkS('splat',.16,1.5);if(at(a+1.05))kkS('bubble',.35,1.25)}if(at(Q.put+.36))kkS('tic',.4,.5);
     // he and the post
     if(at(Q.say)){KK.say={s:'My fence post!',t:0,T:1.5};kkS('eff',.6)}for(const q of[Q.p1,Q.p2,Q.p3])if(at(q)){kkS('eff',.8,.95);kkS('creak',.35,.8);if(q>Q.p1)gDust(KHX+.9,GLY-.1,2,.4)}if(at(Q.slip)){kkS('slip',.5);kkS('dlog',.35,1.2)}if(at(Q.slip+.2)){kkS('land',.8,.8);shake(.03);gDust(KTX+.4,GLY,5,.8)}
@@ -85,7 +91,7 @@ const KW={ms:.05,ml:1.35,mt:1.85,mw:2.4, a1:2.3,put:3.95,mb:5.05, rs:.95,rl:2.5,
     else if(P==='u'){if(KK.su!==undefined)KK.su+=dt;else KK.su=9;if(KK.q&&KK.su>.8&&KK.sp<3){KK.q=0;KK.sp++;KK.su=0}KK.q=KK.su<.5?0:KK.q;const f=(a)=>KK.su-dt<a&&KK.su>=a;if(KK.sp>0){if(f(.34))kkS('gulp',.7,1);if(f(.5))KK.bf=1-.29*KK.sp;if(f(.85)&&KK.sp<3)kkS('ahh',.2,1.35)}if(KK.sp>=3&&KK.su>1){KK.zt=0;kkGo('z')}}
     else if(P==='z'){const z0=KK.zt,Z=WZ;if(!(z0>=Z.in0-.02&&z0<Z.in0&&s<Q.wt+.05))KK.zt+=dt;const zt=KK.zt,a=q=>z0<q&&zt>=q;if(a(Z.ya+.1))kkS('ahh',.45,.78);if(a(Z.sl+.2)||a(Z.sl+2.6))kkS('kinS',.16,1.9);if(a(Z.bo))kkS('slip',.12,1.4);if(a(Z.bo+.26))kkS('tic',.45,.5);if(a(Z.bo+.42))kkS('tic',.25,.55);if(a(Z.in1)){kkS('tock',.5,.8)}if(a(Z.pk+.2))kkS('tic',.3,.5);if(a(Z.a3+.9))kkS('splat',.16,1.5);if(a(Z.a3+1.05))kkS('bubble',.35,1.25);
       KK.bx=lerp(14.02,13.72,ozE(zt,Z.bo,Z.bo+.45));if(zt>Z.end){S.film=Math.min(1,S.film+dt/.8+dt/.55);if(S.film>=1&&!KK.fin){KK.fin=1;kkEnd()}}}
-    KK.mo=kkMole();KK.rb=kkRatB()},
+    KK.mo=kkMole();KK.rb=kkRatB();KK.rc=kkRatC()},
 /* ---- he. X where he is, h how high; the rest are poses, one after another ---- */
   kkSupWay=()=>{const s=KK.s,Q=KW,U=kkWu,p=KK.p;KK.f=-1;KK.h=0;KK.mw=0;if(p!=='e'){KK.x=KSX;KK.h=.2;return}const w=U(Q.x0,Q.x1);if(s<Q.slip){KK.x=lerp(KMT,KTX,w);KK.mw=w>0&&w<1?Math.min(1,w*8,(1-w)*8):0;KK.fr=(KMT-KK.x)*3.9;return}
     if(s<Q.rt-.18){KK.x=KTX+.34*eo(U(Q.slip,Q.slip+.24));return}const X0=KTX+.34,X1=KBG-.56,g_=U(Q.rt,Q.at);KK.f=1;if(s<Q.j0-.12){KK.x=lerp(X0,X1,g_);KK.mw=g_>0&&g_<1?Math.min(1,g_*6,(1-g_)*6):0;KK.fr=(KK.x-X0)*3.9;return}
@@ -107,8 +113,8 @@ const KW={ms:.05,ml:1.35,mt:1.85,mw:2.4, a1:2.3,put:3.95,mb:5.05, rs:.95,rl:2.5,
     // he sees it come out
     if(p==='u'&&s>Q.pl-.1&&s<Q.pl+1.6&&si<.1){S.st=s<Q.pl+.6?'wide':'happy';S.lk=[1,-.1];S.hd-=.08;S.cp=[0,-.12*Math.sin(Math.PI*clamp((s-Q.pl)/.28,0,1)),0]}},
 /* ---- in which order ---- */
-  kkSupMid=()=>{const s=KK.s,Q=KW;if(!(KK.p==='e'||KK.p==='u'||KK.p==='z'))return;const R=KK.rb,m=KK.mo,z=KK.p==='z';if(s>Q.rb+.36){g.save();g.translate(KBR,KPH+.02);kkBwl(1,kkDip(s,Q.a2).gone*(1-.35*kkWi(Q.a2+1.6,Q.nd+.5)));g.restore();kkWisp(KBR,KPH-.16,.8*kkDip(s,Q.a2).gone)}
-    const fk=s>=Q.gv&&s<Q.ct?(s-Q.gv)/(Q.ct-Q.gv):-1,fly=()=>{const k=fk,A=KK.la0,B=kkBowl2({...R,w:1,la:.05,px:0,tn:0});if(A)kkLdl(lerp(A[0],B[0],k),lerp(A[1],B[1],k)-.62*4*k*(1-k),lerp(A[2]+Math.PI,Math.PI-B[2],k),RZ*.86,-Math.cos(Math.PI*k)||.01)};if(fk>=0&&fk<.3)fly();if(R)kkRatD(R,'pkb');if(fk>=.3)fly();
+  kkSupMid=()=>{const s=KK.s,Q=KW;if(!(KK.p==='e'||KK.p==='u'||KK.p==='z'))return;const R=KK.rb,m=KK.mo,z=KK.p==='z';if(s>Q.rb+.36){g.save();g.translate(KBR,KPH+.02);kkBwl(1,kkDip(s,Q.a2).gone*(1-.2*kkWi(Q.a2+1.6,Q.nd+.5)-.6*kkWi(11,17)));g.restore();kkWisp(KBR,KPH-.16,.8*kkDip(s,Q.a2).gone)}
+    const fk=s>=Q.gv&&s<Q.ct?(s-Q.gv)/(Q.ct-Q.gv):-1,fly=()=>{const k=fk,A=KK.la0,B=kkBowl2({...R,w:1,la:.05,px:0,tn:0});if(A)kkLdl(lerp(A[0],B[0],k),lerp(A[1],B[1],k)-.62*4*k*(1-k),lerp(A[2]+Math.PI,Math.PI-B[2],k),RZ*.86,-Math.cos(Math.PI*k)||.01)};if(fk>=0&&fk<.3)fly();if(KK.rc)kkRatD(KK.rc,'pkc');if(R)kkRatD(R,'pkb');if(fk>=.3)fly();
     // (the ladle flies from one mouth to the other: first behind the rat that has just let go of it)
     if(KK.ck&&KK.ck.mt==='ladle'&&s<Q.gv)KK.la0=kkBowl2(KK.ck)},
   kkSupMid2=()=>{const m=KK.mo;if(!(KK.p==='e'||KK.p==='u'||KK.p==='z')||!m)return;if(KK.p==='z'&&KK.zt>=WZ.in0)return;if(m.post===1&&KK.s>=KW.pl)kkPst(...m.P);kkMoleD();if(m.bw&&m.fill>.3&&KF[0].mx)kkWisp(KF[0].mx+m.f*.27,KF[0].my-.02,.8*m.fill)},
@@ -123,5 +129,5 @@ const KW={ms:.05,ml:1.35,mt:1.85,mw:2.4, a1:2.3,put:3.95,mb:5.05, rs:.95,rl:2.5,
     },
   // the front of the crate he sits in: it hides what is behind it of him
   kkSeat=()=>{const c=new Path2D(),X=KCX,Y=GLY+.04;c.rect(X-6,Y-8,12,16);const j=kkWu(KW.j0,KW.j1);if(KK.p==='e'&&j<.8)return null;c.moveTo(X-.29,Y+.2);c.lineTo(X+.29,Y+.2);c.lineTo(X+.33,Y-.44);c.lineTo(X-.33,Y-.44);c.closePath();return c},
-  // it is over: back to the game (see 8_up.js)
-  kkEnd=()=>{giveBack();opDone()};
+  // it is over: the morning in the garden (7_morning.js)
+  kkEnd=()=>mrBoot();

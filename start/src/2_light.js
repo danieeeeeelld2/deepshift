@@ -19,7 +19,7 @@ try{if(window.Worker&&window.createImageBitmap&&!window.__plain){const w=WRK.w=n
     a.im=im;a.ok=1}}}catch(e){WRK.w=null}
 const boxOf=n=>n.startsWith('land_')?BOX[n[5]]:n.startsWith('sky_')?BOX[n.slice(0,5)]:n.startsWith('tree')?BOX.tree:n.startsWith('pick')?BOX.pick:n.startsWith('shaft')?BOX.shaft:BOX[n];
 const AHD_=new Set();
-function want(){const h=S.day|0,D=[],W=[];if(S.st==='gal'||KC)D.push(...GPS);else if(S.st==='fall')D.push(...TPS(),...GPS);else{const e=Math.min(4,Math.max(h+1,S.dq<1?Math.ceil(S.dB):0)),d=low()||S.st==='great';for(let i=h;i<5;i++)(i<=e?D:W).push(...PH(i));D.push(...DEEP());(h>2||d?D:W).push(...TPS());(S.st==='gone'?D:W).push(...GPS)}
+function want(){const h=S.day|0,D=[],W=[];if(MRN.on)D.push(...PH(0));else if(S.st==='gal'||KC){D.push(...GPS);if(KC&&/[uz]/.test(KK.p))D.push(...PH(0))}else if(S.st==='fall')D.push(...TPS(),...GPS);else{const e=Math.min(4,Math.max(h+1,S.dq<1?Math.ceil(S.dB):0)),d=low()||S.st==='great';for(let i=h;i<5;i++)(i<=e?D:W).push(...PH(i));D.push(...DEEP());(h>2||d?D:W).push(...TPS());(S.st==='gone'?D:W).push(...GPS)}
   let n=0;for(const k of D){const a=PICT[k];if(a?a.ok:KEEP[k]&&!KEEP[k].old)continue;if(!a)fetchP(k);if(++n>=4)return}
   // the line is free: the next ones are fetched, one at a time
   if(WRK.ok)for(const k of W)if(!AHD_.has(k)&&!PICT[k]&&!KEEP[k]){AHD_.add(k);WRK.w.postMessage(['f',k,urlP(k)]);return}}
