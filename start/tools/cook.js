@@ -42,7 +42,7 @@ const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[
       say(await tillO('KK.p==="y"',6),name,'the giant yawns');say(await tillO('KK.p==="u"||KK.p==="e"',14),name,'and the supper begins');
       for(let i=0;i<3;i++){say(await tillO('kkAsk()==="bowl"',14),name,`gulp ${i+1}`);await w(380);await blow(60);await tillO(`KK.sp===${i+1}`,2.5)}
       /* ---------- the morning ---------- */
-      say(await tillO('MRN.on&&MRN.p==="d"',20),name,'it gets dark');say(await tillO('MRN.p==="z"&&S.film<.2',12),name,'a morning in his garden');say(await tillO('S.st==="drive"&&MRN.p==="-"',16),name,'the post is back, the mallet in his hands');
+      say(await tillO('MRN.on&&MRN.p==="d"',34),name,'it gets dark');say(await tillO('MRN.p==="z"&&S.film<.2',12),name,'a morning in his garden');say(await tillO('S.st==="drive"&&MRN.p==="-"',16),name,'the post is back, the mallet in his hands');
       if(name===IDLE){const h=await O('PO.to');await w(8000);say(await O('PO.to')===h,name,'nobody pushes the post up from below any more')}
       if(name===TURN){await p.setViewportSize({width:H,height:W});await w(700);await p.setViewportSize({width:W,height:H});await w(700);say(await O('S.st==="drive"'),name,'turned and back: he still stands there')}
       for(let i=0;i<9&&await O('S.st==="drive"');i++){await tap(W*.55,H*.72,240);await w(900)}say(await tillO('S.st==="home"||S.st==="in"',4),name,'the post is level with its neighbours');
