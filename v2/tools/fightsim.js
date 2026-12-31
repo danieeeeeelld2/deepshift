@@ -1,6 +1,7 @@
 // How hard the fights in the mine are. The bots of active/tools/bots.js play them in the real game: they press the game's own buttons and see what a player sees
 // (they start to roll some time after a blow is wound up, miss some, and use Powers and the bottle now and then).
 //   FH='D=>({hp,d,w,gap,rd})' tries other numbers than the game's (FHARD) without touching it.
+//   AX='AQ.pay=3' runs that in the game's own scope first (other numbers of a fight).
 //   IGN=1: a player who pays no attention to the healer (never goes for it, never strikes its wheel, never stops an eater on purpose).
 //   AH=1: the giant nearly sneezes in the middle of it as often as in the game (AH=2: in every fight), as in a game that began with the opening.
 //   node v2/tools/fightsim.js [part of a name] [fights per line] [shard shards] [--html file]
@@ -44,7 +45,7 @@ for(const [nm,D,f,tr] of [['King',5,{k:'king',c:1,el:0,g:5},3],['group',8,grp('b
 for(const s in STG){const [st,D,f]=STG[s],S=ST[st],add=(n,o={},w)=>PJ.push([`P ${s}: ${n}`,{...S,...o},D,f,w]),RR=s==='early'?'c':'r',KD=['toad','tally','puff','fork','bell','trumpet','shackle','mirror','hglass','tooth','canary','oilcan'];
   add('full');add('hammer',{},'hammer');add('daggers',{},'dagger');add('venom edge',{inf:'venom'});add('no steel',{h:0});add('no training',{str:0,end:0});
   add('no powers',{pw:[]});add('no bottle',{bt:null});add('no relics',{r:[]});add('bare',{pw:[],bt:null,r:[]});add('bare, trained x1.5',{pw:[],bt:null,r:[],str:S.str*1.5,end:S.end*1.5});add('bare, trained x2',{pw:[],bt:null,r:[],str:S.str*2,end:S.end*2});add('bare, trained x2, sharper',{pw:[],bt:null,r:[],str:S.str*2,end:S.end*2,h:S.h+3});add('full, half the training',{str:S.str>>1,end:S.end>>1});
-  add('no roll',{bm:{noroll:1}});add('only quick',{bm:{quick:1}});add('only charged',{bm:{charged:1}});add('mashing',{bm:{mash:1,miss:.9,use:0,tap:.1}});
+  add('no roll',{bm:{noroll:1}});add('only quick',{bm:{quick:1}});add('only charged',{bm:{charged:1}});add('mashing',{bm:{mash:1,miss:.9,use:0,tap:.1}});add('holds on',{bm:{hold:.4}});add('only stands and holds',{bm:{hold:.02,charged:1,noroll:1}});add('holds on, half the training',{str:S.str>>1,end:S.end>>1,bm:{hold:.4}});
   [['hammer','hammer'],['daggers','dagger']].forEach(([n,w])=>{add(n+', only quick',{bm:{quick:1}},w);add(n+', only charged',{bm:{charged:1}},w);add(n+', mashing',{bm:{mash:1,miss:.9,use:0,tap:.1}},w)});
   ['fire','slam','wall','cloud','bolt','smoke','shield','det'].forEach(k=>add('power '+(k==='fire'?'fire':k+' and fire'),{pw:k==='fire'?['fire']:[k,'fire']}));
   ['tonic','bers','skin'].forEach(k=>add('bottle '+k,{bt:k}));
@@ -55,12 +56,12 @@ const W=[['pick',''],['hammer',' hammer'],['dagger',' daggers']];
   // a page of its own for every few cells: nothing is ever shown there, so whatever it draws would pile up until the memory is full
   let p,left=0;const fresh=async()=>{if(p)await p.close();p=await ctx.newPage();p.on('pageerror',e=>er.push(e.message));left=1200;
   await p.goto('file://'+SRC+'?test&go=mine');await p.waitForFunction(()=>window.__t);await p.waitForTimeout(600);await p.addScriptTag({path:path.join(__dirname,'../../active/tools/bots.js')});
-  await p.evaluate(FH=>{window.requestAnimationFrame=()=>0;const X=__t.X;if(FH)X('window.__fh='+FH+';FHARD=D=>window.__fh(D);1');X('snd=()=>{};mSay=()=>{};sayQ=()=>{};save=()=>{};dropChunk=()=>{};1');X('insets();insets=()=>INS;hudBot=()=>70;mvPlace=()=>{};wordW=(s,z)=>String(s).length*z*.42;actHud=()=>{};1');
+  await p.evaluate(([FH,AX])=>{window.requestAnimationFrame=()=>0;const X=__t.X;if(AX)X(AX+';1');if(FH)X('window.__fh='+FH+';FHARD=D=>window.__fh(D);1');X('snd=()=>{};mSay=()=>{};sayQ=()=>{};save=()=>{};dropChunk=()=>{};1');X('insets();insets=()=>INS;hudBot=()=>70;mvPlace=()=>{};wordW=(s,z)=>String(s).length*z*.42;actHud=()=>{};1');
     window.GAME={get A(){return __t.FT},get LO(){return X('LO')},get AQ(){return X('AQ')},get AW(){return X('AW')},press:c=>__t.press(c),rel:c=>__t.rel(c),step:(n,dt)=>__t.step(n,dt),zone:(x,f)=>X('aInZone')(x,f),r:f=>X('aR')(f),small:f=>X('aSmall')(f),
       start(S,q){const M=__t.M,kv=q.f.kitv||q.f.no||'full',no=kv==='bare'?['powers','bottle','relic']:kv.replace('no ','').split(' ');X('FT&&fightOff();0');M.wpn=q.w||'pick';M.wpns={pick:1,hammer:1,dagger:1};M.wlv={[M.wpn]:S.h};M.inf=S.inf?{[M.wpn]:S.inf}:{};M.st.str={lv:S.str,xp:0};M.st.end={lv:S.end,xp:0};M.sk=['slam','smoke','shield','det'];M.spl={fire:1,wall:1,cloud:1,bolt:1};M.pe=S.pw.filter(k=>!no.includes(k)&&!no.includes('powers'));M.bt=no.includes('bottle')?null:S.bt;M.inv=[];M.carry=[];if(!no.includes('relic'))(window.__rel&&S.r.length>1?window.__rel:S.r).forEach(([k,lb,cu],i)=>{M.inv.push({k,lb,id:900+i,...(cu?{cu}:{})});M.carry.push(900+i)});M.gd=window.__ah?{5:1}:{};if(window.__ah)Object.assign(M,{ldl:1,hz1:1,hzf:1,hzs:1,hzk:1,zg1:1,zg2:1,deep:Math.max(M.deep,8)});M.gt={};M.tutF=1;M.wd={};M.tipH=9;
         X('RA=null;1');if(!__t.F||__t.F.D!==q.D){M.deep=Math.max(M.deep,q.D);X(`mkR();enterFloor(${q.D},1);TRP=null;P.run=null;M.wd={};1`)}X('F.veins.forEach(v=>v.lv=0);1');const w={...q.f},F=__t.F;if(q.f.kitv)Object.assign(w,{k:'tub',own:1.2,more:[['pack',4,1],['rat',12,-1],['rat',12.6,-1],['rat',24,1],['rat',24.5,-1]]});const P=__t.P;P.x=w.g?F.gate.x+1.2:F.len*.45;P.face=1;w.x=w.g?F.gate.x-.08:P.x+3.2;
         X('window.__w=null;1');window.__w=w;if(!w.g){X(`M.wd[${q.D}]={w:window.__w,x:${w.x},fl:F.len};CR=null;1`)}__t.startFight(w,!w.g);if(window.__ah)X(`hzEnd(${window.__ah>1?6:'hzW()*Math.random()'});1`)},
-      done(){X('FT&&fightOff();0')}}},process.env.FH||'');
+      done(){X('FT&&fightOff();0')}}},[process.env.FH||'',process.env.AX||'']);
   if(process.env.AH)await p.evaluate(a=>{window.__ah=a},+process.env.AH);
   if(process.env.IGN)await p.evaluate(()=>{for(const k in BOT)BOT[k].ign=1});};
   const jobs=[];for(const [n,st,D,f] of J)for(const [w,wn] of W){if(w!=='pick'&&(process.env.PICK||D<3||/^(KIT|N)/.test(n)))continue;for(const b of ['newbie','weak','average','good']){const nm=n+wn;if((av[0]||'')!=='all'&&av[0]&&!av[0].split('|').some(q=>nm.includes(q)))continue;if(!av[0]&&w!=='pick')continue;jobs.push([nm,b,ST[st],{D,f,w}])}}

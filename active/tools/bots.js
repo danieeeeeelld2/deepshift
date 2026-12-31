@@ -25,12 +25,15 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
     // whom he goes for: the nearest one. Somebody who shoots from behind the others is worth a few steps to a player who looks
     let near=null,nd=99,nw=99;live.forEach(f=>{if(f.und||f.fly&&f.fly.h>1.5)return;const d=Math.abs(f.x-p.x),w=d-(B.ign&&f.k==='cheese'?-50:B.use>.6?f.k==='pack'&&f.saw?1.6:f.k==='cheese'?1.1:f.eat&&!B.ign?1:0:0);if(w<nw){nw=w;nd=d;near=f}});
     const busy=p.roll||p.cast||p.hop||p.hurt>0;
+    // hold: a player who keeps his thumb down while something strikes him that he can bear, waits for it and gives it back
+    const bear=B.hold&&p.ch&&th&&th.atk&&!th.rock&&(p.ch.g||0)+th.atk.d*(th.el?1.2:1)<=A.grit&&p.hp>p.max*B.hold;
     const fk=th&&!th.rock&&A.rel.find(q=>q.k==='fork');if(fk&&th.pl.pf===undefined){th.pl.pf=Math.random()<B.use*.9;th.pl.pt=.08+fk.v*.5+G()*B.sd}
     if(fk&&th.pl.pf&&!th.pl.dn&&st===1e9&&A.t-hold+tl>fk.v-.03)th.pl.pf=0;// he has held it for too long already: he rolls
     // he has just rolled out from under a big blow that will leave somebody stuck: his thumb is on Strike before he is on his feet again
     if(p.roll&&p.roll.from&&!st&&!B.quick&&!B.mash&&!pfd.has(p.roll)){pfd.add(p.roll);if(Math.random()<B.use){__a.press('strike');st=1e9;hold=A.t}}
     if(wh&&!busy&&!st){mv(dirTo(wh.x)!==p.face?dirTo(wh.x):0);if(!p.sw)P('strike')}
     else if(fk&&th.pl.pf&&tl<.95&&!busy){if(st&&st<1e9&&A.t>=st+.05){__a.rel('strike');st=0;hold=0}mv(dirTo(th.x)!==p.face?dirTo(th.x):0);if(tl<=Math.max(.12,th.pl.pt)&&!th.pl.dn){th.pl.dn=1;if(st)__a.rel('strike');__a.press('strike');st=1e9;hold=A.t}}
+    else if(bear&&p.ch.t>=W.hv.ch-tl&&tl<(p.ch.g?.3:.6)){mv(0)}
     else if(th&&tl<th.pl.th&&!busy&&!B.noroll){// dodge: through the creature or away, whichever ends out of reach
       if(st){__a.rel('strike');st=0;hold=0}
       if(p.rc>=1){const ok=d=>{const x=p.x+d*Q.roll.dist;return x>X0&&x<X1&&(th.rock?Math.abs(x-th.rock.x1)>.5:!__a.zone(x,th))};const a=dirTo(th.x),d=ok(a)?a:ok(-a)?-a:a;mv(d);P('roll');rolls++;if(p.roll&&th.atk&&th.atk.open)p.roll.from=th}}

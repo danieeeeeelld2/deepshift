@@ -103,6 +103,13 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 - Beaten guardians can be fought again, harder each time; his own best time against each of them; a special rule every week. More relic rolls from there.
 - The King is still woken with a button, until World 1 gives him a place of his own.
 
+## Seen by strangers in the fights, still to do (31 December)
+
+- A rig that joins in throws a lump of ore at a creature: it pops up over the miner's head out of nothing, with white chips; nobody throws it, nothing opens. It has to come out of the rig. The boulder from the ceiling comes down behind the mole and not on it.
+- A mole's swipe: in its middle picture head and arm run together into one brown wedge, no eye, no claws. The heavy hammer lands at its feet and it hardly gives way.
+- A rat that has just bitten him draws back all the same, gliding, still facing him.
+- Words and numbers pile up in the air when a rig joins in.
+
 ## The Training Hall and "could I do without it?" (Part 5)
 
 - A new trainer (built, waits for his word), a clear point for every training (Endurance: done, 31 December, `new/hold/`; Strength, Agility and Appraisal are planned in `docs/ON_PAPER.md`, "What each training is good for"). (The dummies are done, 25 December; the new game of endurance, the Tug of War, 31 December: `new/tug/`.) When the new trainer comes in, the Tug of War needs him with his broom: today the old one stands in it (`tugCoach`). Next: whoever has trained endurance can hold on in the mine as well, and the same for the three others. Strength, Endurance and Appraisal are only numbers today: his body or his gear should show them.
