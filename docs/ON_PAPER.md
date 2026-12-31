@@ -162,13 +162,53 @@ What the readers of the garden's page (30 December) add to this plan, each marke
 
 It was built in four steps, each with its readers and its link: the garden (C1); the signs on the way down (C2); the kitchen (C3 to C7); home again and what comes after it (C8 to C11). The region with its boss that Daniel wants down there (`V2_WORLD.md`) begins in this cave; nothing here stands in its way.
 
+## The Training Hall's game of endurance: Tug of War (in the game since 31 December: `new/tug/`, `v2/?go=tug`)
+
+It stands where Beam Brace stood. Daniel (`V2_NEXT.md`, Part 5): don't patch it again, start from the idea; "you can feel in your thumb that you're holding on". Six ideas were read on paper by people who don't know the game, three of them were built and played (this one, a piggyback ride and a mine roof he carries), and all three players put this one first. After that its page went to readers nine times; what two or more marked was changed in the game: the thieves have something to lose now, resting has its price, the old mole simply sleeps, the stone strikes those who pull. The last round: 6, 7, 6, 7 of 10; what they still agreed on is worked in below.
+
+D1. The field behind the Training Hall gives turnips for the big pot from which the whole street eats. The trainer hangs them in a deep, cool pit, so that they don't rot on the damp floor, one below the other on an old lift rope, tied to it by their leaves, sixty of them; so he can pull up supper without climbing down. Rats and moles are mad about turnips. They have dug two tunnels into the pit, one on the left and one on the right, and now each of them has its teeth in a turnip and wants to take it home and eat it in peace. But all of them hang on the same rope, and it doesn't give. So they all pull, and drag the whole rope off into the left tunnel.
+
+D2. The trainer has just caught the last end of it. He can't do both by himself: one has to pull, and one has to chase away what comes out. So he calls the miner, who doesn't have to be asked twice, for these are the same animals that fall upon him in the mine.
+
+D3. We see the yard from the side and the ground below it cut open. On the rope, one behind the other, hang the thieves: small rats, big rats, moles, in a different order every time. The big ones have taken the big turnips. Whoever plays sees who comes next.
+
+D4. Thumb down: the miner digs in his heels, leans back and pulls, hand over hand. The thieves slide forward with the rope and find no foothold. The neck of the pit is narrow; there the one in front gets stuck like a cork and moves up only bit by bit. A small rat is out after one good tug, a big mole costs him half his strength, and the mole with half an ore cart on its back nearly all of it.
+
+D5. Thumb up: he stops pulling and gets his breath, but he holds on to the rope. Now the thieves have their feet on the ground again, and those behind heave at it together, one, two, one, two. With every heave his boots slide a little nearer to the pit. The one in front is of no use to them: it hangs right under the neck and is the next to be pulled out into the daylight. So it eats, as fast as it can: a small rat slowly, a big mole a quarter with every bite. The kilos that are left stand beside it. When nothing but the leaves is left it has what it wanted, drops off the rope and trots home, full, through the tunnel on the right, for in the left one all the others stand in its way.
+
+D6. "Plop!" The thief shoots out, the leaves tear off the rope, and it flies in a high arc over the miner's head, the turnip still between its teeth, for they never let go. It lands in a heap of straw, and the bump knocks its mouth open. The turnip rolls out. It wants to snatch it up again, but the trainer brings his broom down right before its nose, and alone, in bright daylight, even a big mole takes to its heels. The mole with the ore cart lands on the wheels of its cart, and the trainer has only to give it a push.
+
+D7. With that jerk a good piece of rope has come loose, and for a moment nobody down there pulls: they have tumbled over one another. The bigger the one that flew out, the more loose rope there is. The miner can use it for one of two things.
+
+D8. Thumb up: he uses it to get away from the edge. He walks back, the more loose rope the further, lets it run through his hands as he goes, and puffs. Meanwhile the thieves crawl back down, and he has to pull the next one the whole way up.
+
+D9. Thumb stays down: he hauls in the next one before it has found its feet. After a small rat that is only a little piece of the way, after a mole more than half of it. That costs him nearly nothing, but he stands no farther from the edge, and he gets no breath.
+
+D10. On the board over the game one sees how many kilos lie in the straw, and how many it was on his best day.
+
+D11. How much strength he has left one sees only on him: first his nose goes red, then his cheeks, then his forehead. Sweat drips, he begins to tremble, his eyes close to slits. When nothing is left his knees give way, the rope runs through his hands, and it costs him much more ground than a breath in time would have.
+
+D12. News of the turnips gets about down there. All the time latecomers come running and bite into the free ones at the far end of the rope. So the longer it goes on, the more of them hang on it, and the harder they drag him when he takes a breath.
+
+D13. Somewhere in the row hangs the oldest of them, a grey mole twice as fat as the others. It has bitten into the biggest turnip of all, twenty kilos, and has fallen asleep over it. It sleeps through everything, the plop, the flight and the bump; asleep it eats nothing, and it is so heavy that the others get the rope away only slowly. So before it he can take his breath in peace, and he needs it: it costs him three quarters of his strength. Only the broom before its nose wakes it.
+
+D14. At the edge of the pit lies the big stone that the trainer always means to stop up their tunnel with, and he never gets round to it. When the miner has been dragged that far his boots come up against it, and for a moment it holds him. The trainer drops his broom, comes running and has him by the coat, or he would go after the stone: it tips over, falls down the pit and knocks the first thief back onto all those behind it. They see stars, nobody pulls, and the two of them get away from the edge.
+
+D15. The next time there is no stone there. He is over the edge before the trainer can get a grip on his coat, and goes in head first. Down there they snatch the rope out of his hands and run off with what is left on it. The trainer has only got hold of his boots. He pulls once, he pulls twice, "plop!", and the miner flies out of the pit just like the thieves and lands in the straw, among the turnips he has saved.
+
+D16. Hardly anybody has ever seen the end of that rope. After the sixtieth turnip it comes up bare, the miner sits down on his backside with it, and the trainer dances with his broom.
+
+D17. What lies in the straw goes into the big pot the same day; the trainer cuts off the side that was bitten. And every kilo he has pulled out has made the miner a little tougher: in the mine as well it takes more than before to bring him down. The trainer has seen that. So he is in no hurry any more with his stone, and grins as he hangs the next rope in the same pit.
+
+Left as it is, though one or two marked it: that a mole can be pulled out by a turnip at all (they laugh at it in the same breath), and that nobody down there simply lets go (they never let go: that is the joke of it).
+
 ## The game after the opening
 
 A first page of it (57 lines) was read by three people on 30 December: 5.5, 6 and 6 of 10. All three mark:
 
 - (5, 5, 5) The mine simply ends: the lower floors repeat the upper ones, and the giant with his village never comes back.
 - (4, 4, 4) The boarded-up house: nobody needs it. *(Gone: his garden lies there now, C1.)*
-- (4, 4, 4) Of the four games of the Training Hall only one fits what it gives.
+- (4, 4, 4) Of the four games of the Training Hall only one fits what it gives. *(In work: the game of endurance is new since 31 December and is about holding out, section D; what each training is good for in the mine comes next.)*
 - (4, 4, 3) Finds in seven ranks, in broken parts and with curses.
 - (3, 3, 3) The King sleeps beside the way down and not on it, so nobody has a reason to wake him. *(Here the page was wrong and not the game: he lies right across the way down, and nobody gets past him.)*
 

@@ -11,7 +11,7 @@ Daniel's words, complete and unchanged. He sent the message twice, at night and 
 | 2. Every feature against everything without it | first full round done, 25 December: what it changed is step 7 in `V2_BUILD.md`, the numbers before and after are in `V2_BALANCE.md`. Again after every later change. **His second message (13:16 UTC) has a new section 2, the curses: similar chances of winning, very different fights. In work, before everything after it** |
 | 3. The ores: Copper, Iron, Gold, Crystal, Diamond | after that |
 | 4. The bosses: win rates that fall, gear and skill both needed | a rule from now on; the Burrow King measured again with Part 1 |
-| 5. The Training Hall, then "could I do without it?" for the whole game | after Part 3 |
+| 5. The Training Hall, then "could I do without it?" for the whole game | in work: the dummies ✓ 25 December; the new trainer built, waits for his word (`start/?go=log`); the new game of endurance, the Tug of War ✓ 31 December (`new/tug/`); next a point in the mine for every training |
 | 6. The mole's expeditions | last |
 | Music (Daniel, the same night, in Hebrew: "תעשה גם שבmine זה מוזיקה שונה ובקרב גם שונה."): the mine has a piece of its own, "What the Lantern Finds", and the fights another one, "Boots in the Dark" | done, 25 December |
 
