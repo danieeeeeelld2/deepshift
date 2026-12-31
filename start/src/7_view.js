@@ -20,7 +20,7 @@ const VB=3.55,VIA=.05,VI0=1.7,// so long after the dust has settled his breath g
   // he breathes in 7.4 seconds. o: out (the first 2.4 of them, counted by G.bT), i: in, b: how full he is
   gBr=()=>{const t=GA.bT===undefined||GA.bT>7.4?7.4:GA.bT;return{b:t<2.4?1-ease(t/2.4):t<3.5?0:ease(clamp((t-3.5)/3.3,0,1)),o:t<2.4?Math.sin(Math.PI*t/2.4):0,i:t>3.5&&t<6.8?Math.sin(Math.PI*(t-3.5)/3.3):0}},
   // how far the sleeper goes along with whoever walks past him (on an upright phone crown, nose and kettle stay in the picture wherever he stands), the kettle, which stands nearer to us, and what lies far off
-  gLag=()=>KK.on?KK.gl:galW()?(GA.cx-8.9)*.57:(GA.cx-8.28)*.75-2,pLag=()=>KK.on?KK.pl:gLag()-(galW()?.15*(GA.cx-8.3):.55+.15*(GA.cx-8.28)),vFar=()=>(GA.cx-8)*.88,
+  gLag=()=>KK.on?KK.gl:galW()?(GA.cx-8.9)*.57:(GA.cx-8.28)*.75-2,pLag=()=>KK.on?KK.pl:gLag()-(galW()?.15*(GA.cx-8.3):.55+.15*(GA.cx-8.28)),vFar=()=>(GA.cx-8)*.88+(KK.on?1.2:0)/* down in the kitchen the far wall of the cave lies wholly behind the near one: a corner of it looked in as a blue patch */,
   // his back rises and falls, and with it everything that is built on it; his head hardly moves
   gRise=x=>.05*Math.exp(-(((x-4.9)/2.9)**2))+.017*Math.exp(-(((x-8.8)/1.6)**2)),vUp=(x,y,q)=>.8-(.8-y)*(1+gRise(x)*q)+wkHd(x),
   gKing=(n,a,x0,x1,q)=>{const im=PICT[n].im,b=BOX[n],s=gLag(),k=imW(im)/(b[2]-b[0]),h=b[3]-b[1],m=g.getTransform(),A=m.a,l=Math.max(0,Math.floor(A*Math.max(b[0]+s,x0)+m.e)),e=Math.min(cv.width,Math.floor(A*Math.min(b[2]+s,x1)+m.e)),st=Math.max(6,Math.round(.12*A));g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha*=a;
