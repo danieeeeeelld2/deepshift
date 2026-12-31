@@ -53,6 +53,9 @@ const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[
       // with two daggers
       if(name==='upright'){await X('M.wpn="dagger";1');await w(200);await press('#panel [data-a=ladle]');say(await till('SUP.st==="nose"&&SUP.dg>.95',6),name,'with two daggers: one of them goes into his belt, the ladle is in his free hand');await till('SUP.st==="out"',14);await w(500);say(await X('!(SUP.dg>0)&&P.ldl!==0'),name,'and he has it in his hand again')}
       const ls=await p.evaluate(()=>Object.keys(localStorage));say(!ls.length,name,'nothing is written into the browser',ls.join(' '));
+      // he has been up on the street and comes back to the very same floor: the three are there again, and nothing stands still
+      for(const D of [9,10]){await open(V2+'?test');await X(`goLid();M.deep=10;${D>9?'M.pax=1;':''}tMine(${D});1`);await w(1200);const a=await X('!!CR&&CR.m.length===3&&!!CR.w.sup');await X('P.x=F.lift.x;goUp();1');await w(1500);await X('leaveRoom(1);1');await w(600);await X(`startRun(${D});1`);await w(1500);const t0=await X('SUP.t');await w(700);
+        say(a&&await X('!!CR&&!!CR.w.sup&&CR.m.every(m=>!!m.q)')&&await X('SUP.t')!==t0,name,`up to the street and back to floor ${D}: the three are there and move`)}
       if(name==='upright'||part){await open(V2+'?test&go=mine&at=way');await X('M.deep=10;M.ldl=0;M.slp=undefined;tMine(9);CR=null;moveIn(9,1);1');await w(300);say(await X('!(wdOf(9).w&&wdOf(9).w.sup)&&!fumOn()&&!lidOn()'),name,'v2 by itself knows nothing of it');
         // Deepshift V3: there the way down is full of stones that he has to strike away first; whoever wants down waits for it
         await open(V2+'?test&v3&go=mine&at=way');await X('goBowls();M.deep=9;tMine(9);CR=null;for(const k in WAYS)delete WAYS[k];M.wy=null;wdOf(9).w=null;moveIn(9,1);P.x=F.gate.x-.9;P.face=1;1');
