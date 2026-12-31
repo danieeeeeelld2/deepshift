@@ -5785,7 +5785,7 @@ function newBits(){const D=F.D,fd=M.forge.steel,df=M.dfit||(M.dfit={});if((df[D]
 function besideVein(){const v=lastV();if(v){P.x=clamp(v.x-VSIDE,.8,F.len-.8);P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW))}}
 function floorNews(D){if(!M.fseen[D]){M.fseen[D]=1;banner('Floor '+D,D===M.deep?'Your deepest floor':'Deepest: floor '+M.deep);snd('joy')}}
 function nextFloor(){
-  const D=F.D+1;if(supKeep()){supShow();return false}if(supHole()){SUP.dn=1;return true}if(wayBusy()||wayLie()&&WAYS[F.D]){WAYS[F.D].go=1;return true}
+  const D=F.D+1;if(supKeep()){supShow();return false}if(supHole()){SUP.dn=1;return true}if(kitWay()){tripTo(11);TRP.kk=1;opLoad();return true}if(wayBusy()||wayLie()&&WAYS[F.D]){WAYS[F.D].go=1;return true}
   const go=n=>{if(scene==='mine'&&Math.abs(P.x-F.gate.x)<2.3)tripTo(D,n);else{enterFloor(D);if(n)n()}};
   if(D<=M.deep){const w=WORLD(D);go(V3&&!M.fseen[D]&&D%5===1&&WLINE[w]?()=>{banner(WNAME[w]+'!','World '+w+' · Floor '+D);sayQ([WLINE[w]],2900)}:undefined);return true}
   if(sealed(D-1)){gdSay();return false}if(V3)return false;
@@ -6036,7 +6036,7 @@ function tripSide(x,y,face,gy,o){const px=(x-camX)*U,h=Math.max(0,y-gy),ov=clamp
   if(ov)tf(px,GY+(.1-y+h)*U,U*.98,()=>shadowE(0,0,.54-.4*h,.08,Math.max(0,.5-.9*h)*ov,'#080402'));
   gearOn();g.save();g.translate(px,GY+(.1-y)*U);g.scale(o.sx||1,o.sy||1);
   drawChar(0,0,U*.98,Object.assign(playerLook(),{face,fr:o.fr||0,mv:false,mw:o.mw||0,sm:1,lampA:o.lamp,tool:null,pack:o.tool,hands:o.hands,lean:o.lean||0,glow:true,nb:1,shA:.001}));g.restore()}
-function tripStep(dt){const T=TRP,S=T.S;if(T.sz!==scrKey()){tripEnd();return}// the phone was turned: he is simply there
+function tripStep(dt){const T=TRP,S=T.S;if(T.kk&&kitTrip(T,dt))return;if(T.sz!==scrKey()){tripEnd();return}// the phone was turned: he is simply there
   const q=T.t+=dt,s=(n,at,...a)=>{if(T.n<n&&q>=at){T.n=n;snd(...a)}};s(1,S.a,'stM',3);s(2,S.b-.02,'ladr');
   if(T.asc){for(let j=0,u=1;j<T.m;j++){while(u>0&&climbW(1-u)*T.m<j+.05)u-=.01;s(3+j,S.b+(1-u)*(S.d-S.b),'stB',j%2?.42:.75,1+.05*(j%3))}}else{s(3,S.c+.05,'roll',.3,.9);s(4,S.d-.04,'land',.4,.95)}
   if(!T.pic){camX+=(clamp(T.gx+(T.l?.72:.85)-VW/2,0,Math.max(0,F.len-VW))-camX)*Math.min(1,dt*9);
@@ -6048,6 +6048,21 @@ function tripStep(dt){const T=TRP,S=T.S;if(T.sz!==scrKey()){tripEnd();return}// 
 function tripEnd(){const T=TRP;TRP=null;if(T.pic)T.pic.width=T.pic.height=1;else{const c=camX;enterFloor(T.D,2);camX=c}
   P.x=T.x1;P.face=T.l?-1:1;P.fr=2.2;P.mw=.8;P.mv=false;LND=performance.now();if(T.l)LEAD=camX+VW/2-P.x;if(!T.asc)TGL=LND;snd('land',.55,1.1);{const c=mpal(F.D).rock;[[-.36,.9],[.3,1.5],[.44,1],[.52,1.7]].forEach(([d,v],i)=>parts.push({x:P.x+d,y:.03,vx:d*1.7,vy:v,t:.2+.05*(i%3),c,r:.018+.007*(i%3)}))}
   floorNews(F.D);if(T.news)T.news();if(T.nx)ladderTo(T.nx)}
+/* ---- into the giant's kitchen (docs/ON_PAPER.md, C4 to C8; link start/?go=cook) ----
+   The cave below floor 10 is the one of the opening: the same giant, the same kettle, painted by start/src (7_kitchen.js). So the game fetches that file when he comes near (opLoad), runs it inside its own scope exactly as the Start page does, and rests meanwhile (OPQ.on; OPENING is set as well, so nothing is saved).
+   What stands in the mine is put aside in OPQ.k; the opening gives everything back that it has changed (giveBack in 8_up.js) and then calls opDone ---- */
+const OPQ={s:'',q:0,on:0,k:null,mu:''},
+  kitWay=()=>!!M.ldl&&M.lds===4&&scene==='mine'&&!!F&&F.D===10,
+  opLoad=()=>{if(OPQ.q||OPQ.s)return;OPQ.q=1;fetch('../start/opening.js',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(s=>{OPQ.s=s;OPQ.q=0}).catch(()=>setTimeout(()=>{OPQ.q=0},2500))},
+  // he is in the hole: it grows dark while he slides on down, and there he stays until the cave is there
+  kitTrip=(T,dt)=>{const S=T.S;if(T.t+dt<S.b&&T.sz===scrKey())return 0;if(!T.film)snd('ladr');T.film=Math.min(1,(T.film||0)+dt/.32);if(T.film<1){T.t=Math.min(T.t+dt,S.d);const h=$('hud');if(!T.hc){T.hc=h.style.cssText||' ';h.style.transition='opacity .25s';h.style.opacity=0}return 1}
+    opLoad();if(OPQ.s){$('hud').style.cssText=T.hc||'';TRP=null;opRun('cook')}return 1},
+  opRun=k=>{OPQ.k={F,CR,scene,camX,x:P.x};if(FT)leftFight();mvOff();for(const q in keys)keys[q]=0;SAY=null;TSAY=null;panel.classList.add('hide');for(const A of[ART.spr,ART.strips]){A.forEach(v=>{const c=v&&(v.c||v);if(c&&c.getContext)c.width=c.height=1});A.clear()}ART.kept=null;ART.last=ART.key='';
+    F=null;CR=null;scene='town';OPQ.on=1;OPQ.mu='';window.OPENING=1;window.OPAT=k;try{eval(OPQ.s)}finally{window.OPAT=''}opDark()},
+  // a canvas that gets a new size is empty for one picture
+  opDark=()=>{g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#180e08';g.fillRect(0,0,cv.width,cv.height);g.restore()},
+  // the story down there is over: he is home, beside his garden, and it is morning
+  opDone=()=>{const k=OPQ.k;OPQ.on=0;OPQ.k=null;window.OPENING=0;$('hzb')._w=0;M.lds=5;R=null;F=null;CR=null;scene='town';WD=TOWN;pk=null;P.x=GNO+1.9;P.face=-1;P.mv=false;P.target=P.goal=null;resize();camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));rDirty=true;FADE=.18;last=performance.now();save();opDark();if(!V3)setTimeout(prebuild,900)};
 // one floor up (-1) or down (1) on the ladder he stands at; it never spends anything
 function ladderTo(d){if(scene!=='mine'||!F||TRP||FT||kgoOn()&&KGO.t<KGT.dn||Math.abs(P.x-F.gate.x)>2.3)return;if(wayBusy()||wayLie()&&WAYS[F.D]){WAYS[F.D].go=d;return}if(supHole()){SUP.dn=d;return}if(d<0){if(F.D>1)tripTo(F.D-1)}else if(F.D<M.deep)nextFloor()}
 // where he can be seen on his way: up, in the picture of the upper floor, low, in that of the lower one. w: while he stands behind the curb there, n: over a picture that already shows the curb
@@ -6060,7 +6075,7 @@ function drawTrip(t){const T=TRP,A=T.asc,C=T.C;if(T.sz!==scrKey()){renderMine(t)
     within=(c,fn)=>{const gx=(T.gx-camX)*U;g.save();g.translate(gx,GY);g.scale(U,U);g.clip(c);g.scale(1/U,1/U);g.translate(-gx,-GY);fn();g.restore()},
     // the floor that is painted live, with him in it: oy says how much higher its own ground lets him stand. On the way up the beam over the niche stays in front of him from the start
     paint=(oy,c,top)=>{const he=()=>ins&&c?within(c,()=>me.draw(oy)):me.draw(oy);GIN=ins?he:null;minePaint(t,ins?null:()=>{he();if(top&&Math.abs(dx)<1.02)blit(gateTop(gateLook()),(F.gate.x-camX)*U,GY);if(A&&T.gd&&!T.pic)tf((F.gate.x-camX)*U,GY,U,()=>drawNap(t))});GIN=null};
-  if(!T.pic){paint(A?T.H:0,A&&C.lowW,A);mineLight([lamp(A?-T.H*U:0),...mineLamps()],mpal(F.D),mineDark());mineAir(t);return}
+  if(!T.pic){paint(A?T.H:0,A?C.lowW:T.kk&&C.upN,A);mineLight([lamp(A?-T.H*U:0),...mineLamps()],mpal(F.D),mineDark());mineAir(t);return}
   // up: how far the upper floor has gone up out of the picture, dy: how far the lower one still lies below its place, p: 0 on the upper floor, 1 on the lower one
   const dy=T.dy,up=T.Hp-dy,p=up/T.Hp,off=A?-up:dy,rest=A?up:dy;
   // the floor he comes to
@@ -6076,7 +6091,7 @@ function drawTrip(t){const T=TRP,A=T.asc,C=T.C;if(T.sz!==scrKey()){renderMine(t)
   live(()=>mineAir(t))}
 /* ---- painting ahead: while he stands at the ladder, the pictures of the floor he will most likely go to are painted (the next one down if that way is open to him, else the one above), one a frame, so that nothing halts when he goes. What is still missing then is painted while he crouches and hops ---- */
 const nxtKey=D=>[D,ART.key].join('|');
-function aheadTick(){if(scene!=='mine'||!F||FT||ART.built||(TRP?TRP.lift||TRP.pic||TRP.sz!==scrKey():cur!==300))return;const D=TRP?TRP.D:F.D>=M.deep&&!canBuy(F.D+1)?F.D-1:F.D+1;if(D<1)return;
+function aheadTick(){if(kitWay()){opLoad();return}if(scene!=='mine'||!F||FT||ART.built||(TRP?TRP.lift||TRP.pic||TRP.sz!==scrKey():cur!==300))return;const D=TRP?TRP.D:F.D>=M.deep&&!canBuy(F.D+1)?F.D-1:F.D+1;if(D<1)return;
   const k=nxtKey(D);if(!NXT||NXT.k!==k){if(NXT)ART.strips.delete(wallId(NXT.F));const had=M.fl[D];NXT={k,D,F:genFloor(D),ok:0};if(!had)delete M.fl[D];return}
   if(NXT.ok)return;const sv=[g,K,F,cur,camX,ML._F,ML.wall.id,ML.wall.maxX],tok=AHD={n:1,in:0};AHC=AHC||document.createElement('canvas');AHC.width=AHC.height=1;
   try{g=AHC.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);K=1;ZM=null;F=NXT.F;cur=null;camX=clamp(F.gate.x+.85-VW/2,0,Math.max(0,F.len-VW));minePaint(performance.now()/1000,null);NXT.ok=1}catch(e){if(e!==tok)throw e}
@@ -7804,7 +7819,7 @@ function buildPanel(key){
   if(key[0]==='b'){const b=TOWN.B[+key.slice(1)];if(b.soon){panel.classList.add('hide');return}panel.innerHTML=`<button class="btn gold wide" style="margin:0" data-a="enter">Enter ${b.k==='apoth'?'':'the '}${b.n}</button>`}
   else if(key==='lift'){const ks=[0];for(let D=1;D<=M.deep;D++)ks.push(D);panel.innerHTML=`<h3 class="solo">Mine Lift</h3><div class="lkeys">`+ks.map(D=>`<button class="lk" data-a="lf${D}" aria-label="${D?'Floor '+D:'Up to town'}"><canvas></canvas></button>`).join('')+`</div>`;liftKeys()}
   else if(key==='lad'||key==='gate'||key==='way'){const u=F.D>1?`<button class="btn gold up" data-a="ladup">Go up<small>floor ${F.D-1}</small></button>`:'';
-    panel.innerHTML=key==='way'?`<div class="btns">${u}</div>`:key==='lad'?`<div class="btns">${u}<button class="btn gold" data-a="buyfl">Go down<small>floor ${F.D+1}</small></button></div>`:`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns">${u}<button class="btn pay" data-a="buyfl" id="pb"></button></div>`}
+    panel.innerHTML=key==='way'?`<div class="btns">${u}</div>`:key==='lad'?`<div class="btns">${u}<button class="btn gold" data-a="buyfl">Go down<small>${kitWay()?'to the cook':'floor '+(F.D+1)}</small></button></div>`:`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns">${u}<button class="btn pay" data-a="buyfl" id="pb"></button></div>`}
 
   else if(key.endsWith('s')){panel.innerHTML=`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns"><button class="btn pay" data-a="up" id="pu"></button></div>`}
   else panel.innerHTML=`<h3 id="pt"></h3><div class="sm" id="pi"></div><div class="btns"><button class="btn pay" data-a="build" id="pb"></button></div>`;
@@ -12767,20 +12782,20 @@ const awaySay=(s,d)=>{AWM={s,at:performance.now()+d}};
 function offPay(){if(!M.lastT)return '';const ea=(Date.now()-M.lastT)/1000;const el=awayT(ea);if(ea>30){const gg=allRate()*el;for(let i=0;i<4;i++)M.ore[i]+=ORC[i]*el;if(gg>=1){M.cartC=(M.cartC||0)+gg;return `My rigs dug ${fmt(gg)} coins while I was away! `+(ea>=AWAY[1]?'The cart by the lift is full to the brim.':'They\'re in the cart by the lift.')}}return ''}
 function save(){if(!GO&&!window.OPENING)try{localStorage.setItem(KEY,JSON.stringify({v2:1,d:snap()}))}catch(e){}}
 let dprCap=3,slowT=0,fpsAvg=.016;
-function resize(){dpr=Math.min(dprCap,devicePixelRatio||1);SW=innerWidth;SH=innerHeight;cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);
+function resize(){if(OPQ.on)return;dpr=Math.min(dprCap,devicePixelRatio||1);SW=innerWidth;SH=innerHeight;cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);
   U=clamp(Math.min(SH/8.6,SW/4.4),58,112);GY=Math.round(SH*(SH>SW*1.2?.64:.7));if(SW>SH&&SH<=520)GY=Math.round(Math.min(SH-93,Math.max(GY,3.25*U+50)));if(SH<700&&SH>SW)U=Math.max(56,Math.min(U,(GY-74)/5.3));document.documentElement.style.setProperty('--hz',hudZ());HB.t=-1e9;if(scene==='hall'&&SW>SH){GY=Math.round(SH*(SH<450?.78:.75));if(hallZ())U=Math.max(U,Math.min(165,(GY-hudBot()-8)/3.7))}VW=SW/U;npat=null;if(mg)sizeMg();mvPlace();artResize();if(KT.home&&(KT.on||KT.tr))ktView();if(FT)fgtLay()}
 addEventListener('resize',resize);
-function prebuild(){const jobs=[...TOWN.B.map(b=>()=>bldSprite(b)),...TD.trees.map(([x,s,v])=>()=>treeSprite(v,s)),()=>lampSprite()];const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),60));const step=d=>{while(jobs.length&&d.timeRemaining()>4){try{jobs.shift()()}catch(e){}}if(jobs.length)ric(step)};ric(step)}
+function prebuild(){if(OPQ.on)return;const jobs=[...TOWN.B.map(b=>()=>bldSprite(b)),...TD.trees.map(([x,s,v])=>()=>treeSprite(v,s)),()=>lampSprite()];const ric=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),60));const step=d=>{while(jobs.length&&d.timeRemaining()>4){try{jobs.shift()()}catch(e){}}if(jobs.length)ric(step)};ric(step)}
 requestAnimationFrame(()=>setTimeout(sndLoad,60));
 
 let DIM=false;// the picture is dark for a moment: the walking arrows and "Back to town", which may change places in it, step back
 function loop(now){
   if(window.__freeze){requestAnimationFrame(loop);return}
   if(SET.on){setTick(now,()=>{if(mg)mgDraw();else if(KT.home)ktFrame(performance.now());else{render(performance.now());hud()}});requestAnimationFrame(loop);return}
-  now-=CLK.z;
+  now-=CLK.z;if(OPQ.on){last=now;musTick(OPQ.mu?1:0,OPQ.mu||'mine');requestAnimationFrame(loop);return}
   const dt=Math.min(.1,Math.max(0,(now-last)/1000));RGAP=Math.min(1,Math.max(0,(now-last)/1000));last=now;if(NEWP&&!--NEWP)NEWT=now;
   fpsAvg+=(dt-fpsAvg)*.05;if(fpsAvg>.026&&dprCap>2&&!document.hidden&&!window.__lockDpr){slowT+=dt;if(slowT>2){dprCap=2;resize();slowT=0}}else slowT=0;
-  update(dt);
+  update(dt);if(OPQ.on){requestAnimationFrame(loop);return}
   if(KT.home){ktFrame(now);musTick(undefined,KT.tr?'fight':KT.home.scene==='mine'?'mine':'town');requestAnimationFrame(loop);return}
   if(!mg)mvPlace();
   if(!mg&&!room){hintTick();aheadTick()}askTick();talkTick(performance.now());if(room||mg||scene!=='town')moleQuiet();napTick();kgoStep(dt);supTick(dt);zgTick(dt);musTick();
@@ -12904,7 +12919,7 @@ function goAh(set){goSleep('garden');tUnlock();M.slp={};M.deep=8;M.wins=20;M.gd=
 function goLid(){goAh(1);HZ.w=1e9;M.deep=10;M.hz1=M.hzf=M.hzs=1;M.crt=[0,1];for(let D=9;D<=10;D++){if(!M.fl[D])genFloor(D);M.fseen[D]=1}tMine(9);CR=null;const G=F.gate.x,s=G<F.len/2?1:-1;P.x=G+s*2.6;P.face=-s;camX=clamp(P.x-VW/2-s*.4,0,Math.max(0,F.len-VW));[9,10].forEach(D=>{const w=wdOf(D);if(w){w.w=null;w.T=1e9}});P.calm=performance.now()+1e9}
 // down the ladder from floor 8, right to the three with the empty bowls
 function goBowls(){goLid();M.deep=9;M.coins=Math.max(M.coins,Math.round(floorCost(10)*1.3));delete M.pax;[8,9].forEach(D=>{if(!M.fl[D])genFloor(D);M.fseen[D]=1;const w=wdOf(D);w.w=null;w.T=1e9});tMine(8);CR=null;P.x=F.gate.x+.9;P.face=-1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));P.calm=performance.now()+1e9}
-function goSleep(k){if(k==='lid'){goLid();return}if(k==='bowls'){goBowls();return}if(k==='ah'){goAh();return}if(k==='breath'){goSleep('garden');M.deep=6;M.wins=8;M.met={rat:1,brute:1,pack:1,tub:1,cheese:1};M.slp={};for(let D=1;D<=6;D++){if(!M.fl[D])genFloor(D);M.fseen[D]=1}tMine(5);const w=wdOf(5);w.w=null;w.T=1e9;CR=null;P.x=F.gate.x-3.4;P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));M.gd={};P.x=F.gate.x+1.4;P.face=-1;wakeGd();if(FT&&FT.foes[0]){const f=FT.foes[0];f.hp=1;f.lag=f.hp/f.max;f.ph=2}/* the link begins at the end of the fight: one blow, and he falls */return}
+function goSleep(k){if(k==='cook'){goLid();M.pax=1;M.hzl=1;M.lds=4;M.gd[10]=1;M.trp=[1,1,1,1,1];M.crk=[[0,3,4,1,0,4,3]];M.crn=1;tMine(10);const w=wdOf(10);w.w=null;w.T=1e9;CR=null;P.x=F.gate.x+1;P.face=-1;tripTo(11);TRP.kk=1;TRP.t=TRP.S.b;TRP.film=.99;opLoad();return}if(k==='lid'){goLid();return}if(k==='bowls'){goBowls();return}if(k==='ah'){goAh();return}if(k==='breath'){goSleep('garden');M.deep=6;M.wins=8;M.met={rat:1,brute:1,pack:1,tub:1,cheese:1};M.slp={};for(let D=1;D<=6;D++){if(!M.fl[D])genFloor(D);M.fseen[D]=1}tMine(5);const w=wdOf(5);w.w=null;w.T=1e9;CR=null;P.x=F.gate.x-3.4;P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,F.len-VW));M.gd={};P.x=F.gate.x+1.4;P.face=-1;wakeGd();if(FT&&FT.foes[0]){const f=FT.foes[0];f.hp=1;f.lag=f.hp/f.max;f.ph=2}/* the link begins at the end of the fight: one blow, and he falls */return}
   M.slp={forge:1,apoth:1,museum:1,vault:1};if(k==='log'){M.slp.train=1;M.trn=1}M.runs=3;M.pwTold=1;M.tutF=1;M.wins=1;M.met={rat:1};M.deep=3;M.gems=4;M.askNx=Date.now()+6e5;for(let D=1;D<=3;D++)if(!M.fl[D])genFloor(D);if(!V3){M.coins=420;M.fl[1][0][2]=3}if(k==='smith'){M.bent=2;for(let D=1;D<=3;D++)M.fseen[D]=1;GOTO.town();P.x=TOWN.B[2].x-.6;P.face=-1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));return}
   if(k==='garden'){for(let D=1;D<=3;D++)M.fseen[D]=1;M.ldl=1;M.trp=[1,1,.55,1,1];M.crt=[0,3,4];GOTO.town();P.x=31;P.face=1;camX=clamp(P.x-VW/2,0,Math.max(0,TOWN.len-VW));return}
   if(k==='bump'){M.deep=2;M.bmp=1;for(let D=1;D<=2;D++)M.fseen[D]=1;GOTO.town();goUp(1);return}
@@ -12915,7 +12930,7 @@ function goSleep(k){if(k==='lid'){goLid();return}if(k==='bowls'){goBowls();retur
 function goGame(k){enterRoom('train');openMini(k);mg.cd=2.6;mg.lastCd=3}
 // a link without a place of its own here opens a brand-new game with nothing unlocked: ?go=new
 // ?go=fight&vs=first: the very first fight of the game, as a new miner meets it on floor 2, with nothing but his pickaxe
-function goTo(k){{const q=/[?&]go=(rock|smith|bump|clink|crow|log|garden|breath|ah|lid|bowls)\b/.exec(location.search);if(q){goSleep(q[1]);return}}if(!GOTO[k])return;if(k==='fight'&&/[?&]vs=first\b/.test(location.search)){M.runs=1;M.deep=2;for(let D=1;D<=2;D++)if(!M.fl[D])genFloor(D);if(!V3){M.coins=250;M.fl[1][0][2]=2}tMine(2);return}tUnlock();GOTO[k]()}
+function goTo(k){{const q=/[?&]go=(rock|smith|bump|clink|crow|log|garden|breath|ah|lid|bowls|cook)\b/.exec(location.search);if(q){goSleep(q[1]);return}}if(!GOTO[k])return;if(k==='fight'&&/[?&]vs=first\b/.test(location.search)){M.runs=1;M.deep=2;for(let D=1;D<=2;D++)if(!M.fl[D])genFloor(D);if(!V3){M.coins=250;M.fl[1][0][2]=2}tMine(2);return}tUnlock();GOTO[k]()}
 function tWake(gr,el){if(scene!=='mine'||!F||FT){mSay('Go down to a floor first.',3);return}putCr(F.D,{...grpK(gr),el,tut:0,af:el?pick(Object.keys(AFX)):null},P.x+(P.x<F.len-9?1:-1)*4.2)}
 // a creature of one's choice, right there
 function putCr(D,o,x){const wd=wdOf(D);wd.w=null;wd.w=Object.assign(mkWander(D)||{},{ks:undefined,rl:undefined},o);wd.x=x;wd.fl=F.len;CR=null;rDirty=true;return curW()}

@@ -3,7 +3,7 @@
 const OFF=[],HID=[],UPS={on:0,q:0,sb:null},
   on_=(t,e,f,o)=>{t.addEventListener(e,f,o);OFF.push(()=>t.removeEventListener(e,f,o))},
   // the game's own sounds come while he stands before the wall, and are unpacked a few at a time
-  upSnd=()=>{if(UPS.q||!window.OPS)return;UPS.q=1;const s=document.createElement('script');s.async=true;s.src=window.OPS;s.onload=()=>{const D=window.SFXD,q=[],o=UPS.sb={};window.SFXD=null;if(!D)return;for(const k in D)D[k].forEach((b,i)=>q.push([k,b]));
+  upSnd=()=>{if(KC||UPS.q||!window.OPS)return;UPS.q=1;const s=document.createElement('script');s.async=true;s.src=window.OPS;s.onload=()=>{const D=window.SFXD,q=[],o=UPS.sb={};window.SFXD=null;if(!D)return;for(const k in D)D[k].forEach((b,i)=>q.push([k,b]));
       const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;let dc;try{dc=OC?new OC(1,64,44100):ac}catch(e){dc=ac}if(!dc)return;
       const nx=()=>{const j=q.shift();if(!j)return;const bin=atob(j[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
         try{const p=dc.decodeAudioData(a.buffer,b=>{const c=b.getChannelData(0);let i=0;while(i<c.length&&Math.abs(c[i])<.012)i++;(o[j[0]]=o[j[0]]||[]).push({b,o:Math.max(0,i-60)/b.sampleRate});setTimeout(nx,30)},nx);if(p&&p.catch)p.catch(()=>{})}catch(e){nx()}};nx();nx();nx()};
