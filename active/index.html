@@ -8174,6 +8174,7 @@ const SUP={w:null,st:'sit',t:0,seen:0,lf:0,rm:0},
 // who lives on the two lowest floors. by: he is just coming (nobody appears before his eyes)
 function supWho(D,wd,by){const w=wd.w;if(D<9||!M.ldl||!gdUp(5)||waitsFor(w)||D===10&&!M.pax)return;const want=D===9?!M.pax:D===10;
   if(w?!!w.sup===want&&want||w.sup&&SUP.w===w&&SUP.st==='go':!want)return;if(!by&&Math.abs(F.gate.x-camX-VW/2)<VW/2+2.6)return;wd.w=want?{k:'brute',c:3,ks:['brute','rat','rat'],sup:D}:null;wd.x=F.gate.x+1.1;wd.fl=F.len;wd.T=1e9;CR=null}
+// (also for the same three when he has been up and comes back to their floor: they are painted from new ones then, and those know nothing yet)
 function supNew(c){const S=SUP,G=F.gate.x,D=c.w.sup;S.w=c.w;S.st='sit';S.ld=S.dn=0;S.t=S.pk=0;c.see=0;
   c.m.forEach((m,i)=>{Object.assign(m,{q:[],hop:null,off:0,bwh:0,bk:0,hk:1,bo:[0,0],nu:0,st:'stop',nap:0,sn:0,hd:0,up:0,tc:0,walk:i*2,seed:3.7+i*5.3});
     if(D===9){m.home=G+[1.1,1.94,2.6][i];m.face=-1;m.bx=G+[.46,1.4,2][i];m.dy=[.02,.06,-.01][i];m.bl=0}
@@ -8216,7 +8217,7 @@ const SUPT=3.2,supClimb=s=>{const a=ozE(s,.6,1.02),n=Math.max(0,(s-1.13)/.33),f=
     L:[lerp(.43,-.43,l1)-.1*up(0),lerp(1.2,1.62,l1)-.52*d(0)+.05*up(0),-1.55],R:[.43+.78*(1-a)+.33*Math.sin(Math.PI*r1)+.1*up(1),lerp(.42,1.36,r1)-.52*d(1)+.05*up(1),lerp(1.35,-1.6,r1)],rt:.12*w,rf:[.06*up(1),.06*up(0)]}};
 // where one that hops is: [height, turned forward, inside the hole or the shaft]
 function supHop(m){const H=m.hop;if(!H)return null;if(H.dn)return[H.u?lerp(H.y,1.02,H.u*H.u)+.1*Math.sin(Math.PI*H.u):H.y,1.5*(1-ease(H.u)),1];if(H.j)return[lerp(H.y0,H.y1,H.u)+.3*4*H.u*(1-H.u),-.55*Math.cos(Math.PI*H.u)*(1-H.u*.3),0];const i=m.i,u=H.io>0?H.u:1-H.u,p=.42,y=u<p?.4*Math.sin(u/p*Math.PI/2):.4-1.75*((u-p)/(1-p))**2,a=1.15*ease(clamp((u-.2)/.45,0,1));if(!i){const c=supClimb(H.u*SUPT);return[c.y,-c.ro,c.a>.5?1:0]}return[y,H.io>0?a:-a*.95,u>p?1:0]}
-function supTick(dt){const c=scene==='mine'&&F&&!FT&&!room&&!mg&&!JPG?crKeep():null;if(!c||!c.w.sup){return}if(SUP.w!==c.w)supNew(c);if(c.w.sup===10)supBlow(c,dt);if(c.m.some(m=>m.hb>.05||m.flat>.05||m.jb))return;SUP.sp=SUP.lf>0?(SUP.sp||0)+dt:0;
+function supTick(dt){const c=scene==='mine'&&F&&!FT&&!room&&!mg&&!JPG?crKeep():null;if(!c||!c.w.sup){return}if(SUP.w!==c.w||!c.m[0].q)supNew(c);if(c.w.sup===10)supBlow(c,dt);if(c.m.some(m=>m.hb>.05||m.flat>.05||m.jb))return;SUP.sp=SUP.lf>0?(SUP.sp||0)+dt:0;
   const S=SUP,t0=S.t,t=S.t+=dt;S.u=S.st==='sit'||S.st==='up'&&t<SPT?0:(S.u||0)+dt;const on=q=>t0<q&&t>=q,go=st=>{S.st=st;S.t=0},[A,B,C]=c.m,G=F.gate.x,s=Math.sign(A.x-P.x)||1,d=Math.abs(A.x-P.x),br=clamp(FUM.v*1.3,0,1),still=!P.mv&&!P.roll&&!P.tum&&P.st>.05,
     walk=(m,to,v,f)=>{const q=to-m.x,w=m.walk;if(Math.abs(q)<=v*dt){m.x=to;if(f)m.face=f;return 1}const z=Math.sign(q);m.face=f||z;m.x+=z*v*dt;m.walk+=(f&&f!==z?-1:1)*v*dt*stepsPer(m,v);if(m.face===z)paws(m,w,m.walk);return 0},E=(a,b)=>ozE(t,a,b);
   c.see=0;c.m.forEach(m=>{m.T={sn:0,hd:0,up:0,th:0};if(m.bwh&&m.hk<1&&!(m.q[0]&&m.q[0][0]==='put'))m.hk=Math.min(1,m.hk+dt/.16)});
@@ -8323,7 +8324,7 @@ function supBlow(c,dt){const [A,B,C]=c.m,s=HZ.ph==='s',t=HZ.t,a=.05,b=hzAt(C.bx)
   if(C.bf){const f=C.bf,u=f.t+=dt;C.bx=f.x+1.05*eo(clamp(u/1.1,0,1));C.by=u<.5?.42*4*(u/.5)*(1-u/.5):u<.78?.12*4*((u-.5)/.28)*(1-(u-.5)/.28):0;C.bl=Math.max(0,1-u/.15);C.ba=u<.78?TAU*eo(u/.78):.2*Math.exp(-4*(u-.78))*Math.sin((u-.78)*22);if(u-dt<.5&&u>=.5||u-dt<.78&&u>=.78)snd('tic',u<.6?.45:.25,.62,C.bx);if(u>1.7){C.bf=null;C.by=C.ba=0}}}
 function supShow(){if(!supAsk()||P.mv||P.roll)return;SUP.st='show';SUP.ld=1;SUP.t=0;P.face=Math.sign(CR.m[0].x-P.x)||1;panel.classList.add('hide')}
 // inside: only whoever is in the hole just now, painted between the ladder and the front rim (in drawGateQ)
-function supDraw(inside){const fr=inside===2;if(fr)inside=0;const c=CR;if(!c||c.F!==F||!c.w.sup)return;if(SUP.w!==c.w)supNew(c);const Y=GY,bw=m=>{if(!m.bwh&&!inside)tf((m.bx-camX)*U,Y+(.1+m.dy)*U,U,()=>{shadowE(0,0,BWL[m.i][0]*1.1,.045,.34,'#1a0e08');if(m.bf){const h=BWL[m.i][1]*.6;g.translate(0,-(m.by||0)-h);g.rotate(m.ba||0);g.translate(0,h)}else if(m.ba){const q=BWL[m.i][0]*.5*Math.sign(m.ba);g.translate(q,0);g.rotate(m.ba);g.translate(-q,0)}bowlArt(m.i,ease(m.bl||0))})};
+function supDraw(inside){const fr=inside===2;if(fr)inside=0;const c=CR;if(!c||c.F!==F||!c.w.sup)return;if(SUP.w!==c.w||!c.m[0].q)supNew(c);const Y=GY,bw=m=>{if(!m.bwh&&!inside)tf((m.bx-camX)*U,Y+(.1+m.dy)*U,U,()=>{shadowE(0,0,BWL[m.i][0]*1.1,.045,.34,'#1a0e08');if(m.bf){const h=BWL[m.i][1]*.6;g.translate(0,-(m.by||0)-h);g.rotate(m.ba||0);g.translate(0,h)}else if(m.ba){const q=BWL[m.i][0]*.5*Math.sign(m.ba);g.translate(q,0);g.rotate(m.ba);g.translate(-q,0)}bowlArt(m.i,ease(m.bl||0))})};
   if(inside&&!c.m.some(m=>m.hop))return;
   // whoever comes that near to him goes past in front of him
   const at=m=>!m.i&&/^(go|wait)$/.test(SUP.st)&&!m.hop&&Math.abs(m.x-P.x)<1.3;
