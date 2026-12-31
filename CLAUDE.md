@@ -283,6 +283,7 @@ node v2/tools/brace.js                                # Beam Brace with real tou
 node v2/tools/news.js                                 # the training games: medals, levels and "New best!" clear of the sign, Done and the instruction
 node v2/tools/finger.js all                           # held, double and quick touches on every button; nothing may be left to the browser
 node v2/tools/fights.js                               # the fights in the mine with real fingers: held arrows, two thumbs, a turned phone (every button where a fresh layout puts it), put aside, won, lost
+node v2/tools/kinds.js                                # every kind of creature at home, coming, fighting and beaten: nothing throws, and each picture of it holds together (after every change in how creatures are drawn); half a minute
 node v2/tools/pay.js                                  # two quick taps on everything with a price, on a rig's button and on the doors, in and out: they never pay twice and never turn him round
 node v2/tools/sharp.js                                # every place once sharp, once after the sharpness has dropped: the same picture, nothing in a wrong size
 node v2/tools/belt.js                                 # his belt in v2 with real touches: the lift house, the choosing screen in the game, the potion shop, a turned phone, what is kept
