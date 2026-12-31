@@ -239,7 +239,7 @@ const gRims=(x,o,k)=>{let l=0,r=0;for(const v of HEAP.v.concat(GH.v)){if(v[1]<-2
     for(const q of BITS){if(q.t<0)continue;g.save();g.globalAlpha=clamp((q.T-q.t)/.5,0,1);putBit(bit('c'+q.i,.09,()=>crumb(0,0,CR_[q.i],0,q.i)),q.x,q.y,q.a,.72);g.restore()}
     if(DUS.length){dusDraw(0);dusDraw(2)}
     if(lt>=1&&G.ph==='v')gFrm(gFrmL(),x0,x1);else{cl(()=>{gFrm(PICT[GFR].im,x0,x1);gLips(top?GCUP:GCAV)});if(lt>0)gLitE(lt)}
-    if(top)gRoof();if(low)shBoard_();g.restore();
+    if(top)gRoof();if(low)shBoard_();g.restore();if(KK.on)kkTalk();
     if(S.film>0){g.fillStyle=`rgba(24,14,8,${Math.min(1,S.film)})`;g.fillRect(-1,-1,SW+2,SH+2)}},
   /* as long as the wall stands one sees the great cave only through its holes, full of golden mist: then it is painted small, only every third time and only from where the rock at the left (gal_w) ends */
   gViewS=(x0,x1)=>{const G=GA,q=u*G.z,X0=Math.max(x0-.45,3.6),X1=x1+.45,H=SH/q/2+.35;if(x0<-1.35){g.fillStyle='!#140c0a';g.fillRect(x0-1,G.cy-H,-.35-x0+1,2*H)}if(x1<3.95)return;let c=G.vs;const w=Math.ceil(SW*1.56),h=Math.ceil(SH*1.4);if(!c)c=G.vs=document.createElement('canvas');if(c.width!==w||c.height!==h){c.width=w;c.height=h;c.n=9}
