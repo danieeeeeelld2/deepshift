@@ -105,22 +105,7 @@ const picket=(x,y,h,w,l,top,k)=>{const c=mix('#c99d6a','#a87b4e',k),X=v=>x+l*v,q
   if(top==='p')a.push(X(1)-q*.12,y-h-.075,X(1)+q*.2,y-h-.07,X(.9)+q,y-h*.91);else if(top==='s')a.push(X(1)-q*.9,y-h-.04,X(1)+q*.9,y-h+.03);else if(top==='r')a.push(X(1)-q*.7,y-h-.03,X(1),y-h-.055,X(1)+q*.75,y-h-.02,X(.92)+q,y-h*.92);else a.push(X(1)-q*.7,y-h+.02,X(1)-q*.2,y-h-.05,X(1)+q*.1,y-h+.01,X(1)+q*.6,y-h-.03,X(.92)+q*.96,y-h*.9);
   a.push(X(.45)+q*1.02,y-h*.45,X(0)+q,y+.01);const p=OPL(a);p.closePath();p._bb=bbOf(a);cel(p,c,{sd:w*.3,lw:.95});g.save();g.clip(p);stk(SO([X(.1)-q*.3,y-h*.08,X(.4)-q*.18,y-h*.42,X(.7)-q*.34,y-h*.72]),.42,sh(c,.19));stk(SO([X(.5)+q*.42,y-h*.5,X(.8)+q*.34,y-h*.88]),.42,sh(c,.19));fl(rectP(x-1,y-.09,2,.12),rgba(sh(c,.3),.35));g.restore();return p};
 const nail=(x,y)=>{fl(CIR(x,y,.017),'#4a3b34');fl(CIR(x-.004,y-.005,.006),'#a2917f')};
-const PC='#b07f4f',post=(x,y,h,lean,o)=>tf(x,y,1,()=>{o=o||{};const D=d=>-h+d,wl=d=>-.118+.008*Math.sin(d*4.3+.6)+.005*Math.sin(d*11),wr=d=>.12+.009*Math.sin(d*3.7+2)+.005*Math.sin(d*9.4),A=[],B=[],n=12,to=h+.05;
-  for(let i=0;i<=n;i++){const d=.03+(to-.03)*i/n;A.push([wl(d),D(d)]);B.unshift([wr(d),D(d)])}const pt=A.concat(B).flat(),p=OPL(pt);p.closePath();p._bb=[-.12,-h,.12,.05];
-  cel(p,PC,{sd:.07,dx:1,dy:.1,sc:sh(PC,.2),lw:1.05});g.save();g.clip(p);
-  // the part that was in the ground: dark and damp, with a ragged edge
-  if(h>.62){const E=[-.2,D(3)];for(let i=0;i<=8;i++)E.push(-.14+i*.035,D(.63+.035*Math.sin(i*2.3)+.02*Math.sin(i*5.1)));E.push(.2,D(3));const q=OPL(E);q.closePath();fl(q,rgba('#4a2c1c',.46));[[-.07,.78,.02],[.05,.74,.014],[.075,1.16,.018],[-.055,1.32,.016],[.02,1.5,.02],[-.08,1.62,.014],[.07,1.7,.016]].forEach(([a,d,r])=>fl(EL(a,D(d),r*1.4,r),'rgba(58,34,22,.75)'))}
-  [[-.062,.09,.5],[.052,.16,.42],[-.02,.55,.86],[.07,.62,.95],[-.075,1.05,1.5],[.045,1.2,1.75],[-.02,1.35,1.9]].forEach(([a,d0,d1],i)=>stk(SO([a,D(d0),a+.012*(i%2?1:-1),D((d0+d1)/2),a+.004,D(d1)]),.45,sh(PC,d0>.6?.32:.2)));
-  // the knot
-  {const y0=D(1.0);const k=EL(.012,y0,.054,.062,.2);fl(k,sh(PC,.3));stk(k,.55,sh(PC,.42));fl(EL(.016,y0+.002,.026,.032),'#3a2318');stk(SO([-.075,y0+.05,-.06,y0-.05,.0,y0-.1,.07,y0-.07,.088,y0+.03]),.42,sh(PC,.38));stk(SO([-.04,y0+.09,.02,y0+.095,.07,y0+.06]),.42,sh(PC,.38))}
-  g.restore();ink(p,1.05);
-  // a crack from the top, where the blows have begun to split it
-  stk(SO([.03,D(.02),.022,D(.14),.038,D(.24)]),.75,sh(PC,.42));
-  // its head: the end of the wood, beaten flat and wider than the rest, and single splinters that stand off where it has split
-  [[-.15,.05,-.205,.115,-.13,.15,'#b98a56'],[.14,.04,.2,.085,.125,.17,'#c29560'],[-.1,.07,-.115,.2,-.055,.09,'#c29560'],[.06,.08,.085,.165,.105,.07,'#b98a56']].forEach(([x0,d0,x1,d1,x2,d2,c])=>{const q=SP([x0,D(d0-.02),x1,D(d1),x2,D(d2)],.55);cel(q,c,{sd:.015,lw:.8})});
-  const f=SP([-.128,D(.1),-.156,D(.05),-.168,D(.0),-.14,D(-.04),-.07,D(-.062),.02,D(-.07),.1,D(-.056),.16,D(-.024),.172,D(.02),.15,D(.06),.126,D(.1),.04,D(.118),-.05,D(.112)],.75);cel(f,'#bd8b57',{sd:.05,dx:.8,dy:.6,sc:'#9c6d42',lw:.95});
-  const e=EL(.002,D(-.014),.152,.046,0);cel(e,'#dcb581',{sd:.012,lw:.8});g.save();g.clip(e);stk(EL(-.012,D(-.016),.1,.029),.42,'#a87848');stk(EL(-.018,D(-.017),.05,.014),.42,'#a87848');stk(SO([-.02,D(-.018),.05,D(-.03),.1,D(-.052)]),.6,'#8a5f3a');stk(SO([-.02,D(-.016),-.07,D(.0),-.11,D(.02)]),.5,'#8a5f3a');g.restore();
-  stk(SO([-.08,D(.05),-.078,D(.1)]),.42,'#8a5f3a');stk(SO([.03,D(.055),.034,D(.115)]),.5,'#8a5f3a')},lean||0);
+const post=fencePost;
 // the earth it has pushed up. m its size, back/front of the post
 const mound=(x,y,m,b,nc)=>tf(x,y,m,()=>{if(b){cel(SP([-.33,.03,-.26,-.055,-.13,-.075,.0,-.1,.12,-.07,.27,-.06,.35,.035,.0,.06]),'#7b4c30',{sd:.03,lw:.95});return}
   cel(SP([-.37,.1,-.31,.015,-.2,-.015,-.115,.03,-.06,.07,.02,.085,.1,.055,.16,-.005,.27,.0,.36,.05,.4,.115,.2,.15,.0,.16,-.22,.15]),'#8d5938',{sd:.05,lw:.95});
