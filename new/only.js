@@ -6,6 +6,7 @@
 // S.X('js') runs in the game's own scope · S.view((w,h)=>({u,gy})) how many px a unit has and where the ground is · S.cam('js') where the picture begins, asked every frame · S.$ one element of the page
 // S.walk() he walks and rolls here: the game's own two arrows and its roll button show, and its keys work
 // S.mini('end',fn) one training game fills the page, with its own Done and its own card; it waits until the page says S.play(), and fn is called when he has pressed Done
+// S.fight('js') a fight fills the page, with its own buttons: the js begins one (startFight({...})), and whenever it is over, won or lost, the next one begins
 // S.tap(fn) a press anywhere on the picture, instead of whatever it does in the game · S.slide(el,from,to,step,value,fn) a slider for a finger
 // It needs a web server (GitHub Pages, python3 -m http.server); it does not open from file://
 function only(o){
@@ -31,6 +32,8 @@ function only(o){
       mini:function(k,f){free=true;var l=document.createElement('style');l.textContent='body>#mg#mg#mg,#mg *{visibility:visible!important}body>#mg#mg#mg,#mg #mgc,#mg button{pointer-events:auto!important}#mg *.hide{display:none!important}';document.head.appendChild(l);window.__k=k;window.__done=f;
         X('exitMini=()=>{mg=null;$("mgres").classList.add("hide");__open();__done()};1');window.__open=function(){X('openMini(__k);mg.phase="wait";mg.tagA=0;$("mgx").style.display="none";1')};window.__open()},
       play:function(){X('mg.phase="count";mg.tagA=1;$("mgx").style.display="";1')},
+      fight:function(js){free=true;var l=document.createElement('style');l.textContent='body>#fui#fui#fui,#fui *,body>#mv#mv#mv,#mv *{visibility:visible!important}#mv .btn{pointer-events:auto!important}';document.head.appendChild(l);
+        X('touchUI=true;endFight=()=>{fightOff();FADE=0;CR=null;setTimeout(__next,350)};1');window.__next=function(){if(!X('!!FT'))X(js)};window.__next()},
       view:function(f){window.__view=f;X('window.__r0=resize;resize=()=>{__r0();const W=Math.min(innerWidth,Math.round(innerHeight*(innerHeight<520?1.75:.72))),v=__view(W,innerHeight);SW=W;cv.width=Math.round(SW*dpr);cv.style.width=W+"px";cv.style.left=Math.round((innerWidth-W)/2)+"px";U=v.u;GY=Math.round(v.gy);VW=SW/U;npat=null;artResize();OLW=Math.min(3.4,U*.022)};resize();1');
         addEventListener('resize',function(){X('resize();1')})},
       cam:function(c){window.__cam=c;var t=function(){window.__camX=X(window.__cam);requestAnimationFrame(t)};t()},

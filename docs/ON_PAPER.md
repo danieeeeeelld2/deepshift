@@ -198,9 +198,27 @@ D15. The next time there is no stone there. He is over the edge before the train
 
 D16. Hardly anybody has ever seen the end of that rope. After the sixtieth turnip it comes up bare, the miner sits down on his backside with it, and the trainer dances with his broom.
 
-D17. What lies in the straw goes into the big pot the same day; the trainer cuts off the side that was bitten. And every kilo he has pulled out has made the miner a little tougher: in the mine as well it takes more than before to bring him down. The trainer has seen that. So he is in no hurry any more with his stone, and grins as he hangs the next rope in the same pit.
+D17. What lies in the straw goes into the big pot the same day; the trainer cuts off the side that was bitten. And every kilo he has pulled out has made the miner a little tougher: in the mine as well he doesn't let go any more when they bite him, and it takes more than before to bring him down. The trainer has seen that. So he is in no hurry any more with his stone, and grins as he hangs the next rope in the same pit.
 
 Left as it is, though one or two marked it: that a mole can be pulled out by a turnip at all (they laugh at it in the same breath), and that nobody down there simply lets go (they never let go: that is the joke of it).
+
+## What each training is good for in the mine
+
+Daniel (`V2_NEXT.md`, Part 5 §4): before one trains one knows why one would want it, afterwards one feels it on the next trip without looking at a number; each changes what he can do; whoever skips one can say in one sentence what he misses, and no two trainings have the same sentence. Read five times by people who don't know the game. What they marked and what became of it: a beaten miner who holds on to his pickaxe while they drag him off by the boot needed three excuses and was dropped; "bigger and bigger animals fall over" for Strength and for Agility was one sentence twice; a hollow in the wall that looks like any other cannot glint.
+
+**In the game (since 31 December: `new/hold/`):**
+
+E1. Endurance. If he keeps the button down he lifts the pickaxe over his head and holds it there, and as he lets go it comes down with all his weight: the strongest thing he can do. While he holds it he stands still, and they can strike at him. At first every bite makes him flinch, the pickaxe sinks, and he has to lift it all over again.
+
+E2. Once he notices it himself, after the fight: "They bit me, and my whole blow was gone!" When he next looks in at the Training Hall, the trainer asks: "They bite you, and your held blow is gone? Come, pull at the rope!"
+
+E3. Whoever has pulled at the rope can hold on: the blow throws him back against his own legs, his boots slide back a little, he squeezes his eyes shut and goes red in the face, as in the tug of war, stands up straight again, and as he lets go the blow comes down all the same. It hurts him just as much as before.
+
+E4. In one hold he can bear only so much, and once he has let the blow go he has his breath again, as at the rope. After a run or two that is the bite of a rat, later the paw of a mole, then two bites one after the other, then both a mole's fists, in the end a whole pack. The trainer says so each time a new one is reached.
+
+E5. Whoever would rather roll out of the way still can. It pays where there is no time for that: when several of them come at once, or when a mole lies stuck and a rat jumps in between.
+
+**Planned, one after the other, each with its own page:** *Strength*: his held blow, if it meets an animal that has just reared up to strike, throws it over backwards; first rats, later moles, in the end the King. *Agility*: with a perfect roll he snatches a gem out of an animal's fur and has it in his pocket at once, whoever wins the fight. *A sharp eye*: the miners before him hid their best finds from the rats behind a loose stone in the wall; through the chink something glints in the light of his lamp, he stops short, turns his head and squints.
 
 ## The game after the opening
 

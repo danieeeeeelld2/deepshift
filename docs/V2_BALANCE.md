@@ -140,7 +140,7 @@ Each relic's number by label. Common, Rare, Epic, Legendary, Mythic and Celestia
 
 | | Pickaxe Strike | Cart Run | Ore Sort | Tug of War |
 |---|---|---|---|---|
-| Raises | Strength: every blow in a fight, +5% of a new miner's blow a level | Agility: the coins of every blow at the rock, ×1.04 a level | Appraisal: the gems of beaten creatures, ×1.05 a level | Endurance: health, +7% of a new miner's health a level |
+| Raises | Strength: every blow in a fight, +5% of a new miner's blow a level | Agility: the coins of every blow at the rock, ×1.04 a level | Appraisal: the gems of beaten creatures, ×1.05 a level | Endurance: how much he can bear while he holds a blow (`fGrit`: 8 and one more a level, against the weight of a blow: a bite 12, a mole's paw 17, both its fists 27, an elite's a fifth more), and health, +7% of a new miner's health a level |
 | XP a minute (a decent player) | 310 | 315 | 325 | 315 |
 | Bronze / Silver / Gold | 15 / 35 / 60 hits | 200 / 500 / 800 m | 15 / 50 / 120 | 25 / 75 / 150 kg |
 | The first medal teaches | Ground Slam | Smoke Step | the eye: tap a waiting elite and the miner says which relic it carries | Rock Shield |
