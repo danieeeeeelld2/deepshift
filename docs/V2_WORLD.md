@@ -36,7 +36,7 @@ What follows from it, for everything built from here on:
 
 * **Keep:** the colours of each place, and that every place looks as if a story were going on in it.
 * **Music that fits the light:** every region with a light of its own also has music of its own that goes with that light.
-* **Creatures of its own:** every region has new ones that live nowhere else.
+* **Creatures of its own:** every region has new ones that live nowhere else. (Daniel again on 31 December: the theme in which all opponents are cave opponents stays only for the first section, or the first and the second; each section has special ones of its own.)
 * **No view of the whole map in the game.** It would give away what is coming. A place is seen when he gets there. The map on the page is for Daniel alone.
 * **Caves are the theme until about the first boss.** After that it leaves the caves for more creative things. Later, not in this set of work.
 * **A design check of everything that is drawn:** nothing lies over something else by accident. Done for the page on 25 December; the same yardstick holds for every place that gets built: two shapes either clearly overlap or have a clear gap between them.

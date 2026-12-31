@@ -75,7 +75,7 @@ Done before: the digging that never sticks, the town's mole with an animal's bod
 |---|---|
 | 18 | "Could I do without it?" for everything in the game (Part 5 B) |
 | 19 | The old judges and a new one play again; every animation once more, townspeople and animals too; the full bug check on every screen until a round finds nothing |
-| 20 | (Kept in mind while planning, not built now, `V2_OPENING.md` §3: the story has a real ending that answers the question of the opening, the world stays his afterwards, and whoever wants more gets a harder one where things have changed and not only the numbers.) The next region: its own light, music that fits it, creatures that live only there, a boss of its own; from about the first boss on it leaves the caves for more creative places. And Daniel's own boss where it belongs |
+| 20 | (Kept in mind while planning, not built now, `V2_OPENING.md` §3: the story has a real ending that answers the question of the opening, the world stays his afterwards, and whoever wants more gets a harder one where things have changed and not only the numbers.) The next region (Daniel, 31 December: opponents of the caves only in the first section, or the first and the second; from then on each section has special ones of its own, no moles and rats any more): its own light, music that fits it, creatures that live only there, a boss of its own; from about the first boss on it leaves the caves for more creative places. And Daniel's own boss where it belongs |
 | 21 | Marketing in depth, in the spirit of the game |
 
 ## What rests or falls away since the newest message, and why

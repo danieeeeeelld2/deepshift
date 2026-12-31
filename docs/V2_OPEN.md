@@ -31,6 +31,7 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 
 - **Shown on 25 December (the page `world/`):** the drawn map of the first region with its mood, the light of a few regions, three fighting places, how one gets in and out, what becomes of the rigs, the lift and the floors. Of the three questions that went with it one is answered: the post is the heart of the game. Two are open: who his boss is, a cat as big as a church or somebody else; whether a place that has become his is quiet for good, or they sometimes come back.
 - **For every region (25 December, about 15:50 UTC):** music that fits its light, and new creatures that live only there.
+- **Opponents of the caves only at the beginning (31 December, about 20:15 UTC, word for word):** "תזכור שהtheme שכל היריבים בו הם יריבי מערות, נשאר רק לsection  הראשון או הראשדון והשני במשחק. ולכל section יריבים מיוחדים משלו". Moles, rats and whatever else lives in a cave are the opponents of the first section of the game, or of the first and the second. Every section has special opponents of its own, thought up together with its place, its light and its music.
 - **The whole map is never shown in the game:** it would give away what is coming.
 - **Caves until about the first boss,** then more creative places (later, not in this set of work).
 - **Nothing drawn over something else by accident:** the design check he asked for goes over every new place before he sees it.
