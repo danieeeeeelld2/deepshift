@@ -1,14 +1,14 @@
 /* ---- the morning after (docs/ON_PAPER.md, C9 and C10) ---- The same garden as in the very first moment of the game, the same post, the same three blows. All of it is drawn by the garden's own painters (5_draw.js); what is new stands here.
 MRN.p says which part it is, MRN.t how long it has been going on:
-d it is dark: the crate goes up the ladder, the lift winds, he snores · z he sits in the crate beside his fence and sleeps, the post in his arms; the hen pecks at something in its wood, three knocks · w he starts up, sees that it was only the hen, climbs out and sets the post into the gap ·
+d it is dark: the crate goes up the ladder, the lift winds, he snores · z he sits in the crate beside his fence and sleeps, the post in his arms; the hen pecks at something in its wood, three knocks · w he starts up, sees that it was only the hen, and what it is he has in his arms: his post! (pl he looks at it, pw his eyes grow, pg he hugs it); he climbs out and sets it into the gap ·
 then the player strikes as he did on the first day (S.st 'drive' and 'in', 3_scene.js) ·
-n he nods, turns away, and spins round out of old habit: it stays where it is, and he has to laugh at himself · a he goes up to it · k he knocks on it as at a neighbour's door (a press; or he does it by himself), says good morning and listens: only a snore comes up · c one long cut through all the marks · h the hen on the post, asleep · x dark, and out into the street ---- */
+n he nods, turns away, and spins round out of old habit: it stays where it is, and he has to laugh at himself · a he goes up to it · k he knocks on it as at a neighbour's door (a press; or he does it by himself), says thank you and listens: only a snore comes up · c one long cut through all the marks · h the hen on the post, asleep · x dark, and out into the street ---- */
 const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   // where the crate stands, where he comes to stand with the post, where he knocks, where he cuts
   MCX=-2.02,MSX=-.6,MNX=-.87,MCUT=-1.42,
   // where his mallet waits behind him (its handle stands clear of his head), and his arms with his hand on it
   MOF=.3,GR2=(()=>{const P=GRD.slice();P[0]-=MOF-.12;return P})(),
-  MRQ={dk:4.1, p1:1.35,p2:1.62,p3:1.89,wk:2.0, hu:0,lh:.52,ok:.98,up:1.3,j0:1.62,j1:2.05,g0:2.2,g1:2.85,li:2.95,ra:3.22,dn:3.3,sh:3.62,b0:4.1,b1:4.85,
+  MRQ={dk:4.1, p1:1.35,p2:1.62,p3:1.89,wk:2.0, hu:0,lh:.52,ok:.98,pl:1.33,pw:1.5,pg:1.98,up:2.35,j0:2.67,j1:3.1,g0:3.25,g1:3.9,li:4.0,ra:4.27,dn:4.35,sh:4.67,b0:5.15,b1:5.9,
     ns:1.12,nb:1.5,ne:3.05, kn:[.14,.38,.62],sy:.74,ls:2.0,sn:3.0,ha:3.9,ke:5.1, kf:.34,kl:.72,kr:1.8,kh:2.2,ku:2.5,kc:2.58,kd:3.55,kp:4.2,hf:4.15,ce:4.85, y0:1.0,y1:1.75,tu:1.95,tk:2.4,en:4.9},
   mrI=(a,b)=>ozE(MRN.t,a,b),mrU=(a,b)=>ozU(MRN.t,a,b),mrGo=p=>{MRN.p=p;MRN.t=0;MRN.q=0},
   // the opening's own sounds (the post, the birds): the kitchen has done without them
@@ -37,7 +37,7 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
       if(t>Q.wk)mrGo('w');return}
     if(p==='w'){
       if(at(.001)){ME.sq=-.05;ME.cy=-.04;ME.cv=-2.3;snd('eff',.7,1.15)}
-      ME.st=t<Q.lh?'wide':t<Q.ok+.35?(t<Q.ok?'open':'happy'):t<Q.li?'open':t<Q.dn+.1?'squint':t<Q.sh+.35?'open':'happy';ME.lk=t<.24?[.5,-.9]:t<Q.lh?[.3,1]:t<Q.ok+.35?[1,.55]:t<Q.b0?[.9,.2]:null;ME.hd=lerp(ME.hd,t<.24?-.26:t<Q.lh?.2:t<Q.ok?.12:t<Q.ok+.35?.05+.05*Math.sin((t-Q.ok)*18):0,Math.min(1,dt*18));
+      ME.st=t<Q.lh?'wide':t<Q.ok+.35?(t<Q.ok?'open':'happy'):t<Q.pw?'open':t<Q.pg?'wide':t<Q.up+.12?'happy':t<Q.li?'open':t<Q.dn+.1?'squint':t<Q.sh+.35?'open':'happy';ME.lk=t<.24?[.5,-.9]:t<Q.lh?[.3,1]:t<Q.ok+.35?[1,.55]:t<Q.up?[.75,-.75]:t<Q.b0?[.9,.2]:null;ME.hd=lerp(ME.hd,t<.24?-.26:t<Q.lh?.2:t<Q.ok?.12:t<Q.ok+.35?.05+.05*Math.sin((t-Q.ok)*18):t<Q.pg?-.27:t<Q.up?.03+.05*Math.sin((t-Q.pg)*18):0,Math.min(1,dt*(t>Q.ok+.35&&t<Q.pg?11:18)));if(at(Q.pg)){MRN.pk=.024;snd('eff',.35,1.3)}
       if(t<Q.up){HN.f=-1;HN.N=t<.3?[-.05,-.1,-.4]:t<Q.ok?[-.02,-.02,.15]:[.04,.04,.2];if(at(.02))hHop(1.5);if(at(Q.ok-.1)){HN.bk=.7;snd('cluck',.4,1.1)}}else if(at(Q.up+.05))henFly(HX_,.27,.55,.6);
       // up, out over the edge of the crate, the post in both arms
       ME.ko=1-mrI(Q.up,Q.j0-.04);ME.dang=.55*(1-mrU(Q.up,Q.up+.16));const j=mrU(Q.j0,Q.j1);if(j>0&&j<1){ME.x=lerp(MCX,-1.22,j);ME.y=-(.5*(1-j)+4*.24*j*(1-j));ME.lg=lerp(-.6,.9,j)}else if(j>=1&&t<Q.g0){ME.x=-1.22;ME.y=0}else if(j<=0){ME.x=MCX;ME.y=-lerp(.2,.5,mrI(Q.up+.05,Q.j0))}
@@ -62,7 +62,7 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
       // he waits for the player; and who waits too long sees him do it by himself
       if(!MRN.nk){MRN.t=0;MRN.wt+=dt;ME.st=MRN.wt%2.3>2.2?'blink':'open';ME.lk=[.9,.4];ME.ln=.1;if(MRN.q||MRN.wt>1.7){MRN.nk=1;MRN.q=0}return}
       for(const q of Q.kn)if(at(q)){snd('tock',.55,.85);PO.lv+=.5;sfx('ku',.25,1.3);hHop(.6)}
-      if(at(Q.sy)){MRN.say={s:'Good morning down there!',t:0,T:1.8};snd('eff',.35,1.25)}
+      if(at(Q.sy)){MRN.say={s:'Thanks for my fence post!',t:0,T:1.8};snd('eff',.35,1.25)}
       const l=mrI(Q.ls-.2,Q.ls+.1)*(1-mrI(Q.ha-.35,Q.ha));ME.ln=.1+.2*l;to(ME,'hd',t<Q.ls-.2?.06:t<Q.sn+.2?.16:t<Q.ha?-.12:.0,11);ME.st=t<Q.sy?'open':t<Q.ls-.2?'happy':t<Q.sn+.12?(t%.9<.06?'blink':'squint'):t<Q.ha-.1?'wide':'happy';ME.lk=t<Q.ls?[.9,.3]:t<Q.sn+.12?[.6,1]:[.4,1];HN.N=t<Q.ls?[-.05,-.08,-.3]:t<Q.sn?[.02,.02,.45]:[-.04,-.1,-.4];HN.f=-1;
       // one long, deep breath from down there, and a puff of steam between the stones
       if(at(Q.sn)){snd('kinS',.6,.6);pebHop(.8)}
@@ -106,7 +106,7 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   mrKnife=(x,y,a)=>tf(x,y,1.3,()=>{cel(OPL2([-.03,-.026,.1,-.028,.1,.026,-.03,.024]),'#7a4c30',{sd:.012,lw:.8});cel(OPL2([.1,-.022,.22,-.016,.275,.012,.1,.022]),'#c6ccd4',{sd:.012,lw:.8})},a),
   mrOx=o=>{const p=MRN.p,t=MRN.t,Q=MRQ,I=mrI;if(!MRN.on||p==='-')return o;o.lamp0=1;
     if(p==='d'||p==='z'||p==='w'){const br=.5+.5*Math.sin(MRN.T*2.1),as=p==='w'?0:1,N=[.41,-.185],F=[-.36,-.195],hug=[[.52,-.34],[.56,-.6]],b=I(Q.sh+.34,Q.b0+.1);let H=hug;
-      if(p==='w'){const li=I(Q.li,Q.ra-.04)*(1-mrU(Q.ra,Q.dn));H=[[.5,-.34-.2*li],[.58,-.6-.2*li]];const d=mrU(Q.ra,Q.dn)*(1-b);H=kkTo_(H,[[.42,-.3],[.52,-.46]],d);if(b>0)H=kkTo_(H,[F,N],b);if(ME.rg>0)H=[[lerp(H[0][0],GR2[0],ME.rg),lerp(H[0][1],GR2[1],ME.rg)],H[1]];/* (his head comes up, it isn't simply up) */{const u=1-I(0,.12);o.hd=(o.hd||0)*(1-u)+.24*u;o.cp=[0,.05*u,0]}o.lean=.04-.12*li+.16*d*(1-I(Q.dn+.1,Q.sh))+(t>Q.sh&&t<Q.sh+.34?.035*Math.sin((t-Q.sh)*36):0);o.kn=.6*mrU(Q.ra,Q.dn)*(1-I(Q.dn+.1,Q.sh))}else{o.lean=.02+.02*br;o.hd=.24-.03*br;o.cp=[0,.05,0]}
+      if(p==='w'){const li=I(Q.li,Q.ra-.04)*(1-mrU(Q.ra,Q.dn));H=[[.5,-.34-.2*li],[.58,-.6-.2*li]];const d=mrU(Q.ra,Q.dn)*(1-b);H=kkTo_(H,[[.42,-.3],[.52,-.46]],d);/* (he presses it to himself) */{const q=I(Q.pg,Q.pg+.1)*(1-I(Q.up-.1,Q.up));if(q>0)H=kkTo_(H,[[.45,-.36],[.5,-.62]],q)}if(b>0)H=kkTo_(H,[F,N],b);if(ME.rg>0)H=[[lerp(H[0][0],GR2[0],ME.rg),lerp(H[0][1],GR2[1],ME.rg)],H[1]];/* (his head comes up, it isn't simply up) */{const u=1-I(0,.12);o.hd=(o.hd||0)*(1-u)+.24*u;o.cp=[0,.05*u,0]}o.lean=.04-.13*I(Q.pl,Q.pw+.05)*(1-I(Q.pg-.05,Q.pg+.12))-.12*li+.16*d*(1-I(Q.dn+.1,Q.sh))+(t>Q.sh&&t<Q.sh+.34?.035*Math.sin((t-Q.sh)*36):0);o.kn=.6*mrU(Q.ra,Q.dn)*(1-I(Q.dn+.1,Q.sh))}else{o.lean=.02+.02*br;o.hd=.24-.03*br;o.cp=[0,.05,0]}
       o.hands=H;if(MRN.st&&mrPo()){o.hug=true;o.hh=()=>{const k=K;g.save();g.setTransform(MRN.M);K=u;/* (what goes into the ground is not seen any more) */if(p==='w'&&t>Q.ra){g.beginPath();g.rect(-9,-9,18,9.15);g.clip()}mrPst(...mrPo());K=k;g.restore()}}if(o.ko>0&&as){o.sw=[.03*Math.sin(MRN.T*2.1),-.03*Math.sin(MRN.T*2.1)]}return o}
     // the knock: with the hand that is free, the mallet stays on his shoulder
     if(p==='k'&&MRN.nk){/* knuckles on the wood, as on a door; then the hand stays on the head of the post while he listens */let h=0;const r=I(0,.1)*(1-I(Q.ha+.5,Q.ha+.8)),e=I(Q.ls-.4,Q.ls);for(const q of Q.kn)h=Math.max(h,1-Math.min(1,Math.abs(t-q)/.1));const X=lerp(lerp(.5,.6,h),.62,e),Y=lerp(lerp(-.52,-.5,h),-.6,e);o.nh=[lerp(.41,X,r),lerp(-.185,Y,r),1]}
