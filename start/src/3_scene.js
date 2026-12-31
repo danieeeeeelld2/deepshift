@@ -130,7 +130,7 @@ const turn=(f,T)=>{if(ME.face!==f&&!ME.trn){ME.trn={t:0,T:T||.24,p:.05,from:ME.f
 const PARTS={
   drive(dt){if(BL||CH)return void(S.idle=0);S.idle=(S.idle||0)+dt;ME.st=PO.h>1.25&&S.t<1.1||S.t<.4&&S.n?'wide':'open';const hi=PO.h>1.2;to(ME,'hd',hi?-.12:0,8);ME.lk=hi?[.5,-.9]:S.idle>1&&S.idle%5<3?[.6,.3]:null;
     // he waits and never strikes by himself; the post does: a finger higher, and he looks at it sideways
-    if(!S.way&&S.idle>3.2&&(S.fin||0)<3&&PO.to<GR[S.n]+.16){S.idle=.6;S.fin=(S.fin||0)+1;PO.to+=.055;sfx('crp',.45);crumbs(0,.1,3,.5);PO.lv+=1;HN.N=[-.04,-.02,-.2];HN.still=1.2}},
+    if(!MRN.on/* (nobody is down there any more) */&&!S.way&&S.idle>3.2&&(S.fin||0)<3&&PO.to<GR[S.n]+.16){S.idle=.6;S.fin=(S.fin||0)+1;PO.to+=.055;sfx('crp',.45);crumbs(0,.1,3,.5);PO.lv+=1;HN.N=[-.04,-.02,-.2];HN.still=1.2}},
   in(dt){const t=S.t;if(S.way==='pickets'){// he looks from one to the other and doesn't believe it
       ME.st='wide';const l=t<.66;to(ME,'kn2',0,30);if(at(.09)&&!BL&&!CH){start_(1.7);ME.cy=-.05;ME.cv=-1.4}ME.lk=l?[.75,-.95]:[1,-.55];to(ME,'hd',l?-.3:-.06,14);ME.ln=l?-.2:.17;HN.f=-1;HN.eye=1;HN.still=1;HN.N=[-.05,-.12,-.4];if(t>1.25&&!BL){sfx('pop',.7,1.05);PO.pt=[0,0];up(GR[S.n+1],.9);S.way='';start_(2.6);next()}return}
     // level with its neighbours: he bends down, shuts an eye and looks along their tops. That will do. He nods and turns to nicer things

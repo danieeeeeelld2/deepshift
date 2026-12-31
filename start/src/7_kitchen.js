@@ -219,4 +219,4 @@ const KLX=16.05,KCX=14.5,KMX=15.62,KMT=15.3,// where the ladder stands, the crat
     kkSupFront();for(const d of KK.dr)cel(CIR(d.x,d.y,d.r),KK.sc>.12?'#d99a50':'#a9c6c6',{sd:.008,lw:.7})},
   // where a point of the cave is on the screen; what he calls up
   kkPt=(x,y)=>{const k=u*GA.z;return[SW/2+(x-GA.cx)*k,SH/2+(y-GA.cy)*k]},
-  kkTalk=()=>{const q=KK.say;if(!q||q.t<0)return;const[x,y]=kkPt(KK.x,GLY-1.22);const r=room;g.save();g.setTransform(dpr,0,0,dpr,0,0);K=1;const w=OLW;OLW=clamp(SW/390*2,1.4,2.4);try{/* (nothing lies over the cook's face while it is the one who is spoken to) */bubble(x,y,q.s,Math.min(230,SW*.5)*(q.w?.58:1),q.w?{xMin:Math.min(x-54,SW-150)}:{})}finally{OLW=w;K=u;g.restore()}};
+  kkTalk=()=>{const q=KK.say;if(!q||q.t<0)return;const[x,y]=kkPt(KK.x,GLY-1.22);const r=room;g.save();g.setTransform(dpr,0,0,dpr,0,0);K=1;const w=OLW;OLW=clamp(SW/390*2,1.4,2.4);g.globalAlpha=1-ozE(q.t,q.T-.24,q.T);try{/* (nothing lies over the cook's face while it is the one who is spoken to) */bubble(x,y,q.s,Math.min(230,SW*.5)*(q.w?.58:1),q.w?{xMin:Math.min(x-54,SW-150)}:{})}finally{OLW=w;K=u;g.restore()}};

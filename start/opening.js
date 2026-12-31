@@ -364,7 +364,7 @@ const turn=(f,T)=>{if(ME.face!==f&&!ME.trn){ME.trn={t:0,T:T||.24,p:.05,from:ME.f
 const PARTS={
   drive(dt){if(BL||CH)return void(S.idle=0);S.idle=(S.idle||0)+dt;ME.st=PO.h>1.25&&S.t<1.1||S.t<.4&&S.n?'wide':'open';const hi=PO.h>1.2;to(ME,'hd',hi?-.12:0,8);ME.lk=hi?[.5,-.9]:S.idle>1&&S.idle%5<3?[.6,.3]:null;
     // he waits and never strikes by himself; the post does: a finger higher, and he looks at it sideways
-    if(!S.way&&S.idle>3.2&&(S.fin||0)<3&&PO.to<GR[S.n]+.16){S.idle=.6;S.fin=(S.fin||0)+1;PO.to+=.055;sfx('crp',.45);crumbs(0,.1,3,.5);PO.lv+=1;HN.N=[-.04,-.02,-.2];HN.still=1.2}},
+    if(!MRN.on/* (nobody is down there any more) */&&!S.way&&S.idle>3.2&&(S.fin||0)<3&&PO.to<GR[S.n]+.16){S.idle=.6;S.fin=(S.fin||0)+1;PO.to+=.055;sfx('crp',.45);crumbs(0,.1,3,.5);PO.lv+=1;HN.N=[-.04,-.02,-.2];HN.still=1.2}},
   in(dt){const t=S.t;if(S.way==='pickets'){// he looks from one to the other and doesn't believe it
       ME.st='wide';const l=t<.66;to(ME,'kn2',0,30);if(at(.09)&&!BL&&!CH){start_(1.7);ME.cy=-.05;ME.cv=-1.4}ME.lk=l?[.75,-.95]:[1,-.55];to(ME,'hd',l?-.3:-.06,14);ME.ln=l?-.2:.17;HN.f=-1;HN.eye=1;HN.still=1;HN.N=[-.05,-.12,-.4];if(t>1.25&&!BL){sfx('pop',.7,1.05);PO.pt=[0,0];up(GR[S.n+1],.9);S.way='';start_(2.6);next()}return}
     // level with its neighbours: he bends down, shuts an eye and looks along their tops. That will do. He nods and turns to nicer things
@@ -1557,7 +1557,7 @@ const KLX=16.05,KCX=14.5,KMX=15.62,KMT=15.3,// where the ladder stands, the crat
     kkSupFront();for(const d of KK.dr)cel(CIR(d.x,d.y,d.r),KK.sc>.12?'#d99a50':'#a9c6c6',{sd:.008,lw:.7})},
   // where a point of the cave is on the screen; what he calls up
   kkPt=(x,y)=>{const k=u*GA.z;return[SW/2+(x-GA.cx)*k,SH/2+(y-GA.cy)*k]},
-  kkTalk=()=>{const q=KK.say;if(!q||q.t<0)return;const[x,y]=kkPt(KK.x,GLY-1.22);const r=room;g.save();g.setTransform(dpr,0,0,dpr,0,0);K=1;const w=OLW;OLW=clamp(SW/390*2,1.4,2.4);try{/* (nothing lies over the cook's face while it is the one who is spoken to) */bubble(x,y,q.s,Math.min(230,SW*.5)*(q.w?.58:1),q.w?{xMin:Math.min(x-54,SW-150)}:{})}finally{OLW=w;K=u;g.restore()}};
+  kkTalk=()=>{const q=KK.say;if(!q||q.t<0)return;const[x,y]=kkPt(KK.x,GLY-1.22);const r=room;g.save();g.setTransform(dpr,0,0,dpr,0,0);K=1;const w=OLW;OLW=clamp(SW/390*2,1.4,2.4);g.globalAlpha=1-ozE(q.t,q.T-.24,q.T);try{/* (nothing lies over the cook's face while it is the one who is spoken to) */bubble(x,y,q.s,Math.min(230,SW*.5)*(q.w?.58:1),q.w?{xMin:Math.min(x-54,SW-150)}:{})}finally{OLW=w;K=u;g.restore()}};
 /* ---- supper in the giant's kitchen (docs/ON_PAPER.md, C7 and C8). The giant sleeps and it smells of soup. KK.s is the one clock of it, from the moment they come down; KK.p: e it goes by itself · u he sits in the crate and the player lets him drink, a gulp with every press · z he nods off
    the mole  slides down the ladder, holds its bowl under the cook's ladle, and puts it before the miner: the same bowl it once showed him because it was empty. Then it pulls out the post he couldn't move
    the rat   comes head first, has its bowl filled, sees the cook's eyes fall shut and takes the ladle out of its teeth
@@ -1972,7 +1972,7 @@ const MRN={on:0,p:'',t:0,T:0,cx:undefined},
   mrKnife=(x,y,a)=>tf(x,y,1,()=>{cel(OPL2([-.03,-.026,.1,-.028,.1,.026,-.03,.024]),'#7a4c30',{sd:.012,lw:.8});cel(OPL2([.1,-.022,.22,-.016,.275,.012,.1,.022]),'#c6ccd4',{sd:.012,lw:.8})},a),
   mrOx=o=>{const p=MRN.p,t=MRN.t,Q=MRQ,I=mrI;if(!MRN.on||p==='-')return o;o.lamp0=1;
     if(p==='d'||p==='z'||p==='w'){const br=.5+.5*Math.sin(MRN.T*2.1),as=p==='w'?0:1,N=[.41,-.185],F=[-.36,-.195],hug=[[.52,-.34],[.56,-.6]],b=I(Q.sh+.34,Q.b0+.1);let H=hug;
-      if(p==='w'){const li=I(Q.li,Q.ra-.04)*(1-mrU(Q.ra,Q.dn));H=[[.5,-.34-.2*li],[.58,-.6-.2*li]];const d=mrU(Q.ra,Q.dn)*(1-b);H=kkTo_(H,[[.42,-.3],[.52,-.46]],d);if(b>0)H=kkTo_(H,[F,N],b);o.lean=.04-.12*li+.16*d*(1-I(Q.dn+.1,Q.sh))+(t>Q.sh&&t<Q.sh+.34?.035*Math.sin((t-Q.sh)*36):0);o.kn=.6*mrU(Q.ra,Q.dn)*(1-I(Q.dn+.1,Q.sh))}else{o.lean=.02+.02*br;o.hd=.24-.03*br;o.cp=[0,.05,0]}
+      if(p==='w'){const li=I(Q.li,Q.ra-.04)*(1-mrU(Q.ra,Q.dn));H=[[.5,-.34-.2*li],[.58,-.6-.2*li]];const d=mrU(Q.ra,Q.dn)*(1-b);H=kkTo_(H,[[.42,-.3],[.52,-.46]],d);if(b>0)H=kkTo_(H,[F,N],b);/* (his head comes up, it isn't simply up) */{const u=1-I(0,.12);o.hd=(o.hd||0)*(1-u)+.24*u;o.cp=[0,.05*u,0]}o.lean=.04-.12*li+.16*d*(1-I(Q.dn+.1,Q.sh))+(t>Q.sh&&t<Q.sh+.34?.035*Math.sin((t-Q.sh)*36):0);o.kn=.6*mrU(Q.ra,Q.dn)*(1-I(Q.dn+.1,Q.sh))}else{o.lean=.02+.02*br;o.hd=.24-.03*br;o.cp=[0,.05,0]}
       o.hands=H;if(MRN.st&&mrPo()){o.hug=true;o.hh=()=>{const k=K;g.save();g.setTransform(MRN.M);K=u;/* (what goes into the ground is not seen any more) */if(p==='w'&&t>Q.ra){g.beginPath();g.rect(-9,-9,18,9.15);g.clip()}mrPst(...mrPo());K=k;g.restore()}}if(o.ko>0&&as){o.sw=[.03*Math.sin(MRN.T*2.1),-.03*Math.sin(MRN.T*2.1)]}return o}
     // the knock: with the hand that is free, the mallet stays on his shoulder
     if(p==='k'&&MRN.nk){/* knuckles on the wood, as on a door; then the hand stays on the head of the post while he listens */let h=0;const r=I(0,.1)*(1-I(Q.ha+.5,Q.ha+.8)),e=I(Q.kn[2]+.1,Q.ls);for(const q of Q.kn)h=Math.max(h,1-Math.min(1,Math.abs(t-q)/.1));const X=lerp(lerp(.5,.6,h),.62,e),Y=lerp(lerp(-.52,-.5,h),-.6,e);o.nh=[lerp(.41,X,r),lerp(-.185,Y,r),1]}
