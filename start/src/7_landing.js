@@ -21,7 +21,7 @@ const GSM=-9.95,GPT=.62,// (GPT: how long before he lands he goes through the bo
     if(!GA.rb)for(const[x,y,a,s,i]of[[-.8,-.36,-.46,.8,0],[.84,-.34,.52,-.74,3],[-.84,-.1,-.24,.72,2],[.86,-.06,.3,-.78,1],[-.88,.16,-.1,.66,3],[.92,.2,.14,-.6,2]]){g.save();g.translate(x,y);g.rotate(a);g.scale(s,Math.abs(s)>.9?1.25:1.35);putOwn(gBoard(i));g.restore()}
     g.restore()},
   // the outline of the hollow, its shaft open at the top (the roof is drawn over that)
-  GCUP=SO(CAVE.map((v,i)=>i%2&&v<-9.5&&CAVE[i-1]<4?v-3:v)),
+  GCUP=SO(CAV_.map((v,i)=>i%2&&v<-9.5&&CAVE[i-1]<4?v-3:v)),
   // the gold that shone up to him from down here: in the shaft it is strong, and he comes out of it into the dusk
   gGold=a=>{if(a<.015)return;g.save();g.clip(GCLO);g.globalCompositeOperation='screen';const y0=GSM,q=g.createLinearGradient(0,y0,0,-.2);[[0,.86],[.1,.72],[.3,.62],[.5,.5],[.62,.36],[.75,.2],[.88,.07],[1,0]].forEach(([p,v])=>q.addColorStop(p,`!rgba(255,152,68,${v*a})`));g.fillStyle=q;const p=new Path2D();p.moveTo(1.3,y0-.2);p.lineTo(3.7,y0-.2);p.lineTo(3.7,-5.1);p.lineTo(3.87,-4.7);p.lineTo(3.87,.4);p.lineTo(-.4,.4);p.lineTo(-.4,-5.1);p.closePath();g.fill(p);
     // the middle of the shaft has most of it, its sides turn away; and whoever dug it has left his claws all the way down

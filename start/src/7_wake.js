@@ -9,20 +9,20 @@ const WKQ={cl:6.0,bk:6.7,sn:8.75,dk:9.7,ey:11.9,me:13.1},WKU={ld:.3,bt:1.25,ah:1
   KRM=[12.42,14.36,-1.9],// the rim of the kettle: from where to where, and how high (it goes along with pLag)
   wkU=()=>LF.ph==='u'?LF.t:0,wkIn=(t,a,b)=>ease(clamp((t-a)/(b-a),0,1)),
   // how black the smoke is; how still he holds his breath; how far the eye is open, and how heavy its lid
-  wkB=()=>{const w=wkU();return wkIn(GA.vt,WKQ.bk,WKQ.bk+1.7)*(1-.5*(wkIn(w,WKU.sg,WKU.sg+.15)-wkIn(w,WKU.sg+.6,WKU.sg+1.0)))*(1-.7*wkIn(w,WKU.pl,WKU.pl+1.7))},
+  wkB=()=>{if(KK.on)return KK.bk;const w=wkU();return wkIn(GA.vt,WKQ.bk,WKQ.bk+1.7)*(1-.5*(wkIn(w,WKU.sg,WKU.sg+.15)-wkIn(w,WKU.sg+.6,WKU.sg+1.0)))*(1-.7*wkIn(w,WKU.pl,WKU.pl+1.7))},
   // how much he is about to sneeze (0 to 1): once for nothing, while he below holds the ladle up to the cook, and once in earnest
-  AHM=1.95,wkAh=()=>{const w=wkU(),m=GA.mb||0;return w>0?(w<WKU.sg?.45*wkIn(w,WKU.ah,WKU.ah+.25)+.55*wkIn(w,WKU.ah+.65,WKU.ah+.95):0):m>AHM&&m<AHM+.95?.8*wkIn(m,AHM,AHM+.16)*(1-wkIn(m,AHM+.55,AHM+.95)):0},
-  wkS=()=>wkIn(GA.vt,WKQ.sn+.25,WKQ.sn+.6)*(1-wkIn(wkU(),WKU.sg-.05,WKU.sg)),
-  wkE=()=>{const t=GA.vt,q=WKQ.ey,w=wkU();if(t<q)return 0;const o=t<q+.5?.24*wkIn(t,q,q+.22):lerp(.24,1,wkIn(t,q+.72,q+1.0)),b=t>q+4?(t-q-4)%6.3:9,bl=b<.42?1-.92*Math.sin(Math.PI*b/.42)**.6:1,a=wkAh();if(!(w>0))return o*Math.min(bl,1-.75*a);return w<WKU.sg+.55?1-wkIn(a,.3,.95)-(w>=WKU.sg?1:0):(.46-.26*wkIn(w,WKU.sh,WKU.sh+1.5)-.09*Math.sin((w-WKU.sh)*2.2)*wkIn(w,WKU.sh,WKU.sh+.5))*wkIn(w,WKU.sg+.55,WKU.sg+.85)},
+  AHM=1.95,wkAh=()=>{if(KK.on)return 0;const w=wkU(),m=GA.mb||0;return w>0?(w<WKU.sg?.45*wkIn(w,WKU.ah,WKU.ah+.25)+.55*wkIn(w,WKU.ah+.65,WKU.ah+.95):0):m>AHM&&m<AHM+.95?.8*wkIn(m,AHM,AHM+.16)*(1-wkIn(m,AHM+.55,AHM+.95)):0},
+  wkS=()=>KK.on?KK.hs:wkIn(GA.vt,WKQ.sn+.25,WKQ.sn+.6)*(1-wkIn(wkU(),WKU.sg-.05,WKU.sg)),
+  wkE=()=>{if(KK.on)return KK.ey;const t=GA.vt,q=WKQ.ey,w=wkU();if(t<q)return 0;const o=t<q+.5?.24*wkIn(t,q,q+.22):lerp(.24,1,wkIn(t,q+.72,q+1.0)),b=t>q+4?(t-q-4)%6.3:9,bl=b<.42?1-.92*Math.sin(Math.PI*b/.42)**.6:1,a=wkAh();if(!(w>0))return o*Math.min(bl,1-.75*a);return w<WKU.sg+.55?1-wkIn(a,.3,.95)-(w>=WKU.sg?1:0):(.46-.26*wkIn(w,WKU.sh,WKU.sh+1.5)-.09*Math.sin((w-WKU.sh)*2.2)*wkIn(w,WKU.sh,WKU.sh+.5))*wkIn(w,WKU.sg+.55,WKU.sg+.85)},
   // when a window goes dark: from the houses beside his face up the hill, and last of all the castle. Now and then one flares up again
   WKL=(()=>{const H=LN.filter(o=>o.t<2).sort((a,b)=>(a.cr-b.cr)||Math.hypot(a.x-10.2,a.y+2)-Math.hypot(b.x-10.2,b.y+2));H.forEach((o,i)=>o.off=2.0*i/H.length+.12*(i*7%5)/5);return 1})(),
-  wkL=o=>{if(o.off===undefined)return 1-.55*wkIn(GA.vt,WKQ.dk+.4,WKQ.dk+2);const t=GA.vt-WKQ.dk-o.off;return t<0?1:t<.1?.35:t<.17&&o.n%5===0?.8:0},
-  wkN=()=>wkIn(GA.vt,WKQ.dk+.2,WKQ.ey-.1),
+  wkL=o=>{if(KK.on)return kkL(o);if(o.off===undefined)return 1-.55*wkIn(GA.vt,WKQ.dk+.4,WKQ.dk+2);const t=GA.vt-WKQ.dk-o.off;return t<0?1:t<.1?.35:t<.17&&o.n%5===0?.8:0},
+  wkN=()=>KK.on?KK.dk:wkIn(GA.vt,WKQ.dk+.2,WKQ.ey-.1),
   // the shudder of his nose as the smoke goes in; the sigh lifts all of him and lets him down again
   // how far he has lifted his head (HDU: as far as that goes at the snout; his neck stays where it is). It rises with the opening eye, higher with every breath he catches, and with the sneeze it comes down on the ground, all of its weight
-  HDU=.3,wkUpH=()=>{const t=GA.vt-WKQ.ey,w=wkU(),k=ease(clamp((t-.55)/1.0,0,1)),a=wkAh(),z=w-WKU.sg;if(w>0&&z>=0)return z<.1?lerp(3.1,-.5,(z/.1)**1.6):-.5*Math.exp(-z*4)*Math.cos(z*15);return k*(1+(w>0?2.1:1.25)*a+.05*a*Math.sin(GA.T*34))},
+  HDU=.3,wkUpH=()=>{if(KK.on)return KK.up;const t=GA.vt-WKQ.ey,w=wkU(),k=ease(clamp((t-.55)/1.0,0,1)),a=wkAh(),z=w-WKU.sg;if(w>0&&z>=0)return z<.1?lerp(3.1,-.5,(z/.1)**1.6):-.5*Math.exp(-z*4)*Math.cos(z*15);return k*(1+(w>0?2.1:1.25)*a+.05*a*Math.sin(GA.T*34))},
   wkHd=x=>GA.vt>WKQ.ey+.5?-HDU*wkUpH()*ease(clamp((x-5.2)/4.6,0,1)):0,
-  wkNose=x=>{const t=GA.vt-WKQ.sn,a=wkAh();let y=0;if(t>0&&t<.95)y=-.055*Math.max(0,Math.sin(t*TAU*2.1))*(1-t*.5);if(a>0)y-=.07*a+.03*a*Math.sin(GA.T*41);return y*clamp((x-10.7)/.8,0,1)},
+  wkNose=x=>{if(KK.on)return kkNs(x);const t=GA.vt-WKQ.sn,a=wkAh();let y=0;if(t>0&&t<.95)y=-.055*Math.max(0,Math.sin(t*TAU*2.1))*(1-t*.5);if(a>0)y-=.07*a+.03*a*Math.sin(GA.T*41);return y*clamp((x-10.7)/.8,0,1)},
   // the smoke: dark tufts that rise from the soup, and as long as he breathes in they go up his nose
   SMO=[],
   wkSmoke=dt=>{const k=wkB(),B=gBr();GA.smT=(GA.smT||0)+dt*(k>.05?4+9*k:0);while(GA.smT>1){GA.smT--;SMO.push({x:lerp(KRM[0]+.25,KRM[1]-.25,Math.random()),y:KRM[2]+.12,vx:rand(-.1,.1),vy:-rand(.45,.8),r:rand(.13,.24)*(.6+.4*k),t:0,T:rand(2.1,3.2),a:rand(0,6),k})}
@@ -62,7 +62,7 @@ const WKQ={cl:6.0,bk:6.7,sn:8.75,dk:9.7,ey:11.9,me:13.1},WKU={ld:.3,bt:1.25,ah:1
   lfSd=()=>Math.sign(13.4+pLag()-lfX())||-1,LDU=-.42,
   wkEnd=()=>{const H=wkHand().k,s=lfSd(),hx=lerp(.41,.7,H),hy=lerp(-.24,-.5,H);return[lfX()+LF.x+s*GSC*(hx+.42*Math.cos(LDU)+wkTug()),GLY-LF.h-CGF+GSC*(hy+.42*Math.sin(LDU))]},
   MTH=[.53,-.5],wkMth=a=>{const x=MTH[0]+.12,y=MTH[1],c=Math.cos(a),n=Math.sin(a);return[-.12+x*c-y*n,x*n+y*c]},
-  wkCook=(x0,x1,back)=>{const R=wkRat();if(!R||!!R.bk!==!!back)return;const z=RZ*.86,x=R.x+pLag(),y=KRM[2]+.06+(R.bk?0:krY(R.x))-R.y,T=GA.T;if(x<x0-1.5||x>x1+1.5)return;const wk=R.run?R.x*R.f*stepsPer({k:'rat',sc:z},2.6):0,
+  wkCook=(x0,x1,back)=>{if(KK.on)return kkCook(x0,x1,back);const R=wkRat();if(!R||!!R.bk!==!!back)return;const z=RZ*.86,x=R.x+pLag(),y=KRM[2]+.06+(R.bk?0:krY(R.x))-R.y,T=GA.T;if(x<x0-1.5||x>x1+1.5)return;const wk=R.run?R.x*R.f*stepsPer({k:'rat',sc:z},2.6):0,
       turn=a=>{if(a){g.translate(-.12,0);g.rotate(a);g.translate(.12,0)}},
       // the pan, the end of its handle between the teeth, its bowl half in the soup: what is under that is not seen
       soup=fn=>{const X=(KRM[0]+KRM[1])/2+pLag(),W=(KRM[1]-KRM[0])/2-.05,Y=KRM[2]+.1,c=new Path2D();c.moveTo(X-4,Y-4);c.lineTo(X+4,Y-4);c.lineTo(X+4,Y);c.lineTo(X+W,Y);c.ellipse(X,Y,W,.13,0,0,Math.PI);c.lineTo(X-4,Y);c.closePath();g.save();g.clip(c);fn();g.restore()},
@@ -73,7 +73,7 @@ const WKQ={cl:6.0,bk:6.7,sn:8.75,dk:9.7,ey:11.9,me:13.1},WKU={ld:.3,bt:1.25,ah:1
         if(R.pn)soup(()=>tf(x,y,z,()=>{g.scale(R.f,1);g.translate(WPN[0],WPN[1]-.03*R.px);g.rotate(WPN[2]+.13*R.px);g.translate(.74,.06);potR()}))}));put(L);sides_(L,[[.5,.7,.035,'!#ffb45e',.7]])},
   /* the eye. It lies right on the line of the shut lid that is painted (its middle WEY, half its width .37): the lid goes up from it, never down. Wet and dark, a ring of amber, and what it looks at is where the black is. s: how far open; gx, gy: where it looks (-1 to 1) */
   WEY=[9.5,-2.85],
-  wkGaze=()=>{const t=GA.vt,Q=WKQ,w=wkU(),X=WEY[0]+gLag(),tx=w>0?lfX():A.p.x,ty=w>0?-LF.h-.9:-.7,dx=tx-X,dy=ty-WEY[1],k=wkIn(t,Q.me,Q.me+.28),s=t<Q.me?[.55*wkIn(t,Q.ey+.8,Q.ey+.9)-.0,-.1]:[lerp(.55,clamp(dx/3.1,-1,1),k),lerp(-.1,clamp(dy/3.0,-.8,1),k)];return s},
+  wkGaze=()=>{if(KK.on)return KK.gz;const t=GA.vt,Q=WKQ,w=wkU(),X=WEY[0]+gLag(),tx=w>0?lfX():A.p.x,ty=w>0?-LF.h-.9:-.7,dx=tx-X,dy=ty-WEY[1],k=wkIn(t,Q.me,Q.me+.28),s=t<Q.me?[.55*wkIn(t,Q.ey+.8,Q.ey+.9)-.0,-.1]:[lerp(.55,clamp(dx/3.1,-1,1),k),lerp(-.1,clamp(dy/3.0,-.8,1),k)];return s},
   wkEye=()=>{const e=wkE();if(e<.02)return;const s=gLag(),B=gBr(),[x,y]=WEY,[gx,gy]=wkGaze(),h=.47*e,Y=vUp(x,y,B.b);g.save();g.translate(x+s,Y);g.rotate(.1);
     const L=[-.38,-.045,-.2,.045,.02,.075,.22,.05,.39,-.04],top=new Path2D();top.moveTo(L[0],L[1]);top.bezierCurveTo(-.26,-.05-h*1.05,.2,-.07-h*1.2,L[8],L[9]);top.bezierCurveTo(.2,.1,-.18,.12,L[0],L[1]);top.closePath();
     // the light of the fire in it: something that big is wet, and shines
@@ -96,7 +96,7 @@ const WKQ={cl:6.0,bk:6.7,sn:8.75,dk:9.7,ey:11.9,me:13.1},WKU={ld:.3,bt:1.25,ah:1
   wkMole=()=>own('wkm',[-.45,-.66,.42,.08],()=>{const h=.5,f='#8d6f60',q='#b4553f',N='#dccfb4',P=a=>a.map(v=>v*h);for(const x of[-.14,.22])cel(EL(x*h,.0,.15*h,.06*h),'#d99482',{sd:0,lw:.7});
     const b=SP(P([-.36,.01,-.42,-.34,-.32,-.68,-.06,-.84,.2,-.76,.36,-.62,.58,-.54,.44,-.42,.4,-.2,.36,.01]));cel(b,f,{sd:.03,lw:.95});g.save();g.clip(b);{const n=SP(P([-.6,.1,-.6,-.4,-.3,-.46,.02,-.4,.22,-.26,.42,-.2,.6,.1]));fl(n,N);g.save();g.clip(n);fl(EL(-.36*h,-.12*h,.2*h,.4*h),sh(N,.12));g.restore();stk(SO(P([-.6,-.4,-.3,-.46,.02,-.4,.22,-.26,.42,-.2])),.7)}g.restore();ink(b,.95);cel(CIR(.58*h,-.54*h,.1*h),'#e29384',{sd:.012,lw:.7});fl(CIR(.2*h,-.6*h,.045*h),EYEC);stk(SO(P([.27,-.41,.36,-.385,.45,-.42])),.6);
     const c=SP(P([.18,-.72,-.02,-1.0,-.26,-1.12,-.52,-1.0,-.66,-.74,-.54,-.78,-.4,-.86,-.32,-.62,-.06,-.72]),.7);cel(c,q,{sd:.025,lw:.9});cel(CIR(-.66*h,-.7*h,.09*h),'#e8dcc0',{sd:.01,lw:.7})}),
-  HPS=1.5,wkHelp=()=>{const v=GA.vt,Q=WKQ,t=v-Q.bk-.25;if(!(t>0)||v>Q.dk+1.1)return;/* he climbs up from behind the giant's paw, runs along it to the kettle, and when it goes dark he runs back and down again the same way */const cl=ease(clamp(t/.32,0,1))*(1-ease(clamp((v-Q.dk-.6)/.3,0,1))),run=clamp((t-.24)/.6,0,1),fw=clamp((v-Q.dk-.12)/.58,0,1),up=wkIn(v,Q.sn+.35,Q.sn+.55),k=run<1?ease(run):1-Math.pow(fw,1.4),X=lerp(10.62,11.36-.24*clamp((gLag()-pLag())*1.6,0,1),k)+gLag(),go=run<1||fw>0,st=go?.07*Math.abs(Math.sin(t*17)):.012*Math.sin(t*5),Y=lerp(-1.42,-1.14,clamp(k,0,1))+wkHd(9)-st*cl+1.15*(1-cl),f=fw>0||up>.5?-1:1,lit=v<Q.dk-.12?1:0,bl=v>Q.dk-.42&&v<Q.dk-.05?1:0,m=HPS,ll=clamp(1-Math.abs(up-.5)*2,0,1);
+  HPS=1.5,wkHelp=()=>{if(KK.on)return;const v=GA.vt,Q=WKQ,t=v-Q.bk-.25;if(!(t>0)||v>Q.dk+1.1)return;/* he climbs up from behind the giant's paw, runs along it to the kettle, and when it goes dark he runs back and down again the same way */const cl=ease(clamp(t/.32,0,1))*(1-ease(clamp((v-Q.dk-.6)/.3,0,1))),run=clamp((t-.24)/.6,0,1),fw=clamp((v-Q.dk-.12)/.58,0,1),up=wkIn(v,Q.sn+.35,Q.sn+.55),k=run<1?ease(run):1-Math.pow(fw,1.4),X=lerp(10.62,11.36-.24*clamp((gLag()-pLag())*1.6,0,1),k)+gLag(),go=run<1||fw>0,st=go?.07*Math.abs(Math.sin(t*17)):.012*Math.sin(t*5),Y=lerp(-1.42,-1.14,clamp(k,0,1))+wkHd(9)-st*cl+1.15*(1-cl),f=fw>0||up>.5?-1:1,lit=v<Q.dk-.12?1:0,bl=v>Q.dk-.42&&v<Q.dk-.05?1:0,m=HPS,ll=clamp(1-Math.abs(up-.5)*2,0,1);
     const lx=lerp(.3,.2,bl),ly=lerp(-.3,-.2,Math.max(up*.6,bl))-.03*Math.sin(t*3)*(1-up);
     if(lit)vGlow(X+lx*f*m,Y+(ly+.12)*m,.8,.8,.6*cl,'255,190,110');
     g.save();if(cl<1){const s=gLag(),c=new Path2D();[[7,-9],[7,-1.1],[9.4,-1.34],[10,-1.37],[10.5,-1.42],[10.9,-1.46],[11.2,-1.41],[11.34,-1.24],[13,-1.0],[13,-9]].forEach(([x,y],i)=>i?c.lineTo(x+s,y+wkHd(9)):c.moveTo(x+s,y));c.closePath();g.clip(c)}put(tone(HXf(lerp(1,0,wkN())>.5?'#d2aa92':'#a88478'),0,()=>onto('hp',X-1,Y-1.15,X+1,Y+.4,()=>tf(X,Y,m,()=>{g.scale(f*(1-.75*ll),1);g.rotate(go?.12:-.24*up*(1-bl)+.1*bl+(up<.5?.05*Math.sin(t*4):0));

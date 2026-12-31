@@ -11,10 +11,12 @@ const OFF=[],HID=[],UPS={on:0,q:0,sb:null},
   /* the talk in the lift house: k the lift man, m the miner. He comes up with the cook's ladle in his hand (7_wake.js), knows by now what it is for, and hears why he can't simply ride down again: what one nod of the giant has done to the shaft.
      This is what the whole game is about, so it says three things and no more: what he wants, why, and how */
   UPW=[['k',"The bell from the very bottom! They closed that mine years ago. What's that in your hand?"],['m',"The ladle of a giant's cook! He only sleeps while his soup is good. One sneeze, and the shaft fell in!"],['k','So THAT is why they closed it! If he ever gets up, our street is next. That cook needs its ladle.'],['k','Dig the way free, and my lift comes down after you, with turnips for the pot.']],
-  upGo=()=>{if(UPS.on)return;UPS.on=1;for(const f of OFF)f();galPads(0);A=null;LO=Object.assign({},ENL);
+  // everything the opening has changed goes back to what it was
+  giveBack=()=>{UPS.on=1;for(const f of OFF)f();galPads(0);A=null;LO=Object.assign({},ENL);
     [warhammer,pickaxe,ratHead,aHits,playerLook,shadowE,blowPose]=ENG;for(const f of TNO)f();for(const k in SV)delete SV[k];Object.assign(SV,ENV);if(UPS.sb)SB=UPS.sb;
     for(const O of[KEEP,POOL])for(const k in O){O[k].width=O[k].height=1;delete O[k]}for(const k in PICT)letGo(k);if(WRK.w)WRK.w.terminate();WRK.w=null;if(GH.c)GH.c.width=1;for(const k of['edge','vs','fkeep'])if(GA[k]){GA[k].width=1;GA[k]=null}
-    for(const[e,c,q]of HID){e.style.cssText=c;if(q===undefined)delete e.dataset.dc;else e.dataset.dc=q}$('mv')._t=null;window.OPENING=0;g=cx0;K=ENK;if(low_dpr)dprCap=Math.min(dprCap,2);
+    for(const[e,c,q]of HID){e.style.cssText=c;if(q===undefined)delete e.dataset.dc;else e.dataset.dc=q}$('mv')._t=null;window.OPENING=0;g=cx0;K=ENK;if(low_dpr)dprCap=Math.min(dprCap,2)},
+  upGo=()=>{if(UPS.on)return;giveBack();
     start({});if(window.V3GAME)try{localStorage.removeItem('deepshift-world-opening')}catch(e){}goUp(1);room.hi='';room.say='';M.ldl=1;room.tk={L:UPW,i:-1,u:0,w:0,me:'',mt:0,D:[]};room.hen=.001;setTimeout(prebuild,900);
     // it is dark up to the first picture of the game, and what stands at the top comes in with the light
     g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#180e08';g.fillRect(0,0,cv.width,cv.height);g.restore();for(const h of[$('hud'),$('back')]){const c=h.style.cssText;h.style.transition='none';h.style.opacity=0;setTimeout(()=>{h.style.transition='opacity .35s';h.style.opacity=1;setTimeout(()=>{h.style.cssText=c},450)},180)}

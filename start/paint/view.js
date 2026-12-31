@@ -218,7 +218,8 @@ W.pic('view_far',{w:19,h:H,u:60},()=>{g.translate(1.2,0);const on=fn=>{g.save();
   // where the far windows are: the game lights them itself
   console.log('W1EYES '+JSON.stringify(EY.map(a=>a.map(v=>+v.toFixed(3)))))});
 // the kettle under his nose, as big as a house, on three stones; beside it the scaffold for whoever stirs. The fire, the steam and the cook are drawn live
-W.pic('view_pot',{w:4.4,h:4.6,u:75},()=>{const T=fn=>()=>{g.translate(-11.6,3.8);fn()};
+// (kit_p: the very same kettle when the soup has gone out through the roof: nothing in it but black iron)
+for(const bare of[0,1])W.pic(bare?'kit_p':'view_pot',{w:4.4,h:4.6,u:75},()=>{const T=fn=>()=>{g.translate(-11.6,3.8);fn()};
   const L=W.layer(T(()=>{const c='#5a5058';
     // the scaffold: two posts, boards, a ladder
     [[14.55,.8,14.62,-1.5],[15.35,.8,15.28,-1.5]].forEach(q=>plank(...q,.085,'#7d5a3e',{sd:.02,lw:.8}));plank(14.58,-.1,15.3,-.75,.05,'#74523a',{sd:.015,lw:.7});W.deck(14.35,15.45,-1.36,4,{br:[]});W.ladder(15.0,-1.36,.8,.2,6,0);
@@ -230,9 +231,9 @@ W.pic('view_pot',{w:4.4,h:4.6,u:75},()=>{const T=fn=>()=>{g.translate(-11.6,3.8)
     g.save();g.clip(b);stk(SO([12.2,-1.02,12.8,-.88,13.4,-.85,14.0,-.88,14.6,-1.02]),.7,'#37323a');fl(SP([12.62,-1.2,12.75,-1.25,12.7,-.7,12.86,-.3,12.72,-.36,12.56,-.72]),rgba('#a7a0a0',.55));g.restore();
     {const q=RPB([13.55,-.72,14.0,-.7,13.98,-.34,13.56,-.36],.03,.02,5);cel(q,'#6d5f5a',{sd:.03,lw:.85});[[13.62,-.66],[13.93,-.65],[13.92,-.41],[13.63,-.42]].forEach(([x,y])=>fl(CIR(x,y,.022),'#3b2f2e'))}
     // the rim, the soup in it and what swims there
-    const rim=EL(13.38,-1.46,1.06,.2);cel(rim,'#6a636a',{sd:.05,lw:1.1});const so=EL(13.38,-1.47,.9,.135);cel(so,'#c88a48',{sd:0,lw:.85});g.save();g.clip(so);fl(EL(13.3,-1.41,.7,.07),'#dca458');g.restore();ink(so,.85);
+    const rim=EL(13.38,-1.46,1.06,.2);cel(rim,'#6a636a',{sd:.05,lw:1.1});const so=EL(13.38,-1.47,.9,.135);if(bare){fl(so,'#2b2329');g.save();g.clip(so);fl(EL(13.38,-1.29,.96,.2),'#3b3036');/* what has burnt on */for(const[x,y,w,h,c]of[[12.86,-1.42,.2,.05,'#1b1417'],[13.3,-1.38,.34,.045,'#1f1719'],[13.86,-1.43,.22,.05,'#1b1417']])fl(EL(x,y,w,h),c);g.restore();ink(so,.85)}else{cel(so,'#c88a48',{sd:0,lw:.85});g.save();g.clip(so);fl(EL(13.3,-1.41,.7,.07),'#dca458');g.restore();ink(so,.85)}
     // two turnips swim in it, the leaves still on
-    [[13.0,-1.47,.15,-.35],[13.74,-1.44,.17,.3]].forEach(([x,y,z,a])=>{g.save();g.beginPath();g.rect(x-1,y-2,2,2.035);g.clip();g.translate(x,y);g.rotate(a);[[-.09,-.36,-.16],[.0,-.42,.0],[.1,-.35,.17]].forEach(([u,v,w])=>{const p=SP([-.012,-z*.8,u-.05,v*.75,u+w*.2,v,u+.05,v*.72,.014,-z*.8],.7);cel(p,'#7d8f4e',{sd:.02,lw:.65})});const t=EL(0,-z*.2,z,z*.92);cel(t,'#efe2d0',{sd:.03,lw:.85});g.save();g.clip(t);fl(EL(0,-z*.85,z*1.05,z*.62),'#a8648c');g.restore();ink(t,.85);g.restore()});
+    if(!bare)[[13.0,-1.47,.15,-.35],[13.74,-1.44,.17,.3]].forEach(([x,y,z,a])=>{g.save();g.beginPath();g.rect(x-1,y-2,2,2.035);g.clip();g.translate(x,y);g.rotate(a);[[-.09,-.36,-.16],[.0,-.42,.0],[.1,-.35,.17]].forEach(([u,v,w])=>{const p=SP([-.012,-z*.8,u-.05,v*.75,u+w*.2,v,u+.05,v*.72,.014,-z*.8],.7);cel(p,'#7d8f4e',{sd:.02,lw:.65})});const t=EL(0,-z*.2,z,z*.92);cel(t,'#efe2d0',{sd:.03,lw:.85});g.save();g.clip(t);fl(EL(0,-z*.85,z*1.05,z*.62),'#a8648c');g.restore();ink(t,.85);g.restore()});
     [12.36,14.4].forEach((x,i)=>{const e=new Path2D();e.arc(x+(i?.1:-.1),-1.12,.14,0,TAU);g.lineWidth=.05+OLW/K*2;g.strokeStyle=OUT;g.stroke(e);g.lineWidth=.05;g.strokeStyle='#8a8288';g.stroke(e)})}));
   W.lit(L,'#6a5a66',[[13.38-11.6,4.25,1.9,'#ff8f3c',1.25],[13.38-11.6,3.7,3.0,'#c8683a',.5],[13.4-11.6,2.1,1.4,'#ffc27a',.55]]);W.rim(L,0,1,.06,'#ff9f4e',.85);W.rim(L,-1,.2,.03,'#ffc07a',.4);W.put(L)});
 W.pic('view_look',{...B,u:75},()=>{const im=W.img||{};['view_far','view_mid'].forEach(n=>im[n]&&g.drawImage(im[n],0,0,15,H));on(()=>{const p=RPB([-1,0,16,-.02,16,1.2,-1,1.2],.05,.02,3);fl(p,'#2a1a16')})});
