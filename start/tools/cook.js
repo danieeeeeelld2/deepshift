@@ -54,7 +54,7 @@ const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[
       {const x=await X('P.x');await hold(-1);await w(700);await off(-1);await w(150);say(await X('P.x')<x-.6,name,'and every press is the game\'s again',(await X('P.x')-x).toFixed(2));await w(300);const y=await X('P.x');await w(500);say(await X('P.x')===y,name,'he stands when it is let go')}
       say(!await X('__say.some(s=>/Off to the Forge|Next up/.test(s))'),name,'nobody sends him anywhere yet');
       // floor 10 again
-      await X('M.said={};tMine(10);P.x=F.gate.x-1;P.face=1;1');await w(2600);say(await X('!!CR&&CR.w.sup===10&&CR.m.length===2&&CR.m.every(m=>m.zz)'),name,'floor 10: a mole and a rat lie there and sleep');say(await till('__say.some(s=>/He sleeps/.test(s))',4),name,'"Shh! He sleeps."');await w(500);
+      await X('M.said={};tMine(10);P.x=F.gate.x-1;P.face=1;1');await w(2600);say(await X('!!CR&&CR.w.sup===10&&CR.m.length===2&&CR.m.every(m=>m.zz)'),name,'floor 10: a mole and a rat lie there and sleep');say(await till('__say.some(s=>/all in hand/.test(s))',4),name,'"Shh! They have it all in hand."');await w(500);
       say(!await box('#panel [data-a=buyfl]')&&!!await box('#panel [data-a=ladup]'),name,'the button leads up and nowhere else');if(!touch){await p.keyboard.press('ArrowDown');await w(900);say(await X('F.D===10&&!TRP'),name,'nor does the key')}
       await press('#panel [data-a=ladup]');say(await till('F.D===9&&!TRP',10),name,'and up he goes');
       const ls=await p.evaluate(()=>Object.keys(localStorage));say(!ls.length,name,'nothing is written into the browser',ls.join(' '));
