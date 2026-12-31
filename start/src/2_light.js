@@ -6,7 +6,9 @@ let u=108,X0=0,Y0=0;const V={nm:'t',cx:-.42,top:4.1};
 function fit(){const wide=SW/SH>.58;u=wide?clamp(Math.max(SH/6.6,SW/16.4),46,200):Math.min(SW/3.6,SH/6.9);V.nm=wide?'w':'t';V.cx=wide?-.45:-.53;V.top=wide?SH/u*.62:SH/u*.53;V.deep=wide?V.top-2.15:V.top-2.05;const sz=SW+'x'+SH;for(const k in POOL)POOL[k].width=POOL[k].height=1,delete POOL[k];for(const k in KEEP){if(KEEP[k].pic){if(fit.sz!==sz)KEEP[k].old=1}else{KEEP[k].width=1;delete KEEP[k]}}fit.sz=sz;want();if(S.st==='gal')galFit()}
 /* The big pictures. A worker fetches and unpacks them, so that nothing here ever waits for one (to unpack a big one takes as long as three or four pictures of the game: the opening stood still for a moment whenever a new place came), and hands over a finished bitmap.
    Where a phone can't do that they come the plain way. What a scene needs next comes first and is unpacked; what comes later is only fetched (want). What has been used is let go again (letGo) */
-const PICT={},KEEP={},imW=im=>im.naturalWidth||im.width,urlP=n=>new URL('../start/art/'+n+'.webp?v='+VER,document.baseURI).href,
+const PICT={},KEEP={},imW=im=>im.naturalWidth||im.width,urlP=n=>window.OPB&&OPB[n]||new URL('../start/art/'+n+'.webp?v='+VER,document.baseURI).href,/* OPB: what the game has already fetched for the way down into the kitchen */
+  // what has to be there before he climbs down to the cook: the cave, and the garden of the morning after (*: t upright, w sideways; read by opLoad in v2)
+  KITP='gal_w gal_g kit_f heap_a heap_b view_mid view_far kit_p sky_*_1 land_*_1 tree_1 pick_1',
   plainP=(n,a)=>{const im=new Image(),done=()=>{a.im=im;a.ok=1};im.onload=()=>{im.decode?im.decode().then(done,done):done()};im.onerror=()=>{setTimeout(()=>{if(PICT[n]===a)delete PICT[n]},900)};im.src=urlP(n)},
   WRK={w:null,ok:0,off(){if(WRK.w)WRK.w.terminate();WRK.w=null;for(const n in PICT)if(!PICT[n].ok)plainP(n,PICT[n])}},
   letGo=n=>{const a=PICT[n];if(!a)return;delete PICT[n];if(a.im){if(a.im.close)a.im.close();else a.im.src=''}},

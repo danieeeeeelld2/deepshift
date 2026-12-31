@@ -74,7 +74,7 @@ const hurry=()=>{const n=S.n+1;if(S.way.startsWith('stool')){ME.dang=ME.ko=ME.fl
 
 /* ---- a touch ---- */
 const stuck=()=>S.st==='tower'&&S.hits>2;
-const down=(id,x,y)=>{if(S.st==='gal')return galDown(id,x,y);if(S.st==='home')return mrTap();FI.add(id);FT0=S.T;S.touches++;const s=S.st;if(S.film>.6)return;
+const down=(id,x,y)=>{if(S.st==='gal')return galDown(id,x,y);if(S.st==='home'||MRN.on&&S.st==='in'/* (the post sits: there is nothing left to strike) */)return mrTap();FI.add(id);FT0=S.T;S.touches++;const s=S.st;if(S.film>.6)return;
   if(s==='look'||s==='knock'){if(s==='knock'||S.t>.75)fist();return}
   if(s==='hush'){if(S.t>.2&&S.bk<0){S.bk=.13;ME.hit=.2;ME.hT=.2;ME.a0=ME.ar}return}
   // while he falls a touch moves things on: what one has to look at goes by faster, and whoever has seen it all before is down at once
@@ -114,7 +114,7 @@ const step=dt=>{S.T+=dt;if(S.hs>0){S.hs-=dt;return}S.d=dt;S.t+=dt;if(S.st==='fal
   if(!BL&&(S.st==='drive'||S.st==='tower'||S.st==='in'))fall(dt);
   ME.gd=ME.y===0?ME.gd+dt:0;if(BL&&BL.hit&&BL.next&&BL.t>.06&&(!BL.hi||ME.gd>.035)&&!stuck())strike(0);
   // he holds a blow back: further and further
-  if(held&&!stuck()&&S.T-FT0>.24&&(!BL||BL.hit&&BL.t>.12)&&(S.st==='drive'||S.st==='tower'||S.st==='in')&&S.film<.3){if(BL)BL=null;if(!CH)CH=.001;CH+=dt;ME.rdy=.4;S.t=S.st==='in'?Math.min(S.t,.3):S.t;const k=clamp((CH-.12)/.62,0,1);to(ME,'coil',ease(k),18);/* he presses himself down like a spring: his cap goes over his brow, the ground gives under him, crumbs jump */if(ME.y===0){ME.sq=Math.max(ME.sq,.085*ease(k));if(Math.floor(CH/.17)!==Math.floor((CH-dt)/.17)&&k>.1){crumbs(ME.x,.12,2+(k*3|0),.45+.55*k);if(k>.6)dustAt(ME.x,2,.45);sfx('crp',.12+.16*k,.9+.5*k)}}if(k>=1){ME.shk=1;PO.lv+=rand(-1.6,1.6)*(S.st==='tower'?.8:.5)}}else{if(S.st!=='great')ME.shk=0;if(!BL&&S.st!=='great')to(ME,'coil',0,14);if(!held)CH=0}
+  if(held&&!stuck()&&S.T-FT0>.24&&(!BL||BL.hit&&BL.t>.12)&&(S.st==='drive'||S.st==='tower'||S.st==='in'&&!MRN.on)&&S.film<.3){if(BL)BL=null;if(!CH)CH=.001;CH+=dt;ME.rdy=.4;S.t=S.st==='in'?Math.min(S.t,.3):S.t;const k=clamp((CH-.12)/.62,0,1);to(ME,'coil',ease(k),18);/* he presses himself down like a spring: his cap goes over his brow, the ground gives under him, crumbs jump */if(ME.y===0){ME.sq=Math.max(ME.sq,.085*ease(k));if(Math.floor(CH/.17)!==Math.floor((CH-dt)/.17)&&k>.1){crumbs(ME.x,.12,2+(k*3|0),.45+.55*k);if(k>.6)dustAt(ME.x,2,.45);sfx('crp',.12+.16*k,.9+.5*k)}}if(k>=1){ME.shk=1;PO.lv+=rand(-1.6,1.6)*(S.st==='tower'?.8:.5)}}else{if(S.st!=='great')ME.shk=0;if(!BL&&S.st!=='great')to(ME,'coil',0,14);if(!held||MRN.on&&S.st==='in')CH=0}
   {const l=low()||S.st==='great'&&S.t>.7;to(S,'cx',MRN.on&&MRN.cx!==undefined?MRN.cx:l?.5:S.st==='back'&&S.way.startsWith('stool')?.24:-.16*ME.coil,l?2.2:S.st==='back'?5:8)}to(S,'up',S.st==='tower'?.35:S.st==='great'&&S.t<.62?.8:S.st==='bonk'?S.t<1.68?1.55:.2:0,S.st==='bonk'?(S.t<1.68?13:6):S.st==='great'?7:4);
   ME.sq*=Math.exp(-dt*12);if(!low())to(ME,'ln',0,6);const Q=PARTS[S.st];if(Q)Q(dt);
   if(ME.blk>0)ME.blk-=dt;
@@ -129,6 +129,8 @@ const step=dt=>{S.T+=dt;if(S.hs>0){S.hs-=dt;return}S.d=dt;S.t+=dt;if(S.st==='fal
 const turn=(f,T)=>{if(ME.face!==f&&!ME.trn){ME.trn={t:0,T:T||.24,p:.05,from:ME.face,to:f,h0:ME.hd,l0:ME.ln,P0:ME.P.slice()}}};
 const PARTS={
   drive(dt){if(BL||CH)return void(S.idle=0);S.idle=(S.idle||0)+dt;ME.st=PO.h>1.25&&S.t<1.1||S.t<.4&&S.n?'wide':'open';const hi=PO.h>1.2;to(ME,'hd',hi?-.12:0,8);ME.lk=hi?[.5,-.9]:S.idle>1&&S.idle%5<3?[.6,.3]:null;
+    // (in the morning after he does it himself, if nobody else does: he knows by now how it goes)
+    if(MRN.on&&S.idle>2.6&&S.film<.3)return strike(0);
     // he waits and never strikes by himself; the post does: a finger higher, and he looks at it sideways
     if(!MRN.on/* (nobody is down there any more) */&&!S.way&&S.idle>3.2&&(S.fin||0)<3&&PO.to<GR[S.n]+.16){S.idle=.6;S.fin=(S.fin||0)+1;PO.to+=.055;sfx('crp',.45);crumbs(0,.1,3,.5);PO.lv+=1;HN.N=[-.04,-.02,-.2];HN.still=1.2}},
   in(dt){const t=S.t;if(S.way==='pickets'){// he looks from one to the other and doesn't believe it

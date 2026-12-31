@@ -12,7 +12,9 @@ const tick=dt=>{const h=Math.min(4,S.day|0),ok=S.st==='fall'?titleOk():S.st==='g
 reset();
 const pd=e=>{e.preventDefault();e.stopPropagation();sndOn();down(e.pointerId,e.clientX,e.clientY)},pu=e=>{e.stopPropagation();sndOn();lift(e.pointerId)};
 on_(window,'pointerdown',pd,true);on_(window,'pointerup',pu,true);on_(window,'pointermove',e=>{if(S.st==='gal'){e.preventDefault();galMove(e.pointerId,e.clientX,e.clientY)}},true);on_(window,'pointercancel',e=>{e.stopPropagation();drop(e.pointerId)},true);on_(window,'contextmenu',e=>e.preventDefault(),true);
-on_(window,'keydown',e=>{if(S.st==='gal'){sndOn();if(galKey(e,1))e.preventDefault();return}if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();if(!e.repeat){sndOn();down('k')}}},true);on_(window,'keyup',e=>{if(S.st==='gal'){galKey(e,0);return}if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown')lift('k')},true);on_(window,'blur',()=>{if(S.st==='gal')galOff();for(const q of [...FI])drop(q)});
+// the keys that strike: the same as in the game, too
+const hitK=e=>e.key===' '||e.key==='Enter'||e.key==='ArrowDown'||AK[e.code]==='strike';
+on_(window,'keydown',e=>{if(S.st==='gal'){sndOn();if(galKey(e,1))e.preventDefault();return}if(hitK(e)){e.preventDefault();if(!e.repeat){sndOn();down('k')}}},true);on_(window,'keyup',e=>{if(S.st==='gal'){galKey(e,0);return}if(hitK(e))lift('k')},true);on_(window,'blur',()=>{if(S.st==='gal')galOff();for(const q of [...FI])drop(q)});
 on_(window,'resize',size);size();ONLYF();
 window.__op={GA,GH,S,PO,ME,HN,KN,PLE,AP,CAP,FP,BITS,PICT,KEEP,V,GR,down,lift,step,draw,tick,go,reset,want,hour,get u(){return u},get BL(){return BL},get CH(){return CH},X:c=>eval(c)};
 requestAnimationFrame(t=>{lastT=t;loop_(t)});

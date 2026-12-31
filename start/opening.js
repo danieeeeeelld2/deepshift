@@ -159,7 +159,9 @@ let u=108,X0=0,Y0=0;const V={nm:'t',cx:-.42,top:4.1};
 function fit(){const wide=SW/SH>.58;u=wide?clamp(Math.max(SH/6.6,SW/16.4),46,200):Math.min(SW/3.6,SH/6.9);V.nm=wide?'w':'t';V.cx=wide?-.45:-.53;V.top=wide?SH/u*.62:SH/u*.53;V.deep=wide?V.top-2.15:V.top-2.05;const sz=SW+'x'+SH;for(const k in POOL)POOL[k].width=POOL[k].height=1,delete POOL[k];for(const k in KEEP){if(KEEP[k].pic){if(fit.sz!==sz)KEEP[k].old=1}else{KEEP[k].width=1;delete KEEP[k]}}fit.sz=sz;want();if(S.st==='gal')galFit()}
 /* The big pictures. A worker fetches and unpacks them, so that nothing here ever waits for one (to unpack a big one takes as long as three or four pictures of the game: the opening stood still for a moment whenever a new place came), and hands over a finished bitmap.
    Where a phone can't do that they come the plain way. What a scene needs next comes first and is unpacked; what comes later is only fetched (want). What has been used is let go again (letGo) */
-const PICT={},KEEP={},imW=im=>im.naturalWidth||im.width,urlP=n=>new URL('../start/art/'+n+'.webp?v='+VER,document.baseURI).href,
+const PICT={},KEEP={},imW=im=>im.naturalWidth||im.width,urlP=n=>window.OPB&&OPB[n]||new URL('../start/art/'+n+'.webp?v='+VER,document.baseURI).href,/* OPB: what the game has already fetched for the way down into the kitchen */
+  // what has to be there before he climbs down to the cook: the cave, and the garden of the morning after (*: t upright, w sideways; read by opLoad in v2)
+  KITP='gal_w gal_g kit_f heap_a heap_b view_mid view_far kit_p sky_*_1 land_*_1 tree_1 pick_1',
   plainP=(n,a)=>{const im=new Image(),done=()=>{a.im=im;a.ok=1};im.onload=()=>{im.decode?im.decode().then(done,done):done()};im.onerror=()=>{setTimeout(()=>{if(PICT[n]===a)delete PICT[n]},900)};im.src=urlP(n)},
   WRK={w:null,ok:0,off(){if(WRK.w)WRK.w.terminate();WRK.w=null;for(const n in PICT)if(!PICT[n].ok)plainP(n,PICT[n])}},
   letGo=n=>{const a=PICT[n];if(!a)return;delete PICT[n];if(a.im){if(a.im.close)a.im.close();else a.im.src=''}},
@@ -308,7 +310,7 @@ const hurry=()=>{const n=S.n+1;if(S.way.startsWith('stool')){ME.dang=ME.ko=ME.fl
 
 /* ---- a touch ---- */
 const stuck=()=>S.st==='tower'&&S.hits>2;
-const down=(id,x,y)=>{if(S.st==='gal')return galDown(id,x,y);if(S.st==='home')return mrTap();FI.add(id);FT0=S.T;S.touches++;const s=S.st;if(S.film>.6)return;
+const down=(id,x,y)=>{if(S.st==='gal')return galDown(id,x,y);if(S.st==='home'||MRN.on&&S.st==='in'/* (the post sits: there is nothing left to strike) */)return mrTap();FI.add(id);FT0=S.T;S.touches++;const s=S.st;if(S.film>.6)return;
   if(s==='look'||s==='knock'){if(s==='knock'||S.t>.75)fist();return}
   if(s==='hush'){if(S.t>.2&&S.bk<0){S.bk=.13;ME.hit=.2;ME.hT=.2;ME.a0=ME.ar}return}
   // while he falls a touch moves things on: what one has to look at goes by faster, and whoever has seen it all before is down at once
@@ -348,7 +350,7 @@ const step=dt=>{S.T+=dt;if(S.hs>0){S.hs-=dt;return}S.d=dt;S.t+=dt;if(S.st==='fal
   if(!BL&&(S.st==='drive'||S.st==='tower'||S.st==='in'))fall(dt);
   ME.gd=ME.y===0?ME.gd+dt:0;if(BL&&BL.hit&&BL.next&&BL.t>.06&&(!BL.hi||ME.gd>.035)&&!stuck())strike(0);
   // he holds a blow back: further and further
-  if(held&&!stuck()&&S.T-FT0>.24&&(!BL||BL.hit&&BL.t>.12)&&(S.st==='drive'||S.st==='tower'||S.st==='in')&&S.film<.3){if(BL)BL=null;if(!CH)CH=.001;CH+=dt;ME.rdy=.4;S.t=S.st==='in'?Math.min(S.t,.3):S.t;const k=clamp((CH-.12)/.62,0,1);to(ME,'coil',ease(k),18);/* he presses himself down like a spring: his cap goes over his brow, the ground gives under him, crumbs jump */if(ME.y===0){ME.sq=Math.max(ME.sq,.085*ease(k));if(Math.floor(CH/.17)!==Math.floor((CH-dt)/.17)&&k>.1){crumbs(ME.x,.12,2+(k*3|0),.45+.55*k);if(k>.6)dustAt(ME.x,2,.45);sfx('crp',.12+.16*k,.9+.5*k)}}if(k>=1){ME.shk=1;PO.lv+=rand(-1.6,1.6)*(S.st==='tower'?.8:.5)}}else{if(S.st!=='great')ME.shk=0;if(!BL&&S.st!=='great')to(ME,'coil',0,14);if(!held)CH=0}
+  if(held&&!stuck()&&S.T-FT0>.24&&(!BL||BL.hit&&BL.t>.12)&&(S.st==='drive'||S.st==='tower'||S.st==='in'&&!MRN.on)&&S.film<.3){if(BL)BL=null;if(!CH)CH=.001;CH+=dt;ME.rdy=.4;S.t=S.st==='in'?Math.min(S.t,.3):S.t;const k=clamp((CH-.12)/.62,0,1);to(ME,'coil',ease(k),18);/* he presses himself down like a spring: his cap goes over his brow, the ground gives under him, crumbs jump */if(ME.y===0){ME.sq=Math.max(ME.sq,.085*ease(k));if(Math.floor(CH/.17)!==Math.floor((CH-dt)/.17)&&k>.1){crumbs(ME.x,.12,2+(k*3|0),.45+.55*k);if(k>.6)dustAt(ME.x,2,.45);sfx('crp',.12+.16*k,.9+.5*k)}}if(k>=1){ME.shk=1;PO.lv+=rand(-1.6,1.6)*(S.st==='tower'?.8:.5)}}else{if(S.st!=='great')ME.shk=0;if(!BL&&S.st!=='great')to(ME,'coil',0,14);if(!held||MRN.on&&S.st==='in')CH=0}
   {const l=low()||S.st==='great'&&S.t>.7;to(S,'cx',MRN.on&&MRN.cx!==undefined?MRN.cx:l?.5:S.st==='back'&&S.way.startsWith('stool')?.24:-.16*ME.coil,l?2.2:S.st==='back'?5:8)}to(S,'up',S.st==='tower'?.35:S.st==='great'&&S.t<.62?.8:S.st==='bonk'?S.t<1.68?1.55:.2:0,S.st==='bonk'?(S.t<1.68?13:6):S.st==='great'?7:4);
   ME.sq*=Math.exp(-dt*12);if(!low())to(ME,'ln',0,6);const Q=PARTS[S.st];if(Q)Q(dt);
   if(ME.blk>0)ME.blk-=dt;
@@ -363,6 +365,8 @@ const step=dt=>{S.T+=dt;if(S.hs>0){S.hs-=dt;return}S.d=dt;S.t+=dt;if(S.st==='fal
 const turn=(f,T)=>{if(ME.face!==f&&!ME.trn){ME.trn={t:0,T:T||.24,p:.05,from:ME.face,to:f,h0:ME.hd,l0:ME.ln,P0:ME.P.slice()}}};
 const PARTS={
   drive(dt){if(BL||CH)return void(S.idle=0);S.idle=(S.idle||0)+dt;ME.st=PO.h>1.25&&S.t<1.1||S.t<.4&&S.n?'wide':'open';const hi=PO.h>1.2;to(ME,'hd',hi?-.12:0,8);ME.lk=hi?[.5,-.9]:S.idle>1&&S.idle%5<3?[.6,.3]:null;
+    // (in the morning after he does it himself, if nobody else does: he knows by now how it goes)
+    if(MRN.on&&S.idle>2.6&&S.film<.3)return strike(0);
     // he waits and never strikes by himself; the post does: a finger higher, and he looks at it sideways
     if(!MRN.on/* (nobody is down there any more) */&&!S.way&&S.idle>3.2&&(S.fin||0)<3&&PO.to<GR[S.n]+.16){S.idle=.6;S.fin=(S.fin||0)+1;PO.to+=.055;sfx('crp',.45);crumbs(0,.1,3,.5);PO.lv+=1;HN.N=[-.04,-.02,-.2];HN.still=1.2}},
   in(dt){const t=S.t;if(S.way==='pickets'){// he looks from one to the other and doesn't believe it
@@ -1344,14 +1348,14 @@ y the longest yawn there ever was, and he sleeps
 There is one round button and nothing one could do wrong. All of it is drawn by the opening itself (7_view.js, 7_wake.js ask KK.on and take the numbers from here); the game rests meanwhile and gets its things back in kkEnd ---- */
 const KLX=16.05,KCX=14.5,KMX=15.62,KMT=15.3,// where the ladder stands, the crate comes to rest, and he does his work
   KKI=(a,b)=>wkIn(KK.t,a,b),KWD=[.05,.32,.68,1.15,1.8,2.7],kkTo=(k,v,r,dt)=>{KK[k]+=(v-KK[k])*(1-Math.exp(-dt*r))},
-  // so much each turnip still has to do; what lies in the crate, the fat one on top
-  KTN=7,
+  // so many turnips there are to throw: just what lies in the crate (a fat one takes the room of three)
+  KTN=()=>KK.cr.length,
   kkTu=k=>Math.max(0,GNP.findIndex(q=>q[1]===k)),
-  kkNew=()=>Object.assign(KK,{on:0,wm:0,p:'load',t:0,T:0,bk:.4,st:.02,sc:0,wl:0,up:0,sx:0,sn:0,ey:0,gz:[.5,.6],dk:.92,li:0,yw:0,hs:1,gl:1.45,pl:.22,n:0,q:0,thr:null,fly:[],spl:[],dr:[],say:null,m:0,lm:0,sh:-9,dn:0,hd_:null,w:0,wd:undefined,wi:1,wk:0,cz:1,cy:0,lp:[],sp:0,su:undefined,bf:undefined,zt:0,s:0,fin:0,up_:0,pw:0,cr:M.crk&&M.crk[0]?M.crk[0].slice():[0,3,4,1,0,4,3],x:KLX,f:-1,h:0,wt:0,c:{x:0,y:0,on:0}}),
+  kkNew=()=>Object.assign(KK,{on:0,wm:0,p:'load',t:0,T:0,bk:.4,st:.02,sc:0,wl:0,up:0,sx:0,sn:0,ey:0,gz:[.5,.6],dk:.92,li:0,yw:0,hs:1,gl:1.45,pl:.22,n:0,q:0,thr:null,fly:[],spl:[],dr:[],say:null,m:0,lm:0,sh:-9,dn:0,hd_:null,w:0,wd:undefined,wi:1,wk:0,cz:1,cy:0,lp:[],sp:0,su:undefined,bf:undefined,zt:0,s:0,fin:0,up_:0,pw:0,cr:M.crd?crtK(0).slice():[0,3,1,4]/* (the same that stood up there beside the hole) */,x:KLX,f:-1,h:0,wt:0,c:{x:0,y:0,on:0}}),
   // the cave as it was left on the first day: the wall comes down once more, unseen and unheard, so that every stone lies where that fall has put it
   kkBoot=()=>{kkNew();S.st='gal';S.film=1;S.day=4;galFit();want()},
   kkWarm=()=>{const h=snd,p=galPads;snd=()=>{};KK.wm=1;try{galNew();galGo(0);let n=0;while(!(GA.ph==='v'&&GA.vt>.5)&&n++<3000)galStep(1/60)}finally{snd=h;KK.wm=0}
-    galPads(0);galOff();clearTimeout(GA.pdT);S.sh=S.sx=S.sy=0;const G=GA;GCH.length=FSA.length=MOT.length=GPI.length=BITS.length=DUS.length=GST.length=SMO.length=GUS.length=0;Object.assign(G,{vt:60,t:0,T:60,lkk:1,fl:1,bk:0,near:0,lad:null,ldb:null,ql:9,dz:0,set:0,hsh:0,bT:3,br:4,gw:0,look:null,hp:0,mb:0,bg:0});LF.ph='x';LF.k=0;/* (nothing of it lies where the ladder and the cook's scaffold stand) */HEAP.S.forEach((o,i)=>{if(o.c[0]>13.6)GH.st[i]=2});for(let i=FR.length-1;i>=0;i--)if(FR[i].x>12.9)FR.splice(i,1);GH.rc=null;insets();KK.on=1;kkCam(9);kkGo('c')},
+    galPads(0);galOff();clearTimeout(GA.pdT);S.sh=S.sx=S.sy=0;const G=GA;GCH.length=FSA.length=MOT.length=GPI.length=BITS.length=DUS.length=GST.length=SMO.length=GUS.length=0;Object.assign(G,{vt:60,t:0,T:60,lkk:1,fl:1,bk:0,near:0,lad:null,ldb:null,ql:9,dz:0,set:0,hsh:0,bT:3,br:4,gw:0,look:null,hp:0,mb:0,bg:0});LF.ph='x';LF.k=0;/* (nothing of it lies where the ladder and the cook's scaffold stand) */HEAP.S.forEach((o,i)=>{if(o.c[0]>13.6)GH.st[i]=2});for(let i=FR.length-1;i>=0;i--)if(FR[i].x>12.9)FR.splice(i,1);GH.rc=null;insets();KK.on=1;S.film=1;/* (that run has used up the dark) */kkCam(9);kkGo('c')},
   kkGo=p=>{KK.p=p;KK.t=0;KK.wt=0;KK.q=0;KK.po=null},
 /* ---- the picture: eye, nose, kettle and he, and the ladder on the right ---- */
   kkCam=dt=>{const G=GA,W=galW(),gf=W?SH<520?.84:.78:.665,vw=W?Math.max(11.6,SW/(SH*gf/5.4)):Math.max(7.72,SW/(SH*gf/7));/* he sleeps: now it is about those who eat, and the picture moves in on them; and a little more on the one who nods off */kkTo('cz',KK.p==='z'?(KK.zt>WZ.go?1:W?1.38:1.52):KK.p==='u'||KK.p==='e'&&KK.s>1.1?1.26:/* the two hands that meet: that is what one has come down for */KK.p==='g'||KK.p==='s'&&KK.t<.35?(W?1.5:1.72):KK.p==='w'&&KK.t>.4||KK.p==='s'&&KK.t<1.5?1.24:1,KK.p==='z'?1.1:KK.p==='g'?3.2:1.5,Math.min(dt,.1));const cz=Math.max(1,KK.cz);G.z=SW/u/Math.min(vw,18)*cz;G.cy=(SH/2-SH*gf)/u/G.z;const w=SW/u/G.z/2;kkTo('cy',KK.p==='z'&&!(KK.zt>WZ.go)?1:0,1.1,Math.min(dt,.1));KK.cs_=KK.cs_||0;KK.ch=KK.ch||0;kkTo('ch',KK.p==='g'||KK.p==='s'&&KK.t<.35?1:0,KK.p==='g'?3.2:1.8,Math.min(dt,.1));kkTo('cs_',KK.p==='b'&&KK.t>.7&&KK.t<3.2||KK.p==='z'&&KK.zt>WZ.go?1:0,2.2,Math.min(dt,.1));G.cx=Math.min(lerp(W?12.0:12.9+.3*(KK.cs_||0),lerp(13.55,14.0,KK.cy),clamp((cz-1)/.26,0,1))+(W?.35:1.0)*KK.ch,galR()+.6-w)},
@@ -1378,7 +1382,7 @@ const KLX=16.05,KCX=14.5,KMX=15.62,KMT=15.3,// where the ladder stands, the crat
     kkGz(dt);kkWay();kkFx(dt);kkBr(dt);kkCam(dt);kkBtn()},
   // what the eye looks at: nothing at first; then the kettle that smells of nothing, whoever calls, the crate, each turnip. And it is heavy with sleep: now and then the lid goes down over it, and after every turnip
   kkGz=dt=>{const p=KK.p,t=KK.t,T=KK.T;let q=[-.35,-.5],r=5;if(p==='s')q=t<3.5?[-.55,-.45]:t<3.85?[.15,-.65]:[.85,.3];else if(p==='b')q=t<.3?[.85,.3]:t<1.15?[1,.75]:t<KB.cf?[1,-.9]:[1,.8];else if(p==='t'){const h=KK.thr,f=KK.fly[0];q=f?[1,f.t<.25?-.2:.35]:h?[1,.8]:T%4.4<1.7?[1,.75]:T%4.4<3.1?[.75,.35]:[-.3,-.35]}else if(p==='y')q=[.6,.4];KK.gz=KK.gz.map((v,i)=>lerp(v,q[i],Math.min(1,dt*11)));
-    if(KK.ey<.02)KK.wk=0;else KK.wk=(KK.wk||0)+dt;const b=(KK.wk-1.5)%3.3,c=p==='t'&&KK.m?KK.lm-.25:9,e_=p==='b'?t-KB.ce-.3:9,f=(u,d)=>u>0&&u<d?Math.sin(Math.PI*u/d)**.7:0;KK.wi=1-(p==='t'?lerp(.9,.5,(KK.m||0)/KTN):.94)*Math.max(f(p==='b'&&t>2?9:b,.55),f(c,.6),f(e_,.42))},
+    if(KK.ey<.02)KK.wk=0;else KK.wk=(KK.wk||0)+dt;const b=(KK.wk-1.5)%3.3,c=p==='t'&&KK.m?KK.lm-.25:9,e_=p==='b'?t-KB.ce-.3:9,f=(u,d)=>u>0&&u<d?Math.sin(Math.PI*u/d)**.7:0;KK.wi=1-(p==='t'?lerp(.9,.5,(KK.m||0)/KTN()):.94)*Math.max(f(p==='b'&&t>2?9:b,.55),f(c,.6),f(e_,.42))},
   /* beside the ladder hangs the rope on which they have always let down to the cook whatever there was for the kettle. He calls (cl), it runs up (ru to rt), three noses come over the edge (no), and the crate comes down on it (cs to cf). He has stepped out of its way (w0 to w1); when it hangs before his knees he gives it a push (pu), it swings over to the kettle and comes down there with a bump (ce), and he goes after it */
   KB={cl:.12,ru:.4,rt:1.15,no:.95,w0:.95,w1:1.45,cs:1.4,cf:2.55,pu:2.72,ce:3.36,f0:2.95,f1:3.6,en:4.05},
   KRX=15.52,KSL=1.5,KHG=.4,// where the rope hangs, how high above the crate's floor its two short ends meet, how high the crate hangs when he takes hold of it
@@ -1392,12 +1396,12 @@ const KLX=16.05,KCX=14.5,KMX=15.62,KMT=15.3,// where the ladder stands, the crat
   /* the turnips: one with every press. n: taken out, m: in the kettle, thr: the throw he is at (u: since when) */
   KTT={g:.14,r:.31,e:.46,F:.5},
   kkT=(dt,sniff)=>{const Q=KTT,H=KK.thr;KK.wt+=dt;
-    if((!H||H.u>Q.e-.08)&&KK.q&&KK.n<KTN){KK.q=0;const L=KK.cr;KK.thr={u:0,i:kkTu(L[L.length-1-KK.n]),n:KK.n};kkS('swL',.2,1.3)}
+    if((!H||H.u>Q.e-.08)&&KK.q&&KK.n<KTN()){KK.q=0;const L=KK.cr;KK.thr={u:0,i:kkTu(L[L.length-1-KK.n]),n:KK.n};kkS('swL',.2,1.3)}
     const h=KK.thr;if(h){const u0=h.u;h.u+=dt;if(u0<Q.g&&h.u>=Q.g){KK.n++;KK.wt=0;kkS('pop',.35,1.3);KK.c.b=0}if(u0<Q.r&&h.u>=Q.r){const[x,y,a]=KK.hd_||[KMT-.6,-.72,-1.7];KK.hd_=null;KK.fly.push({i:h.i,t:0,x0:x,y0:y,a0:a,x1:KPX+KK.pl+[-.1,.28,-.42,.1,.42,-.25,.02][h.n%7]});kkS('swM',.35,1.25)}if(h.u>=Q.e&&KK.thr===h)KK.thr=null}
-    if(KK.n>=KTN)KK.dn=1;if(KK.m>=KTN&&KK.lm>.75)return kkGo('y');kkSoup(dt,sniff)},
+    if(KK.n>=KTN())KK.dn=1;if(KK.m>=KTN()&&KK.lm>.75)return kkGo('y');kkSoup(dt,sniff)},
   // what is in the air, in the kettle and in the giant's nose
   kkSoup=(dt,sniff)=>{const Q=KTT;KK.m=KK.m||0;KK.lm=(KK.lm||0)+dt;for(let i=KK.fly.length-1;i>=0;i--){const f=KK.fly[i];f.t+=dt;if(f.t>=Q.F){KK.fly.splice(i,1);KK.m++;KK.lm=0;KK.spl.push({x:f.x1-KPX-KK.pl,t:0});if(KK.m===1){KK.say={s:'Next time, just ask!',t:-.25,T:2.5,n:1,r:1};KK.sh=KK.T}kkS('splat',.35,.9+.05*(KK.m%3));kkS('bubble',.3,.8,.12);kkDrop(f.x1);KK.bo=1;for(let j=0;j<8;j++)GST.push({x:f.x1-KK.pl+rand(-.2,.2),y:-1.6+VK,vx:rand(-.15,.15),vy:-rand(.6,1.1),t:0,T:rand(1.4,2.2),r:rand(.16,.26)});KK.sq_=.35}}
-    if(KK.sq_>0&&(KK.sq_-=dt)<=0)sniff(.95,.5);const m=KK.m/KTN,id=Math.max(0,KK.wt-1.1);kkTo('sc',m,4,dt);kkTo('st',.32+.75*m,2,dt);KK.wl=Math.min(1,KK.wl+dt*.02);
+    if(KK.sq_>0&&(KK.sq_-=dt)<=0)sniff(.95,.5);const m=KK.m/KTN(),id=Math.max(0,KK.wt-1.1);kkTo('sc',m,4,dt);kkTo('st',.32+.75*m,2,dt);KK.wl=Math.min(1,KK.wl+dt*.02);
     // the nose follows the smell and the head goes down with it. Whoever takes his time sees it come up again, but never further than it was
     kkTo('up',Math.min(2.2,lerp(2.2,.25,m)+Math.min(.3,.09*id)),2.4,dt);kkTo('ey',Math.min(.24,lerp(.25,.06,m)+.02*Math.min(1,id)),3,dt);kkTo('sx',.12*Math.sin(KK.T*1.1)*(1-m),3,dt);if(id>0&&(id%2.2)<dt)sniff(.7)},
   kkDrop=x=>{for(let i=0;i<7;i++)KK.dr.push({x:x+rand(-.15,.15),y:KPY,vx:rand(-.9,.9),vy:-rand(1.2,2.5),r:rand(.022,.05),t:0})},
@@ -1698,7 +1702,7 @@ const KW={ms:.05,ml:1.35,mt:1.85,mw:2.4, a1:2.3,put:3.95,mb:5.05, rs:1.5,rl:3.05
     for(const l of KK.lp){if(l.r_)continue;l.vy+=9.5*dt;l.x+=l.vx*dt;l.y+=l.vy*dt;l.a+=l.w*dt;if(l.y>GLY+.02){l.y=GLY+.02;if(l.vy>1){l.vy*=-.32;l.vx*=.6;l.w*=.5}else l.r_=1}}
     if(P==='e'){if(s>=Q.u)kkGo('u')}
     else if(P==='u'){if(KK.su!==undefined)KK.su+=dt;else KK.su=9;if(KK.q&&KK.su>.8&&KK.sp<3){KK.q=0;KK.sp++;KK.su=0}KK.q=KK.su<.5?0:KK.q;const f=(a)=>KK.su-dt<a&&KK.su>=a;if(KK.sp>0){if(f(.34))kkS('gulp',.7,1);if(f(.5))KK.bf=1-.2*KK.sp;if(f(.85)&&KK.sp<3)kkS('ahh',.2,1.35)}if(KK.sp>=3&&KK.su>1){KK.zt=0;kkGo('z')}}
-    else if(P==='z'){const z0=KK.zt,Z=WZ,c=KK.c;KK.zt=z0<Z.up&&s<Q.wt+.05?Math.min(Z.up-.001,z0+dt):z0+dt;const zt=KK.zt,a=q=>z0<q&&zt>=q;if(a(Z.ya+.1))kkS('ahh',.45,.78);if(a(Z.sl+.2)||a(Z.sl+2.8)||a(Z.sl+5.4)||a(Z.sl+8))kkS('kinS',.16,1.9);if(a(Z.up+.1)||a(Z.up+.4))kkS('stB',.3,.95);if(a(Z.tk))kkS('tic',.3,.55);if(a(Z.in1)){kkS('tock',.5,.8)}if(a(Z.bd+.3))kkS('tic',.35,.5);for(let i=0;i<4;i++)if(a(Z.lp+.05+.28*i))kkS('bubble',.16,1.3+.06*(i%2));if(a(Z.yw+.1))kkS('ahh',.3,.6);for(let q=Z.go;q<Z.tr-.25;q+=.3)if(a(q))kkS('stB',.35,.9);if(a(Z.tr))kkS('rustle',.3,.8);for(let i=0;i<7;i++)if(a(Z.cl+.05+.25*i))kkS('ladr',.28-.03*i,.85);
+    else if(P==='z'){const z0=KK.zt,Z=WZ,c=KK.c;KK.zt=z0<Z.up&&s<Q.wt+.05?Math.min(Z.up-.001,z0+dt):z0+dt;const zt=KK.zt,a=q=>z0<q&&zt>=q;if(a(Z.ya+.1))kkS('ahh',.45,.78);if(a(Z.sl+.2)||a(Z.sl+2.8)||a(Z.sl+5.4)||a(Z.sl+8))kkS('kinS',.16,1.9);if(a(Z.up+.1)||a(Z.up+.4))kkS('stB',.3,.95);if(a(Z.tk))kkS('tic',.3,.55);if(a(Z.in1)){kkS('tock',.5,.8)}if(a(Z.bd+.3))kkS('tic',.35,.5);for(let i=0;i<4;i++)if(a(Z.lp+.05+.28*i))kkS('bubble',.16,1.3+.06*(i%2));if(a(Z.yw+.1))kkS('ahh',.3,.6);for(let q=Z.go;q<Z.cl-.25;q+=.3)if(a(q))kkS('stB',.35,.9);if(a(Z.cl))kkS('rustle',.3,.8);for(let i=0;i<7;i++)if(a(Z.cl+.05+.25*i))kkS('ladr',.28-.03*i,.85);
       // the rope: first what lies about of it is hauled in, then three pulls, and with every one the wood groans
       KK.pz=ozE(zt,Z.ta,Z.ta+.36);let x=KCX,h=0,v=0;for(const[t0,T,dx,dh]of PZ){const q=ease(clamp((zt-t0)/T,0,1));x+=dx*q;h+=dh*q;if(q>0&&q<1)v=1;if(a(t0+.03)){kkS('creak',.35,.8);if(dx>.2){kkS('rubble',.22,.8);kkDu(c.x-.34,.2,5,.75)}}}if(a(Z.ta+.2))kkS('creak',.2,1.2);
       c.x=x+(h>.05?.03*Math.sin(zt*3.1):0);c.h=h;c.a=0;KK.cv=v;if(zt>Z.dk){S.film=Math.min(1,S.film+dt/.8+dt/.55);if(S.film>=1&&!KK.fin){KK.fin=1;kkEnd()}}}
@@ -2471,7 +2475,9 @@ const tick=dt=>{const h=Math.min(4,S.day|0),ok=S.st==='fall'?titleOk():S.st==='g
 reset();
 const pd=e=>{e.preventDefault();e.stopPropagation();sndOn();down(e.pointerId,e.clientX,e.clientY)},pu=e=>{e.stopPropagation();sndOn();lift(e.pointerId)};
 on_(window,'pointerdown',pd,true);on_(window,'pointerup',pu,true);on_(window,'pointermove',e=>{if(S.st==='gal'){e.preventDefault();galMove(e.pointerId,e.clientX,e.clientY)}},true);on_(window,'pointercancel',e=>{e.stopPropagation();drop(e.pointerId)},true);on_(window,'contextmenu',e=>e.preventDefault(),true);
-on_(window,'keydown',e=>{if(S.st==='gal'){sndOn();if(galKey(e,1))e.preventDefault();return}if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();if(!e.repeat){sndOn();down('k')}}},true);on_(window,'keyup',e=>{if(S.st==='gal'){galKey(e,0);return}if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown')lift('k')},true);on_(window,'blur',()=>{if(S.st==='gal')galOff();for(const q of [...FI])drop(q)});
+// the keys that strike: the same as in the game, too
+const hitK=e=>e.key===' '||e.key==='Enter'||e.key==='ArrowDown'||AK[e.code]==='strike';
+on_(window,'keydown',e=>{if(S.st==='gal'){sndOn();if(galKey(e,1))e.preventDefault();return}if(hitK(e)){e.preventDefault();if(!e.repeat){sndOn();down('k')}}},true);on_(window,'keyup',e=>{if(S.st==='gal'){galKey(e,0);return}if(hitK(e))lift('k')},true);on_(window,'blur',()=>{if(S.st==='gal')galOff();for(const q of [...FI])drop(q)});
 on_(window,'resize',size);size();ONLYF();
 window.__op={GA,GH,S,PO,ME,HN,KN,PLE,AP,CAP,FP,BITS,PICT,KEEP,V,GR,down,lift,step,draw,tick,go,reset,want,hour,get u(){return u},get BL(){return BL},get CH(){return CH},X:c=>eval(c)};
 requestAnimationFrame(t=>{lastT=t;loop_(t)});
