@@ -5114,7 +5114,7 @@ const TMEN=[{x:14.95,n:'keeper',f:-1,s:.86,seed:5},{x:24.2,n:'coach',f:1,s:.86,s
 /* ---- the lad with the broom ---- (the page to it: "In the houses" in docs/ON_PAPER.md)
    Under the biggest tree, at the end of the street, the leaves never stop coming down. He sweeps them up into a heap; one more falls, he looks at it, and sweeps it up too. Whoever rolls through the heap makes them all fly, and he begins again.
    As long as any house of the street still sleeps he sleeps too, on his feet, his chin on his broom, and the leaves lie where they fell.
-   He never works where the miner hides him: with somebody in his way he leans on his broom and looks at him until he goes, and steps out from behind him.
+   He never works where the miner hides him: with somebody in his way he stands there with his broom and looks at him until he goes, and steps out from behind him.
    SWP: x, f where he is and looks, st wait see go sweep gape side, n how many leaves are in the heap (sn as one sees it, sq it is being flattened), L the loose ones: x, h how high (falling: vh, vx), c colour, r how it lies, w how much of the heap it was */
 const SWX=39.75,SWN=14,SWZ=.82,SWP={x:38.55,f:1,st:'wait',t:0,fr:0,mw:0,lt:0,n:8,sn:8,L:[],nl:2,k:0,nx:38.9};
 const swpX=()=>SWP.x,swpZ=()=>!!M.slp&&['forge','apoth','museum','vault','train'].some(asleep),swpR=()=>.16+.3*Math.sqrt(SWP.sn/SWN);
@@ -5131,8 +5131,8 @@ function swpStep(dt){const S=SWP,z=swpZ();S.t+=dt;S.go=0;if(S.sn!==S.n&&!(S.sq>0
     // the miner stands where he would have to work from, or on the way from there to the heap
     way=q=>{const d=side(q.x),a=out(q,d),b=end(d);return P.x>Math.min(a,b)-.5&&P.x<Math.max(a,b)+.5},
     far=()=>D.filter(q=>!way(q)).sort((a,b)=>Math.abs(b.x-SWX)-Math.abs(a.x-SWX))[0],hid=Math.abs(P.x-S.x)<.55;S.hd=hid&&!P.mv&&!P.roll?(S.hd||0)+dt:0;
-  const room=()=>{const d=S.x>=P.x?1:-1,a=P.x+d*1.02;return a>37.3&&a<40.75?a:P.x-d*1.02};/* beside the miner, on his own side if there is street enough */
-  if(S.st==='gape'){if(Math.abs(P.x-S.x)<.9||S.to){S.to=Math.abs(P.x-(S.to||P.x))<.9?room():S.to;if(go(S.to,3.1))S.to=0}else S.f=P.x>S.x?1:-1;if(S.t>2&&!S.to&&!S.L.some(l=>l.h>0&&l.b))st('wait')}
+  const room=()=>{const d=S.x>=P.x?1:-1,a=P.x+d*1.25;return a>37.2&&a<40.85?a:P.x-d*1.25};/* beside the miner, on his own side if there is street enough */
+  if(S.st==='gape'){if(Math.abs(P.x-S.x)<1.05||S.to){S.to=Math.abs(P.x-(S.to||P.x))<1.05?room():S.to;if(go(S.to,3.1))S.to=0}else S.f=P.x>S.x?1:-1;if(S.t>2&&!S.to&&!S.L.some(l=>l.h>0&&l.b))st('wait')}
   else if(S.st==='side'){if(go(S.to,1.7)){S.to=0;S.f=P.x>S.x?1:-1;st('wait')}}
   else if(S.st==='wait'){const q=far();S.mi=D.length&&!q;if(S.hd>.7){S.to=room();st('side')}else if(S.mi)S.f=P.x>S.x?1:-1;else if(q&&S.t>.5){S.q=q;S.sd=side(q.x);if((q.x-S.x)*S.f<0)S.f=-S.f;st('see')}}
   else if(S.st==='see'){if(S.t>.55)st('go')}
@@ -5154,7 +5154,7 @@ function swpDraw(t,vis){const S=SWP,z=swpZ(),X=x=>(x-camX)*U,Y=GY+.05*U;
   S.L.forEach(l=>{if(!l.h&&vis(l.x,.3))tf(X(l.x),Y+(.01+.045*((l.p*7)%1))*U,U,()=>swpLeaf(l.c,l.s,l.r,1))});
   if(vis(S.x,1.5)){const sw=S.st==='sweep'?swpS(S.t/.52)*2-1:0,up=S.st==='go'?.1:0,E=(a,b)=>ease(clamp((S.t-a)/(b-a),0,1));let B=[.84+.13*sw,S.st==='sweep'&&(S.t/.52)%1<.5?-.05*Math.sin(Math.PI*((S.t/.52)%1)*2):-up],T=[.1-.03*sw,-.43+.02*sw],H=[.2,.55],o={};const stand=()=>{B=[.57,0];T=[.55,-.72];H=[.38,.56]};
     if(z){B=[.5,0];T=[.47,-.63];const br=Math.sin(t*1.5);o={est:'blink',zz:1,hd:.2+.02*br,lean:.07+.012*br,kn:.1}}
-    else if(S.st==='wait'&&S.mi){B=[.52,0];T=[.4,-.5];H=[.02,.1];o={lk:[1,.05],lean:.05,hd:.05}}
+    else if(S.st==='wait'&&S.mi){stand();o={lk:[1,-.15],hd:-.03}}
     else if(S.st==='wait'){const c=(t*.35)%5;stand();o={lk:c<2?[.6,.5]:[.5,-1.2],hd:c<2?.04:-.08*ease(clamp((c-2)/.2,0,1))*(1-ease(clamp((c-3.6)/.2,0,1)))}}
     else if(S.st==='see'){stand();o={lk:[.9,1.2],hd:.1*E(0,.2)}}
     else if(S.st==='gape'){stand();const a=S.t;o={est:a<1.1?'wide':undefined,lk:a<1.1?[1.1,a<.6?-.9:-.1]:[.7,1.1],hd:-.11*E(0,.1)+.24*E(1.1,1.4)}}
@@ -8166,6 +8166,7 @@ function kpStep(dt){const V=room.ap;if(!V)return;V.tt=(V.tt||0)+dt;let A=V.act;
     if(A.t>=A.T){V.act=V.q.shift()||null;if(A.say)say(A.say);if(A.k==='brew'){KP.gr=0;KP.gc=KPM[A.key];if(!A.put&&!V.act)V.sel=A.key}}KP.gr+=dt;A=V.act}
   // his own day rests while he works for the miner
   if(A&&(A.k==='brew'||A.k==='seal'||A.k==='gift')){KP.k='grind';KP.u=0;KP.a+=dt*(A.k==='brew'&&A.t>KBQ.g0&&A.t<KBQ.g1?TAU/.26:0);return}
+  if(KP.k==='grind')KP.dry=0;else if(KP.k==='lick'&&KP.u>.55)KP.dry=1;/* what was on the pestle has been licked off */
   const u0=KP.u;KP.u+=dt;const c=x=>u0<x&&KP.u>=x,T=KP.k==='grind'?KP.n?9.5:4.2:KPD[KP.k];
   if(KP.k==='grind'){const a=KP.a;KP.a+=dt*TAU/.62;if(Math.floor(a/TAU)!==Math.floor(KP.a/TAU)&&KP.a%(4*TAU)<2.5*TAU)snd('stD',.42,.62+Math.random()*.08)}
   else if(KP.k==='fx'){if(KP.m===1)[.15,.95,1.75].forEach((x,i)=>{if(c(x))snd('pop',.34,1.25+.1*i)});else if(KP.m===2&&c(.2))snd('puff',.9,.8)}
@@ -8176,7 +8177,7 @@ function kpStep(dt){const V=room.ap;if(!V)return;V.tt=(V.tt||0)+dt;let A=V.act;
 // whoever comes in comes in on the middle of it
 const kpIn=()=>{KP.m=(KP.m+1+(Math.random()*2|0))%3;KP.n++;KP.k='fx';KP.u=.3};
 // stone bowl and pestle, the rim of the bowl at 0. m: how much mash is in it, gl: how it shines, (px,py): the lower end of the pestle, (hx,hy): the hand that holds it, null while nobody does
-function kpPestle(h,p,c,r){const a=Math.atan2(p[1]-h[1],p[0]-h[0]),L=Math.hypot(p[0]-h[0],p[1]-h[1]);tf(h[0],h[1],1,()=>{const w=SP([-.1,-.021,-.03,-.027,L*.6,-.024,L-.02,-.04,L+.035,-.03,L+.045,0,L+.035,.03,L-.02,.04,L*.6,.024,-.03,.027,-.1,.021,-.115,0]);cel(w,'#c6b594',{sd:.016,dx:.3,lw:.95});if(r)fl(EL(L+.02,0,.03,.03),hi(c,.14))},a)}
+function kpPestle(h,p,c,r){const a=Math.atan2(p[1]-h[1],p[0]-h[0]),L=Math.hypot(p[0]-h[0],p[1]-h[1]);tf(h[0],h[1],1,()=>{const w=SP([-.1,-.021,-.03,-.027,L*.6,-.024,L-.02,-.04,L+.035,-.03,L+.045,0,L+.035,.03,L-.02,.04,L*.6,.024,-.03,.027,-.1,.021,-.115,0]);cel(w,'#c6b594',{sd:.016,dx:.3,lw:.95});if(r&&!KP.dry)fl(EL(L+.02,0,.03,.03),hi(c,.14))},a)}
 function kpBowl(m,gl,p,h,r,c,cp,ho){const st='#9a938a',back=EL(0,0,.185,.052),e=1-m;cel(back,sh(st,.3),{sd:0,lw:1});
   if(m>0){g.save();g.clip(back);const q=EL(0,.006+.06*e*e,.155-.05*e*e,.037);fl(q,c);fl(EL(-.03,-.002+.06*e*e,.085-.03*e,.018),hi(c,.28));g.restore();if(gl>0)lglow(0,-.02,.3,hi(c,.4),.34*gl)}
   if(cp>0)for(let i=0;i<3;i++)tf([-.1,.09,0][i],[.0,.012,.035][i]+.1*(1-cp),1,()=>{g.rotate([-.5,.55,.06][i]);capShroom(0,.07,.075,0,i)});
@@ -8223,7 +8224,7 @@ function kpPose(L,V,t){const A=V.act,G=[KPB[0]+.03+.05*Math.cos(KP.a),KPB[1]-.21
   const mix2=(a,b,q)=>[lerp(a[0],b[0],q),lerp(a[1],b[1],q)];
   if(!A||A.k==='pot'||A.k==='pow'||A.k==='back'){
     if(k==='sniff'){const q=S(0,.25);H=mix2(G,up,q);P=mix2(Tp,upT,q);B[1]-=.07*q;o.lean+=.07*q+.012*Math.sin(u*22)*q;o.lk=[.9,1];o.est=u>.3?'blink':'open';rest=q}
-    else if(k==='lick'){const q=S(0,.24)*(1-S(.72,.95));H=mix2(up,[.72,-.58],q);P=mix2(upT,[.5,-.47+.02*Math.sin(u*16)],q);B[1]-=.07*(1-S(.3,.7));rest=1;o.hd=-.05*q;o.lk=[1,.4];o.est=u>.25&&u<.5?'blink':'open'}
+    else if(k==='lick'){const q=S(0,.24)*(1-S(.72,.95));H=mix2(up,[.72,-.66],q);P=mix2(upT,[.47,-.475+.022*Math.sin(u*16)],q);KP.lk_=q;B[1]-=.07*(1-S(.3,.7));rest=1;o.hd=-.05*q;o.lk=[1,.4];o.est=u>.25&&u<.5?'blink':'open'}
     else if(k==='wait'||k==='fx'||k==='hear'){H=up;P=upT;rest=1;o.lk=k==='hear'?L.face<0?[.9,-.5]:[-.7,-.4]:[.6,-.9];o.est=k==='wait'?'open':'wide';
       if(k==='fx'){const e=S(0,.3)*(1-S(2.1,2.55));if(KP.m===0){br=e;o.lk=[.7,1.1];o.hd=.1*e}
         else if(KP.m===1){const j=[.15,.95,1.75].reduce((v,x)=>{const d=u-x;return v+(d>0&&d<.42?Math.sin(Math.PI*Math.min(1,d/.16))*(d<.16?1:0)+(d>=.16?.25*Math.sin((d-.16)/.26*Math.PI):0):0)},0);o.hop=.045*j;o.lean-=.05*j;o.est=j>.3?'squint':'wide';o.lk=[.8,-.3]}
@@ -8247,12 +8248,13 @@ function kpPose(L,V,t){const A=V.act,G=[KPB[0]+.03+.05*Math.cos(KP.a),KPB[1]-.21
   else if(A.k==='gift'){const a=A.t,b=[.22,-.36],g0=kpS(a,.05,.26),g1=kpS(a,.28,.52),g2=kpS(a,1.0,1.3);H=mix2(mix2(mix2(G,b,g0),KPBT2,g1),G,g2);P=Tp;A.hf=a<1.25?1:0;A.bt=a>.24&&a<.72?1:0;o.est='happy';o.lk=[1,-.1]}/* out from behind the beard with it */
   const hf=A&&A.hf||0,a_=A?A.t:0,br_=A&&A.k==='brew',tl=br_&&A.tl||0,ta=.98*tl,ot=br_&&a_>KBQ.g1-.02&&a_<KBQ.full+.34;o.hands=[[B[0]-.05*Math.cos(ta)-.13*Math.sin(ta),B[1]-.05*Math.sin(ta)+.13*Math.cos(ta)],H];
   if(br>0){o.beard=mix(NPCS.alch.beard,'#86b551',br);if(NPCS.alch.hairC)o.hairC=mix(NPCS.alch.hairC,'#86b551',br)}
-  o.hh=()=>{if(ot)kpPestle(H,P,c,1);tf(B[0],B[1],1,()=>kpBowl(m,gl,[P[0]-B[0],P[1]-B[1]],ot?null:[H[0]-B[0],H[1]-B[1]].map((v,i)=>hf>.5?i?KPB[1]-.215-KPB[1]:.05:v),rest||k==='sniff',c,cp,NPCS.alch.glove||'#8a6040'),ta);
+  KP.top=null;o.hh=()=>{if(!A&&k==='lick'&&KP.lk_>.3){const q=g.getTransform(),k0=K;KP.top=()=>{const K0=K;g.save();g.setTransform(q);K=k0;kpPestle(H,P,c,1);fist(H[0],H[1],.12,Math.atan2(H[1]+.5,H[0]-.5),NPCS.alch.glove||'#8a6040',0);K=K0;g.restore()}}
+    if(ot)kpPestle(H,P,c,1);tf(B[0],B[1],1,()=>kpBowl(m,gl,[P[0]-B[0],P[1]-B[1]],ot?null:[H[0]-B[0],H[1]-B[1]].map((v,i)=>hf>.5?i?KPB[1]-.215-KPB[1]:.05:v),rest||k==='sniff',c,cp,NPCS.alch.glove||'#8a6040'),ta);
     if(A&&A.bt)tf(H[0]+.03,H[1]-.15,KPBH/.73,()=>{g.scale(L.face,1);potArt('tonic')});
     if(gd)tf(gd[0],gd[1],1.55,()=>kpGood(A.key),a_<KBQ.c1?.2:(a_-KBQ.c1)*14);if(br_&&hf>.5){const q=g.getTransform(),k=K,ck=A.ck;A.top=()=>{const K0=K;g.save();g.setTransform(q);K=k;if(ck)tf(H[0],H[1]+.09,KPBH/.73,()=>kpCork(0,0,0));fist(H[0],H[1],.12,Math.atan2(H[1]+.5,H[0]-.5),NPCS.alch.glove||'#8a6040',0);K=K0;g.restore()}}else if(br_)A.top=null};
   return o}
 const KPBT=[.82,-.25],KPBT3=[.95,-.27],KPBH=.36,KPTI=[.07,-.6],KPBT2=[.86,-.42],kpS=(a,x,y)=>ease(kpCl(a,x,y));
-function kpKeeper(L,V,t){const o=kpPose(L,V,t),hop=(o.hop||0)*L.hs;drawChar(L.hx,L.hy-hop,L.hs,{...NPCS.alch,face:L.face,seed:8,...o});
+function kpKeeper(L,V,t){const o=kpPose(L,V,t),hop=(o.hop||0)*L.hs;drawChar(L.hx,L.hy-hop,L.hs,{...NPCS.alch,face:L.face,seed:8,...o});if(KP.top)KP.top();
   const k=KP.k,u=KP.u,idle=!V.act||!/brew|seal|gift/.test(V.act.k);if(!idle)return;
   // what came of it
   if(k==='fx'&&KP.m===1)[.15,.95,1.75].forEach((x,i)=>{const d=u-x;if(d<0||d>1.25)return;const q=d/1.25,[X,Y]=kpK(L,.5+.1*q+.04*Math.sin(d*6+i),-.62-.75*q);if(q<.96){const r=(.035+.05*Math.min(1,d*3))*L.hs;lglow(X,Y,r*3,'#d2ffb0',.4*(1-q));tf(X,Y,1,()=>{K=1;stk(CIR(0,0,r),.6);fl(CIR(0,0,r-.5),'rgba(190,240,160,.5)');fl(EL(-r*.34,-r*.36,r*.24,r*.15,-.6),'rgba(255,255,250,.85)')})}});
