@@ -450,6 +450,51 @@ What they marked and what became of it:
 - Fights after the end as if nothing had happened: now it is a game, and whoever loses falls asleep with its belly full, the miner too.
 - "Losing makes the mine peaceful": left. He gets no deeper without the ladle, and most readers liked that quiet.
 
+## In the houses: whose hands do it
+
+Of the five houses only the Forge was a place where somebody works; in the others a keeper stood, and things flew through the air by themselves to where one had touched. Since then no thing in a house moves without a hand, and every keeper is busy with something that is his own.
+
+**What is the same in all of them**
+
+- W1. In the potion shop and in the Vault one sees with the miner's own eyes, for there he stands before a wall and handles small things. Of himself one sees only his arms, in red sleeves and leather gloves, and only while they do something.
+- W2. One touch is enough, and it is done in well under a second. Only what happens once in the whole game, a new drink or a new spell, takes about four seconds. Whoever touches something else meanwhile makes the hands hurry; nobody ever has to wait, and whoever walks out in the middle has what he touched.
+- W3. The one exception is a full belt: the glove holds the new thing up and waits until the player touches the one that is to make room.
+- W4. The keepers speak only when there is something new to say. What has been read fades.
+
+**Potions & Spells**
+
+- W5. The lift man next door has had a cold for thirty years, and for just as long the old potion maker has been looking for something against it. They stand with a stone bowl in one arm and grind Glowcaps. Next door somebody sneezes: he still has it. So they sniff at the mash, lick the pestle and wait whether it is fit for a sick man. It never is: their white beard turns green for a while, or they get the hiccups with shining bubbles, or a puff of steam lifts their hat. They shake their head and grind on.
+- W6. Three of those mistakes were good for something after all, and they stand on the shelf: the Tonic, which heals; the Berserker Brew, after which one hits harder; the Stoneskin Draught, after which blows hardly hurt. Besides the Glowcaps there is something else ground into each of them, and it can be seen on the bottle: green leaves, a claw, a piece of grey stone.
+- W7. Glowcaps grow again as fast as one picks them, and so does the mash made of them, as long as a little is left to grow from. So the miner always leaves the last sip in his bottle, and by the next fight it is full again.
+- W8. The Tonic is a present at his first visit: "I want to see you come up again." The other two bottles are dry. The potion maker has drunk them to the last drop, so nothing grew again.
+- W9. What lies in their bowl is enough for tasting and not for a bottle; for that he has to bring fresh Glowcaps, fifteen for the Berserker Brew and ten for the Stoneskin Draught, once. His glove drops them into the bowl; the potion maker takes the claw (or the stone) out of their beard, where they keep such things, and grinds it in with three hard turns; his glove holds the dry bottle beside the bowl; the mash runs in, foams up to the rim, and they clap the cork on. His other glove takes the old bottle off the belt, and the new one goes there.
+- W10. Each bottle is there only once. Where the one on his belt used to stand one sees its shape on the wall, which the sun has bleached round it.
+- W11. On the counter lies a thick old book with four pictures: a fire, a stone wall, a green cloud, lightning. Each is a spell, and it costs coins (gems in V3). They melt on the picture as the glove lays them there; the miner puts a round piece of leather on it and presses it down with his flat hand; it hisses and smokes, a spark flies out, he pulls the glove away and shakes it. Now the picture is in the leather, in gold, and the leather goes onto his belt. In the book the picture is still there, in pale ink.
+
+**The lift house**
+
+- W12. One sees all of the miner here, for he stands in the lift. The lift man has his right hand on a long iron lever that comes out of the floor beside him, its wooden grip worn smooth, and in his left arm a board with a list.
+- W13. The player touches a number; the miner calls it out: "Three!" The lift man leans forward and pushes the lever over with his whole weight, the gate shuts, and the cage drops. All of it takes half a second.
+- W14. When the miner comes up, the lever is over on that side; the lift man pulls it back, and the cage stops. He takes the pencil from behind his ear and makes a tick on his list: back again. There are four names on it, and the ticks of the three others stopped long ago: "Back again! One more tick. You're the only one who still gets any."
+- W15. Now and then the cold gets him while his hand is on the lever: he draws breath, his board goes up before his face, "Ah-choo!", the cage gives a jump, and the whole rope hums. Next door they hear it (W5).
+
+**The Vault**
+
+- W16. In the Vault hang the charms that the miner has found and doesn't wear. A charm helps him only when it dangles from his belt by its string. But what dangles can be torn off, and whoever beats him down there does just that. What hangs in here is safe.
+- W17. Its keeper was robbed once in their sleep, by a crow. A crow comes for whatever glitters, so they have boarded up the window, and it is dim. With the narrow beam of a lantern they count the charms, one after the other; each one flashes as the light meets it. Now and then they look whether the boards are still there.
+- W18. Every charm has a hook of its own, and the hook waits empty while he wears it. One touch, and his glove takes a charm by its string and hangs it on the belt, or back on its hook; or the player carries it there with his finger. The beam is on it before the glove is, and goes along with it.
+- W19. As long as a charm is in the air the keeper holds their breath and their eyes are wide open. When it is back on its hook they breathe out, and the big moustache lifts. When it goes onto the belt the moustache hangs down for a moment.
+
+**Outside, under the biggest tree**
+
+- W20. At the end of the street the leaves of the biggest tree never stop coming down. A lad with a broom sweeps them into a heap. He leans on his broom and is pleased; one more comes down; he looks at it, goes behind it and sweeps it up too.
+- W21. Whoever rolls through the heap makes them all fly. The lad stares at him with his mouth open, his head sinks, and he begins again, first on one side, then on the other, until the heap is there once more.
+- W22. In the days when the street sleeps he sleeps as well, on his feet, his chin on his broom, and the leaves lie where they fell.
+
+**What readers said about it.** Three rounds (twelve readers, 1 January 2027). Turned down on the way: a wire or a light between the touch on a number and the lift (a menu in disguise: now the miner says it), a handkerchief (one thing too many), an eyebrow burnt off by a spell, a wish that decides what a drink becomes, footprints of mud that are swept up (the miner walks away from them and never sees it). Liked most: the list on which only one name still gets ticks, coins that melt into the picture, "never drink the last drop", the beam that is there before the glove, the cold that ties two houses together.
+
+Still to come: the Museum's director (a page of his own), the broken finds that still put themselves together at the Forge, the new trainer (waits for Daniel's word).
+
 ## The game after the opening
 
 A first page of it (57 lines) was read by three people on 30 December: 5.5, 6 and 6 of 10. All three mark:
