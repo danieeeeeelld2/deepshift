@@ -6925,7 +6925,7 @@ const IREC={venom:{ore:[40*OM,0,0,0],glow:10,gems:15}};
 const HONV=[[500],[1000],[1500],[1500],[1000,400],[0,800,300],[0,1000,600],[0,1200,800],[0,1500,1000],[0,2000,1200]];
 const honeC=l=>V3?({ore:[HONV[l][0],HONV[l][1]||0,0,HONV[l][2]||0],gems:3+2*l}):({ore:[50*(l+1),l>=4?40*(l-3):0,0,l>=7?40*(l-6):0],gems:0});
 const ownO=i=>Math.floor(M.ore[i]||0);
-const canPay=r=>M.coins>=(r.coins||0)&&M.gems>=(r.gems||0)&&(M.ing.glow||0)>=(r.glow||0)&&r.ore.every((n,i)=>ownO(i)>=n);
+const canPay=r=>!!r.ok/* (it is being paid right now) */||M.coins>=(r.coins||0)&&M.gems>=(r.gems||0)&&(M.ing.glow||0)>=(r.glow||0)&&r.ore.every((n,i)=>ownO(i)>=n);
 // What he has just bought or taken changes the tag: until he can have read the new one (PAYW ms) no further payment is taken there, so a quick second tap never buys anything. id: which tag
 const PAYW=600,payNew=id=>{if(room)room.pdT={id,t:performance.now()}},paySoon=id=>!!(room&&room.pdT&&room.pdT.id===id&&performance.now()-room.pdT.t<PAYW);
 function payR(r){M.coins-=r.coins||0;M.gems-=r.gems||0;M.ing.glow-=r.glow||0;r.ore.forEach((n,i)=>M.ore[i]-=n)}
@@ -8084,7 +8084,7 @@ function apShelf(L,t){const s=L.shelf,S=s.S,V=room.ap;
     // each is there once. Where the one on his belt used to stand the sun hasn't bleached the wall, and one still sees its shape
     if(kpOut(V,k))asOne(.3,()=>pic(k,x,y,S,()=>potArt(k)),1,'104,72,40');
     else{const no=potR(k)&&!canPay(potR(k)),b=V.bump[k]?Math.max(0,1-(t-V.bump[k])*4):0;if(sel)lglow(x,s.y-.42*S,S*.62,'#ffe8a0',.3);asOne(no?.5:1,()=>kpPot(k,x,y-b*6,S,{dry:kpDry(V,k),sc:1+b*.06}),no?1:0,'74,50,30')}
-    offerTag(x,s.t0,potRows(k),kpDry(V,k)?potR(k):null,s.fs,undefined,{top:1});
+    {const pd=kpActs(V).find(a=>a.k==='brew'&&a.key===k&&a.t<KBQ.drop+.5),tg=r=>offerTag(x,s.t0,potRows(k),r,s.fs,undefined,{top:1});if(pd){const w=kpS(pd.t,KBQ.drop+.25,KBQ.drop+.5);tg(null);if(w<1){g.save();g.globalAlpha*=1-w;tg(Object.assign({ok:1},potRc(k)));g.restore()}}else tg(kpDry(V,k)?potR(k):null)}
     addHot(x-.36*S,s.y-.9*S,.72*S,.9*S+s.tb+4-s.y,()=>apTapPot(k))})}
 // his belt, still swinging a little on its pegs as he comes in. What is in somebody's hand is not on it
 function apBelt(L,t){const b=L.belt,V=room.ap,N=kpBeltNow(V),bt=M.bt,pe=M.pe,w=(V.tt||0)<1.6?.016*Math.exp(-2.6*V.tt)*Math.cos(V.tt*9):0;M.bt=N.bt;M.pe=N.pe;g.save();if(w){g.translate(b.cx,b.y);g.rotate(w);g.translate(-b.cx,-b.y)}const B=L.B=hisBelt(b.cx,b.y,b.W,b.X,0,N.no);g.restore();M.bt=bt;M.pe=pe;
@@ -8111,7 +8111,7 @@ function bookOpen(X0,Y0,X1,Y1,z){const cx=(X0+X1)/2,r=7*z,cv=new Path2D(),e=[Y0,
 // the book lies open on one place: on the left page its four spells, on the right one what the one he has touched does. It is a spell book: that page writes itself
 function apBook(L,t){const B=L.book,V=room.ap,k=SPK[V.pg],S=SPELL[k],own=!!M.spl[k],rd=M.pe.includes(k),z=B.h/176,X0=B.cx-B.w/2,X1=B.cx+B.w/2,Y0=B.cy-B.h/2,Y1=B.cy+B.h/2,x1=X1-9*z,y0=Y0+8*z,y1=Y1-15*z,H=y1-y0;
   // a picture is painted in its colours as long as it can be had; what was in it is now in the leather, which lies on it while he doesn't wear it
-  SPK.forEach((q,i)=>{const[x,y,d]=kpCell(L,q),on=i===V.pg;if(on)lglow(x,y,d*.78,'#ffdc8a',.5);if(kpLies(V,q))kpTok(q,x,y,d*.92);else if(M.spl[q]&&!kpActs(V).some(a=>a.k==='seal'&&a.key===q&&a.t<KSQ.hit+.1))asOne(.34,()=>pic('ink'+q,x,y,d*.8,()=>spellArt(q)),1,'92,62,38');else pic('spl'+q,x,y,d*.84,()=>spellArt(q));
+  SPK.forEach((q,i)=>{const[x,y,d]=kpCell(L,q),on=i===V.pg;if(on)lglow(x,y,d*.78,'#ffdc8a',.5);if(kpLies(V,q))kpTok(q,x,y,d*.92);else if(M.spl[q]&&!kpActs(V).some(a=>a.k==='seal'&&a.key===q&&a.t<KSQ.melt-.3))asOne(.34,()=>pic('ink'+q,x,y,d*.8,()=>spellArt(q)),1,'92,62,38');else pic('spl'+q,x,y,d*.84,()=>spellArt(q));
     if(on)tf(x,y,1,()=>{K=1;const p=new Path2D();for(let j=0;j<=44;j++){const a=-2+j*(TAU+.35)/44,r=d*(.51+.035*j/44);p[j?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}stk(p,.7,'#8a5a30')/* (a ring drawn with a pen, in one go) */});
     addHot(x-d*.56,y-d*.56,d*1.12,d*1.12,()=>apPick(i))});
   // the right page: its name, one line on what it does; at the foot its price, or a ribbon (take it along, or it is on the belt)
@@ -8120,29 +8120,29 @@ function apBook(L,t){const B=L.book,V=room.ap,k=SPK[V.pg],S=SPELL[k],own=!!M.spl
   const ta=y0+H*.15+(fs+2)*.56,tb=sy-Math.max(14.5*z,fs*.95+3);
   let ln;const wrap=()=>{g.font=`italic 600 ${f2}px ${FONT}`;ln=[];let l='';KTSAY[k].split(' ').forEach(w=>{const q=l?l+' '+w:w;if(g.measureText(q).width>pw&&l){ln.push(l);l=w}else l=q});ln.push(l)};for(wrap();(ln.length>3&&f2>12||ln.length*f2*1.14>tb-ta)&&f2>7;wrap())f2--;
   g.fillStyle='#4a3424';g.textAlign='center';ln.forEach((s,i)=>g.fillText(s,rx,(ta+tb)/2+(i-(ln.length-1)/2)*f2*1.14+f2*cr));
-  if(!kpActs(V).some(a=>a.k==='seal'&&a.key===k)){// (while it is being made there is nothing at the foot)
-    if(!own){const pr=splPrice(k),ok=(V3?M.gems:M.coins)>=pr,cf=V.cf===k;if(cf)lglow(rx,sy,34*z,'#ffd890',.6);priceTagC(rx,sy,pr,ok,fs-3,pw-30*z)}
+  const sl_=kpActs(V).find(a=>a.k==='seal'&&a.key===k),pay_=sl_&&sl_.t<KSQ.op+.3;/* (the price stands there until it has been paid) */if(!sl_||pay_){
+    if(pay_)g.globalAlpha*=1-kpS(sl_.t,KSQ.op+.1,KSQ.op+.3);if(!own||pay_){const pr=splPrice(k),ok=pay_||(V3?M.gems:M.coins)>=pr,cf=V.cf===k;if(cf)lglow(rx,sy,34*z,'#ffd890',.6);priceTagC(rx,sy,pr,ok,fs-3,pw-30*z)}
     else{const c=rd?'#c9a24a':'#7e9a6a',s=rd?'On your belt':'Take it';g.font=`700 ${fs-2}px ${FONT}`;const rw=(g.measureText(s).width+24*z)/z;
       tf(rx,sy,z,()=>{const rb=PL([-rw/2,-11,rw/2,-11,rw/2-6,0,rw/2,11,-rw/2,11,-rw/2+6,0]);cel(rb,c,{sd:2,lw:1})});g.fillStyle=rd?'#3e2a1c':'#24301c';g.textAlign='center';g.fillText(s,rx,sy+(fs-2)*cr)}}
   g.restore();
   {const hh=Math.max(18*z,20);addHot(B.cx+8,sy-hh,B.w/2-16*z,2*hh,()=>apSeal(k))}}
 function apIdle(){return M.apV?'Always leave the last sip in it. Then it grows full again all by itself!':'A Tonic, for you! I want to see you come up again.'}
 function apTapPot(k){const V=room.ap,P0=POT[k],r=potR(k),d=KTSAY[k];if(V.sw)kpBack();
-  if(r&&!canPay(r)){const n=V.sel===k;V.sel=k;V.cf=null;snd(n?'no':'glass');if(n)room.shake=5;say(`That one is mine, and I drank it empty!\nFor a new one I need ${needTxt(r)}.`);return}
-  if(r&&V.cf!==k){V.sel=V.cf=k;payNew(k);snd('glass');say(`That one is mine, and I drank it empty!\n${r.glow} Glowcaps, and I brew you a new one. Tap again.`);return}
+  if(r&&!canPay(r)){const n=V.sel===k;V.sel=k;V.cf=null;snd(n?'no':'glass');if(n)room.shake=5;say(`Empty! I had to make sure it does nothing for a cold.\nFor a new one I need ${needTxt(r)}.`);return}
+  if(r&&V.cf!==k){V.sel=V.cf=k;payNew(k);snd('glass');say(`Empty! I had to make sure it does nothing for a cold.\n${r.glow} Glowcaps, and I brew you a new one. Tap again.`);return}
   if(r&&paySoon(k))return;V.sel=k;V.cf=null;
   if(M.bt===k){snd('glass');say(`${P0.n}. ${d}\nIt hangs on your belt.`);return}
   const out=M.bt;if(r){payR(r);(M.rcp=M.rcp||{})[k]=1}if(!r||!out)M.bt=k;save();V.sel=null;
   if(r){say('');kpDo({k:'brew',key:k,put:!out,say:out?`Full to the brim! Your belt holds one bottle.\nTouch this one, and they change places.`:`${P0.n}! Leave the last sip in it, and it never runs dry.`})}else{kpDo({k:'pot',key:k,out});say(`${P0.n}. ${d}`)}}
 // a touch on a picture: the other page says what it does and what it costs
 function apPick(i){const V=room.ap,k=SPK[i],same=V.pg===i;V.sel=null;if(V.sw&&V.sw.k!==k)kpBack();if(!same){V.pg=i;V.wr=V.tt;snd('page',.8)}if(M.spl[k]){if(!same)say('');V.cf=null;return}
-  const pr=splPrice(k),of=V3?'gems':'coins';if((V3?M.gems:M.coins)<pr){V.cf=null;if(same)room.shake=5;say(`${SPELL[k].n} costs ${fmtP(pr)} ${of}. Not yet.`);return}if(V.cf!==k){V.cf=k;payNew(k)}say(`${SPELL[k].n}, for ${fmtP(pr)} ${of}? Tap the price.`)}
+  const pr=splPrice(k),of=V3?'gems':'coins';if((V3?M.gems:M.coins)<pr){V.cf=null;if(same)room.shake=5;say(`${SPELL[k].n} costs ${fmtP(pr)} ${of}. Not yet.`);return}if(V.cf!==k){V.cf=k;payNew(k)}const q0=M.apB?'':'Not one of them helps against a cold. Against moles they do!\n';M.apB=1;say(`${q0}${SPELL[k].n}, for ${fmtP(pr)} ${of}? Tap the price.`)}
 function kpBack(){const V=room.ap,k=V.sw&&V.sw.k;V.sw=null;if(k)kpDo({k:'back',key:k})}
 function apSeal(k){const V=room.ap,S=SPELL[k];V.sel=null;
   if(!M.spl[k]){const pr=splPrice(k),of=V3?'gems':'coins';if((V3?M.gems:M.coins)<pr){say(`${S.n} costs ${fmtP(pr)} ${of}. Not yet.`);room.shake=5;return}
     if(V.cf!==k){V.cf=k;payNew(k);snd('ui',.7);say(`${S.n}, for ${fmtP(pr)} ${of}? Tap the price again.`);return}if(paySoon(k))return;
     if(V3)M.gems-=pr;else M.coins-=pr;M.spl[k]=1;V.cf=null;const put=M.pe.length<2,i=M.pe.length;if(put)M.pe.push(k);save();say('');
-    kpDo({k:'seal',key:k,put,i,T:put?2.6:2.3,say:put?`${S.n} is yours for good!`:`${S.n} is yours for good! It lies here until you want it along.`});return}
+    kpDo({k:'seal',key:k,put,i,T:put?2.8:2.3,say:put?`${S.n} is yours for good!`:`${S.n} is yours for good! It lies here until you want it along.`});return}
   const j=M.pe.indexOf(k);if(j>=0){ktKit({k:'pw',i:j});return}
   // on his belt, or both places are taken: then he touches the one that is to make room
   if(M.pe.length<2){const i=M.pe.length;M.pe.push(k);save();kpDo({k:'pow',key:k,i});say(`${S.n} is on your belt now.`)}else if(V.sw){kpBack();say('')}else{V.sw={k,t:V.tt};snd('equip',.5,1.1);say('Both places are taken. Which one stays here? Touch it on your belt.')}}
@@ -8151,6 +8151,7 @@ function drawApothRoom(t,u,fy){const L=apothLay(u,fy),V=room.ap||(room.ap=(kpIn(
   {const s=L.shelf,b=L.belt,B=L.book;roomBg('apoth|'+[SW,SH,s.x0,s.x1,s.y,b.q,B.cx,B.cy,B.h].map(v=>Math.round(v*4)).join(),fy,()=>apothBg(u,fy,L))}
   addHot(0,0,SW,SH,()=>{V.sel=V.cf=null;if(V.sw){kpBack();say('')}else say(apIdle())});
   apShelf(L,tt);apBelt(L,tt);apBook(L,tt);
+  {const A=V.act;if(A&&A.k==='seal'){const e=kpSh(A.t),D=kpCell(L,A.key),R=D[2]*2.6;if(e>0){const G_=g.createRadialGradient(D[0],D[1],D[2]*.6,D[0],D[1],R);G_.addColorStop(0,`rgba(44,22,10,${.1*e})`);G_.addColorStop(1,`rgba(44,22,10,${.46*e})`);g.fillStyle=G_;g.fillRect(0,0,SW,SH)}}}
   const {hx,hy,hs}=L;kpKeeper(L,V,tt);
   const gone=V.cf||V.sw?0:kpCl(room.sayT,sayRd(room.say)+2.5,sayRd(room.say)+2.9);if(gone>=1)room.say='';g.save();g.globalAlpha*=1-gone;
   if(!room.say);else if(!L.land){const px=hx-.6*hs,mw=(px-8-sayPx()*2.35)*19/sayPx();sideBubble(px,hy-.6*hs-.5*sayH(room.say,mw),room.say,mw,-1,0,Math.max(sayN(3),bkBox().top-14-L.book.y1-(8+34)*L.book.z))}else if(L.low&&room.say){// under the bottles, in one piece
@@ -8167,16 +8168,17 @@ function drawApothRoom(t,u,fy){const L=apothLay(u,fy),V=room.ap||(room.ap=(kpIn(
    KP is his own day (k what he is at, u since when); V.act is what hands are doing right now (kpDo), V.q what comes after it: a new touch makes them hurry, never wait. V.sw: a third spell is in his glove, and waits for one on the belt to make room */
 const KP={k:'grind',u:0,m:-1,a:0,n:0,gr:99,gc:'#8fc873'/* since when the rest in the bowl grows again, and out of what colour */},KPN={grind:'sniff',sniff:'lick',lick:'wait',wait:'fx',fx:'no',no:'hear',hear:'grind'},KPD={sniff:.8,lick:.95,wait:.4,fx:2.6,hear:1.35,no:1};
 const KPHI=[.1,.72,1.34];// his three hiccups
-const KPT={pot:.72,pow:.66,back:.4,brew:5,seal:2.75,gift:1.5},KPB=[.63,-.3];// how long each takes · where he holds his bowl, from his feet
-const KBQ={in:.3,drop:.42,out:.98,c0:.62,c1:1.3,g0:1.58,g1:2.36,b0:1.56,b1:2.34,up:2.66,tip:2.76,full:3.42,cork:3.78,slap:4,go:4.26,lay:4.62};// a new drink: the Glowcaps, what makes it this drink and no other, three hard turns, the dry bottle in the miner's hand, the bowl goes up, the mash runs, it foams, the cork, back onto the shelf
-const KSQ={in:.26,op:.36,out:.95,inh:.6,blow:1,hit:1.2,melt:1.72,go:1.95};// a new spell: the miner's hand lets the price fall on the picture, he draws breath and blows, and under his breath it runs together and is one round piece of gold
+const KPT={pot:.72,pow:.66,back:.4,brew:5.1,seal:2.8,gift:1.5},KPB=[.69,-.29];// how long each takes · where he holds his bowl, from his feet
+const KBQ={in:.3,drop:.42,out:.98,c0:.66,c1:1.2,g0:1.6,g1:2.36,b0:1.56,b1:2.34,up:2.66,tip:2.76,full:3.42,cork:3.78,slap:4,go:4.34,lay:4.72};// a new drink: the Glowcaps, what makes it this drink and no other, three hard turns, the dry bottle in the miner's hand, the bowl goes up, the mash runs, it foams, the cork, back onto the shelf
+const KSQ={say:.1,glow:.44,h0:.62,in:.92,op:1.02,out:1.56,hit:1.2,melt:1.86,go:2.04};// a new spell: he reads it out, three words; at the third the picture shines. The miner's hand lets the price fall into that shine, there it runs together, and the picture is in the gold
+const KSW={fire:'Flim, flam, FLAMBUM!',wall:'Rocka, bocka, BLOCK!',cloud:'Stinka, stanka, STUNK!',bolt:'Zicka, zacka, ZAP!'};
 const KPM={tonic:'#c23a30',bers:'#e0762e',skin:'#a9b586'};// the mash, once the other thing is ground into it
 function kpDo(o){const V=room&&room.ap;if(!V)return;V.q.push(Object.assign({t:0,T:KPT[o.k]},o));if(!V.act)V.act=V.q.shift()}
 function kpStep(dt){const V=room.ap;if(!V)return;V.tt=(V.tt||0)+dt;let A=V.act;
   if(A){const a=A.t;A.t+=dt*(V.q.length?3.4:1);const c=x=>a<x&&A.t>=x;
     if(A.k==='pot'||A.k==='pow'||A.k==='gift'){const m=A.k==='gift'?1.04:.44;if(c(m))snd(A.k==='pow'?'equip':'glass',A.k==='pow'?.8:.9,1)}
-    else if(A.k==='brew'){[0,1,2].forEach(i=>{if(c(KBQ.drop+.24+.08*i))snd('paw',.4,1.2+.06*i)});if(c(KBQ.c1+.14))snd('tock',.6,1.2);[0,1,2].forEach(i=>{if(c(KBQ.g0+.1+i*.26))snd('stD',1.1,.62+.05*i)});if(c(KBQ.b1))snd('glass',.7,1.1);if(c(KBQ.tip+.08))snd('gulp',.5,.8);if(c(KBQ.full-.25))snd('sizz',.45,1.25);if(c(KBQ.slap)){snd('tock',.9,1.25);snd('joy',.6,1,undefined,.12)}if(c(A.put?KBQ.go+.5:KBQ.lay))snd('glass',.9,1)}
-    else if(A.k==='seal'){if(c(KSQ.op+.2)){snd('coin',.8,1);snd('coin',.5,1.12,undefined,.09);snd('coin',.4,.94,undefined,.19)}if(c(KSQ.blow))snd('puff',.8,1);if(c(KSQ.hit+.05))snd('sizz',.9,1);if(c(KSQ.melt+.06))snd('joy',.6,1);if(A.put&&c(KSQ.go+.5))snd('equip',.8,1)}
+    else if(A.k==='brew'){[0,1,2].forEach(i=>{if(c(KBQ.drop+.24+.08*i))snd('paw',.4,1.2+.06*i)});if(c(KBQ.c1+.2))snd('tock',.6,1.2);[0,1,2].forEach(i=>{if(c(KBQ.g0+.1+i*.26))snd('stD',1.1,.62+.05*i)});if(c(KBQ.b1))snd('glass',.7,1.1);if(c(KBQ.tip+.08))snd('gulp',.5,.8);if(c(KBQ.full-.25))snd('sizz',.45,1.25);if(c(KBQ.slap)){snd('tock',.9,1.25);snd('joy',.6,1,undefined,.12)}if(c(A.put?KBQ.go+.5:KBQ.lay))snd('glass',.9,1)}
+    else if(A.k==='seal'){if(c(KSQ.op+.2)){snd('coin',.8,1);snd('coin',.5,1.12,undefined,.09);snd('coin',.4,.94,undefined,.19)}[0,1,2].forEach(i=>{if(c(KSQ.say+.07+.147*i)){pluck(.5,2+2*i);snd('tock',.5,1.1+.08*i)}});if(c(KSQ.say))say(KSW[A.key]);if(c(KSQ.hit+.05))snd('sizz',.7,1);if(c(KSQ.melt+.06))snd('joy',.6,1);if(A.put&&c(KSQ.go+.5))snd('equip',.8,1)}
     if(A.t>=A.T){V.act=V.q.shift()||null;if(A.say)say(A.say);if(A.k==='brew'){KP.gr=0;KP.gc=KPM[A.key];if(!A.put&&!V.act)V.sel=A.key}}KP.gr+=dt;A=V.act}
   // his own day rests while he works for the miner
   if(A&&(A.k==='brew'||A.k==='seal'||A.k==='gift')){KP.k='grind';KP.u=0;KP.a+=dt*(A.k==='brew'&&A.t>KBQ.g0&&A.t<KBQ.g1?TAU/.26:0);return}
@@ -8187,15 +8189,15 @@ function kpStep(dt){const V=room.ap;if(!V)return;V.tt=(V.tt||0)+dt;let A=V.act;
   else if(KP.k==='hear'&&c(.42))snd('snz',.2,1.08);
   if(KP.u>=T){KP.k=KPN[KP.k];if(KP.k==='hear'&&(V.act||V.sw||V.cf||room.say&&room.sayT<sayRd(room.say)||M.apC&&Math.random()<.5/* (not every time: nobody sneezes by the clock) */))KP.k='grind';KP.u=0;if(KP.k==='fx'){KP.m=(KP.m+1+(Math.random()*2|0))%3;KP.n++}}
   // the first time somebody hears it he is told what it is about
-  if(KP.k==='hear'&&c(.85)&&!M.apC&&!V.cf&&!V.sw&&(!room.say||room.sayT>sayRd(room.say))){M.apC=1;say('Thirty years he has had that cold! My potions are good for everything but that.')}}
+  if(KP.k==='hear'&&c(.85)&&!M.apC&&!V.cf&&!V.sw&&(!room.say||room.sayT>sayRd(room.say))){M.apC=1;say('Thirty years he has had that cold! My potions are good for everything but that.');room.sayT=2.2}}
 // whoever comes in comes in on the middle of it
 const kpIn=()=>{KP.m=(KP.m+1+(Math.random()*2|0))%3;KP.n++;KP.k='fx';KP.u=.3};
 // stone bowl and pestle, the rim of the bowl at 0. m: how much mash is in it, gl: how it shines, (px,py): the lower end of the pestle, (hx,hy): the hand that holds it, null while nobody does
 function kpPestle(h,p,c,r){const a=Math.atan2(p[1]-h[1],p[0]-h[0]),L=Math.hypot(p[0]-h[0],p[1]-h[1]);tf(h[0],h[1],1,()=>{const w=SP([-.1,-.021,-.03,-.027,L*.6,-.024,L-.02,-.04,L+.035,-.03,L+.045,0,L+.035,.03,L-.02,.04,L*.6,.024,-.03,.027,-.1,.021,-.115,0]);cel(w,'#c6b594',{sd:.016,dx:.3,lw:.95});if(r&&!KP.dry)fl(EL(L+.02,0,.03,.03),hi(c,.14))},a)}
-function kpBowl(m,gl,p,h,r,c,cp,ho){const st='#9a938a',back=EL(0,0,.185,.052),e=1-m;cel(back,sh(st,.3),{sd:0,lw:1});
+function kpBowl(m,gl,p,h,r,c,cp,ho,ex){const st='#9a938a',back=EL(0,0,.185,.052),e=1-m;cel(back,sh(st,.3),{sd:0,lw:1});
   if(m>0){g.save();g.clip(back);const q=EL(0,.006+.06*e*e,.155-.05*e*e,.037);fl(q,c);fl(EL(-.03,-.002+.06*e*e,.085-.03*e,.018),hi(c,.28));g.restore();if(gl>0)lglow(0,-.02,.3,hi(c,.4),.34*gl)}
   if(cp>0)for(let i=0;i<3;i++)tf([-.1,.09,0][i],[.0,.012,.035][i]+.1*(1-cp),1,()=>{g.rotate([-.5,.55,.06][i]);capShroom(0,.07,.075,0,i)});
-  if(h)kpPestle(h,p,c,r);
+  if(ex)ex();if(h)kpPestle(h,p,c,r);
   const f=new Path2D();f.moveTo(-.187,-.004);f.bezierCurveTo(-.185,.1,-.13,.155,-.075,.165);f.lineTo(.075,.165);f.bezierCurveTo(.13,.155,.185,.1,.187,-.004);f.bezierCurveTo(.15,.064,-.15,.064,-.187,-.004);f.closePath();f._bb=[-.187,-.004,.187,.165];cel(f,st,{sd:.035,dx:-.6,lw:1});
   stk(SO([-.11,.075,-.06,.105,-.005,.1]),.45,sh(st,.2));stk(SO([.06,.07,.1,.06]),.4,sh(st,.2));
   if(ho)[[.062,.118,-.62],[.012,.137,-.28],[-.042,.138,.08],[-.09,.118,.4]].forEach(([x,y,a],i)=>tf(x,y,1,()=>{const f=RRc(-.029,-.062,.029,.05,.028);f._bb=[-.029,-.062,.029,.05];cel(f,ho,{sd:.016,dx:.3,lw:.95})},a))}
@@ -8239,36 +8241,36 @@ function kpPose(L,V,t){const A=V.act,G=[KPB[0]+.03+.05*Math.cos(KP.a),KPB[1]-.21
     if(k==='sniff'){const q=S(0,.25);H=mix2(G,up,q);P=mix2(Tp,upT,q);B[1]-=.07*q;o.lean+=.07*q+.012*Math.sin(u*22)*q;o.lk=[.9,1];o.est=u>.3?'blink':'open';rest=q}
     else if(k==='lick'){const q=S(0,.24)*(1-S(.72,.95));H=mix2(up,[.72,-.66],q);P=mix2(upT,[.47,-.475+.022*Math.sin(u*16)],q);KP.lk_=q;B[1]-=.07*(1-S(.3,.7));rest=1;o.hd=-.05*q;o.lk=[1,.4];o.est=u>.25&&u<.5?'blink':'open'}
     else if(k==='wait'||k==='fx'||k==='hear'){H=up;P=upT;rest=1;o.lk=k==='hear'?L.face<0?[.9,-.5]:[-.7,-.4]:[.6,-.9];o.est=k==='wait'?'open':'wide';
-      if(k==='fx'){const e=S(0,.3)*(1-S(2.1,2.55));if(KP.m===0){br=e;o.lk=[.7,1.1];o.hd=.1*e}
+      if(k==='fx'){const e=S(0,.3)*(1-S(2.1,2.55));if(KP.m===0){br=S(0,.4);const d=S(.7,.95);o.lk=d>.5?[.25,1.5]:[.9,-.1];o.hd=.17*d;o.lean+=.05*d;o.est=u>1.15&&u<1.3||u>1.45&&u<1.6?'blink':'wide'/* (he looks down at it, and can't believe it) */}
         else if(KP.m===1){const j=KPHI.reduce((v,x)=>{const d=u-x;return v+(d>0&&d<.42?Math.sin(Math.PI*Math.min(1,d/.16))*(d<.16?1:0)+(d>=.16?.25*Math.sin((d-.16)/.26*Math.PI):0):0)},0);o.hop=.045*j;o.lean-=.05*j;o.est=j>.3?'squint':'wide';o.lk=[.8,-.3]}
         else{const s=S(.12,.3)*(1-S(1.5,1.9));o.cp=[0,-.13*s-.012*Math.sin(u*40)*s,.05*Math.sin(u*17)*s];o.st_=s;o.lk=[.3,-1.2];o.lean-=.03*s}}
       if(k==='hear'){const w=1-S(1.1,1.35);H=mix2(G,up,w);P=mix2(Tp,upT,w);rest=w;o.hd=-.07*S(.35,.5)*w;o.lean-=.03*S(.35,.5)*w;if(u<.42){o.est='open';o.lk=[.8,.6]}if(u>.95)o.est='squint'}}
-    else if(k==='no'){H=up;P=upT;rest=1;o.est=u<.75?'blink':'open';o.hd=.075*Math.sin(u*TAU/.42)*(1-S(.7,.9))}
+    else if(k==='no'){H=up;P=upT;rest=1;if(KP.m===0){br=1-S(.08,.66);o.lean+=.05*(1-S(0,.3))}o.est=u<.75?'blink':'open';o.hd=.075*Math.sin(u*TAU/.42)*(1-S(.7,.9))}
     // his eyes go along with what the miner's hand does
     if(A){o.lk=[.8,-.7];if(o.est==='blink'||k==='grind')o.est='open'}else if(room.sayT<.9&&k==='grind')o.lk=[1,-.2]}
-  else if(A.k==='brew'){const a=A.t,Q=KBQ,w=kpS(a,0,.2);c=mix('#8fc873',KPM[A.key],kpS(a,Q.c1+.13,Q.g1-.2));m=a<Q.drop+.3?.55:lerp(.62,1,kpS(a,Q.g0,Q.g1-.2));cp=a>Q.drop+.3?1-kpS(a,Q.g0,Q.g0+.34):0;
-    if(a<Q.g0){// the pestle leans in the bowl. His hand goes down into the pocket of his apron, and what it brings out of there he holds over the bowl, and it drops in
-      const b=[.2,-.13],T=[KPB[0]-.02,KPB[1]-.34],g0=kpS(a,.08,Q.c0-.16),g1=kpS(a,Q.c0,Q.c0+.3),g2=kpS(a,Q.c1+.06,Q.g0);H=mix2(mix2(mix2(G,b,g0),T,g1),G,g2);P=Tp;A.hf=a<Q.g0-.04?1:0;A.ln=kpS(a,.04,.18)*(1-kpS(a,Q.g0-.1,Q.g0));
-      if(a>Q.c0&&a<Q.c1+.15){const d=kpCl(a,Q.c1,Q.c1+.15);gd=[lerp(H[0]+.06,KPB[0]+.02,d),lerp(H[1]+.15,KPB[1]-.01,d*d)]}gl=.3+.5*kpS(a,Q.c1+.1,Q.g0);o.est=a>Q.c0+.1&&a<Q.c1+.2?'wide':'open';o.lk=a<Q.c0?[.7,1.1]:[.9,.8]}
-    else if(a<Q.g1){const j=Math.abs(Math.sin((a-Q.g0)/.26*Math.PI));H=G;P=Tp;A.hf=0;o.lean=.06+.03*j;o.kn=.18*j;gl=1;o.est='squint';o.lk=[.9,1]}
+  else if(A.k==='brew'){const a=A.t,Q=KBQ,w=kpS(a,0,.2);c=mix('#8fc873',KPM[A.key],kpS(a,Q.g0+.06,Q.g1-.06));m=a<Q.drop+.3?.55:lerp(.62,1,kpS(a,Q.g0,Q.g1-.2));cp=a>Q.drop+.3?1-kpS(a,Q.g0,Q.g0+.3):0;
+    if(a<Q.g0){// the pestle leans in the bowl. His hand goes in behind his beard, where he keeps such things, and rummages; what it brings out of there he holds over the bowl and lets it fall in
+      const b=[.3,-.4],T=[KPB[0]-.02,KPB[1]-.34],g0=kpS(a,.06,.34),g1=kpS(a,Q.c0,Q.c0+.3),g2=kpS(a,Q.c1+.14,Q.g0),ru=kpS(a,.3,.36)*(1-kpS(a,Q.c0-.06,Q.c0));H=mix2(mix2(mix2(G,b,g0),T,g1),G,g2);P=Tp;A.hf=a<Q.g0-.04?1:0;A.ln=kpS(a,.04,.18)*(1-kpS(a,Q.g0-.12,Q.g0));o.lean+=.022*Math.sin(a*34)*ru;o.hd=.05*ru+.03*Math.sin(a*34)*ru;
+      if(a>Q.c0&&a<Q.c1+.2){const d=kpCl(a,Q.c1,Q.c1+.2);gd=[lerp(H[0]+.05,KPB[0]-.02,d),lerp(H[1]+.13,KPB[1]-.02,d*d)]}gl=.3+.5*kpS(a,Q.c1+.1,Q.g0);o.est=a>Q.c0+.1&&a<Q.c1+.3?'wide':'open';o.lk=a<Q.c0?[.5,1.2]:[.9,.8]}
+    else if(a<Q.g1){const j=Math.abs(Math.sin((a-Q.g0)/.26*Math.PI));H=G;P=Tp;A.hf=0;o.lean=.06+.03*j;o.kn=.18*j;gl=1;o.est=a>Q.b1-.24?'open':'squint';o.lk=a>Q.b1-.24?[1.1,.7]:[.9,1]}
     else{// he heaves the bowl up before his nose and lets it run; down with it again, and his right hand claps the cork in
-      const up=kpS(a,Q.g1,Q.up),dw=kpS(a,Q.full+.02,Q.full+.34),hi_=up*(1-dw),tl=kpS(a,Q.up-.04,Q.tip+.1)*(1-kpS(a,Q.full-.12,Q.full+.1)),bk=kpS(a,Q.slap+.2,Q.lay+.1);H=G;P=Tp;B=[KPB[0]+KPTI[0]*hi_-.07*dw*(1-bk),KPB[1]+KPTI[1]*hi_];A.tl=tl;A.up=hi_;gl=1;m=1-.9*kpS(a,Q.tip,Q.full-.05);c=KPM[A.key];o.lk=[1,hi_>.5?.5:.8];o.est=a>Q.full-.3&&a<Q.slap?'wide':'open';o.lean=.05+.1*hi_;
+      const up=kpS(a,Q.g1,Q.up),dw=kpS(a,Q.full+.02,Q.full+.34),hi_=up*(1-dw),tl=kpS(a,Q.up-.04,Q.tip+.1)*(1-kpS(a,Q.full-.12,Q.full+.1)),bk=kpS(a,Q.slap+.1,Q.go+.06);H=G;P=Tp;B=[KPB[0]+KPTI[0]*hi_-.07*dw*(1-bk),KPB[1]+KPTI[1]*hi_];A.tl=tl;A.up=hi_;gl=1;m=1-.9*kpS(a,Q.tip,Q.full-.05);c=KPM[A.key];o.lk=[1,hi_>.5?.5:.8];o.est=a>Q.full-.3&&a<Q.slap?'wide':'open';o.lean=.05+.1*hi_;
       const sd=kpS(a,Q.g1-.02,Q.g1+.16)*(1-kpS(a,Q.full+.16,Q.full+.34)),bt=KPBT3,c0=kpS(a,Q.full+.24,Q.cork-.02),cg=[bt[0]-.1,bt[1]-.235],c1=kpS(a,Q.cork,Q.slap-.09),c2=kpCl(a,Q.slap-.07,Q.slap)**2;
-      H=mix2(G,[.46,-.24],sd);P=mix2(Tp,[.63,-.06],sd);A.hf=a>Q.full+.24&&a<Q.lay?1:0;A.ln=kpS(a,Q.full+.24,Q.full+.4)*(1-kpS(a,Q.lay-.06,Q.lay+.06));
+      H=mix2(G,[.46,-.24],sd);P=mix2(Tp,[.63,-.06],sd);A.hf=a>Q.full+.24&&a<Q.go?1:0;A.ln=kpS(a,Q.full+.24,Q.full+.4)*(1-kpS(a,Q.go-.04,Q.go+.1));
       if(a>Q.full+.24){const le=o.lean+.2*c0*(1-bk),un=([x,y])=>{const C=Math.cos(le),N=Math.sin(le);y+=.14;return[x*C+y*N,y*C-x*N-.14]};/* where the bottle is doesn't depend on how he leans */H=mix2(mix2(mix2(H,un(cg),c0),un([bt[0]-.02,bt[1]-KPBH-.24]),c1),un([bt[0]-.01,bt[1]-KPBH-.045]),c2);H=mix2(H,G,bk);A.ck=a>=Q.cork&&a<Q.slap?1:0;if(a>Q.slap&&a<Q.slap+.5)o.est='happy';o.lean+=.2*c0*(1-bk);o.kn=.1*c0*(1-bk)}
       if(a>Q.lay-.1){const e=kpS(a,Q.lay-.1,A.T);m=.1;c=KPM[A.key];gl=1-.7*e}}
     o.T_=A}
-  else if(A.k==='seal'){const a=A.t,Q=KSQ,in_=kpS(a,Q.inh,Q.blow-.06)*(1-kpS(a,Q.blow-.04,Q.blow+.1)),bl=kpS(a,Q.blow-.04,Q.blow+.1)*(1-kpS(a,Q.hit+.12,Q.hit+.4));o.lean=.03-.09*in_+.09*bl;o.hd=-.09*in_-.03*bl;o.kn=.12*in_;o.est=bl>.4?'squint':a>Q.melt&&a<A.T-.1?'happy':'wide';o.lk=[.8,-.6]}
+  else if(A.k==='seal'){const a=A.t,Q=KSQ,e=kpS(a,0,.14),bt=a<Q.say+.44?Math.max(0,Math.sin((a-Q.say)/.147*Math.PI))*(a>Q.say?1:0):0;/* (he nods at every word, and his pestle beats the time) */H=mix2(G,[KPB[0]+.08,KPB[1]-.24],e*(1-kpS(a,Q.hit,Q.hit+.4)));H[1]-=.07*(e-bt)*(a<Q.say+.5?1:0);P=mix2(Tp,[KPB[0]+.13,KPB[1]-.02],e*(1-kpS(a,Q.hit,Q.hit+.4)));P[1]-=.07*(e-bt)*(a<Q.say+.5?1:0);o.lean=.03+.03*e;o.hd=-.05*e+.06*bt;o.est=a>Q.melt&&a<A.T-.1?'happy':a>Q.glow?'wide':'open';o.lk=[.9,-.7]}
   else if(A.k==='gift'){const a=A.t,b=[.22,-.36],g0=kpS(a,.05,.26),g1=kpS(a,.28,.52),g2=kpS(a,1.0,1.3);H=mix2(mix2(mix2(G,b,g0),KPBT2,g1),G,g2);P=Tp;A.hf=a<1.25?1:0;A.bt=a>.24&&a<.72?1:0;o.est='happy';o.lk=[1,-.1]}/* out from behind the beard with it */
   const hf=A&&A.hf||0,ln=A&&A.k==='brew'&&A.ln||0,a_=A?A.t:0,br_=A&&A.k==='brew',tl=br_&&A.tl||0,ta=.98*tl,ot=br_&&a_>KBQ.g1-.02&&a_<KBQ.full+.34;o.hands=[[B[0]-.05*Math.cos(ta)-.13*Math.sin(ta),B[1]-.05*Math.sin(ta)+.13*Math.cos(ta)],H];
   if(br>0){o.beard=mix(NPCS.alch.beard,'#86b551',br);if(NPCS.alch.hairC)o.hairC=mix(NPCS.alch.hairC,'#86b551',br)}
-  KP.top=null;o.hh=()=>{if(br_&&hf>.5&&a_<KBQ.g0){const q=g.getTransform(),k0=K;KP.top=()=>{const K0=K;g.save();g.setTransform(q);K=k0;if(gd)tf(gd[0],gd[1],1.9,()=>kpGood(A.key),a_<KBQ.c1?.2:(a_-KBQ.c1)*14);fist(H[0],H[1],.12,Math.atan2(H[1]+.5,H[0]-.1),NPCS.alch.glove||'#8a6040',0);K=K0;g.restore()}}
-    if(!A&&k==='lick'&&KP.lk_>.3){const q=g.getTransform(),k0=K;KP.top=()=>{const K0=K;g.save();g.setTransform(q);K=k0;kpPestle(H,P,c,1);fist(H[0],H[1],.12,Math.atan2(H[1]+.5,H[0]-.5),NPCS.alch.glove||'#8a6040',0);K=K0;g.restore()}}
-    if(ot)kpPestle(H,P,c,1);tf(B[0],B[1],1,()=>kpBowl(m,gl,mix2([P[0]-B[0],P[1]-B[1]],[.03,.03],ln),ot?null:mix2(hf>.5?[.05,-.215]:[H[0]-B[0],H[1]-B[1]],[-.17,-.095],ln),rest||k==='sniff',c,cp,NPCS.alch.glove||'#8a6040'),ta);
+  KP.top=null;o.hh=()=>{if(br_&&gd&&a_<KBQ.c0+.12)tf(gd[0],gd[1],1.45,()=>kpGood(A.key),.2);if(br_&&hf>.5&&a_>=KBQ.c0+.12&&a_<KBQ.g0){const q=g.getTransform(),k0=K;KP.top=()=>{const K0=K;g.save();g.setTransform(q);K=k0;if(gd)tf(gd[0],gd[1],1.45,()=>kpGood(A.key),a_<KBQ.c1?.2:.2+(a_-KBQ.c1)*6);fist(H[0],H[1],.12,Math.atan2(H[1]+.5,H[0]-.1),NPCS.alch.glove||'#8a6040',0);K=K0;g.restore()}}
+    if(!A&&k==='lick'&&KP.lk_>.3){const q=g.getTransform(),k0=K;KP.top=()=>{const K0=K;g.save();g.setTransform(q);K=k0;kpPestle(H,P,c,1);{const w=Math.sin(u*16),e=S(.16,.28)*(1-S(.66,.8));if(e>0)cel(SP([.385,-.5,.43,-.515,.47+.02*w,-.5+.02*w,.475+.02*w,-.462+.02*w,.43,-.448,.38,-.46]),'#d98b82',{sd:.014,lw:.85})}fist(H[0],H[1],.12,Math.atan2(H[1]+.5,H[0]-.5),NPCS.alch.glove||'#8a6040',0);K=K0;g.restore()}}
+    if(ot)kpPestle(H,P,c,1);tf(B[0],B[1],1,()=>kpBowl(m,gl,mix2([P[0]-B[0],P[1]-B[1]],[.03,.03],ln),ot?null:mix2(hf>.5?[.05,-.215]:[H[0]-B[0],H[1]-B[1]],[-.17,-.095],ln),rest||k==='sniff',c,cp,NPCS.alch.glove||'#8a6040',br_&&a_>=KBQ.c1+.2&&a_<KBQ.g0+.42?()=>{const z=1-kpS(a_,KBQ.g0+.06,KBQ.g0+.42);tf(-.02,-.02+.06*(1-z),1.45*(.4+.6*z),()=>kpGood(A.key),1.4)}:null),ta);
     if(A&&A.bt)tf(H[0]+.03,H[1]-.15,KPBH/.73,()=>{g.scale(L.face,1);potArt('tonic')});
-    if(br_&&hf>.5&&a_>KBQ.g0){const q=g.getTransform(),k=K,ck=A.ck;A.top=()=>{const K0=K;g.save();g.setTransform(q);K=k;if(ck)tf(H[0]+.005,H[1]+.135,KPBH/.73*1.25,()=>kpCork(0,0,0));fist(H[0],H[1],.12,Math.atan2(H[1]+.5,H[0]-.5),NPCS.alch.glove||'#8a6040',0);K=K0;g.restore()}}else if(br_)A.top=null};
+    if(br_&&hf>.5&&a_>KBQ.g0){const q=g.getTransform(),k=K,ck=A.ck;A.top=()=>{const K0=K;g.save();g.setTransform(q);K=k;if(ck)tf(H[0]+.005,H[1]+.135,KPBH/.73*1.25,()=>tf(0,0,1.15,()=>kpCork(0,0,0)));fist(H[0],H[1],.12,Math.atan2(H[1]+.5,H[0]-.5),NPCS.alch.glove||'#8a6040',0);K=K0;g.restore()}}else if(br_)A.top=null};
   return o}
-const KPBT=[.83,.01],KPBT3=[.88,0],KPBH=.31,KPTI=[.02,-.22],KPBT2=[.86,-.42],kpS=(a,x,y)=>ease(kpCl(a,x,y));
+const KPBT=[.9,.02],KPBT3=[.95,.01],KPBH=.35,KPTI=[.02,-.25],KPBT2=[.86,-.42],kpS=(a,x,y)=>ease(kpCl(a,x,y));
 function kpKeeper(L,V,t){const o=kpPose(L,V,t),hop=(o.hop||0)*L.hs;drawChar(L.hx,L.hy-hop,L.hs,{...NPCS.alch,face:L.face,seed:8,...o});if(KP.top)KP.top();
   const k=KP.k,u=KP.u,idle=!V.act||!/brew|seal|gift/.test(V.act.k);if(!idle)return;
   // what came of it
@@ -8295,7 +8297,7 @@ function kpBrew(L,V,A,r){const a=A.t,Q=KBQ,S=L.shelf.S,f=L.face,bw=kpK(L,KPB[0]+
   // the Glowcaps hang by their stalks from his fist, right over the bowl; he opens it, and one after the other they drop in
   const cap=(i,x,y,ro)=>tf(x,y,cs,()=>{g.rotate(ro);capShroom(0,.3,.3,0,i+1)}),cx=i=>bw[0]+(i-1)*.42*r,cy=bw[1]+.45*r;
   if(a>Q.drop)for(let i=0;i<3;i++){const d=(a-Q.drop-.08*i)/.24;if(d>=1)continue;const e=kpK(L,KPB[0]+.06*(i-1),KPB[1]-.02),D=Math.max(0,d);cap(i,lerp(cx(i),e[0],D),lerp(cy,e[1],D*D),Math.PI+.42*(1-i)+1.5*D*(i%2?1:-1))}
-  if(a<Q.out){const u=kpEo(kpCl(a,0,Q.in)),w=kpCl(a,Q.drop+.3,Q.out)**2,x=lerp(lerp(o[0],bw[0],u),o[0],w),y=lerp(lerp(o[1],bw[1],u),o[1],w)-.35*r*kpS(a,Q.drop,Q.drop+.12);if(a<=Q.drop)[0,1,2].forEach(i=>cap(i,x+(i-1)*.42*r,y+.45*r,Math.PI+.42*(1-i)));kpArm(L,L.land?f:-1,x,y,r,{bx:bw[0]+f*1.2*r})}
+  if(a<Q.out){const u=kpEo(kpCl(a,0,Q.in)),w=kpCl(a,Q.drop+.3,Q.out)**2,x=lerp(lerp(o[0],bw[0],u),o[0],w),y=lerp(lerp(o[1],bw[1],u),o[1],w)-.35*r*kpS(a,Q.drop,Q.drop+.12);if(a<=Q.drop)[0,1,2].forEach(i=>cap(i,x+(i-1)*.42*r,y+.45*r,Math.PI+.42*(1-i)));kpArm(L,L.land?f:-1,x,y,r,{bx:bw[0]+f*1.2*r,hand:a>Q.drop?palm_:null})}
   if(a<Q.b0)return;
   // the dry bottle: off the shelf, beside the bowl, under its lip, filled, a little nearer to him for the cork, and back onto the shelf
   const g0=Q.b0+.2,v=kpS(a,g0,Q.b1),w=kpS(a,Q.go,Q.lay),n=kpS(a,Q.full,Q.full+.3),C=kpK(L,lerp(KPBT[0],KPBT3[0],n),lerp(KPBT[1],KPBT3[1],n)-.38*KPBH/.73),fill=kpS(a,Q.tip+.06,Q.full),fo=kpS(a,Q.full-.3,Q.slap-.02)*(1-kpCl(a,Q.slap,Q.slap+.06)),sq=a>Q.slap&&a<Q.slap+.22?Math.sin((a-Q.slap)/.22*Math.PI):0;
@@ -8306,20 +8308,23 @@ function kpBrew(L,V,A,r){const a=A.t,Q=KBQ,S=L.shelf.S,f=L.face,bw=kpK(L,KPB[0]+
   const out=kpCl(a,Q.lay,Q.lay+.26)**2;if(out>=1)return;
   const nk=Math.max(1-v,w),hx=x+sd*.24*sc,hy=y+.04*sc,HX=lerp(lerp(e[0],hx,u),e[0],out),HY=lerp(lerp(e[1],hy,u),e[1],out),top=bkBox().top-1.3*r,gr={hand:kpGrip,up:L.land&&a>=Q.b1,bx:x+f*1.5*r,ey:L.land?undefined:Math.min(HY+lerp(.1,.42,nk)*(HX+60),lerp(top,SH,nk))};
   const an=kpArm(L,sd,HX,HY,r,gr);if(a>=Q.lay){kpThumb(HX,HY,an,r,sd);return}run();if(a>=g0)kpPot(A.key,x+sk,y,1,bd);kpThumb(HX,HY,an,r,sd);if(A.top&&a>Q.full+.24)A.top();if(fill>0&&a<Q.slap)lglow(x,y,.9*sc,KPF[A.key],.25*fill)}
-// (once for each spell) his hand lets the price fall on the picture, the potion maker blows, and under that breath it runs together: the picture is in the gold
+// (once for each spell) the potion maker reads it out, the picture shines, the miner's hand lets the price fall into that shine, and it runs together: the picture is in the gold
+const kpSh=a=>(.25*kpS(a,KSQ.say,KSQ.glow)+.75*kpS(a,KSQ.glow,KSQ.glow+.16))*(1-kpS(a,KSQ.melt,KSQ.melt+.45));// how brightly the picture shines
+const kpGlowPic=(k,D)=>pic('spl'+k,D[0],D[1],D[2]*.84,()=>spellArt(k));
 function kpTok(k,x,y,d){pic('tok'+k,x,y,d,()=>{g.scale(1/d,1/d);const q=K;K=1;ktToken(k,d*.93);K=q})}
 function kpSeal(L,V,A,r){const a=A.t,Q=KSQ,D=kpCell(L,A.key),sd=L.land?1:-1,o=kpOff(L,sd,D[0],D[1]),q=A.put?kpBelt(L,'pw',A.i):null,n=7,cs=clamp(D[2]*.34,14,28),top=[D[0]+sd*.1*r,D[1]-Math.max(1.5*r,.5*D[2])],gold=V3?mix('#8fd6dd','#e9b441',kpS(a,Q.hit,Q.melt)):'#e9b441';
   // where each of them comes to lie, and how it runs together with the others
-  const ml=kpS(a,Q.hit+.02,Q.melt-.08),at=i=>{const an=i*2.4,rr=D[2]*(i?.16+.14*((i*37%10)/10):0);return[D[0]+Math.cos(an)*rr,D[1]+Math.sin(an)*rr*.8]},hot=kpS(a,Q.hit,Q.hit+.2)*(1-kpS(a,Q.melt,Q.melt+.6));
-  if(hot>0)lglow(D[0],D[1],D[2]*1.1,'#ffc860',hot*(.8+.2*Math.sin(a*23)));
+  const ml=kpS(a,Q.hit+.1,Q.melt-.08),at=i=>{const an=i*2.4,rr=D[2]*(i?.16+.14*((i*37%10)/10):0);return[D[0]+Math.cos(an)*rr,D[1]+Math.sin(an)*rr*.8]},ho_=kpSh(a);
+  // the picture that has been called shines out of the page
+  if(ho_>0){g.save();g.globalAlpha*=ho_*(.9+.1*Math.sin(a*19));const R=D[2]*(1.5+.06*Math.sin(a*13)),G_=g.createRadialGradient(D[0],D[1],0,D[0],D[1],R);G_.addColorStop(0,'rgba(255,240,170,1)');G_.addColorStop(.3,'rgba(255,206,92,.85)');G_.addColorStop(.62,'rgba(250,160,50,.34)');G_.addColorStop(1,'rgba(240,130,30,0)');g.fillStyle=G_;g.fillRect(D[0]-R,D[1]-R,2*R,2*R);
+    for(let i=0;i<9;i++){const an=i*TAU/9+a*.5,w=.075,r0=D[2]*.5,r1=D[2]*(.84+.1*Math.sin(a*11+i*2.1));const p=new Path2D();p.moveTo(D[0]+Math.cos(an-w)*r0,D[1]+Math.sin(an-w)*r0);p.lineTo(D[0]+Math.cos(an-w*1.5)*r1,D[1]+Math.sin(an-w*1.5)*r1);p.lineTo(D[0]+Math.cos(an+w*1.5)*r1,D[1]+Math.sin(an+w*1.5)*r1);p.lineTo(D[0]+Math.cos(an+w)*r0,D[1]+Math.sin(an+w)*r0);p.closePath();fl(p,'rgba(255,238,170,.55)')}g.restore();
+    if(a<Q.melt-.3)kpGlowPic(A.key,D);for(let i=0;i<6;i++){const u=(a*1.5+i*.37)%1,an=i*TAU/6+.4;twinkle(D[0]+Math.cos(an)*D[2]*(.5+.4*u),D[1]+Math.sin(an)*D[2]*(.5+.4*u)-6*u,D[2]*.12*Math.sin(Math.PI*u)*ho_,'#fff6cc')}}
   if(a<Q.hit+.04)for(let i=0;i<n;i++){const d=(a-Q.op-.035*i)/.2;if(d<0)continue;const e=at(i),D_=Math.min(1,d),bo=d>1?-5*Math.abs(Math.sin((d-1)*5))*Math.exp(-(d-1)*3):0;tf(lerp(top[0]+(i%3-1)*.25*r,e[0],D_),lerp(top[1]+.5*r,e[1],D_*D_)+bo,cs,()=>{g.rotate(.5*(i%3-1)*D_);V3?ICO('gem'):coinIco()})}
   else if(a<Q.melt){const C=[];for(let i=0;i<n;i++){const e=at(i);C.push([lerp(e[0],D[0],.9*ml),lerp(e[1],D[1],.9*ml),lerp(cs*.5,D[2]*.4,ml)*(1+.05*Math.sin(a*31+i*2))])}tf(0,0,1,()=>{K=1;const p=new Path2D();C.forEach(([x,y,c])=>{p.moveTo(x+c,y);p.arc(x,y,c,0,TAU)});g.save();g.lineWidth=2*OLW;g.strokeStyle=OUT;g.stroke(p);g.fillStyle=gold;g.fill(p);g.restore();C.forEach(([x,y,c],i)=>{if(i%2===0)fl(EL(x-.25*c,y-.3*c,.4*c*(1-.5*ml),.2*c*(1-.5*ml),-.5),hi(gold,.4))})})}
   const tk=kpCl(a,Q.melt-.16,Q.melt);if(tk>0&&(a<Q.go+.16||!q)){g.save();g.globalAlpha*=tk;kpTok(A.key,D[0],D[1],D[2]*.92);g.restore()}
-  // his breath: from under the moustache over to the page
-  if(a>Q.blow&&a<Q.hit+.55){const m=kpK(L,.56,-.5);for(let i=0;i<6;i++){const u=(a-Q.blow-.045*i)/.5;if(u<=0||u>=1)continue;const k=kpEo(u),x=lerp(m[0],D[0],k)+8*Math.sin(i*2.3)*k,y=lerp(m[1],D[1],k)+6*Math.cos(i*1.7)*k,c=(.05+.13*k)*L.hs*(.8+.1*(i%3));g.save();g.globalAlpha*=.6*Math.min(1,u*8)*(1-u);tf(x,y,1,()=>{const p=new Path2D();[[0,0,1],[.8,.3,.7],[-.7,.35,.6]].forEach(([X,Y,z])=>{p.moveTo((X+z)*c,Y*c);p.arc(X*c,Y*c,z*c,0,TAU)});fl(p,'#e6f3c4')});g.restore();if(i%2)twinkle(x+.6*c,y-.5*c,c*.5*(1-u),'#fff6c8')}}
   // his hand with the price in it: over the picture it opens, and is gone again
-  if(a<Q.out){const u=kpEo(kpCl(a,0,Q.in)),w=kpCl(a,Q.op+.32,Q.out)**2,x=lerp(lerp(o[0],top[0],u),o[0],w),y=lerp(lerp(o[1],top[1],u),o[1],w)-.3*r*kpS(a,Q.op,Q.op+.12);if(a<Q.op)for(let i=0;i<3;i++)tf(x+(i-1)*.5*r,y+.72*r-(i%2)*.1*r,cs,()=>V3?ICO('gem'):coinIco());kpArm(L,sd,x,y,r,{bx:top[0]+sd*1.1*r})}
-  else if(q&&a>=Q.go)kpCarry(L,sd,a-Q.go,[.16,.5,.74],[D[0],D[1]],[q.x,q.y],(x,y,v)=>kpTok(A.key,x,y,lerp(D[2]*.92,q.s,v)),v=>{const z=lerp(D[2]*.92,q.s,v);return[sd*(.34*z+.3*r),.06*r]},r,1)}
+  if(a<Q.out&&a>Q.h0){const u=kpEo(kpCl(a,Q.h0,Q.in)),w=kpCl(a,Q.op+.3,Q.out)**2,x=lerp(lerp(o[0],top[0],u),o[0],w),y=lerp(lerp(o[1],top[1],u),o[1],w)-.3*r*kpS(a,Q.op,Q.op+.12);if(a<Q.op)for(let i=0;i<3;i++)tf(x+(i-1)*.5*r,y+.72*r-(i%2)*.1*r,cs,()=>V3?ICO('gem'):coinIco());kpArm(L,sd,x,y,r,{bx:top[0]+sd*1.1*r,hand:a>Q.op?palm_:null})}
+  if(q&&a>=Q.go)kpCarry(L,sd,a-Q.go,[.16,.5,.74],[D[0],D[1]],[q.x,q.y],(x,y,v)=>kpTok(A.key,x,y,lerp(D[2]*.92,q.s,v)),v=>{const z=lerp(D[2]*.92,q.s,v);return[sd*(.34*z+.3*r),.06*r]},r,1)}
 /*KEEEND*/
 // in the Forge and the potion shop the camera stands close: people and their things fill the room at any screen size
 function roomCam(k){const land=SW>SH;return k==='forge'||k==='apoth'?land?[clamp(Math.min(SH/5.5,SW/9.6),64,170),Math.round(k==='apoth'&&bkLow()?SH*.87:Math.min(SH*.86,bkBox().top-14))]:[clamp(Math.min(SW/4.4,SH/8.8),64,170),Math.round(SH*.845)]:[clamp(Math.min(SW/5.2,SH/7),56,120),Math.round(SH*.8)]}
@@ -10035,6 +10040,10 @@ function chzArm(L,sd,x,y,z,bx,palm){// sd -1 the left one, 1 the right one; (x,y
   {const F_=(k,l,o,d)=>{const X=lerp(M[0],ex,k),Y=lerp(M[1],ey,k),s_=bn>0?-1:1;stk(SO([X+px*w0*1.15*s_,Y+py*w0*1.15*s_,X+px*w0*(1.15-l*.55)*s_+c*d*r,Y+py*w0*(1.15-l*.55)*s_+n*d*r,X+px*w0*(1.15-l)*s_+c*o*r,Y+py*w0*(1.15-l)*s_+n*o*r]),.75,'rgba(70,20,16,.62)')};F_(0,1.1,.35,.1);F_(.1,.75,.1,.02);F_(-.0,.6,-.55,-.22)}
   g.save();g.translate(x,y);g.rotate(a);if(sd>0)g.scale(1,-1);g.translate(palm?-.5*r:-.72*r,0);(palm||fist_)(r,playerLook().glove||'#8a5e3a');g.restore();return a}
 const fist_=(r,c)=>fist(0,0,r,0,c);
+// … and the same hand opened, its palm down: it has just let go of something
+function palm_(r,c){tf(0,0,r,()=>{cel(SP([-1.22,-.6,-.86,-.74,-.6,-.68,-.56,0,-.62,.7,-.88,.76,-1.2,.62,-1.3,0]),sh(c,.13),{sd:.12,lw:.95});
+  tf(-.2,.42,1,()=>{const f=RRc(-.1,-.17,.86,.17,.17);f._bb=[-.1,-.17,.86,.17];cel(f,sh(c,.1),{sd:.1,lw:.95})},1.02);[[.3,.34,.62,.84],[.42,.14,.44,.98],[.46,-.08,.24,1.02],[.4,-.3,.04,.94]].forEach(([x,y,a,l],i)=>tf(x,y,1,()=>{const f=RRc(-.16,-.155,l,.155,.155);f._bb=[-.16,-.155,l,.155];cel(f,i<1?sh(c,.06):c,{sd:.1,dx:.3,lw:.95})},a));
+  cel(SP([-.76,-.58,-.2,-.72,.34,-.62,.62,-.22,.6,.28,.3,.56,-.2,.66,-.62,.58,-.8,0]),c,{sd:.2,dx:.35,lw:.95});stk(SO([-.1,-.34,.1,-.08,.06,.22]),.34,sh(c,.2))})}
 function chzHands(G,L){const H=G.hand,t=H.t,cap=H.i==='cap',sit=H.i==='sit',q=sit?{x:L.rx+.05*L.cu,y:L.ty-.1*L.cu,w:.3*L.cu,h:.2*L.cu,rot:0}:cap?{x:G.cap[0]-.06*L.cu,y:G.cap[1]-.03*L.cu,w:.42*L.cu,h:.2*L.cu,rot:0}:G.S[H.i],s=L.s,sd=q.x<L.w*.5?-1:1,eo_=u=>1-(1-u)**3,cl=(a,b)=>clamp((t-a)/(b-a),0,1);
   const hx=q.x+sd*(q.w*.62),hy=q.y+.12*s,ox=sd<0?-90:L.w+90,oy=hy+90;
   if(H.k==='no'){// it sits fast: he tugs, and his fingers slip off
@@ -14275,7 +14284,7 @@ function loop(now){
   if(!mg)mvPlace();
   if(!mg&&!room){hintTick();aheadTick()}askTick();talkTick(performance.now());if(room||mg||scene!=='town')moleQuiet();napTick();kgoStep(dt);supTick(dt);zgTick(dt);musTick();
   if(AWM&&now>AWM.at&&!SAY&&!paused()&&scene!=='hall'){mSay(AWM.s,6);AWM=null}
-  if(mg)mgDraw();else{render(now);{const k=Math.max(TRP&&TRP.film||0,room&&room.film||0,FADE/.18*.85);FADE=Math.max(0,FADE-dt);if(DIM!==k>.2){DIM=k>.2;document.body.classList.toggle('dim',DIM)}if(k>0){g.save();g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=`rgba(24,14,8,${k})`;g.fillRect(0,0,SW,SH);g.restore()}}hud();if(FT)actHud();uiT+=dt;if(uiT>.1){uiT=0;updPanel()}}
+  if(mg)mgDraw();else{render(now);{const k=Math.max(TRP&&TRP.film||0,room&&room.film||0,FADE/.18*.85);FADE=Math.max(0,FADE-dt);const dm=k>.2||!!(room&&room.ap&&room.ap.act&&room.ap.act.k==='brew'&&SH>SW&&room.ap.act.t>KBQ.b1-.2&&room.ap.act.t<KBQ.go+.12);if(DIM!==dm){DIM=dm;document.body.classList.toggle('dim',DIM)}if(k>0){g.save();g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=`rgba(24,14,8,${k})`;g.fillRect(0,0,SW,SH);g.restore()}}hud();if(FT)actHud();uiT+=dt;if(uiT>.1){uiT=0;updPanel()}}
   requestAnimationFrame(loop);
 }
 // a save from the days of four coin upgrades: every gem that went into them buys steel, what is left over comes back, and nothing earns less than before
