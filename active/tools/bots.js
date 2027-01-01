@@ -11,7 +11,7 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
   const G=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v)};
   const pfd=new Set();let hs=0,held=null,st=0,hold=0,next=0,plan=new Map(),decide=new Map(),n=0,rolls=0,perf=0,heav=0,sp=0;const mv=d=>{const w=d<0?'L':d>0?'R':null;if(w!==held){if(held)__a.rel(held);if(w)__a.press(w);held=w}},P=c=>{__a.press(c);__a.rel(c)};
   // whom he could throw over, if only he waits for it to rear up (B.late: for how long he does)
-  const ripe=f=>B.late>0&&A.push>0&&A.push>=__a.heft(f)&&A.t-(f.felT??-9)>Q.againT&&!f.down&&f.st!=='rec';
+  const ripe=f=>B.late>0&&A.push>=__a.heft(f)&&A.t-(f.felT??-9)>Q.againT&&!f.down&&f.st!=='rec';
   const dirTo=x=>Math.sign(x-A.p.x)||1;
   for(let i=0;i<60*170&&!A.end;i++){const p=A.p,live=A.foes.filter(f=>!f.dead&&f.st!=='hide'&&f.st!=='emerge');
     let th=null,tl=9;live.forEach(f=>{if(f.st==='wind'&&f.zone&&!f.atk.dig){const key=f.hn||0;let pl=plan.get(f);if(!pl||pl.a!==f.atk||pl.key!==key){pl={a:f.atk,key,react:B.react*(.8+.4*Math.random()),miss:Math.random()<B.miss,th:Math.max(.02,B.th+G()*B.sd)};plan.set(f,pl)}
@@ -30,7 +30,7 @@ window.fight=(bn,lo,round)=>{const __a=window.GAME,B=typeof bn==='string'?BOT[bn
     // hold: a player who keeps his thumb down while something strikes him that he can bear, waits for it and gives it back
     const bear=B.hold&&p.ch&&th&&th.atk&&!th.rock&&(p.ch.g||0)+th.atk.d*(th.el?1.2:1)<=A.grit&&p.hp>p.max*B.hold;
     // late: a player who waits with the blow drawn until the last moment of its wind-up, and only then lets go: whoever is not too heavy for him goes over
-    const wt=B.late&&A.push&&p.ch&&p.ch.t>=W.hv.ch-Math.max(0,tl-.2)&&th&&th.atk&&!th.rock&&!th.atk.coal&&A.push>=__a.heft(th)&&A.t-(th.felT??-9)>Q.againT&&dirTo(th.x)===p.face&&Math.abs(th.x-p.x)<W.hv.reach+__a.r(th)-.05;if(wt&&th.pl.lt===undefined)th.pl.lt=Math.max(.01,W.hv.wu+W.hv.act*Q.hitAt+.09+G()*B.sd*.8);
+    const wt=B.late&&p.ch&&p.ch.t>=W.hv.ch-Math.max(0,tl-.2)&&th&&th.atk&&!th.rock&&!th.atk.coal&&A.push>=__a.heft(th)&&A.t-(th.felT??-9)>Q.againT&&dirTo(th.x)===p.face&&Math.abs(th.x-p.x)<W.hv.reach+__a.r(th)-.05;if(wt&&th.pl.lt===undefined)th.pl.lt=Math.max(.01,W.hv.wu+W.hv.act*Q.hitAt+.09+G()*B.sd*.8);
     const fk=th&&!th.rock&&A.rel.find(q=>q.k==='fork');if(fk&&th.pl.pf===undefined){th.pl.pf=Math.random()<B.use*.9;th.pl.pt=.08+fk.v*.5+G()*B.sd}
     if(fk&&th.pl.pf&&!th.pl.dn&&st===1e9&&A.t-hold+tl>fk.v-.03)th.pl.pf=0;// he has held it for too long already: he rolls
     // he has just rolled out from under a big blow that will leave somebody stuck: his thumb is on Strike before he is on his feet again
