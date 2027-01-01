@@ -322,7 +322,7 @@ I10. "Thirty!" says the trainer when somebody has called out as many as that. "I
 
 What they marked and what became of it:
 
-- The basket on his back under the white hair was a wide open mouth, and the apples in it a red tongue (everybody, and two found it creepy). It hangs lower now, one sees into it, and it has its two straps.
+- The basket on his back under the white hair was taken for a wide open mouth, and the apples in it for a red tongue. It hangs lower now, one sees into it, and it has its two straps.
 - All apples flew out of the basket at the end and the card praised him for them. Now what he has counted stays in the basket; only the one he was after jumps up from the bump and comes down on his cap.
 - "Perfect!" for the roll and "Nearly!" for the hand stood in the air together and contradicted each other. Now only "Only fur!" is said as long as it is news, and afterwards he says himself what went wrong: he rolled a blink too soon.
 - Nobody had seen the stone on the animal, so nobody understood what was swallowed or what was in his hand. It is larger, the lamp catches it as the animal draws itself up, he holds it up beside his head and puts it into his beard.
