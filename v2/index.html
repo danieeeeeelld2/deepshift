@@ -5114,47 +5114,57 @@ const TMEN=[{x:14.95,n:'keeper',f:-1,s:.86,seed:5},{x:24.2,n:'coach',f:1,s:.86,s
 /* ---- the lad with the broom ---- (the page to it: "In the houses" in docs/ON_PAPER.md)
    Under the biggest tree, at the end of the street, the leaves never stop coming down. He sweeps them up into a heap; one more falls, he looks at it, and sweeps it up too. Whoever rolls through the heap makes them all fly, and he begins again.
    As long as any house of the street still sleeps he sleeps too, on his feet, his chin on his broom, and the leaves lie where they fell.
-   SWP: x, f where he is and looks, st wait see go sweep gape, n how many lie in the heap, L the loose ones: x, h how high (falling: vh, vx), c colour, r how it lies */
-const SWX=39.75,SWN=14,SWP={x:38.55,f:1,st:'wait',t:0,fr:0,mw:0,lt:0,n:8,sn:8,L:[],nl:2,k:0,nx:38.9};
+   He never works where the miner hides him: with somebody in his way he leans on his broom and looks at him until he goes, and steps out from behind him.
+   SWP: x, f where he is and looks, st wait see go sweep gape side, n how many leaves are in the heap (sn as one sees it, sq it is being flattened), L the loose ones: x, h how high (falling: vh, vx), c colour, r how it lies, w how much of the heap it was */
+const SWX=39.75,SWN=14,SWZ=.82,SWP={x:38.55,f:1,st:'wait',t:0,fr:0,mw:0,lt:0,n:8,sn:8,L:[],nl:2,k:0,nx:38.9};
 const swpX=()=>SWP.x,swpZ=()=>!!M.slp&&['forge','apoth','museum','vault','train'].some(asleep),swpR=()=>.16+.3*Math.sqrt(SWP.sn/SWN);
-function swpStep(dt){const S=SWP,z=swpZ();S.t+=dt;S.go=0;if(S.sn!==S.n)S.sn=S.n>S.sn?Math.min(S.n,S.sn+dt*9):S.n;
+function swpStep(dt){const S=SWP,z=swpZ();S.t+=dt;S.go=0;if(S.sn!==S.n&&!(S.sq>0))S.sn=S.n>S.sn?Math.min(S.n,S.sn+dt*9):S.n;
   const go=(x,v)=>{const d=x-S.x,s=v*dt,bk=Math.sign(d)!==S.f&&Math.abs(d)<.5;if(!bk&&Math.abs(d)>.02)S.f=Math.sign(d);if(Math.abs(d)<=s){S.x=x;return 1}S.x+=Math.sign(d)*s;S.fr+=(bk?-1:1)*dt*8.8*Math.sqrt(v/2.4);S.go=1;return 0},st=k=>{S.st=k;S.t=0},near=Math.abs(S.x-camX-VW/2)<VW/2+1;
-  // one more comes down from the crown, swaying
-  if((S.nl-=dt)<0&&S.L.length<(z?9:12)){S.nl=rand(3.6,6.5);S.L.push({x:rand(38.05,39.15),h:1.5,vh:-.62,c:pick(['#c49a52','#8f9752','#b5813f']),r:rand(-.5,.5),p:rand(0,6),s:rand(.9,1.25)})}
-  S.L.forEach(l=>{if(l.h>0){l.p+=dt;if(l.vh>-.62)l.vh=Math.max(-.62,l.vh-7*dt);else l.vh=-.62;l.h+=l.vh*dt;l.x+=((l.vx||0)+Math.cos(l.p*2.3)*.28)*dt;if(l.vx)l.vx*=Math.exp(-2.2*dt);l.r+=Math.cos(l.p*2.3)*1.6*dt;if(l.h<=0){l.h=0;l.vx=0;if(!l.b&&S.n>0&&Math.abs(l.x-SWX)<swpR()*.9){l.in=1;S.n=Math.min(SWN,S.n+1)}}}});S.L=S.L.filter(l=>!l.in);
+  // one more lets go of the crown and comes down, swaying, with what wind there is
+  if((S.nl-=dt)<0&&S.L.filter(l=>!l.b).length<(z?9:12)){S.nl=rand(2.8,5.2);const x=rand(37.95,38.62);S.L.push({x,h:x>38.45?1.95:1.72,t:0,vh:-.1,wd:rand(.05,.32),c:pick(['#c49a52','#8f9752','#b5813f']),r:rand(-.5,.5),p:rand(0,6),s:rand(.9,1.25)})}
+  S.L.forEach(l=>{if(l.h>0){l.p+=dt;if(l.t!==undefined)l.t+=dt;l.vh=Math.max(-.62,l.vh-(l.b?7:1.6)*dt);l.h+=l.vh*dt;l.x=clamp(l.x+((l.vx||0)+(l.wd||0)+Math.cos(l.p*2.3)*.28)*dt,36.9,41);if(l.vx)l.vx*=Math.exp(-2.2*dt);l.r+=Math.cos(l.p*2.3)*1.6*dt;if(l.h<=0){l.h=0;l.vx=0;if(!l.b&&S.n>0&&Math.abs(l.x-SWX)<swpR()*.9){l.in=1;S.n=Math.min(SWN,S.n+1)}}}});S.L=S.L.filter(l=>!l.in);
+  if(S.sq>0){S.sq=Math.max(0,S.sq-dt/.17);S.sn=S.sq*S.s0;if(!S.sq)S.sn=S.n}
   if(z)return;
-  // somebody rolls through the heap
-  if(P.roll&&!S.rl&&S.n>3&&Math.abs(P.x-SWX)<.34){const d=P.roll.dir||P.face;for(let i=0;i<S.n;i++)S.L.push({x:SWX+rand(-.3,.3),b:1,h:rand(.05,.25),vh:rand(1.6,3.9),vx:d*rand(-1.3,3.1),c:['#c49a52','#8f9752','#b5813f'][i%3],r:rand(-2,2),p:rand(0,6),s:rand(.9,1.25)});S.n=0;S.rl=1;snd('rustle',1,.8,SWX);st('gape')}if(!P.roll)S.rl=0;
-  const D=S.L.filter(l=>!l.h),far=()=>D.slice().sort((a,b)=>Math.abs(b.x-SWX)-Math.abs(a.x-SWX))[0],side=x=>x<SWX?-1:1;/* (b: it has flown out of the heap, and lies where it fell until he brings it) */
-  if(S.st==='gape'){S.f=P.x>S.x?1:-1;if(S.t>2&&!S.L.some(l=>l.h>0&&l.b))st('wait')}
-  else if(S.st==='wait'){if(D.length&&S.t>.5){S.q=far();S.sd=side(S.q.x);if((S.q.x-S.x)*S.f<0)S.f=-S.f;st('see')}}
+  // somebody rolls into the heap: it gives way under him, and all of it flies, thirty leaves that are together what the heap was
+  if(P.roll&&!S.rl&&S.n>3&&Math.abs(P.x-SWX)<swpR()+.06){const d=P.roll.dir||P.face,r=swpR();for(let i=0;i<30;i++){const a=rand(-1,1);S.L.push({x:SWX+a*r*.9,b:1,w:S.n/30,h:rand(.02,.5*r*(1-a*a)+.06),vh:rand(1.2,3.9),vx:d*rand(-1.2,2.7),c:['#c49a52','#8f9752','#b5813f'][i%3],r:rand(-2,2),p:rand(0,6),s:rand(.9,1.25)})}S.s0=S.sn;S.sq=1;S.n=0;S.rl=1;snd('rustle',1,.8,SWX);S.to=0;st('gape')}if(!P.roll)S.rl=0;
+  const D=S.L.filter(l=>!l.h),side=x=>x<SWX?-1:1,AR=.66,out=(q,d)=>q.x+d*AR,end=d=>SWX+d*(swpR()+.8),/* (b: it has flown out of the heap, and lies where it fell until he brings it) */
+    // the miner stands where he would have to work from, or on the way from there to the heap
+    way=q=>{const d=side(q.x),a=out(q,d),b=end(d);return P.x>Math.min(a,b)-.5&&P.x<Math.max(a,b)+.5},
+    far=()=>D.filter(q=>!way(q)).sort((a,b)=>Math.abs(b.x-SWX)-Math.abs(a.x-SWX))[0],hid=Math.abs(P.x-S.x)<.55;S.hd=hid&&!P.mv&&!P.roll?(S.hd||0)+dt:0;
+  const room=()=>{const d=S.x>=P.x?1:-1,a=P.x+d*1.02;return a>37.3&&a<40.75?a:P.x-d*1.02};/* beside the miner, on his own side if there is street enough */
+  if(S.st==='gape'){if(Math.abs(P.x-S.x)<.9||S.to){S.to=Math.abs(P.x-(S.to||P.x))<.9?room():S.to;if(go(S.to,3.1))S.to=0}else S.f=P.x>S.x?1:-1;if(S.t>2&&!S.to&&!S.L.some(l=>l.h>0&&l.b))st('wait')}
+  else if(S.st==='side'){if(go(S.to,1.7)){S.to=0;S.f=P.x>S.x?1:-1;st('wait')}}
+  else if(S.st==='wait'){const q=far();S.mi=D.length&&!q;if(S.hd>.7){S.to=room();st('side')}else if(S.mi)S.f=P.x>S.x?1:-1;else if(q&&S.t>.5){S.q=q;S.sd=side(q.x);if((q.x-S.x)*S.f<0)S.f=-S.f;st('see')}}
   else if(S.st==='see'){if(S.t>.55)st('go')}
-  else if(S.st==='go'){if(go(S.q.x+S.sd*.62,1.9)){S.f=-S.sd;S.k=-1;st('sweep')}}
-  else if(S.st==='sweep'){const u=S.t/.52,n=Math.floor(u),a=u-n,v=a>.5?Math.sin(Math.PI*(a-.5)/.5)*Math.PI/2*.62/.5/.52*.52:0,bx=S.x-S.sd*(.84+.13*swpS(u));
-    if(n!==S.k&&a>.5){S.k=n;if(near)snd('rustle',.2,1.35,S.x);if(near)dustUp(RDU,bx,0,.05,1,.25,-S.sd)}
-    // what lies before the broom goes along with it, and he with a small step
-    if(a>.5){const s=.36*dt/(.5*.52)*Math.PI/2*Math.sin(Math.PI*(a-.5)/.5);D.forEach(l=>{const d=(l.x-S.x)*-S.sd;if(d>.45&&d<1.12)l.x-=S.sd*s});S.x-=S.sd*s*.9;S.fr+=s*6;S.go=s>.002?1:0}
-    D.forEach(l=>{if(Math.abs(l.x-SWX)<swpR()*.92+.04&&(!l.b||(l.x-S.x)*-S.sd>.45&&(l.x-S.x)*-S.sd<1.12)){l.in=1;S.n=Math.min(SWN,S.n+1)}});S.L=S.L.filter(l=>!l.in);
+  else if(S.st==='go'){if(way(S.q))st('wait');else if(go(out(S.q,S.sd),1.9)){S.f=-S.sd;S.k=-1;st('sweep')}}
+  else if(S.st==='sweep'){const u=S.t/.52,n=Math.floor(u),a=u-n;
+    // he steps into the stroke, and what the broom meets goes along before it
+    if(a>.5){const s=.36*dt/(.5*.52)*Math.PI/2*Math.sin(Math.PI*(a-.5)/.5);S.x-=S.sd*s*.9;S.fr+=s*6;S.go=s>.002?1:0;const bx=S.x-S.sd*(SWZ*(.84+.13*swpS(u))+.06);if(n!==S.k){S.k=n;if(near)snd('rustle',.2,1.35,S.x)}
+      D.forEach(l=>{if((l.x-bx)*S.sd>0&&(l.x-S.x)*-S.sd>.3)l.x=bx-S.sd*.07*((l.p*5)%1)})}
+    D.forEach(l=>{if(Math.abs(l.x-SWX)<swpR()*.92+.04&&(!l.b||(l.x-S.x)*-S.sd>.45&&(l.x-S.x)*-S.sd<1.12)){l.in=1;S.n=Math.min(SWN,S.n+(l.w||1))}});S.L=S.L.filter(l=>!l.in);
     if(a<.06&&!D.some(l=>!l.in&&side(l.x)===S.sd&&(l.x-S.x)*-S.sd>.1)){const q=D.filter(l=>!l.in)[0];st('wait');if(!q)S.home=1}}
   S.mw+=((S.go?1:0)-S.mw)*Math.min(1,dt*11)}
 // where the broom is in its stroke: 0 drawn back, 1 pushed out
 const swpS=u=>{const a=u-Math.floor(u);return a<.5?1-ease(a/.5):ease((a-.5)/.5)};
 const swpLeaf=(c,s,r,flat)=>tf(0,0,.085*s,()=>{g.scale(1,flat?.62:1);g.rotate(r);cel(SP([-1,0,-.1,-.52,1,0,-.1,.52]),c,{sd:.14,lw:.8});stk(SO([-.85,0,.75,0]),.4,sh(c,.35))});
-function swpHeap(n){if(n<.05)return;const k=swpR()/.46*Math.min(1,.4+.6*n),w=.46*k,h=.3*k*Math.min(1,n/1.5);tf(0,0,1,()=>{shadowE(0,0,w*1.15,.05,.3,'#3a2a18');cel(SP([-w,.02,-w*.86,-h*.34,-w*.5,-h*.74,-w*.1,-h,w*.3,-h*.86,w*.7,-h*.5,w,.02,w*.4,.045,-w*.4,.045]),'#a98243',{sd:.05,lw:1});
+function swpHeap(n,sq){if(n<.05)return;const k=sq?(.16+.3*Math.sqrt(SWP.s0/SWN))/.46:swpR()/.46*Math.min(1,.4+.6*n),w=.46*k*(sq?1.3-.3*sq:1),h=.3*k*(sq?sq:Math.min(1,n/1.5));tf(0,0,1,()=>{shadowE(0,0,w*1.15,.05,.3,'#3a2a18');cel(SP([-w,.02,-w*.86,-h*.34,-w*.5,-h*.74,-w*.1,-h,w*.3,-h*.86,w*.7,-h*.5,w,.02,w*.4,.045,-w*.4,.045]),'#a98243',{sd:.05,lw:1});
   [[-.62,-.16,.3,0],[.55,-.2,-.5,1],[-.3,-.5,-.3,2],[.22,-.62,.5,0],[.02,-.2,.1,1],[-.05,-.88,-.2,1],[.68,-.02,.2,2],[-.78,.02,.1,1]].slice(0,2+Math.round(n*.45)).forEach(([x,y,r,c],i)=>tf(x*w,y*h,1,()=>swpLeaf(['#c49a52','#8f9752','#b5813f'][c],1.05,r)))})}
 function swpDraw(t,vis){const S=SWP,z=swpZ(),X=x=>(x-camX)*U,Y=GY+.05*U;
-  if(vis(SWX,1))tf(X(SWX),Y+.02*U,U,()=>swpHeap(S.sn));
+  if(vis(SWX,1))tf(X(SWX),Y+.02*U,U,()=>swpHeap(S.sn,S.sq>0?S.sq:0));
   S.L.forEach(l=>{if(!l.h&&vis(l.x,.3))tf(X(l.x),Y+(.01+.045*((l.p*7)%1))*U,U,()=>swpLeaf(l.c,l.s,l.r,1))});
-  if(vis(S.x,1.5)){const sw=S.st==='sweep'?swpS(S.t/.52)*2-1:0,up=S.st==='go'?.1:0,E=(a,b)=>ease(clamp((S.t-a)/(b-a),0,1));let B=[.84+.13*sw,S.st==='sweep'&&(S.t/.52)%1<.5?-.05*Math.sin(Math.PI*((S.t/.52)%1)*2):-up],T=[.44-.05*sw,-.62-up*.5],o={};
+  if(vis(S.x,1.5)){const sw=S.st==='sweep'?swpS(S.t/.52)*2-1:0,up=S.st==='go'?.1:0,E=(a,b)=>ease(clamp((S.t-a)/(b-a),0,1));let B=[.84+.13*sw,S.st==='sweep'&&(S.t/.52)%1<.5?-.05*Math.sin(Math.PI*((S.t/.52)%1)*2):-up],T=[.1-.03*sw,-.43+.02*sw],H=[.2,.55],o={};const stand=()=>{B=[.57,0];T=[.55,-.72];H=[.38,.56]};
     if(z){B=[.5,0];T=[.47,-.63];const br=Math.sin(t*1.5);o={est:'blink',zz:1,hd:.2+.02*br,lean:.07+.012*br,kn:.1}}
-    else if(S.st==='wait'){const c=(t*.35)%5;B=[.56,0];T=[.46,-.63];o={lk:c<2?[.6,.5]:[.5,-1.2],hd:c<2?.04:-.08*ease(clamp((c-2)/.2,0,1))*(1-ease(clamp((c-3.6)/.2,0,1)))}}
-    else if(S.st==='see')o={lk:[.9,1.2],hd:.1*E(0,.2)};
-    else if(S.st==='gape'){B=[.56,0];T=[.46,-.63];const a=S.t;o={est:a<1.1?'wide':undefined,lk:a<1.1?[1.1,a<.6?-.9:-.1]:[.7,1.1],hd:-.11*E(0,.1)+.24*E(1.1,1.4)}}
+    else if(S.st==='wait'&&S.mi){B=[.52,0];T=[.4,-.5];H=[.02,.1];o={lk:[1,.05],lean:.05,hd:.05}}
+    else if(S.st==='wait'){const c=(t*.35)%5;stand();o={lk:c<2?[.6,.5]:[.5,-1.2],hd:c<2?.04:-.08*ease(clamp((c-2)/.2,0,1))*(1-ease(clamp((c-3.6)/.2,0,1)))}}
+    else if(S.st==='see'){stand();o={lk:[.9,1.2],hd:.1*E(0,.2)}}
+    else if(S.st==='gape'){stand();const a=S.t;o={est:a<1.1?'wide':undefined,lk:a<1.1?[1.1,a<.6?-.9:-.1]:[.7,1.1],hd:-.11*E(0,.1)+.24*E(1.1,1.4)}}
     else if(S.st==='sweep')o={lk:[.9,1.1],hd:.07,lean:.05+.035*sw};
+    // from one hold to the next the broom swings over, it never jumps
+    const key=z?'z':S.st+(S.mi?1:0);if(S.pk!==key){S.pk=key;S.p0=S.p1&&S.p1.f===S.f?S.p1:null;S.pt=t}if(S.p0){const e=ease(clamp((t-S.pt)/.2,0,1)),mx=(a,b)=>a.map((v,i)=>lerp(v,b[i],e));B=mx(S.p0.B,B);T=mx(S.p0.T,T);H=mx(S.p0.H,H)}S.p1={B,T,H,f:S.f};
     const at=k=>[lerp(T[0],B[0],k),lerp(T[1],B[1],k)];
-    drawChar(X(S.x),Y,U*.82,{...NPCS.sweeper,hold:null,face:S.f,seed:6,fr:S.fr,mv:S.go,mw:S.mw,hands:[at(.06),at(.33)],hh:()=>swpBroom(T,B),...o});
+    drawChar(X(S.x),Y,U*SWZ,{...NPCS.sweeper,hold:null,face:S.f,seed:6,fr:S.fr,mv:S.go,mw:S.mw,hands:[at(H[0]),at(H[1])],hh:()=>swpBroom(T,B),...o});
     if(z)for(let i=0;i<2;i++){const k=((t/2.6+i*.5)%1);g.save();g.globalAlpha*=Math.sin(Math.PI*k)*.9;tf(X(S.x+.3*S.f+.22*k),GY-(.98+.5*k)*U,U*(.13+.08*k),()=>txt('z',0,0,1,ACO.say,{st:true,stw:OLW*1.2}));g.restore()}}
-  S.L.forEach(l=>{if(l.h>0&&vis(l.x,.3)){g.save();if(l.h>1.3)g.globalAlpha*=clamp((1.5-l.h)/.2,0,1);tf(X(l.x),Y-l.h*U,U,()=>swpLeaf(l.c,l.s,l.r));g.restore()}})}
+  S.L.forEach(l=>{if(l.h>0&&vis(l.x,.3)){g.save();if(l.t<.3)g.globalAlpha*=l.t/.3;tf(X(l.x),Y-l.h*U,U,()=>swpLeaf(l.c,l.s,l.r));g.restore()}})}
 // a besom: a stick, and a bundle of birch twigs tied round its end; T the upper end, B where it stands on the ground
 function swpBroom(T,B){const a=Math.atan2(B[1]-T[1],B[0]-T[0]),L=Math.hypot(B[0]-T[0],B[1]-T[1]);tf(T[0],T[1],1,()=>{const hp=OPL([-.05,0,L-.2,0]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.055+OLW*2/K;g.stroke(hp);g.strokeStyle='#97683e';g.lineWidth=.055;g.stroke(hp);
   cel(SP([L-.27,-.04,L-.16,-.06,L-.02,-.105,L+.01,-.06,L-.01,-.02,L+.015,.03,L-.02,.09,L-.16,.06,L-.27,.04]),'#a8793f',{sd:.03,lw:1});[-.045,.004,.05].forEach(y=>stk(SO([L-.17,y*.5,L-.08,y*.8,L-.02,y]),.5,'#7c5527'));[L-.235,L-.195].forEach(x=>stk(OPL([x,-.047,x,.047]),.8,'#5e3f22'))},a)}
@@ -5165,7 +5175,7 @@ function townFolk(t,vis){TMEN.forEach(m=>{if(m.n==='coach'&&krIn())krFolk(t);els
 function townLeaves(t){
   // leaves drift down from the real trees, in world space: they stay with their tree when you walk
   if(!TOWN.lv3){TOWN.lv3=[];TD.trees.forEach(([x,sc,v],ti)=>{for(let k=0;k<3;k++)TOWN.lv3.push({tx:x,ts:sc,dx:(k-1)*.5+((ti*7+k*3)%5)*.08,P:5.5+((ti+k*2)%4)*1.3,o:(ti*.31+k*.37)%1,s:.7+((ti+k)%3)*.2,p:ti*1.7+k*2.1,c:(ti+k)%3===0?'#c49a52':'#8f9752'})})}
-  TOWN.lv3.forEach(l=>{const ph=(t/l.P+l.o)%1,wx=l.tx+l.dx+Math.sin(t*1.1+l.p)*.22+ph*.35,h=(2.3*l.ts)*(1-ph),px=(wx-camX)*U;if(px<-40||px>SW+40)return;
+  TOWN.lv3.forEach(l=>{if(l.tx>37)return;const ph=(t/l.P+l.o)%1,wx=l.tx+l.dx+Math.sin(t*1.1+l.p)*.22+ph*.35,h=(2.3*l.ts)*(1-ph),px=(wx-camX)*U;if(px<-40||px>SW+40)return;
     const py=GY-h*U+.05*U,a=(ph<.08?ph/.08:ph>.9?(1-ph)/.1:1)*(FZQT&&Math.abs(wx-11.2)<1.7?1-FZQT:1)*((MZ||MZO)&&Math.abs(wx-27.6)<3.4?MZ?1-ozE(MZ.t,0,.5):0:1)*(M.slp&&Math.abs(wx-4)<3?VAF:1)*(KR&&Math.abs(wx-21.3)<2.4?1-ozE(KR.t,0,.5):1);if(a<.02)return;
     g.save();g.globalAlpha=a;g.translate(px,py);g.rotate(Math.sin(t*2+l.p)*1.1);const s=U*.06*l.s;g.scale(s,s);const k=K;K=s;const lf=SP([-1,0,0,-.55,1,0,0,.55]);cel(lf,l.c,{sd:.15,lw:.7});stk(SO([-.9,0,.9,0]),.35,'#55602f');K=k;g.restore()});}
 function townAmbient(t){const now=TI.now(),dt=Math.min(.05,Math.max(0,now-(TI.bft||now)));TI.bft=now;TI.bf=TI.bf||[];
@@ -7371,21 +7381,26 @@ function vdRoom(){const V=room.v||(room.v={pg:0,sel:null,sw:{}});if(V.n!==M.inv.
 // where a charm's loop hangs: on its ring of the belt, or on its own hook
 function vdAt(L,V,id,j){const q=L.q,b=L.belt,r=invOf(id),n=rSize(r);if(j===undefined){const i=V.hk[id]%L.per;return[L.x(i%L.cols)+VR.tx*q,L.y((i/L.cols)|0)+VR.tip*q,L.R]}
   return n>1?[(b.ring[j]+b.ring[j+1])/2,Math.max(sagY(L,b.ring[j]),sagY(L,b.ring[j+1]))+13*q,b.R*1.25]:[b.ring[j],sagY(L,b.ring[j])+4.4*q,b.R]}
+const vdUp=id=>{const L=vaultLay(...roomCam('vault')),p=vdAt(L,room.v,id);return[p[0]+8*L.q,p[1]+5*L.q,p[2]*1.18]};
 const vdWho=(V,j)=>carried().find(r=>j>=V.rg[r.id]&&j<V.rg[r.id]+rSize(r)),vdFits=(V,j,n,out)=>{for(let i=0;i<n;i++){if(j<0||j+i>4)return false;const q=vdWho(V,j+i);if(q&&q.id!==out)return false}return true};
-function vdGo(a){const V=room.v;if(V.hk[a.id]!==undefined&&a.J===undefined)V.pg=(V.hk[a.id]/vaultLay(...roomCam('vault')).per)|0;if(V.act||V.q.length)V.q.push(a);else V.act={t:a.p?VDQ.a:0,...a};M.vMoves=(M.vMoves||0)+1;rDirty=true;save()}
+function vdGo(a){const V=room.v;if(V.hk[a.id]!==undefined&&a.J===undefined&&!V.w)V.pg=(V.hk[a.id]/vaultLay(...roomCam('vault')).per)|0;if(V.act||V.q.length)V.q.push(a);else V.act={t:a.p?VDQ.a:0,...a};M.vMoves=(M.vMoves||0)+1;rDirty=true;save()}
 const vdLock=q=>{say(`The ${RELIC[q.k].n} won't come off. ${10-(q.bw||0)} more win${10-(q.bw||0)>1?'s':''} in a row and it will.`);room.shake=5;snd('no')},vdLoose=q=>{if(q.cu==='bound'){q.bd=0;q.bw=0}};
-// onto the belt: to ring j, or to the first free one. p: where his hand holds it already
-function vdOn(id,j,p){const V=room.v,r=invOf(id),n=rSize(r),m=carried().find(q=>q.k===r.k),o=j>=0?vdWho(V,j):null;let J=-1,out=null,t='';
-  const back=()=>{if(p)vdGo({id,p})};
-  if(m){if(boundLock(m)){vdLock(m);back();return}if(!vdFits(V,V.rg[m.id],n,m.id)){say('That one needs two free rings.');room.shake=5;snd('no');back();return}out=m;J=V.rg[m.id];t=`Only one ${RELIC[r.k].n} at a time.`}
-  else{const F=[0,1,2,3,4].filter(i=>vdFits(V,i,n));if(F.length)J=F.reduce((a,b)=>Math.abs(b-j)<Math.abs(a-j)?b:a);
-    else if(slotsUsed()+n<=5){let s=0;carried().forEach(q=>{V.rg[q.id]=V.at[q.id]=s;s+=rSize(q)});J=s}
-    else if(!o){V.w={id,t:p?VDQ.a:0,p};V.sel=id;say(relSay(r,n>1?'It needs two rings. Which one comes off for it?':'Your belt is full. Touch the one that makes room.'));return}
-    else if(boundLock(o)){vdLock(o);back();return}
-    else if(!vdFits(V,V.rg[o.id],n,o.id)){say('That one needs two free rings.');room.shake=5;snd('no');back();return}
-    else{out=o;J=V.rg[o.id]}}
-  if(out){vdLoose(out);M.carry=M.carry.filter(q=>q!==out.id);delete V.rg[out.id]}
-  V.rg[id]=J;M.carry=M.carry.concat(id).sort((a,b)=>V.rg[a]-V.rg[b]);V.sel=id;say(relSay(r,t));vdGo({id,J,p,out:out&&out.id})}
+// onto the belt: to ring j, or to the first free one. p: where his hand holds it already; o: the one that has to go for it
+function vdOn(id,j,p){const V=room.v,r=invOf(id),n=rSize(r),m=carried().find(q=>q.k===r.k),free=5-slotsUsed();
+  if(m){if(boundLock(m)){vdLock(m);if(p)vdGo({id,p});return}vdFor(id,m,p,`Only one ${RELIC[r.k].n} at a time.`);return}
+  if(free>=n){vdHang(id,j,p,null,'');return}
+  const o=j>=0?vdWho(V,j):null;if(o){vdFor(id,o,p,'');return}
+  V.w={id,t:p?VDQ.a:0,p};V.sel=id;say(relSay(r,n>1?free?'It needs two rings. Touch one that makes room.':'It needs two rings. Touch the ones that make room.':'Your belt is full. Touch the one that makes room.'))}
+// o comes off for it. If that isn't room enough he holds it up and waits for one more; what is bound stays where it is, and he waits for another
+function vdFor(id,o,p,t){const V=room.v,r=invOf(id),n=rSize(r),w=V.w&&V.w.id===id?V.w:null;
+  if(boundLock(o)){vdLock(o);if(!w)V.w={id,t:p?VDQ.a:0,p};V.sel=id;return}
+  if(5-slotsUsed()+rSize(o)>=n){if(w&&!p){p=vdUp(id);p.sd=w.sd}V.w=null;vdHang(id,V.rg[o.id],p,o,t);return}
+  if(!w)V.w={id,t:p?VDQ.a:0,p};V.sel=id;vdLoose(o);M.carry=M.carry.filter(q=>q!==o.id);delete V.rg[o.id];vdGo({id:o.id,s:1});say(`One ring is free. The ${RELIC[r.k].n} needs one more!`)}
+function vdHang(id,j,p,out,t){const V=room.v,r=invOf(id),n=rSize(r);if(out){vdLoose(out);M.carry=M.carry.filter(q=>q!==out.id)}
+  const F=[0,1,2,3,4].filter(i=>vdFits(V,i,n,out&&out.id));let J;if(F.length)J=F.reduce((a,b)=>Math.abs(b-j)<Math.abs(a-j)?b:a);else{let s=0;carried().forEach(q=>{V.rg[q.id]=V.at[q.id]=s;s+=rSize(q)});J=s}
+  if(out)delete V.rg[out.id];V.rg[id]=J;M.carry=M.carry.concat(id).sort((a,b)=>V.rg[a]-V.rg[b]);V.sel=id;say(relSay(r,t));vdGo({id,J,p,out:out&&out.id})}
+// what he holds up goes back to its hook
+function vdBack(w){const p=vdUp(w.id);p.sd=w.sd;room.v.w=null;vdGo({id:w.id,p})}
 function vdOff(id,p){const V=room.v,r=invOf(id);if(boundLock(r)){vdLock(r);if(p)vdGo({id,J:V.rg[id],p});return}vdLoose(r);M.carry=M.carry.filter(q=>q!==id);delete V.rg[id];V.sel=id;say(relSay(r,'Back on its hook.'));vdGo({id,p})}
 // along the belt, where he lets go of it; if somebody hangs there, the two change places
 function vdMove(id,j,p){const V=room.v,r=invOf(id),o=vdWho(V,j),a=V.rg[id];let J=a,w=null;if(o&&o.id!==id&&rSize(o)===rSize(r)){J=V.rg[o.id];w=o.id;V.rg[o.id]=a}else if(vdFits(V,j,rSize(r),id))J=j;V.rg[id]=J;M.carry.sort((a,b)=>V.rg[a]-V.rg[b]);V.sel=id;vdGo({id,J,p,w,wj:a})}
@@ -7402,15 +7417,17 @@ function vdBeam(L,V,dt,held){const b=V.bm,far=()=>{b.t+=dt;if(b.t>VDQ.on+VDQ.shu
 function vdLight(L,V,P){const b=V.bm,R=L.R*2.35,G=g.createRadialGradient(b.x,b.y,R*.66,b.x,b.y,R*1.12),c='#4a4058';G.addColorStop(0,rgba(c,b.on?0:.5));G.addColorStop(1,rgba(c,.5));g.save();g.globalCompositeOperation='multiply';g.fillStyle=G;g.fillRect(0,0,SW,SH);g.restore();if(!b.on)return;
   lglow(b.x,b.y,R*1.05,'#ffe8a8',.34);const a=Math.atan2(b.y-P[1],b.x-P[0]),s=Math.sin(a),k=Math.cos(a),w0=.05*L.hs,w1=R*.8,p=OPL([P[0]-s*w0,P[1]+k*w0,b.x-s*w1,b.y+k*w1,b.x+s*w1,b.y-k*w1,P[0]+s*w0,P[1]-k*w0]),B=g.createLinearGradient(P[0],P[1],b.x,b.y);p.closePath();B.addColorStop(0,rgba('#fff0c4',.5));B.addColorStop(.6,rgba('#ffe8b0',.22));B.addColorStop(.86,rgba('#ffe8b0',.16));B.addColorStop(1,rgba('#ffe8b0',0));g.save();g.globalCompositeOperation=LITE;g.fillStyle=B;g.fill(p);g.restore()}
 // the lantern: a tin box with a lens in front and a shutter that the thumb pushes over it; (0,0) is the handle at its back
-function vdLamp(on){cel(RRc(.02,-.15,.25,.13,.025),'#6f6a5e',{sd:.03,lw:1});cel(SP([.0,-.14,.06,-.23,.14,-.255,.22,-.23,.275,-.14]),'#5d594f',{sd:.02,lw:1});cel(RRc(.105,-.3,.175,-.24,.015),'#5d594f',{sd:.012,lw:.85});cel(RRc(.235,-.1,.3,.09,.015),'#a8894e',{sd:.015,lw:.95});
-  fl(RRc(.3,-.08,.322,.07,.01),on?'#fff3c8':'#3a332b');ink(RRc(.3,-.08,.322,.07,.01),.6)}
+function vdLamp(on){cel(RRc(.02,-.15,.25,.13,.025),'#6f6a5e',{sd:.03,lw:1});cel(SP([.0,-.14,.06,-.23,.14,-.255,.22,-.23,.275,-.14]),'#5d594f',{sd:.02,lw:1});cel(RRc(.105,-.3,.175,-.24,.015),'#5d594f',{sd:.012,lw:.85});const e=new Path2D();e.ellipse(.325,-.005,.042,.112,0,0,TAU);if(on){const G=g.createRadialGradient(.34,0,0,.34,0,.3);G.addColorStop(0,rgba('#ffedb0',.62));G.addColorStop(1,rgba('#ffedb0',0));g.fillStyle=G;g.beginPath();g.arc(.34,0,.3,0,TAU);g.fill()}
+  cel(OPL([.235,-.07,.32,-.125,.32,.115,.235,.06]),'#b08f50',{sd:.02,lw:.95});cel(e,on?'#ffe9a6':'#4a4238',{sd:.012,lw:.95});if(on)fl(EL(.332,-.01,.02,.07),'#fffbe6')}
 // the window they have boarded up, as wide as w: dark, a few cracks of daylight, and boards of what was at hand
 function vdWindow(W){tf(W.x,W.y,W.w/100,()=>{const h=100*W.h/W.w;fl(RRc(-5,-3,110,h+10,4),'rgba(28,18,10,.25)');cel(RPB([-8,-12,108,-13,109,2,-7,3],3,1,5),'#a49a8a',{sd:4});cel(RPB([-3,0,10,0,10,h,-4,h],2,1,6),'#968c7d',{sd:3});cel(RPB([90,0,103,0,104,h,90,h],2,1,7),'#968c7d',{sd:3});fl(RRc(9,1,91,h,1),'#dfe3cf');
   const n=Math.max(3,Math.round(h/24)),d=h/n,C=['#7d5b3c','#8b6847','#735337','#85613f'];for(let i=0;i<n;i++){const a=[1.5,-2,.8,-1.2][i%4],y=i*d+1.4,p=RPB([[-2,y+a,103,y-a,102,y+d-2.6-a,-1,y+d-1.6+a],[3,y+a,99,y-a,98,y+d-1.8-a,4,y+d-2.8+a]][i%2],1.6,1,30+i);cel(p,C[i%4],{sd:3.4,dx:0,dy:1});stk(SO([20,y+d*.42,42,y+d*.5,66,y+d*.44]),.45,sh(C[i%4],.22));[[8,a],[93,-a]].forEach(([x,q])=>fl(CIR(x,y+d*.45+q*.5,1.7),'#3a2a1e'))}
   cel(RPB([8,h-5,20,h+1,92,9,80,3],1.6,1,50),'#94704c',{sd:3.4,dx:.2,dy:1});[[17,h-7],[84,8.4]].forEach(([x,y])=>fl(CIR(x,y,1.7),'#3a2a1e'));cel(RPB([-10,h-1,110,h-2,112,h+13,-12,h+14],3,1,8),'#a49a8a',{sd:4})})}
-const VDH=[.47,-.3];
+const VDH=[.57,-.19];
 function vdKeeper(L,V,t){const b=V.bm,f=L.land?1:-1,hs=L.hs,act=V.act&&V.act.t<VDQ.b||V.w||V.dg,x=b.x-L.hx,y=b.y-(L.hy-.78*hs),d=Math.hypot(x,y)||1,e=V.ph,w=V.dr,br=Math.sin(t*1.9),puff=e<1.3?ease(clamp(e/.16,0,1))*(1-ease(clamp((e-.55)/.75,0,1))):0,dr=w<2.6?ease(clamp(w/.3,0,1))*(1-ease(clamp((w-1.9)/.7,0,1))):0;
-  drawChar(L.hx,L.hy,hs,{...NPCS.warden,face:f,seed:5,lk:[clamp(1.1*x*f/d,-.4,1.1),clamp(1.3*y/d,-1.3,.6)],hd:-.11*clamp(-y/d,0,1)+.07*puff+.05*dr,est:act?'wide':puff>.3?'squint':undefined,sb:clamp(.35+.5*dr+.4*puff-(act?.35:0),0,1),mu:act?0:.95*puff-.3*dr+.06*br,lean:.02+.05*puff+(act?-.03:0),kn:.12*puff,nh:[...VDH,1],hh:(x,y)=>tf(x,y,1,()=>vdLamp(b.on),clamp(-.12*clamp(-y/d,0,1),-.3,.2))})}
+  drawChar(L.hx,L.hy,hs,{...NPCS.warden,face:f,seed:5,lk:[clamp(1.1*x*f/d,-.4,1.1),clamp(1.3*y/d,-1.3,.6)],hd:-.11*clamp(-y/d,0,1)+.07*puff+.05*dr,est:act?'wide':puff>.3?'blink':undefined,sb:clamp(.35+.5*dr+.4*puff-(act?.35:0),0,1),mu:act?0:.55*puff-.3*dr+.06*br,lean:.02+.05*puff+(act?-.03:0),kn:.12*puff,nh:[...VDH,1],hh:(x,y)=>tf(x,y,1,()=>vdLamp(b.on),V.la||0)});
+  // he breathes out: a small cloud from under his moustache
+  if(e>.06&&e<1.1)for(let i=0;i<3;i++){const u=(e-.06-.09*i)/.85;if(u<=0||u>=1)continue;const X=L.hx+f*(.62+.55*kpEo(u)+.05*i)*hs,Y=L.hy-(.62+.05*Math.sin(i*2.1)+.13*kpEo(u))*hs,r=(.045+.085*kpEo(u))*hs;g.save();g.globalAlpha*=.5*Math.min(1,u*7)*(1-u);tf(X,Y,1,()=>{const p=new Path2D();[[0,0,1],[.8,.25,.68],[-.72,.3,.6]].forEach(([a,b,c])=>{p.moveTo((a+c)*r,b*r);p.arc(a*r,b*r,c*r,0,TAU)});fl(p,'#efe7d2')});g.restore()}}
 /*VDEND*/
 function drawVaultRoom(t,u,fy){const L=vaultLay(u,fy),q=L.q,V=vdRoom(),all=vdAll(),np=Math.max(1,Math.ceil(all.length/L.per)),pw=VR.p*q,b=L.belt,dt=clamp(t-(V.lt||t),0,.1);V.lt=t;V.pg=Math.min(V.pg,np-1);
   roomBg(['vault',SW,SH,q.toFixed(3),L.x0|0,L.y0|0,L.rows].join('|'),fy,()=>vaultBg(u,fy,L));
@@ -7435,10 +7452,10 @@ function drawVaultRoom(t,u,fy){const L=vaultLay(u,fy),q=L.q,V=vdRoom(),all=vdAll
   // his gloves. What they hold up because the belt is full hangs before its own hook, a little nearer to us
   const gr=clamp(23*q,19,38),K2=(id,x,y,R,k)=>hangAt(x,y,R,invOf(id),{sw:k}),up=id=>{const p=vdAt(L,V,id);return[p[0]+8*q,p[1]+5*q,p[2]*1.18]};let held=null;const SIDE={land:0};
   const carry=(id,B,s,p)=>{const r=invOf(id);if(!r)return;const P=p||vdAt(L,V,id,V.at[id]),T=vdAt(L,V,id,B);let m=null,d=null;/* on a wide screen the keeper stands where his left hand would come in: it comes from below then, and what it holds hangs before its sleeve */const lo=L.land&&s<0,put=(x,y,k)=>K2(id,x,y,lerp(P[2]||L.R,T[2],k),.2*Math.sin(Math.PI*k)*(T[0]>P[0]?1:-1));kpCarry(lo?L:SIDE,s,A.t,[VDQ.a,VDQ.b,VDQ.c],A.t<VDQ.b?(A['f'+id]=P):A['f'+id]||P,T,(x,y,k)=>{if(lo)d=[x,y,k];else put(x,y,k);m=[x,y+1.08*L.R]},()=>[0,0],gr);if(d)put(...d);return m||[P[0],P[1]+1.08*L.R]};
-  if(A){const s=A.s||(A.s=sd(A.p?A.p[0]:vdAt(L,V,A.id,V.at[A.id])[0]));if(A.out)carry(A.out,undefined,-s);if(A.w)carry(A.w,A.wj,-s);const m=carry(A.id,A.J,s,A.p);if(m&&A.t<VDQ.b)held=[m[0],m[1],A.id]}
-  if(V.w){const r=V.w.id,P=V.w.p||vdAt(L,V,r),T=up(r),k=ease(clamp((V.w.t-VDQ.a)/.22,0,1)),u=kpEo(clamp(V.w.t/VDQ.a,0,1)),s=sd(P[0]),o=kpOff(SIDE,s,P[0],P[1]),x=lerp(P[0],T[0],k),y=lerp(P[1],T[1],k);if(k>0)K2(r,x,y,lerp(L.R,T[2],k),.05*Math.sin(t*2.6));kpArm(SIDE,s,lerp(o[0],x,u),lerp(o[1],y,u),gr);held=[x,y+1.2*L.R,r]}
+  if(A){const s=A.sd||(A.sd=(()=>{if(L.land)return V.w?-1:1;if(A.p&&A.p.sd)return A.p.sd;const a=(A.p?A.p:vdAt(L,V,A.id,V.at[A.id]))[0],b=vdAt(L,V,A.id,A.J)[0],q=V.w&&V.w.sd;return q?-q:Math.max(a,b)<=SW-Math.min(a,b)?-1:1})());if(A.out)carry(A.out,undefined,-s);if(A.w)carry(A.w,A.wj,-s);const m=carry(A.id,A.J,s,A.p);if(m&&A.t<VDQ.b)held=[m[0],m[1],A.id]}
+  if(V.w){const r=V.w.id,P=V.w.p||vdAt(L,V,r),T=up(r),k=ease(clamp((V.w.t-VDQ.a)/.22,0,1)),u=kpEo(clamp(V.w.t/VDQ.a,0,1)),s=V.w.sd||(V.w.sd=P.sd||sd(P[0])),o=kpOff(SIDE,s,P[0],P[1]),x=lerp(P[0],T[0],k),y=lerp(P[1],T[1],k);if(k>0)K2(r,x,y,lerp(L.R,T[2],k),.05*Math.sin(t*2.6));kpArm(SIDE,s,lerp(o[0],x,u),lerp(o[1],y,u),gr);held=[x,y+1.2*L.R,r]}
   if(V.dg){const d=V.dg,R=L.R*1.12,y=d.y-1.2*R-d.up;K2(d.id,d.x,y,R,clamp((d.x-(d.lx??d.x))*.03,-.4,.4));d.lx=lerp(d.lx??d.x,d.x,.3);kpArm(SIDE,d.sd||(d.sd=sd(d.x)),d.x,y,gr);held=[d.x,y+1.08*R,d.id]}
-  vdBeam(L,V,dt,held);const f=L.land?1:-1;vdLight(L,V,[L.hx+f*(VDH[0]+.31)*L.hs,L.hy+(VDH[1]-.02)*L.hs]);if(V.bm.on&&V.bm.fl<.3){const e=V.bm.fl/.3;twinkle(V.bm.x+.55*L.R,V.bm.y-.5*L.R,Math.sin(Math.PI*e)*.5*L.R,'#fff6d8')}
+  vdBeam(L,V,dt,held);const f=L.land?1:-1;{const x=(V.bm.x-L.hx)*f-VDH[0]*L.hs,y=V.bm.y-L.hy-VDH[1]*L.hs,a=Math.atan2(y,x);V.la=V.la===undefined?a:V.la+(a-V.la)*(1-Math.exp(-22*dt));}vdLight(L,V,[L.hx+f*(VDH[0]+.31*Math.cos(V.la))*L.hs,L.hy+(VDH[1]+.31*Math.sin(V.la))*L.hs]);if(V.bm.on&&V.bm.fl<.3){const e=V.bm.fl/.3;twinkle(V.bm.x+.55*L.R,V.bm.y-.5*L.R,Math.sin(Math.PI*e)*.5*L.R,'#fff6d8')}
   // the keeper stands in front. On a tall screen his words fill the wall between his cap and your belt; on a wide one he talks to his side: they never cover the rack or the belt
   vdKeeper(L,V,t);
   if(!L.land){const y=L.hy-(HEADT.warden+.04)*L.hs;bubble(L.hx,y,room.say,(SW-16)*19/sayPx(),{hMax:y-sayPx()*.55-L.low-8})}
@@ -7453,11 +7470,11 @@ function vaultIdle(){const n=M.inv.length,c=carried().length,T=takers();if(T.len
   if(!c)return 'Your belt is empty. Touch a relic, and you carry it.';return slotsUsed()>=5?'A full belt. Lose a fight, and whoever beats you wears it all.':'What you carry works. What stays here is safe.'}
 function relSay(r,extra){return `¤${r.lb}|${relName(r)}\n${relLine(r)}${r.cu?`\n§Cursed: ${CURSE[r.cu].n}. ${CURSE[r.cu].d}`:''}${extra?'\n'+extra:''}`}
 // a touch: his glove takes the charm to the belt or back to its hook, and the keeper says what it does. A second one while it is still on its way changes nothing. With one held up before a full belt, a touch on the belt says which one makes room, and any other puts it back
-function vaultTap(id,where){const V=vdRoom(),r=id&&invOf(id),w=V.w;if(w){V.w=null;const p=[...vdAt(vaultLay(...roomCam('vault')),V,w.id)];if(where==='belt'){vdOn(w.id,V.rg[id],p);return}V.sel=null;say(vaultIdle());vdGo({id:w.id,p});return}
+function vaultTap(id,where){const V=vdRoom(),r=id&&invOf(id),w=V.w;if(w){if(where==='belt'&&r){if(M.carry.includes(id))vdFor(w.id,r,null,'');return}vdBack(w);V.sel=null;say(vaultIdle());return}
   if(!r){V.sel=null;say(vaultIdle());return}if(V.act&&V.act.id===id||V.q.some(a=>a.id===id||a.out===id)||V.act&&V.act.out===id)return;if(M.carry.includes(id))vdOff(id);else vdOn(id,-1)}
 // which place of the belt a point means: 0 to 4, or -1 when it isn't over the belt
 function beltAt(x,y){const L=vaultLay(...roomCam('vault')),b=L.belt;if(y<b.y-24*L.q||y>L.low+30*L.q||x<b.ring[0]-1.2*VR.p*L.q||x>b.ring[4]+1.2*VR.p*L.q)return -1;let j=0;b.ring.forEach((q,i)=>{if(Math.abs(q-x)<Math.abs(b.ring[j]-x))j=i});return j}
-function vaultDrop(id,x,y,up){const V=vdRoom(),r=invOf(id);if(!r)return;const j=beltAt(x,y),on=M.carry.includes(id),L=vaultLay(...roomCam('vault')),R=L.R*1.12,p=[x,y+(up||0)*.6-1.2*R-(up||0),R];if(j<0){if(on)vdOff(id,p);else vdGo({id,p})}else if(on)vdMove(id,j,p);else vdOn(id,j,p)}
+function vaultDrop(id,x,y,up,side){const V=vdRoom(),r=invOf(id);if(!r)return;const j=beltAt(x,y),on=M.carry.includes(id),L=vaultLay(...roomCam('vault')),R=L.R*1.12,p=[x,y+(up||0)*.6-1.2*R-(up||0),R];p.sd=side;if(j<0){if(on)vdOff(id,p);else vdGo({id,p})}else if(on)vdMove(id,j,p);else vdOn(id,j,p)}
 
 /* ---------- the Museum: a hall you walk through. Relics stand on pedestals, what you have achieved hangs on the back wall ---------- */
 // every achievement is a real thing on the wall. o: cert(ificate), paint(ing), trophy, medal, medals, slate, gauge, tragedy. hid: under a cloth until earned
@@ -14163,8 +14180,8 @@ function setShut(){if(!SET.on||SET.off)return;SET.off=1;clearTimeout(SET.tm);vol
 cv.addEventListener('pointerdown',e=>{if((OZ||mzOn()||vaOn()||krOn()||GN)&&!SET.on){e.preventDefault();OZ?ozTap():mzOn()?mzTap():vaOn()?vaTap():krOn()?krTap():gnTap();return}if(FZ&&FZ.hold&&!SET.on){e.preventDefault();fzTap();return}if(e.pointerType!=='mouse'){const d=mvNear(e.clientX,e.clientY);if(d){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}mvDown(e,d);return}if(rlNear(e.clientX,e.clientY)){e.preventDefault();RLP.add(e.pointerId);rollAsk();return}}if(room&&!mg&&$('ov').classList.contains('hide')){if(room.ptr&&room.v&&room.v.dg)return;room.ptr={y:e.clientY,x:e.clientX,s:room.fs||0,id:e.pointerId};room.dragged=false;return}if(FT)return;if(TRP){if(TRP.pic&&!TRP.lift){const y=(GY+TRP.dy-(TRP.asc?TRP.Hp:0)-e.clientY)/U;if(Math.abs(camX+e.clientX/U-TRP.gx)<1.05&&y>-.1)TRP.nx=y>2.09?-1:1}return}if(!paused()&&!tooSoon()&&!nearPanel(e.clientX,e.clientY))tapWorld(e.clientX,e.clientY)});
 cv.addEventListener('pointermove',e=>{HMP=e.pointerType==='mouse'?{x:e.clientX,y:e.clientY}:null;if(FT)return;if(room&&room.ptr){const dy=e.clientY-room.ptr.y;if(Math.abs(dy)>8)room.dragged=true;
   // a charm in the Vault comes along with the finger, a little above it so that it can be seen
-  if(room.k==='vault'&&room.v&&room.ptr.id===e.pointerId){const V=room.v;if(!V.dg&&Math.hypot(dy,e.clientX-room.ptr.x)>8){const h=hotAt(room.ptr.x,room.ptr.y);if(h&&h.ch&&!(V.act&&(V.act.id===h.ch||V.act.out===h.ch))&&!(V.q||[]).some(a=>a.id===h.ch)){V.dg={id:h.ch,up:e.pointerType==='mouse'?0:26};V.w=null;V.sel=h.ch;snd('ui',.6)}room.dragged=true}if(V.dg){V.dg.x=e.clientX;V.dg.y=e.clientY}}if(room.dragged&&room.fmax)room.fs=clamp(room.ptr.s-dy,0,room.fmax)}});
-function endPtr(e,tapIt){if(FT)return;if(room&&room.ptr){const p=room.ptr,V=room.v,d=V&&V.dg;if(d&&p.id!==e.pointerId)return;room.ptr=null;if(d){V.dg=null;if(tapIt)vaultDrop(d.id,d.x,d.y-d.up*.6,d.up);room.dragged=false;return}if(tapIt&&!room.dragged&&!mg&&$('ov').classList.contains('hide'))roomTap(p.x,p.y);if(room)room.dragged=false}}
+  if(room.k==='vault'&&room.v&&room.ptr.id===e.pointerId){const V=room.v;if(!V.dg&&Math.hypot(dy,e.clientX-room.ptr.x)>8){const h=hotAt(room.ptr.x,room.ptr.y);if(h&&h.ch&&!(V.act&&(V.act.id===h.ch||V.act.out===h.ch))&&!(V.q||[]).some(a=>a.id===h.ch)){V.dg={id:h.ch,up:e.pointerType==='mouse'?0:26};if(V.w&&V.w.id!==h.ch)vdBack(V.w);V.w=null;V.sel=h.ch;snd('ui',.6)}room.dragged=true}if(V.dg){V.dg.x=e.clientX;V.dg.y=e.clientY}}if(room.dragged&&room.fmax)room.fs=clamp(room.ptr.s-dy,0,room.fmax)}});
+function endPtr(e,tapIt){if(FT)return;if(room&&room.ptr){const p=room.ptr,V=room.v,d=V&&V.dg;if(d&&p.id!==e.pointerId)return;room.ptr=null;if(d){V.dg=null;if(tapIt)vaultDrop(d.id,d.x,d.y-d.up*.6,d.up,d.sd);else if(invOf(d.id)){const p=[d.x,d.y-d.up-1.2*vaultLay(...roomCam('vault')).R*1.12,vaultLay(...roomCam('vault')).R];p.sd=d.sd;vdGo({id:d.id,J:V.rg[d.id],p})}room.dragged=false;return}if(tapIt&&!room.dragged&&!mg&&$('ov').classList.contains('hide'))roomTap(p.x,p.y);if(room)room.dragged=false}}
 cv.addEventListener('pointerup',e=>endPtr(e,true));cv.addEventListener('pointercancel',e=>endPtr(e,false));
 // the walking arrows are a walk and nothing else, in the valley, in the hall and in the mine: he sets off at the press and stands where it is let go. MVP: which finger holds which arrow; of two the newer one counts.
 // A finger that comes down a little beside an arrow means it too (it would have been a tap on the ground there, and he would have walked on to that place)
