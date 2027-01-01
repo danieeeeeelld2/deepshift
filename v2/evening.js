@@ -91,7 +91,7 @@ const SX=57.9,BH=56.9,
   EQ={hp:280,sm:.42,op:12,see:[.7,1.05,1.4],q:[8,8,13],h:26,g:27,rest:[.55,.95],calm:5.2,warn:1.5,lift:1.15,tell:.5,ans:.62,stuck:1.7,lull:1.1,glow:.8,gust:1.35,hold:5.2,trem:.85},
   EN={},enReset=()=>{for(const k in EN)delete EN[k];Object.assign(EN,{near:0,k:0,t:0,st:'away',u:0,glow:0,bo:null,B:null,sh:[],own:0,whole:0,dark:0,crack:0,gust:0,pip:{},nt:[],wd:0,best:0,hd:0,zo:0,bigK:0});EN.btn=EN.bd_=EN.bl_=1;enAsk()};
 const TEA=46.9,WX0=53.2,/* so far the wind throws him */enZoom=()=>(SH>SW?.05:0)*ease(clamp((EN.near-.3)/.7,0,1))+(EN.zo||0),
-  enZo=()=>SH>SW?({knock:EN.u>.25?.34:0,blast:.34,wind:.26,brink:EN.u<.4?.2:.06,heavy:.02,hand:-.12,past:.04,stand:.16,calm:.16,quiet:.1,ask:.08,four:.16,done:.12})[EN.st]||0:0,
+  enZo=()=>SH>SW?({knock:EN.u>.25?.34:0,blast:.34,wind:.26,brink:EN.u<.4?.2:.06,heavy:.02,hand:-.12,past:.04,stand:.16,calm:.16,quiet:.1,ask:.08,four:.16,done:.12})[EN.st]||0:SH<520?({wind:.06,stand:.16,calm:.2,quiet:.2,ask:.16,four:.2,done:.2})[EN.st]||0:0,
   enCam=()=>{const b=EN.bo;let l=A.p.x-VW*(['stand','calm','quiet','ask','four','done'].includes(EN.st)?.62:['knock','blast','wind'].includes(EN.st)?.09:.24);if(EN.st==='blast')l=Math.max(l,WX0-.7);if(b&&EN.st==='fight')l=Math.max(Math.min(l,b.x-1.15*b.s-.2),A.p.x-VW+1.4);if(['see','pff','go','flame'].includes(EN.st))l=Math.max(l,PX+1.1-VW);return clamp(l,0,END-VW)},
   enBig=()=>SH>SW?.66:.62,enBx=()=>(SH>SW?-.06:.17)*SW,enUp=()=>SH>SW?1.5:.25;
 const enGo=st=>{EN.st=st;EN.u=0},enT=(a,b)=>clamp((EN.u-a)/(b-a),0,1),enE=(a,b)=>ease(enT(a,b)),enAt=(a,dt)=>EN.u>=a&&EN.u-dt<a;
@@ -200,11 +200,11 @@ function enScene(dt){const p=A.p,I=A.in;let b=EN.bo;const P=EN.pip,f=EN.fast&&['
     // the boy bends down, smaller and smaller, and lies down at his boots
     if(EN.hd>1.3&&b.po!=='gone'){if(!EN.in_){snd('flap',.5,.6,b.x);b.s0=b.s;b.x0=b.x}EN.in_+=dt*(h?1:.3);const k=EN.in_;b.po='bend';b.bk=ease(clamp(k/.9,0,1));b.s=lerp(b.s0,.9,ease(clamp(k/1.5,0,1)));b.x=lerp(b.x0,p.x-.25,ease(clamp(k/1.5,0,1)));b.ly=ease(clamp((k-1.35)/.75,0,1));if(k>2.1){b.po='gone';EN.whole=.001;snd('perf',.5,.7,p.x)}}
     if(EN.whole>0)EN.whole=Math.min(1,EN.whole+dt*2.2);EN.dark=Math.max(EN.dark,lerp(.62,1,clamp((EN.hd-2.5)/(EQ.hold-2.5),0,1)));if(h&&Math.random()<dt*9)enCoals(1);if(EN.hd>=EQ.hold)enGo('calm');break}
-  case 'calm':EN.gust=Math.max(0,EN.gust-dt*.9);EN.crack=Math.max(0,EN.crack-dt*.45);EN.dark=1;if(u>.9)EN.br=0;if(u>2.2){EN.br=0;I.st=0;enGo('quiet')}break;
+  case 'calm':EN.gust=Math.max(0,EN.gust-dt*.9);EN.crack=Math.max(0,EN.crack-dt*.45);EN.dark=1;if(u>.9)EN.br=0;if(EN.pk&&u>.7){if(EN.pk.o===undefined){EN.pk.o=0;snd('slip',.6,.8,WTP[0])}EN.pk.o+=dt;if(EN.pk.o>.8&&!EN.pk.dn){EN.pk.dn=1;snd('flap',.5,.7,p.x);snd('perf',.35,.8,p.x)}if(EN.pk.o>.9)EN.pk=null}if(u>2.2){EN.br=0;I.st=0;enGo('quiet')}break;
   case 'quiet':P.in=Math.max(0,1-enT(1.6,2.2));P.ey=enT(2.4,2.7);P.f=p.x>PX?1:-1;if(u>3.4&&Math.abs(p.x-PX)<2.6&&EV.g===0){enGo('ask')}break;
   case 'ask':P.f=p.x>PX?1:-1;P.ey=1;if(enAt(.4,dt))enThree();P.hd=.16*enE(1.6,1.9);if(u>1.7){EN.ask=1;if(u>9)enGo('four')}break;
-  case 'four':if(enAt(.25,dt)){snd('pip4',.6,1,p.x);enNote(p.x+p.face*.4,1.15,3,0);P.hd=0}if(enAt(.25,dt))for(let i=0;i<5;i++)A.parts.push({x:p.x+p.face*.4,y:1,vx:rand(-.3,.9)*p.face,vy:rand(.3,1.2),t:rand(0,.1),c:'#fff0c0',e:rand(.02,.04)});if(u>1.1){P.fl=clamp((u-1.1)/3.6,0,1);if(enAt(1.1,dt)||enAt(2,dt)||enAt(3,dt))snd('tweet',.6,1.1,p.x);if(P.fl>=1){P.cap=1;P.fl=0;enGo('done')}}break;
-  case 'done':if(enAt(.8,dt))shSay('en7',"There you are.",2.2);/* now and then she asks again, and now he has the answer */if(u>9){EN.ag=(EN.ag??0)-dt;if(EN.ag<=0&&!p.sw&&!p.roll&&EV.g===0){EN.ag=32;snd('pip',.32,1,p.x);P.sT=EN.t;for(let i=0;i<3;i++)enNote(p.x+p.face*.1-.3,1.75,i,i*.3);EN.an=1.75}if(EN.an>0&&(EN.an-=dt)<=0&&!A.end){snd('pip4',.34,1,p.x);enNote(p.x+p.face*.45,1.1,3,0);EN.wh=EN.t}}break}
+  case 'four':if(enAt(1.7,dt))shSay('en7',"There you are.",1.8);if(enAt(.25,dt)){snd('pip4',.6,1,p.x);enNote(p.x+p.face*.4,1.15,3,0);P.hd=0}if(enAt(.25,dt))for(let i=0;i<5;i++)A.parts.push({x:p.x+p.face*.4,y:1,vx:rand(-.3,.9)*p.face,vy:rand(.3,1.2),t:rand(0,.1),c:'#fff0c0',e:rand(.02,.04)});if(u>1.1){P.fl=clamp((u-1.1)/3.6,0,1);if(enAt(1.1,dt)||enAt(2,dt)||enAt(3,dt))snd('tweet',.6,1.1,p.x);if(P.fl>=1){P.cap=1;P.fl=0;enGo('done')}}break;
+  case 'done':/* now and then she asks again, and now he has the answer */if(u>9){EN.ag=(EN.ag??0)-dt;if(EN.ag<=0&&!p.sw&&!p.roll&&EV.g===0){EN.ag=32;snd('pip',.32,1,p.x);P.sT=EN.t;for(let i=0;i<3;i++)enNote(p.x+p.face*.1-.3,1.75,i,i*.3);EN.an=1.75}if(EN.an>0&&(EN.an-=dt)<=0&&!A.end){snd('pip4',.34,1,p.x);enNote(p.x+p.face*.45,1.1,3,0);EN.wh=EN.t}}break}
   // when he rolls or jumps she flies up, and sits down again afterwards
   if(P.cap){const up=p.roll||p.tum||EV.g===null||p.sw&&p.sw.W.big?1:0;P.up=clamp((P.up||0)+(up?dt/.07:-dt/.28),0,1)}
   if(enHolds()||EN.st==='stand'||EN.st==='brink')p.idle=0}
@@ -231,10 +231,15 @@ function enStep(dt){const p=A.p;EN.t+=dt;EN.zo=(EN.zo||0)+(enZo()-(EN.zo||0))*Ma
 function enLost(){const b=EN.bo;if(!EN.lo&&A.endT>.7){EN.lo=1;const n=EN.own;EN.own=0;for(let i=0;i<n;i++)EN.sh.push({x0:A.p.x-.5,y0:.1,vx:0,vy:rand(1,2.4),t:-i*.05,r:.2,a:0,va:rand(-6,6),q:i,home:1});snd('flap',.6,.7,A.p.x);b.n=0;b.hp=EQ.hp;b.po='spread'}EN.sh.forEach(q=>0)}
 function enAgain(){const b=EN.bo;EN.lo=0;EN.sh=[];EN.own=0;EN.gm='';EN.gt=0;EN.gn=0;EN.glow=0;b.n=0;b.hp=EQ.hp;b.po='fight';b.md='home';b.mt=0;enNewAt(BH);EN.wt=1.8;/* (he waits for him, whoever has just sat down may look around first) */enGo('fight')}
 const enSlow=()=>enHolds()?0:EN.st==='wind'?(A.in.R?.3:.8)*(1-.5*Math.min(1,EN.gust)):EN.st==='heavy'?.27:EN.st==='past'?.34:1;
+// soft things that hang in the air and hardly move are painted small, every few pictures anew, and laid on in one piece
+const SOFT={};
+function enSoft(key,y0,y1,a,fn){const S=SOFT[key]||(SOFT[key]={c:document.createElement('canvas'),n:0}),k=dpr*EV.z*.22,W=Math.ceil(SW*k),H=Math.ceil((y1-y0)*k);if(H<2)return;if(S.c.width!==W||S.c.height!==H){S.c.width=W;S.c.height=H;S.n=0}
+  if(S.n--<=0){S.n=5;const x=S.c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.setTransform(k,0,0,k,0,-y0*k);fn(x)}g.globalAlpha=a;g.drawImage(S.c,0,y0,W/k,H/k);g.globalAlpha=1}
 // the smoke under the roof, bright from below: what stands close to the hollow throws its shadow up onto it
-function enSmoke(t,hz){const k=ease(clamp((EN.near-.1)/.9,0,1)),x1=(HX-camX)*U;g.save();for(let i=0;i<9;i++){const u=i/8,x=SW*(u*1.25-.12)+Math.sin(t*.13+i*2.1)*.5*U,y=hz-(1.9+2.4*((i*.618)%1))*U+Math.sin(t*.17+i)*.15*U,r=(3.1+1.3*((i*.37)%1))*U;g.globalAlpha=.34*k;g.drawImage(DOT,x-r,y-r*.5,2*r,r)}g.globalAlpha=.8*k;const r=6.5*U;g.drawImage(DOT,x1-r,GY-.9*U-r*.8,2*r,1.6*r);g.restore()}
+function enSmoke(t,hz){const k=ease(clamp((EN.near-.1)/.9,0,1)),x1=(HX-camX)*U;enSoft('s',hz-6.6*U,hz+.6*U,k,g=>{for(let i=0;i<9;i++){const u=i/8,x=SW*(u*1.25-.12)+Math.sin(t*.13+i*2.1)*.5*U,y=hz-(1.9+2.4*((i*.618)%1))*U+Math.sin(t*.17+i)*.15*U,r=(3.1+1.3*((i*.37)%1))*U;g.globalAlpha=.34;g.drawImage(DOT,x-r,y-r*.5,2*r,r)}});
+  const r=6.5*U;if(x1-r<SW){g.globalAlpha=.8*k;g.drawImage(DOT,x1-r,GY-.9*U-r*.8,2*r,1.6*r);g.globalAlpha=1}}
 // and its foot is lost in the smoke
-function enVeil(t,hz){const k=ease(clamp((EN.near-.3)/.7,0,1)),y0=hz-(enUp()-.35)*U;g.save();for(let i=0;i<7;i++){const x=SW*(i/6)+Math.sin(t*.2+i*1.7)*.3*U,r=(2.3+.5*Math.sin(i*2.2))*U;g.globalAlpha=.42*k;g.drawImage(DOT,x-r,y0-r*.32+.1*U*Math.sin(t*.3+i),2*r,r*.9)}g.restore()}
+function enVeil(t,hz){const k=ease(clamp((EN.near-.3)/.7,0,1)),y0=hz-(enUp()-.35)*U;enSoft('v',y0-1.1*U,y0+1.9*U,k,g=>{for(let i=0;i<7;i++){const x=SW*(i/6)+Math.sin(t*.2+i*1.7)*.3*U,r=(2.3+.5*Math.sin(i*2.2))*U;g.globalAlpha=.42;g.drawImage(DOT,x-r,y0-r*.32+.1*U*Math.sin(t*.3+i),2*r,r*.9)}})}
 // Pip. Her outline is the giant's (or the other way round): a round head that runs into the back, a long tail; f 1 looks right
 function pipArt(x,y,s,f,o){const c='#eec03e',lt='#f8dc76',dk='#c98f2c';tf(x,y,s,()=>{g.scale(f,1);const b=.012*Math.sin(EV.t*3.1),w=o.w;
   [-.03,.08].forEach(a=>stk(SO([a,-.07,a+.01,.0,a+.06,.012]),1,'#8a5a34'));
@@ -300,7 +305,7 @@ function enGiant(x,y,z,w,h,eye){const P=EN.pip,b=EN.bigK||0,a=(1-b)*(P.fl>0||P.c
   if(b>.01||P.fl>0)enGiants(b)}
 /* he himself up there, as big as a hill, and Pip as she flies round him. Both are one shade on the same smoke, so they are painted into one small picture and laid on together. As long as he is torn the light comes through him there too */
 const gc=document.createElement('canvas'),gx=gc.getContext('2d');
-function enGiants(b){const P=EN.pip,p=A.p,t=EN.t,S=Math.min((GY/U-(SH>SW?2.45:1.5))/1.87,SH>SW?3.4:2.5),cx=SW*(SH>SW?.33:.36),gy=GY+(EV.cy*.2-(SH>SW?.75:.4))*U,top=Math.max(0,gy-2.7*S*U),k=dpr*EV.z*.55,W=Math.ceil(SW*k),H=Math.ceil((gy+.25*S*U-top)*k);if(H<4)return;if(gc.width!==W||gc.height<H){gc.width=W;gc.height=H}
+function enGiants(b){const P=EN.pip,p=A.p,t=EN.t,low=SH*EV.z<520,tp=.95,/* on a low screen he stands behind the hills: one sees him from the belly up */S=low?(GY/U-.75-tp)*1.4/1.87:Math.min((GY/U-(SH>SW?2.45:1.5))/1.87,SH>SW?3.4:2.5),cx=SW*(SH>SW?.33:.36),gy=low?(tp+1.87*S)*U:GY+(EV.cy*.2-(SH>SW?.75:.4))*U,top=Math.max(0,gy-2.7*S*U),k=dpr*EV.z*.55,W=Math.ceil(SW*k),H=Math.ceil((gy+.25*S*U-top)*k);if(H<4)return;if(gc.width!==W||gc.height<H){gc.width=W;gc.height=H}
   gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='source-over';gx.globalAlpha=1;gx.clearRect(0,0,W,gc.height);const g0=g,c0=camX,y0=GY,n0=EV.nos,X=cx,Y=gy-top;
   if(b>.01){gx.setTransform(k*S,0,0,k*S,X*k,Y*k);g=gx;camX=p.x;GY=-.1*U;EN.dr=2;EV.nos=1;const pr=A.parts;try{aMinerAt(t)}finally{g=g0;camX=c0;GY=y0;EN.dr=0;EV.nos=n0}
     const w=1-(EN.whole||0);if(w>.02){gx.setTransform(k*S*U,0,0,k*S*U,X*k,Y*k);gx.globalCompositeOperation='destination-out';for(let i=0;i<8;i++){const [x,y,z,l,a]=HOL[i];gx.save();gx.translate(-x*p.face,y*.93+.04);gx.rotate(a);gx.scale(l,1);gx.fill(enTorn(i+21,z*.95*w*(1+.05*Math.sin(t*3+i))));gx.restore()}gx.globalCompositeOperation='source-over'}}
@@ -321,7 +326,7 @@ function enWall(){const w=9.6*U,h=11.2*U,x=(HX-2.9-camX)*U,y=GY+(EV.cy+.1)*U-10.
   if(EN.glow>.02||EN.gust>.02)lglow(hx,hy,(1.8+1.6*Math.max(EN.glow,EN.gust))*U,'#fff0cc',.75*Math.max(EN.glow,Math.min(1,EN.gust)));
   // the pickaxe that flew out of his hands, and the crack that runs from it
   const wx=v=>(v-camX)*U,wy=v=>GY+(EV.cy-v)*U;if(EN.crack>0){const c=EN.crack,G=Math.min(1,EN.gust),W=(.07+.1*G+.05*(EN.wg||0)*(EN.st==='wind'?1:0))*U*Math.min(1,c*2);enCrack(wx,wy,c,W);lglow(wx(WPK[0]),wy(2.2),(2+1.6*G)*U,'#ffe2b0',.5*c*(.4+.6*G))}
-  if(EN.pk){const [X,Y,a]=enFly(),s=EN.pk.s;tf(wx(X),wy(Y),U*s,()=>{const d=new Path2D();g.save();EN.sil_=1;enTool();g.restore()},a)}
+  if(EN.pk){let [X,Y,a]=enFly(),s=EN.pk.s,al=1;const o=EN.pk.o;if(o!==undefined){/* it comes loose again and drops to where it belongs: into his shadow */const v=clamp((o-.18)/.62,0,1),w=Math.sin(Math.min(1,o/.18)*Math.PI*2)*.05;X=lerp(X,A.p.x-.5,v*(1.6-.6*v));Y=lerp(Y,.12,v*v);a+=w-1.2*v;s=lerp(s,.9,v);al=1-clamp((o-.72)/.14,0,1)}g.save();g.globalAlpha=al;tf(wx(X),wy(Y),U*s,enTool,a);g.restore()}
   // a flame out of the hollow
   if(EN.fl>0){const k=Math.sin(Math.PI*Math.min(1,(1-EN.fl)*1.25+.08)),P=[new Path2D(),new Path2D(),new Path2D()],b=GY+(EV.cy+.02)*U;for(const [d,w_,h_,l] of [[-.9,1,1.5,-.5],[-.2,1.3,2.6,-.55],[.5,1,1.7,-.4],[-1.5,.7,.8,-.6]])aTongue(P,hx+d*U,b,w_*U,h_*U*k*(1+.08*Math.sin(t*23+d*5)),l*(1+.2*Math.sin(t*17+d)));if(k>.05)aTongues(P)}}
 // it runs out from the point up and down, widest there and thin as a hair at its ends; three short ones turn off into the joints
@@ -372,7 +377,7 @@ function enMe(o){const p=A.p,u=EN.u,P=EN.pip,t=EN.t,G=Math.min(1.2,EN.gust);
   case 'heavy':case 'hand':case 'past':case 'stand':case 'calm':{const k=EN.st==='calm'?1-enE(1,1.7):1;o.cp=[.03*k,.07*k,.1*k];if(EN.st==='heavy'){o.lean=.2;if(u<.45){const h=1-enE(.05,.4);o.thr=[lerp(.41,.33,h),lerp(-.19,-1,h),0,0,0,0]}}
     if(EN.st==='past')o.lean=.16;
     if(EN.st==='hand'){const a=enE(.25,.65)*(1-enE(.78,.9)),c=enE(1.15,1.45)*(1-enE(2.15,2.45)),s_=Math.sin(u*40)*.03*(P.sk!==undefined&&t-P.sk<.35?1:0);if(a+c>.01)o.thr=[lerp(.41,.74+s_,a+c),lerp(-.19,-.98,a+c),.1*(a+c),.04,.05,-.03];o.st=u>.76&&u<1.1?'squint':'open';o.hd=-.06}
-    /* he spreads his arms, just as the boy has done all this time: as long as one holds on he keeps them up */if(EN.st==='stand'||EN.st==='calm'&&u<1.5){const h=EN.st==='calm'?1-enE(.5,1.2):ease(EN.hv||0),j=.018*Math.min(1,G)*(Math.sin(t*37)+.6*Math.sin(t*53));o.tool=null;o.pack='pick';o.hands=[[lerp(-.34,-.7,h)+j,lerp(-.2,-1.02,h)],[lerp(.4,.66,h)+j,lerp(-.19,-1.06,h)]];o.lean=(h?-.05:.2)*1+(1-h)*.1*Math.min(1,G)+j*.6;o.kn=.1*(1-h)+.05*Math.min(1,G);o.st='squint';o.lk=[.9,.1]}
+    /* he spreads his arms, just as the boy has done all this time: as long as one holds on he keeps them up */if(EN.st==='stand'||EN.st==='calm'&&u<1.5){const h=EN.st==='calm'?1-enE(.5,1.2):ease(EN.hv||0),j=.018*Math.min(1,G)*(Math.sin(t*37)+.6*Math.sin(t*53));o.tool=null;o.pack=EN.dr===2&&EN.pk?null:'pick';/* (his shadow's own pickaxe still sticks in the wall) */o.hands=[[lerp(-.34,-.7,h)+j,lerp(-.2,-1.02,h)],[lerp(.4,.66,h)+j,lerp(-.19,-1.06,h)]];o.lean=(h?-.05:.2)*1+(1-h)*.1*Math.min(1,G)+j*.6;o.kn=.1*(1-h)+.05*Math.min(1,G);o.st='squint';o.lk=[.9,.1]}
     if(EN.st==='calm'){const h=enE(.9,1.2)*(1-enE(1.9,2.2));if(h>0)o.thr=[lerp(.41,.26+.1*Math.sin(u*9),h),lerp(-.19,-.94,h),0,0,0,-.05*h]}break}
   case 'ask':o.lk=[.9,-.2];o.hd=-.04;break;
   case 'four':{const k=enT(.1,.3)*(1-enT(1.3,1.6));o.mo=.4*k;o.hd=-.13*k;o.st=u>1.6?'happy':'open';o.lk=[.6,-.8];break}
