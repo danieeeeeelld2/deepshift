@@ -597,3 +597,17 @@ The differences are within the noise of 12 climbs, so the fights are as hard as 
 | rolls in time and strikes the one that lies there | 20 of 20 | 77 | 5 |
 
 Who walks on without a fight gets through because nothing is at stake there yet; that changes with what one can win from them and with the one who waits at the end (E4, E5).
+
+**The Long Evening, the boy** (1 January 2027, 60 fights each, he has 100 health, no bottle and nothing to put on; the players are in `v2/tools/evening_players.js`):
+
+| who | wins | how long |
+|---|---|---|
+| slips more often than not | 0 | falls after 18 s |
+| only presses strike, as fast as possible | 0 | falls after 14 s |
+| a child (misses two of five) | 2 of 60 | falls after 29 s |
+| good (misses one of five) | 20 of 60 | 59 s |
+| only held blows, misses one of five | 31 of 60 | 48 s |
+| wise (misses one of ten) | 48 of 60 | 58 s |
+| nearly perfect | 60 of 60 | 57 s |
+
+Learned here: the simple players of the first rounds let go of the strike button too early (a press is a quick blow at once, and only then does the held one begin to gather), so not one of them had ever struck a held blow, and every number measured with them was wrong: with real ones the boy fell in twenty seconds. Look at the log of one fight (`log2`-like: who loses how much, when, through what) before believing a table.

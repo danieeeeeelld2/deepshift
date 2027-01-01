@@ -89,6 +89,38 @@ thing('ev_tip',2.5,1.5,(X,Y)=>{tf(X+.1,Y-.06,2.2,()=>oreCart(0),-.46);[[X-.86,Y-
 // a pole of the bell line: its wire runs over the little roller at the top (x = the middle, y = H-3.45)
 thing('ev_pole',1.5,3.9,(X,Y)=>{[[X-.16,Y+.02,.1,3],[X+.15,Y+.03,.075,5]].forEach(([x,y,r,k])=>rockStone(x,y-r*.5,r,'#8c7470',mulb(k),.85));plank(X-.02,Y+.06,X+.02,Y-3.5,.17,WD);[-.045,.04].forEach((a,i)=>stk(SO([X+a-.01,Y-.2,X+a,Y-1.6-i*.3,X+a+.01,Y-3.1]),.5,sh(WD,.24)));
   plank(X+.02,Y-2.95,X+.42,Y-3.36,.085,sh(WD,.06),{lw:.8});plank(X-.16,Y-3.42,X+.52,Y-3.45,.11,WD,{lw:.9});xLash(X+.01,Y-3.42,.12,.17);cel(CIR(X+.44,Y-3.56,.085),'#6e6068',{sd:.03,lw:.9});fl(CIR(X+.44,Y-3.56,.026),'#2b1d16')});
+/* ---- the end of the hall: the seam itself, seen from the side. Lumps of coal as they break, large and small, black outside; the heat shows in the joints between them, and the nearer to the hollow at its foot the wider and whiter these are. That hollow is the one bright spot: all light of the place comes out of it, to the left ---- */
+const MX=2.9,MY=9.55;// (the middle of the hollow in the picture; the ground is at y = 10.4)
+[['ev_fire',1],['ev_firx',0]].forEach(([name,hot])=>W.pic(name,{w:9.6,h:11.2,u:78},()=>{const Y=10.4,R=mulb(77);
+  const edge=[2.5,Y+.2,2.35,9.9,2.05,9.3,2.2,8.75,1.75,8.1,1.95,7.3,2.55,6.6,2.3,5.7,2.9,4.9,2.75,4.0,3.5,3.2,3.4,2.3,4.3,1.6,4.6,.7,5.6,-.4,11,-.4,11,Y+.3],p=PL(W.rough(edge,.09,14,2.2));p._bb=[1.5,-.5,11,Y+.3];
+  const h0=(x,y)=>clamp(1.12-Math.hypot((x-MX-.5)*.8,(y-MY)*.62)/4.6,0,1),ht=(x,y)=>h0(x,y)*(hot?1:.3);
+  const L=W.layer(()=>{const q=g.createRadialGradient(MX+.3,MY,.2,MX+1,MY-1.2,8.4);(hot?[[0,'!#fff6dc'],[.12,'!#ffe3a4'],[.3,'!#ffb052'],[.52,'!#f0752e'],[.78,'!#a8392c'],[1,'!#4c1c2c']]:[[0,'!#e0743a'],[.14,'!#b84a30'],[.34,'!#84302c'],[.6,'!#4e1e2a'],[1,'!#341422']]).forEach(a=>q.addColorStop(...a));fl(p,q)});W.put(L);
+  // the lumps: a net of joints over the whole face, finer near the heat
+  const P=[];for(let t=0;t<5200&&P.length<260;t++){const x=1.2+R()*9.2,y=-.6+R()*11.4,d=lerp(1.25,.56,h0(x,y))*(.42+1.0*R()**1.3);if(P.every(([a,b,e])=>Math.hypot(a-x,(b-y)*1.3)>(d+e)*.5))P.push([x,y,d])}
+  // (each joint has a width of its own: some gape, some are only a hair, so it is broken coal and no net)
+  const jw=(i,j)=>{const a=Math.min(i,j),b=Math.max(i,j),v=mulb(a*977+b*31)();return v<.3?.006:v<.62?.03+.05*v:.05+.16*(v-.5)}
+  const cell=i=>{const [x,y]=P[i];let C=[[x-2,y-2],[x+2,y-2],[x+2,y+2],[x-2,y+2]];P.forEach(([a,b],j)=>{if(j===i||Math.hypot(a-x,b-y)>3.2)return;const mx=(a+x)/2,my=(b+y)/2,nx=a-x,ny=(b-y)*1.35,nl=Math.hypot(nx,ny),gw=jw(i,j)*lerp(.35,1.25,h0(mx,my)),f=([u,v])=>((u-mx)*nx+(v-my)*ny)/nl+gw,o=[];for(let k=0;k<C.length;k++){const u=C[k],v=C[(k+1)%C.length],fu=f(u),fv=f(v);if(fu<=0)o.push(u);if(fu*fv<0){const t=fu/(fu-fv);o.push([lerp(u[0],v[0],t),lerp(u[1],v[1],t)])}}C=o});return C};
+  const B=W.layer(()=>{g.save();g.clip(p);P.forEach(([x,y],i)=>{const C=cell(i);if(C.length<3)return;const h=ht(x,y);if(Math.hypot(x-MX,(y-MY)*1.1)<.62)return;
+    const cx=C.reduce((a,c)=>a+c[0],0)/C.length,cy=C.reduce((a,c)=>a+c[1],0)/C.length,r=C.reduce((a,c)=>a+Math.hypot(c[0]-cx,c[1]-cy),0)/C.length,Q=[];C.forEach(([a,b],k)=>{const [c,d]=C[(k+1)%C.length];Q.push(a,b);/* (a bite out of the longer edges) */const l=Math.hypot(c-a,d-b);if(l>.45){const t=.3+.4*R(),e=.05*l*(.3+R());Q.push(lerp(a,c,t)+(cx-a)/r*e,lerp(b,d,t)+(cy-b)/r*e)}});const q=PL(Q);
+    fl(q,mix(mix('#2a1422','#52222a',h),'#44233a',R()*.7));g.save();g.clip(q);
+    // broken faces: one that looks at the heat, one turned away from it
+    const a=Math.atan2(MY-cy,MX-cx)+(R()-.5)*1.1,ux=Math.cos(a),uy=Math.sin(a),m=r*(.05+.3*R());fl(PL([cx+ux*m-uy*3,cy+uy*m+ux*3,cx+ux*m+uy*3,cy+uy*m-ux*3,cx+ux*4+uy*3,cy+uy*4-ux*3,cx+ux*4-uy*3,cy+uy*4+ux*3]),rgba(mix('#7a3340','#e0703c',h),.3+.32*h));
+    const b=a+1.5+R()*1.6;fl(PL([cx+Math.cos(b)*r*.3-Math.sin(b)*3,cy+Math.sin(b)*r*.3+Math.cos(b)*3,cx+Math.cos(b)*r*.3+Math.sin(b)*3,cy+Math.sin(b)*r*.3-Math.cos(b)*3,cx+Math.cos(b)*4,cy+Math.sin(b)*4]),rgba('#140810',.35));
+    stk(q,1.6+2.2*h,rgba('#ffa04a',.1+.62*h));g.restore();stk(q,.8,rgba(h>.55?'#7a2c20':OUT,h>.55?.5:.9))});
+    // the hollow itself
+    const q=g.createRadialGradient(MX-.25,MY+.05,.05,MX,MY,1.25);(hot?[[0,'!#fffbee'],[.4,'!#fff0c4'],[.72,rgba('!#ffcf74',.9)],[1,rgba('!#ffa23e',0)]]:[[0,'!#5a2026'],[.45,'!#3a1420'],[.8,rgba('!#2a0e1a',.9)],[1,rgba('!#2a0e1a',0)]]).forEach(a=>q.addColorStop(...a));g.fillStyle=q;g.fillRect(MX-1.4,MY-1.3,2.8,2.3);
+    g.restore()});W.put(B);
+  const C=W.layer(()=>{g.save();g.clip(p);let q=grad(0,-.4,0,6.2,[[0,rgba('#1e0c1e',.93)],[.5,rgba('#2a1024',.5)],[1,rgba('#2a1024',0)]]);g.fillStyle=q;g.fillRect(0,-.5,11,7);q=grad(5.2,0,10,0,[[0,rgba('#2a1024',0)],[1,rgba('#2a1024',.5)]]);g.fillStyle=q;g.fillRect(5,-.5,6,11.7);g.restore();inkSil(p,1)});W.put(C);
+  // broken coal at its foot, and embers in it
+  const lump=(x,y,r,k)=>{const q=mulb(k),n=6+Math.floor(q()*3),A=[];for(let i=0;i<n;i++){const a=i/n*T+q()*.5,l=r*(.78+.4*q());A.push(x+Math.cos(a)*l*1.15,y+Math.sin(a)*l*.85)}const o=PL(A);inkSil(o,1);fl(o,mix('#3a1e2e','#54262c',q()));g.save();g.clip(o);const a=Math.PI*(x<MX?-.1:1.1)+q()*.5;fl(PL([x+Math.cos(a)*r*.15-Math.sin(a)*3,y+Math.sin(a)*r*.15+Math.cos(a)*3,x+Math.cos(a)*r*.15+Math.sin(a)*3,y+Math.sin(a)*r*.15-Math.cos(a)*3,x+Math.cos(a)*4+Math.sin(a)*3,y+Math.sin(a)*4-Math.cos(a)*3,x+Math.cos(a)*4-Math.sin(a)*3,y+Math.sin(a)*4+Math.cos(a)*3]),rgba('#c8623a',.5));g.restore()};
+  const F=W.layer(()=>{const q=mulb(19);// the pieces that have come down
+    for(let i=0;i<9;i++){const x=4.2+i*.72+(q()-.5)*.3,r=.2+q()*.26;lump(x,Y-.12-r*.3-q()*.2,r,i+60)}
+    for(let i=0;i<14;i++){const x=3.5+q()*6.4,r=.06+q()*.14;lump(x,Y-.02-q()*.08,r,i+90)}[[1.62,.1,1],[1.98,.14,2],[2.24,.08,3],[1.3,.06,4]].forEach(([x,r,k])=>lump(x,Y+.12-r*.5,r,k+40))});W.put(F);W.put(W.rim(F,-.9,-.5,hot?'#ffae5e':'#b8553c',.03),{a:hot?.8:.5});
+  const H=W.layer(()=>{const q=mulb(31);for(let i=0;i<13;i++)fl(CIR(2.1+q()*7,Y+.04-q()*.12,.02+q()*.035),q()<.5?'!#ffd27a':'!#ff8c3a')});W.put(H,{blur:.4});
+  if(hot)W.glow(MX-.2,MY,2.6,'!#ffd08a',.5)}));
+// the stump of the last lamp post, on which she sits (the middle, its top at y = H-1.0)
+thing('ev_stump',1.2,1.5,(X,Y)=>{[[X-.2,Y+.02,.12,3],[X+.2,Y+.03,.09,5],[X+.02,Y+.05,.07,8]].forEach(([x,y,r,k])=>rockStone(x,y-r*.5,r,'#8c7470',mulb(k),.85));
+  const p=PL([X-.12,Y+.05,X-.115,Y-.5,X-.1,Y-.98,X-.045,Y-1.1,X-.02,Y-1.0,X+.03,Y-1.02,X+.06,Y-1.16,X+.1,Y-1.0,X+.11,Y-.5,X+.13,Y+.05]);cel(p,sh(WD,.05),{sd:.05,lw:1});[-.05,.035].forEach((a,i)=>stk(SO([X+a,Y-.06,X+a+.012,Y-.5-i*.1,X+a*.8,Y-.92]),.5,sh(WD,.24)));xLash(X,Y-.34,.1,.24)});
 // the hole he comes out of, at the dark end
 W.pic('ev_gate',{w:4.6,h:6.6,u:96},()=>{const Y=6.2,c='#5c4450';const L=W.layer(()=>{const p=PL(W.rough([-1,-1,3.5,-1,3.3,.9,3.55,2,2.95,2.9,2.7,3.2,2.35,3.6,2.2,4.3,2.25,5.2,2.1,5.8,2.3,Y-.05,2.2,Y+.02,-1,Y+.06],.09,5,1.5));p._bb=[-1,-1,4,7];W.rock(p,c,9,{f:1.2,stones:.1,peb:.6});
     plank(1.62,Y+.05,1.55,3.5,.26,WD);plank(-.4,3.62,2.5,3.44,.26,WD);xLash(1.56,3.52,.27,.27);plank(1.6,4.25,2.1,3.6,.12,sh(WD,.06))});
