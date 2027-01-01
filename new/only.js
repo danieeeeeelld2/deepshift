@@ -7,6 +7,7 @@
 // S.walk() he walks and rolls here: the game's own two arrows and its roll button show, and its keys work
 // S.mini('end',fn) one training game fills the page, with its own Done and its own card; it waits until the page says S.play(), and fn is called when he has pressed Done
 // S.fight('js') a fight fills the page, with its own buttons: the js begins one (startFight({...})), and whenever it is over, won or lost, the next one begins (after window.__gap() ms, if the page sets it)
+// S.room() inside a house the game has its own fingers again (touches and dragging); out in the street nothing changes
 // S.tap(fn) a press anywhere on the picture, instead of whatever it does in the game · S.slide(el,from,to,step,value,fn) a slider for a finger
 // It needs a web server (GitHub Pages, python3 -m http.server); it does not open from file://
 function only(o){
@@ -21,12 +22,12 @@ function only(o){
     '#only .sl i{position:absolute;left:0;right:0;top:28px;height:8px;border-radius:4px;background:#1c1009;border:1.5px solid #6e5236}#only .sl b{position:absolute;top:13px;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:linear-gradient(#ffdf86,#e5a136);border:2.5px solid #1c120b}'+
     '#only .sl u{position:absolute;top:20px;width:2px;height:24px;margin-left:-1px;background:#c9ae7c}#only .sl s{position:absolute;top:56px;width:80px;margin-left:-40px;text-align:center;text-decoration:none;font-size:14px;color:#d9c39a}@media(max-height:520px){#only .top{top:8px}#only h1{font-size:34px}#only .bot{bottom:calc(env(safe-area-inset-bottom) + 6px)}}'+(o.css||''),
   kit=function(stage){
-    var G=window.__t,cv=document.getElementById('game'),X=function(c){return G.X(c)},$=function(q){return document.querySelector('#only '+q)},taps=null,free=false;
+    var G=window.__t,cv=document.getElementById('game'),X=function(c){return G.X(c)},$=function(q){return document.querySelector('#only '+q)},taps=null,free=false,rooms=false;
     X('window.__calm=1;M.askNx=M.rushNext=1e18;M.rush=null;TKT=1e18;TSAY=null;SAY=null;mSay=()=>{};VOL.m=0;BATS.length=0;1');
     // the game's own fingers and keys rest: only what this page asks for happens
-    ['pointerdown','pointermove','pointerup','pointercancel','click'].forEach(function(n){addEventListener(n,function(e){if(e.target===cv){e.stopImmediatePropagation();if(n==='pointerdown'&&taps)taps(e.clientX,e.clientY)}},true)});
-    ['keydown','keyup'].forEach(function(n){addEventListener(n,function(e){if(!free&&(!e.target.closest||!e.target.closest('#only')))e.stopImmediatePropagation()},true)});
-    var S={X:X,$:$,G:G,tap:function(f){taps=f},
+    ['pointerdown','pointermove','pointerup','pointercancel','click'].forEach(function(n){addEventListener(n,function(e){if(e.target===cv&&!(rooms&&X('!!room'))){e.stopImmediatePropagation();if(n==='pointerdown'&&taps)taps(e.clientX,e.clientY)}},true)});
+    ['keydown','keyup'].forEach(function(n){addEventListener(n,function(e){if((!free||rooms&&X('!!room'))&&(!e.target.closest||!e.target.closest('#only')))e.stopImmediatePropagation()},true)});
+    var S={X:X,$:$,G:G,tap:function(f){taps=f},room:function(){rooms=true},
       walk:function(){free=true;X('touchUI=true;1');var m=document.getElementById('mv'),l=document.createElement('style');l.textContent='body>#mv#mv#mv,#mv *{visibility:visible!important}#mv .btn{pointer-events:auto!important}';document.head.appendChild(l);
         var at=function(){var x=cv.getBoundingClientRect();m.style.left=x.left+'px';m.style.right=innerWidth-x.right+'px'};at();addEventListener('resize',function(){setTimeout(at,0)})},
       mini:function(k,f){free=true;var l=document.createElement('style');l.textContent='body>#mg#mg#mg,#mg *{visibility:visible!important}body>#mg#mg#mg,#mg #mgc,#mg button{pointer-events:auto!important}#mg *.hide{display:none!important}';document.head.appendChild(l);window.__k=k;window.__done=f;
