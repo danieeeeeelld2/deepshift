@@ -33,10 +33,10 @@ const post=(x,y,h,l,t,c)=>plank(x,y,x+l,y-h,t,c,{sd:.02,lw:.75});
 W.pic('ev_mid',{w:24,h:6.4,u:64},()=>{const w=24,H=6.4,a=dune(w,21,.26),y=x=>4.9+a(x),wd='#8a6450';
   const L=W.layer(()=>round(w,()=>{
     // frames that once held the roof: two posts and a beam, each leaning a way of its own
-    [[3.1,2.9,2.2,.06,1],[9.6,3.5,2.7,-.05,0],[16.2,2.5,1.9,.1,2]].forEach(([x,h,q,l,k],i)=>{const a0=y(x)+.12,b0=y(x+q)+.12;post(x,a0,h,l,.17,wd);if(k!==2)post(x+q,b0,h-(i*.1),-l,.16,wd);plank(x-.3,a0-h+.02,x+q+(k===2?-.6:.35),b0-h+(k===2?.75:.06),.17,sh(wd,.04),{sd:.02,lw:.75});plank(x+l*.7+.05,a0-h*.72,x+.62,a0-h+.06,.1,sh(wd,.08),{sd:.02,lw:.7});if(k===1){cord(SO([x+1.25,a0-h+.1,x+1.26,a0-h+.5]),.018,'#5a4048');lantern(x+1.26,a0-h+.5+.112,1,false)}});
+    [[9.6,3.5,2.7,-.05,1],[16.2,2.5,1.9,.1,2]].forEach(([x,h,q,l,k],i)=>{const a0=y(x)+.12,b0=y(x+q)+.12;post(x,a0,h,l,.17,wd);if(k!==2)post(x+q,b0,h-(i*.1),-l,.16,wd);plank(x-.3,a0-h+.02,x+q+(k===2?-.6:.35),b0-h+(k===2?.75:.06),.17,sh(wd,.04),{sd:.02,lw:.75});plank(x+l*.7+.05,a0-h*.72,x+.62,a0-h+.06,.1,sh(wd,.08),{sd:.02,lw:.7});if(k===1){cord(SO([x+1.45,a0-h+.06,x+1.46,a0-h+.5]),.018,'#5a4048');lantern(x+1.46,a0-h+.5+.112,1,false)}});
     // a cart that nobody has emptied
     tf(13.6,y(13.6)+.02,1.15,()=>oreCart(0),.1);
-    [[7.2,.5,.05],[21.3,1.1,-.1],[21.9,.6,.14]].forEach(([x,h,l])=>post(x,y(x)+.1,h,l,.13,wd))}));
+    [[3.4,.8,-.08],[4.1,1.0,.05],[4.75,.5,.12],[7.2,.5,.05],[21.3,1.1,-.1],[21.9,.6,.14]].forEach(([x,h,l])=>post(x,y(x)+.1,h,l,.13,wd))}));
   W.tint(L,'#a04a4c',.5);W.put(L);W.put(W.rim(L,1,-.1,'#ffb872',.03),{a:.9,blur:.2});
   const D=W.layer(()=>{fl(shape(w,y,H),grad(0,4.6,0,6.4,[[0,'#b05646'],[1,'#7c3d4c']]));const R=mulb(3);round(w,()=>{const q=mulb(7);for(let i=0;i<40;i++){const x=q()*w,v=q(),Y=y(x)+.12+v*1.2,z=.3+q()*.8;stk(SO([x-z,Y+.03,x-z*.2,Y-.02,x+z,Y+.02]),.6,rgba(q()<.5?'#e08a5c':'#8a4450',.35))}})});W.put(D);crest(w,y,'#ffc084',.85,1.3)});
 /* ---- the ground he walks on: y .5 is where his boots stand ---- */
@@ -57,9 +57,17 @@ W.pic('ev_roof',{w:20,h:3,u:54},()=>{const w=20,a=dune(w,51,.3,8),y=x=>1.2+a(x)+
 /* ---- close to us, dark: one sees only its edge ---- */
 W.pic('ev_near',{w:22,h:2.6,u:50},()=>{const w=22,a=dune(w,71,.3,5),y=x=>.95+a(x);const L=W.layer(()=>{fl(shape(w,y,3),grad(0,.6,0,2.6,[[0,'#3a1c38'],[1,'#22102a']]))});W.put(L,{blur:1});crest(w,y,'#b0584e',.5,1.4)});
 /* ---- what sits before the sun ---- */
-W.pic('ev_bird',{w:11.6,h:5,u:76},()=>{const p=SP([1.12,5.6,.98,4.7,1.0,4.15,1.2,3.6,1.46,3.2,1.62,2.92,1.72,2.58,1.86,2.18,2.2,1.8,2.72,1.58,3.3,1.62,3.85,1.9,4.4,2.3,5.0,2.54,5.7,2.68,6.5,2.98,7.3,3.44,8.1,3.9,9.0,4.2,10.0,4.36,10.9,4.52,11.2,4.7,11.0,4.95,11.0,5.6],.95),c='#3c2030';
-  const L=W.layer(()=>{cel(SP([1.86,2.38,1.6,2.42,1.3,2.62,1.08,2.82,1.2,2.9,1.45,2.94,1.72,3.0,1.95,2.94],.8),'#4c2a34',{sd:.03,lw:1});stk(SO([1.16,2.82,1.42,2.77,1.66,2.79]),.7,'#1c0c18');inkSil(p,1);fl(p,grad(1,0,11,0,[[0,'#5c3038'],[.22,'#45243a'],[.6,'#341a34'],[1,'#3c1c34']]));g.save();g.clip(p);const R=mulb(5);for(let j=0;j<9;j++)for(let i=0;i<11;i++){const x=1.9+i*.55+(j%2)*.27+(R()-.5)*.2,y=3.05+j*.3+i*.03+(R()-.5)*.12;if(R()<.4)continue;const w=.15+R()*.09;stk(SO([x-w,y-.04,x-w*.4,y+.06,x+w*.5,y+.045,x+w,y-.06]),.7,'#26101f')}stk(SO([2.95,2.92,2.62,3.4,2.7,4.0,3.3,4.4,4.6,4.7]),.9,'#1e0c1a');g.restore()});
-  W.put(L);W.put(W.rim(L,-1,.05,'#ffb872',.055),{blur:.3});W.put(W.rim(L,-.6,-1,'#ff9a58',.04),{a:.7,blur:.3})});
+W.pic('ev_bird',{w:11.6,h:5.9,u:80},()=>{const p=SP([1.12,5.6,.98,4.7,1.0,4.15,1.2,3.6,1.46,3.2,1.62,2.92,1.72,2.58,1.86,2.18,2.2,1.8,2.72,1.58,3.3,1.62,3.85,1.9,4.4,2.3,5.0,2.54,5.7,2.68,6.5,2.98,7.3,3.44,8.1,3.9,9.0,4.2,10.0,4.36,10.9,4.52,11.2,4.7,11.0,4.95,11.0,5.6],.95),c='#5a3a40';
+  const hill=W.layer(()=>{cel(SP([1.86,2.38,1.6,2.42,1.3,2.62,1.08,2.82,1.2,2.9,1.45,2.94,1.72,3.0,1.95,2.94],.8),'#5e4040',{sd:.04,lw:1});stk(SO([1.17,2.83,1.42,2.78,1.66,2.8]),.6,'#3a2028');
+    W.rock(p,c,7,{bb:[.9,1.5,11.4,5.6],stones:0,peb:.4,f:1.7,top:.03,bot:.1});g.save();g.clip(p);
+    const R=mulb(5);for(let j=0;j<7;j++)for(let i=0;i<14;i++){const x=1.8+i*.58+(j%2)*.28+(R()-.5)*.22,y=3.15+j*.32+i*.035+(R()-.5)*.13;if(R()<.5)continue;const w=.15+R()*.09;stk(SO([x-w,y-.04,x-w*.4,y+.06,x+w*.5,y+.045,x+w,y-.06]),.5,'#3c232c')}
+    stk(SO([2.95,2.9,2.62,3.38,2.7,3.98,3.3,4.4,4.4,4.62,5.8,4.66]),.7,'#33202a');stk(SO([3.0,2.92,3.8,2.8,4.7,3.06]),.55,'#3c232c');g.restore();
+    [[3.0,1.6,4.2,2.16,.07,2],[4.5,2.34,5.9,2.73,.08,4],[7.0,3.28,8.6,4.05,.07,6]].forEach(([x0,y0,x1,y1,h,s])=>{const n=6,q=mulb(s),A=[],B=[];for(let i=0;i<=n;i++){const u=i/n,x=lerp(x0,x1,u),y=lerp(y0,y1,u)-.08*Math.sin(Math.PI*u);A.push(x,y);B.unshift([x,y+h*(.5+q()*.9)*Math.sin(Math.PI*clamp(u,.06,.94))])}fl(SP([...A,...B.flat()],.8),'#a07a78')})});
+  const cage=W.layer(()=>tf(2.88,1.58,.5,()=>{const wr='#7a5644';const ring=new Path2D();ring.arc(0,-1.17,.085,0,TAU);cord(ring,.04,wr);
+    [-.36,-.2,-.03,.15,.31].forEach((a,i)=>{if(i===3)return cord(SO([a,-.0,a*1.05,-.22,a*1.35,-.36]),.034,wr);cord(SO([a,0,a*1.12,-.45,a*.95,-.75,a*.3,-1.05]),.034,wr)});cord(SO([-.41,-.5,0,-.46,.36,-.5]),.036,wr);
+    cel(RPB([-.46,-.07,.46,-.07,.44,.07,-.44,.07],.03,.02,3),'#7a5644',{sd:.03,lw:.9})},.1));
+  W.wash_(cage,()=>'#7a4450');W.wash_(hill,(x,k)=>{const q=x.createLinearGradient(1.2*k,0,8*k,0);q.addColorStop(0,'#9c5650');q.addColorStop(.3,'#7c4650');q.addColorStop(1,'#643850');return q});
+  W.tint(hill,'#b0503e',.2);W.put(hill);W.put(cage);W.put(W.rim(cage,-1,.1,'#ffb872',.03,{d:.01}),{a:.8});W.put(W.rim(hill,-1,.12,'#ffb872',.055),{blur:.35});W.put(W.rim(hill,-.7,-1,'#ff9a58',.032),{a:.55,blur:.3})});
 /* ---- the things on the way. Each stands with its foot at y = H-.3, in the middle; lit from the right ---- */
 const WD='#96704e',thing=(n,w,h,fn,o)=>W.pic(n,{w,h:h+.4,u:(o&&o.u)||156},()=>{const X=w/2,Y=h,L=W.layer(()=>fn(X,Y));
   W.lit(L,'#7a4a62',[[w+.9,Y-h*.45,Math.max(w,h)*1.25,'#ffae66',1.15]]);W.put(L);W.put(W.rim(L,1,-.22,'#ffc98a',.034,{d:.008}))});
