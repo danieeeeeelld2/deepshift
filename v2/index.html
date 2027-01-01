@@ -5110,10 +5110,57 @@ function townLife(t,vis){const W=(x,y)=>[(x-camX)*U,GY+y*U];
 }
 // people of the town, drawn after the lamp posts: they walk and stand on the road, nearer to you than the posts
 const TMEN=[{x:14.95,n:'keeper',f:-1,s:.86,seed:5},{x:24.2,n:'coach',f:1,s:.86,seed:2}];
-// where the young worker stands: further off as long as a find clinks on the miner's back, so that nobody is in the way at the Museum
-const swpX=()=>37.2;
+/*SWP*/
+/* ---- the lad with the broom ---- (the page to it: "In the houses" in docs/ON_PAPER.md)
+   Under the biggest tree, at the end of the street, the leaves never stop coming down. He sweeps them up into a heap; one more falls, he looks at it, and sweeps it up too. Whoever rolls through the heap makes them all fly, and he begins again.
+   As long as any house of the street still sleeps he sleeps too, on his feet, his chin on his broom, and the leaves lie where they fell.
+   SWP: x, f where he is and looks, st wait see go sweep gape, n how many lie in the heap, L the loose ones: x, h how high (falling: vh, vx), c colour, r how it lies */
+const SWX=39.75,SWN=14,SWP={x:38.55,f:1,st:'wait',t:0,fr:0,mw:0,lt:0,n:8,sn:8,L:[],nl:2,k:0,nx:38.9};
+const swpX=()=>SWP.x,swpZ=()=>!!M.slp&&['forge','apoth','museum','vault','train'].some(asleep),swpR=()=>.16+.3*Math.sqrt(SWP.sn/SWN);
+function swpStep(dt){const S=SWP,z=swpZ();S.t+=dt;S.go=0;if(S.sn!==S.n)S.sn=S.n>S.sn?Math.min(S.n,S.sn+dt*9):S.n;
+  const go=(x,v)=>{const d=x-S.x,s=v*dt,bk=Math.sign(d)!==S.f&&Math.abs(d)<.5;if(!bk&&Math.abs(d)>.02)S.f=Math.sign(d);if(Math.abs(d)<=s){S.x=x;return 1}S.x+=Math.sign(d)*s;S.fr+=(bk?-1:1)*dt*8.8*Math.sqrt(v/2.4);S.go=1;return 0},st=k=>{S.st=k;S.t=0},near=Math.abs(S.x-camX-VW/2)<VW/2+1;
+  // one more comes down from the crown, swaying
+  if((S.nl-=dt)<0&&S.L.length<(z?9:12)){S.nl=rand(3.6,6.5);S.L.push({x:rand(38.05,39.15),h:1.5,vh:-.62,c:pick(['#c49a52','#8f9752','#b5813f']),r:rand(-.5,.5),p:rand(0,6),s:rand(.9,1.25)})}
+  S.L.forEach(l=>{if(l.h>0){l.p+=dt;if(l.vh>-.62)l.vh=Math.max(-.62,l.vh-7*dt);else l.vh=-.62;l.h+=l.vh*dt;l.x+=((l.vx||0)+Math.cos(l.p*2.3)*.28)*dt;if(l.vx)l.vx*=Math.exp(-2.2*dt);l.r+=Math.cos(l.p*2.3)*1.6*dt;if(l.h<=0){l.h=0;l.vx=0;if(!l.b&&S.n>0&&Math.abs(l.x-SWX)<swpR()*.9){l.in=1;S.n=Math.min(SWN,S.n+1)}}}});S.L=S.L.filter(l=>!l.in);
+  if(z)return;
+  // somebody rolls through the heap
+  if(P.roll&&!S.rl&&S.n>3&&Math.abs(P.x-SWX)<.34){const d=P.roll.dir||P.face;for(let i=0;i<S.n;i++)S.L.push({x:SWX+rand(-.3,.3),b:1,h:rand(.05,.25),vh:rand(1.6,3.9),vx:d*rand(-1.3,3.1),c:['#c49a52','#8f9752','#b5813f'][i%3],r:rand(-2,2),p:rand(0,6),s:rand(.9,1.25)});S.n=0;S.rl=1;snd('rustle',1,.8,SWX);st('gape')}if(!P.roll)S.rl=0;
+  const D=S.L.filter(l=>!l.h),far=()=>D.slice().sort((a,b)=>Math.abs(b.x-SWX)-Math.abs(a.x-SWX))[0],side=x=>x<SWX?-1:1;/* (b: it has flown out of the heap, and lies where it fell until he brings it) */
+  if(S.st==='gape'){S.f=P.x>S.x?1:-1;if(S.t>2&&!S.L.some(l=>l.h>0&&l.b))st('wait')}
+  else if(S.st==='wait'){if(D.length&&S.t>.5){S.q=far();S.sd=side(S.q.x);if((S.q.x-S.x)*S.f<0)S.f=-S.f;st('see')}}
+  else if(S.st==='see'){if(S.t>.55)st('go')}
+  else if(S.st==='go'){if(go(S.q.x+S.sd*.62,1.9)){S.f=-S.sd;S.k=-1;st('sweep')}}
+  else if(S.st==='sweep'){const u=S.t/.52,n=Math.floor(u),a=u-n,v=a>.5?Math.sin(Math.PI*(a-.5)/.5)*Math.PI/2*.62/.5/.52*.52:0,bx=S.x-S.sd*(.84+.13*swpS(u));
+    if(n!==S.k&&a>.5){S.k=n;if(near)snd('rustle',.2,1.35,S.x);if(near)dustUp(RDU,bx,0,.05,1,.25,-S.sd)}
+    // what lies before the broom goes along with it, and he with a small step
+    if(a>.5){const s=.36*dt/(.5*.52)*Math.PI/2*Math.sin(Math.PI*(a-.5)/.5);D.forEach(l=>{const d=(l.x-S.x)*-S.sd;if(d>.45&&d<1.12)l.x-=S.sd*s});S.x-=S.sd*s*.9;S.fr+=s*6;S.go=s>.002?1:0}
+    D.forEach(l=>{if(Math.abs(l.x-SWX)<swpR()*.92+.04&&(!l.b||(l.x-S.x)*-S.sd>.45&&(l.x-S.x)*-S.sd<1.12)){l.in=1;S.n=Math.min(SWN,S.n+1)}});S.L=S.L.filter(l=>!l.in);
+    if(a<.06&&!D.some(l=>!l.in&&side(l.x)===S.sd&&(l.x-S.x)*-S.sd>.1)){const q=D.filter(l=>!l.in)[0];st('wait');if(!q)S.home=1}}
+  S.mw+=((S.go?1:0)-S.mw)*Math.min(1,dt*11)}
+// where the broom is in its stroke: 0 drawn back, 1 pushed out
+const swpS=u=>{const a=u-Math.floor(u);return a<.5?1-ease(a/.5):ease((a-.5)/.5)};
+const swpLeaf=(c,s,r,flat)=>tf(0,0,.085*s,()=>{g.scale(1,flat?.62:1);g.rotate(r);cel(SP([-1,0,-.1,-.52,1,0,-.1,.52]),c,{sd:.14,lw:.8});stk(SO([-.85,0,.75,0]),.4,sh(c,.35))});
+function swpHeap(n){if(n<.05)return;const k=swpR()/.46*Math.min(1,.4+.6*n),w=.46*k,h=.3*k*Math.min(1,n/1.5);tf(0,0,1,()=>{shadowE(0,0,w*1.15,.05,.3,'#3a2a18');cel(SP([-w,.02,-w*.86,-h*.34,-w*.5,-h*.74,-w*.1,-h,w*.3,-h*.86,w*.7,-h*.5,w,.02,w*.4,.045,-w*.4,.045]),'#a98243',{sd:.05,lw:1});
+  [[-.62,-.16,.3,0],[.55,-.2,-.5,1],[-.3,-.5,-.3,2],[.22,-.62,.5,0],[.02,-.2,.1,1],[-.05,-.88,-.2,1],[.68,-.02,.2,2],[-.78,.02,.1,1]].slice(0,2+Math.round(n*.45)).forEach(([x,y,r,c],i)=>tf(x*w,y*h,1,()=>swpLeaf(['#c49a52','#8f9752','#b5813f'][c],1.05,r)))})}
+function swpDraw(t,vis){const S=SWP,z=swpZ(),X=x=>(x-camX)*U,Y=GY+.05*U;
+  if(vis(SWX,1))tf(X(SWX),Y+.02*U,U,()=>swpHeap(S.sn));
+  S.L.forEach(l=>{if(!l.h&&vis(l.x,.3))tf(X(l.x),Y+(.01+.045*((l.p*7)%1))*U,U,()=>swpLeaf(l.c,l.s,l.r,1))});
+  if(vis(S.x,1.5)){const sw=S.st==='sweep'?swpS(S.t/.52)*2-1:0,up=S.st==='go'?.1:0,E=(a,b)=>ease(clamp((S.t-a)/(b-a),0,1));let B=[.84+.13*sw,S.st==='sweep'&&(S.t/.52)%1<.5?-.05*Math.sin(Math.PI*((S.t/.52)%1)*2):-up],T=[.44-.05*sw,-.62-up*.5],o={};
+    if(z){B=[.5,0];T=[.47,-.63];const br=Math.sin(t*1.5);o={est:'blink',zz:1,hd:.2+.02*br,lean:.07+.012*br,kn:.1}}
+    else if(S.st==='wait'){const c=(t*.35)%5;B=[.56,0];T=[.46,-.63];o={lk:c<2?[.6,.5]:[.5,-1.2],hd:c<2?.04:-.08*ease(clamp((c-2)/.2,0,1))*(1-ease(clamp((c-3.6)/.2,0,1)))}}
+    else if(S.st==='see')o={lk:[.9,1.2],hd:.1*E(0,.2)};
+    else if(S.st==='gape'){B=[.56,0];T=[.46,-.63];const a=S.t;o={est:a<1.1?'wide':undefined,lk:a<1.1?[1.1,a<.6?-.9:-.1]:[.7,1.1],hd:-.11*E(0,.1)+.24*E(1.1,1.4)}}
+    else if(S.st==='sweep')o={lk:[.9,1.1],hd:.07,lean:.05+.035*sw};
+    const at=k=>[lerp(T[0],B[0],k),lerp(T[1],B[1],k)];
+    drawChar(X(S.x),Y,U*.82,{...NPCS.sweeper,hold:null,face:S.f,seed:6,fr:S.fr,mv:S.go,mw:S.mw,hands:[at(.06),at(.33)],hh:()=>swpBroom(T,B),...o});
+    if(z)for(let i=0;i<2;i++){const k=((t/2.6+i*.5)%1);g.save();g.globalAlpha*=Math.sin(Math.PI*k)*.9;tf(X(S.x+.3*S.f+.22*k),GY-(.98+.5*k)*U,U*(.13+.08*k),()=>txt('z',0,0,1,ACO.say,{st:true,stw:OLW*1.2}));g.restore()}}
+  S.L.forEach(l=>{if(l.h>0&&vis(l.x,.3)){g.save();if(l.h>1.3)g.globalAlpha*=clamp((1.5-l.h)/.2,0,1);tf(X(l.x),Y-l.h*U,U,()=>swpLeaf(l.c,l.s,l.r));g.restore()}})}
+// a besom: a stick, and a bundle of birch twigs tied round its end; T the upper end, B where it stands on the ground
+function swpBroom(T,B){const a=Math.atan2(B[1]-T[1],B[0]-T[0]),L=Math.hypot(B[0]-T[0],B[1]-T[1]);tf(T[0],T[1],1,()=>{const hp=OPL([-.05,0,L-.2,0]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.055+OLW*2/K;g.stroke(hp);g.strokeStyle='#97683e';g.lineWidth=.055;g.stroke(hp);
+  cel(SP([L-.27,-.04,L-.16,-.06,L-.02,-.105,L+.01,-.06,L-.01,-.02,L+.015,.03,L-.02,.09,L-.16,.06,L-.27,.04]),'#a8793f',{sd:.03,lw:1});[-.045,.004,.05].forEach(y=>stk(SO([L-.17,y*.5,L-.08,y*.8,L-.02,y]),.5,'#7c5527'));[L-.235,L-.195].forEach(x=>stk(OPL([x,-.047,x,.047]),.8,'#5e3f22'))},a)}
+/*SWPEND*/
 function townFolk(t,vis){TMEN.forEach(m=>{if(m.n==='coach'&&krIn())krFolk(t);else if(vis(m.x,1.2))drawChar((m.x-camX)*U,GY+.05*U,U*m.s,{...NPCS[m.n],face:Math.abs(P.x-m.x)<2.6&&Math.abs(P.x-m.x)>.15?(P.x>m.x?1:-1):m.f,seed:m.seed,...(m.n==='keeper'&&M.slp?vaWatch(m):{})})});
-  const sx=swpX()+Math.sin(t*.25)*.4;if(vis(sx,1.5))drawChar((sx-camX)*U,GY+.05*U,U*.82,{...NPCS.sweeper,face:Math.cos(t*.25)>0?1:-1,seed:6})}
+  {const n=TI.now();let d=Math.min(20,Math.max(0,n-(SWP.lt||n)));SWP.lt=n;do{const e=Math.min(d,.05);swpStep(e);d-=e}while(d>0)}swpDraw(t,vis)}
 /* ---- ambient life: butterflies, drifting leaves ---- */
 function townLeaves(t){
   // leaves drift down from the real trees, in world space: they stay with their tree when you walk
@@ -5694,7 +5741,7 @@ function render(now){
 
 /* ---------- worlds ---------- */
 function farPts(len,par,lo,hi,step){const a=[];for(let x=-3;x<len*par+30;x+=rand(step*.6,step*1.4))a.push([x,rand(lo,hi)]);return a}
-const TOWN={kind:'town',len:38.4,B:[
+const TOWN={kind:'town',len:41.3,B:[
   {k:'vault',n:'Vault',x:3.6,w:2.7,h:3.7,sm:1,th:3.86,d:'Your relics, safe. Pick what you carry down.'},
   {k:'forge',n:'Forge',x:8.6,w:3.9,h:4,th:4.72,d:'Spend gems on upgrades that last forever.'},
   {k:'lift',n:'Mine Lift',x:14.4,w:3.4,h:4.6,th:4.28,d:'Ride down to your floors.'},
