@@ -602,12 +602,12 @@ Who walks on without a fight gets through because nothing is at stake there yet;
 
 | who | wins | how long |
 |---|---|---|
-| stands still, or slips more often than not | 0 | falls after 30 to 45 s |
-| only presses strike, as fast as possible | 5 of 60 | falls after 20 s |
-| only held blows, never looks | 2 of 60 | |
-| a child (misses two of five) | 0 | falls after 40 s |
-| good (misses one of five) | 20 of 60 | 92 s |
-| wise (misses one of ten) | 41 of 60 | 104 s |
-| nearly perfect | 60 of 60 | 122 s |
+| slips more often than not | 0 | falls after 18 s |
+| only presses strike, as fast as possible | 0 | falls after 14 s |
+| a child (misses two of five) | 2 of 60 | falls after 29 s |
+| good (misses one of five) | 20 of 60 | 59 s |
+| only held blows, misses one of five | 31 of 60 | 48 s |
+| wise (misses one of ten) | 48 of 60 | 58 s |
+| nearly perfect | 60 of 60 | 57 s |
 
-Learned here: when the glow came more often toward the end, whoever only hammered the button won more than half of his fights, for a boy as tall as the roof lets himself be hit for five seconds. Since then a quick blow does next to nothing to him while he is that big (`EQ.smB`), and only the held one on the stuck pickaxe counts (`EQ.op`).
+Learned here: the simple players of the first rounds let go of the strike button too early (a press is a quick blow at once, and only then does the held one begin to gather), so not one of them had ever struck a held blow, and every number measured with them was wrong: with real ones the boy fell in twenty seconds. Look at the log of one fight (`log2`-like: who loses how much, when, through what) before believing a table.
