@@ -136,7 +136,7 @@ const MOUTH=[3.5,7.1,3.3,5.2,3.55,4.1,2.95,3.2,2.7,2.9,2.35,2.5];// (the hall's 
 const fade=(L,a,b)=>{const x=L.getContext('2d'),k=W.view.u*W.D;x.setTransform(k,0,0,k,0,0);x.globalCompositeOperation='destination-out';const q=x.createLinearGradient(a+WA,0,b+WA,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(Math.min(a,b>a?a:-WA-1)+WA,-1,b>a?30:a+WA+1,14);x.globalCompositeOperation='source-over'};
 W.pic('ev_way',{w:15.4,h:12.4,u:96},()=>{const H=12.4,mx=MOUTH.map((v,i)=>i%2?WB-v:v-.55+WA);
   // inside: the back wall, with the light of the hall coming up it
-  const I=W.layer(()=>{const p=PL([...line(x=>x<-9.5?gh(x)+2.12:cz(x)+.25,-10.58,1.5,.3),1.62+WA,WB-2.4,1.5+WA,WB-1.9,1.66+WA,WB-1.3,1.56+WA,WB-.7,1.7+WA,WB+.2,...line(x=>gh(x)-(x<-9.2?-.01:.2),1.5,-10.58,.3)]);p._bb=[.4,2,13.9,8.6];W.rock(p,'#e2b494',23,{noink:1,stones:.16,f:1.5,st:1.2});
+  const I=W.layer(()=>{const p=PL([...line(x=>x<-9.5?gh(x)+2.12:cz(x)+.25,-10.58,1.5,.3),1.62+WA,WB-2.4,1.5+WA,WB-1.9,1.66+WA,WB-1.3,1.56+WA,WB-.7,1.7+WA,WB+.2,...line(x=>gh(x)-(x<-9.2?-.01:.2),1.5,-10.58,.3)]);p._bb=[.4,2,13.9,8.6];W.rock(p,'#e2b494',23,{noink:1,stones:0,f:1.5,st:1.2});
     g.save();g.clip(p);const R=mulb(91);// (layers that run down with the path)
     for(let k=0;k<5;k++){const o=.35+k*.42,q=new Path2D();for(let x=-11.2;x<=2;x+=.25)q.lineTo(x+WA,WB-gh(x)-o-.05*Math.sin(x*3+k*2));stk(q,.7,rgba('#4a2638',.4))}g.restore()});
   W.lit(I,'#7a3f58',[[14.4,7.3,5.5,'#ffd894',1],[12.5,6.9,8,'#ffb474',.95],[8,5.4,7,'#ffae84',.9],[2.5,4.4,6,'#f0a084',.8]]);W.put(I);W.put(W.rim(I,1,.1,'#ffe0b0',.05),{a:.9,blur:.3});

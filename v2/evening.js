@@ -60,7 +60,7 @@ function evWhere(dt){const p=A.p;/* (far ahead somebody whistles three notes, an
   /* (a shake has shown what they are: as soon as he stands on something again he says so, his eyes on the yellow one) */if(EV.soq&&EV.g!==null&&!WR.includes(EV.g)&&!EV.say&&!A.end&&!EV.gv){EV.soq=0;shSay('so',"Only soot! They're our canaries!",1.9)}
   /* (the hill at the end of the hall has been looking at him for a while) */if(!EV.sd.hb&&EN.st==='away'&&p.x>43.4&&p.x<TEA-.4&&EV.g!==null&&!A.end&&!EV.say&&!EV.gv&&!SS.some(S=>(!shSmall(S)&&S.up>.2||S.st==='ball')&&Math.abs(S.x-p.x)<8)){shSay('hb',"That hill over there has a beak!",1.8);EV.hb=1.8}if(EV.hb>0)EV.hb-=dt;
   if(EV.way&&p.x<1.5)return;if(!EV.sd.st&&EV.t>.45&&p.x<4.6&&!A.end&&!EV.say)shSay('st',"It's still burning!",1.15);
-  if(EV.sd.wh||EV.say||EV.t<1.2||A.end||EV.un>0||SS.some(S=>S.e>.3&&Math.abs(S.x-p.x)<5))return;shSay('wh',"Even the crates have a shadow. Mine stayed down here.",3);EV.pp=3.6;if(!p.mv&&!p.sw&&!p.ch&&!p.roll&&EV.g===0){EV.wl=2.4;p.face=-1}}
+  if(EV.sd.wh||EV.say||EV.t<1.2||A.end||EV.un>0||SS.some(S=>S.e>.3&&Math.abs(S.x-p.x)<5))return;shSay('wh',"Everything here has a shadow. Where's mine?",2.8);EV.pp=3.6;if(!p.mv&&!p.sw&&!p.ch&&!p.roll&&EV.g===0){EV.wl=2.4;p.face=-1}}
 // does this one come down over him at this moment?
 const shOver=S=>{const p=A.p,r=(p.x-S.x)*S.f;return EV.y<.9&&S.st==='fall'&&S.lt<.5&&S.lean>.75&&S.lean<SQ.lean-.05&&r>-.1&&r<shReach(S)+.2};
 // where he looks: at whoever is nearest in front of him, up into a tall one's face or down at two eyes on the ground
