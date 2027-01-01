@@ -600,7 +600,7 @@ Still to come: the Museum's director (a page of his own), the broken finds that 
 
 ## The way into the Long Evening
 
-*(Third version, 1 January 2027, while it is being built. Three readers judged the first one (7, 7, 7), three others the second one (8, 7, 7). They agreed: the miner was one of the six who ran, so he can't wonder at the light like a stranger; a light that nobody has seen on floor 10 before has to be seen coming; whoever hammers beside a sleeping giant has to think of him, and the silence that follows has to be good for something; a lost boot lies on the ground and doesn't fall out of the roof; and five blows that are all alike are work.)*
+*(Fourth version, 1 January 2027, true to what is built: `v2/way.js`, on a page of its own, `new/way/`; L2 and L13 come when it is joined to the game. Three readers judged the first one (7, 7, 7), three others the second one (8, 7, 7). They agreed: the miner was one of the six who ran, so he can't wonder at the light like a stranger; a light that nobody has seen on floor 10 before has to be seen coming; whoever hammers beside a sleeping giant has to think of him, and the silence that follows has to be good for something; a lost boot lies on the ground and doesn't fall out of the roof; and five blows that are all alike are work.)*
 
 **How he hears of it**
 
@@ -612,14 +612,14 @@ Still to come: the Museum's director (a page of his own), the broken finds that 
 
 - L4. On every other floor the tunnel runs on into the dark at its far end. Here it ends at a wall of fallen stones, and the rails run straight in under them: an old passage once went on here. It came down behind six men who were running for their lives, fifty years ago. Since then the stones have been packed tight with sand. The giant's great sneezes have shaken them loose, and now, with every breath he takes in his sleep, a little of the sand runs out.
 - L5. So the miner is there when it happens: sand trickles from a chink, and when it has run out, a thin stripe of light falls through. Everything on floor 10 is violet and cold, and this light is orange and warm, like the light of an evening. With the next breath there is a second one, and a third. The dust dances in them, and where a stripe ends it lies on the rock as a bright patch. So deep under the earth there can't be any evening.
-- L6. The miner comes up to the wall, bends down and puts his eye to a chink. A stripe of light lies across his face. He looks for a long time and doesn't say anything.
+- L6. The lowest chink is just as high as his eye. The stripe of light falls on his face, he squints, leans towards it and looks through, his eye wide open. He looks for a long time and doesn't say anything.
 
 **He breaks through**
 
-- L7. The player strikes with the button he always strikes with. Each blow pushes out the stone that it hits: it tips over to the other side and rolls down a slope, and one hears it for a while. Through the hole it leaves a new, broader stripe of light falls in.
+- L7. The player strikes with the button he always strikes with. Each blow pushes out the stone that it hits, always one he can reach: it slides out on the other side and rolls down a slope, and one hears it for a while. What lay on it sinks. Through the hole it leaves a new, broader stripe of light falls in.
 - L8. As the first stone rumbles away the giant's snoring breaks off. The miner stands stock-still, his shoulders up to his ears, and looks back. Now it is so quiet that one hears the three notes again, and this time clearly, for they come through the hole. "I know that whistle!" Then the giant turns over in his sleep, the ground shakes, and he snores on, deeper than before.
-- L9. With the third stone the ones above it lose their hold. They come down with a thud, and one of them tips over to this side and comes rolling at the miner. He jumps over it, or rolls out of its way, or it knocks him onto the seat of his trousers.
-- L10. After the fifth blow nothing holds the last stones any more, and they slide away down the slope. Now the whole evening falls into the mine: over the violet rock, over the rails, over him. He puts his hand over his eyes. Every rock here throws a long shadow away from the light. The ground behind him is bare, and he doesn't notice.
+- L9. With the second stone, the long one that reached from rock to rock, the ones above it lose their hold. They come down with a thud, and one of them tips over to this side and comes rolling at the miner. He jumps over it, or rolls out of its way, or it knocks him onto the seat of his trousers.
+- L10. Two blows more, and the last one, the lowest and heaviest, slides away down the slope. Now the whole evening falls into the mine: over the violet rock, over the rails, over him. He puts his hand over his eyes. Every rock here throws a long shadow away from the light. The ground behind him is bare, and he doesn't notice.
 - L11. Where the lowest stone lay, on the rails, lies something small and flat, and it has a long shadow too: a boot, a child's boot. "My boot..." He was the youngest of the six, still a boy (E3), and he has never told anybody how fast he ran. He picks it up, knocks the sand out of it and stands it beside the rails.
 
 **He goes in**
