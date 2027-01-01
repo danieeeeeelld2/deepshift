@@ -497,47 +497,43 @@ Still to come: the Museum's director (a page of his own), the broken finds that 
 
 ## Section two: The Long Evening
 
-*(Second version, 1 January 2027, before it is built. The first one had black canaries as opponents, who only needed cleaning. Its readers: "he beats the birds he once left behind", "friends in disguise for the second time", "she has answered him already, so why do they fight", "nobody ever wished for the evening to end". So the birds are company now, and the opponents are something that exists only where it is evening.)*
+*(Third version, 1 January 2027, before it is built. In the first one the opponents were canaries who only needed cleaning: "he beats the birds he once left behind", "friends in disguise for the second time". In the second one shadows that had been left behind wanted to be his, and he had one already; all three readers marked the same line: "all the miners lost their shadows by running, and he was one of them. Where is the one he left behind?" They were right, and that is the story now.)*
 
 **What the place is**
 
 - E1. Deep below the mole's mine lies a hall so large that nobody sees its walls. Fifty years ago the coal at its far end caught fire. It glows like a sun just before it goes down, only that it never goes down. So it has been evening there for fifty years. Ash falls slowly like snow.
-- E2. In the evening shadows grow. Everybody knows that. And this evening has lasted for fifty years.
-- E3. When the fire broke out, all the miners ran. They ran so fast that their shadows did not keep up. The shadows stayed behind, and they have been growing ever since.
-- E4. A shadow needs light: when it gets dark it is gone. So the shadows throw coal into the fire day after day. That is why it has never burned out.
+- E2. When the fire broke out all the miners ran. They ran so fast that their shadows did not keep up. The shadows stayed behind.
+- E3. In the evening shadows grow, and this evening has lasted for fifty years. So the shadows down there are twice as tall as a man by now.
+- E4. A shadow needs light: in the dark it is gone. So they throw coal into the fire day after day, and that is why it has never burned out.
 
 **Why he goes there**
 
-- E5. He was one of those miners, a boy then. In those days every miner had a canary in a small cage. His was called Pip. He had a whistle with her that took two: she whistled three notes and he the fourth. An empty little cage still hangs on a nail beside his door.
-- E6. The great kettle has boiled and hissed for years. Since it is quiet one can hear what is under it: very far below somebody whistles three notes, and waits. He stands still. He whistles the fourth. Down there it is quiet for a moment, and then come the three notes again, much faster. He takes the little cage from its nail and climbs down.
+- E5. He was one of those miners, a boy then. So he has had no shadow for fifty years. Whoever looks closely can see it from the first minute of the game: in the valley everybody throws a shadow on the path, the hens, the cat, the lad with the broom, and he does not. Nobody ever says a word about it.
+- E6. In those days every miner had a canary. His was called Pip. When the fire came she was out of her cage, and he ran with the empty cage in his hand. It still hangs on a nail beside his door. He had a whistle that took two: she whistled three notes, and he the fourth. The way down fell in behind him.
+- E7. Since the giant's kettle is quiet and the way beside it is open, one can hear what lies under it: far below somebody whistles three notes, and waits. He whistles the fourth. Down there it is quiet for a moment; then come the three notes again, much faster. He goes down.
 
 **What he can do there**
 
-- E7. He walks towards the light. Behind him lies his shadow, and it is long, because the sun stands low.
-- E8. He can jump here. There are tipped ore carts, stacks of crates and loading decks to climb on. Along the track runs the wire with which the miners used to ring for the lift. Whoever jumps on it is thrown up higher than he can jump by himself, and far away a bell rings. Black birds sit on it, canaries under fifty years of soot. They flutter up when it shakes, and settle again.
+- E8. He walks towards the light. Every post and every cart throws a long shadow on the ground, away from the sun. He throws none.
+- E9. He can jump here. There are ore carts, crates and loading decks to climb on. Along the track runs the wire of the old shift bell. It gives under his boots and throws him up, higher than he can jump by himself, and the bell rings.
+- E10. When the shift bell rings, the shift is over. The shadows still know that: each of them lowers its tool and stands still for a moment, out of fifty years of habit. Then it remembers.
 
 **Whom he meets**
 
-- E9. Every post and every cart throws its shadow on the ground, away from the sun. Here and there lies one that nothing throws, or that points the wrong way. That is one of them. It waits until he is near. Then it stands up: a miner as thin as a board and twice as tall as he is, with a cap, a big nose and a long pickaxe, black all over, and where its eyes are one sees the evening sky through two holes.
-- E10. What it wants: a shadow without somebody is nothing. He is the first person in fifty years. Each of them wants to be his shadow. But he has one. So it goes for that one and for him.
-- E11. A blow with the pickaxe knocks a piece off it, and it gets shorter. So one sees on itself how much is left of it: first it is twice as tall as he is and reaches very far; then as tall as he; then it reaches up to his knee, runs about quickly and its blow hardly hurts.
-- E12. Flat on the ground nothing can hit it, and it can't hit him either. That is how it gets out of his way, and how it gets behind him. Whoever jumps and strikes down from the air nails it to the ground: then it is stuck for a moment and tugs at its own foot.
-- E13. The last blow makes it as short as a shadow at noon: a small round spot. The spot hurries to his boots and lies down there. It has what it wanted. From then on his own shadow has one more cap in it.
-- E14. So his shadow grows with everyone he beats. Ten caps, twenty caps: one sees behind him how far he has come. And when he strikes, all of them strike along on the ground behind him.
-- E15. Who beats him takes his shadow away and wears it. He wakes at the beginning of the hall, and nothing lies behind him. He can get it back from that one.
-
-**Who else there is**
-
-- E16. The shadow of a cart has no legs. It races along the ground and sweeps his feet away. One jumps over it, or stands on something.
-- E17. The shadow with the lantern carries a light that makes dark. Where it shines one sees nothing of the other shadows but their eyes. So one goes for that one first.
-- E18. The shadow of the foreman was the first to be left behind, for he was the first to run. It is the longest of all: it steps over the wire as if it were a doorstep. It calls "More coal!" and the others obey. It is the boss of the place. *(Its fight gets a page of its own.)*
+- E11. On the ground, among the shadows of the posts, there lies one now and then that nothing throws. It lies quite still until he is near. Then it stands up: a miner as thin as a board and twice as tall as he is, with a cap, a big nose and a long pickaxe, black all over, and where its eyes are one sees the evening sky through two holes.
+- E12. What it wants: a shadow without somebody is nobody. And here comes somebody without a shadow. The place at his boots is free, and every one of them wants it. He does not want any of them. He wants his own.
+- E13. A blow with his pickaxe knocks a piece off it, and it gets shorter. So one sees on itself how much is left, and each length fights in a way of its own. *Long:* it reaches very far, but it is slow, and close to its legs it can't hit him. *As tall as he:* it fights like he does. *Up to his knee:* it is quick, runs between his legs and grabs his boot.
+- E14. If it gets hold of his boot it sits at his feet like a shadow of his own, only that it pulls him where it wants to go. A roll shakes it off.
+- E15. The last blow makes it as short as a shadow at noon: a small round spot. The spot runs off along the ground towards the fire, to grow again. It has had enough of him for today.
+- E16. Mine ponies ran too on that day. The shadow of a pony has legs as long as ladders. It gallops through the hall, and one rolls through under its belly, or jumps onto its back from a deck and rides along until it notices.
 
 **The end of it**
 
-- E19. Before the sun sits something as large as a hill. It is a bird. On its back sits a very small yellow one: Pip. She never ran away, so her shadow never came off; and in fifty years of evening it has grown as large as a hill. Nobody dares to come near her, that is why she is still there.
-- E20. She whistles three notes. The player whistles the fourth himself. She flies onto his cap.
-- E21. Without the foreman nobody throws coal into the fire any more. It gets smaller, and the evening begins to end. All the shadows he has gathered get restless, for in the dark they will be gone. They tear themselves off his boots, and his own, which is tied to them, goes along. All of them together run down into the last hole that is left, where it is dark already and no light can end any more.
-- E22. So he stands there without a shadow. He looks down after it. Pip's great shadow lowers a wing. He climbs on, with the little cage in his hand, and it carries him down into the dark. There the next section begins; and what waits for him there with two yellow eyes is what he has gathered himself.
+- E17. The nearer something stands to a light, the larger its shadow; everybody knows that from a candle. In front of the sun sits a very small yellow bird, and before it, as large as a hill, lies the shadow of a bird.
+- E18. And somebody stands there and shovels, the longest of them all. It has his cap, his nose and his way of scratching himself. Pip sits on its shoulder. She never noticed that he was gone: for her, he is still here.
+- E19. His own shadow does not want to come back. "Fifty years ago you ran and left me lying. Now I am the tall one." It is the boss of the place, and it knows every one of his blows, for they are its own too. *(Its fight gets a page of its own.)*
+- E20. When it is as short as he is, it stops. Pip looks from the one to the other. She whistles three notes. Now the player whistles: both of them have to do it together, he and his shadow, and then they are one again.
+- E21. He goes up with Pip on his cap. In the valley it is morning, and for the first time he throws a shadow on the path. The hens notice it first.
 
 ## The game after the opening
 
