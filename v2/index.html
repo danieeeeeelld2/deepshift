@@ -5141,10 +5141,10 @@ function swpStep(dt){const S=SWP,z=swpZ();S.t+=dt;S.go=0;if(S.sn!==S.n&&!(S.sq>0
   if(S.st==='gape'){if(Math.abs(P.x-S.x)<1.05||S.to){S.to=Math.abs(P.x-(S.to||P.x))<1.05?room():S.to;if(go(S.to,3.1))S.to=0}else S.f=P.x>S.x?1:-1;if(S.t>2.3&&!S.to&&!S.L.some(l=>l.h>0&&l.b)){st('wait');S.t=.4}}
   else if(S.st==='side'){if(go(S.to,1.7)){S.to=0;S.f=P.x>S.x?1:-1;st('wait')}}
   // he has his heap back, and somebody has shown him what one can do with it. He makes sure that nobody else sees it, and in he goes
-  else if(S.st==='sly'){if(Math.abs(P.x-SWX)<1.05)st('wait');else{S.f=(S.t>.6&&S.t<1.05?-1:1)*(SWX>S.x?1:-1);if(S.t>1.75){S.x0=S.x;st('leap')}}}
+  else if(S.st==='sly'){if(Math.abs(P.x-SWX)<.66)st('wait');else{S.f=(S.t>.6&&S.t<1.05?-1:1)*(SWX>S.x?1:-1);if(S.t>1.75){S.x0=S.x;if(!P.mv&&!P.roll)P.face=SWX>P.x?1:-1;st('leap')}}}
   else if(S.st==='leap'){const u=clamp((S.t-.12)/.56,0,1);S.x=lerp(S.x0,SWX,u);if(u>=1){fly(S.f,SWX,.62);S.n*=.38;S.jp=0;st('sit');if(!M.swj){M.swj=1;mSay("Ha! Now you've got it!",2.6)}}}
   else if(S.st==='sit'){if(S.t>2.2){S.to=SWX-S.f*(swpR()+.8);st('side')}}
-  else if(S.st==='wait'&&S.jp&&S.t>.7&&S.n>7&&!S.L.some(l=>l.b)&&Math.abs(P.x-SWX)>1.1&&!P.roll&&Math.abs(SWX-camX-VW/2)<VW/2-.2&&Math.abs(S.x-SWX)<1.7)st('sly');
+  else if(S.st==='wait'&&S.jp&&S.t>.7&&S.n>7&&!S.L.some(l=>l.b)&&Math.abs(P.x-SWX)>.7&&!P.roll&&Math.abs(SWX-camX-VW/2)<VW/2-.2&&Math.abs(S.x-SWX)<1.7)st('sly');
   else if(S.st==='wait'){const q=far();S.mi=D.length&&!q;if(S.hd>.7){S.to=room();st('side')}else if(S.mi)S.f=P.x>S.x?1:-1;else if(q&&S.t>.5){S.q=q;S.sd=side(q.x);if((q.x-S.x)*S.f<0)S.f=-S.f;st('see')}}
   else if(S.st==='see'){if(S.t>.55)st('go')}
   else if(S.st==='go'){if(way(S.q))st('wait');else if(go(out(S.q,S.sd),1.9)){S.f=-S.sd;S.k=-1;st('sweep')}}
@@ -5165,6 +5165,7 @@ function swpHeap(n,sq){if(n<.05)return;const k=sq?(.16+.3*Math.sqrt(SWP.s0/SWN))
 function swpDraw(t,vis){const S=SWP,z=swpZ(),X=x=>(x-camX)*U,Y=GY+.05*U;
   const heap=()=>{if(vis(SWX,1))tf(X(SWX),Y+.02*U,U,()=>swpHeap(S.sn,S.sq>0?S.sq:0))};if(S.st!=='sit')heap();
   S.L.forEach(l=>{if(!l.h&&vis(l.x,.3)){const y=l.q?(l.y===undefined?0:l.y=Math.max(0,l.y-.004)):l.y===undefined?l.y=-.02+.15*((l.p*7)%1):l.y;tf(X(l.x),Y+(y-(l.u||0)-(l.j>0?l.jh*Math.sin(Math.PI*l.j):0))*U,U,()=>swpLeaf(l.c,l.s,l.r,!(l.j>.2&&l.j<.8)))}});
+  const air=b=>S.L.forEach(l=>{if(l.h>0&&!l.b===!b&&vis(l.x,.3)){g.save();if(l.t<.14)g.globalAlpha*=l.t/.14;tf(X(l.x),Y-l.h*U,U,()=>swpLeaf(l.c,l.s,l.r));g.restore()}});air(0);
   if(vis(S.x,1.5)){const sw=S.st==='sweep'?swpS(S.t/.52)*2-1:0,E=(a,b)=>ease(clamp((S.t-a)/(b-a),0,1));let B=[.84+.13*sw,S.st==='sweep'&&(S.t/.52)%1<.5?-.05*Math.sin(Math.PI*((S.t/.52)%1)*2):0],T=[.1-.03*sw,-.43+.02*sw],H=[.2,.55],o={};const stand=()=>{B=[.57,0];T=[.55,-.72];H=[.38,.56]};
     if(z){B=[.5,0];T=[.47,-.63];const br=Math.sin(t*1.5);o={est:'blink',zz:1,hd:.2+.02*br,lean:.07+.012*br,kn:.1}}
     else if(S.st==='sly'){stand();const a=S.t;o={lk:a<.5?[.8,1]:a<1.05?[1.1,-.2]:a<1.4?[P.x>S.x===S.f>0?1.1:-1,-.1]:[.9,.9],kn:.3*E(1.35,1.7),hd:a<.5?.08:0,est:a>1.35?'happy':'open'}}
@@ -5177,13 +5178,13 @@ function swpDraw(t,vis){const S=SWP,z=swpZ(),X=x=>(x-camX)*U,Y=GY+.05*U;
     else if(S.st==='see'){stand();o={lk:[.9,1.2],hd:.1*E(0,.2)}}
     else if(S.st==='gape'){stand();const a=S.t;o={est:a<1.1?'wide':undefined,lk:a<1?[1.1,a<.6?-.9:-.1]:[.7,1.1],hd:-.11*E(0,.1)+.24*E(1,1.3)+.05*Math.sin((a-1.45)*TAU/.36)*(a>1.45&&a<2.17?1:0),lean:S.to?-.13:.05*E(1,1.3),kn:S.to?.05:.1*E(1,1.3)}}
     else if(S.st==='sweep')o={lk:[.9,1.1],hd:.07,lean:.05+.035*sw};
-    let yo=0;if(S.st==='gape'&&S.hj&&S.t<.36){yo=.24*Math.sin(Math.PI*S.t/.36);o.lean=-.2}else if(S.st==='leap')yo=.8*4*(u=>u*(1-u))(clamp((S.t-.12)/.56,0,1));else if(S.st==='sit')yo=-.12*ease(clamp(S.t/.1,0,1));if(S.gv>.02){stand();o={...o,lk:[(P.x>S.x?1:-1)*S.f*1.05,-.25],lean:-.09*S.gv,hd:-.04*S.gv};yo+=.12*S.gv}
+    let yo=0;if(S.st==='gape'&&S.hj&&S.t<.36){yo=.24*Math.sin(Math.PI*S.t/.36);o.lean=-.2}else if(S.st==='leap')yo=.58*4*(u=>u*(1-u))(clamp((S.t-.12)/.56,0,1));else if(S.st==='sit')yo=-.12*ease(clamp(S.t/.1,0,1));if(S.gv>.02){stand();o={...o,lk:[(P.x>S.x?1:-1)*S.f*1.05,-.25],lean:-.09*S.gv,hd:-.04*S.gv};yo+=.12*S.gv}
     // from one hold to the next the broom swings over, it never jumps
     const key=z?'z':S.gv>.02?'gv':S.st+(S.mi?1:0);if(S.pk!==key){S.pk=key;S.p0=S.p1&&S.p1.f===S.f?S.p1:null;S.pt=t}if(S.p0){const e=ease(clamp((t-S.pt)/.2,0,1)),mx=(a,b)=>a.map((v,i)=>lerp(v,b[i],e));B=mx(S.p0.B,B);T=mx(S.p0.T,T);H=mx(S.p0.H,H)}S.p1={B,T,H,f:S.f};
     const at=k=>[lerp(T[0],B[0],k),lerp(T[1],B[1],k)];
     drawChar(X(S.x),Y-yo*U,U*SWZ,{...NPCS.sweeper,hold:null,face:S.f,seed:6,fr:S.fr,mv:S.go,mw:S.mw,hands:[at(H[0]),at(H[1])],hh:()=>swpBroom(T,B),...o});
     if(S.st==='sit')heap();if(z)for(let i=0;i<2;i++){const k=((t/2.6+i*.5)%1);g.save();g.globalAlpha*=Math.sin(Math.PI*k)*.9;tf(X(S.x+.3*S.f+.22*k),GY-(.98+.5*k)*U,U*(.13+.08*k),()=>txt('z',0,0,1,ACO.say,{st:true,stw:OLW*1.2}));g.restore()}}
-  S.L.forEach(l=>{if(l.h>0&&vis(l.x,.3)){g.save();if(l.t<.14)g.globalAlpha*=l.t/.14;tf(X(l.x),Y-l.h*U,U,()=>swpLeaf(l.c,l.s,l.r));g.restore()}})}
+  air(1)}
 // a besom: a stick, and a bundle of birch twigs tied round its end; T the upper end, B where it stands on the ground
 function swpBroom(T,B){const a=Math.atan2(B[1]-T[1],B[0]-T[0]),L=Math.hypot(B[0]-T[0],B[1]-T[1]);tf(T[0],T[1],1,()=>{const hp=OPL([-.05,0,L-.2,0]);g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=.055+OLW*2/K;g.stroke(hp);g.strokeStyle='#97683e';g.lineWidth=.055;g.stroke(hp);
   cel(SP([L-.27,-.04,L-.16,-.06,L-.02,-.105,L+.01,-.06,L-.01,-.02,L+.015,.03,L-.02,.09,L-.16,.06,L-.27,.04]),'#a8793f',{sd:.03,lw:1});[-.045,.004,.05].forEach(y=>stk(SO([L-.17,y*.5,L-.08,y*.8,L-.02,y]),.5,'#7c5527'));[L-.235,L-.195].forEach(x=>stk(OPL([x,-.047,x,.047]),.8,'#5e3f22'))},a)}
