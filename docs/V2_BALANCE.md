@@ -585,3 +585,15 @@ The differences are within the noise of 12 climbs, so the fights are as hard as 
 | without the bottle | 15 | 47 | 82 | 100 |
 | without both Powers | 12 | 50 | 80 | 100 |
 | pickaxe and roll only | 0 | 2 | 20 | 90 |
+
+**The Long Evening, the shadows** (1 January 2027, simple players walking the whole hall once, 20 each; he has 100 health, a fall costs about 18, under a lantern 9, the hat 10):
+
+| Who plays | comes through | health left | beaten on the way |
+|---|---|---|---|
+| only strikes | 0 of 20 | 0 | 4 |
+| only jumps and strikes | 0 of 24 | 0 | 5 |
+| just walks on and never looks | 24 of 24 | 28 | 0 |
+| rolls when one leans back, a third of it too late | 19 of 20 | 43 | 6 |
+| rolls in time and strikes the one that lies there | 20 of 20 | 77 | 5 |
+
+Who walks on without a fight gets through because nothing is at stake there yet; that changes with what one can win from them and with the one who waits at the end (E4, E5).
