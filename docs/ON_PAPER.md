@@ -598,6 +598,38 @@ Still to come: the Museum's director (a page of his own), the broken finds that 
 - F24. On the strike button there is the note again. Nobody whistles it for the player. This time the fourth note comes out, clear and long.
 - F25. Pip flies round and round him, and up on the smoke the bird as big as a hill flies through the whole hall. Then she sits down on his cap. "Here I am, Pip." And where the giant bird has been sitting all the time there is now, as big as a hill, a miner with his pickaxe over his shoulder and a bird on his cap. The picture goes in close to the two, and the small ones he has won come hopping (E24).
 
+## The way into the Long Evening
+
+*(Third version, 1 January 2027, while it is being built. Three readers judged the first one (7, 7, 7), three others the second one (8, 7, 7). They agreed: the miner was one of the six who ran, so he can't wonder at the light like a stranger; a light that nobody has seen on floor 10 before has to be seen coming; whoever hammers beside a sleeping giant has to think of him, and the silence that follows has to be good for something; a lost boot lies on the ground and doesn't fall out of the roof; and five blows that are all alike are work.)*
+
+**How he hears of it**
+
+- L1. The giant has had his soup and sleeps for the first time in fifty years, all night long and all day. The scraping and the sneezing have stopped. He breathes in, he breathes out, and then for a moment there is nothing at all to be heard. So for the first time in fifty years one can hear what else there is in the mine.
+- L2. In the evening the lift man lights his lantern and asks the miner: "I thought I heard something last night. Was that you?" "Me? No." "...Then it was the wind." And he looks at his boots. (At night, when the lift stands still, the shaft carries even a faint sound up.)
+- L3. On floor 10 the miner hears it himself, just in the pause between two breaths of the giant: three notes, faint and muffled, from the far end of the floor, and then nothing, as if somebody waited for an answer. He stops and lifts his head.
+
+**The wall at the end of floor 10**
+
+- L4. On every other floor the tunnel runs on into the dark at its far end. Here it ends at a wall of fallen stones, and the rails run straight in under them: an old passage once went on here. It came down behind six men who were running for their lives, fifty years ago. Since then the stones have been packed tight with sand. The giant's great sneezes have shaken them loose, and now, with every breath he takes in his sleep, a little of the sand runs out.
+- L5. So the miner is there when it happens: sand trickles from a chink, and when it has run out, a thin stripe of light falls through. Everything on floor 10 is violet and cold, and this light is orange and warm, like the light of an evening. With the next breath there is a second one, and a third. The dust dances in them, and where a stripe ends it lies on the rock as a bright patch. So deep under the earth there can't be any evening.
+- L6. The miner comes up to the wall, bends down and puts his eye to a chink. A stripe of light lies across his face. He looks for a long time and doesn't say anything.
+
+**He breaks through**
+
+- L7. The player strikes with the button he always strikes with. Each blow pushes out the stone that it hits: it tips over to the other side and rolls down a slope, and one hears it for a while. Through the hole it leaves a new, broader stripe of light falls in.
+- L8. As the first stone rumbles away the giant's snoring breaks off. The miner stands stock-still, his shoulders up to his ears, and looks back. Now it is so quiet that one hears the three notes again, and this time clearly, for they come through the hole. "I know that whistle!" Then the giant turns over in his sleep, the ground shakes, and he snores on, deeper than before.
+- L9. With the third stone the ones above it lose their hold. They come down with a thud, and one of them tips over to this side and comes rolling at the miner. He jumps over it, or rolls out of its way, or it knocks him onto the seat of his trousers.
+- L10. After the fifth blow nothing holds the last stones any more, and they slide away down the slope. Now the whole evening falls into the mine: over the violet rock, over the rails, over him. He puts his hand over his eyes. Every rock here throws a long shadow away from the light. The ground behind him is bare, and he doesn't notice.
+- L11. Where the lowest stone lay, on the rails, lies something small and flat, and it has a long shadow too: a boot, a child's boot. "My boot..." He was the youngest of the six, still a boy (E3), and he has never told anybody how fast he ran. He picks it up, knocks the sand out of it and stands it beside the rails.
+
+**He goes in**
+
+- L12. Behind the opening the old passage leads downhill, with the same rails as up here. Some of the stones he has pushed out have stopped beside them on the way down. The opening stays open, and the player walks through it when he likes. With every step the violet falls behind and the light grows. Then the passage ends, and he stands in the hall. "It's still burning!" (E5) Whoever goes back up again finds floor 10 no longer only violet: a broad band of evening light lies on it.
+
+**How he comes home**
+
+- L13. He has run away from this place once and left his bird and his shadow behind. This time he goes home with them, and with the shadows of the five others, which have been small ever since he won them (E14). At the boot fresh air comes down to them from the shaft, the first for fifty years. Pip lifts her head, whistles and flies towards it, and all the birds fly after her, up the shaft. He takes the lift with the small ones. Down there it was evening all the time, so he has no idea that up above it is morning by now (M1).
+
 ## The morning after
 
 *(Built on 1 January 2027, `v2/morning.js`, on a page of its own: `new/morning/`. Three people who knew nothing watched it and told it again; what they stumbled over has been changed, and this page with it.)*
