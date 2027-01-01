@@ -26,7 +26,7 @@ const VIEWS={upright:[390,844,1],lying:[844,390,1],narrow:[320,568,1],computer:[
       {const x0=await X('FT.foes.map(f=>f.x.toFixed(3)).join()'),hp=await X('FT.p.hp');await w(1100);say(x0===await X('FT.foes.map(f=>f.x.toFixed(3)).join()')&&hp===await X('FT.p.hp'),name,'neither moves nor strikes')}
       // the fright
       await btn('#fst',UP);say(await till('HZ.ph==="f"',1.5),name,'a held blow is the fright');say(await till('FT.foes.every(f=>f.down||f.fly||f.tpT>0)',1.5),name,'his start throws both of them over',await X('FT.foes.map(f=>f.k+" "+!!f.down+" "+!!f.fly).join(", ")'));
-      say(await till('HZ.ph===""',5)&&await X('!!HZ.sy&&/hiccups/.test(HZ.sy[0])&&!__say.some(s=>/hiccups/.test(s))'),name,'and it is over; what he thinks of it he keeps for a quiet moment',await X('__say.join(" | ")'));
+      say(await till('HZ.ph===""',5)&&await X('!!HZ.sy&&/woken the cook|cook jumps up/.test(HZ.sy[0])&&!__say.some(s=>/woken the cook|cook jumps up/.test(s))'),name,'and it is over; what he thinks of it he keeps for a quiet moment',await X('__say.join(" | ")'));
       // the sneeze, standing
       await X('FT.p.hp=FT.p.max;FT.foes.forEach(f=>{f.st="walk";f.t=0});HZ.w=.05;1');say(await till('HZ.ph==="a"',10)&&await X('HZ.T===3'),name,'the next time it takes him one go');
       say(await till('FT.foes.every(f=>f.flat>.8)',5),name,'they throw themselves flat');say(await till('HZ.ph==="s"',3),name,'he sneezes');const hp0=await X('FT.p.hp'),px=await X('FT.p.x');
