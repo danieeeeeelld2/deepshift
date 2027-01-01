@@ -31,9 +31,9 @@ await Promise.all([['upright',390,844],['small',320,568],['lying',844,390],['tab
   await hold('mvR',2.5);await go(.4);
   await tap('fst');await go(1.2);z=await S();if(z.n!==3||z.op)bad('the third blow: '+JSON.stringify(z));await tap('fst');await go(.3);z=await S();if(z.n!==4||!z.op)bad('the fourth blow does not open the way: '+JSON.stringify(z));
   // nobody has to wait: he can go at once. Here he waits, for the boot
-  await go(5.2);z=await S();if(!['take','stand'].includes(z.boot))bad('he does not go to his boot: '+z.boot);
+  await go(4);if(!await J(()=>WAY.W.sd.pi))bad('he never calls for whoever whistles');await go(4.4);z=await S();if(!['take','stand'].includes(z.boot))bad('he does not go to his boot: '+z.boot);
   if(name==='small'||name==='lying'){/* called away from it in the middle */await tap('fju');z=await S();if(z.boot==='take')bad('the jump does not free him from the boot');await go(1);z=await S();if(Math.abs(z.y-z.gh)>.02)bad('he hangs in the air after it')}
-  await go(6);z=await S();if(z.boot!=='stand')bad('the boot is never stood up: '+z.boot);if(z.cov>.001)bad('the rock never goes');
+  await go(8);z=await S();if(z.boot!=='stand')bad('the boot is never stood up: '+z.boot);if(z.cov>.001)bad('the rock never goes');
   // down the passage, over the ground all the way, without a leap of him or of the picture
   await T('touchStart',M('mvR'));{let q=await S(),worst=0,up=0,cm=0;for(let i=0;i<90&&q.x<4.5;i++){await go(.05);const r=await S();worst=Math.max(worst,Math.abs(r.y-r.gh));up=Math.max(up,r.y-q.y);cm=Math.max(cm,Math.abs(r.cam-q.cam));if(r.x-r.cam<.4||r.x-r.cam>r.vw-.4)bad('he leaves the picture at '+r.x.toFixed(1));q=r}if(worst>.06)bad('he does not keep to the ground: '+worst);if(up>.02)bad('the way down goes up: '+up);if(cm>.5)bad('the picture leaps: '+cm);if(q.x<4.5)bad('he gets stuck on the way down at '+q.x)}await T('touchEnd');
   if(!await J(()=>EVE.EV.sd.st))bad('he never says that it is still burning');
