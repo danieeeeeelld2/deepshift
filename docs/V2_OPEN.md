@@ -105,10 +105,8 @@ The order of the work stands in **`V2_PLAN.md`**. This file only makes sure that
 
 ## Seen by strangers in the fights, still to do (31 December)
 
-- A rig that joins in throws a lump of ore at a creature: it pops up over the miner's head out of nothing, with white chips; nobody throws it, nothing opens. It has to come out of the rig.
 - A mole's swipe: in its middle picture head and arm run together into one brown wedge, no eye, no claws. The heavy hammer lands at its feet and it hardly gives way.
 - A rat that has just bitten him draws back all the same, gliding, still facing him.
-- Words and numbers pile up in the air when a rig joins in.
 - Two treasures come from one creature in two ways: a gem and a Glowcap hop out of it through the air into his bag, while gems he finds lie on the ground and are picked up by hand. One gesture for both would be better (V3 has it: `scGo`).
 - A beaten rat is seen only for a moment before its dust; the blow that breaks the block of ore isn't clearly seen, and its pieces fly to him.
 - He has to be seen striking while a rat swallows its stone; a rat and he are one lump when they begin a fight nose to nose.
