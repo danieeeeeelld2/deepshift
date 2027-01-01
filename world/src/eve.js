@@ -127,4 +127,38 @@ W.pic('ev_gate',{w:4.6,h:6.6,u:96},()=>{const Y=6.2,c='#5c4450';const L=W.layer(
   const H=W.layer(()=>{fl(PL([-1,3.72,1.48,3.68,1.5,Y-.02,-1,Y]),grad(1.5,0,-.6,0,[[0,'#2a1526'],[.5,'#170b16'],[1,'#0e070e']]));const R=mulb(4);for(let i=0;i<9;i++){const x=-.2+R()*1.5,y=4+R()*1.9;stk(SO([x-.3,y,x,y+.05*(R()-.4),x+.3,y+.02]),.8,rgba('#4a2638',.5))}});
   const D=W.layer(()=>{const q=(x,w,h,c)=>fl(SP([x-w,Y+.09,x-w*.6,Y-h*.4,x-w*.05,Y-h,x+w*.5,Y-h*.6,x+w,Y+.07,x+w*.3,Y+.12,x-w*.5,Y+.13]),c);q(.5,1.7,.1,'#b0644e');q(2.25,.62,.2,'#c87050');q(1.55,.4,.12,'#b9664e');stk(SO([1.75,Y-.02,2.2,Y-.2,2.55,Y-.12,2.85,Y+.06]),1,'#ffd6a4')});
   W.lit(L,'#4a2c48',[[5.4,4.6,4.2,'#ff9a5c',1]]);W.put(H);W.put(L);W.put(W.rim(L,1,.15,'#ffb06a',.05),{a:.9,blur:.3});W.put(D)});
+/* ---- the way down into the hall: the old passage from the end of floor 10 (v2/way.js). x is counted as in the hall (0 is its beginning), y from the hall's ground up; gh is the path, cz the roof over it ----
+   ev_way the passage with the rock round it, as one sees it when its front is cut away (as long as nobody can see into it the game lays the dark over it) */
+const WA=11.8,WB=8.2,gh=x=>{const u=Math.min(1,Math.max(0,(x+10.1)/9.6));return 2.6*(1-(.5*u+.5*u*u*(3-2*u)))},cz=x=>gh(x)+(x<-9.6?2.2:2.2+.42*Math.min(1,(x+9.6)/5))+.07*Math.sin(x*2.3)+.05*Math.sin(x*5.1+1);
+const line=(f,a,b,st)=>{const P=[];for(let x=a;a<b?x<=b+1e-6:x>=b-1e-6;x+=a<b?st:-st)P.push(x+WA,WB-f(x));return P};
+const MOUTH=[3.5,7.1,3.3,5.2,3.55,4.1,2.95,3.2,2.7,2.9,2.35,2.5];// (the hall's side of the rock: the very outline of ev_gate)
+// takes a layer away softly between two places (from a, where all of it is there, to b, where nothing is left)
+const fade=(L,a,b)=>{const x=L.getContext('2d'),k=W.view.u*W.D;x.setTransform(k,0,0,k,0,0);x.globalCompositeOperation='destination-out';const q=x.createLinearGradient(a+WA,0,b+WA,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(Math.min(a,b>a?a:-WA-1)+WA,-1,b>a?30:a+WA+1,14);x.globalCompositeOperation='source-over'};
+W.pic('ev_way',{w:15.4,h:12.4,u:96},()=>{const H=12.4,mx=MOUTH.map((v,i)=>i%2?WB-v:v-.55+WA);
+  // inside: the back wall, with the light of the hall coming up it
+  const I=W.layer(()=>{const p=PL([...line(x=>x<-9.5?gh(x)+2.12:cz(x)+.25,-10.58,.95,.3),1.04+WA,WB-2.45,1.04+WA,WB+.2,...line(x=>gh(x)-(x<-9.2?-.01:.2),.95,-10.58,.3)]);p._bb=[.4,2,13.9,8.6];W.rock(p,'#e2b494',23,{noink:1,stones:0,f:1.5,st:1.2});
+    g.save();g.clip(p);const R=mulb(91);// (layers that run down with the path)
+    for(let k=0;k<5;k++){const o=.35+k*.42,q=new Path2D();for(let x=-11.2;x<=2;x+=.25)q.lineTo(x+WA,WB-gh(x)-o-.05*Math.sin(x*3+k*2));stk(q,.7,rgba('#4a2638',.4))}g.restore()});
+  W.lit(I,'#7a3f58',[[14.4,7.3,5.5,'#ffd894',1],[12.5,6.9,8,'#ffb474',.95],[8,5.4,7,'#ffae84',.9],[2.5,4.4,6,'#f0a084',.8]]);W.put(I);W.put(W.rim(I,1,.1,'#ffe0b0',.05),{a:.9,blur:.3});
+  // what holds the roof: two old frames (and the one at the wall, which the game draws)
+  const F=W.layer(()=>{const post=(x,l,t)=>plank(x+WA,WB-gh(x)+.04,x+l+WA,WB-cz(x)+.12,t,WD),beam=(a,b,c)=>plank(a+WA,WB-cz(a)+.14,b+WA,WB-cz(b)+.16,.22,sh(WD,.04));
+    [[-5.35,-3.95],[-1.75,-.35]].forEach(([a,b],i)=>{post(a,.02,.2);post(b,-.02,.2);beam(a-.26,b+.26);xLash(a+.02+WA,WB-cz(a)+.15,.22,.2);xLash(b-.02+WA,WB-cz(b)+.15,.22,.2)});});
+  W.tint(F,'#7a3c48',.35);W.lit(F,'#6a3850',[[14.2,7.3,8,'#ffb46a',1],[7.5,5.2,6,'#e8785e',.6]]);W.put(F);W.put(W.rim(F,1,-.1,'#ffc98a',.04),{a:.85});
+  // the path, in front of it: the same ground as in the hall, and up here the same as in the mine
+  const G=W.layer(()=>{const p=PL([...line(x=>gh(x)+.012*Math.sin(x*7)+.01*Math.sin(x*3.1),-11.6,1.75,.14),1.95+WA,WB+.12,2.0+WA,H+1,.2,H+1]);p._bb=[0,5,14,H];
+    g.save();g.clip(p);for(let x=-11.8;x<2.2;x+=.12){const Y=WB-gh(x),q=grad(0,Y,0,Y+5.2,[[0,'#d98a58'],[.07,'#c87050'],[.2,'#a95650'],[.45,'#7f4154'],[1,'#46284a']]);g.fillStyle=q;g.fillRect(x+WA-.01,Y-.1,.15,7)}
+    const R=mulb(36);for(let i=0;i<74;i++){const v=R()**1.4,x=-11.6+R()*13.4,Y=WB-gh(x)+.12+v*4.2,z=.3+v*.9,W_=z*(.35+R()*.6),h=z*(.04+R()*.05),a=-.27*(1-Math.min(1,v*1.4))*(x>-10&&x<-.6?1:0);tf(x+WA,Y,1,()=>{fl(SP([-W_,h*.3,-W_*.55,-h*.5,-W_*.05,-h*.8,W_*.5,-h*.65,W_,h*.1,W_*.4,h*.6,-W_*.4,h*.8]),rgba(R()<.5?'#ffcf9c':'#f2a884',(.07+.08*R())*(1-v*.5)))},-a)}
+    g.restore()});
+  W.lit(G,'#54325c',[[14,8.2,7,'#fff0dc',1],[13,10.4,5.5,'#ffe0c8',.9],[10.5,7.4,7,'#ffd2b4',.85],[6,6,6,'#ffd0c0',.85],[1.5,5.6,4.5,'#d4b8d6',.85]]);fade(G,.35,1.9);fade(G,-9.6,-11.6);W.put(G);
+  {const q=new Path2D();for(let x=-11.4;x<=1.2;x+=.14)q.lineTo(x+WA,WB-gh(x)-.012*Math.sin(x*7)-.01*Math.sin(x*3.1));stk(q,1.5,grad(1,0,14,0,[[0,'rgba(120,70,90,0)'],[.15,'rgba(160,90,100,.6)'],[.45,'rgba(255,170,120,.8)'],[1,'#ffe0b0']]))}
+  // the track goes on down it, until the ash of fifty years lies over it
+  const T_=W.layer(()=>{const R=mulb(52);g.save();g.beginPath();g.rect(0,0,WA-.1,H);g.clip();for(let x=-11.5;x<-.3;x+=.5){const a=Math.atan2(gh(x+.1)-gh(x-.1),.2);tf(x+WA,WB-gh(x),1,()=>{const j=(R()-.5)*.03;cel(RPB([-.1,.36+j,.1,.36+j,.13,.8+j,-.13,.8+j],.025,.006,(x*31|0)&15),['#8a5a34','#7f5230','#93633b'][R()*3|0],{sd:.03,dx:1,dy:.4,lw:.8})},-a)}
+    [[.475,.07],[.675,.084]].forEach(([y,h])=>{const q=new Path2D();for(let x=-11.7;x<=.1;x+=.1)q.lineTo(x+WA,WB-gh(x)+y);g.lineCap='butt';g.lineJoin='round';for(const [w,c,o] of [[h+.035,OUT,0],[h,'#8b8884',0],[h*.38,'#c9c0b0',-h*.26]]){g.save();g.translate(0,o);g.strokeStyle=c;g.lineWidth=w;g.stroke(q);g.restore()}});g.restore()});
+  W.lit(T_,'#6a4260',[[14.3,8.4,8.5,'#ffd8a4',1],[8,7,7,'#ffba94',.85],[2,5.4,5,'#e8a898',.75]]);fade(T_,-2.2,-.35);fade(T_,-10.6,-11.3);W.put(T_);
+  {const A_=W.layer(()=>{[[-1.55,.42,.5,.05],[-1.0,.66,.62,.07],[-.5,.5,.55,.07]].forEach(([x,y,w,h])=>fl(SP([x+WA-w,WB-gh(x-w)+y+h,x+WA-w*.5,WB-gh(x-w*.5)+y-h*.3,x+WA,WB-gh(x)+y-h*.8,x+WA+w*.5,WB-gh(x+w*.5)+y-h*.5,x+WA+w,WB-gh(x+w)+y+h*.9,x+WA,WB-gh(x)+y+h*1.5]),'#cf7a55'))});W.put(A_,{blur:.4});W.put(W.rim(A_,.2,-1,'#ffcf9c',.02),{a:.45})}
+  // the rock over it and behind it, cut open
+  const K_=W.layer(()=>{const a=[...line(cz,1.5,-10.5,.28)],p=PL(W.rough([...mx,1.72+WA,WB-2.62,...a,.98,WB-4.95,.72,WB-5.5,.4,WB-5.9,.4,-1,15.0,-1],.06,15,1.2));p._bb=[0,-1,15.4,6];W.rock(p,'#5c4450',29,{f:1.3,stones:.12,peb:.5})});
+  W.lit(K_,'#4a2e50',[[15.6,6.4,4.6,'#ff9a5c',1],[11,5.4,3.4,'#d9605a',.5],[6,3.4,3.4,'#7c5a74',.5]]);/* (it goes over into the rock of floor 10 without an edge: way.js, ends) */const RM=W.rim(K_,.35,1,'#ffb06a',.045);for(const [L,a,b] of [[K_,2.25,.95],[RM,3.4,1.0]]){const x=L.getContext('2d'),k=W.view.u*W.D;x.setTransform(k,0,0,k,0,0);x.globalCompositeOperation='destination-out';const q=x.createLinearGradient(a,0,b,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'#000');x.fillStyle=q;x.fillRect(-1,-1,a+1,14);x.globalCompositeOperation='source-over'}W.put(K_);W.put(RM,{a:.8,blur:.3});
+  // (the frame of the mouth: the same one as on the hall's side)
+  {const M_=W.layer(()=>{const Y=WB+.1;plank(1.07+WA,Y+.05,1.0+WA,Y-2.7,.26,WD);plank(-.1+WA,Y-2.58,1.95+WA,Y-2.76,.26,WD);xLash(1.01+WA,Y-2.68,.27,.27)});W.lit(M_,'#5a2c48',[[15.2,6.4,4.2,'#ffb46a',1]]);W.put(M_);W.put(W.rim(M_,1,-.1,'#ffd6a4',.05),{a:.9})}});
 })();1

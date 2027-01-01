@@ -3,7 +3,7 @@
 // node v2/tools/new.js [base url]     (without a url it starts a small web server of its own at the root of the repository)
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),ROOT=path.resolve(__dirname,'../..');
 // what of the game is seen on purpose
-const SEEN={miner:['mv','rl'],hold:['mv','rl'],last:['mv','rl'],slide:['mv','rl'],eye:['mv','rl'],ladle:['mv','rl','panel'],evening:['mv','fui','rl'],morning:['mv','rl']};
+const SEEN={miner:['mv','rl'],hold:['mv','rl'],last:['mv','rl'],slide:['mv','rl'],eye:['mv','rl'],ladle:['mv','rl','panel'],evening:['mv','fui','rl'],way:['mv','fui','rl'],morning:['mv','rl']};
 const MINE={'deepshift-next':'{"v2":1,"d":"MINE"}','deepshift-testing':'T','deepshift-sound':'{"s":0.6,"m":0.5}'};
 const PAGES={
   async miner({p,X,tap,bad,w,h,cdp}){const B=await p.evaluate(()=>['#mvL','#mvR','#rl','#only .top h1'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})),T=(t,b)=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:t==='touchEnd'?[]:[{x:(b[0]+b[2])/2,y:(b[1]+b[3])/2}]}),at=()=>X('P.x');
@@ -57,6 +57,11 @@ const PAGES={
     // won: he takes it out of his beard, and then the next fight begins
     await X('FT&&FT.foes.forEach(f=>{f.hp=1;aDmg(f,99,{})});1');for(let i=0;i<150&&await X('!!FT&&!FT.end');i++)await p.waitForTimeout(80);let sn=0;for(let i=0;i<90&&!await X('!!FT&&!FT.end');i++){await p.waitForTimeout(100);if(await X('!!P.brd'))sn=1}if(!await X('!!FT'))bad('no new fight begins after a won one');if(!sn)bad('he does not look at his stone after the fight');
     await tap(...mid(await box(sw(1))));await p.waitForTimeout(700);if(await X('!!FT||!mg')||await off())bad('the slide does not come back')},
+  // (all of it is played through in v2/tools/way.js)
+  async way({p,X,bad,w,h,cdp}){if(!await p.waitForFunction(()=>window.WAY&&WAY.W.st&&window.EVE&&EVE.EV.on&&EVE.EV.way,null,{timeout:40000}).then(()=>1,()=>0))return bad('The way does not begin');await p.waitForTimeout(900);
+    const T=(type,...q)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:q.map(([x,y])=>({x,y}))}),B=await p.evaluate(()=>['mvR','fst'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return[(r.left+r.right)/2,(r.top+r.bottom)/2]})),G=()=>X('A.p.x'),a=await G();
+    await T('touchStart',B[0]);await p.waitForTimeout(700);const b=await G();if(!(b>a+.6))bad('the right arrow does not walk him: '+a+' '+b);for(let i=0;i<50&&await G()<-11.9;i++)await p.waitForTimeout(150);await p.waitForTimeout(400);await T('touchEnd');if(await G()>-10.8)bad('the wall does not stop him');
+    await p.waitForTimeout(600);await T('touchStart',B[1]);await p.waitForTimeout(60);await T('touchEnd');if(!await p.waitForFunction(()=>WAY.W.n===1,null,{timeout:4000}).then(()=>1,()=>0))bad('a blow does nothing to the wall')},
   // (all of it is played through in v2/tools/morning.js)
   async morning({p,bad,w,h,cdp}){if(!await p.waitForFunction(()=>window.MOR&&MOR.MO.on,null,{timeout:30000}).then(()=>1,()=>0))return bad('The morning does not begin');for(let i=0;i<100;i++)await p.evaluate(()=>{for(let i=0;i<15;i++)MOR.step(1/60)});if(!await p.waitForFunction(()=>MOR.MO.bw==='keeper',null,{timeout:12000}).then(()=>1,()=>0))return bad('there is no button to greet the lift man with');await p.waitForTimeout(250);
     const q=await p.evaluate(()=>{const e=document.getElementById('mob'),r=e.getBoundingClientRect();return[(r.left+r.right)/2,(r.top+r.bottom)/2,r.bottom]});if(q[2]>h)bad('the button hangs over the edge');await p.touchscreen.tap(q[0],q[1]);await p.waitForTimeout(150);if(await p.evaluate(()=>MOR.WHO.keeper.st)!=='greet')bad('a touch on the button does nothing')},
