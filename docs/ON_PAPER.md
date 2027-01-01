@@ -234,7 +234,53 @@ What they marked and what became of it:
 - He went see-through red for half a second when he was hurt, like a ghost; now it is one short flash. The red of his face was a flat mask; now it rises from his nose and cheeks with a soft edge.
 - The words "Held on!" and "Payback!" every single time would get on one's nerves, so they are said only while it is new.
 
-**Planned, one after the other, each with its own page:** *Strength*: his held blow, if it meets an animal that has just reared up to strike, throws it over backwards; first rats, later moles, in the end the King. *Agility*: with a perfect roll he snatches a gem out of an animal's fur and has it in his pocket at once, whoever wins the fight. *A sharp eye*: the miners before him hid their best finds from the rats behind a loose stone in the wall; through the chink something glints in the light of his lamp, he stops short, turns his head and squints.
+**In the game (since 1 January 2027: `new/last/`). F is the training, G what it is good for. Read again and again while it was being made, and watched by people who had never seen the game:**
+
+F1. In the yard of the Training Hall stands a log as tall as the miner, wedged into half a round boulder. The heavy stone at its foot makes it get up again every time it is struck down. High up, where the blows land, old rope is wound round it, thick and springy. The trainer has ten old iron rings to make it heavier. One lies on the stone already, the second one he is holding in his hands, and eight wait in a pile beside him. They are so wide that they slip down over log and rope and come to lie round the thick foot; after a round the trainer knocks them off again and puts them back on his pile.
+
+F2. The log stands still until he strikes it. From then on it swings: away from him and back at him, and it is long enough to reach him. It is the same blow as in the mine: thumb down, he heaves the pickaxe up; thumb up, he strikes. The best moment is the same as with an animal: the last one, just before it comes down on him. Then he hits it squarely, and it springs back the way it came: the faster it came, the further it flies. The first blows get it swinging, and then one of them catches it in full swing and lays it flat. An animal brings that swing along by itself, for it throws itself at him.
+
+F3. If he strikes too early he only stops it, just as he stops an animal. Down there that is often all he wants; here he is learning to throw. "Too soon! That only stops it. Let it come closer!" calls the trainer. The log goes on rocking a little, and it takes another blow or two to get it going again. Besides, the log still leans away from him then, so the point of the pickaxe reaches it at a slant and rips along the rope, and one turn after the other comes off. A blow that hits it squarely goes in between the strands and out again and hardly harms it. When it is nearly through the trainer calls "The rope is nearly through! Hit it clean!" Once the bare wood shows, the next blow goes in deep and sticks fast, the log takes the pickaxe along, he tugs at it in vain, and the round is over.
+
+F4. If he waits too long, the log swings into him and knocks him back a step. The thick rope softens it, so he only gets a red nose, and his cap is pushed back until its lamp shines at the sky. "Too late! Again, and you are down!" calls the trainer. If the very next swing gets him too, his knees give way, the cap slides over his eyes, he sits there and sees stars, and the round is over.
+
+F5. If the log flies back so far that it lies flat on the ground, that was a throw. The rings that were on it jump one after the other and flash in the sun, and one reads how many there are. While it lies there the miner gets his breath back and pulls his cap straight. The trainer slips the next ring over the log's head, and as the log heaves itself up again the ring slides down to its foot and lands on the others.
+
+F6. So with every throw the log's foot gets heavier by one ring. It takes more to throw it down again, and because more weight pulls it upright it also comes back faster. For the first rings two or three decent blows one after the other are enough; for the later ones he needs both, strong arms and the last moment.
+
+F7. The trainer keeps his best round on a slate in the hall: one stroke of chalk for each ring the log had on it when he laid it flat. After the third stroke he has drawn two rats, after the fifth a mole, and after the tenth a crown, for that is how heavy the animals are. He knows it from his own time down there. The most he himself ever managed was nine rings, and when he caught the King in the last moment, the King only tottered. So he bets his beard that ten would do it. He says so too: with three rings "That blow would send one rat into the next!", with five "That blow would have thrown a mole!", and the slip at the end of the round says it once more: "You can throw: a mole".
+
+F8. Every throw makes his arms a little stronger, the heavier the log was the more; so somebody who throws it with four rings again and again gets there too, and all his blows hurt more than before. A new round begins light, as with all lifting. Once he has done well the trainer leaves the first few on: "The first ones stay on. You do those in your sleep!" When he throws it with all ten, the trainer hops for joy: "No more rings! I bet my beard that throws the King!" The log gets up again even so, and every time he lays it flat once more before the round is over, the trainer draws another jewel into the crown on the slate.
+
+G1. Every animal rears up on its hind legs before it strikes: a rat stretches up before its feet leave the ground for the bite, a mole to throw its weight behind its paw. That is the warning by which the player sees that something is coming, and what a blow does depends on that moment.
+- A quick blow hurts an animal a little, but it is too light to stop one that is rearing up.
+- A held blow on an animal that stands on all fours hurts it and shoves it back.
+- A held blow while it is rearing up hurts it just as much, and the animal drops back onto its forepaws: nothing comes of its attack.
+- A held blow in the very last moment, the blink before it comes down on him, catches the animal under the chin while it stands stretched up on its two small hind feet and has nothing to brace itself with. It runs into the blow with all its weight, so it hurts more; and if he is strong enough for an animal that heavy, it takes it off its feet and over backwards.
+- A roll gets him out of the way and wins him just the time for one quick blow. Then the animal begins anew.
+
+G2. There it lies on its back with a thud, paddles with its legs and can do him no harm. That is just long enough to heave the pickaxe up once more; he steps in over its feet and brings it down on the bare belly: the hardest blow there is. To get up it rocks back and forth until it has the swing, comes up with it, and shakes its head clear.
+
+G3. So everything depends on how long he dares to wait. As soon as it rears up he can strike, and that is safe: this attack is stopped. In the last moment it goes over. A blink too late, and the rat has bitten him or the mole has swatted him.
+
+G4. In the beginning he is strong enough only for a rat. A mole that he catches in the very last moment is lifted a hand's breadth, totters and rows with its paws, and the blow throws the miner himself back a step. "Too heavy for me!" he says. On his next visit to the Training Hall he grumbles: "I caught it just in time, and it still didn't go over!" - "Too heavy for you? Start with my log!" says the trainer. "Every time it goes over I put a ring on, and with five it's as heavy as a mole!"
+
+G5. Once he can throw the log with three rings, it is two rats at once: the one he catches slides a step or two along the ground on its back and takes the legs from under the rat behind it. With five a mole goes over, and a rat right behind it is bowled over by it. With ten even the King lies on his back. The stronger he gets the further they slide, never so far that he can't be there in time for the belly.
+
+G6. An early blow stays what it was, and sometimes it is the wiser one. Say a slow mole rears up in front of him, and a moment later a quick rat at his back. The rat will bite long before the mole's last moment comes. His pickaxe is up already, so he lets go at once: the mole drops back onto its four feet, and now there is only the rat to roll away from. (Measured with simulated players, `docs/V2_BALANCE.md`: whoever waits for the last moment wins about as often as whoever strikes as soon as he can; it is one more way to fight, not a better one for everybody.)
+
+What they marked and what became of it:
+
+- A mole that had been thrown was the standing mole turned over, and read as a ball. It is drawn lying now, with its light belly up.
+- It fell like a plank and got up as if pulled by a string. Now the blow takes it off its feet, it hangs for a moment and comes down with dust on both sides, and it has to rock before it gets up.
+- The hardest blow landed on the soles of its feet. Now he steps in over them, and it comes down on the belly.
+- "Too heavy for me!" stood in the air before one had seen anything being heavy. Now he tries first, and then he says it himself.
+- The rings melted into one dark collar, and the rope round the log was taken for yellow rings. They are iron and rust in turn now, and the rope is wound at a slant.
+- "New best!" with confetti while he sat there knocked out: the slip at the end says it now.
+- That a new round began with a full rope and a light log without anybody having a reason; that the trainer was certain of what he had never managed himself (so he bets); that an early blow was a mistake in the yard and wise in the mine, and nobody said so (now the trainer does).
+- Left as it is though one or two marked it: only the log makes his arms stronger and not the digging (every training is one thing one practises on purpose), and the jewels in the crown are good for nothing but pride.
+
+**Planned, one after the other, each with its own page:** *Agility*: with a perfect roll he snatches a gem out of an animal's fur and has it in his pocket at once, whoever wins the fight. *A sharp eye*: the miners before him hid their best finds from the rats behind a loose stone in the wall; through the chink something glints in the light of his lamp, he stops short, turns his head and squints.
 
 ## The game after the opening
 

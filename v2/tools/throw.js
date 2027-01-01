@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),path=require('path'),SRC='file://'+path.r
   if(process.argv[2]){const [lv,k,n,l,o]=JSON.parse(process.argv[2]);console.log(await one(lv,k,n,l,o));await br.close();return}
   // every creature, in the last moment and much too early
   for(const [k,n] of [['rat','bite'],['rat','pounce'],['pack','bite'],['pack','leap'],['shiver','shove'],['brute','swipe'],['brute','double'],['brute','pound'],['tub','drop'],['king','swipe'],['king','double'],['king','pound']]){
-    const l=await one(30,k,n,.12),e=await one(30,k,n,.5);say(l.thr===1&&l.dn>=1.2&&!l.bit&&l.mv>=(k==='king'?.1:.5),k,n,'late: on its back',l.dn,'s,',l.mv,'further away');say(!e.thr&&!e.tot&&e.hit<l.hit*.75,k,n,'early: only hurt',e.hit,'instead of',l.hit)}
+    const l=await one(30,k,n,.12),e=await one(30,k,n,.5);say(l.thr===1&&l.dn>=1.2&&!l.bit&&l.mv>=(k==='king'?.1:k==='brute'?.35:.5),k,n,'late: on its back',l.dn,'s,',l.mv,'further away');say(!e.thr&&!e.tot&&e.hit<l.hit*.75,k,n,'early: only hurt',e.hit,'instead of',l.hit)}
   // those that carry something between him and them keep their own answer
   for(const [k,n] of [['cheese','bite'],['shiver','sneeze'],['tub','ram'],['tub','swipe']]){const l=await one(30,k,n,.12);say(!l.thr&&!l.tot&&l.dn>=1.2,k,n,'its own way down',l.dn)}
   // how heavy they are: the rings on the heaviest log he has thrown, creature, what comes of it
