@@ -120,14 +120,16 @@ function stone(q,X,Y,sh_,rim){const P=stonePic(q.k),j=q.j>0?.02*Math.sin(q.j*70)
 // the dark that lies on everything up here, laid over what the mine's own light has not reached
 const dim=(fn,a,c)=>asOne(1,fn,a,c);
 function mine(){// floor 10, painted by the mine itself
-  const s0=scene,c0=camX,p=A.p,P0=[P.x,P.face];scene='mine';const dy=(EV.cy-H0)*U,gk=GY+'|'+U;if(W.gk!==gk){/* (its kept pictures belong to another height of the ground) */W.gk=gk;F.sid=0;ML._F=null}try{camX=c0+OFF;cur=null;P.x=p.x+OFF;P.face=p.face;g.save();g.beginPath();g.rect(-2,-2,(XR+.45-c0)*U+2,SH+4);g.clip();g.translate(0,dy);minePaint(performance.now()/1000,null);
-    const k=lightAt(XW-1.4);mineLight([...(p.x<XW+.8?[hisLamp()]:[]),...mineLamps()],mpal(10),lerp(mineDark(),.3,k));mineAir(performance.now()/1000);g.restore()}finally{scene=s0;camX=c0;[P.x,P.face]=P0}
-  if(dy<-1){g.fillStyle='#14101c';g.fillRect(0,SH+dy-1,(XR+.45-c0)*U,-dy+2)}}
+  const s0=scene,c0=camX,p=A.p,P0=[P.x,P.face];scene='mine';const dy=Math.round((EV.cy-H0)*U*dpr)/dpr/* (whole points of the screen, or hairlines show where its light ends) */,gk=GY+'|'+U;if(W.gk!==gk){/* (its kept pictures belong to another height of the ground) */W.gk=gk;F.sid=0;ML._F=null}try{camX=c0+OFF;cur=null;P.x=p.x+OFF;P.face=p.face;g.save();g.beginPath();g.rect(-2,-2,(XR+.45-c0)*U+2,SH+4);g.clip();g.translate(0,dy);/* (its kept pictures go along as the view sinks) */ZM={zf:1,ox:0,oy:dy};minePaint(performance.now()/1000,null);ends(c0,dy);
+    const k=lightAt(XW-1.4);mineLight([...(p.x<XW+.8?[hisLamp()]:[]),...mineLamps()],mpal(10),lerp(mineDark(),.3,k));mineAir(performance.now()/1000);g.restore()}finally{ZM=null;scene=s0;camX=c0;[P.x,P.face]=P0}}
+// its roof comes down to the old frame here, out of the same rock, and its ground goes on below the edge of its picture
+function ends(c0,dy){const pl=mpal(10),X=x=>(x-c0)*U,Y=v=>GY-v*U,P=[-11.62,3.3,-11.36,3.1,-11.2,2.86,-11.07,2.6,-10.9,2.42,-10.72,2.3,-10.5,2.16],b=ML.wall.y0+ML.wall.h-1;if(SH-dy>b){const k=clamp((((b-GY)/U)/((SH-GY)/U+1)-.25)/.75,0,1),q=g.createLinearGradient(0,b,0,b+U);q.addColorStop(0,mix(mix(sh(pl.floor,.06),pl.deep,k),'#0a050a',.36));q.addColorStop(1,mix(pl.deep,'#0a050a',.36));g.fillStyle=q;g.fillRect(-2,b,(XR+.6-c0)*U+2,SH-dy-b+2)}
+  const q=new Path2D();q.moveTo(X(P[0]),Y(P[1]));for(let i=2;i<P.length-2;i+=2)q.quadraticCurveTo(X(P[i]),Y(P[i+1]),X((P[i]+P[i+2])/2),Y((P[i+1]+P[i+3])/2));q.lineTo(X(P[12]),Y(P[13]));const f=new Path2D(q);f.lineTo(X(XR+.6),Y(2.16));f.lineTo(X(XR+.6),Y(3.42));f.lineTo(X(P[0]),Y(3.42));f.closePath();g.fillStyle=pl.ceil;g.fill(f);g.lineJoin=g.lineCap='round';g.strokeStyle=OUT;g.lineWidth=OLW;g.stroke(q)}
 // everything to the left of the hall. Returns from which x on the screen the hall has to be painted (null: not at all)
 function back(){const X=x=>(x-camX)*U,Y=v=>GY+(EV.cy-H0-v)*U,L=W.L;if(camX<XR+.45)mine();
   const im=IW.way,iw=15.4*U,ih=12.4*U,ix=X(-11.8),iy=GY+(EV.cy-8.2)*U,x0=X(XW+.06);
   W.X=X;W.Y=Y;
-  const pic=()=>{if(iy>0)g.drawImage(im,0,3,im.width,2,ix,0,iw,iy+2);g.drawImage(im,ix,iy,iw,ih);if(iy+ih<SH){g.fillStyle='#2a1436';g.fillRect(x0,iy+ih-1,X(1.9)-x0,SH-iy-ih+1)}};
+  const pic=()=>{if(iy>0)g.drawImage(im,0,3,im.width,2,ix,0,iw,iy+2);g.drawImage(im,ix,iy,iw,ih);if(iy+ih<SH)g.drawImage(im,0,im.height-4,im.width,2,ix,iy+ih-2,iw,SH-iy-ih+3)};W.pic=pic;
   // the rock over the wall is always there; the passage itself only once the wall has come down
   g.save();g.beginPath();g.rect(-2,-5,SW+4,Y(2.16)+5);g.clip();pic();g.restore();if(W.op){/* (quickly there, in the glare; what hides it goes more slowly) */g.save();g.globalAlpha=es(.05,.42,W.op);g.beginPath();g.moveTo(x0,Y(2.17));g.lineTo(SW+5,Y(2.17));g.lineTo(SW+5,SH+5);g.lineTo(-5,SH+5);g.lineTo(-5,Y(.03));g.lineTo(x0,Y(.03));g.closePath();g.clip();pic();g.restore()}}
 // what stands before the hall's own things and behind him
@@ -162,7 +164,7 @@ function over(){const X=W.X,Y=W.Y;glare(.24,1);
 const need=['way','wayc'],load=()=>Promise.all(need.map(n=>IW[n]?1:new Promise((ok,no)=>{const m=new Image();m.onload=()=>{IW[n]=m;ok()};m.onerror=()=>no('eve/'+n);m.src='eve/'+n+'.webp'})));
 // at: where he stands. o.open: it has been open for a long time (he has been down there before)
 function on(o){o=o||{};reset();if(o.open){W.n=5;W.op=9;W.opn=1;W.L=1;W.cov=0;W.ch=[1,1,1,1];W.sd={n1:1,pk:1,wk:1,bt:1};for(const q of W.st){const R=STOP[q.k];if(R){q.s='rest';q.x=R[0]-XW;q.a=R[1];q.y=gh(R[0])-H0+INF[q.k]}else if(q.k==='D'){q.s='lie';q.x=-4.6;q.y=.34}else{q.s='rest';q.x=3;q.y=gh(XW+3)-H0}}W.boot={x:XW-.5,a:0,st:'stand',t:0}}
-  EV.way={lo:XW-6.7,gh,cz:x=>gh(x),step,struck,look,mood,back,front,over,W,hold:()=>W.hu>0&&W.hu<1.1,cam:x=>W.opn?x:Math.min(x,XR+2.1-VW)};
+  EV.way={lo:XW-6.7,gh,cz:x=>gh(x),step,struck,look,mood,back,front,over,/* the corner of rock over the mouth once more, down to y: it hangs before the roof of the hall */rock:(x,y)=>{g.save();g.beginPath();g.rect(x-1,-5,3*U,Math.min(y,GY+(EV.cy-2.5)*U)+5);g.clip();W.pic();g.restore()},W,hold:()=>W.hu>0&&W.hu<1.1,cam:x=>W.opn?x:Math.min(x,XR+2.1-VW)};
   A.lo=EV.way.lo;if(!W.opn)A.hi=XW-.48;const x=o.x??XW-5.2;Object.assign(A.p,{x,face:1});Object.assign(EV,{y:gh(x),cy:gh(x),g:0,cx:null,px:undefined})}
 function off(){EV.way=null}
 window.WAY={W,on,off,load,step,blow,gh,XW,XR,OFF,reset,S:S_};
