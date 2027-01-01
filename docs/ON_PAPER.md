@@ -382,6 +382,32 @@ What they marked and what became of it:
 - The block of ore after a fight lay exactly where the creature had vanished, so strangers saw a rat that had turned to stone. Now it is the heart of the boulder that the fight has shaken loose.
 - Left as it is, though one or two marked it: every breakfast begins with a sleepy rat, so that all of them can be compared (but who finds the first cheese at a glance has a rat before him that is soon wide awake); and the bite into the candle counts (most of them called it the best joke of the page).
 
+## The whole game on one page
+
+Three times now people who know nothing have read a page of the whole game (30 December: 5.5, 6, 6 of 10; 1 January 2027, two rounds of four: 4 to 5, then 5, 5, 5). What they all say: the beginning and the end belong together, and in the middle the game forgets its own story; "the ladle is the most important thing in the game, and it does nothing but hang on his belt".
+
+**One soup (in work since 1 January 2027).** All of them, each by himself, found the same cure: the story already has a reason for nearly everything, it only isn't used.
+
+M1. The soup of the giant is a sleeping soup. Its smell has been coming up through the mine for years. First the miners nodded off at their work, and the mine was closed; then the whole street fell asleep, everybody where they stood. The lift man has had a cold for thirty years and can't smell a thing. The miner has eaten turnip soup every day of his life, so it does nothing to him. Since the soup is burnt the smell is gone, and the sleepers can be woken. Until then they talk of soup in their sleep.
+
+M2. The animals down there had a bowl of that soup every evening and slept like stones. Now their bowls lie empty beside their places, they are hungry, they can't sleep, and there comes somebody with THE ladle on his belt. They see it flash, their noses go up: the thief! That is why they run at him.
+
+M3. He knows very well what it is. "No, no! I'm bringing it BACK!" he calls. They don't believe a word of it, for that is what a thief would say. On floor 9 a mole smells at it instead of biting, and puts its empty bowl before his boots.
+
+M4. Whoever beats him takes the ladle, of course. It sits over its empty bowl and stirs, and wonders why no soup comes. As long as he hasn't got the ladle the others want nothing of him: they look at his belt, and trot off. He goes and wins it back.
+
+M5. The King of the Burrows had the last full bowl, a very large one, all to himself. That is why he is the only one who sleeps, right across the way down.
+
+M6. Under the glass in the Museum the old miners tell the same: it smells of turnip soup and nobody knows from where, Old Tam has fallen asleep standing up, there are lights far below that go up and down as if a whole village were breathing; and the last page breaks off in the middle of a word.
+
+M7. The mole of the street has an empty bowl as well. She lifts it out of her hole, looks into it, turns it over, and then looks at his ladle for a long time.
+
+M8. When there is soup again: the post stops the hole in the garden, the lift man puts a lid on his shaft ("Soup? Not up here. We have only just woken up!"), and the King has found the one place where a little of the smell still comes through.
+
+**Marked by all of them and Daniel's to decide:** the old things in seven ranks, from Common to Celestial ("words out of every phone game"; they want each of them once, with somebody it belonged to, mended in two or three steps one can see); the Vault ("a house where I put things so that I can't use them"; they want it to be one house with the Museum); what comes after the supper (the peace has to hold: so the animals of the cave are friends by then, and the next region has opponents of its own, which is what he asked for on 31 December anyway).
+
+**Kept for later:** a beaten animal gets a turnip into its empty bowl and is a friend from then on, so the garden counts on every trip and there is a crowd at the stones of floor 10; the powers out of this kitchen and this mine instead of a wizard's book; the ladle as a tool that rings like a dinner bell; Old Tam and the others, still asleep down there; the boulder after a fight only now and then ("once is luck, every time is a pay slip"); the miner himself stirs at the supper while the giant draws his breath.
+
 ## The game after the opening
 
 A first page of it (57 lines) was read by three people on 30 December: 5.5, 6 and 6 of 10. All three mark:
