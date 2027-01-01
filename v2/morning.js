@@ -1,0 +1,215 @@
+/* ---- the morning after The Long Evening (docs/ON_PAPER.md, M1 to M16). Runs inside the game's own scope after evening.js, whose painters it uses (EVE.ART); what it lays over the game's functions it takes off again in moOff().
+   He comes up into the street with Pip on his cap, his own shadow at his boots, and the shadows of the five men who ran away with him. Each of them finds its man again.
+   A shadow is always the very man it belongs to: he is painted once in full colour and once more, in the same pose, as a shade (moShade), so a hat that comes off comes off twice.
+   MO: on · t the clock · ph where the scene is (night cloud bell out talk walk all note free), u since when · act the greeting that is going on {m,g} · B the canaries · bl the small ones behind him
+   MEN: one of the five; st wait run rise stand greet lie home sleep · x f where he is and which way he looks · sx sf v the same for his shadow (v 1 it stands, 0 it lies at his boots) ---- */
+(()=>{
+const AR=EVE.ART,INK=AR.INKS,E=ozE,CV=()=>{const c=document.createElement('canvas');return[c,c.getContext('2d')]},[sa,sax]=CV(),R0=Math.random,
+// how a shade lies on the path: which way its height runs and which way its breadth (the sun stands low at the left)
+LUP=[1.08,.13],LBA=[.42,.3],BX=1.9,BT=2.05,BB=.3,MS=.86,GX=13.35/* the gate of the lift */,AN=10.975/* the anvil */,
+MO={on:0,t:0,ph:'night',u:0,B:[],bl:[]},
+MEN=[{k:3,n:'keeper',x0:14.9,f0:-1,sd:5,s0:13.78,lx:15.42},{k:2,n:'smith',x0:10.12,f0:1,sd:4,s0:11.83,lx:9.3},{k:1,n:'alch',x0:19.3,f0:-1,sd:4,s0:18.3,lx:19.95},{k:0,n:'warden',x0:4.75,f0:1,sd:5,s0:5.75,lx:0},{k:4,n:'curator',x0:28.85,f0:-1,sd:3,s0:27.85,lx:29.5}],
+LN={clap:"You didn't see that.",two:"Two of us at it! Now we'll get somewhere.",lift:"From now on it's the two of us.",cur:"Lost for fifty years. And not a scratch!",done:"Now it's complete.",ward:"I won't wake those two."};
+/* ---- painting ---- */
+const X=x=>(x-camX)*U,Yp=.05;let EY=null;
+function moShade(fn,k,op=1){const W=Math.ceil(2*BX*k),H=Math.ceil((BT+BB)*k);if(sa.width!==W||sa.height!==H){sa.width=W;sa.height=H}const c=sax,g0=g,k0=K;c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);EY=null;
+  g=c;try{c.save();c.translate(BX*k,BT*k);fn(k);c.restore()}finally{g=g0;K=k0}
+  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.globalAlpha=op;c.fillStyle=INK;c.fillRect(0,0,W,H);c.globalAlpha=1;c.globalCompositeOperation='source-over';return sa}
+// lays it down: v 1 it stands, 0 it lies on the path. In between it tips over its boots like a board and gets flat as it comes down
+function moLay(x,y,k,v,a,gr){const s=ease(1-v),ua=lerp(-Math.PI/2,Math.atan2(LUP[1],LUP[0]),s),ul=lerp(1,Math.hypot(...LUP),s),ba=lerp(0,Math.atan2(LBA[1],LBA[0]),s),bl=lerp(1,Math.hypot(...LBA),s),z=U*MS/k,G=gr||[1,1],bx=Math.cos(ba)*bl*z*G[0],by=Math.sin(ba)*bl*z*G[0],ux=-Math.cos(ua)*ul*z*G[1],uy=-Math.sin(ua)*ul*z*G[1];
+  g.save();g.globalAlpha*=a;g.transform(bx,by,ux,uy,x,y);g.drawImage(sa,-BX*k,-BT*k);g.restore()}
+// what one of the five looks like in a pose q: hands [far, near], hat 0 on his head to 1 in his hand before him, hd lean kn, est lk, smh the blow at the anvil
+function moLook(m,q,f){const o={...NPCS[m.n],face:f,seed:m.sd,nsh:1,fr:q.fr||0,mv:q.mw>.1,mw:q.mw||0,jog:0,est:q.est,lk:q.lk,hd:q.hd||0,lean:q.lean||0,kn:q.kn||0,cp:q.cp};if(m.n!=='smith'||q.hands)o.hold=null;if(q.smh!==undefined){o.hold='hammer';o.smh=q.smh;o.anv=0}
+  if(q.hands)o.hands=q.hands;if(q.zz)o.zz=1;if(q.hat>0){o.nc=true;o.hh=(x,y)=>tf(x-.4+.1*q.hat,y+.1,1,()=>dwarfHat(o,0,0,0),.16*q.hat)}
+  if(q.hat>0&&m.n==='alch')o.uh=(hx,hy)=>{const r=q.hat;for(const [x,a,l] of [[-.04,-.42,.17],[.05,.02,.21],[.14,.4,.16]])stk(SO([hx+x,hy-.3,hx+x+a*.1*r,hy-.3-l*.6*r,hx+x+a*.3*r+.02*Math.sin(MO.t*7+x*20),hy-.3-l*r]),1.7,m.sh_?'#000':'#8f877b')};
+  const ex=q.hx;if(ex){const h=o.hh;o.hh=(x,y)=>{if(h)h(x,y);ex(x,y)}}if(q.hf)o.hf=q.hf;return o}
+// where its eyes are: they are painted over the shade, in the frame of his head
+const eyed=(m,o)=>{const u=o.uh;o.uh=(hx,hy)=>{const F=FACE[NPCS[m.n].fc].eye;EY=[g.getTransform(),hx+F[0],hy+F[1]];if(u)u(hx,hy)};return o};
+function moEyes(e,gx,gy,k){if(!EY||e<.04)return;const c=sax,g0=g;g=c;c.save();c.setTransform(EY[0]);for(const [d,r,s] of [[-.03,.078,1],[.145,.07,-1]])AR.shEye(EY[1]+d,EY[2],r,e,gx,gy,-.3,s);c.restore();g=g0}
+// three sizes of a shade: under his boots (lying), standing, and shooting up
+function manShade(m){const q=m.qs||{},k=Math.ceil(U*MS*dpr),v=m.v,f=m.sf;m.sh_=1;moShade(k=>drawChar(0,0,k,eyed(m,moLook(m,q,f))),k,lerp(1,.9,E(v,.5,1)));m.sh_=0;if(v>.4&&m.e>0){const L=q.look||[.8,0];moEyes(m.e*(v>=1?1:clamp((v-.4)/.6,0,1))*((MO.t*1.03+m.k)%3.1<.1?.12:1),L[0],L[1],k)}
+  const y=GY+Yp*U-(q.y||0)*U,G=m.gr<1?[lerp(.55,1,E(m.gr,0,.55))*(1+.16*Math.sin(Math.PI*Math.min(1,m.gr*1.1))*(1-m.gr)),Math.max(.06,E(m.gr,.05,.7)+.16*Math.sin(Math.PI*ozU(m.gr,.5,1)))]:null;
+  if(v>=1)tf(X(m.sx),GY+Yp*U,U,()=>shadowE(0,0,.34,.05,.28,'#2a1810'));moLay(X(m.sx),y,k,v,lerp(.46,.96,E(v,.1,.8)),G)}
+// one of them as small as he is without his man (the drawing of evening.js)
+const PIC={};function moPic(k,kd){const P=AR.shPic(k,kd),n=k+kd;if(PIC[n]&&PIC[n].of===P)return PIC[n];/* in the light of the day they have no glowing edge */const [c,x]=CV();c.width=P.im.width;c.height=P.im.height;x.drawImage(P.im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=INK;x.fillRect(0,0,c.width,c.height);return PIC[n]={...P,im:c,of:P}}
+function moBall(b){const x=X(b.x);if(x<-U||x>SW+U)return;const P=moPic(b.k,'b'),O=moPic(b.k,'o'),bk=b.k===2||b.k===4,z=U*.95/P.k,q=b.sq||0,j=b.hv||0,y=GY+(Yp-b.y)*U,im=P=>g.drawImage(P.im,-P.W/2,-(P.H-P.k*.35));
+  g.save();g.globalAlpha=.3*(1-Math.min(.7,b.y*1.4))*(b.a??1);g.fillStyle='#3a2418';g.beginPath();g.ellipse(x+.1*U,GY+Yp*U,.34*U,.06*U,0,0,TAU);g.fill();g.restore();
+  g.save();g.globalAlpha=b.a??1;g.translate(x,y);if(b.rl)g.translate(0,-.2*U),g.rotate(b.rl*b.f),g.translate(0,.2*U);g.scale(b.f*(1+.2*q-.05*j),1-.3*q+.08*j);const wear=()=>{g.save();g.scale(z,z);im(O);g.restore()};if(bk)wear();g.save();g.scale(z,z);im(P);g.restore();
+  const s_=.66*.95*U,e=((MO.t+b.k*1.7)%2.9)<.1?.12:1,lk=clamp((b.lx-b.x)*b.f*1.5,-1,1);for(const [ex,r,d] of [[.02,.105,1],[.25,.096,-1]])AR.shEye(ex*s_,-.37*s_,r*s_*1.15,(b.e??1)*e*(1-.5*q),lk,b.ly??-.4,-.4,d);if(!bk)wear();g.restore()}
+/* ---- the canaries: black out of the gate, yellow over the roofs ---- */
+// where one can sit: [x, height, slope]
+const PER=[[2.45,3.09,0],[3.2,3.12,0],[4.1,3.12,0],[4.75,3.09,0],[6.62,2.95,-.76],[7.08,3.3,-.76],[7.52,3.63,-.76],[8.45,3.64,.76],[9.4,2.94,.76],[10.15,2.2,.2],[10.62,2.1,.2],[12.72,1.98,-.5],[13.02,2.15,-.5],[14.05,2.13,.5],[14.72,1.77,0],[15.12,1.76,0],[15.58,1.75,0],[17.46,3.17,-.95],[17.82,3.51,-.95],[18.72,3.48,.95],[19.05,3.17,.95],[19.35,2.88,.95],[19.72,2.43,0],[20.02,2.43,0],[22.42,3.3,-.46],[23.55,3.33,.46],[23.98,3.13,.46],[28.02,2.97,-.35],[28.46,3.12,-.35],[29.55,3.12,.35],[30.0,2.96,.35],[5.42,2.08,0],[16.78,2.08,0],[30.87,2.08,0]];
+function birdNew(i){const [px,ph,sl]=PER[i],R=mulb(i*71+5);for(let j=0;j<4;j++)R();const d=.1+.048*((i*13)%PER.length)+R()*.03,a=R()*TAU;return{i,px,ph,sl,d,a,r:.5+.9*R(),k:R(),sh:1.95+.55*R(),sp:5.2+1.2*R(),y:0,st:'in',x:GX,h:.5,f:1,z:.4,w:1,c:0,pf:0}}
+const BT_=(b,t)=>{/* out of the gate and up in a swirl over the tower */const u=clamp(t/1.25,0,1),q=ease(u),s=b.a+t*(2.6+.8*b.k);return[GX+(b.k-.5)*.7*Math.sin(Math.PI*Math.min(1,u*1.4))+q*(.25+b.r*Math.cos(s)*1.15),lerp(.35+.6*b.k,Math.min(4.3,(GY-hudBot())/U-1.1)+.42*Math.sin(s*1.3)*b.r,q**1.15)]};
+function birdStep(b,dt){const B=b,t=MO.bt;if(B.st==='in'){if(t>B.d){B.st='up';B.t=0}return}B.t+=dt;
+  if(B.st==='up'){const p=BT_(B,B.t);B.vx=(p[0]-B.x)/Math.max(.001,dt);B.x=p[0];B.h=p[1];B.z=E(B.t,0,.35);B.f=B.vx<0?-1:1;B.w=1;
+    if(B.t>B.sh){if(!B.pf){B.pf=1;if(B.i%4===0)snd('flap',.35,1.3+.3*B.k,B.x);for(let j=0;j<5;j++)MO.so.push({x:B.x+.12*(R0()-.5),y:B.h+.1+.12*(R0()-.5),vx:(R0()-.5)*1.5,vy:.2+.5*R0(),t:0,T:.5+.5*R0(),r:.05+.05*R0()})}B.c=E(B.t,B.sh,B.sh+.22)}
+    if(B.t>B.sh+.45){B.st='go';B.t=0;B.x0=B.x;B.h0=B.h;B.T=.55+Math.hypot(B.px-B.x,B.ph-B.h)/B.sp}}
+  else if(B.st==='go'){const u=clamp(B.t/B.T,0,1),q=ease(u);B.c=1;B.x=lerp(B.x0,B.px,q);B.h=lerp(B.h0,B.ph,q)+.5*Math.sin(Math.PI*u);B.f=B.px<B.x0?-1:1;if(u>=1){B.st='sit';B.t=0;B.x=B.px;B.h=B.ph;B.f=B.k<.5?-1:1}}
+  else if(B.st==='fly'){/* once round over the street */const u=B.t/B.T,a=u*TAU;B.x=B.px+(Math.sin(a)*2.1+(MO.pc-B.px)*.35*Math.sin(Math.PI*u))*(B.k<.5?-1:1);B.h=B.ph+Math.sin(Math.PI*u)*(1.1+.9*B.k)+.15*Math.sin(a*3+B.a);B.f=Math.cos(a)*(B.k<.5?-1:1)<0?-1:1;if(u>=1){B.st='sit';B.t=0;B.x=B.px;B.h=B.ph}}}
+function birdDraw(B){if(B.st==='in')return;const x=X(B.x),y=GY-B.h*U;if(x<-U||x>SW+U)return;const s=U*.35*(.35+.65*B.z),sit=B.st==='sit',w=sit?null:Math.sin(MO.t*25+B.a*3),hop=sit?Math.max(0,Math.sin(MO.t*.9+B.a))**24*.05*U:0,sg=MO.sg>0?MO.sg:sit&&Math.sin(MO.t*.7+B.a*5)>.93?Math.abs(Math.sin(MO.t*17)):0;
+  if(B.c<1){g.save();if(B.st==='up')g.globalAlpha=E(B.t,0,.16);AR.bird(x,y,s*1.05,B.f,{w,k:B.a});g.restore()}if(B.c>0){g.save();g.globalAlpha=B.c;tf(x,y-hop,s,()=>AR.pipArt(0,0,1,B.f,{w,sg,hd:sit?.2*Math.sin(MO.t*1.1+B.a*4):0}),sit?Math.atan(B.sl):0);g.restore()}}
+const soot=()=>{for(const q of MO.so){const u=q.t/q.T;g.globalAlpha=.55*(1-u);g.fillStyle='#3a2c30';g.beginPath();g.arc(X(q.x),GY-q.y*U,q.r*U*(1+1.6*u),0,TAU);g.fill()}g.globalAlpha=1};
+/* ---- what he and they say ---- */
+const WHO={};for(const m of MEN)WHO[m.n]=m;
+const moKeep=()=>{const R=[],a=(x,h0,h1,hw,w)=>{const p=X(x-hw),q=X(x+hw);if(q>0&&p<SW)R.push([p-6,GY-h1*U-6,q+6,GY-h0*U+6,w])};a(P.x,0,1.3,.5,9);if(MO.cap)a(P.x,1.1,1.55,.3,6);for(const m of MEN){a(m.x,.1,1.15,.45,9);if(m.st!=='wait'&&m.st!=='run'&&m.v>.3)a(m.sx,.1,1.2,.5,9)}for(const b of MO.bl)if(b.st!=='cage'&&b.st!=='gone')a(b.x,0,.7,.4,5);else if(b.st==='cage'&&MO.eyes>0)a(GX,.1,1.1,.42,3);return R};
+function moSay(w,s,T){MO.q.push({w,s,T:T||2.4})}
+function sayStep(dt){const S=MO.say;if(S){S.t+=dt;if(S.t>S.T)MO.say=null}else if(MO.q.length){MO.say={...MO.q.shift(),t:0}}}
+function sayPaint(){const S=MO.say;if(S){const me=S.w==='me',m=me?null:WHO[S.w],x=X(me?P.x:m.x),h=(me?1.3+.3*(MO.cap>.5?1:0):(HEADT[S.w]||1.34)*MS+(S.w==='alch'?.5*(1-(m.q.hat||0)):0))+.06;if(x>-U&&x<SW+U){g.save();g.globalAlpha=clamp(Math.min(S.t/.12,(S.T-S.t)/.22),0,1);const px=clamp(x,16,SW-16);sayPut(S,S.w,px,GY-h*U,px,GY-(h-.4)*U,S.s,Math.min(260,SW*.62));g.restore()}}}
+/* ---- the lanterns of the night ---- */
+function lampArt(m){if(!m.lx)return;const x=X(m.lx);if(x<-U||x>SW+U)return;const y=GY+.1*U,a=m.lamp;tf(x,y,U,()=>{shadowE(0,0,.14,.03,.3,'#2a1810');lantern(0,-.31,.95,a>.5);if(a>.02)lglow(0,-.15,.62,'#ffc060',.5*a*(.88+.12*Math.sin(MO.t*9+m.k)))});if(m.sm>0){g.save();for(let i=0;i<4;i++){const u=m.sm-i*.12;if(u<0||u>1)continue;g.globalAlpha=.3*(1-u);g.fillStyle='#8b8078';g.beginPath();g.arc(x+.05*U*Math.sin(u*7+i),y-(.36+.5*u)*U,(.03+.07*u)*U,0,TAU);g.fill()}g.restore()}}
+/* ---- the gate ---- */
+function gateArt(){const k=MO.gate;if(k<=0&&!(MO.lit>0))return;const x=X(GX);if(x<-2*U||x>SW+2*U)return;tf(x,GY,U,()=>{const p=rectP(-.44,-1.24,.44,0);g.save();g.clip(p);const q=g.createLinearGradient(0,-1.3,0,0);q.addColorStop(0,'#1a0f0a');q.addColorStop(1,'#3a2416');g.fillStyle=q;g.fillRect(-.5,-1.3,1,1.32);if(MO.lit>0){g.globalAlpha=MO.lit;rglow(0,-.75,.7,'#ffbe62',.5);g.globalAlpha=1}
+    // five pairs of eyes in the dark of the cage
+    if(MO.eyes>0)MO.bl.forEach((b,i)=>{if(b.st!=='cage')return;const ex=[-.27,.26,.02,-.19,.2][i],ey=[-.25,-.3,-.62,-.66,-.78][i],e=E(MO.eyes,i*.11,i*.11+.25)*((MO.t+i)%2.7<.1?.1:1);for(const d of [-.055,.055])AR.shEye(ex+d,ey,.045,e,clamp((P.x-GX)*.5,-1,1),0,undefined,1)});
+    g.translate(0,-1.22*ease(k));for(let i=0;i<5;i++){const x=-.36+i*.18;limb([x,-.02,x+(sfr(i*3.1)-.5)*.03,-.66,x,-1.28],.035,'#7e7a74')}plank(-.48,-.7,.48,-.68,.06,'#6e6a64',{sd:0,lw:.6});g.restore();plank(-.5,-1.3,.5,-1.32,.1,PAL.timber,{lw:.8})})}
+/* ---- the sign of the director ---- */
+function tagArt(x,y,s,r){tf(x,y,s,()=>{const p=RPB([-.17,0,.17,0,.17,.2,-.17,.2],.012,.008,4);cord(SO([-.13,.03,-.03,-.13,.03,-.13,.13,.03]),.018,'#9a7a48');cel(p,'#eadfbe',{sd:.03,lw:.9});txt('FOUND',0,.105,.088,'#6a3a26',{st:false})},r||0)}
+/* ---- poses: the same gesture for him, for the shadow and for the man ---- */
+const REST=[[-.36,-.195],[.41,-.185]],H_=(a,b,k)=>[a,b].map((h,i)=>[lerp(REST[i][0],h[0],k),lerp(REST[i][1],h[1],k)]),
+GES={// u: seconds since it began; returns a pose
+  salute:u=>{const k=E(u,0,.28)*(1-E(u,1.0,1.3));return{hands:H_(REST[0],[.4,-.9],k),hd:.05*k,lean:.03*k}},
+  wave:u=>{const k=E(u,0,.25)*(1-E(u,1.25,1.5));return{hands:H_(REST[0],[.6+.1*Math.sin(u*13)*k,-.78],k),hd:-.04*k}},
+  lift:u=>{const k=E(u,.12,.5)*(1-E(u,1.3,1.62)),a=E(u,0,.16)*(1-E(u,1.6,1.8));return{hands:H_(REST[0],[lerp(.4,.6,k),lerp(-.88,-.62,k)],Math.max(a,k)),hat:k,hd:.1*k,lean:.05*k}},
+  bow:u=>{const k=E(u,0,.42)*(1-E(u,1.0,1.4));return{hands:H_([-.3,-.3],[.2,-.34],k),lean:.42*k,hd:.22*k,lk:[.6,.6*k]}},
+  pound:u=>{const a=E(u,0,.2),b=E(u,.27,.38),c=E(u,.5,.72);return{hands:H_(REST[0],[lerp(.46,.56,b),lerp(-.86,-.36,b)],a*(1-c)),lean:(-.05*(1-b)+.1*b)*a*(1-c),hd:.08*b*(1-c)}}},
+GKEY={keeper:'salute',smith:'pound',alch:'lift',warden:'wave',curator:'bow'},GLEN={salute:1.35,wave:1.55,lift:1.85,bow:1.45,pound:.75};
+// one blow at the anvil that lands T seconds after it began
+const blowH=(u,T)=>{const h=u<=0?.03:u<T?lerp(.03,.78,u/T):.78+.25*Math.min(1,(u-T)/.28);return h%1};
+/* ---- the five meetings. g: seconds since the button; q the man's pose, qs the shadow's ---- */
+const ACT={
+  keeper(m,g,dt){const q=m.q,s=m.qs;if(g<1.9){Object.assign(s,GES.salute(g-.3));s.look=[-.6,-.2];if(g>.55)s.look=[.9,0];const a=GES.salute(g-.85);Object.assign(q,a);q.est=g<.85?'wide':'open';return 0}
+    // after you. No, after you
+    const a=E(g,1.95,2.45),go=E(g,3.5,3.78),b=g>=3.78?Math.exp(-(g-3.78)*7)*Math.cos((g-3.78)*17):0,bk=g>3.78?.09*(1-Math.exp(-(g-3.78)*9)):0;m.sx=lerp(lerp(m.s0,12.86,a),13.1-bk,go);m.sf=1;m.x=lerp(lerp(m.xa,14.1,a),13.86+bk,go);m.f=-1;const w=(a>0&&a<1||go>0&&go<1)?1:0;q.mw=s.mw=w*.8;q.fr=g*11;s.fr=g*11+1;
+    const h=E(g,2.35,2.65)*(1-E(g,3.3,3.5)),H=H_(REST[0],[.62,-.4+.05*Math.sin(g*6)*h],h);if(h>0)q.hands=s.hands=H;q.lean=s.lean=.1*h+.12*go*(g<3.78?1:Math.exp(-(g-3.78)*6));q.hd=s.hd=.12*h-.2*b;if(g>=3.78){q.cp=s.cp=[-.03*b,-.07*Math.abs(b),-.16*b]}s.look=[1,h>.5&&g%1.1<.4?.6:0];q.lk=[1,h>.5&&g%1.3<.4?.6:0];q.est=g>3.78&&g<4.15?'squint':g>=4.15&&g<5.6?'happy':'open';
+    if(m.h<3.78&&g>=3.78){snd('dagH',.3,.7,GX);snd('thud',.4,1.4,GX);dustUp(MO.du,GX,1.05,.12,4,.35,0)}if(m.h<4.3&&g>=4.3)moSay('keeper',LN.lift,2.5);if(g>4.15&&g<5.5){q.y=s.y=0;q.hd=-.06+.03*Math.sin(g*19);q.hands=H_([-.2,-.3],[.24,-.3],E(g,4.15,4.35)*(1-E(g,5.2,5.5)))}return g>5.1?g-5.1:0},
+  smith(m,g){const q=m.q,s=m.qs,L=m.bl_||(m.bl_=[]);m.sx=m.s0;/* each press is a blow of the shadow, and he answers it; after the third they go on by themselves */
+    const last=L[L.length-1],hit=(A,T)=>{let h=.03;for(const b of A)if(g>=b[0])h=blowH(g-b[0],b[1]);return h};if(m.pn>=3&&!m.du&&last&&g>last[0]+1.15){m.du=1;let t=g+.1,D=.42;for(let i=0;i<7;i++){L.push([t,D]);m.an.push([t+D*.92,D]);t+=D*1.84;D*=.93}m.end=t+.2}
+    s.smh=hit(L);q.smh=hit(m.an);s.look=[.8,.5];q.est=m.pn===1&&g<L[0][0]+.95?'wide':undefined;
+    for(const b of L)if(!b[2]&&g>=b[0]+b[1]){b[2]=1;dustUp(MO.du,AN,.36,.1,3,.28,0);snd('thud',.16,1.7,AN)}for(const b of m.an)if(!b[2]&&g>=b[0]+b[1]){b[2]=1;snd('ham',.62,1+.04*(R0()-.5),AN);MO.sp={t:MO.t,n:(MO.sp?MO.sp.n:0)+1}}
+    if(m.du&&m.h<m.end-1.2&&g>=m.end-1.2)moSay('smith',LN.two,2.8);return m.du&&g>m.end?g-m.end:0},
+  alch(m,g){const q=m.q,s=m.qs;Object.assign(s,GES.lift(Math.min(g-.35,3.35>g?1.25:9)));s.look=g<.9?[-.7,-.2]:[1,0];const up=E(g,1.55,2.05),pop=E(g,3.3,3.42),k=up*(1-pop);q.est=g>.8&&g<1.6||g>2.75&&g<3.5?'wide':'open';q.lk=g>2.75&&g<3.3?[.4,-1.2]:g>3.6?[1,.1]:[1,-.5];
+    if(g>1.35)Object.assign(q,{hands:H_(REST[0],[lerp(.4,.6,k),lerp(-.88,-.62,k)],E(g,1.35,1.6)*(1-E(g,3.5,3.75))),hat:k,hd:.1*k,lean:.05*k});if(g>3.3&&g<3.7)s.hands=H_(REST[0],[.4,-.88],1-E(g,3.5,3.7)),s.hat=1-pop;if(m.h<3.4&&g>=3.4){snd('puff',.5,1.2,m.x);snd('flap',.4,.8,m.x)}if(m.h<3.85&&g>=3.85)moSay('alch',LN.clap,2.4);return g>5?g-5:0},
+  curator(m,g){const q=m.q,s=m.qs,a=GES.bow(g-.85);Object.assign(s,GES.bow(g-.3));s.look=g<.7?[-.7,0]:[1,0];if(g<2.3)Object.assign(q,a);q.est=g<.9?'wide':undefined;const T=m.tg;
+    if(g>2.3&&g<3.9){/* the sign comes out of his coat and goes round its neck */const o=E(g,2.35,2.7),c=E(g,2.9,3.35),r=E(g,3.45,3.75);q.hands=H_(REST[0],[lerp(lerp(.2,.44,o),.6,c),lerp(lerp(-.36,-.55,o),-.66,c)],E(g,2.3,2.45)*(1-r));q.lean=.13*c*(1-r);if(g>2.45&&g<3.5)q.hx=(x,y)=>tagArt(x,y-.02,1,0);if(g>=3.5)T.on='sh'}
+    if(m.h<3.55&&g>=3.55){snd('equip',.35,1.3,m.x);moSay('curator',LN.cur,3)}
+    return g>4.6?g-4.6:0},
+  warden(m,g){const q=m.q,s=m.qs;if(g<1.8){Object.assign(s,GES.wave(g-.3));s.look=g<.8?[-.7,0]:[1,0]}
+    else if(g<3.1){/* it waves right before his eyes */const k=E(g,1.8,2.1)*(1-E(g,2.9,3.1));m.sx=lerp(m.s0,m.s0-.2,k);s.hands=H_(REST[0],[.56,-.74+.13*Math.sin(g*15)*k],k);s.lean=.1*k;s.look=[1,0]}
+    else if(g<3.75){s.look=[-1,0];s.hd=-.05}
+    else{/* round behind him, and back to back */const w=ozU(g,3.75,4.95);m.sx=lerp(m.s0,m.x-.5,ease(w));m.sf=-1;s.mw=w<1?.9:0;s.fr=g*10;s.look=[1,0];const l=E(g,5,5.5);s.lean=-.13*l;s.hd=.16*l;q.lean=-.07*l;m.e=1-E(g,5.5,6);}
+    if(m.h<6.1&&g>=6.1)moSay('me',LN.ward,2.6);if(g>6.2){m.st='sleep';return 0}return 0}};
+// what each of them does while he waits for the morning
+function idle(m){const q=m.q={},t=MO.t+m.k*2.1;if(m.n==='warden'){q.zz=1;q.hd=.2+.03*Math.sin(t*2.1);q.lean=.05+.03*Math.sin(t*.8);q.hands=[[-.34,-.2],[.44,-.3]];q.hx=(x,y)=>{if(m.held)tf(x,y+.02,1,()=>{lantern(0,0,.8,m.lamp>.5);if(m.lamp>.02)lglow(0,.14,.5,'#ffc060',.45*m.lamp)})};return q}
+  if(m.n==='smith'&&m.st==='home'){const c=smithClock();q.smh=c%1;const n=Math.floor(c-.78);if(MO.sn!==undefined&&n!==MO.sn&&Math.abs(P.x-m.x)<9){snd('ham',.5,1+.04*(R0()-.5),AN);MO.sp={t:MO.t,n}}MO.sn=n;return q}
+  if(m.st==='wait'||m.st==='home'){const d=P.x-m.x;if(MO.ph==='walk'&&Math.abs(d)<3.2&&Math.abs(d)>.3&&m.n!=='smith')m.f=Math.sign(d)}return q}
+/* ---- time ---- */
+function go(ph){MO.ph=ph;MO.u=0;MO.h=-1}
+const at=x=>MO.h<x&&MO.u>=x;
+const held=()=>MO.ph==='night'||MO.ph==='cloud'||MO.ph==='bell'||MO.ph==='out'||MO.ph==='talk'||MO.ph==='all'||MO.ph==='note'||MO.gs&&MO.gs.u<GLEN[MO.gs.k]||MO.hpx||MEN.some(m=>m.st==='run'||m.st==='rise'||m.st==='greet'&&m.n==='keeper'&&m.g<4.9);
+function hop(b,w,v,dt){const m=Math.abs(w)>.02;if(m||b.hp>0){b.hp=(b.hp||0)+dt*3.6;const k=b.hp%1;if(b.hp>=1){b.hp=m?b.hp%1:0;snd('paw',.08,1.5,b.x)}b.y=.17*Math.sin(Math.PI*(b.hp?k:0))*Math.min(1,v/3);b.hv=b.hp?Math.cos(Math.PI*k):0;b.sq=b.hp&&(k<.14||k>.88)?.5:0}else{b.y*=Math.exp(-dt*12);b.hv=0;b.sq=(b.sq||0)*Math.exp(-dt*10)}b.mv=m;if(m)b.x+=Math.sign(w)*Math.min(Math.abs(w),v*dt)}
+const BUSY=['run','rise','greet','lie'],row=()=>MO.bl.filter(b=>b.st==='row'||b.st==='come');
+function ballStep(b,dt){b.lx=P.x;b.ly=-.5;if(b.st==='cage')return;
+  if(b.st==='row'||b.st==='come'){const R=row(),i=R.indexOf(b),t=P.x-(1.0+.66*i)*(MO.mf||1),w=t-b.x;if(P.roll&&!b.ro&&MO.rt>.1+.12*i&&MO.rt<.5+.12*i){b.ro=.001}if(b.ro){b.ro+=dt;const u=clamp(b.ro/.42,0,1);b.rl=TAU*ease(u);b.y=.22*Math.sin(Math.PI*u);b.x+=Math.sign(w||1)*Math.min(Math.abs(w),6*dt);if(b.ro>.42){b.ro=0;b.rl=0}return}
+    if(Math.abs(w)>(b.mv?.06:.3)){b.f=Math.sign(w);hop(b,w,clamp(Math.abs(w)*3.4,1.4,8),dt)}else{b.f=Math.sign(P.x-b.x)||1;hop(b,0,0,dt)}return}
+  if(b.st==='run'){const m=b.m,w=m.s0-b.x;b.lx=m.x;b.ly=.3;b.f=Math.sign(w)||b.f;if(b.t===undefined)b.t=0;b.t+=dt;/* it stops short first: those boots! */if(b.t<.45){hop(b,0,0,dt);b.f=Math.sign(m.x-b.x)||1;b.y=.12*Math.sin(Math.PI*clamp((b.t-.05)/.3,0,1));return}hop(b,w,6.2,dt);if(Math.abs(w)<.03){b.st='gone';Object.assign(m,{st:'rise',gr:0,v:1,e:0,sx:m.s0,sf:Math.sign(m.x-m.s0)});snd('puff',.55,.8,m.sx);snd('swL',.4,.7,m.sx);dustUp(MO.du,m.sx,.03,.3,7,.6,0)}}}
+function manStep(m,dt){m.h=m.g;m.q=idle(m);m.qs={look:[1,0]};if(m.sm>0)m.sm+=dt*.8;
+  const near=Math.abs(P.x-m.x);
+  if(m.st==='wait'){if(MO.ph==='walk'&&P.mv&&near<2.45&&(P.x-m.x)*P.face<0&&!MEN.some(q=>BUSY.includes(q.st))){const b=MO.bl.find(b=>b.m===m);if(b&&b.st==='row'){b.st='run';b.t=0;m.st='run';const d=m.sd_=Math.sign(P.x-m.x)||1;if(m.n!=='smith'){m.f=d;m.s0=m.x+d*1.02}MO.stp=1;P.mv=false;snd('eff',.2,1.7,b.x);
+    /* a black man is about to shoot up right before his nose: he hops back from it */const w=m.s0+d*.98;if((P.x-w)*d<0)MO.hpx={t:-.42,x0:P.x,x1:w,d:-d}}}return}
+  if(m.st==='run'){if(m.n!=='warden'){m.q.est='wide';if(m.n!=='smith')m.q.lk=[1,.5]}return}
+  if(m.st==='rise'){m.gr+=dt/.5;m.e=E(m.gr,.6,1);const k=E(m.gr,.1,.45);if(m.n!=='warden'){m.q.est='wide';m.q.lean=-.1*k;m.q.lk=[1,-.2];if(m.n!=='smith')m.q.hands=H_([-.42,-.3],[.5,-.42],k)}if(m.gr>=1){m.gr=1;m.st='stand';m.g=-1;m.t=0;m.xa=m.x}return}
+  if(m.st==='stand'){m.t+=dt;const k=1-E(m.t,.2,.6);if(m.n!=='warden'){m.q.est=m.t<1.4?'wide':'open';m.q.lean=-.1*k;if(m.n!=='smith')m.q.hands=H_([-.42,-.3],[.5,-.42],k)}m.qs.look=m.t>1&&(m.t*.5)%1<.35?[-.8,-.1]:[1,0];return}
+  if(m.st==='greet'){m.g+=dt;const d=ACT[m.n](m,m.g,dt);if(d>0){m.st='lie';m.l=0;m.x1=m.sx}return}
+  if(m.st==='lie'){m.l+=dt;const w=E(m.l,0,.62);m.sx=lerp(m.x1,m.x,w);m.v=1-ozU(m.l,.12,.62);m.e=1-E(m.l,.1,.45);if(m.n==='smith'){m.q.smh=m.qs.smh=blowH(9,.4)}else m.qs=m.q;m.sf=m.l>.3?m.f:m.sf;if(m.l>.62&&!m.dn){m.dn=1;snd('puff',.4,.7,m.x);dustUp(MO.du,m.x+.6,.03,.5,6,.4,0);if(m.tg&&m.tg.on==='sh'){m.tg.on='gr';m.tg.x=m.x+.72;snd('tock',.5,1,m.x)}}
+    if(m.n==='curator'){curEnd(m,m.l);if(m.l>7.2)home(m)}else{const b=E(m.l,1.0,1.3)*(1-E(m.l,1.75,2.05));if(m.n!=='smith'){const s=Math.sign(m.lx-m.x)||1;if(m.l>.9&&m.l<2.1)m.f=s;m.q.lean=.2*b;m.q.hd=.16*b;m.q.kn=.9*b;if(m.l>1.35&&m.l<1.7)m.q.est='squint'}if(m.l>1.5&&m.lamp>0)blowOut(m);if(m.l>2.2)home(m)}m.qs=m.q;if(m.v<=0)m.sf=m.f;return}
+  if(m.st==='home'||m.st==='sleep'){if(m.st==='home'){const w=m.x0-m.x;if(!m.all&&Math.abs(w)>.02){m.x+=Math.sign(w)*Math.min(Math.abs(w),1.7*dt);m.f=Math.sign(w);m.fr=(m.fr||0)+dt*9.5;if(m.n!=='smith'){m.q.mw=.8;m.q.fr=m.fr}}m.qs=m.q;m.sx=m.x;m.sf=m.f;m.v=0}else{m.sx=m.x-.5;m.sf=-1;m.qs={lean:-.13,hd:.16+.02*Math.sin(MO.t*2),look:[1,0]};m.q.lean=-.07;m.e=0}}}
+const blowOut=m=>{m.lamp=0;m.sm=.01;snd('puff',.35,1.5,m.x)},home=m=>{m.st='home';m.v=0;m.sf=m.f;if(m.lamp>0)blowOut(m)};
+// the director: he steps aside to see it better, it goes with him, and the sign stays where it is
+function curEnd(m,l){const q=m.q,T=m.tg;const a=E(l,1.5,2.0),b=E(l,3.5,4.0);m.x=m.x0+.62*(a-b);q.mw=a>0&&a<1||b>0&&b<1?.8:0;q.fr=l*11;m.f=-1;if(l>1&&l<1.5)m.f=1;if(l>2&&l<3.5){m.f=1;q.lk=l<2.7?[1,.9]:[-.4,.9];q.hd=.12;if(l>3)q.est='wide'}if(l>=4&&l<4.1)m.f=1;
+  if(l>=4){m.f=1;const d=E(l,4.05,4.4)*(1-E(l,4.6,4.95)),h=E(l,5.1,5.5);q.lean=.34*d;q.kn=d;q.hd=.15*d;if(T.on!=='me')q.hands=H_(REST[0],[lerp(.56,.16,h),lerp(-.16-.3*E(l,4.6,5),-.66,h)],E(l,4.05,4.3));if(l>4.42&&T.on==='gr'){T.on='hand';snd('equip',.3,1.5,m.x)}if(T.on==='hand')q.hx=(x,y)=>tagArt(x,y-.02,1,0);if(l>5.5&&T.on==='hand'){T.on='me';moSay('curator',LN.done,2.4)}}if(l>6&&m.lamp>0)blowOut(m)}
+function moStep(dt){const sp=MO.fast>0?2.4:1;if(MO.fast>0)MO.fast-=dt;dt*=sp;MO.t+=dt;EV_.t=MO.t;MO.h=MO.u;MO.u+=dt;const u=MO.u,L=MEN[0];
+  if(P.mv&&!held())MO.mf=P.face;if(P.roll){if(!MO.ro_){MO.ro_=1;MO.rt=0}MO.rt+=dt}else MO.ro_=0;
+  SAY=TSAY=null;sayStep(dt);if(MO.bt!==undefined){MO.bt+=dt;MO.B.forEach(b=>birdStep(b,dt))}for(let i=MO.so.length;i--;){const q=MO.so[i];q.t+=dt;if(q.t>q.T){MO.so.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-2*dt;q.vy-=.9*dt}dustStep(MO.du,dt);
+  for(const m of MEN)manStep(m,dt);{let a=null;for(const m of MEN)if(m.st==='stand'||BUSY.includes(m.st)){const d=Math.abs(P.x-m.x)+(m.st==='stand'?9:0);if(!a||d<a.d)a={m,d}}MO.act=a&&(BUSY.includes(a.m.st)||Math.abs(P.x-a.m.x)<4.2)?a:null}
+  {const H=MO.hpx;if(H){H.t+=dt;const u=clamp(H.t/.3,0,1);if(H.t>0){P.x=lerp(H.x0,H.x1,ease(u));P.face=H.d;MO.py=.2*Math.sin(Math.PI*u);if(u>=1){MO.hpx=null;MO.py=0;snd('step',.3,.9,P.x)}}}}for(const b of MO.bl)ballStep(b,dt);if(MO.gs)MO.gs.u+=dt;
+  const q=L.q;
+  if(MO.ph==='night'){if(at(1.5))snd('rustle',.5,.6,GX);if(u>1.7){q.lk=[1,0];q.hd=-.05;q.est='wide'}if(u>2.5){go('cloud');MO.bt=0;snd('flap',.9,.8,GX);snd('swM',.5,.6,GX)}}
+  else if(MO.ph==='cloud'){const k=E(u,.28,.5)*(1-E(u,5.0,5.7)),s=E(u,2.9,3.4);if(u<1.6&&Math.floor(u*9)!==Math.floor(MO.h*9))snd('flap',.5,.8+.5*R0(),GX);q.hands=H_([-.36,-.9],[.38,-.9],k);q.kn=1.5*k*(1-.8*s);q.hd=.2*k*(1-s)-.1*s*k;q.lean=.12*k*(1-s);q.est=u<.5?'wide':u<2.7?'squint':'open';if(u>2.9)q.lk=[.4,-1.1];q.y=0;if(u>2.2&&Math.floor(u*2.2)!==Math.floor(MO.h*2.2))snd('tweet',.3,1.1+.5*R0(),GX+2*(R0()-.5));
+    const hb=MO.hb;if(u>3.3&&!hb)MO.hb={t:0};if(hb){hb.t+=dt;hb.u=E(hb.t,0,.9)}if(u>6.4)go('bell')}
+  else if(MO.ph==='bell'){if(at(.25)||at(.75))snd('bell',.5,1.5);if(MO.hb&&u>.3){MO.hb.o=(MO.hb.o||0)+dt}if(u>.55){L.f=-1;q.est='open'}MO.lit=E(u,1.0,1.5);if(at(1.0))snd('lift',.5,1,GX);if(at(1.65))snd('gate',.6,1,GX);MO.gate=E(u,1.7,2.3);if(u>2.4){go('out');P.x=GX;P.face=-1}}
+  else if(MO.ph==='out'){const k=ozU(u,.35,1.35);P.x=lerp(GX,11.95,k);P.face=u<1.5?-1:1;P.mv=k>0&&k<1;P.fr=(P.fr||0)+(P.mv?dt*9:0);MO.lit=1-E(u,.9,1.5);MO.cap=1;if(u>1.7){P.mv=false;go('talk');moSay('keeper',"That's Pip!",1.7)}}
+  else if(MO.ph==='talk'){if(u<1.9){q.est='wide';q.lean=.1;q.hands=H_(REST[0],[.6,-.56],E(u,0,.2)*(1-E(u,1.6,1.9)))}if(at(1.9))moSay('me','She was still waiting.',2.2);if(u>4&&u<5.1)q.lk=[1,.7],q.hd=.08;if(u>5.1&&u<9){q.lk=[.2,1.2];q.hd=.24}if(at(5.5))moSay('keeper','We all ran that day.',2.5);
+    if(u>8.1){/* he turns round to the cage and shows him */P.face=1}if(at(8.4))moSay('me','And they were too slow.',2.5);if(u>8.3)MO.eyes=(u-8.7)/1;if(u>8.9){q.est='wide';q.f=1}
+    if(at(10.4)){const b=MO.bl.find(b=>b.m===L);Object.assign(b,{st:'run',t:-.35,x:GX,y:0,f:1,a:1});L.st='run';go('walk')}}
+  else if(MO.ph==='walk'){/* the others come out as soon as he goes */const c=MO.bl.filter(b=>b.st==='cage');if(c.length&&MEN[0].st==='home'){MO.ct=(MO.ct||0)+dt;if(MO.ct>.22){MO.ct=0;Object.assign(c[0],{st:'come',x:GX,y:0,a:1});snd('paw',.2,1.3,GX)}}else if(!c.length&&MO.gate>0&&Math.abs(P.x-GX)>.9)MO.gate=Math.max(0,MO.gate-dt*1.6);for(const b of MO.bl)if(b.st==='come')b.st='row';
+    if(!MO.act&&!MO.say&&!MO.q.length&&!P.roll&&MEN.every(m=>m.st==='home'||m.st==='sleep')){MO.w_=(MO.w_||0)+dt;if(MO.w_>1)allHome()}else MO.w_=0}
+  else if(MO.ph==='all')allStep(dt);else if(MO.ph==='note')noteStep(dt);else if(MO.ph==='free'){MO.day=E(u,0,2)}
+  wall();camStep(dt);btnStep()}
+// whoever is meeting his shadow is no gap to walk through: the miner comes up to the two and no further
+function wall(){if(MO.ph!=='walk'||MO.hpx)return;for(const m of MEN)if(m.st==='stand'||BUSY.includes(m.st)){const d=m.sd_||(m.n==='keeper'?-1:1),w=m.n==='keeper'?12.0:m.s0+d*.98;if((P.x-w)*d<0&&(P.x-m.x)*d>-.3){P.x=w;if(P.mv){P.mv=false;if(P.roll)P.roll=null}}}}
+/* ---- all here? ---- */
+const SLOT={smith:[-.8,0,1],warden:[-1.45,.09,1],keeper:[.8,.09,-1],alch:[1.42,0,-1],curator:[2.05,.09,-1]};
+function allHome(){go('all');P.mv=false;P.target=P.goal=null;P.face=1;MO.pc=P.x;const e=VW/2+.7;for(const m of MEN){const s=SLOT[m.n][0];m.hx0=m.x;const d=m.x-P.x;if(Math.abs(d)>e||Math.sign(d)!==Math.sign(s))m.x=P.x+Math.sign(s)*Math.max(e,Math.abs(d)>e?0:0)+s*.35;m.to=P.x+s;m.all=1}}
+function pipAsk(v){snd('pip',v,1,P.x);MO.ask=MO.t;MO.nt.push(...[0,1,2].map(i=>({t:-i*.26,i,x:P.x+.2,y:1.75})))}
+function walkIn(m,dt){const w=m.to-m.x,a=Math.abs(w),q=m.q;m.yo=SLOT[m.n][1];if(a>.02){m.x+=Math.sign(w)*Math.min(a,1.75*dt);m.f=Math.sign(w);m.fr=(m.fr||0)+dt*9.5;if(m.n!=='warden'){q.mw=1;q.fr=m.fr}}else m.f=SLOT[m.n][2];return a<=.02}
+function allStep(dt){const u=MO.u;if(at(.15)){MO.pj=MO.t;snd('tweet',.3,1.5,P.x)}if(at(.55))pipAsk(.5);if(at(1.1))snd('pip',.28,.94,P.x+3);if(at(1.25))snd('pip',.22,1.06,P.x-3);MO.sg=u>1.1&&u<2.1?Math.abs(Math.sin(u*14)):0;let ok=true;for(const m of MEN){m.st=m.st==='sleep'?'sleep':'home';m.q=m.n==='warden'?m.q:{};if(u>1.5){const d=walkIn(m,dt);ok=ok&&d}else ok=false;sideShade(m)}if(ok&&u>2.5)go('note')}
+// the one who sleeps is pushed along by his shadow
+function sideShade(m){if(m.st!=='sleep'){m.qs=m.q;m.sx=m.x;m.sf=m.f;m.v=0;return}m.sx=m.x-m.f*.66;m.sf=m.f;const mv=Math.abs(m.to-m.x)>.02;m.e=1;m.v=1;m.qs={hands:[[.34,-.5],[.5,-.44]],lean:mv?.2:.05,mw:mv?1:0,fr:m.fr,look:[.7,mv?0:-.3]};m.q.lean=mv?-.16:-.06}
+function noteStep(dt){const u=MO.u,n=MO.nu;MO.sg=0;const Q=k=>WHO[k].q;for(const m of MEN){if(n===undefined||n<8.2){m.q=m.n==='warden'&&!(n>4.1)?idle(m):{};m.f=SLOT[m.n][2];m.yo=SLOT[m.n][1];sideShade(m)}}
+  if(n===undefined){if(MO.t-MO.ask>3.6)pipAsk(.34);for(const k of ['smith','keeper','alch','curator'])Q(k).lk=[1,-.15];return}
+  MO.nu+=dt;const N=MO.nu,be=a=>n<a&&N>=a;if(be(.3)){snd('pip4',.6,1,P.x);MO.nt.push({t:0,i:3,x:P.x+.3,y:1.5})}if(be(1.25)){for(const b of MO.B)if(b.st==='sit'){b.st='fly';b.t=-.5*b.k;b.T=3.4+1.2*b.k}snd('flap',.9,1,P.x);snd('flap',.7,1.2,P.x+1);snd('tweet',.5,1.2,P.x);MO.pj=MO.t}
+  // the hats come off before the boy who went back
+  const off=(a,z)=>E(N,a,a+.45)*(1-E(N,z,z+.5)),h=off(1.9,7.2),ha=off(3.1,7.4),pose=(q,k)=>Object.assign(q,{hands:H_(REST[0],[lerp(.4,.56,k),lerp(-.88,-.5,k)],Math.min(1,k*3)),hat:k,hd:.16*k,lean:.05*k});
+  if(h>0)pose(Q('keeper'),h);{const q=Q('alch');if(N>1.9&&N<3.1){q.hands=H_(REST[0],[.4,-.88],E(N,2.0,2.3));q.lk=[N<2.6?1:-.6,.1];q.est=N<2.7?'wide':'open'}if(ha>0)pose(q,ha)}{const k=off(1.95,7.2),q=Q('curator');q.lean=.34*k;q.hd=.2*k;q.hands=H_([-.3,-.3],[.2,-.34],k)}{const k=off(1.9,7.2),q=Q('smith');q.hands=H_(REST[0],[.2,-.5],k);q.hd=.18*k;q.hx=(x,y)=>tf(x,y,.8,()=>hammer(.3),lerp(-.4,-1.35,k))}
+  {const m=WHO.warden,q=m.q,s=m.qs,k=off(2.5,6.9);if(k>0){/* his shadow takes off his cap for him */s.hands=H_([-.3,-.3],[lerp(.5,.42,k),lerp(-.9,-.98,k)],Math.min(1,k*3));s.lean=.05;s.look=[1,-.3]}m.capUp=k;if(N>4.1){m.held=0;q.est=N<4.4?'blink':N<6.5?'wide':'open';q.lk=N<4.9?[.9,0]:N<5.4?[.6,-1.1]:N<6.1?[-1,-.2]:[1,0];if(N>5.4&&N<6.3)q.hd=-.1;if(be(4.1)){blowOut(m);snd('eff',.3,1,m.x)}}if(be(5.9))moSay('warden','Did I miss something?',2.6);
+    if(N>6.3&&N<7.6)for(const k of ['smith','keeper','curator','alch'])Q(k).est='happy';if(N>7.5){const l=ozU(N,7.5,8.1);m.v=1-l;m.sx=lerp(m.x-m.f*.66,m.x,ease(l));m.e=1-l}}
+  if(be(8.2)){WHO.warden.st='home';MO.nu=undefined;for(const m of MEN){m.all=0;m.yo=0;m.back=1}MO.snC=1;go('free');if(MO.onEnd)MO.onEnd()}}
+/* ---- he himself ---- */
+function myLook(){const o={nsh:1},s=MO.gs,p=MO.pj!==undefined?MO.t-MO.pj:9;let up=P.roll?1:0;if(MO.ph==='talk'&&MO.u>8.35&&MO.u<10.6){const k=E(MO.u,8.35,8.65)*(1-E(MO.u,10.2,10.5));o.hands=H_(REST[0],[.66,-.5],k)}if(MO.ph==='talk'&&MO.u<8)o.st='happy';
+  if(s&&s.u<GLEN[s.k]){const q=GES[s.k](s.u);Object.assign(o,{hands:q.hands,hd:q.hd,lean:q.lean});if(q.hat>0){o.nc=true;o.hh=(x,y)=>tf(x-.4+.1*q.hat,y+.1,1,()=>dwarfHat({candle:undefined},0,0,0),.16*q.hat);up=1}}
+  if(MO.nu!==undefined&&MO.nu<1.3){const k=E(MO.nu,0,.22)*(1-E(MO.nu,1,1.25));o.hands=H_(REST[0],[.36,-.66],k);o.st='squint';o.hd=-.08*k}
+  if(MO.cap){MO.up=(MO.up||0)+((up||p<.35?1:0)-(MO.up||0))*.22;const e=ease(MO.up);if(e<.04)o.hf=()=>{AR.pipArt(.02,-1.2,.5,1,{sg:pipSg(),hd:.1*Math.sin(MO.t*1.3),br:1})}}return o}
+const pipSg=()=>MO.ask!==undefined&&MO.t-MO.ask<.85?Math.abs(Math.sin((MO.t-MO.ask)*11)):0;
+function notes(){for(const n of MO.nt){if(n.t<0)continue;const a=Math.min(1,n.t*6,(1.5-n.t)*2);if(a<=0)continue;g.save();g.globalAlpha=a;tf(X(n.x+n.i*.3+.1*n.t),GY-(n.y+n.i*.16+.2*n.t)*U,U*(n.i===3?.5:.36),()=>{g.lineJoin='round';const Q=new Path2D('M.1 .3V-.5L.5-.6V-.36L.2-.28V.34'),O=EL(.02,.33,.17,.12);for(const [c,w] of [['#2b1d16',.13],['#ffeec2',0]]){g.strokeStyle=c;g.fillStyle=c;if(w){g.lineWidth=w;g.stroke(Q);g.stroke(O)}g.fill(Q);g.fill(O)}},-.08);g.restore()}}
+function moPaint(mine){const vis=x=>X(x)>-1.6*U&&X(x)<SW+1.6*U;gateArt();for(const m of MEN)lampArt(m);
+  // what lies on the ground first: his own shadow and the ones that are home
+  const k=Math.ceil(U*.98*dpr),inn=MO.ph==='night'||MO.ph==='cloud'||MO.ph==='bell'?0:MO.ph==='out'?E(MO.u,.5,1.1):1,L=Object.assign(KEEP.playerLook(),myLook(),{face:P.face,fr:P.fr,mv:P.mv,mw:P.mw,jog:true,pack:true,lamp0:1});
+  if(inn&&!P.roll){moShade(k=>drawChar(0,0,k,L),k);g.save();const z=U*.98/k;g.globalAlpha=.44*inn;g.transform(LBA[0]*z,LBA[1]*z,-LUP[0]*z,-LUP[1]*z,X(P.x),GY+.09*U);g.drawImage(sa,-BX*k,-BT*k);g.restore()}
+  const sh=m=>m.st!=='wait'&&m.st!=='run';for(const m of MEN)if(sh(m)&&m.v<1&&vis(m.sx))manShade(m);
+  const T=WHO.curator.tg;if(T.on==='gr')tf(X(T.x),GY+.16*U,U,()=>tagArt(0,-.08,1,1.1));
+  for(const b of row().reverse())moBall(b);
+  for(const m of MEN.slice().sort((a,b)=>(a.yo||0)-(b.yo||0))){if(!vis(m.x)&&!vis(m.sx))continue;const y=GY+(Yp+(m.yo||0))*U,o=moLook(m,m.q,m.f);if(m.capUp>0&&m.n==='warden')o.nc=true;if(m.n==='curator'&&T.on==='me'){const h=o.hf;o.hf=()=>{if(h)h()};}
+    tf(X(m.x),y,U,()=>shadowE(0,0,.36,.055,.26,'#2a1810'));if(m.n==='smith'&&o.smh!==undefined&&Math.abs(m.x-m.x0)<.02)tf(X(m.x),y,U*.9,()=>smMetal(o.smh,0));if(sh(m)&&m.v>=1&&m.st==='sleep')manShade(m);drawChar(X(m.x),y,U*(m.n==='smith'?.9:MS),o);
+    if(m.n==='curator'&&T.on==='me')tagArt(X(m.x)+.06*U*m.f,y-.5*U*MS,U*.9,0);if(sh(m)&&m.v>=1&&m.st!=='sleep')manShade(m);if(m.n==='curator'&&T.on==='sh')tagArt(X(m.sx)+.06*U*m.sf,y-.5*U*MS,U*.9,0);
+    if(m.capUp>0){const c=m.capUp;tf(X(m.x)+(lerp(0,-.1,c))*U*m.f,y-(.78+.14+.3*c)*MS*U,U*MS,()=>{g.scale(m.f,1);dwarfHat(NPCS.warden,0,.14,0)},-.25*c*m.f)}
+    if(m.n==='warden'&&m.q.zz){for(let i=0;i<2;i++){const u=(MO.t*.42+i*.5)%1;g.save();g.globalAlpha=Math.sin(Math.PI*u)*.9;txt('z',X(m.x)+(.34+.2*u)*U*m.f,y-(1.15+.45*u)*U,(.16+.1*u)*U,'#5a4436',{st:false});g.restore()}}}
+  if(MO.sp&&MO.t-MO.sp.t<.36)tf(X(WHO.smith.x0),GY+.06*U,U*.9,()=>smSparks(.78+(MO.t-MO.sp.t)/1.25*1,0,MO.sp.n,1));
+  if(MO.hb&&MO.hb.u>0&&!(MO.hb.o>1.2)){const m=MEN[0],o=MO.hb.o||0,a=MO.hb.u,w=a<1||o>0?Math.sin(MO.t*25):null,x=m.x+.02-(1-a)*.9+o*1.4,h=1.36*MS+Yp*-1+(1-a)*1.3+o*1.9-.5*.36*(m.q.kn||0)*.2;AR.pipArt(X(x),GY-h*U,U*.4,o>0?1:-1,{w,hd:.15*Math.sin(MO.t*2)})}
+  for(const b of MO.bl)if(b.st==='run')moBall(b);
+  if(MO.ph==='night'||MO.ph==='cloud'||MO.ph==='bell');else if(MO.ph==='out'&&MO.u<.62){g.save();const q=new Path2D();q.rect(X(GX-.44),GY-1.24*U,.88*U,1.24*U);g.clip(q);KEEP.drawPlayer(mine);g.globalAlpha=1-E(MO.u,.05,.6);g.fillStyle='#22140c';g.fill(q);g.restore()}else{tf(X(P.x),GY+.1*U,U,()=>{if(!P.roll)shadowE(0,0,.4,.06,.28,'#2a1810')});g.save();g.translate(0,-(MO.py||0)*U);KEEP.drawPlayer(mine);g.restore();
+    if(MO.cap&&MO.up>=.04){const e=ease(MO.up);AR.pipArt(X(P.x+.02*P.face),GY-(1.2*.98-.1+.35*e+(P.roll?.25:0))*U,U*.5,P.face,{w:Math.sin(MO.t*30),br:1,sg:pipSg()})}}
+  if(MO.du.length)dustDraw(MO.du,'#b9986a');for(const B of MO.B)birdDraw(B);soot();notes();sayPaint()}
+/* ---- the picture follows him, and whoever meets him is in it ---- */
+function camStep(dt){const a=MO.act,len=TOWN.len;let c=P.x;if(['night','cloud','bell','out','talk'].includes(MO.ph))c=MO.ph==='night'||MO.ph==='cloud'&&MO.u<4?14.05:13.4;else if(a){const m=a.m,x0=Math.min(m.x0,m.s0,P.x),x1=Math.max(m.x0,m.s0,P.x);c=x1-x0<VW-1?(x0+x1)/2:clamp(P.x,(m.x0+m.s0)/2-VW/2+1.1,(m.x0+m.s0)/2+VW/2-1.1)}else if(MO.ph==='all'||MO.ph==='note')c=P.x+.1;else c+=clamp(P.face,-1,1)*-.25;
+  const t=clamp(c-VW/2,0,len-VW);if(MO.cx===undefined)MO.cx=t;MO.cx+=(t-MO.cx)*Math.min(1,dt*(MO.ph==='walk'&&!a?6:3.4));camX=MO.cx}
+/* ---- one button: he greets, and at the end the note ---- */
+function btnWhat(){if(MO.ph==='note'&&MO.nu===undefined)return'note';const a=MO.act;if(!a||MO.gs&&MO.gs.u<GLEN[MO.gs.k]+.1)return'';const m=a.m;if(m.st==='stand'&&m.t>.55&&Math.abs(P.x-m.x)<4)return m.n;if(m.n==='smith'&&m.st==='greet'&&m.pn<3&&m.an.length&&m.g>m.an[m.an.length-1][0]+m.an[m.an.length-1][1]+.05)return'smith';return''}
+const glove=()=>{cel(SP([-.3,.62,-.34,.2,-.46,-.1,-.36,-.2,-.2,-.02,-.16,-.5,-.02,-.58,.02,-.1,.06,-.62,.2,-.62,.18,-.08,.28,-.52,.4,-.46,.34,.05,.3,.34,.26,.62]),'#8a6040',{sd:.1,lw:1.2});cel(RPB([-.36,.5,.34,.5,.36,.78,-.38,.78],.02,.02,5),'#82483a',{sd:.05,lw:1.1})},
+ICN={keeper:glove,warden:glove,curator:glove,alch:()=>tf(-.1,.36,1.28,()=>dwarfHat({},0,0,0),-.12),smith:()=>tf(-.34,.42,1.35,()=>hammer(.62),-.95),note:()=>{g.lineJoin='round';const Q=new Path2D('M.1 .3V-.5L.5-.6V-.36L.2-.28V.34'),O=EL(.02,.33,.17,.12);for(const [c,w] of [['#2b1d16',.13],['#ffeec2',0]]){g.strokeStyle=c;g.fillStyle=c;if(w){g.lineWidth=w;g.stroke(Q);g.stroke(O)}g.fill(Q);g.fill(O)}}};
+function btnStep(){const w=btnWhat(),b=$('mob');if(!b)return;if(MO.bw!==w){MO.bw=w;b.style.display=w?'flex':'none';if(w){MO.b0=performance.now();const s=b.offsetWidth;round(b,s,'gold');paintIcon(ensureCv('mob'),()=>ICN[w](),Math.round(.9*icoPx(s)))}}}
+function press(){const w=MO.bw;if(!w||performance.now()-MO.b0<120)return;if(w==='note'){MO.nu=0;btnStep();return}const m=WHO[w],k=GKEY[w];MO.gs={k,u:0};P.face=Math.sign(m.sx-P.x)||P.face;P.mv=false;P.target=P.goal=null;if(m.st==='stand'){m.st='greet';m.g=0;m.h=-1;m.xa=m.x;m.pn=0;m.an=[];m.bl_=null;m.du=0}
+  if(w==='smith'){m.pn++;const L=m.bl_||(m.bl_=[]),T=.5;L.push([m.g+.12,T]);m.an.push([m.g+.12+T+.12,.46])}btnStep()}
+/* ---- on and off ---- */
+const KEEP={},EV_=EVE.EV;
+const KD=e=>{if((e.code==='Space'||e.code==='KeyJ'||e.code==='Enter')&&MO.bw){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)press()}else if((e.code==='Space'||e.code==='Enter')&&held())MO.fast=.5},PD=e=>{const q=e.target;if(q&&q.closest&&q.closest('#mob')){e.preventDefault();e.stopImmediatePropagation();press()}else if(held()&&(!q.closest||!q.closest('button')))MO.fast=.6};
+function moOn(o){if(MO.on)return;Object.assign(KEEP,{drawPlayer,playerLook,townFolk,update,nearest,tapWorld,plume,talkTick,askTick,sayKeep,drawMySay,drawTownSay});EV_.z=1;EV_.cy=0;
+  Object.assign(MO,{on:1,t:0,gate:0,lit:0,eyes:0,cap:0,up:0,B:PER.map((_,i)=>birdNew(i)),so:[],du:[],q:[],nt:[],say:null,act:null,gs:null,bt:undefined,hb:null,cx:undefined,mf:-1,nu:undefined,day:0,ask:undefined,pj:undefined,sp:null,sg:0,bw:'',hpx:null,py:0,onEnd:o&&o.end});go('night');
+  for(const m of MEN)Object.assign(m,{st:'wait',x:m.x0,f:m.f0,sx:m.s0,sf:1,v:1,gr:1,e:0,q:{},qs:{},lamp:1,sm:0,g:-1,h:-1,yo:0,all:0,back:0,pn:0,an:[],bl_:null,du:0,dn:0,capUp:0,held:1,tg:{on:''}});MO.bl=MEN.map(m=>({k:m.k,m,st:'cage',x:GX,y:0,f:1,lx:0,e:1}));
+  MO.tm=TMEN[0].x;TMEN[0].x=-99;window.__smX=-99;P.x=11.95;P.face=1;P.mv=false;P.target=P.goal=null;P.roll=null;cur=null;
+  if(!$('mob')){const s=document.createElement('style');s.textContent='#mob{display:none;position:fixed;left:0;right:0;margin:0 auto;width:88px;height:88px;bottom:calc(env(safe-area-inset-bottom) + 46px);z-index:5}@media (orientation:landscape) and (max-height:520px){#mob{width:66px;height:66px;bottom:calc(env(safe-area-inset-bottom) + 14px)}}';document.head.appendChild(s);const b=document.createElement('button');b.id='mob';b.className='btn gold fsk';b.setAttribute('aria-label','Greet');document.body.appendChild(b)}
+  playerLook=()=>Object.assign(KEEP.playerLook(),myLook());drawPlayer=m=>{if(m||scene!=='town'){KEEP.drawPlayer(m);return}moPaint(m)};talkTick=()=>{};askTick=()=>{};drawMySay=()=>{SAYR=null};drawTownSay=()=>{};sayKeep=w=>scene==='town'?moKeep():KEEP.sayKeep(w);nearest=()=>scene==='town'?null:KEEP.nearest();tapWorld=()=>{};plume=(...a)=>{if(scene==='town'&&MO.day<1){if(MO.day<=0)return;g.save();g.globalAlpha*=MO.day;KEEP.plume(...a);g.restore();return}KEEP.plume(...a)};
+  update=dt=>{if(scene==='town'&&held()){mvUpd();fxTick(dt);rT+=dt}else KEEP.update(dt);moStep(dt)};addEventListener('keydown',KD,true);addEventListener('pointerdown',PD,true)}
+function moOff(){if(!MO.on)return;MO.on=0;MO.hpx=null;({drawPlayer,playerLook,townFolk,update,nearest,tapWorld,plume,talkTick,askTick,sayKeep,drawMySay,drawTownSay}=KEEP);removeEventListener('keydown',KD,true);removeEventListener('pointerdown',PD,true);TMEN[0].x=MO.tm;window.__smX=undefined;$('mob').style.display='none'}
+window.MOR={MO,MEN,WHO,on:moOn,off:moOff,step:moStep,go,press,held};
+})();
