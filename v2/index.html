@@ -249,6 +249,8 @@ html,body{background:#3a2a20;font-family:var(--bf)}
 /* while the game rests, everything one could press in it steps back */
 #hud,#mv,#fui,#desc,#back,#banner,#tst,#acard,#abld,#wbgo,#snd{transition:opacity .2s}body.rest :is(#hud,#panel,#mv,#fui,#desc,#back,#toast,#banner,#tst,#acard,#abld,#wbgo,#snd){opacity:0!important;pointer-events:none}
 body.dim :is(#mv,#back){opacity:0;transition-duration:.1s}
+/* on a short upright screen the walking buttons lie over the ground: they let the three with the bowls show through */
+@media (orientation:portrait) and (max-height:700px){body.sq_ #mv{opacity:.34}}
 #set.in .bd{animation:setin .46s both}@keyframes setin{0%{transform:translateY(-105%);animation-timing-function:cubic-bezier(.3,.1,.55,1)}58%{transform:translateY(5px) rotate(.3deg);animation-timing-function:ease-in-out}80%{transform:translateY(-1px) rotate(-.15deg);animation-timing-function:ease-in-out}100%{transform:none}}
 #set.out{pointer-events:none}#set.out .bd{animation:setout .2s ease-in both}@keyframes setout{0%{transform:none}100%{transform:translateY(-105%)}}
 #snd:is(:active,.prs),#tst:is(:active,.prs){transform:translateY(2px)}
@@ -8039,6 +8041,8 @@ function payB(b,h,have,c){setH(b,h);const no=have<c,f=no?Math.floor(200*have/c)/
 function updPanel(){
   if(scene==='hall'){panel.classList.add('hide');hint.style.display='none';pk=null;const b=$('back'),d=JPG||paused()?'none':'block';if(b.style.display!==d)b.style.display=d;return}
   const off=()=>{panel.classList.add('hide');hint.style.display='none';pk=null};if(OZ||mzOn()||vaHas()){off();return}if(krOn()){const k=krAsk();hint.style.display='none';if(!k)off();else if(k!==pk){pk=k;newPlace();buildPanel(k)}return}if(GN){const k=gnAsk();hint.style.display='none';if(!k)off();else if(k!==pk){pk=k;newPlace();buildPanel(k)}return}if(FZ&&FZ.hold){const k=fzAsk();hint.style.display='none';if(!k)off();else if(k!==pk){pk=k;buildPanel(k)}return}if(paused()||P.run||scene==='mine'&&!FT&&(crCome()||GLN||P.tum||hzUp()||supBusy()||HZ.ph==='s'||HZ.ph==='f')){off();return}
+  // while they stand before him, and until the last one is down the hole, nobody offers him a rig for the rock at his back
+  {const q_=scene==='mine'&&!FT&&supHim();document.body.classList.toggle('sq_',q_);if(q_&&!supAsk()&&cur!==null&&cur<100){off();return}}
   // the hand that was just fighting is still hammering: his options come back once he takes a step, or when no finger has come down for a moment
   if(AFT){const n=performance.now();if(P.mv||n-AFT>700&&n-lastIn>900)AFT=0;else{off();return}}
   const t=cur;let key=null;
@@ -8508,7 +8512,7 @@ const SUP={w:null,st:'sit',t:0,seen:0,lf:0,rm:0},
   supHere=D=>D===9&&!!M.ldl&&gdUp(5)&&!M.pax&&!waitsFor(wdOf(9).w),
   supAsk=()=>scene==='mine'&&!!CR&&CR.F===F&&CR.w.sup===9&&SUP.w===CR.w&&SUP.st==='ask'&&Math.abs(CR.m[0].x-P.x)<2.3,
   supBusy=()=>dgKeep()||!!CR&&CR.F===F&&CR.w.sup===9&&SUP.w===CR.w&&/^(up|look|show|nose|bowl|sorry|glad)$/.test(SUP.st),
-  /* they stand before him: he has eyes for them and not for the rock beside him, until the last one is down the hole */supHim=()=>supBusy()||!!CR&&CR.F===F&&CR.w.sup===9&&SUP.w===CR.w&&/^(ask|go)$/.test(SUP.st),
+  /* they stand before him: he has eyes for them and not for the rock beside him, until the last one is down the hole */supHim=()=>supBusy()||supAsk()||!!CR&&CR.F===F&&CR.w.sup===9&&SUP.w===CR.w&&SUP.st==='go'&&Math.abs(P.x-F.gate.x)<3.6,
   /* somebody is in the hole, or just about to get in: whoever wants to climb there waits until it is free */supHole=()=>scene==='mine'&&!!CR&&CR.F===F&&CR.w.sup===9&&SUP.w===CR.w&&SUP.st==='go'&&(!CR.m[0].off||CR.m.some(m=>m.hop)),
   supKeep=()=>scene==='mine'&&!!CR&&CR.F===F&&CR.w.sup===9&&!M.pax,
   supWork=()=>!CR||CR.F!==F||CR.w.sup!==9||SUP.w!==CR.w||/^(wait|go|out)$/.test(SUP.st);// (V3) may he clear the way down now? They sit round it, so he has to show them the ladle first, as everywhere
