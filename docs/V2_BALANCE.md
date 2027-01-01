@@ -593,7 +593,7 @@ The differences are within the noise of 12 climbs, so the fights are as hard as 
 | only strikes | 3 of 20 | 8 | 0.2 |
 | just walks on and never looks | 20 of 20 | 62 | 0 |
 | rolls when one leans back, a third of it too late | 20 of 20 | 60 | 4.3 |
-| rolls in time, strikes the one that lies there, gives each its hat | 20 of 20 | 84 | 4.5 |
+| rolls in time, strikes the one that lies there, gives each its hat | 20 of 20 | 86 | 4.5 |
 
 Who walks on without a fight gets through, but alone, and with less than somebody who fights well. A shadow aims at where such a one will be (`EV.wk`): before that he lost 10 of his 100.
 
