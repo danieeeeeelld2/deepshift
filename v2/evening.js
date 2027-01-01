@@ -820,5 +820,5 @@ function evOn(){if(EV.on)return;Object.assign(KEEP,{update,render,hud,mvPlace,re
   {const h=KEEP.playerLook,s=KEEP.shadowE,n=KEEP.snd;playerLook=()=>EN.dr===1?enLook():Object.assign(h(),{lamp0:1},(EN.near>0||EN.st==='done')&&EN.st!=='away'?enMe(evLook()):enTeaLook(evLook()),EN.dr?{nsh:1}:null);shadowE=(...a)=>{if(!EV.nos)s(...a)};snd=(k,...a)=>{if(EV.hush&&k==='stM'||EN.dr&&(k==='eff'||k==='stM'||k==='chg'))return;return n(k,...a)}}
   const b=document.body.classList;b.add('fgt','fin');$('fui').classList.remove('hide');$('mv').style.display='';LS.forEach(([n,f])=>addEventListener(n,f,true));resize();bStep(0)}
 function evOff(){if(!EV.on)return;EV.on=0;LS.forEach(([n,f])=>removeEventListener(n,f,true));({update,render,hud,mvPlace,resize,playerLook,shadowE,snd,LO,aHits,sayKeep,musTick}=KEEP);evMusOff();AQ.spd=H0.spd;A=null;document.body.classList.remove('fgt','fin');$('fui').classList.add('hide');$('fju').style.visibility='hidden';resize()}
-window.EVE={EN,EQ,enReset,enGo,enNew,enAgain,dn:c=>dn(c),up:c=>up(c),load:evLoad,on:evOn,off:evOff,step:evStep,EV,BD,WR,PL:PL_,ST,SS,HS,LT,BRD,SCR,MU,shReset,shGo};
+window.EVE={ART:{shPic,shEye,pipArt,bird,INKS}/* (for the morning after, v2/morning.js) */,EN,EQ,enReset,enGo,enNew,enAgain,dn:c=>dn(c),up:c=>up(c),load:evLoad,on:evOn,off:evOff,step:evStep,EV,BD,WR,PL:PL_,ST,SS,HS,LT,BRD,SCR,MU,shReset,shGo};
 })();

@@ -550,7 +550,7 @@ Still to come: the Museum's director (a page of his own), the broken finds that 
 **What is not built yet** *(each of these gets readers of its own first)*
 
 - How he gets down there: since the giant's great sneeze the stones of E4 lie differently. A thin ray of evening light comes through between them, and something like a whistle, too faint for him to say what it is. He breaks through them himself, and the evening light falls through the hole onto him.
-- The morning after. He comes up into the valley with his shadow at his boots, Pip on his cap and five small ones behind him. In the valley everything throws a shadow, the houses, the lamp posts and the hens, only the six men have never thrown one since the first minute of the game. Now the low morning sun makes the five as long as they ever were, and each of them runs as fast as it can to its own door and lies down at its man's boots. Above them the canaries come out of the shaft in a yellow cloud and settle on six roofs. The hen walks up to the miner's new shadow and pecks it on the cap. Each of the five notices it in his own way. The lift man only says: "You went back down." And the miner: "My bird was still waiting."
+- How the morning is joined to the game: it stands on a page of its own (`new/morning/`, "The morning after" below). When it comes into the game the six men throw no shadow from its first minute on.
 
 ### The end of the hall
 
@@ -561,7 +561,7 @@ Still to come: the Museum's director (a page of his own), the broken finds that 
 **What one knows when one gets there**
 
 - F1. Far below the mine a seam of coal caught fire, and it glows at the end of a long hall like a low sun. Six people worked there on that day, five men and a boy, and they ran so fast that their shadows did not keep up. Five of them live up in the village today. The sixth, the boy of the team, is the old miner whom one plays. Since that day light goes past him as if he weren't there: everything in the hall throws a shadow, only he doesn't.
-- F2. At that time he had a canary with him, as miners do. Every evening, when it was time to go home, she whistled three notes upward and he whistled the fourth. When he ran he left her behind, and since that day he can't whistle any more: only air comes out. "Pfff."
+- F2. At that time he had a canary with him, as miners do. Every evening, when it was time to go home, she whistled three notes upward, "all here?", and he whistled the fourth, "all here": nobody goes up before everybody is there. When he ran he left her behind, and since that day he can't whistle any more: only air comes out. "Pfff."
 - F3. All the way through the hall one sees on the smoke at its end a dark bird as big as a hill, and right over its head, like a crown, a cage. He takes it for a hill until he is near enough: "That hill over there has a beak!"
 - F4. Just before the end an upturned crate stands at the side of the way, with a mug that still steams and a sandwich with one bite out of it. "My supper! It's still fresh." It is the supper of that evening, and that evening isn't over (E1).
 
@@ -597,6 +597,38 @@ Still to come: the Museum's director (a page of his own), the broken finds that 
 - F23. Pip comes out of her cage and opens one eye, then the other, for the first time since that evening. Before her stands an old man with a grey beard. She doesn't know him, so she asks as she has always asked: three notes upward. And then she waits. If he walks away she calls after him, and if he doesn't answer she asks again, for as long as it takes.
 - F24. On the strike button there is the note again. Nobody whistles it for the player. This time the fourth note comes out, clear and long.
 - F25. Pip flies round and round him, and up on the smoke the bird as big as a hill flies through the whole hall. Then she sits down on his cap. "Here I am, Pip." And where the giant bird has been sitting all the time there is now, as big as a hill, a miner with his pickaxe over his shoulder and a bird on his cap. The picture goes in close to the two, and the small ones he has won come hopping (E24).
+
+## The morning after
+
+*(Built on 1 January 2027, `v2/morning.js`, on a page of its own: `new/morning/`. Three people who knew nothing watched it and told it again; what they stumbled over has been changed, and this page with it.)*
+
+**How it begins**
+
+- M1. Early morning in the street. The sun stands low, and everything throws a long shadow to the right along the path: houses, trees, lamp posts, hens. It is quiet: no hammer, no smoke, no music. The lift man stands beside his lift, at his boots a lantern that still burns though it is light. He let the miner down yesterday evening and hasn't gone to bed. He looks down at the lantern and up at the gate again: "Still no sign of him..." He throws no shadow. In such a small place everybody knows by nightfall who hasn't come home, and so each of the four others stands before his own house with a lantern too. Nobody here speaks about what is down there, and so nobody comes over to ask.
+- M2. There is a rushing in the shaft, and a black cloud shoots out between the bars of the gate and up round the wheel. The lift man ducks and holds on to his helmet with both hands: on that day black smoke came out of here. The grey birds fly off the roofs, and the cat is wide awake.
+- M3. But the cloud twitters. Up in the fresh air the canaries shake themselves, the soot flies off in little puffs, and the black cloud turns yellow. It is the canaries from the wire down there, who have followed Pip out. They settle on all the roofs, and one sits down on the lift man's helmet. Slowly he takes his hands off it, and he beams. "Our canaries!"
+- M4. The bell of the lift rings. Behind the bars it gets light, and there he stands. The gate goes up, Pip flies out before him into the day, he steps over the sill, and she sits down on his cap. The lift man has opened his arms. On the path before the miner lies his shadow. "That's Pip!" The miner is pleased, and one sees it: "She was still waiting." The lift man looks at the shadow, and then at the empty ground before his own boots. "We all ran that day." Nobody has ever said that aloud. The miner turns to the dark cage and holds out his hand to it: "Your shadows were too slow." Five pairs of eyes open in there.
+
+**Whose boots are these?**
+
+- M5. A shadow without its man is only a ball with two eyes. When it sees the boots it belongs to it runs there as fast as it can and shoots up to what it has always been: a man, black from head to foot, as tall as the real one, with the same hat. He starts back from it.
+- M6. Now the two stand face to face, and neither knows how to go on. The big button shows a picture, and with it the player lets the miner show them how: the shadow does what the miner does, for that is all a shadow knows, and the man answers it. Then it lies down, slides along the path to his boots, and as it gets there he hops: he has felt it. He turns round, looks at it and waves, and it waves back. The miner smiles, and the man blows out the lantern he has waited with. Nobody has to wait any longer.
+- M7. The *lift man* is the first one. The miner holds out his hand, the shadow holds out its own, and after a moment the lift man takes it. They shake hands, and then both bow at the same moment, as one does, and bump their helmets together. He laughs. All day long he has ridden up and down alone. "From now on it's the two of us."
+
+**Along the street**
+
+- M8. Now the player walks, to either side, to whom he likes first. The others come out of the cage and hop after him; where he rolls they roll. Whoever is being met is not walked past: he comes up to the two and no further, and the hens make room.
+- M9. The *smith* stands at his cold anvil. Each press of the player is a blow of the black smith on the other side, and the smith answers it. After the third they go on by themselves, in turn, a few blows, each quicker than the one before, as two smiths do who have worked together for a long time, and the sparks fly. "Two of us at it! Now we'll get somewhere." When it has gone home he strikes once alone: ting, and it strikes with him.
+- M10. The *man who brews the potions* wears a tall pointed hat, and nobody has ever seen him without it. The miner lifts his cap to him, and Pip flutters up and down again. The black one lifts its hat: three hairs. Out of habit he takes off his own. Three hairs. He notices what he has done, and both of them clap their hats back on. "You didn't see that."
+- M11. The *keeper of the Vault* wanted to stay awake too. He stands before his iron door, the lantern in his hand, and sleeps on his feet. The miner waves, the black one waves. He sleeps. It waves a hand before his eyes. It looks at the miner and shrugs. Then it goes round behind him, leans its back against his, and sleeps too. "I won't wake those two."
+- M12. The *director of the Museum* bows when the miner bows, and the black one bows with him. Something as rare as that! He takes a little sign on a string out of his coat, FOUND, steps up to it and hangs it round its neck. "Lost for ages. And not a scratch!" Then the shadow lies down where it belongs, and the sign drops where it hung: whoever lies on the ground has no neck. He picks it up, thinks for a moment, and hangs it round his own. "Now I'm complete."
+- M13. With each of them who is home the music of the village comes back a little.
+
+**How it ends**
+
+- M14. When the fifth one is home Pip flutters up and whistles three notes: all here? The birds on the roofs ask along with her. The men know this call, and this time they come, from both sides of the street, until they stand round the miner; the keeper of the Vault is still asleep, and his shadow pushes him along by his back. For the first time since that day all of them stand together. On the big button there is the note the player knows from down there. Nobody whistles it for him. He whistles the fourth: all here.
+- M15. All the birds fly up. The lift man takes off his helmet to the boy who went back down for them, the director bows, the smith bows his head, and the potion man hesitates and then takes off his hat before them all. The miner lifts his cap to them. And the shadow of the keeper lifts the sleeper's cap for him. That wakes him. He sees the men with their hats in their hands, the birds over the street and the black man at his side. "Did I miss something?" The smith: "Only breakfast." They all laugh, and the last shadow lies down at its boots.
+- M16. The music plays, smoke comes out of the chimneys, and the men go home, each with his shadow beside him. The miner looks down at his own and waves to it, and it waves back. From now on the yellow birds live on the roofs, and Pip sits on his cap.
 
 ## The game after the opening
 
