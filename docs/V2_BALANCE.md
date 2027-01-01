@@ -597,3 +597,17 @@ The differences are within the noise of 12 climbs, so the fights are as hard as 
 | rolls in time and strikes the one that lies there | 20 of 20 | 77 | 5 |
 
 Who walks on without a fight gets through because nothing is at stake there yet; that changes with what one can win from them and with the one who waits at the end (E4, E5).
+
+**The Long Evening, the boy** (1 January 2027, 60 fights each, he has 100 health, no bottle and nothing to put on; the players are in `v2/tools/evening_players.js`):
+
+| who | wins | how long |
+|---|---|---|
+| stands still, or slips more often than not | 0 | falls after 30 to 45 s |
+| only presses strike, as fast as possible | 5 of 60 | falls after 20 s |
+| only held blows, never looks | 2 of 60 | |
+| a child (misses two of five) | 0 | falls after 40 s |
+| good (misses one of five) | 20 of 60 | 92 s |
+| wise (misses one of ten) | 41 of 60 | 104 s |
+| nearly perfect | 60 of 60 | 122 s |
+
+Learned here: when the glow came more often toward the end, whoever only hammered the button won more than half of his fights, for a boy as tall as the roof lets himself be hit for five seconds. Since then a quick blow does next to nothing to him while he is that big (`EQ.smB`), and only the held one on the stuck pickaxe counts (`EQ.op`).

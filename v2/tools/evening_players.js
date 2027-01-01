@@ -4,7 +4,7 @@ window.mkBot=kind=>{const K={perfect:{r:.18,s:0},wise:{r:.2,s:.1},good:{r:.24,s:
   return dt=>{t+=dt;const a=A(),p=a.p,b=E.bo;if(a.end){go(null);return}if(E.st!=='fight'){const hold=v=>{if(v&&!E.br)EVE.dn('strike');if(!v&&E.br)EVE.up('strike')};if(chg){EVE.up('strike');chg=0}
       if(E.st==='wind'){const h=!K.none&&(E.wg>.35+(K.r||.3)||E.gust>.05)&&!p.tum;hold(h);go(h?null:'R');return}
       if(E.st==='brink'||E.st==='heavy'||E.st==='past'){hold(0);go('R');return}if(E.st==='stand'){go(null);hold(1);return}
-      if(E.st==='ask'&&E.ask&&E.u>2.6){EVE.dn('strike');EVE.up('strike')}go(null);return}if(!b)return;const q=E.B.p,d=b.x-p.x,ad=Math.abs(d),to=d>0?'R':'L',aw=d>0?'L':'R';cd-=dt;
+      if(E.st==='ask'&&E.ask&&E.u>2.6){EVE.dn('strike');EVE.up('strike')}go((E.st==='quiet'||E.st==='ask')&&Math.abs(p.x-59.6)>1.6?p.x<59.6?'R':'L':null);return}if(!b)return;const q=E.B.p,d=b.x-p.x,ad=Math.abs(d),to=d>0?'R':'L',aw=d>0?'L':'R';cd-=dt;
     if(K.none){go(null);return}if(K.mash){go(ad>.9?to:null);if((tap-=dt)<=0){tap=.17;EVE.dn('strike');EVE.up('strike')}return}
     // what comes at him
     let th=null;if(b.md==='tree'&&(b.k===1&&b.mt>EVE.EQ.lift-.16||b.k===2&&!(q.sw&&q.sw.t>.2)))th='tree'+b.nb;else if(b.md==='three'&&(q.ch&&b.mt>b.tell-.22||q.sw&&q.sw.t<.15))th='three'+b.c;else if(b.md==='one'&&b.mt>b.tell-.16&&q.ch)th='one';

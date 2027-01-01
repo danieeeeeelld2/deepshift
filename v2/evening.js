@@ -88,7 +88,7 @@ function evStep(dt){EV.t+=dt;const p=A.p;let q=dt;aPopsUpd(dt);A.shake=Math.max(
    The boy is the miner's own shadow, so he is moved and drawn by the miner's own engine: EN.B is a second fight object with him as its miner, and for as long as he acts it stands in the place of A (enAs). The nearer the light, the bigger he is (enSize), and the bigger the slower.
    EN.st is where the story stands, EN.u its clock: away (not there yet) see (Pip whistles) pff (he tries) go (he walks) flame come mock | fight | knock (his pickaxe flies into the wall) blast | wind brink heavy hand past stand | calm quiet ask four done */
 const SX=57.9,BH=56.9,
-  EQ={hp:280,sm:.42,op:12,see:[.7,1.05,1.4],q:[8,8,13],h:26,g:27,rest:[.55,.95],calm:5.2,warn:1.5,lift:1.15,tell:.5,ans:.62,stuck:1.7,lull:1.1,glow:.8,gust:1.35,hold:5.2,trem:.85},
+  EQ={hp:255,sm:.42,smB:.2,cm:.75,op:12,see:[.7,1.05,1.4],q:[8,8,13],h:26,g:27,rest:[.55,.95],calm:5.2,warn:1.5,lift:1.15,tell:.5,ans:.62,stuck:1.7,lull:1.1,glow:.8,gust:1.35,hold:5.2,trem:.85},
   EN={},enReset=()=>{for(const k in EN)delete EN[k];Object.assign(EN,{near:0,k:0,t:0,st:'away',u:0,glow:0,bo:null,B:null,sh:[],own:0,whole:0,dark:0,crack:0,gust:0,pip:{},nt:[],wd:0,best:0,hd:0,zo:0,bigK:0});EN.btn=EN.bd_=EN.bl_=1;enAsk()};
 const TEA=46.9,WX0=53.2,/* so far the wind throws him */enZoom=()=>(SH>SW?.05:0)*ease(clamp((EN.near-.3)/.7,0,1))+(EN.zo||0),
   enZo=()=>SH>SW?({knock:EN.u>.25?.34:0,blast:.34,wind:.26,brink:EN.u<.4?.2:.06,heavy:.02,hand:-.12,past:.04,stand:.16,calm:.16,quiet:.1,ask:.08,four:.16,done:.12})[EN.st]||0:SH<520?({wind:.06,stand:.16,calm:.2,quiet:.2,ask:.16,four:.2,done:.2})[EN.st]||0:0,
@@ -124,7 +124,7 @@ function enShred(n,x,y,s){for(let i=0;i<n;i++)EN.sh.push({x0:x+(Math.random()-.5
 function enShreds(dt){for(const q of EN.sh){q.t+=dt;if(q.t<0)continue;const T=q.home?.7:.85,k=clamp((q.t-.22)/(T-.22),0,1),e=k*k*(3-2*k),x=q.x0+q.vx*Math.min(q.t,.5),y=q.y0+q.vy*Math.min(q.t,.5)-2.1*Math.min(q.t,.5)**2,tx=q.home?EN.bo.x:A.p.x-.5,ty=q.home?.8:.04;q.x=lerp(x,tx,e);q.y=Math.max(.03,lerp(y,ty,e));q.a+=q.va*dt*(1-e*.6);if(k>=1){q.out=1;if(!q.home){EN.own=Math.min(11,EN.own+1);snd('puff',.28,1.5,A.p.x)}}}EN.sh=EN.sh.filter(q=>!q.out)}
 /* ---- the boy is struck ---- */
 function enStruck(s_,W){const b=EN.bo;if(!b||!enFight()||s_.hit.has(b))return 0;const p=A.p,q=EN.B.p,r=(b.x-p.x)*p.face,R=.3+.17*b.s;if(r<-.45||r-R>W.reach||EV.y>1.5*b.s)return 0;if(q.roll&&q.roll.t<AQ.roll.inv+.1)return 0;
-  s_.hit.add(b);const st=b.stuck>0,big=b.s>1.9,hv=!!W.heavy,d=Math.round(W.d*(st&&hv?EQ.op:hv?1.9:EQ.sm));b.hp-=d;b.hitT=EN.t;b.fl=.12;b.flR=EV.t;
+  s_.hit.add(b);const st=b.stuck>0,big=b.s>1.9,hv=!!W.heavy,d=Math.round(W.d*(st&&hv?EQ.op:hv?1.9:big&&!st?EQ.smB:EQ.sm));/* (the bigger he is the less a quick blow does to him) */b.hp-=d;b.hitT=EN.t;b.fl=.12;b.flR=EV.t;
   const want=Math.min(10,Math.round(11*(1-Math.max(0,b.hp)/EQ.hp))),n=Math.max(0,want-b.n);b.n+=n;if(n)enShred(n,b.x,(.75+.2*Math.random())*Math.min(b.s,2),Math.min(2.4,b.s));
   for(let i=0;i<(hv&&st?16:7);i++)A.parts.push({x:b.x-p.face*.2,y:.5+rand(0,.5)*Math.min(2,b.s),vx:rand(-.6,2.6)*p.face,vy:rand(.3,2.6),t:rand(0,.12),c:i%3?INKS:'#5a2a52',r:rand(.03,.075)});
   A.stop=Math.max(A.stop,st&&hv?.16:W.big||hv?.09:.05);A.shake=Math.max(A.shake,st&&hv?9:W.big||hv?5:2);snd(hv||W.big?'hitH':'hit',1,1.15,b.x);if(st&&hv)snd('boom',.4,1.2,b.x);
@@ -142,7 +142,7 @@ function enThink(dt){const b=EN.bo,q=EN.B.p,I=EN.B.in,p=A.p,d=b.x-p.x,ad=Math.ab
   // the glow: it comes out of the hollow over the ground, and when it reaches him he shoots up
   EN.gt=(EN.gt||0)+dt;
   if(EN.gm==='big'){EN.glow=Math.min(1,EN.glow+dt*1.5);if(b.md!=='tree'){if(!q.sw&&!q.roll&&!q.hurt&&EN.gt>EQ.warn){b.md='tree';b.mt=0;b.k=0;b.nb=Math.min(2,1+(EN.gn>1?1:0))}}}
-  else{EN.glow=Math.max(0,EN.glow-dt*1.3);if(EN.gt>(EN.gn?EQ.calm*(.58+.42*b.hp/EQ.hp):5.5)&&b.md!=='three'&&!q.sw){EN.gm='big';EN.gt=0;EN.gn=(EN.gn||0)+1;snd('fire',.5,.7,HX);snd('chg',.5,.6,b.x)}}
+  else{EN.glow=Math.max(0,EN.glow-dt*1.3);if(EN.gt>(EN.gn?EQ.calm*(EQ.cm+(1-EQ.cm)*b.hp/EQ.hp):5.5)&&b.md!=='three'&&!q.sw){EN.gm='big';EN.gt=0;EN.gn=(EN.gn||0)+1;snd('fire',.5,.7,HX);snd('chg',.5,.6,b.x)}}
   if(b.md==='tree'){// as tall as the roof: he lifts it slowly, it falls like a tree, and its point is stuck
     if(b.k===0){face();if(b.mt>.35&&b.s>enMax()*.85){b.k=1;b.mt=0;q.ch={t:0,q0:QR};snd('swL',.8,.45,b.x)}}
     else if(b.k===1){I.st=1;I.stT=-9;if(b.mt<EQ.lift*.7)face();if(q.ch)q.ch.t=Math.min(EN.B.W.hv.ch*.99,b.mt/EQ.lift*EN.B.W.hv.ch);if(b.mt-dt<EQ.lift-.3&&b.mt>=EQ.lift-.3){b.gl=EN.t;snd('tic',1,.7,b.x)}if(b.mt>=EQ.lift){const B=EN.B;q.ch=null;q.sw={i:9,W:B.W.hv,t:0,q0:QR,w0:1,k:1,hit:new Set(),g:0};b.k=2;b.mt=0;snd('swH',1,.6,b.x)}}
@@ -192,7 +192,7 @@ function enScene(dt){const p=A.p,I=A.in;let b=EN.bo;const P=EN.pip,f=EN.fast&&['
   case 'wind':enWind(dt);if(p.x>=SX-.55){p.x=SX-.55;EN.gust=0;EN.wd=0;EN.tr=0;enGo('brink');EN.fl=1;snd('fireL',.9,1,HX)}break;
   case 'brink':// the place from which he has always jumped back. He only goes on when one goes on
     EN.gust=.12;p.vx=0;p.mv=false;p.x=SX-.55-.06*Math.sin(Math.PI*enT(0,.3))+.16*clamp(EN.tr/EQ.trem,0,1);if(I.R&&!EN.br)EN.tr+=dt;else EN.tr=Math.max(0,EN.tr-dt*2);if(EN.tr>EQ.trem){EN.cap=EN.t;snd('rustle',.5,.8,p.x);enGo('heavy')}if(I.L){enGo('wind');p.x=SX-.9;EN.wd=0}break;
-  case 'heavy':EN.gust=.15;if(u<.5){p.vx=0;p.mv=false}if(p.x>=PX-.72){p.x=PX-.72;enGo('hand')}break;
+  case 'heavy':EN.gust=.15;if(u<.5){p.vx=0;p.mv=false}if(p.x>=PX-.62){p.x=PX-.62;enGo('hand')}break;
   case 'hand':P.in=1;EN.gust=.16+.35*enT(1.1,2.2);EN.wg=enT(1,1.5);p.face=1;if(enAt(.75,dt)){snd('tic',.9,1.5,PX);P.pk=EN.t}if(enAt(1.05,dt)){snd('chg',.8,.5,HX);b.x1=b.x}if(u>1.3&&b.x1!==undefined)b.x=b.x1+.45*enE(1.3,1.8);if(enAt(1.6,dt))shSay('en6',"This time I'm staying.",1.25);if(u>2)enGo('past');break;
   case 'past':EN.gust=.5+.12*Math.sin(EN.t*5);if(p.x>=PX+1.05){p.x=PX+1.05;p.vx=0;EN.hd=0;EN.hv=0;EN.in_=0;EN.rm=1;enGo('stand')}break;
   case 'stand':{// the player holds on, and nothing else
@@ -202,7 +202,7 @@ function enScene(dt){const p=A.p,I=A.in;let b=EN.bo;const P=EN.pip,f=EN.fast&&['
     if(EN.hd>1.2&&b.po!=='gone'){if(!EN.in_){snd('flap',.5,.6,b.x);b.s0=b.s;b.x0=b.x}EN.in_+=dt*(h?1:.3);const k=EN.in_;b.po='bend';b.bk=ease(clamp(k/.9,0,1));b.s=lerp(b.s0,.9,ease(clamp(k/1.5,0,1)));b.x=lerp(b.x0,p.x-.25,ease(clamp(k/1.5,0,1)));b.ly=ease(clamp((k-1.35)/.75,0,1));if(k>2.1){b.po='gone';EN.whole=.001;snd('perf',.5,.7,p.x)}}
     if(EN.whole>0&&h)EN.whole=Math.min(1,EN.whole+dt/(EQ.hold-3.45));/* (one hole after the other, the last one as the white runs out) */EN.dark=Math.max(EN.dark,lerp(.62,1,clamp((EN.hd-2.5)/(EQ.hold-2.5),0,1)));if(h&&Math.random()<dt*9)enCoals(1);if(EN.hd>=EQ.hold)enGo('calm');break}
   case 'calm':EN.gust=Math.max(0,EN.gust-dt*.9);EN.crack=Math.max(0,EN.crack-dt*.45);EN.dark=1;EN.whole=1;EN.wg=0;EN.pc=0;if(u>.9)EN.br=0;if(enAt(1.75,dt)){/* he takes his pickaxe out of the ground again */p.face=1;EN.dg=0;EN.rm=EN.bz=EN.bl=1;const W=Object.assign({},A.W.hv,{wu:.12,act:.07,rec:.34});p.sw={i:9,W,t:W.wu+W.act,q0:QR,k:1,hit:new Set([b]),g:0,brc:1}}if(enAt(2.05,dt)){EN.rm=0;snd('slip',.5,1,p.x)}if(u>2.5)p.face=-1;if(EN.pk&&u>.7){if(EN.pk.o===undefined){EN.pk.o=0;snd('slip',.6,.8,WTP[0])}EN.pk.o+=dt;if(EN.pk.o>.8&&!EN.pk.dn){EN.pk.dn=1;snd('flap',.5,.7,p.x);snd('perf',.35,.8,p.x)}if(EN.pk.o>.9)EN.pk=null}if(u>3.4){EN.br=0;I.st=0;enGo('quiet')}break;
-  case 'quiet':P.in=Math.max(0,1-enT(1.6,2.2));P.ey=enT(2.4,2.7);P.f=p.x>PX?1:-1;if(u>3.4&&Math.abs(p.x-PX)<2.6&&EV.g===0){enGo('ask')}break;
+  case 'quiet':P.in=Math.max(0,1-enT(1.6,2.2));P.ey=enT(2.4,2.7);P.f=p.x>PX?1:-1;if(u>3.4&&Math.abs(p.x-PX)<2.6&&EV.g===0){enGo('ask')}else if(u>9){/* he has walked away: she calls him */EN.u=4;enThree()}break;
   case 'ask':P.f=p.x>PX?1:-1;P.ey=1;if(enAt(.4,dt))enThree();P.hd=.16*enE(1.6,1.9);if(u>1.7||EN.as)EN.ask=EN.as=1;if(u>6.5)EN.u=.35;break;
   case 'four':if(enAt(1.7,dt))shSay('en7',"There you are.",1.8);if(enAt(.25,dt)){snd('pip4',.6,1,p.x);enNote(p.x+p.face*.4,1.15,3,0);P.hd=0}if(enAt(.25,dt))for(let i=0;i<5;i++)A.parts.push({x:p.x+p.face*.4,y:1,vx:rand(-.3,.9)*p.face,vy:rand(.3,1.2),t:rand(0,.1),c:'#fff0c0',e:rand(.02,.04)});if(u>1.1){P.fl=clamp((u-1.1)/3.6,0,1);if(enAt(1.1,dt)||enAt(2,dt)||enAt(3,dt))snd('tweet',.6,1.1,p.x);if(P.fl>=1){P.cap=1;P.fl=0;enGo('done')}}break;
   case 'done':/* now and then she asks again, and now he has the answer */if(u>9){EN.ag=(EN.ag??0)-dt;if(EN.ag<=0&&!p.sw&&!p.roll&&EV.g===0){EN.ag=32;snd('pip',.32,1,p.x);P.sT=EN.t;for(let i=0;i<3;i++)enNote(p.x+p.face*.1-.3,1.75,i,i*.3);EN.an=1.75}if(EN.an>0&&(EN.an-=dt)<=0&&!A.end){snd('pip4',.34,1,p.x);enNote(p.x+p.face*.45,1.1,3,0);EN.wh=EN.t}}break}
@@ -266,14 +266,14 @@ const enRag=(q,r)=>{const n=8,a=[];for(let i=0;i<n;i++){const t=i/n*TAU,w=r*(.72
 /* a torn place: long and short teeth, never round */
 /* (a tear runs along the cloth: a few long edges, here and there a notch or a corner that sticks out; spikes all round would be a star) */const enTorn=(q,r)=>{let z=q*7919+13;const R=()=>(z=(z*16807+7)%2147483647)/2147483647;R();R();const n=9,a=[];for(let i=0;i<n;i++){const t=(i+.55*(R()-.5))/n*TAU,e=R(),w=r*(e<.2?.58:e>.82?1.42:.82+.34*R());a.push(Math.cos(t)*w,Math.sin(t)*w)}return OPL(a,1)};
 function enPose(b){const t=EN.t,o={tool:null,pack:EN.pk?null:'pick',mw:b.mv?1:0,mv:!!b.mv,fr:b.fr||0};
-  if(b.po==='spread'){const w=.03*Math.sin(t*2.1);o.hands=[[-.76,-.8+w],[.78,-.78-w]];o.lean=-.04;if(EN.st==='stand'||EN.st==='past')o.hd=.1}
+  if(b.po==='spread'){const w=.03*Math.sin(t*2.1);o.hands=[[-.6,-.7+w],[.64,-.71-w]];/* (no further: an arm has one length, and its sleeve has to begin in the coat) */o.lean=-.04;if(EN.st==='stand'||EN.st==='past')o.hd=.1}
   else if(b.po==='walk')o.hands=null;
   else if(b.po==='run'){o.hands=[[-.5,-.72],[.62,-.74]];o.lean=.12}
-  else if(b.po==='hop'){const w=.03*Math.sin(t*26);o.hands=[[-.5,-.62+w],[.56,-.98-w]];o.lean=-.16;o.hd=-.12;o.mw=.6;o.mv=true;o.fr=t*16}
-  else if(b.po==='guard'){const k=enE(2.95,3.3);o.hands=[[lerp(-.34,-.74,k),lerp(-.2,-.8,k)],[lerp(.41,.76,k),lerp(-.19,-.8,k)]];o.lean=-.04*k}
-  else if(b.po==='out'){const u=EN.u,k=enE(1.05,1.3)*(1-enE(2.2,2.45)),j=.1*Math.max(0,Math.sin((u-1.3)*13))*(u<1.95?1:0);o.hands=[[-.34,-.2],[lerp(.41,.84+j,k),lerp(-.19,-.72,k)]];o.hd=.1*Math.sin((u-1)*15)*(u>1&&u<1.5?1:0);o.lean=.07*k}
+  else if(b.po==='hop'){const w=.03*Math.sin(t*26);o.hands=[[-.5,-.62+w],[.51,-.85-w]];o.lean=-.16;o.hd=-.12;o.mw=.6;o.mv=true;o.fr=t*16}
+  else if(b.po==='guard'){const k=enE(2.95,3.3);o.hands=[[lerp(-.34,-.6,k),lerp(-.2,-.7,k)],[lerp(.41,.64,k),lerp(-.19,-.71,k)]];o.lean=-.04*k}
+  else if(b.po==='out'){const u=EN.u,k=enE(1.05,1.3)*(1-enE(2.2,2.45)),j=.05*Math.max(0,Math.sin((u-1.3)*13))*(u<1.95?1:0);o.hands=[[-.34,-.2],[lerp(.41,.7+j,k),lerp(-.19,-.64,k)]];o.hd=.1*Math.sin((u-1)*15)*(u>1&&u<1.5?1:0);o.lean=.07*k}
   else if(b.po==='ready'){const k=enE(3.7,4.1);o.pack=k<.5?'pick':null;if(k>=.5){o.tool='pick';o.q=QR}}
-  else if(b.po==='bend'){const k=b.bk||0;o.hands=[[lerp(-.76,-.36,k),lerp(-.8,-.16,k)],[lerp(.78,.52,k),lerp(-.78,-.1,k)]];o.lean=.34*k*(1-(b.ly||0));o.kn=.9*k*(1-(b.ly||0));o.hd=.2*k}
+  else if(b.po==='bend'){const k=b.bk||0;o.hands=[[lerp(-.6,-.36,k),lerp(-.7,-.16,k)],[lerp(.64,.52,k),lerp(-.71,-.1,k)]];o.lean=.34*k*(1-(b.ly||0));o.kn=.9*k*(1-(b.ly||0));o.hd=.2*k}
   if(b.po==='off'||EN.st==='knock'){const k=1-enE(.5,1.2);o.pack=null;o.hands=[[-.6,-.5-.4*k],[.66,-.5-.5*k]];o.lean=-.3*k;o.hd=-.1}
   return o}
 function enBoyPaint(t){const b=EN.bo;EN.bd=0;if(!b||b.po==='gone')return;const X=(b.x-camX)*U;if(X<-4*U*b.s||X>SW+4*U*b.s)return;
@@ -313,7 +313,7 @@ function enGiant(x,y,z,w,h,eye){const P=EN.pip,b=EN.bigK||0,a=(1-b)*(P.fl>0||P.c
 const gc=document.createElement('canvas'),gx=gc.getContext('2d');
 function enGiants(b){const P=EN.pip,p=A.p,t=EN.t,low=SH*EV.z<520,tp=.95,/* on a low screen he stands behind the hills: one sees him from the belly up */S=low?(GY/U-.75-tp)*1.4/1.87:Math.min((GY/U-(SH>SW?2.45:1.5))/1.87,SH>SW?3.4:2.5),cx=SW*(SH>SW?.33:.36),gy=low?(tp+1.87*S)*U:GY+(EV.cy*.2-(SH>SW?.75:.4))*U,top=Math.max(0,gy-2.7*S*U),k=dpr*EV.z*.55,W=Math.ceil(SW*k),H=Math.ceil((gy+.25*S*U-top)*k);if(H<4)return;if(gc.width!==W||gc.height<H){gc.width=W;gc.height=H}
   gx.setTransform(1,0,0,1,0,0);gx.globalCompositeOperation='source-over';gx.globalAlpha=1;gx.clearRect(0,0,W,gc.height);const g0=g,c0=camX,y0=GY,n0=EV.nos,X=cx,Y=gy-top;
-  if(b>.01){gx.setTransform(k*S,0,0,k*S,X*k,Y*k);g=gx;camX=p.x;GY=-.1*U;EN.dr=2;EV.nos=1;const pr=A.parts;try{aMinerAt(t)}finally{g=g0;camX=c0;GY=y0;EN.dr=0;EV.nos=n0}
+  if(b>.01){gx.setTransform(k*S,0,0,k*S,X*k,Y*k);g=gx;camX=p.x;GY=-.1*U;EN.dr=2;EV.nos=1;const pr=A.parts;try{enMan(t)}finally{g=g0;camX=c0;GY=y0;EN.dr=0;EV.nos=n0}
     const w_=EN.whole||0;if(w_<1){gx.setTransform(k*S*U,0,0,k*S*U,X*k,Y*k);gx.globalCompositeOperation='destination-out';for(let i=0;i<8;i++){const w=1-ease(clamp(w_*8-[3,6,1,4,7,2,5,0][i],0,1));if(w<.02)continue;const [x,y,z,l,a]=HOL[i];gx.save();gx.translate(-x*p.face,y*.93+.04);gx.rotate(a);gx.scale(l,1);gx.fill(enTorn(i+21,z*.95*w*(1+.05*Math.sin(t*3+i))));gx.restore()}gx.globalCompositeOperation='source-over'}}
   if(P.fl>0){const u=P.fl,a=u*TAU*1.6-.9,f=Math.cos(a)>0?1:-1,e=ease(clamp((u-.84)/.16,0,1)),bx=lerp(X+SW*.36*Math.sin(a),X,e),by=lerp(Y-(1.55+.42*Math.cos(a*1.7))*S*U*1.02,Y-1.3*S*U,e);gx.setTransform(k,0,0,k,0,0);g=gx;gx.globalAlpha=Math.min(1,u*9);try{pipArt(bx,by,S*U*.66*lerp(1.15,.92,e),f,{w:Math.sin(t*15)})}finally{g=g0;gx.globalAlpha=1}}
   if(P.cap&&P.up>.02){gx.setTransform(k,0,0,k,0,0);g=gx;try{pipArt(X,Y-(1.2+EV.y*.9+.3*ease(P.up))*S*U,S*U*.6,p.face,{w:Math.sin(t*15)})}finally{g=g0}}
@@ -353,8 +353,12 @@ function enTea(t){const x=(TEA-camX)*U,y=GY+(EV.cy+.015)*U;if(x<-U||x>SW+U)retur
   lit(x-.24*U,my,.4,.3,.34,.08,()=>tf(x-.25*U,my-.005*U,U*.62,()=>{const bt=(y,h,c)=>cel(SP([-.33,y,-.34,y-h*.7,-.26,y-h,.02,y-h*1.06,.12,y-h*.82,.17,y-h*.98,.2,y-h*.3,.27,y-h*.25,.25,y]),c,{sd:.03,lw:.9});bt(0,.11,'#c89458');fl(PL([-.37,-.1,-.36,-.155,.14,-.15,.17,-.1,.1,-.07,-.05,-.1,-.16,-.055,-.26,-.1],1),'#f0bc4a');stk(OPL([-.37,-.1,-.36,-.155,.14,-.15,.17,-.1,.1,-.07,-.05,-.1,-.16,-.055,-.26,-.1],1),.8);bt(-.145,.15,'#d8a568')}));
   // it still steams: two thin threads that climb, lean away from the heat and come apart
   g.save();g.lineCap='round';for(let j=0;j<2;j++){const k=((t/2.9+j*.5)%1),a=.42*Math.min(1,k*5)*(1-k),h=.12+.55*k,x0=x+(.07+.06*j)*U;g.globalAlpha=a;g.strokeStyle='#f7e6cf';g.lineWidth=(.022+.03*k)*U;g.beginPath();g.moveTo(x0-.06*k*U,my-(.2+.3*k)*U);g.quadraticCurveTo(x0+(.07-.1*k)*U,my-(.2+.3*k+h*.5)*U,x0-(.05+.16*k)*U,my-(.2+.3*k+h)*U);g.stroke()}g.restore()}
+/* with his pickaxe in the ground he has both hands free: the fight's painter always gives him his tool, so he gets a weapon without one */
+const enMan=t=>{const W=A.W;if(EN.dg&&!A.p.sw)A.W=Object.create(W,{tool:{value:null}});try{aMinerAt(t)}finally{A.W=W}};
+/* the earth round a point that is stuck in it */
+function enHole(x){const X=(x-camX)*U,y=GY+(EV.cy+.1)*U;tf(X,y,U,()=>{const P=SP([-.2,.05,-.17,-.03,-.09,-.055,-.02,-.02,.06,-.06,.15,-.035,.2,.04,.1,.07,-.1,.072],1);fl(P,'#a94a38');stk(P,.8)})}
 // his pickaxe in the ground behind his heels, just as it went in
-function enDug(){if(!EN.dg)return;const x=(EN.dg+.3-camX)*U,y=GY+(EV.cy-.36)*U;lit(x,y,.3,.5,1.2,.6,()=>tf(x,y,U*1.27,()=>pickaxe(.56),.16))}
+function enDug(){if(!EN.dg)return;const x=(EN.dg+.3-camX)*U,y=GY+(EV.cy-.36)*U;lit(x,y,.3,.5,1.2,.6,()=>tf(x,y,U*1.27,()=>pickaxe(.56),.16));enHole(EN.dg+.98)}
 function enThings(t){enTea(t);const X=x=>(x-camX)*U,gy=GY+(EV.cy+.045)*U,P=EN.pip,b=EN.bo;if(b&&b.x>PX-.3)enBoyDraw(['away','see','pff','go','flame'].includes(EN.st)?.5:.82);enDug();if(X(PX)>SW+2*U)return;const x=X(PX),sk=P.sk!==undefined&&EN.t-P.sk<.35?Math.sin((EN.t-P.sk)*48)*.05*(1-(EN.t-P.sk)/.35):0,
   sh=Math.max(EN.whole,(EN.st==='stand'?.35:0))*(A.p.x>PX+.2&&EN.st!=='done'?1:0);P.sh=(P.sh||0)+(sh-(P.sh||0))*.08;
   g.save();g.translate(x,gy);g.rotate(sk);g.translate(-x,-gy);{const w=1.2*U,h=1.9*U;g.drawImage(IM.stump,x-w/2,gy-1.5*U,w,h)}
@@ -386,8 +390,8 @@ function enMe(o){const p=A.p,u=EN.u,P=EN.pip,t=EN.t,G=Math.min(1.2,EN.gust);
   case 'brink':{const k=clamp(EN.tr/EQ.trem,0,1),j=.016*Math.sin(t*43);o.lean=-.1*(1-k)+j;o.hd=-.06+j;o.st=k>.5?'squint':'wide';o.wr=1-k;const h=ease(clamp((k-.35)/.5,0,1));if(h>0){o.thr=[lerp(.41,.33,h),lerp(-.19,-1.0,h),0,0,0,0];o.cp=[.03*h,.07*h,.1*h]}break}
   case 'heavy':case 'hand':case 'past':case 'stand':case 'calm':{const k=EN.st==='calm'?1-enE(2.75,3.1):1;o.cp=[.03*k,.07*k,.1*k];if(EN.st==='heavy'){o.lean=.2;if(u<.45){const h=1-enE(.05,.4);o.thr=[lerp(.41,.33,h),lerp(-.19,-1,h),0,0,0,0]}}
     if(EN.st==='past')o.lean=.16;
-    if(EN.st==='hand'){const a=enE(.25,.65)*(1-enE(.78,.9));if(a>.01)o.thr=[lerp(.41,.74,a),lerp(-.19,-.98,a),.1*a,.04,.05,-.03];o.st=u>.76&&u<1.05?'squint':u>1.1&&u<1.55?'wide':'open';o.hd=u>1.1&&u<1.55?-.13:-.05;o.lk=u>1.1&&u<1.55?[.95,-.9]:[.9,-.35]}
-    /* he spreads his arms, just as the boy has done all this time: as long as one holds on he keeps them up */if(EN.dg){const h=EN.st==='calm'?1-enE(.5,1.2):ease(EN.hv||0),j=.018*Math.min(1,G)*(Math.sin(t*37)+.6*Math.sin(t*53));o.tool=null;o.pack=null;/* (it stands in the ground behind him, and his back leans on it) */o.hands=[[lerp(-.34,-.7,h)+j,lerp(-.2,-1.02,h)],[lerp(.4,.66,h)+j,lerp(-.19,-1.06,h)]];o.lean=(h?-.05:.2)*1+(1-h)*.1*Math.min(1,G)+j*.6;o.kn=.1*(1-h)+.05*Math.min(1,G);o.st='squint';o.lk=[.9,.1]}
+    if(EN.st==='hand'){const a=enE(.25,.65)*(1-enE(.78,.9));if(a>.01)o.thr=[lerp(.41,.6,a),lerp(-.19,-.9,a),.1*a,.04,.05,-.03];o.st=u>.76&&u<1.05?'squint':u>1.1&&u<1.55?'wide':'open';o.hd=u>1.1&&u<1.55?-.13:-.05;o.lk=u>1.1&&u<1.55?[.95,-.9]:[.9,-.35]}
+    /* he spreads his arms, just as the boy has done all this time: as long as one holds on he keeps them up */if(EN.dg){const h=EN.st==='calm'?1-enE(.5,1.2):ease(EN.hv||0),j=.018*Math.min(1,G)*(Math.sin(t*37)+.6*Math.sin(t*53));o.tool=null;o.pack=null;/* (it stands in the ground behind him, and his back leans on it) */o.hands=[[lerp(-.34,-.6,h)+j,lerp(-.2,-.84,h)],[lerp(.4,.59,h)+j,lerp(-.19,-.83,h)]];o.lean=(h?-.05:.2)*1+(1-h)*.1*Math.min(1,G)+j*.6;o.kn=.1*(1-h)+.05*Math.min(1,G);o.st='squint';o.lk=[.9,.1]}
     if(EN.st==='calm'&&!EN.dg){const h=enE(2.6,2.85)*(1-enE(3.1,3.35));if(h>0)o.thr=[lerp(.41,.26+.1*Math.sin(u*9),h),lerp(-.19,-.94,h),0,0,0,-.05*h]}break}
   case 'ask':o.lk=[.9,-.2];o.hd=-.04;break;
   case 'four':{const k=enT(.1,.3)*(1-enT(1.3,1.6));o.mo=.4*k;o.hd=-.13*k;o.st=u>1.6?'happy':'open';o.lk=[.6,-.8];break}
@@ -646,7 +650,7 @@ function evPaint(){const e=EV.e,[sX,sY,sR]=sunAt(),t=EV.t,hz=GY+(EV.cy-1.1)*U;g.
   for(const z of HS)if(z.k!=='pole'&&!z.gone)thing(z.k,z.x+(z.jolt>0?.03*Math.sin(z.jolt*70)*z.jolt/.25:0));boards();if(EN.near>0){enThings(t);enFront(t)}if(EV.dv.length){g.save();g.translate(0,EV.cy*U);dustDraw(EV.dv,'#c98a6c');g.restore()}shStand();lamps(0);
   for(const b of BD){const X=(b.x-camX)*U;if(X<-U||X>SW+U)continue;const fl_=b.st==='fly';bird(X,GY+(EV.cy-b.y-(b.hp>0?.1*Math.sin(Math.PI*b.hp/.2):0))*U,U*.62*b.s,b.f,{w:fl_?Math.sin(b.fl*1):null,k:b.k,hd:fl_?0:clamp((EV.y+.6-b.y)*-.14,-.2,.42)})}
   if(EV.du.length){g.save();g.translate(0,EV.cy*U);dustDraw(EV.du,'#c98a6c');g.restore()}
-  {const p=A.p,px=(p.x-camX)*U,gy=GY;EV.nos=1;EV.up=(EV.up||0)+((EV.g===null&&!p.roll?.08:0)-(EV.up||0))*.3;const Y=EV.cy-EV.y-EV.up-(EN.hop||0)*.28;lit(px,gy+Y*U,1.5,1.9,1.5,.35,()=>{g.translate(0,Y*U);const k=(EV.prs||0)>.55?1:ease((EV.prs||0)/.55);if(k>0){g.translate(px,GY+.1*U);g.scale(1+.06*k,1-.12*k);g.translate(-px,-GY-.1*U)}aMinerAt(t)},0,a=>{for(const S of SS)if(shOver(S)){S.oa=a;shDraw(S);S.oa=undefined}});EV.nos=0;if(EN.own||EN.whole)enSil(1.5,1.9,1.5,.35)}
+  {const p=A.p,px=(p.x-camX)*U,gy=GY;EV.nos=1;EV.up=(EV.up||0)+((EV.g===null&&!p.roll?.08:0)-(EV.up||0))*.3;const Y=EV.cy-EV.y-EV.up-(EN.hop||0)*.28;lit(px,gy+Y*U,1.5,1.9,1.5,.35,()=>{g.translate(0,Y*U);const k=(EV.prs||0)>.55?1:ease((EV.prs||0)/.55);if(k>0){g.translate(px,GY+.1*U);g.scale(1+.06*k,1-.12*k);g.translate(-px,-GY-.1*U)}enMan(t)},0,a=>{for(const S of SS)if(shOver(S)){S.oa=a;shDraw(S);S.oa=undefined}});EV.nos=0;if(EN.own||EN.whole)enSil(1.5,1.9,1.5,.35)}
   shSpots();scraps();lamps(1);if(A.parts.length)aPartsIn();shPops();
   /* (its crest lies behind the lowest buttons, on every screen) */tile(IM.near,22,1.25,6,-((SH-GY)/U-(SH>SW?1.75:.85))+.95);{const y=SH-((SH>SW?1.75:.85)-1.6)*U;if(y<SH){g.fillStyle='#22102a';g.fillRect(0,y,SW,SH-y)}}
   tile(IM.roof,20,.72,0,(GY/U)+EV.cy*.5+.35);
