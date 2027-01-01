@@ -3551,7 +3551,7 @@ function moleTap(wx,above){const s=moleNow(),x=wx-MBX,[sx]=MSP[s.sp],now=TI.now(
   petA('mole');snd('mole');TI.ml={sp:moleSpot('b'),t0:now,n:0};return true}
 /* ---------- the mole talks: what she means is acted out, never written ---------- */
 // her pose. Every number is 0 (or what stands here) as long as she only leans on the edge of her hole. ym: how much of the snout's direction is the miner, yw: what comes to that · tr she trembles · cr she holds a carrot · dg she digs, so that soil flies · ou her candle is out · st steam rises round her; zz the slow breath of sleep · ct the carrot stands upright, cd she holds it lower, ca its tip is at her mouth · un her head is down behind the edge, too; the rest as in drawMole
-const MOB={up:0,bx:0,ln:0,sq:0,yw:0,ym:1,pt:.05,rl:0,nl:0,fy:0,el:1,hp:0,sm:0,zz:0,ct:0,cd:0,ca:0,mo:0,wk:0,hs:0,hh:0,hr:0,gl:0,tr:0,cr:0,dg:0,ou:0,st:0,un:0};
+const MOB={up:0,bx:0,ln:0,sq:0,yw:0,ym:1,pt:.05,rl:0,nl:0,fy:0,el:1,hp:0,sm:0,zz:0,ct:0,cd:0,ca:0,mo:0,wk:0,hs:0,hh:0,hr:0,gl:0,tr:0,cr:0,dg:0,ou:0,st:0,un:0,bw:0,bo:0,by:0};
 // all of her. A.a: her two paws [x, y, turn, how far the claws spread, 1 when it is in front of her body and not over the edge]; y0: how deep she still is. in: what stands behind the edge, out: what reaches over it
 // Her head lies over the edge (there it has an outline; before her own body it has none) and over her hands, whatever she does: her nose is always to be seen. Only while she comes up or goes down it is behind the edge, and with the carrot in her arms her chin is behind that
 // what lies before the edge of her hole: the mound with its own line
@@ -3591,6 +3591,7 @@ function moleStage(s,o,pk,mid){const tk=s.tk,b=s.sp==='b',win=s.sp==='w',pp=mole
   if(win){moleWin(A,o,pk,tk);return}
   // the carrot she guards: across her chest, clasped from both sides
   if(A.cr>.5){const u=1-out;A.prop=y=>moleHug(A,y,tk.d||1,Math.max(A.ct,ease(clamp(u*2.2,0,1))),tk.bt)}
+  if(A.bw>.5)A.prop=y=>moleBowl(A,y,tk.k==='ful'?1:0);
   // the one in her mouth she drops behind the edge before she begins
   if(tk.cm&&!b&&tk.c<.17){o.car=1;A.yw*=.25}
   const x=b?MDN.bx:MDN.cx,M=moleAll(A,o,y0);
@@ -3620,6 +3621,8 @@ const MLG={sun:['Mrf… frimm! Frimm, frimm-grrf!','Frimm! Nurr ibbi! Frimm-grrf
   dig:['Mrf snrrf! Grubba-mub?','Snrrf, burbo. Grubba, grubba-mub? Mrf.','Mrf, burbo… nurr grubba-mub?','Snrrf, snrrf… burbo grubba-mub?','Burbo, burbo. Snrrf! Grubba-mub?'],
   // found three times running
   f1:['Mrf, mrf… burbo ibbi mimmu.','Mrf… ubba, ubba. Ibbi mimmu.'],f2:['Ibbi, ibbi, ibbi! Ubba, burbo!','Ubba, ubba! Burbo ibbi-ibbi!'],f3:['Ubba, burbo. Ibbi, ibbi-mub?','Burbo, burbo… ubba. Ibbi-mub?'],
+  // her soup: eating and warm in one word
+  emp:['Nomfummi-mub? Nurr, nurr… nomfummi. Burbo?'],ful:['Nomfummi! Ubba, ubba… fummimi.'],
   salute:['Ubba! Mimmu grubba!','Mimmu grubba! Ubba, ubba!']};
 // she never says a thing twice the same: she stutters, says a word again, or grumbles something beside it (no word longer than 15, so that her bubble finds room beside the miner)
 function moleLine(k){let s,i=0;do{s=pick(MLG[k]);const r=Math.random(),W=[...s.matchAll(/\b(frimm|grubb|mimmu|burbo|burrum|murrum|nurr|ubba|ibbi|urro)\w*\b-?/gi)].filter(q=>q.index===0||s[q.index-1]!=='-'),w=W.length?pick(W):null,v=w&&w[0].replace('-','');
@@ -3636,12 +3639,15 @@ function moleSyl(str,m,t){const sy=[],ch=[],wd=[];let s0=0;const t0=t,close=q=>{
       if(/grrf|^mrf|brrr/.test(l))y.g=1;if(/imi$/.test(l))y.p*=1.1;sy.push(y);for(let j=0;j<q.length;j++)ch.push(t+y.d*.72*j/q.length);t+=y.d});
     for(const c of z)ch.push(t);if(X){close(X[X.length-1]);t+={',':.12,'…':.32,'!':.24,'?':.3,'.':.28}[X[0]]||.1}}
   if(s0<sy.length)close('.');return {sy,ch,wd,e:sy.length?sy[sy.length-1].t+sy[sy.length-1].d:t0}}
+// her soup bowl, held in front of her from both sides. A.bo: how far she has tipped it over towards us (0 it stands, 1 one sees right into it), A.by: how she shakes it, fu: how full it is
+function moleBowl(A,y0,fu){const X=A.bx+A.ln*.1,Y=y0-.022-A.up*.5+A.by,Z=.66,all=new Path2D();tf(X,Y,Z,()=>{bowlArt(0,A.bo);if(fu>0){const e=new Path2D();e.ellipse(0,-.2+.02,.225,.058,0,0,TAU);fl(e,'#dba24a');g.save();g.clip(e);const h=new Path2D();h.ellipse(-.06,-.19,.1,.016,-.1,0,TAU);fl(h,'rgba(255,236,186,.75)');fl(CIR(.07,-.172,.02),'#f2e0c0');fl(CIR(-.1,-.168,.014),'#8fa44c');g.restore();stk(e,.5,'#8a5526')}});
+  all.ellipse(X,Y-.08,.16,.11,0,0,TAU);return all}
 /* What she means, acted out, each time with one simple thing an animal does. Each scene gives her poses for moleAt. In a pose N is the paw beside the miner and F the other one, M the paw on the side of the mine (the mine lies on the left of her house, always) and S the other;
    everything that turns to a side is written as if the miner stood on her right, and is mirrored when he stands on the left.
    T(word,n,else): when she begins that word (the n-th time); s when she begins to speak, e when she is done; m the mine's side */
 // a paw that is lifted off the edge (PWU), one behind it (PWI), one laid out wide (MWD), both hooked over the carrot from below (MCA); MDG: one hand's turn when she digs; MNO: she shakes her head
 const PWU=[.225,-.115,-.7,1,0],PWI=[.18,.17,-.5,1,1],MNO=t=>[[t-.05,.12,{ym:.2,yw:-.3}],[t+.08,.14,{yw:.45}],[t+.24,.14,{yw:-.2}],[t+.4,.16,{ym:1,yw:0}]],
-  MWD=[.285,-.016,-1.1,1.25,0],MCA={N:[.14,-.146,2.5,.8,1],F:[.132,-.118,2.42,.8,1]},MDG=.165;
+  MBW={N:[.168,-.12,2.05,.75,1],F:[.168,-.12,2.05,.75,1]},MWD=[.285,-.016,-1.1,1.25,0],MCA={N:[.14,-.146,2.5,.8,1],F:[.132,-.118,2.42,.8,1]},MDG=.165;
 const MSCN={
   // the light (it stands on the side of the mine): she points her nose at that thing up there, opens her eyes, and it blinds her: her head goes down and away from it. And because it won't go away she lets herself down until only the helmet lies on the hole, like a lid.
   // Then it goes up a little, and her nose looks out under it, to one side and to the other
@@ -3666,6 +3672,13 @@ const MSCN={
     K.push([s-.06,.24,A],[i-.06,.16,P],[i+.34,.2,{yw:-.8,pt:.03}]);if(h>=0)K.push([h-.05,.24,{el:0,hp:1,sm:1,yw:-.35,pt:.08}],[h+.62,.16,{...A,el:1,hp:0}]);
     if(n>=0&&n>s+.3)K.push([n-.02,.12,{yw:.1}],[n+.12,.13,{yw:-.4}],[n+.26,.13,{yw:.1}],[n+.42,.14,{yw:-.8}]);K.push([g-.12,.14,{tr:.5,...P,sq:.04}],[g+.3,.16,{tr:0,sq:0}],
       [w-.5,.26,{yw:-.86,pt:-.16,up:.075,mo:.75}],[w-.3,.24,{ca:.72,pt:-.1}],[w,.06,{pt:.06,mo:0,el:0,sm:1},3],[w+.08,.12,{pt:-.06}],[w+.2,.26,{ca:0,hp:1,yw:-.62}],...[0,1,2,3,4,5].flatMap(j=>[[w+.3+j*.2,.09,{mo:.32}],[w+.39+j*.2,.1,{mo:.04}]]),[w+1.0,.26,{yw:.3}],[w+1.1,.1,{el:1,hp:0}]);K.cr=w;return K},
+  // her evening soup (only in a game that began with the opening, docs/ON_PAPER.md M7): she comes up with the bowl in her paws and puts her nose into it: no smell of anything. She tips it over and shakes it: not a drop. And then she looks at his belt, for a long time
+  emp(T,s,e,{up,cm}){const a=T('nomf',0,s),n=T('nurr',0,a+.9),m=T('nomf',1,n+.8),b=T('burb',0,e-.3),K=up||cm?[[s-1.06,.12,{L:PWU,R:PWU,pt:.2}],[s-.94,.32,{up:-.44,ym:.3,L:PWI,R:PWI},3],[s-.56,.01,{bw:1,ym:0,yw:0,...MBW}],[s-.46,.4,{up:.1,pt:.05},2]]:[[-1,.01,{bw:1,ym:0,yw:0,...MBW}],[s-.32,.3,{up:.1}]];
+    K.push([a-.12,.26,{pt:.52,wk:.6,sm:-.4}],[a+.3,.09,{pt:.4}],[a+.4,.09,{pt:.53}],[a+.55,.09,{pt:.42}],[a+.66,.1,{pt:.52}],[n-.22,.26,{pt:.16,bo:.92,wk:0,up:.13}]);for(let j=0;j<3;j++)K.push([n+.1+j*.2,.09,{by:-.035,hh:.008}],[n+.19+j*.2,.09,{by:.008,hh:-.004}]);
+    K.push([m-.1,.28,{bo:0,by:0,hh:0,pt:.34,up:.08}],[b-.16,.32,{ym:1,pt:.2}],[b+.55,.3,{rl:.16}],[b+1.15,.1,{el:0}],[b+1.27,.1,{el:1}],[b+1.75,.32,{rl:0,pt:.24}]);K.gl=b+.2;return K},
+  // and when there is soup again: steam rises from it, she dips her nose in, and it does with her what it does with everybody
+  ful(T,s,e,{up,cm}){const a=T('nomf',0,s),u=T('ubba',0,a+.9),f=T('fumm',0,e-.3),K=up||cm?[[s-1.06,.12,{L:PWU,R:PWU,pt:.2}],[s-.94,.32,{up:-.44,ym:.3,L:PWI,R:PWI},3],[s-.56,.01,{bw:1,ym:0,yw:0,...MBW}],[s-.46,.4,{up:.1,pt:.05},2]]:[[-1,.01,{bw:1,ym:0,yw:0,...MBW}],[s-.32,.3,{up:.1}]];
+    K.push([a-.1,.24,{pt:-.06,wk:1,ym:.5}],[u-.3,.26,{pt:.5,el:0,ym:0,wk:0}],...[0,1,2].flatMap(j=>[[u+.02+j*.2,.09,{mo:.3}],[u+.11+j*.2,.1,{mo:.04}]]),[f-.16,.3,{pt:.0,hp:1,sm:1,ym:.8}],[f+.7,.8,{pt:.36,up:.0,ym:0,sq:.06}],[f+1.1,.3,{zz:1}]);return K},
   // you've been digging? She sniffs at him, then she digs herself, one hand after the other, all of her behind it, so that nobody can take it for anything else; stops, and her head goes to one side: well? And once more, for those who are slow
   dig(T,s,e){const a=T('snrrf',0,s),g=T('grubba',0,s+.5),q=T('mub',0,e-.2),K=[[s-.34,.3,{up:.04}],[a-.06,.2,{pt:-.25,wk:1,nl:.16,ln:.05}]],
       bout=(t0,n)=>{for(let j=0;j<n;j++){const A=[.17,-.12,-.3,1.15,0],B=[.305,.0,-1.45,1.35,0],l=j%2?1:-1,t=t0+j*MDG;K.push([t,MDG*.55,{N:j%2?A:B,F:j%2?B:A,ln:-.085*l,bx:-.035*l,rl:.07*l,up:-.005,sq:.085,pt:.1,...(j?{}:{ym:.6,nl:0,wk:0,dg:1})},3],[t+MDG*.55,MDG*.45,{up:.055,sq:.0,pt:-.02,hh:.012}])}K.push([t0+n*MDG+.02,.28,{N:0,F:0,pt:0,ym:1,dg:0,up:.06,sq:0,ln:-.03,bx:0,rl:.26,hh:.02},2])},n=Math.min(8,Math.max(6,Math.round((q-Math.min(g-.35,a+.75))/MDG)));
@@ -3680,20 +3693,20 @@ const MSCN={
   salute(T,s,e){const z=Math.max(s+.95,e+.3);return [[s-.34,.2,{up:-.02,sq:.07}],[s-.14,.2,{up:.075,sq:-.02,yw:.1,pt:-.2},2],[s+.08,.1,{hh:.07},1],[s+.18,.1,{hh:0},3],[z,.22,{pt:0,yw:0,up:.04,sq:0}]]}};
 
 // her mood: how slow, how high, how loud; how long she stays in the last pose; and how she goes under: in how many seconds, and 1 when she goes back to the edge first
-const MMD={sun:[1,1,1,3.1,.3],hole:[1,.98,1,1.6,.42,1],ore:[1,1.03,.95,1.25,.45,1],nap:[1.2,.92,.6,2.5,1.2],deep:[1.08,1,.9,2.5,1.2],nom:[1,.96,1,1.85,.5],dig:[1,1.04,1,2.15,.42,1],f1:[1.12,.95,.85,1.1,.45,1],f2:[.92,1.06,1,.85,.4,1],f3:[1.05,1,.9,1.35,.45,1],salute:[.95,1.05,1,.6,.35]},
+const MMD={sun:[1,1,1,3.1,.3],hole:[1,.98,1,1.6,.42,1],ore:[1,1.03,.95,1.25,.45,1],nap:[1.2,.92,.6,2.5,1.2],deep:[1.08,1,.9,2.5,1.2],nom:[1,.96,1,1.85,.5],dig:[1,1.04,1,2.15,.42,1],emp:[1.05,.98,.95,2.5,.5],ful:[1.08,1,.9,2.4,1.1],f1:[1.12,.95,.85,1.1,.45,1],f2:[.92,1.06,1,.85,.4,1],f3:[1.05,1,.9,1.35,.45,1],salute:[.95,1.05,1,.6,.35]},
   MBK={L:0,R:0,bx:0,ln:0,sq:0,yw:0,ym:1,pt:.03,nl:0,wk:0,hr:0,rl:0,el:1,hp:0},MSIDE=['bx','ln','yw','hr','rl'],MDEAL=['sun','hole','ore','nap','deep','nom','dig'];
 // a talk, or a gesture without a word (str ''): everything is settled as it begins. A gesture takes the time of her first line about it, and only what is no word is heard: a sniff, a yawn, a shiver, a hush. sp: where she is, up: she is out already, A: the pose she is in, cm: she still has the carrot in her mouth
-function moleTalk(k,str,sp,up,A,cm){const M=MMD[k],pc=A&&A.cr>.5,s0=up?(k==='nom'?cm?.94:.76:cm?.72:.36)+(pc?.24:0):.52,Y=moleSyl(str||MLG[k][0],M,s0),x=MBX+MSP[sp][0],d=P.x<x?-1:1,s=s0,T=(w,n,q)=>{const f=Y.wd.filter(v=>v.s.startsWith(w))[n];return f?f.t:q},
+function moleTalk(k,str,sp,up,A,cm){const M=MMD[k],pc=A&&(A.cr>.5||A.bw>.5),s0=up?(/^(emp|ful)$/.test(k)?1.16:k==='nom'?cm?.94:.76:cm?.72:.36)+(pc?.24:0):.52,Y=moleSyl(str||MLG[k][0],M,s0),x=MBX+MSP[sp][0],d=P.x<x?-1:1,s=s0,T=(w,n,q)=>{const f=Y.wd.filter(v=>v.s.startsWith(w))[n];return f?f.t:q},
     side=o=>{const r={};for(const c in o){const v=o[c],a='NF'.indexOf(c),b='MS'.indexOf(c);if(a>=0)r[(a<1)===(d>0)?'R':'L']=v;else if(b>=0)r[b?'R':'L']=v;else r[c]=MSIDE.includes(c)?v*d:v}return r},
-    e=Y.e,Q=MSCN[k](T,s,e,{m:-d,up,cm}),K=Q.map(([t,D,q,h])=>[t,D,side(q),h]),E=e+M[3];K.fk=Q.fk;K.cr=Q.cr;
+    e=Y.e,Q=MSCN[k](T,s,e,{m:-d,up,cm}),K=Q.map(([t,D,q,h])=>[t,D,side(q),h]),E=e+M[3];K.fk=Q.fk;K.cr=Q.cr;K.gl=Q.gl;
   if(!str){Y.ch=[];Y.sy=Y.sy.filter(y=>/^(u|waaa|snrrf|brrr|fff)$/.test(y.q))}
   // whatever she was doing she lets go of; a carrot, in her mouth or in her paws, she puts down behind the edge first
-  if(pc||cm&&k!=='nom')K.push([0,.2,{up:-.24,pt:.4}]);if(pc)K.push([.2,.01,{cr:0}]);if(A)K.push([pc?.22:0,.3,'0']);else if(cm&&k!=='nom')K.push([.22,.26,{up:.03,pt:0},2]);
+  if(pc||cm&&k!=='nom')K.push([0,.2,{up:-.24,pt:.4}]);if(pc)K.push([.2,.01,{cr:0,bw:0}]);if(A)K.push([pc?.22:0,.3,'0']);else if(cm&&k!=='nom')K.push([.22,.26,{up:.03,pt:0},2]);
   K.sort((a,b)=>a[0]-b[0]);const h=M[4]>.6?.6:.15,h0=K.reduce((v,q)=>q[2].up??v,0);
   // she goes back to the edge, takes a breath, and down she goes, in the mood she is in
   if(M[5])K.push([E-.62,.3,MBK]);K.push([E-h,h,{up:h0+.04}]);return {k,str,...Y,K,E,T:E,dv:M[4],c:0,i:0,d,sp,vol:M[2],A,cm,up:0}}
 // what she does breaks off: she comes back to her edge (or hugs her carrot), and not another sound
-function moleHush(tk){if(tk.mute)return;tk.mute=1;if(tk.a)tk.a.gain.setTargetAtTime(0,ac.currentTime,.025);const c=tk.c;tk.cu=tk.k==='nom'&&TI.mlA&&TI.mlA.cr>.5;tk.K=[...tk.K.filter(k=>k[0]<c),tk.cu?[c,.2,{el:0,pt:.25,tr:0,ln:0}]:[c,.28,'0']];tk.E=c;tk.T=c+(tk.cu?.2:.32);tk.dv=tk.cu?.3:0}
+function moleHush(tk){if(tk.mute)return;tk.mute=1;if(tk.a)tk.a.gain.setTargetAtTime(0,ac.currentTime,.025);const c=tk.c;tk.cu=!!TI.mlA&&(TI.mlA.cr>.5||TI.mlA.bw>.5);tk.K=[...tk.K.filter(k=>k[0]<c),tk.cu?[c,.2,{el:0,pt:.25,tr:0,ln:0}]:[c,.28,'0']];tk.E=c;tk.T=c+(tk.cu?.2:.32);tk.dv=tk.cu?.3:0}
 // her bubble holds as long as it is this talk she is at, and she is in the picture or comes into it: the miner stands beside her (the picture moves over, see LEAD) or walks towards her
 function moleHolds(mt){const m=TI.ml,q=TWHO.mole()[0]-P.x;return !!m&&(m.tk===mt||!!m.nx&&m.nx.tk===mt)&&(townSees('mole')||Math.abs(q)<VW/2+.8&&!(P.mv&&P.face*q<0))}
 // the miner is somewhere else: not another sound, and no old bubble waits for him
@@ -3701,6 +3714,7 @@ function moleQuiet(){const m=TI.ml;if(m&&m.tk)moleHush(m.tk);if(m&&m.nx)TI.ml=nu
 // one step of her own clock: it stands still while the miner's words hide hers. Every syllable sounds at the moment it is spoken
 function moleTick(tk){const n=TI.now(),gap=tk.l===undefined?0:n-tk.l;tk.l=n;if(gap>1.5&&TI.ml&&TI.ml.tk===tk){TI.ml=null;if(TSAY&&TSAY.mt===tk)TSAY=null;return}if(tk.str&&!tk.mute&&tk.c<tk.E&&SAY&&performance.now()<SAY.end+250)return;tk.c+=clamp(gap,0,.1);
   if(!tk.mute)while(tk.i<tk.sy.length&&tk.sy[tk.i].t<=tk.c+.012)moleVoice(tk.sy[tk.i++],tk);
+  if(!tk.mute&&!tk.gl&&tk.K.gl&&tk.c>=tk.K.gl){tk.gl=1;if(ldOn()){LDG=n_0();SUP.ms=n_0()}}
   if(!tk.mute&&!tk.bt&&tk.K.cr&&tk.c>=tk.K.cr){tk.bt=1;snd('munch',.45,1.12,MBX+MSP[tk.sp][0])}}
 // her voice: one recorded sound for every syllable she can say, in the order in which music-src/sfx/mole.py builds them. A sniff and a grumble have a few each, and never the same one comes twice running
 const MVO={};'mim mu bur bo grub ba bi mi rum ur ro frimm fum mur nom fa fi ib ub nurr fipp mrf mrf brrr mub grrf bu snrrf snrrf snrrf snrrf fff uwaaa hihi'.split(' ').forEach((q,i)=>(MVO[q]=MVO[q]||[]).push(i));
@@ -3717,7 +3731,7 @@ function moleAct(k,say){const s=moleNow(),now=TI.now();let rise=2.5;if(s.pk<.98)
   const D=q=>Math.abs(P.x-MBX-MSP[q][0]),up=s.pk>.6&&s.gg===undefined&&!moleHid(s.sp)&&D(s.sp)<VW/2+.8&&s.sp!=='w',dk=!up&&s.pk>.05,pn=dk&&s.sp==='w'&&s.pk>.6&&s.gg===undefined&&!moleHid('w')?.5:0,W=q=>Math.abs(D(q)-1.5)+(moleHid(q)?9:0),sp=up?s.sp:window.__hideP||W('b')<=W('c')?'b':'c',cm=up&&sp==='c'&&!(TI.ml&&TI.ml.nc),
     tk=moleTalk(k,say?moleLine(k):'',sp,up,!up||cm?null:TI.ml&&TI.ml.tk?TI.mlA:TI.mlI&&TI.mlI.sp===sp?TI.mlI:null,cm),q={sp,t0:up?now-.4*rise:dk?now+pn+.24:now,n:0,tk,nc:sp==='c'},o=dk&&TI.ml&&TI.ml.tk;if(o)moleHush(o);TI.ml=dk?{sp:s.sp,t0:now-.4*rise,n:0,nx:q,nt:now+pn,np:pn?1:Math.min(1,s.pk),tk0:pn?molePeer():o,nc:TI.ml&&TI.ml.nc}:q;if(!up&&!dk)snd('pop',.55);if(tk.str){if(SAY)SAY.end=Math.min(SAY.end,performance.now()-240);townSay('mole',tk.str,9);TSAY.mt=tk}return (dk?pn+.24:0)+tk.T+(tk.dv||.35)}
 // up and talking, wherever she is: she has seven thoughts and goes through all of them before one comes again. A quick second press doesn't cut her off before she has begun
-function moleSay(k){const o=TI.ml&&(TI.ml.nx||TI.ml).tk;if(!k&&o&&o.str&&!o.mute&&o.c<o.sy[0].t+1)return;const D=TI.mdk||(TI.mdk=[]);if(!k){if(!D.length)do D.splice(0,9,...MDEAL.slice().sort(()=>Math.random()-.5));while(D[0]===TI.mdl);k=TI.mdl=D.shift()}
+function moleSay(k){const o=TI.ml&&(TI.ml.nx||TI.ml).tk;if(!k&&o&&o.str&&!o.mute&&o.c<o.sy[0].t+1)return;const D=TI.mdk||(TI.mdk=[]);if(!k&&M.ldl&&(gnDone()?M.mbw!==2:ldOn()&&!M.mbw)){k=gnDone()?'ful':'emp';M.mbw=gnDone()?2:1;TI.mdl=k}if(!k){if(!D.length)do D.splice(0,9,...[...MDEAL,...(M.ldl?gnDone()?['ful']:ldOn()?['emp']:[]:[])].sort(()=>Math.random()-.5));while(D[0]===TI.mdl);k=TI.mdl=D.shift()}
   moleAct(k,1);if(!P.mv&&!window.__hideP)P.face=MBX+MSP[(TI.ml.nx||TI.ml).sp][0]>P.x?1:-1}
 function moleAnim(t){const s=moleNow(),pk=Math.max(0,s.pk),dx=P.x-MBX-MSP[s.sp][0],near=Math.abs(dx)<5&&!window.__hideP,tk=s.tk&&pk>0?s.tk:null,him=clamp(dx/1.6,-1,1),
     // she watches whoever is there, or the street: a while to one side, a while to the other
@@ -8684,7 +8698,7 @@ const SPT=.36,/* how the ladle on his belt swings, s seconds after it has swung 
   supUp=(o,k,B_=SUPB,W_=SUPW)=>{if(k<=0||!o.tool||o.tool==='dagger')return;o.work=0;if(k>=1){o.bp=B_.slice();return}const v=1-k,n=(a,b)=>ease(clamp((v-a)/(b-a),0,1)),W=(W_.w||(W_.w=toolWay([B_.slice(0,3),...OVER,CARRY.slice(0,3)],.64)))(ease(Math.min(1,v/.78))),f=n(0,.8),g=n(.06,.55),l=Math.sin(Math.PI*clamp((v-.7)/.3,0,1)),P=CARRY.map((x,i)=>i<3?W[i]:lerp(B_[i],x,f));
     P[13]=1;P[14]=g;P[4]=.34*Math.sin(Math.PI*g);P[5]=0;P[15]=lerp(lerp(0,.42,n(0,.3)),0,n(.62,1));P[7]-=.05*l;P[1]+=.022*l;P[2]-=4*l;o.bp=P};
 // the ladle slides back round his belt to where it always hangs
-function ldSlide(o){const S=SUP,n=n_0(),d=clamp(n-(S.lt||n),0,.1);S.lt=n;if(!M||!M.ldl||!(S.lf>0))return;if(P.mv||P.roll||TRP||scene!=='mine'||F&&F.D!==9)S.lf=Math.max(0,S.lf-d*2.6);o.ldf=S.lf}
+function ldSlide(o){const S=SUP,n=n_0(),d=clamp(n-(S.lt||n),0,.1);S.lt=n;/* in the street he pushes it round to the front for the mole with the empty bowl */if(scene==='town'&&ldOn()&&n-(S.ms??-99)<7.2&&!P.mv&&!P.roll){S.lf=Math.min(1,(S.lf||0)+d*2.6);o.ldf=S.lf;if(M.mbw===1&&n-S.ms>2.5){M.mbw=3;mSay('This ladle? It goes back to the cook. And then there\'s soup again!',4.4)}return}if(!M||!M.ldl||!(S.lf>0))return;if(P.mv||P.roll||TRP||scene!=='mine'||F&&F.D!==9)S.lf=Math.max(0,S.lf-d*2.6);o.ldf=S.lf}
 function supMan(o){ldSlide(o);if(!M||!M.ldl)return;
   // (floor 10) what lies there worries him: he looks it over, from the top of the heap down to the bowls; and once it has hopped, with wide eyes
   if(F&&LID.kn&&F.D===10&&!TRP){const t=LID.kn.t,Q=KNT,E=(a,b)=>ozE(t,a,b),dn=clamp((t-Q.bk)/.72,0,1),k=clamp((t-Q.up)/.42,0,1)*(1-dn),b=clamp((t-Q.hit+.13)/.13,0,1)**2*(1-E(Q.hit+.12,Q.bk+.02)),dk=E(Q.ck,Q.ck+.1)*(1-E(Q.ck+.45,Q.ck+.9));
