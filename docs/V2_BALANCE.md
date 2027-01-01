@@ -586,17 +586,16 @@ The differences are within the noise of 12 climbs, so the fights are as hard as 
 | without both Powers | 12 | 50 | 80 | 100 |
 | pickaxe and roll only | 0 | 2 | 20 | 90 |
 
-**The Long Evening, the shadows** (1 January 2027, simple players walking the whole hall once, 20 each; he has 100 health, a fall costs about 18, under a lantern 9, the hat 10):
+**The Long Evening, the shadows** (1 January 2027, since they are those of the five keepers; simple players walking the whole hall once, 20 each; he has 100 health, a fall costs about 18, the smith's 28, the wave 9, the hat 10):
 
-| Who plays | comes through | health left | beaten on the way |
+| Who plays | comes through | health left | of the five come along |
 |---|---|---|---|
-| only strikes | 0 of 20 | 0 | 4 |
-| only jumps and strikes | 0 of 24 | 0 | 5 |
-| just walks on and never looks | 24 of 24 | 28 | 0 |
-| rolls when one leans back, a third of it too late | 19 of 20 | 43 | 6 |
-| rolls in time and strikes the one that lies there | 20 of 20 | 77 | 5 |
+| only strikes | 3 of 20 | 8 | 0.2 |
+| just walks on and never looks | 20 of 20 | 62 | 0 |
+| rolls when one leans back, a third of it too late | 20 of 20 | 60 | 4.3 |
+| rolls in time, strikes the one that lies there, gives each its hat | 20 of 20 | 84 | 4.5 |
 
-Who walks on without a fight gets through because nothing is at stake there yet; that changes with what one can win from them and with the one who waits at the end (E4, E5).
+Who walks on without a fight gets through, but alone, and with less than somebody who fights well. A shadow aims at where such a one will be (`EV.wk`): before that he lost 10 of his 100.
 
 **The Long Evening, the boy** (1 January 2027, 60 fights each, he has 100 health, no bottle and nothing to put on; the players are in `v2/tools/evening_players.js`):
 
