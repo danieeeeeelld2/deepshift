@@ -8,15 +8,15 @@ let bad=0;const ok=(c,s)=>{if(!c){bad++;console.log('WRONG',s)}};
   // ---- the cellar on six screens: enough slabs, all of them free of the sign, of Done and of the three at the table; a tap finds it, a wrong one costs three mouthfuls of nine
   for(const [w,h] of [[390,844],[320,568],[375,667],[844,390],[667,331],[1280,800]]){const n=w+'x'+h,p=await open('go=oresort',w,h);
     await p.waitForFunction(()=>__t.X("!!mg&&mg.k==='app'&&mg.phase==='play'"),null,{timeout:9000});
-    await p.waitForFunction(()=>__t.X("mg.game.ph==='lit'&&!mg.game.hand"),null,{timeout:9000});
+    await p.waitForFunction(()=>__t.X("mg.game.ph==='lit'&&!mg.game.hand&&mg.game.lt_>.1"),null,{timeout:9000});
     const q=await p.X("(()=>{const G=mg.game,S=G.S.filter(s=>s.ok),c=G.S[G.c],D=document.querySelector('#mgx')||{getBoundingClientRect:()=>({left:0,right:0,top:0,bottom:0})},r=D.getBoundingClientRect();return{n:S.length,small:Math.min(...S.map(s=>2*Math.min(s.w,s.h)))|0,done:S.filter(s=>s.x+s.w>r.left+6&&s.x-s.w<r.right-6&&s.y+s.h>r.top+6&&s.y-s.h<r.bottom-6).length,in:c.ok,x:c.x,y:c.y,on:G.on}})()");
     ok(q.n>=8,n+': slabs it can hide behind: '+q.n);ok(q.small>=36,n+': no slab is too small for a finger: '+q.small);ok(!q.done,n+': slabs under Done: '+q.done);ok(q.in&&!q.on,n+': it is behind one of them');
     {const e=await p.X("(()=>{const G=mg.game,keep=[G.c,G.hand,G.ph,G.f,M.eye,G.lt_],out=[];for(const s of G.S.filter(s=>s.ok)){G.c=s.i;G.hand=null;G.ph='lit';G.lt_=.2;G.tap(mg,s.x,s.y);if(!(G.hand&&G.hand.i===s.i&&G.hand.k==='yes'))out.push(s.i)}[G.c,G.hand,G.ph,G.f,M.eye,G.lt_]=keep;return out.join()})()");ok(!e,n+': slabs whose middle does not take the tap: '+e)}
     await p.tap(q.x,q.y);await p.waitForFunction(()=>__t.X("mg.run>0"),null,{timeout:3000}).catch(()=>{});ok(await p.X('mg.run')>0,n+': found, and he eats');
-    await p.waitForFunction(()=>__t.X("mg.game.ph==='lit'&&!mg.game.hand"),null,{timeout:9000});const z=await p.X("(()=>{const G=mg.game,s=G.S.find(s=>s.ok&&s.i!==G.c);return[s.x,s.y,G.b]})()");
+    await p.waitForFunction(()=>__t.X("mg.game.ph==='lit'&&!mg.game.hand&&mg.game.lt_>.1"),null,{timeout:9000});const z=await p.X("(()=>{const G=mg.game,s=G.S.find(s=>s.ok&&s.i!==G.c);return[s.x,s.y,G.b]})()");
     await p.tap(z[0],z[1]);await p.waitForTimeout(160);ok(await p.X("mg.game.ph")==='laugh',n+': behind the wrong one is nothing, and the rat laughs');await p.waitForFunction(()=>__t.X("mg.game.b===3"),null,{timeout:4000}).catch(()=>{});ok(await p.X('mg.game.b')===3,n+': then it eats, three mouthfuls');
     // a turned phone: what was hidden is still hidden
-    if(w<h){await p.waitForFunction(()=>__t.X("mg.game.ph==='lit'&&!mg.game.hand"),null,{timeout:9000});await p.setViewportSize({width:h,height:w});await p.waitForTimeout(260);ok(await p.X("(()=>{const G=mg.game;return G.ph!=='lit'||G.S[G.c].ok&&G.S[G.c].gp>0})()"),n+': after the phone is turned the cheese is still behind a slab')}
+    if(w<h){await p.waitForFunction(()=>__t.X("mg.game.ph==='lit'&&!mg.game.hand&&mg.game.lt_>.1"),null,{timeout:9000});await p.setViewportSize({width:h,height:w});await p.waitForTimeout(260);ok(await p.X("(()=>{const G=mg.game;return G.ph!=='lit'||G.S[G.c].ok&&G.S[G.c].gp>0})()"),n+': after the phone is turned the cheese is still behind a slab')}
     await p.context().close()}
   // ---- by rule
   {const p=await open('go=oresort',390,844);await p.waitForFunction(()=>__t.X("mg&&mg.phase==='play'"),null,{timeout:9000});
