@@ -31,7 +31,7 @@ const VIEWS={upright:[390,844,1],narrow:[320,568,1],lying:[844,390,1],computer:[
       say(await X('!M.bmp&&M.bt==="tonic"&&!asleep("apoth")&&!!playerLook().wb'),name,'the bump is gone, and the Tonic hangs on his belt');
       await w(150);const x1=await X('P.x');await hold(-1);await w(450);const x2=await X('P.x');await off(-1);say(x1-x2>.4,name,'the arrows are his again');
       const again=await go(1,'P.x>18.2',6);await w(450);say(again&&await X('!OZ'),name,'the bell hangs above him again');const en=await door();say(!!en,name,'now the shop has its door');
-      if(en){await tap(...en);say(await till('room&&room.k==="apoth"',5),name,'and he can go in');await w(700);say(await X('!(room.ap&&room.ap.fly&&room.ap.fly.length)&&!OZO'),name,'nothing is given to him twice')}
+      if(en){await tap(...en);say(await till('room&&room.k==="apoth"',5),name,'and he can go in');await w(700);say(await X('!(room.ap&&(room.ap.act||room.ap.q.length))&&!OZO'),name,'nothing is given to him twice')}
       const ls=await p.evaluate(()=>Object.keys(localStorage));say(!ls.length,name,'nothing is written into the browser',ls.join(' '));
       // ---- without a bump: under the bell, no door, and a touch on the pane
       if(name==='upright'||name==='computer'||part){await open('smith');say(await go(1,'P.x>18.45',9)&&await X('!OZ'),name,'without a bump he passes under the bell');await w(450);say(!(await door())&&await X('asleep("apoth")'),name,'a shop that sleeps has no Enter button');
