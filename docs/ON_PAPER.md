@@ -450,6 +450,102 @@ What they marked and what became of it:
 - Fights after the end as if nothing had happened: now it is a game, and whoever loses falls asleep with its belly full, the miner too.
 - "Losing makes the mine peaceful": left. He gets no deeper without the ladle, and most readers liked that quiet.
 
+## In the houses: whose hands do it
+
+Of the five houses only the Forge was a place where somebody works; in the others a keeper stood, and things flew through the air by themselves to where one had touched. Since then no thing in a house moves without a hand, and every keeper is busy with something that is his own.
+
+**What is the same in all of them**
+
+- W1. In the potion shop and in the Vault one sees with the miner's own eyes, for there he stands before a wall and handles small things. Of himself one sees only his arms, in red sleeves and leather gloves, and only while they do something.
+- W2. One touch is enough, and it is done in well under a second. Only what happens once in the whole game, a new drink or a new spell, takes about four seconds. Whoever touches something else meanwhile makes the hands hurry; nobody ever has to wait, and whoever walks out in the middle has what he touched.
+- W3. The one exception is a full belt: the glove keeps the new thing in its hand, at the edge of the picture, and waits until the player touches the one that is to make room. A charm that hangs on two ends of chain needs two rings and waits for two.
+- W4. The keepers speak only when there is something new to say. What has been read fades.
+
+**Potions & Spells**
+
+- W5. The lift man next door has had a cold for thirty years, and for just as long the old potion maker has been looking for something against it. They stand with a stone bowl in one arm and grind Glowcaps. Next door somebody sneezes: he still has it. So they sniff at the mash, lick the pestle and wait whether it is fit for a sick man. It never is: their white beard turns green for a while, or they get the hiccups with shining bubbles, or a puff of steam lifts their hat. They shake their head and grind on.
+- W6. Three of those mistakes were good for something after all, and they stand on the shelf: the Tonic, which heals; the Berserker Brew, after which one hits harder; the Stoneskin Draught, after which blows hardly hurt. Besides the Glowcaps there is something else ground into each of them, and it can be seen on the bottle: green leaves, a claw, a piece of grey stone.
+- W7. Glowcaps grow again as fast as one picks them, and so does the mash made of them, as long as a little is left to grow from. So the miner always leaves the last sip in his bottle, and by the next fight it is full again.
+- W8. The Tonic is a present at his first visit: "I want to see you come up again." The other two bottles are dry. The potion maker has drunk them to the last drop, so nothing grew again: "That one is mine, and I drank it empty!"
+- W9. What lies in their bowl is enough for tasting and not for a bottle; for that he has to bring fresh Glowcaps, fifteen for the Berserker Brew and ten for the Stoneskin Draught, once. His glove brings them by their stalks, and over the bowl it opens; the potion maker leans the pestle against the rim, takes a claw (or a stone) out of the pocket of their apron, lets it fall in too, and grinds it all with three hard turns, and the green mash takes the colour of the drink. Meanwhile his glove fetches the dry bottle from the shelf and holds it under the bowl, which they lift and tip; the mash runs in and foams up to the rim, and they press the cork in, which was hanging on its twine at the bottle's neck. His glove puts the full bottle back where it stood: "Full to the brim! Your belt holds one bottle. Touch this one, and they change places." Only when nothing hangs on his belt does it go there at once. What is left in the bowl grows again.
+- W10. Each bottle is there only once. Where the one on his belt used to stand one sees its shape on the wall, which the sun has bleached round it.
+- W11. On the counter lies a thick old book with four pictures: a fire, a stone wall, a green cloud, lightning. Each is a spell, and it costs coins (gems in V3). His glove lets them fall on the picture; the potion maker draws a deep breath and blows. Whoever has been tasting his own brews for thirty years has a breath that one could weld with: under it the coins run together into one round piece of gold. Now the picture is in the gold, and the gold goes onto his belt. In the book only its pale outline is left, as on a page from which one has taken a print.
+
+**The lift house**
+
+- W12. One sees all of the miner here, for he stands in the lift. The lift man has his right hand on a long iron lever that comes out of the floor beside him, its wooden grip worn smooth, and in his left arm a board with a list.
+- W13. The player touches a number; the miner calls it out: "Three!" The lift man leans forward and pushes the lever over with his whole weight, the gate shuts, and the cage drops. All of it takes less than a second.
+- W14. When the miner comes up, the lever is over on that side; the lift man pulls it back, and the cage stops. He takes the pencil from behind his ear and makes a tick on his list: back again. There are four names on it, and the ticks of the three others stopped long ago: "Back again! One more tick. You're the only one who still gets any."
+- W15. Now and then the cold gets the lift man while his hand is on the lever: he draws breath, his board goes up before his nose, "Ah-choo!", the list on it flies forward, the cage gives a jump, the miner in it screws up his eyes, and the whole rope hums. Next door they hear it (W5).
+
+**The Vault**
+
+- W16. In the Vault hang the charms that the miner has found and doesn't wear. A charm helps him only when it dangles from his belt by its string. But what dangles can be torn off, and whoever beats him down there does just that. What hangs in here is safe.
+- W17. Its keeper was robbed once in their sleep, by a crow. A crow comes for whatever glitters, so they have boarded up the window, and it is dim. With the narrow beam of a lantern they count the charms, one after the other: the light slides from one to the next, and each charm flashes as it meets it. While they speak of a charm the light stays on that one; while the miner has to make room on his belt it goes along the belt, over those that could go. Now and then they look whether the boards are still there.
+- W18. Every charm has a hook of its own. While he wears it the hook is empty, and behind it one sees its shape on the wall, for there the stone has stayed clean. One touch, and his glove takes a charm by its string and hangs it on the belt, or back on its hook; or the player carries it there with his finger. The light goes along with it.
+- W19. As long as a charm is in the air the keeper holds their breath and their eyes are wide open. When it is back on its hook they shut their eyes and breathe out, one small cloud. When it goes onto the belt the moustache hangs down for a moment.
+
+**Outside, under the biggest tree**
+
+- W20. At the end of the street the leaves of the biggest tree never stop coming down. A lad with a broom sweeps them into a heap. He stands there with his broom and is pleased; one more comes down; he looks at it, goes behind it with his broom over his arm and sweeps it up too. Where the miner stands in his way he stops, looks at him and waits.
+- W21. Whoever rolls through the heap makes them all fly. The lad jumps out of the way and stares at him with wide eyes, then he looks at the ground, his head sinks, he shakes it, and he begins again, first on one side, then on the other: what he pushes along piles up before his broom, until the heap is there once more.
+- W22. In the days when the street sleeps he sleeps as well, on his feet, his chin on his broom, and the leaves lie where they fell.
+
+**What readers said about it.** Three rounds (twelve readers, 1 January 2027). Turned down on the way: a wire or a light between the touch on a number and the lift (a menu in disguise: now the miner says it), a handkerchief (one thing too many), an eyebrow burnt off by a spell, a wish that decides what a drink becomes, footprints of mud that are swept up (the miner walks away from them and never sees it). Liked most: the list on which only one name still gets ticks, coins that melt into the picture, "never drink the last drop", the beam that is there before the glove, the cold that ties two houses together.
+
+Still to come: the Museum's director (a page of his own), the broken finds that still put themselves together at the Forge, the new trainer (waits for Daniel's word).
+
+## Section two: The Long Evening
+
+*(Sixth version, 1 January 2027, true to what stands at `new/evening/`. In the first one the opponents were canaries who only needed cleaning ("he beats the birds he once left behind"). In the second one shadows that had been left behind wanted to be his, and he had one already. In the third and fourth one the shadows threw coal into the fire themselves and could still hear the shift bell; readers marked that as two rules too many. What is left is one wish and one light. The fifth one had 7.5 of 10 from each of three readers; what they marked is changed here and in the game: why a shadow gets up at all, what each of the five men does differently, what the birds are good for, whom the fire left without a shadow.)*
+
+**What the place is**
+
+- E1. Deep below the mine there is a hall where an old seam of coal has been burning for fifty years. It glows at the end of the hall like a sun that is just going down, so it is always evening there.
+- E2. Low light makes long shadows. Every post, crate and cart in the hall has a long dark shadow on the ground.
+- E3. On the day the coal caught fire everybody who worked there ran. They ran so fast that their shadows did not keep up, and the shadows were left behind. The miner was the youngest of them, and today he is the last one who still goes down. That is why he throws no shadow.
+- E4. The way down fell in behind them, and everybody thought that the hall had burned out. So nobody ever went back.
+- E5. In the mine the only light is the lamp on his own cap, and in front of that nobody sees his own shadow. Here everything throws such a long one that he notices it at last: he turns round and looks at the ground behind him. "Where's my shadow?"
+
+**What he can do there**
+
+- E6. He walks towards the light and can jump onto everything: carts, crates, loading decks. From up there he reaches the lanterns (E20). Along the track runs the wire of an old bell. It gives under his boots and throws him up, higher than he can jump by himself, and the bell rings.
+- E7. Birds sit on the wire. They fly up when he comes too near, and they fly up when a shadow begins to rise below them. Whoever watches the birds knows a moment sooner where the next one will stand.
+
+**Whom he meets**
+
+- E8. A shadow without a man has nothing to do all day. They have been waiting for fifty years for somebody they can belong to. Now a man walks in who has none. Every one of them wants the free place at his boots, and he does not want any of them: he wants his own.
+- E9. They don't want to be seen before they are close enough, so they hide where nobody notices a shadow: in the shadows of things. When he comes near, two bright eyes open on the ground. They look at him, and slip into the shadow of the next thing, and the next. As long as one lies there it is only a shadow on the ground, and the pickaxe strikes nothing but coal dust. But it has been seen: the eyes shut, and it is off to another place.
+- E10. Crumpled up like that it is nobody's shadow. To be somebody's it has to lie at his boots at its full length, and it can only get that long by standing up and letting itself fall. So when it is close enough it gets up: it flows together to a dark spot and grows out of it, a whole man, twice as tall as the miner, with the hat of the man it once belonged to. From then on it has a body, until it sinks back into the shadow of a thing: now the pickaxe meets something.
+- E11. It lifts its arms, leans back and lets itself fall, full length along the ground, right across the place where he stands. He can roll away from it, jump over it or step out of its reach. Then it lies flat on its face and needs a second to gather itself, and that is his best moment to strike.
+- E12. If he is still standing there, it pulls his boots from under him and he sits down hard. He tears himself loose, and that costs him strength each time. "That's my shadow's place!"
+- E13. Each blow tears shreds off it, and it gets shorter. A shorter one does not reach so far. A heavy blow while it is leaning back tips it over the other way.
+- E14. When there is nothing left of it but a small round ball with two eyes, it hops away and hides. In front of low light every shadow grows long again, so after a while it is back, somewhere else.
+
+**Five men, five ways**
+
+- E15. The one with the postman's *peaked cap* does just that and no more. He is the first.
+- E16. The foreman with the *tall hat* would rather not come close to a pickaxe. He takes his hat off as if he wanted to greet, and throws it at the miner's legs. Struck with the pickaxe it flies back and knocks him over. Without his hat he is nobody, so he always goes and gets it first, and for so long he does nothing else.
+- E17. The one with the broad *straw hat* was a carter and is the heaviest. He falls on his belly with his arms spread out, and nobody takes so long to get up again.
+- E18. The one with the *iron helmet* pulls it down over his eyes with both hands and comes head first. That doesn't daze him, and he comes again at once; only the second time he lies there like the others.
+- E19. The one with the *bobble hat* still has his whole pack on his back. While he leans back any blow is enough, and the pack pulls him over. He never goes alone: he hides with one of the others in the shadow of the same crates, and two shadows in one place stick together. They get up one behind the other, and the second one falls when the first one is already on the ground, so whoever stops rolling too soon sits under him. A heavy blow, or enough small ones, tears the two apart.
+
+**What the place does for him**
+
+- E20. Old lanterns hang on the posts with a last drop of oil in them. A heavy blow strikes sparks that light it, or any blow when he jumps up to it. It burns for a quarter of a minute. (The lamp on his cap shines straight ahead, as low as the fire, and only makes them longer.) Light from above makes short shadows: the long shadows of the things are gone there, so nobody can hide. A shadow that is caught in that light shrinks at once until it is only as tall as he is, and holds both hands before its eyes. It falls flat on its belly like a pancake, and loses more with each blow. So it runs out of the light as fast as it can and waits at its edge. Now and then it puts one hand in and pulls it back at once, as one does with hot water.
+- E21. Some of their hiding places can be smashed. When he breaks a crate its shadow is gone, and whoever lay in it is thrown out into the open and sails down like a sheet of paper.
+
+**When he loses**
+
+- E22. When his strength is gone he stays sitting. The one that has beaten him turns round his boots, flat on the ground, until it lies there exactly as a shadow lies that belongs to a man. It gets dark. He is back at the entrance, and at his boots lies that stranger with the wrong hat and waves. "That's not mine!" He stamps on it with both boots until it lets go, and it slips away into the next shadow.
+
+**What is not built yet** *(each of these gets readers of its own first; two readers of the sixth version, 7 and 7 of 10, mark above all that these are missing: how he got in, where his own shadow is, what one wins)*
+
+- How he gets down there, and what calls him: three notes of a whistle from below, to which he knows the fourth. His canary was called Pip, and he ran with the empty cage in his hand.
+- What one wins by beating one of them: peace until it has grown again. Perhaps each of them has kept something that its man dropped on that day, to be brought home.
+- Who waits at the end of the hall: his own shadow, the only one that does not want to go with him. "Fifty years ago you ran and left me lying." And the giant bird before the sun, and the small yellow one that sits in front of the light.
+- The morning after: he goes up, and for the first time he throws a shadow on the path. The hens notice it first. In the valley everybody has thrown one since the first minute of the game, only he has not, and nobody has ever said a word about it.
+
 ## The game after the opening
 
 A first page of it (57 lines) was read by three people on 30 December: 5.5, 6 and 6 of 10. All three mark:
