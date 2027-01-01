@@ -546,6 +546,52 @@ Still to come: the Museum's director (a page of his own), the broken finds that 
 - Who waits at the end of the hall: his own shadow, the only one that does not want to go with him. "Fifty years ago you ran and left me lying." And the giant bird before the sun, and the small yellow one that sits in front of the light.
 - The morning after: he goes up, and for the first time he throws a shadow on the path. The hens notice it first. In the valley everybody has thrown one since the first minute of the game, only he has not, and nobody has ever said a word about it.
 
+### The end of the hall
+
+*(Written on 1 January 2027; three rounds of readers. In work, not live yet.)*
+
+*From left to right: the open place, the scorched ground, the post with Pip, the hollow in the wall from which all the light comes. The whole fight is fought on the near side of Pip.*
+
+**What one knows when one gets there**
+
+- F1. Far below the mine a seam of coal caught fire, and it glows at the end of a long hall like a low sun. Six people worked there on that day, and they ran so fast that their shadows did not keep up. Five of them live up in the village today. The sixth was the boy of the team: the old miner whom one plays.
+- F2. At that time he had a canary with him, as miners do. Every morning she whistled three notes upward and he whistled the fourth. When he ran he left her behind, and since that day he can't whistle any more: only air comes out. "Pfff."
+- F3. All the way through the hall one sees in the glow at its end a dark bird as big as a hill, with a cage on its head.
+- F4. Just before the end an upturned crate stands at the side of the way, with a tin mug on it that still steams. "My tea! And it's still warm." So down here it has been one and the same evening ever since.
+
+**Where he comes to**
+
+- F5. The hall ends at the seam itself, a wall of black coal with glowing joints. At its foot is a hollow, as white as an open furnace, and bright smoke hangs under the roof. A little in front of it stands the stump of a lamp post, a little old cage is tied to it with wire, its door open, and before the cage sits a canary as small as an apple. The light shines past her, up onto the smoke: she tilts her head, and the bird as big as a hill tilts its head. It is her shadow. What stands close to the light throws a big one.
+- F6. Behind her, before the hollow, stands another shadow, as tall as the wall, with its arms spread. It keeps a little of the glare off her.
+- F7. She whistles her three notes and waits. On the button with which one strikes there is a note. Whoever presses it hears "Pfff", and she lets her head hang. (Whoever does not press sees him try by himself.) "Pip! You're still waiting for it."
+- F8. He walks toward her. At the edge of the scorched ground a flame shoots up out of the hollow. It does not reach him, but he throws his arm before his face and jumps back, just as he did on that day.
+- F9. The tall shadow has turned its head. It comes past Pip toward him, and with every step away from the light it gets smaller, until a boy stands before him in a cap much too big for him. "That's MY cap. You're mine!" The boy copies him: arms up, three hops backwards. Then he shakes his head, points to the way out, and takes his pickaxe into both hands. He stayed with her, and whoever ran away from her doesn't get to her. He strikes first.
+
+**The fight**
+
+- F10. The boy never lets him past. He comes a few steps toward the miner and goes back to his place before Pip; when he rolls away he rolls back to her.
+- F11. He is the miner's own shadow, so he fights the way the miner does: three quick blows one after the other, the held blow with the pickaxe over his head first, the roll. Whoever knows his own blows knows when they end.
+- F12. The nearer the light, the bigger he is. At first he is hardly taller than the miner, quick and light. Every now and then the glow creeps out of the hollow over the ground, one hears and sees it coming, and when it reaches him he shoots up to the roof. Then he lifts a pickaxe as long as a tree, slowly, and it comes down far in front of him. Where it has missed, its point is stuck, and until he has it out he stands there, as big as a barn door: that is when a blow of the miner's tears the biggest pieces out of him. Then the glow goes back, and he is small again.
+- F13. The pieces fly to the miner's boots, for that is where they belong. They lie there loosely and trail after him. So he gets a shadow again, patch by patch, and the boy gets holes through which one sees the light. There is no bar for the boy's strength: one sees it in him and on the ground.
+- F14. When the miner's strength runs out he sits down hard, the pieces fly back to the boy, and the boy goes back to Pip. He can try again at once, a few steps before him and without the talk.
+- F15. When the boy is more hole than boy, the miner's blow strikes the pickaxe out of his hands. It whirls up over Pip and its point goes deep into the wall of coal. For a moment it is quiet. Then a white crack runs through the wall from the point up and down.
+
+**The wind**
+
+- F16. A hot wind comes out of the crack. It throws the miner back across the place until he gets his pickaxe into the ground and hangs on to it: that is how one withstands it. Pip has slipped into her cage and holds on to the bars. The boy has run back to her and spreads his arms, but the light falls on her through every hole that was struck in him. He turns his head and looks at the miner.
+- F17. So now he has to go to them. The crack glows up before each gust. Whoever holds the strike button then drives his pickaxe into the ground and stands. Whoever walks or rolls into a gust is thrown back. In between one walks. With every gust glowing coals fly out of the crack past him and go grey on the ground, and the wall behind has fewer glowing joints: the nearer he has come, the darker it is.
+- F18. At the edge of the scorched ground the flame shoots up again, and he stops and trembles. Only if one goes on holding the arrow does he pull his cap down over his eyes and take the next step, and then the next.
+- F19. He puts out his hand to Pip. She has her eyes shut, she doesn't know this hand, and she pecks it. He pulls at the cage: the post shakes, the wire holds. The crack begins to glow more brightly than ever. There is one thing left that he can do: go past her and stand between her and the light.
+- F20. There he turns his back to the fire and drives the pickaxe into the ground, and the player holds on. His shadow falls toward Pip, and up on the smoke he stands as big as a hill, but full of holes, and the light still gets through to her. The boy looks at him. Then he bends down, smaller and smaller, and lies down at his boots, where he belongs. The holes close. Pip sits in the shade, black and cool.
+- F21. It is the longest gust. Whoever lets go slides back a little and the light touches her again. Then the white is used up. What is left in the hollow is a calm golden glow, like a real evening sun.
+
+**How it ends**
+
+- F22. It is quiet. He can walk again, and on the ground his shadow walks with him, and jumps when he jumps.
+- F23. Pip comes out of her cage and opens one eye, then the other. Before her stands an old man with a grey beard. She doesn't know him, so she asks as she has always asked: three notes upward. And then she waits.
+- F24. On the strike button there is the note again. This time the fourth note comes out, clear and long.
+- F25. Pip flies round and round him, and up on the smoke the bird as big as a hill flies through the whole hall. Then she sits down on his cap. And where the giant bird has been sitting all the time there is now, as big as a hill, a miner with a bird on his cap.
+
 ## The game after the opening
 
 A first page of it (57 lines) was read by three people on 30 December: 5.5, 6 and 6 of 10. All three mark:
