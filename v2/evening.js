@@ -346,13 +346,24 @@ function evLay(){const F=aFrame();U=F.u;GY=Math.round(F.gy);VW=SW/U;K=1;OLW=Math
   const r=$('fst').getBoundingClientRect(),q=$('fgd').getBoundingClientRect(),e=$('fju'),w=Math.round(q.width),port=SH>SW;/* (never cssText: it would take away the picture that round() has laid on the button) */Object.assign(e.style,{position:'fixed',width:w+'px',height:w+'px',left:Math.round(port?r.left+(r.width-w)/2:q.left-w-12)+'px',top:Math.round(port?r.top-w-16:q.top)+'px',right:'auto',bottom:'auto'});round(e,w,'wood');e.style.visibility='visible';Object.assign(EV,{lw:SW,lh:SH,lu:U,ld_:dpr})}
 /* ---- on and off ---- */
 const KEEP={};
-function evOn(){if(EV.on)return;Object.assign(KEEP,{update,render,hud,mvPlace,resize,playerLook,shadowE,snd,scene,LO});H0.spd=AQ.spd;KEEP.aHits=aHits;aHits=(s_,W)=>shStruck(s_,W);KEEP.sayKeep=sayKeep;sayKeep=evKeep;EV.sd={};EV.say=null;EV.by=null;shReset();
+// ---- the music: one piece in two layers of exactly the same length, played together from the first bar on. The evening itself is always there; what rises while a shadow stands on its feet lies under it, so no other piece begins when a fight does
+const MU={lv:0,hold:0};
+function evMus(){if(!ac||!SBUS)return;const now=ac.currentTime,run=ac.state==='running',vol=musVol(),a=MUS.dusk||(MUS.dusk={f:'music/evening.mp3?v=1',a:.3,len:107.3,v:.25}),b=MUS.dusk2||(MUS.dusk2={f:'music/evening2.mp3?v=1',a:.3,len:107.3,v:.2});
+  if(vol>0&&run){musLoad('dusk');if(a.b)musLoad('dusk2')}
+  const near=A&&!A.end&&SS.some(S=>S.up>.3&&!['in','slip','gone','spot','mine','dive'].includes(S.st)&&Math.abs(S.x-A.p.x)<Math.max(6.5,VW));if(near)MU.hold=now+2.2;
+  const up=near||now<MU.hold&&A&&!A.end?1:0,low=A&&A.end?.45:1;
+  for(const [m,w] of [[a,a.v*vol*low],[b,b.v*vol*up]]){if(!m.b||!run)continue;
+    if(!m.s){if(!w&&m===a)continue;if(!MBUS){MBUS=ac.createGain();MBUS.connect(sndOut())}const s=m.s=ac.createBufferSource(),g=m.g=ac.createGain(),t=now+.06;if(!MU.t0)MU.t0=t;s.buffer=m.b;s.loop=true;s.loopStart=m.a;s.loopEnd=m.a+m.len;g.gain.value=0;s.connect(g);g.connect(MBUS);s.start(t,m.a+((t-MU.t0)%m.len+m.len)%m.len);g.gain.setValueAtTime(0,t);m.w=0}
+    if(Math.abs(w-m.w)>1e-4){const tau=m===a?(w<m.w?.5:1.1):w>m.w?.55:1.5;m.w=w;m.g.gain.cancelScheduledValues(now);m.g.gain.setTargetAtTime(w,now,tau)}}
+  MU.lv=up}
+function evMusOff(){for(const k of ['dusk','dusk2']){const m=MUS[k];if(m&&m.s){try{m.g.gain.setTargetAtTime(0,ac.currentTime,.3);m.s.stop(ac.currentTime+2)}catch(e){}m.s=m.g=null}}MU.t0=0;MU.hold=0}
+function evOn(){if(EV.on)return;Object.assign(KEEP,{update,render,hud,mvPlace,resize,playerLook,shadowE,snd,scene,LO});H0.spd=AQ.spd;KEEP.aHits=aHits;aHits=(s_,W)=>shStruck(s_,W);KEEP.sayKeep=sayKeep;sayKeep=evKeep;KEEP.musTick=musTick;musTick=evMus;EV.sd={};EV.say=null;EV.by=null;shReset();
   if(!$('fju')){const b=document.createElement('button');b.id='fju';b.className='btn dark fsk';b.setAttribute('aria-label','Jump');b.innerHTML='<svg viewBox="0 0 40 40" width="62%" height="62%" style="display:block;margin:auto;pointer-events:none"><path d="M20 5.5 31.5 18.5 25.5 18.2 25 27 15 27 14.6 18.2 8.5 18.5Z" fill="#f0dcae" stroke="#2b1d16" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 33.2Q20 30.6 28 33.2" fill="none" stroke="#2b1d16" stroke-width="5.4" stroke-linecap="round"/><path d="M12 33.2Q20 30.6 28 33.2" fill="none" stroke="#d9b98a" stroke-width="2.2" stroke-linecap="round"/></svg>';$('fui').appendChild(b)}
   LO={w:'pick',e:'',sp:[],pk:[],r:[]};A=aNew({phase:'fight',foes:[],lo:.9,hi:LEN-1.2,p:{x:2.4,face:1}});A.t=1;A.p.swEnd=-9;
   Object.assign(EV,{on:1,z:1,t:0,y:0,vy:0,g:0,air:0,cx:null,cy:0,e:0,ld:0,lk:0,jb:0,jd:0,du:[],dv:[],px:undefined,bell:-9,fl:Array.from({length:SH>SW?46:60},()=>({x:R0()*20,y:R0(),z:.3+.9*R0(),v:.12+.25*R0(),w:.014+.02*R0(),q:.5+R0(),r:.012+.03*R0()*R0(),a:.35+.5*R0()}))});
   update=dt=>{if(SW!==EV.lw||SH!==EV.lh||U!==EV.lu||dpr!==EV.ld_)evLay();evStep(dt)};render=()=>evDraw();hud=()=>{};mvPlace=()=>{};resize=()=>{KEEP.resize();evLay()};
   {const h=KEEP.playerLook,s=KEEP.shadowE,n=KEEP.snd;playerLook=()=>Object.assign(h(),{lamp0:1},evLook());shadowE=(...a)=>{if(!EV.nos)s(...a)};snd=(k,...a)=>{if(EV.hush&&k==='stM')return;return n(k,...a)}}
   const b=document.body.classList;b.add('fgt','fin');$('fui').classList.remove('hide');$('mv').style.display='';LS.forEach(([n,f])=>addEventListener(n,f,true));resize();bStep(0)}
-function evOff(){if(!EV.on)return;EV.on=0;LS.forEach(([n,f])=>removeEventListener(n,f,true));({update,render,hud,mvPlace,resize,playerLook,shadowE,snd,LO,aHits,sayKeep}=KEEP);AQ.spd=H0.spd;A=null;document.body.classList.remove('fgt','fin');$('fui').classList.add('hide');$('fju').style.visibility='hidden';resize()}
-window.EVE={load:evLoad,on:evOn,off:evOff,step:evStep,EV,BD,WR,PL:PL_,ST,SS,HS,LT,BRD,SCR,shReset,shGo};
+function evOff(){if(!EV.on)return;EV.on=0;LS.forEach(([n,f])=>removeEventListener(n,f,true));({update,render,hud,mvPlace,resize,playerLook,shadowE,snd,LO,aHits,sayKeep,musTick}=KEEP);evMusOff();AQ.spd=H0.spd;A=null;document.body.classList.remove('fgt','fin');$('fui').classList.add('hide');$('fju').style.visibility='hidden';resize()}
+window.EVE={load:evLoad,on:evOn,off:evOff,step:evStep,EV,BD,WR,PL:PL_,ST,SS,HS,LT,BRD,SCR,MU,shReset,shGo};
 })();

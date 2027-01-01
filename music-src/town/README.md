@@ -8,6 +8,7 @@ v2 and the combat page play three files, all of them loops, each a piece of its 
 | `town.mp3` | the valley and its houses | "Morning in the Valley" | 118.7 s |
 | `mine.mp3` | the mine | "What the Lantern Finds" | 135 s |
 | `fight.mp3` | every fight, from the moment it begins | "Boots in the Dark" | 80.7 s |
+| `evening.mp3` and `evening2.mp3` | The Long Evening, section two (`v2/evening.js`, `evMus`): two layers of one piece, played together from the first bar on; the second one is faded in while a shadow stands on its feet, so both files must have exactly the same length | "The Long Evening" | 107.3 s |
 
 One piece goes before the next one comes, so two of them never sound together. To put another piece in:
 
@@ -30,6 +31,8 @@ The combat page (`active/`) plays the same files; rebuild it with `python3 activ
 
 "Boots in the Dark" (`boots.py`), A minor, 7/8 counted short-short-long, 56 bars: a village dance that has turned dangerous. Everybody's boot comes down on the first beat (low horn, cellos, three big drums), a bold tune for horn, bassoon and clarinet, a dark middle part, and the lift into C major.
 
+"The Long Evening" (`dusk.py`), E minor, a slow shuffle of four beats of three, 32 bars. Somebody whistles three notes up (G A B) and waits for the fourth, the one that goes home (E): nobody ever gives it to them here, for it belongs to the end of the place. A solo violin makes its tune of the three notes, a clarinet answers, cellos open the wide part, a muted horn stands far off. `python3 dusk.py evening` is the evening itself, `python3 dusk.py rising` what lies under it while a shadow stands up (short low strings, a hand drum, held strings, a horn). Two composers read the score as strangers and their cures went in.
+
 Two composers wrote a piece each for the mine and for the fight, a judge chose one of each by its notes, its picture and its measurements, and the winner was finished with the judge's cures. `python3 lantern.py` and `python3 boots.py` play them into `out/`.
 
 ## How the six pitches were made
@@ -49,6 +52,7 @@ Every sound is from **VSCO 2 Community Edition** by Versilian Studios, https://g
 | Morning in the Valley (in the game) | harp, flute, French horn, violins, violas and cellos (held and short), plucked double bass, a large hand drum |
 | What the Lantern Finds (in the game) | clarinet, bassoon, French horn (open and muted), cello section (held and plucked), viola section (held and plucked), plucked double bass, harp, upright piano, marimba |
 | Boots in the Dark (in the game) | French horn (open and muted), bassoon, clarinet, violas and cellos (short and plucked), plucked double bass, large hand drum, tumba, conga, tenor drum, shaker |
+| The Long Evening (in the game) | solo violin, clarinet, flute, French horn (muted), cello section (held, short and plucked), viola section (held, short and plucked), plucked double bass, harp, large hand drum |
 | Market Day | bassoon, plucked violas and cellos, marimba, violin section, cello section, harp, glockenspiel |
 
 ### Building
